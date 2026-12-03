@@ -155,7 +155,7 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 
 ## Shaderpacks
 
-Tested  with complimentory reimagined. Glowing ores and waving textures work. The custom skybox andcorrect day/night cycle/lighting may or may not load in other shaderpacks.
+Tested  with complimentory reimagined. Glowing ores and waving textures work. The custom skybox andcorrect day/night cycle/lighting and the maw portal **should** work in any shader pack, a few representative shader packs have been briefly tested.
 
 ### Worldgen screenshots
 
