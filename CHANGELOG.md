@@ -5,18 +5,9 @@ Versions follow `0.x.y` until 1.0; jar names include the Minecraft version.
 
 ## [0.1.2-pre-alpha] - 2026-12-03
 
-- Agartha's custom skybox now renders when ShaderBlocks disables the vanilla skybox.
-- Vael ore now gets four placement attempts per chunk in Agartha, up from three.
-- Natural Polar Maws are slightly rarer. In the Overworld they form only in snowy
-  and icy land biomes, including Snowy Taiga. In Agartha they form in the Frostspire Ranges.
-- **The Polar Maw seam window works with shader packs.** Under Iris, the seam now shows
-  the window up the far Maw instead of the flat painting. It is drawn after the shader
-  pack has finished the frame, so the pack's lighting does not apply to the window
-  itself. The painting remains with the client option `seam_portal` turned off.
-- Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
+Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
 rougher seabeds, ice floes, irregular hot springs, toxic swamp water, and a Maw window
-that shows more of the far sky. 
-**Use a fresh world** to see the world generation
+that shows more of the far sky. **Use a fresh world** to see the world generation
 changes: chunks that already exist are not regenerated.
 
 ### Added
@@ -50,9 +41,14 @@ changes: chunks that already exist are not regenerated.
   instead of one sheet of ice.
 - **Ocean floors are rougher.** Seabeds have ridges, hollows and mounds. Their height grows with
   depth, up to about 16 blocks in deep water, so shallow floors stay gentle.
-- **Vael ore is easy to find in Agartha.** Veins are larger (size 6 instead of 3), appear 3
-  times per chunk instead of 2, and spread over Y 30–110 instead of Y 45–93. Fewer veins are
-  lost where they touch caves.
+- **Vael ore is easy to find in Agartha.** Veins are larger (size 6 instead of 3), get four
+  placement attempts per chunk (up from three), and spread over Y 30–110 instead of
+  Y 45–93. Fewer veins are lost where they touch caves.
+- **Polar Maw placement.** Maws are just as rare in the Overworld (1 chunk in 360), but
+  only form in snowy and icy land biomes, including Snowy Taiga. In Agartha they form in
+  the Frostspire Ranges, 1 chunk in 400. Which chunks get one is decided by the world seed,
+  so the compass can find them before they generate. Gape-shaped Maws whose rim would be
+  open become a plain shaft instead of no Maw.
 - **The Polar Maw seam is a window.** Looking down at the seam, you see what you will see
   after crossing: the view from the far Maw's return pad up its shaft to the sky, as if
   through an opening. The far shaft's packed ice walls are lit like the shaft you stand
@@ -60,9 +56,13 @@ changes: chunks that already exist are not regenerated.
   with you as a real opening would. Only the lowest part of the far shaft is drawn, fading
   into the sky, and the sky is widened like a wide-angle lens, so even from high above the
   seam you see the Black Sun or the overworld sun and the sky around it, not just a small
-  patch of sky. The flat painting remains under shader packs, and with
-  the new client option `seam_portal` (in `agartha-client.toml`) turned off.
+  patch of sky. Under Iris, the window renders after the shader pack finishes the frame;
+  the painting remains with the client option `seam_portal` (in `agartha-client.toml`)
+  turned off.
 - **The Black Sun sits 18° east of overhead** instead of straight overhead.
+- Agartha's custom skybox renders even when ShaderBlocks disables the vanilla skybox.
+  The skybox and Black Sun render after Iris composites the scene, so shader packs such
+  as Solas v3.9 no longer replace them.
 - **Maws no longer build the mirrored shaft section above the seam.** The window shows the
   far Maw instead. Crustglass now floors the bottom layer around the seam. Maws generated
   before this update keep their mirrored section.
