@@ -40,6 +40,9 @@ public final class VanillaTreeBackgroundFeature extends Feature<VanillaTreeBackg
             roll -= entry.weight();
             if (roll < 0) { selected = entry.feature(); break; }
         }
+        // 2 in 5 vanilla trees grow as their Violet or Amber laced form.
+        selected = LacedVariants.vanillaTree(selected, level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath(),
+                context.random());
         boolean result = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(selected).value()
             .place(level, context.chunkGenerator(), context.random(), origin);
         dev.agartha.validation.FeatureEvidence.record("vanilla_tree_background/"+level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath(),result);

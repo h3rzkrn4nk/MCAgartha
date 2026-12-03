@@ -3,6 +3,78 @@
 All notable changes to Agartha: The Hollow Realm are listed here.
 Versions follow `0.x.y` until 1.0; jar names include the Minecraft version.
 
+## [Unreleased]
+
+## [0.1.2-pre-alpha] - 2026-12-03
+
+Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
+rougher seabeds, ice floes, irregular hot springs, toxic swamp water, and a Maw window
+that shows more of the far sky. **Use a fresh world** to see the world generation
+changes: chunks that already exist are not regenerated.
+
+### Added
+
+- **More laced trees.** Frostpine, Bonewood, Crimson Maple, Moonbirch, Brinewood,
+  Sinterwood, Cloud Cedar, Galewood and Cinderthorn now have Vael- and Amber-laced forms.
+  So do the vanilla trees that grow in Agartha: oak, birch, spruce, jungle, acacia, dark
+  oak, mangrove, cherry and pale oak. Palms have a Vael-laced form and Dreambloom has an
+  Amber-laced form. Each set has a log, a wood, stripped forms of both, leaves and a
+  sapling. Logs glow at light 4 (Vael) or 6 (Amber), and leaves at 2 or 3. Laced trees grow
+  naturally: about 2 in 5 trees of these kinds are laced. The colour follows the biome
+  where the original laced trees do, and is otherwise split evenly. The saplings grow
+  laced trees.
+- **Laced blocks can be mined.** Every laced log, wood and leaf block, old and new, drops
+  itself when mined with Silk Touch. Without Silk Touch, logs and wood drop the unlaced
+  block, and leaves drop as their unlaced leaves do.
+- **Enchanted Vael gear glows.** Enchanted Vael tools and armour show glowing violet
+  laced veins in the inventory and, for armour, when worn.
+- **Winged Vael Chestplate.** Craft a Vael chestplate with an elytra, or combine them in an
+  anvil (chestplate left, elytra right, 5 levels). The new chestplate keeps the armour,
+  enchantments and damage of the Vael chestplate you used, and glides like an elytra.
+
+### Changed
+
+- **Hot spring pools are irregular and more common.** Pools have lobed, uneven shores and
+  deepen towards the middle. Each Hot Springs chunk now tries for a pool, instead of 1 chunk
+  in 4. In a test world, pools were about 5 times as common as before.
+- **Sadistic Swamp water is toxic.** Standing or swimming in water in the Sadistic Swamp
+  and Sadistic Swamp Hills poisons you. Creative and spectator players are unaffected.
+- **Icy seas freeze in floes.** The sea surface is a patchwork of ice and open water
+  instead of one sheet of ice.
+- **Ocean floors are rougher.** Seabeds have ridges, hollows and mounds. Their height grows with
+  depth, up to about 16 blocks in deep water, so shallow floors stay gentle.
+- **Vael ore is easy to find in Agartha.** Veins are larger (size 6 instead of 3), appear 3
+  times per chunk instead of 2, and spread over Y 30–110 instead of Y 45–93. Fewer veins are
+  lost where they touch caves.
+- **The Polar Maw seam is a window.** Looking down at the seam, you see what you will see
+  after crossing: the view from the far Maw's return pad up its shaft to the sky, as if
+  through an opening. The far shaft's packed ice walls are lit like the shaft you stand
+  in, and the far sky shows day or night. It moves
+  with you as a real opening would. Only the lowest part of the far shaft is drawn, fading
+  into the sky, and the sky is widened like a wide-angle lens, so even from high above the
+  seam you see the Black Sun or the overworld sun and the sky around it, not just a small
+  patch of sky. The flat painting remains under shader packs, and with
+  the new client option `seam_portal` (in `agartha-client.toml`) turned off.
+- **The Black Sun sits 18° east of overhead** instead of straight overhead.
+- **Maws no longer build the mirrored shaft section above the seam.** The window shows the
+  far Maw instead. Crustglass now floors the bottom layer around the seam. Maws generated
+  before this update keep their mirrored section.
+
+### Fixed
+
+- Sinterwood crust around hot springs had see-through gaps in its texture. It is now
+  fully opaque.
+
+### Performance
+
+- Full world-generation benchmark (3 seeds × 3 runs against vanilla Minecraft 26.1.2):
+  Agartha generates **37.26 chunks/s**, **87.9%** of vanilla's 42.37 chunks/s, above the
+  85% release gate. Per seed the ratio is 0.91, 0.80 and 0.90; seed 24680, where vanilla is
+  fastest, is still the weak spot. The slowest generation stage (noise) peaks at 17.47 ms
+  at the 95th percentile, under the 20 ms limit. The rougher seabeds and the new trees and
+  pools cost about 5% more noise time and 9% more feature time than 0.1.1.
+  [Benchmark history](docs/Benchmark%20History.md)
+
 ## [0.1.1-pre-alpha] - 2026-12-03
 
 Recipes that failed to load now work, the Polar Compass arrives, and the cave layers are
@@ -163,5 +235,6 @@ median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds. Details are 
   biomes may be reworked or replaced.
 - Updates may need a fresh world: chunks that already exist are not regenerated.
 
+[0.1.2-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.2-pre-alpha
 [0.1.1-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.1-pre-alpha
 [0.1.0-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.0-pre-alpha

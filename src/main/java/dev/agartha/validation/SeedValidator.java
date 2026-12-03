@@ -315,6 +315,7 @@ public final class SeedValidator {
             grid.add(row);
         }
         out.add("surface_grid",grid);
+        out.add("floor_relief",floorRelief(level,minBx,maxBx,minBz,maxBz));
         // Exposed surface material in target columns: the top terrain block and what sits on it.
         Map<String,Integer> surface=new java.util.TreeMap<>();
         for(int bx=minBx;bx<maxBx;bx++)for(int bz=minBz;bz<maxBz;bz++){
@@ -427,5 +428,37 @@ public final class SeedValidator {
         } catch (NumberFormatException e) {
             return def;
         }
+    }
+
+    /** Relief of the solid floor (under water too) over the sampled area: its range, standard
+     *  deviation, mean step between neighbouring columns and how many distinct heights occur.
+     *  A smooth seabed has a tiny spread and almost no steps. */
+    static JsonObject floorRelief(ServerLevel level,int minBx,int maxBx,int minBz,int maxBz){
+        List<Integer> heights=new ArrayList<>();
+        int w=0,steps=0;long stepSum=0;
+        Set<Integer> distinct=new java.util.HashSet<>();
+        int[] previousRow=null;
+        for(int bz=minBz;bz<maxBz;bz+=2){
+            int[] row=new int[(maxBx-minBx+1)/2];w=0;
+            for(int bx=minBx;bx<maxBx;bx+=2){
+                int h=level.getHeight(Heightmap.Types.OCEAN_FLOOR,bx,bz);
+                heights.add(h);distinct.add(h);
+                if(w>0){stepSum+=Math.abs(h-row[w-1]);steps++;}
+                if(previousRow!=null&&w<previousRow.length){stepSum+=Math.abs(h-previousRow[w]);steps++;}
+                row[w++]=h;
+            }
+            previousRow=row;
+        }
+        JsonObject out=new JsonObject();
+        if(heights.isEmpty())return out;
+        double mean=heights.stream().mapToInt(Integer::intValue).average().orElse(0);
+        double variance=heights.stream().mapToDouble(h->(h-mean)*(h-mean)).average().orElse(0);
+        out.addProperty("min",heights.stream().mapToInt(Integer::intValue).min().orElse(0));
+        out.addProperty("max",heights.stream().mapToInt(Integer::intValue).max().orElse(0));
+        out.addProperty("mean",mean);
+        out.addProperty("stddev",Math.sqrt(variance));
+        out.addProperty("mean_step",steps==0?0:(double)stepSum/steps);
+        out.addProperty("distinct_heights",distinct.size());
+        return out;
     }
 }

@@ -33,8 +33,12 @@ public class AgarthaClient {
         ItemRenderCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
+        modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
+        modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
         modBus.addListener(this::registerSkyboxes);
         modBus.addListener(CrossingParticleProvider::register);
+        modBus.addListener(LacedLeafTints::register);
+        modBus.addListener(VaelGearLook::register);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(this::registerIconResourceCheck);
@@ -52,6 +56,8 @@ public class AgarthaClient {
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::tickPlayer);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::onKey);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::updateMawMovementInput);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.client.seam.SeamPortalRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.client.seam.SeamPortalRenderer::render);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CrossingAnimation.tickLifecycle();
             Minecraft minecraft = Minecraft.getInstance();

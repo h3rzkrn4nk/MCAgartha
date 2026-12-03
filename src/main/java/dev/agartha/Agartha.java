@@ -59,6 +59,8 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
+        dev.agartha.effect.ToxicWater.register();
+        dev.agartha.item.VaelWingAnvil.register();
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class,
             event -> WorldgenProfiler.onServerTickPre());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {

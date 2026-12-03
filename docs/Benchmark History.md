@@ -23,6 +23,7 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.0 release | 2026-12-03 | 15 (3 seeds × 5) | 42.17 | 39.76 | 0.943 | 45.24 | 3.73 GB | Passed | Added Tropics Cliffs and snow-free Inland Jagged Peaks. Reworked coasts, caves, volcanic terrain, and vegetation. Blocked automatic vanilla monster spawns in Agartha and updated night rendering for Iris and Distant Horizons. Agartha throughput rose 1.9% and vanilla throughput fell 5.9%. [Full changes](#changes-since-the-previous-benchmark) |
 | Pre-Alpha 0.1.1 release | 2026-12-03 | 9 (3 seeds × 3) | 43.00 | 39.16 | 0.911 | 44.14 | 3.74 GB | Passed | Cave biomes split about evenly between the Understory, Azure Caverns and the Dreaming Deep, with an extra cave-density term. Seed-chosen Polar Maw chunks, Polar Compass, new recipes, and vegetation kept off and out from under custom trees and giant mushrooms. Agartha throughput fell 1.5% and vanilla throughput rose 2.0%. [Full changes](#changes-since-the-010-release) |
 | Pre-Alpha 0.1.1 release, 5 passes | 2026-12-03 | 15 (3 seeds × 5) | 44.41 | 37.95 | 0.855 | 47.06 | 3.74 GB | Passed (margin 0.005) | Deterministic biome overlaps, Agartha ores in all 16 vanilla-style biomes, rarer old-growth spruce taiga, terrain-following Polar Maws at 1 in 356 in the Frostspire Ranges, and recipe-book unlocks. Agartha throughput fell 3.1% and the pooled vanilla median rose 3.3%, but per seed vanilla was 0–2.6% slower and Agartha 2.4–5.5% slower. The noise stage, whose code did not change, was about 9% slower, so most of the drop is the machine rather than the code. [Full changes](#five-pass-rerun) |
+| Pre-Alpha 0.1.2 release | 2026-12-03 | 9 (3 seeds × 3) | 42.37 | 37.26 | 0.879 | 47.57 | 3.77 GB | Passed | Rougher seabeds (two new seabed noises in the coastal surface), ice floes in the Icy Seas, irregular and more frequent hot spring pools, laced variants of supplemental and vanilla trees, and larger, more frequent Vael ore veins. Agartha throughput fell 1.8% against the 0.1.1 five-pass run (4.9% against the 0.1.1 three-pass run); noise-stage time rose about 5% and feature-stage time about 9%. [Full changes](#pre-alpha-012-release-build) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -102,3 +103,26 @@ JAVA_HOME=/path/to/jdk25 tools/benchmark_worldgen.sh --full --repetitions 5   # 
 ```
 
 Results depend on the machine and JVM settings. They are evidence for this test setup, not a performance guarantee.
+
+### Pre-Alpha 0.1.2 release build
+
+The full acceptance run `benchmark_20261203T150355Z_393352` measured the 0.1.2 release tree (uncommitted, based on commit `5eeb890`) with three repetitions per seed. All 18 runs completed with zero measured or warmup chunk failures. The gate passed at a pooled ratio of 0.879 (37.26 against 42.37 chunks/s).
+
+#### Changes since the 0.1.1 release
+
+- Ocean floors: two new seabed noises add ridges, hollows and mounds to the coastal surface, growing with water depth up to about 16 blocks.
+- Icy Seas freeze in floes through the frozen temperature modifier instead of a uniformly frozen biome.
+- Hot spring pools use an irregular lobed shape and are attempted in every Hot Springs chunk instead of 1 in 4.
+- Laced variants of nine supplemental tree families and the vanilla trees that grow in Agartha, chosen at tree placement; Vael ore veins are larger and placed 3 times per chunk over Y 30–110.
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 38.06 | 42.00 | 0.906× |
+| `24680` | 36.77 | 45.75 | 0.804× |
+| `37015` | 38.00 | 42.37 | 0.897× |
+
+Seed `24680` is again the weak spot: vanilla is fastest there, and all three Agartha runs on it fell below 0.85 of that seed's vanilla median. The pooled ratio cleared the gate.
+
+Noise remained the costliest stage, with a median per-run p95 of 16.11 ms (0.1.1: 14.23 ms) and a highest p95 of 17.47 ms, below the 20 ms limit. Median total noise time per run rose from 17.43 to 18.34 s and feature time from 3.72 to 4.07 s. Vanilla's median was 1.5% below the 0.1.1 three-pass run, so part of the change is the machine.
+
+Vanilla's median per-run chunk p95 was 46.52 ms. Its median sampled heap peak was 3.12 GB, compared with Agartha's 3.77 GB.

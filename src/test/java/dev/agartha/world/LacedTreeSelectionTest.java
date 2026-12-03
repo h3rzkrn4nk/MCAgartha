@@ -36,8 +36,9 @@ class LacedTreeSelectionTest {
         boolean violetBiome = List.of("mistwood", "mystic_grove", "dreaming_expanse", "ominous_woods").contains(biome);
         boolean amberBiome = List.of("mistwood", "lush_forest", "woodland_edge", "ominous_woods").contains(biome);
         boolean vael = List.of("spiritwood", "great_tree", "pale", "dreambloom", "duskwood").contains(family) && (violetBiome || marker);
-        boolean amber = List.of("spiritwood", "great_tree", "pale", "duskwood").contains(family)
-                && (amberBiome || (family.equals("great_tree") && marker));
+        boolean amber = List.of("spiritwood", "great_tree", "pale", "duskwood", "dreambloom").contains(family)
+                && (amberBiome || (family.equals("dreambloom") && biome.equals("mystic_grove"))
+                    || (family.equals("great_tree") && marker));
         return vael || amber;
     }
 
@@ -83,11 +84,22 @@ class LacedTreeSelectionTest {
         assertEquals(TARGET, scans.get() / (double) N, TOLERANCE, "scan only after a laced roll");
     }
 
-    @Test void naturalPalmsAreAmberLacedAboutSixtyPercent() {
+    @Test void naturalPalmsAreLacedFortyPercentInEitherColour() {
         RandomSource random = RandomSource.create(11);
-        int amber = 0;
-        for (int i = 0; i < N; i++) if (TropicalPalmFeature.naturalFamily(random).equals("amber_laced_palm")) amber++;
-        assertEquals(TARGET, amber / (double) N, TOLERANCE);
+        Map<String, Integer> counts = new TreeMap<>();
+        for (int i = 0; i < N; i++) counts.merge(TropicalPalmFeature.naturalFamily(random), 1, Integer::sum);
+        assertEquals(java.util.Set.of("palm", "amber_laced_palm", "vael_laced_palm"), counts.keySet());
+        assertEquals(TARGET / 2, counts.get("amber_laced_palm") / (double) N, TOLERANCE);
+        assertEquals(TARGET / 2, counts.get("vael_laced_palm") / (double) N, TOLERANCE);
+    }
+
+    /** Dreambloom's amber form shares Mystic Grove with its violet one; Dreaming Expanse stays violet. */
+    @Test void amberDreambloomGrowsInMysticGrove() {
+        var grove = sample("dreambloom", "mystic_grove", false, 21);
+        assertEquals(TARGET / 2, grove.getOrDefault("amber_laced_dreambloom", 0) / (double) N, TOLERANCE);
+        assertEquals(TARGET / 2, grove.getOrDefault("vael_laced_dreambloom", 0) / (double) N, TOLERANCE);
+        var expanse = sample("dreambloom", "dreaming_expanse", false, 22);
+        assertEquals(0, expanse.getOrDefault("amber_laced_dreambloom", 0));
     }
 
     /** Every tree the selection can return has a configured feature to place. */

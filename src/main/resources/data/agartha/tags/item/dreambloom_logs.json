@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_dreambloom_log",
+    "agartha:amber_laced_dreambloom_wood",
+    "agartha:amber_laced_stripped_dreambloom_log",
+    "agartha:amber_laced_stripped_dreambloom_wood",
     "agartha:dreambloom_log",
     "agartha:dreambloom_wood",
     "agartha:stripped_dreambloom_log",

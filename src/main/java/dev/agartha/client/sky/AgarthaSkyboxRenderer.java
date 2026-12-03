@@ -45,6 +45,8 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static final float SKY_RADIUS = 512.0F;
     private static final float SUN_DISTANCE = 480.0F;
     private static final float SUN_DISC_WIDTH = 154.0F;
+    /** Fixed eastward tilt from overhead. Match SUN_TILT_DEGREES in seam_panoramas.py. */
+    public static final float SUN_TILT_DEGREES = 18.0F;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
     /** Minimum angle (radians) of the far shore's painted horizon below eye level, so the
      *  seam stays behind near terrain even on the ground. */
@@ -79,9 +81,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private final State state;
     private final Matrix4f transform = new Matrix4f();
     private final Vector4f color = new Vector4f();
-    private final Vector3f sunDirection = new Vector3f(0.0F, 1.0F, 0.0F);
     private final Quaternionf sunRotation = new Quaternionf()
-        .rotationTo(new Vector3f(0, 0, 1), sunDirection);
+        .rotationZ((float) Math.toRadians(-SUN_TILT_DEGREES))
+        .rotateX(-(float) Math.PI / 2.0F);
+    private final Vector3f sunDirection = sunRotation.transform(new Vector3f(0.0F, 0.0F, 1.0F));
     private float cycleRed = 1, cycleGreen = 1, cycleBlue = 1;
     private boolean shaderPack;
     /** This frame's downward shift of the shore dome (blocks at sky scale). */
@@ -352,10 +355,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
 
     /** Agartha's night: fades in over ticks 16000-19000, holds, and fades out over 23000-24000. */
     public static float nightProgress(long timeOfDay) {
-        if (timeOfDay < 16_000L) return 0.0F;
-        if (timeOfDay < 19_000L) return smoothstep((timeOfDay - 16_000L) / 3_000.0F);
-        if (timeOfDay < 23_000L) return 1.0F;
-        return 1.0F - smoothstep((timeOfDay - 23_000L) / 1_000.0F);
+        return AgarthaDayCycle.nightProgress(timeOfDay);
     }
 
     /** Shader sun angle in Iris degrees (90 noon, 180 sunset, 270 midnight, 0/360 sunrise).
@@ -365,11 +365,6 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     public static float shaderSunAngle(long timeOfDay, float skyLight) {
         float night = 1.0F - Math.clamp(skyLight, 0.0F, 1.0F);
         return timeOfDay >= 19_000L ? (450.0F - 180.0F * night) % 360.0F : 90.0F + 180.0F * night;
-    }
-
-    private static float smoothstep(float value) {
-        float t = Math.clamp(value, 0.0F, 1.0F);
-        return t * t * (3.0F - 2.0F * t);
     }
 
     private GpuBufferSlice domeTransform(

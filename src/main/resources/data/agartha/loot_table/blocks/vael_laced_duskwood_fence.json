@@ -10,8 +10,34 @@
       ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "agartha:duskwood_fence"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "agartha:vael_laced_duskwood_fence",
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "agartha:duskwood_fence"
+            }
+          ]
         }
       ],
       "rolls": 1.0

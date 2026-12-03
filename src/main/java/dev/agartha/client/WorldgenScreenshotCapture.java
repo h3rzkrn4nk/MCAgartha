@@ -134,9 +134,10 @@ final class WorldgenScreenshotCapture {
         server.execute(() -> {
             try {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerId);
-                ServerLevel level = server.getLevel(AGARTHA_LEVEL);
-                if (player == null || level == null) throw new IllegalStateException("Agartha or player unavailable");
+                if (player == null) throw new IllegalStateException("Player unavailable");
                 for (Shot next : alternatives) {
+                    ServerLevel level = server.getLevel(next.dimension());
+                    if (level == null) throw new IllegalStateException("Dimension unavailable: " + next.dimension());
                     BlockPos position = position(level, next);
                     if (position == null) {
                         Agartha.LOGGER.info("No nearby {} for screenshot seed {}", next.biome(), seed);
@@ -171,6 +172,7 @@ final class WorldgenScreenshotCapture {
     }
 
     private static BlockPos position(ServerLevel level, Shot shot) {
+        if (shot.isMaw()) return mawSeamView(level, shot);
         var key = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, shot.biome()));
         var origin = new BlockPos(shot.x(), 192, shot.z());
         var biomeSource = level.getChunkSource().getGenerator().getBiomeSource();
@@ -189,11 +191,52 @@ final class WorldgenScreenshotCapture {
         return new BlockPos(x, height + shot.elevation(), z);
     }
 
+    /** A view down onto a Maw seam: {@code elevation} blocks above the seam at the Maw's
+     *  centre. Agartha's hub Maw first (every crossing arrives there), else the nearest
+     *  seed-chosen Maw site to the shot's x/z. */
+    private static BlockPos mawSeamView(ServerLevel level, Shot shot) {
+        java.util.List<BlockPos> candidates = new ArrayList<>();
+        if (level.dimension().equals(AGARTHA_LEVEL)) {
+            // The hub Maw is built by the first crossing; build it as a crossing would.
+            BlockPos hub = dev.agartha.crossing.AgarthaCrossing.agarthaHubMaw(level);
+            dev.agartha.world.PolarMawFeature.ensureReturnPlatform(level, hub.getX(), hub.getZ());
+            candidates.add(hub);
+        }
+        BlockPos site = nearestMawSite(level, shot.x(), shot.z());
+        if (site != null) candidates.add(site);
+        for (BlockPos centre : candidates) {
+            level.getChunk(centre.getX() >> 4, centre.getZ() >> 4); // generates the Maw
+            BlockPos seam = new BlockPos(centre.getX(), level.getMinY(), centre.getZ());
+            if (level.getBlockState(seam).getBlock() instanceof dev.agartha.registry.MawSkyViewBlock) {
+                return seam.above(shot.elevation());
+            }
+            Agartha.LOGGER.info("No seam at Maw candidate {} in {}", centre, level.dimension().identifier());
+        }
+        return null;
+    }
+
+    private static BlockPos nearestMawSite(ServerLevel level, int x, int z) {
+        int rate = dev.agartha.world.PolarMawLocator.chance(level);
+        int originX = x >> 4, originZ = z >> 4;
+        for (int ring = 0; ring <= 256; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    int chunkX = originX + dx, chunkZ = originZ + dz;
+                    if (!dev.agartha.world.PolarMawLocator.isMawChunk(level.getSeed(), chunkX, chunkZ, rate)) continue;
+                    int siteX = (chunkX << 4) + 8, siteZ = (chunkZ << 4) + 8;
+                    if (dev.agartha.world.PolarMawFeature.predictSite(level, siteX, siteZ)) return new BlockPos(siteX, 0, siteZ);
+                }
+            }
+        }
+        return null;
+    }
+
     private void captureFrame(RenderFrameEvent.Post event) {
         if (shot == null || positioning || saving) return;
         Minecraft client = Minecraft.getInstance();
         if (client.screen != null || client.getOverlay() != null || client.player == null || client.level == null
-                || !client.level.dimension().equals(AGARTHA_LEVEL)
+                || !client.level.dimension().equals(shot.dimension())
                 || client.player.distanceToSqr(camera.getX() + 0.5, camera.getY(), camera.getZ() + 0.5) > 4) {
             readySince = 0;
             return;
@@ -258,5 +301,15 @@ final class WorldgenScreenshotCapture {
         return false;
     }
 
-    private record Shot(String name, String biome, int x, int z, int time, int elevation, float yaw, float pitch) {}
+    /** A biome view in Agartha, or with biome {@code maw:overworld} / {@code maw:agartha} a
+     *  view down onto a Maw seam in that dimension. */
+    private record Shot(String name, String biome, int x, int z, int time, int elevation, float yaw, float pitch) {
+        boolean isMaw() {
+            return biome.startsWith("maw:");
+        }
+
+        ResourceKey<Level> dimension() {
+            return biome.equals("maw:overworld") ? Level.OVERWORLD : AGARTHA_LEVEL;
+        }
+    }
 }

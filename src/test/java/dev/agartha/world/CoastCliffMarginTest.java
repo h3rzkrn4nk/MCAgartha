@@ -48,7 +48,7 @@ class CoastCliffMarginTest {
     }
 
     @Test void bothSidesOfTheCoastAreRoughlyHalf() {
-        // Coast band: about half cliffs, half beach and shore (tools/coast_band.py).
+        // Coast band: about half cliffs, half beach and shore (dev/generators/coast_band.py).
         var s = new BiomeTestData.Samples(53);
         int cliffs = 0, n = 200_000;
         for (int i = 0; i < n; i++)

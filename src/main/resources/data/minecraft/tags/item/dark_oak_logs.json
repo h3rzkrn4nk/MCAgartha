@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:amber_laced_dark_oak_log",
+    "agartha:amber_laced_dark_oak_wood",
+    "agartha:amber_laced_stripped_dark_oak_log",
+    "agartha:amber_laced_stripped_dark_oak_wood",
+    "agartha:vael_laced_dark_oak_log",
+    "agartha:vael_laced_dark_oak_wood",
+    "agartha:vael_laced_stripped_dark_oak_log",
+    "agartha:vael_laced_stripped_dark_oak_wood"
+  ]
+}

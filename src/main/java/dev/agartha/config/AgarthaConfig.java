@@ -10,6 +10,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue CUSTOM_SKYBOX;
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
+    public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
 
     static {
@@ -27,6 +28,10 @@ public final class AgarthaConfig {
         CROSSING_EFFECTS = builder
                 .comment("Crossing and maw visual effects: fog, camera motion, overlays and particles.")
                 .define("crossing_effects", true);
+        SEAM_PORTAL = builder
+                .comment("Polar Maw seams are a window up the other side's Maw to its sky,",
+                        "instead of a flat painting. The painting stays under shader packs.")
+                .define("seam_portal", true);
         builder.pop();
         SPEC = builder.build();
 
@@ -56,6 +61,10 @@ public final class AgarthaConfig {
 
     public static boolean crossingEffects() {
         return CROSSING_EFFECTS.get();
+    }
+
+    public static boolean seamPortal() {
+        return SEAM_PORTAL.get();
     }
 
     public static boolean debugCrossingBlock() {

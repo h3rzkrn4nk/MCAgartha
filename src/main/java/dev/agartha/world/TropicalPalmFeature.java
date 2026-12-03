@@ -50,8 +50,9 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
         this.saplingFamily = saplingFamily;
     }
 
-    public static TropicalPalmFeature fromSapling(boolean amber) {
-        return new TropicalPalmFeature(NoneFeatureConfiguration.CODEC, null, amber ? "amber_laced_palm" : "palm");
+    /** The growth of a planted {@code family} sapling: palm, amber_laced_palm or vael_laced_palm. */
+    public static TropicalPalmFeature fromSapling(String family) {
+        return new TropicalPalmFeature(NoneFeatureConfiguration.CODEC, null, family);
     }
 
     @Override
@@ -185,9 +186,10 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
         }
     }
 
-    /** A natural palm is an Amber-laced palm 2 times in 5, as other laced trees are. */
+    /** A natural palm is laced 2 times in 5, as other laced trees are: Amber or Violet evenly. */
     static String naturalFamily(net.minecraft.util.RandomSource random) {
-        return random.nextInt(5) < LacedTreeFeature.LACED_IN_FIVE ? "amber_laced_palm" : "palm";
+        if (random.nextInt(5) >= LacedTreeFeature.LACED_IN_FIVE) return "palm";
+        return random.nextBoolean() ? "amber_laced_palm" : "vael_laced_palm";
     }
 
     private static boolean reject(String reason){dev.agartha.validation.FeatureEvidence.record("palm_reject/"+reason,false);return false;}
@@ -197,8 +199,8 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
     }
 
     private static BlockState palmState(FeaturePlaceContext<NoneFeatureConfiguration> context, String family, String part) {
-        // Match the guide's 45% crystal mix for rare natural and cultivated amber palms.
-        String selected = family.equals("amber_laced_palm") && context.random().nextInt(100)<45 ? family : "palm";
+        // Match the guide's 45% crystal mix for natural and cultivated laced palms.
+        String selected = !family.equals("palm") && context.random().nextInt(100)<45 ? family : "palm";
         return dev.agartha.registry.AgarthaFlora.block(selected+"_"+part).defaultBlockState();
     }
 }

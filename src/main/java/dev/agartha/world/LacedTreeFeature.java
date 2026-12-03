@@ -21,11 +21,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
     /** Share of trees that become a laced variant wherever one is allowed. */
     static final int LACED_IN_FIVE = 2;
-    private static final Set<String> VIOLET_BIOMES = Set.of("mistwood","mystic_grove","dreaming_expanse","ominous_woods");
-    private static final Set<String> AMBER_BIOMES = Set.of("mistwood","lush_forest","woodland_edge","ominous_woods");
+    static final Set<String> VIOLET_BIOMES = Set.of("mistwood","mystic_grove","dreaming_expanse","ominous_woods");
+    static final Set<String> AMBER_BIOMES = Set.of("mistwood","lush_forest","woodland_edge","ominous_woods");
     private static final Set<String> SPIRITWOOD_GROVE_BIOMES = Set.of("lush_forest","woodland_edge","mystic_grove");
     private static final Set<String> VIOLET = Set.of("spiritwood","great_tree","pale","dreambloom","duskwood");
-    private static final Set<String> AMBER = Set.of("spiritwood","great_tree","pale","duskwood");
+    private static final Set<String> AMBER = Set.of("spiritwood","great_tree","pale","duskwood","dreambloom");
     private static final TagKey<Block> MARKERS = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath("agartha","leyline_markers"));
     private final String family;
@@ -54,7 +54,9 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         boolean laced = (VIOLET.contains(family) || AMBER.contains(family)) && random.nextInt(5) < LACED_IN_FIVE;
         if (laced) {
             boolean vael = VIOLET.contains(family) && VIOLET_BIOMES.contains(biome);
-            boolean amber = AMBER.contains(family) && AMBER_BIOMES.contains(biome);
+            // Dreambloom grows only in violet country; its amber form shares Mystic Grove.
+            boolean amber = AMBER.contains(family) && (AMBER_BIOMES.contains(biome)
+                    || family.equals("dreambloom") && biome.equals("mystic_grove"));
             boolean needsMarker = (VIOLET.contains(family) && !vael) || (family.equals("great_tree") && !amber);
             if (needsMarker && marker.getAsBoolean()) {
                 vael = VIOLET.contains(family);

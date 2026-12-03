@@ -10,17 +10,50 @@
       ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "conditions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "block": "agartha:vael_laced_spiritwood_door",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "half": "lower"
-              }
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "agartha:vael_laced_spiritwood_door",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "name": "agartha:vael_laced_spiritwood_door"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "agartha:vael_laced_spiritwood_door",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "half": "lower"
+                  }
+                }
+              ],
+              "name": "agartha:spiritwood_door"
             }
-          ],
-          "name": "agartha:spiritwood_door"
+          ]
         }
       ],
       "rolls": 1.0

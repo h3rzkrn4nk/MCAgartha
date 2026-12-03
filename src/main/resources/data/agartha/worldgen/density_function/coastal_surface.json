@@ -2,8 +2,8 @@
   "type": "agartha:cache_column",
   "argument": {
     "type": "minecraft:add",
-    "argument1": "agartha:ocean_bathymetry",
-    "argument2": "agartha:coastal_bank"
+    "argument1": "agartha:seabed_base",
+    "argument2": "agartha:ocean_relief"
   },
   "name": "coastal_surface"
 }

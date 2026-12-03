@@ -51,11 +51,14 @@ cp -a \
     "$ROOT/tools/test_benchmark_worldgen.py" \
     "$ROOT/tools/package_release.sh" \
     "$ROOT/tools/feature_order.py" \
-    "$ROOT/tools/generate_recipe_advancements.py" \
-    "$ROOT/tools/generate_polar_compass.py" \
     "$ROOT/tools/sample_screenshots.py" \
     "$ROOT/tools/compress_screenshots.py" \
     "$DESTINATION/tools/"
+mkdir -p "$DESTINATION/dev/generators"
+cp -a \
+    "$ROOT/dev/generators/generate_recipe_advancements.py" \
+    "$ROOT/dev/generators/generate_polar_compass.py" \
+    "$DESTINATION/dev/generators/"
 mkdir -p "$DESTINATION/tools/lod-instance"
 cp -a \
     "$ROOT/tools/lod-instance/sync" \

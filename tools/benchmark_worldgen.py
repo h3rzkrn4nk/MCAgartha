@@ -337,7 +337,8 @@ def main():
         environment["warmup"]["shape"] = environment["measurement"]["shape"] = "1x1 chunk (smoke only)"
     environment["java_binary_sha256"] = digest(java)
     files = [*ROOT.joinpath("src").rglob("*"), ROOT / "build.gradle", ROOT / "gradle.properties",
-             *ROOT.joinpath("tools").glob("*.py"), *ROOT.joinpath("tools").glob("*.sh")]
+             *ROOT.joinpath("tools").glob("*.py"), *ROOT.joinpath("tools").glob("*.sh"),
+             *ROOT.joinpath("dev/generators").glob("*.py")]
     environment["source_sha256"] = {str(p.relative_to(ROOT)): digest(p) for p in files if p.is_file()}
     (out / "environment.json").write_text(json.dumps(environment, indent=2))
     # Compile only the dependency-free instrument before vanilla. No Agartha build yet.

@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_crimsonmaple_log",
+    "agartha:amber_laced_crimsonmaple_wood",
+    "agartha:amber_laced_stripped_crimsonmaple_log",
+    "agartha:amber_laced_stripped_crimsonmaple_wood",
     "agartha:crimsonmaple_log",
     "agartha:crimsonmaple_wood",
     "agartha:stripped_crimsonmaple_log",
-    "agartha:stripped_crimsonmaple_wood"
+    "agartha:stripped_crimsonmaple_wood",
+    "agartha:vael_laced_crimsonmaple_log",
+    "agartha:vael_laced_crimsonmaple_wood",
+    "agartha:vael_laced_stripped_crimsonmaple_log",
+    "agartha:vael_laced_stripped_crimsonmaple_wood"
   ]
 }

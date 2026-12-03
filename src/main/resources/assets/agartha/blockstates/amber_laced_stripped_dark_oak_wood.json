@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "agartha:block/amber_laced_stripped_dark_oak_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "agartha:block/amber_laced_stripped_dark_oak_wood"
+    },
+    "axis=z": {
+      "model": "agartha:block/amber_laced_stripped_dark_oak_wood",
+      "x": 90
+    }
+  }
+}

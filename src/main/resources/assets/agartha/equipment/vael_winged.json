@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:vael_robes"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "agartha:vael_wings"
+      }
+    ]
+  }
+}

@@ -36,7 +36,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             Registries.BIOME,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "frostspire_ranges")
     );
-    private static final int SMALL_OPENING_RADIUS = 2;
+    public static final int SMALL_OPENING_RADIUS = 2;
     public static final int LARGE_OPENING_RADIUS = 9;
     private static final int TWISTED_TUNNEL_RADIUS = 3;
     private static final int TWISTED_TUNNEL_CARVE_RADIUS = 3;
@@ -51,8 +51,6 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             3, LEGACY_TWISTED_STAIR_RADIUS + 2, 6, 9, LARGE_OPENING_RADIUS + 1, 11, 12, 13
     };
     public static final int FLIP_LEVEL_BLOCK_OFFSET = 24;
-    private static final int FLIP_ECHO_BOTTOM_OFFSET = 1;
-    private static final int FLIP_ECHO_HEIGHT = FLIP_LEVEL_BLOCK_OFFSET - FLIP_ECHO_BOTTOM_OFFSET;
     public static final int RETURN_PLATFORM_BLOCK_OFFSET = FLIP_LEVEL_BLOCK_OFFSET + 20;
     public static final int RETURN_PLATFORM_TOP_OFFSET = RETURN_PLATFORM_BLOCK_OFFSET + 1;
     public static final int MAW_FOG_HEIGHT_OFFSET = RETURN_PLATFORM_TOP_OFFSET + 3;
@@ -341,12 +339,34 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         int minY = level.getMinY();
         int surfaceY = marker.surfaceY();
         boolean mirrored = level.dimension().equals(AGARTHA_LEVEL);
+        int radius = Math.max(openingRadius(marker.type(), minY, minY, surfaceY, mirrored),
+                openingRadius(marker.type(), minY, minY, surfaceY, !mirrored));
+        BlockPos seamCentre = new BlockPos(x, minY, z);
+        BlockState centre = level.getBlockState(seamCentre);
+        int viewRadius = mawViewCentreRadius(centre);
+        boolean crustglassRim = Direction.Plane.HORIZONTAL.stream().anyMatch(direction ->
+                level.getBlockState(seamCentre.relative(direction, radius + 1)).is(AgarthaBlocks.CRUSTGLASS));
+        if ((centre.isAir() || viewRadius != 0) && (viewRadius != radius || crustglassRim)) {
+            placeMawView(level, x, z, minY, radius, mirrored);
+        }
         double temperature = mawWallTemperature(level, x, z, surfaceY);
         if (marker.type() == MawType.TWISTED
                 && marker.markerRadius() == LEGACY_TWISTED_STAIR_RADIUS + 2) {
             buildTwistedCave(level, x, z, minY, surfaceY, mirrored, true, temperature);
         }
-        buildFlipEcho(level, x, z, minY, surfaceY, marker.type(), mirrored, temperature);
+    }
+
+    /** Radius encoded by a Maw view tile, or zero for any other block. */
+    public static int mawViewRadius(BlockState state) {
+        if (!(state.getBlock() instanceof MawSkyViewBlock)) return 0;
+        return state.is(AgarthaBlocks.MAW_SKY_AGARTHA_WIDE) || state.is(AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE)
+                ? LARGE_OPENING_RADIUS : SMALL_OPENING_RADIUS;
+    }
+
+    public static int mawViewCentreRadius(BlockState state) {
+        int radius = mawViewRadius(state);
+        return radius != 0 && state.getValue(MawSkyViewBlock.TILE_X) == radius
+                && state.getValue(MawSkyViewBlock.TILE_Z) == radius ? radius : 0;
     }
 
     private static MawMarker findMawMarker(ServerLevel level, int x, int z) {
@@ -369,7 +389,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
 
     /** How far below the column's surface a marker pillar's top may be buried (uphill ground
      *  above a pillar). Pillars stand at surfaceY - 1 .. surfaceY + 4 or lower, never near
-     *  the flip echo at the world bottom. */
+     *  the world bottom. */
     private static final int MARKER_SCAN_DEPTH = 40;
 
     /** Y of the top Maw standing stone in the column, scanning down from the surface, or
@@ -455,6 +475,10 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
                     : (rimRadius == 6 ? MawType.LARGE : MawType.INVERSE_LARGE);
         }
         return MawType.CURRENT;
+    }
+
+    public static boolean hasLegacyMawRim(ServerLevel level, int x, int z) {
+        return completeRimRadius(level, x, level.getMinY(), z, new int[]{3, 6, LARGE_OPENING_RADIUS + 1}) != 0;
     }
 
     private static int completeRimRadius(ServerLevel level, int x, int y, int z, int[] candidates) {
@@ -544,42 +568,44 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        for (int dx = -rimRadius; dx <= rimRadius; dx++) {
-            for (int dz = -rimRadius; dz <= rimRadius; dz++) {
-                if (Math.max(Math.abs(dx), Math.abs(dz)) == rimRadius) {
-                    level.setBlock(
-                            new BlockPos(x + dx, minY, z + dz),
-                            AgarthaBlocks.CRUSTGLASS.get().defaultBlockState(),
-                            2
-                    );
-                }
+        placeMawView(level, x, z, minY, rimRadius - 1, mirrored);
+        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
+        placeReturnPlatform(level, x, z);
+    }
+
+    /** Give the whole opening a view surface, with a solid base underneath the shaft walls. */
+    private static void placeMawView(WorldGenLevel level, int x, int z, int minY, int radius, boolean mirrored) {
+        int rim = radius + 1;
+        for (int offset = -rim; offset <= rim; offset++) {
+            level.setBlock(new BlockPos(x + offset, minY, z - rim), Blocks.PACKED_ICE.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(x + offset, minY, z + rim), Blocks.PACKED_ICE.defaultBlockState(), 2);
+            if (Math.abs(offset) < rim) {
+                level.setBlock(new BlockPos(x - rim, minY, z + offset), Blocks.PACKED_ICE.defaultBlockState(), 2);
+                level.setBlock(new BlockPos(x + rim, minY, z + offset), Blocks.PACKED_ICE.defaultBlockState(), 2);
             }
         }
-        boolean wideSkyView = reflectedBottomRadius > SMALL_OPENING_RADIUS;
+        boolean wideSkyView = radius > SMALL_OPENING_RADIUS;
         BlockState skyView = mirrored
                 ? (wideSkyView ? AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE : AgarthaBlocks.MAW_SKY_OVERWORLD_NARROW)
                         .get().defaultBlockState()
                 : (wideSkyView ? AgarthaBlocks.MAW_SKY_AGARTHA_WIDE : AgarthaBlocks.MAW_SKY_AGARTHA_NARROW)
                         .get().defaultBlockState();
-        for (int tileX = 0; tileX <= reflectedBottomRadius * 2; tileX++) {
-            for (int tileZ = 0; tileZ <= reflectedBottomRadius * 2; tileZ++) {
+        for (int tileX = 0; tileX <= radius * 2; tileX++) {
+            for (int tileZ = 0; tileZ <= radius * 2; tileZ++) {
                 BlockState tileState = skyView
                         .setValue(MawSkyViewBlock.TILE_X, tileX)
                         .setValue(MawSkyViewBlock.TILE_Z, tileZ);
                 level.setBlock(
                         new BlockPos(
-                                x + tileX - reflectedBottomRadius,
+                                x + tileX - radius,
                                 minY,
-                                z + tileZ - reflectedBottomRadius
+                                z + tileZ - radius
                         ),
                         tileState,
                         2
                 );
             }
         }
-        buildFlipEcho(level, x, z, minY, surfaceY, shape, mirrored, temperature);
-        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
-        placeReturnPlatform(level, x, z);
     }
 
     /** Terrain heights around a Maw, from the noise terrain (before trees, ice spikes and the
@@ -682,61 +708,6 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-    }
-
-    private static void buildFlipEcho(
-            WorldGenLevel level,
-            int x,
-            int z,
-            int minY,
-            int surfaceY,
-            MawType shape,
-            boolean mirrored,
-            double temperature
-    ) {
-        int echoBottom = minY + FLIP_ECHO_BOTTOM_OFFSET;
-        int echoTop = echoBottom + FLIP_ECHO_HEIGHT;
-        BlockState standingStone = AgarthaBlocks.MAW_STANDING_STONE.get()
-                .defaultBlockState()
-                .setValue(AgarthaBlocks.MAW_TYPE, shape.markerId());
-
-        for (int y = echoBottom; y <= echoTop; y++) {
-            int currentRadius = openingRadius(shape, y, minY, surfaceY, mirrored);
-            int echoRadius = flipEchoRadius(shape, y, minY, echoBottom, echoTop, surfaceY, mirrored);
-            int outerRadius = Math.max(currentRadius, echoRadius) + 1;
-            for (int dx = -outerRadius; dx <= outerRadius; dx++) {
-                for (int dz = -outerRadius; dz <= outerRadius; dz++) {
-                    int distance = Math.max(Math.abs(dx), Math.abs(dz));
-                    BlockPos pos = new BlockPos(x + dx, y, z + dz);
-                    if (distance <= echoRadius) {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-                    } else if (distance == echoRadius + 1) {
-                        int layer = y - echoBottom;
-                        BlockState wall = layer == 0 || layer == echoTop - echoBottom
-                                ? AgarthaBlocks.CRUSTGLASS.get().defaultBlockState()
-                                : layer % 4 == 2 ? standingStone : mawWallState(pos, minY, surfaceY, temperature);
-                        level.setBlock(pos, wall, 2);
-                    } else if (distance <= currentRadius) {
-                        level.setBlock(pos, mawWallState(pos, minY, surfaceY, temperature), 2);
-                    }
-                }
-            }
-        }
-    }
-
-    private static int flipEchoRadius(
-            MawType shape,
-            int y,
-            int minY,
-            int echoBottom,
-            int echoTop,
-            int surfaceY,
-            boolean mirrored
-    ) {
-        int seamRadius = openingRadius(shape, minY, minY, surfaceY, !mirrored);
-        int flipRadius = openingRadius(shape, echoTop, minY, surfaceY, mirrored);
-        double progress = (y - echoBottom) / (double) (echoTop - echoBottom);
-        return (int) Math.round(seamRadius + (flipRadius - seamRadius) * progress);
     }
 
     private static void placeReturnPlatform(WorldGenLevel level, int x, int z) {

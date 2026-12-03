@@ -21,8 +21,8 @@ public final class AgarthaWorldgenFeatures {
         FEATURES.register("tropical_palm", () -> profiled("tropical_palm", new TropicalPalmFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("shore_palm", () -> profiled("shore_palm", new TropicalPalmFeature(NoneFeatureConfiguration.CODEC, false)));
         FEATURES.register("inland_palm", () -> profiled("inland_palm", new TropicalPalmFeature(NoneFeatureConfiguration.CODEC, true)));
-        FEATURES.register("palm_growth", () -> profiled("palm_growth", TropicalPalmFeature.fromSapling(false)));
-        FEATURES.register("amber_laced_palm_growth", () -> profiled("amber_laced_palm_growth", TropicalPalmFeature.fromSapling(true)));
+        for (String palm : new String[]{"palm", "amber_laced_palm", "vael_laced_palm"})
+            FEATURES.register(palm+"_growth", () -> profiled(palm+"_growth", TropicalPalmFeature.fromSapling(palm)));
         FEATURES.register("volcano_caldera", () -> profiled("volcano_caldera", new VolcanoCalderaFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("hot_spring_pools", () -> profiled("hot_spring_pools", new HotSpringPoolFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("geyser", () -> profiled("geyser", new GeyserFeature(NoneFeatureConfiguration.CODEC)));

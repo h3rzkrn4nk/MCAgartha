@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_sinterwood_log",
+    "agartha:amber_laced_sinterwood_wood",
+    "agartha:amber_laced_stripped_sinterwood_log",
+    "agartha:amber_laced_stripped_sinterwood_wood",
     "agartha:sinterwood_log",
     "agartha:sinterwood_wood",
     "agartha:stripped_sinterwood_log",
-    "agartha:stripped_sinterwood_wood"
+    "agartha:stripped_sinterwood_wood",
+    "agartha:vael_laced_sinterwood_log",
+    "agartha:vael_laced_sinterwood_wood",
+    "agartha:vael_laced_stripped_sinterwood_log",
+    "agartha:vael_laced_stripped_sinterwood_wood"
   ]
 }

@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_bonewood_log",
+    "agartha:amber_laced_bonewood_wood",
+    "agartha:amber_laced_stripped_bonewood_log",
+    "agartha:amber_laced_stripped_bonewood_wood",
     "agartha:bonewood_log",
     "agartha:bonewood_wood",
     "agartha:stripped_bonewood_log",
-    "agartha:stripped_bonewood_wood"
+    "agartha:stripped_bonewood_wood",
+    "agartha:vael_laced_bonewood_log",
+    "agartha:vael_laced_bonewood_wood",
+    "agartha:vael_laced_stripped_bonewood_log",
+    "agartha:vael_laced_stripped_bonewood_wood"
   ]
 }

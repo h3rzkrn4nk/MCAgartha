@@ -9,20 +9,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class GeyserFeature extends HotSpringPoolFeature {
     public GeyserFeature(com.mojang.serialization.Codec<NoneFeatureConfiguration> codec) { super(codec); }
 
-    /** The pool preflight needs near-flat ground for the whole basin, which rolling
-     *  Hot Springs terrain rarely offers at one random point: try a few spots nearby. */
-    @Override public boolean place(net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (super.place(context)) return true;
-        var random = context.random();
-        var origin = context.origin();
-        for (int i = 0; i < 5; i++) {
-            int x = (origin.getX() & ~15) + random.nextInt(16), z = (origin.getZ() & ~15) + random.nextInt(16);
-            BlockPos at = new BlockPos(x, origin.getY(), z);
-            if (super.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(context.topFeature(),
-                    context.level(), context.chunkGenerator(), random, at, context.config()))) return true;
-        }
-        return false;
-    }
+    /** The basin preflight needs near-flat ground, which rolling Hot Springs terrain
+     *  rarely offers at one random point: geysers try more spots than plain pools. */
+    @Override protected int retries() { return 5; }
 
     @Override protected int extraRadius(net.minecraft.util.RandomSource random) { return random.nextInt(3); }
 

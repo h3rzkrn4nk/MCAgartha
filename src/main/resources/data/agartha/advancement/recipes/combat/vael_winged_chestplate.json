@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:vael_winged_chestplate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vael_chestplate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vael_chestplate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vael_chestplate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:vael_winged_chestplate"
+    ]
+  }
+}
