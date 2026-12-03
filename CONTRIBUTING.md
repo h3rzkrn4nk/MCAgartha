@@ -1,10 +1,10 @@
 # Contributing to Agartha
 
-Use this GitHub repository for bug reports, feature requests, build proposals, and reviews. Open an [issue](https://github.com/LucasTippelt/MCAgartha/issues) to report or discuss an idea. Open a [pull request](https://github.com/LucasTippelt/MCAgartha/pulls) when you have changes to review. Keep follow-up discussion and attachments on the relevant issue or pull request so contributors can find them.
+Use this public release GitHub repository for bug reports, feature requests, build proposals, and reviews. Open an [issue](https://github.com/LucasTippelt/MCAgartha/issues) to report or discuss an idea. Open a [pull request](https://github.com/LucasTippelt/MCAgartha/pulls) when you have changes to review. Keep follow-up discussion and attachments on the relevant issue or pull request so contributors can find them.
 
 ## Join the project
 
-If you’d like to contribute regularly, open a GitHub issue titled `Join the project: <your area>`. Introduce yourself briefly, say what you’d like to work on, and link to any relevant examples you’d like to share. Builders, coders, artists, playtesters, and documentation contributors are welcome.
+If you’d like to contribute regularly, open a GitHub issue titled `Join the project: <your area>`. Introduce yourself briefly, say what you’d like to work on, and link to any relevant examples you’d like to share (if you have any). Builders, coders, artists, playtesters, writers and documentation contributors are welcome.
 
 If you already see an issue you’d like to work on, comment there with what you plan to tackle and any questions. You can also start with a small pull request. Use the issue or pull request to agree on scope, share progress, and ask for feedback.
 
@@ -29,7 +29,7 @@ Open an issue and describe what you want the player to experience, where it fits
 
 ## Contribute a build
 
-Use an issue to propose a landmark, ruin, interior, encounter space, or other build. Include:
+Use an issue to propose a landmark, ruin, interior, encounter space, or other build. You can also use an issue to ask about which structures are planned. Include:
 
 - The intended biome or region, the build's purpose, and its approximate footprint and height.
 - Screenshots from several angles, with entrances, interiors, and player routes visible where applicable.
