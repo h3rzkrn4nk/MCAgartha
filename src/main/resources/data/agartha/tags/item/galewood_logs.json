@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_galewood_log",
+    "agartha:amber_laced_galewood_wood",
+    "agartha:amber_laced_stripped_galewood_log",
+    "agartha:amber_laced_stripped_galewood_wood",
     "agartha:galewood_log",
     "agartha:galewood_wood",
     "agartha:stripped_galewood_log",
-    "agartha:stripped_galewood_wood"
+    "agartha:stripped_galewood_wood",
+    "agartha:vael_laced_galewood_log",
+    "agartha:vael_laced_galewood_wood",
+    "agartha:vael_laced_stripped_galewood_log",
+    "agartha:vael_laced_stripped_galewood_wood"
   ]
 }

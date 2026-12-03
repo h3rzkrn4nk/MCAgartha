@@ -69,12 +69,17 @@ import org.joml.Vector4f;
  * into the seam continues upward on the far side: up the far Maw's shaft. The view is the one
  * from the far return pad, where a crossing arrives: the shader traces the shaft from the
  * pad's top upward, block layer by block layer (packed ice walls), and, where the ray clears
- * the top, looks up a pre-rendered panorama of the far side's sky. The sky is
- * effectively at infinity, so a direction lookup is exact for it. Day and night panoramas
+ * them, looks up a pre-rendered panorama of the far side's sky. Day and night panoramas
  * are crossfaded by the shared clock (SeamSky).
  *
+ * <p>The view is not strictly the real one: a true window down a deep shaft would show only
+ * a speck of sky straight overhead. Only the shaft's lowest {@link #SHOWN_SHAFT_LAYERS}
+ * layers are drawn, fading into the sky, and the sky is spread like a wide-angle lens
+ * ({@link #SKY_SPREAD}), so a seam shows a broad piece of the far sky.
+ *
  * <p>The far Maw is the near one's mirror image, as PolarMawFeature builds them: its bottom
- * opening is the tile square, and its top is as wide as the near shaft's bottom. Its layers
+ * opening is narrow when the near shaft's bottom is wide, and its top is as wide as
+ * the near shaft's bottom. The tiles cover the wider opening of the two shafts. Its layers
  * are lit as the near shaft's layers at the same height (SeamLight), through the lightmap as
  * terrain is, so the two halves of the view match. Its depth is not known on this side;
  * {@link #FAR_DEPTH} stands in for it.
@@ -116,6 +121,16 @@ public final class SeamPortalRenderer {
     /** Where the view up the far Maw starts: the top of its return pad, this many blocks
      *  above the far seam block's base. */
     static final int VIEW_HEIGHT = PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET;
+    /** Layers of the far shaft drawn above the return pad. The whole shaft would close the
+     *  sky down to a few degrees overhead; above these layers the view is open sky. */
+    static final int SHOWN_SHAFT_LAYERS = 16;
+    /** The top layers of the shown shaft, over which its walls fade into the sky. */
+    static final int SHAFT_FADE_LAYERS = 8;
+    /** Wide-angle spread of the far sky: the horizontal part of a direction is multiplied by
+     *  this before the panorama lookup. A seam seen from the near return pad spans about
+     *  3 degrees either side of straight up; spread, about 19, enough to show the Black Sun
+     *  (18 degrees from overhead) and the far shore around it. */
+    static final float SKY_SPREAD = 6.0F;
     private static final Identifier WALL_SPRITE = Identifier.withDefaultNamespace("block/packed_ice");
 
     /** Where the near light is read: two blocks east of the centre column, inside every
@@ -249,18 +264,18 @@ public final class SeamPortalRenderer {
      * Radius of the far Maw's top opening. The far Maw is this one mirrored, so its top is as
      * wide as this shaft just above the seam: measured from the centre column out to the
      * walls. Where that cannot be read (a neighbouring chunk not loaded, a centre that is no
-     * shaft) the far shaft keeps its bottom width.
+     * shaft) the far shaft takes the width of the view tiles.
      */
     static int farTopRadius(ClientLevel level, SeamTiles.Shaft shaft, int minY) {
         BlockPos centre = new BlockPos(shaft.centreX(), minY + 1, shaft.centreZ());
-        if (!level.hasChunkAt(centre) || !level.getBlockState(centre).isAir()) return shaft.bottomRadius();
+        if (!level.hasChunkAt(centre) || !level.getBlockState(centre).isAir()) return shaft.viewRadius();
         int radius = Integer.MAX_VALUE;
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             int open = 0;
             BlockPos.MutableBlockPos pos = centre.mutable();
             while (open <= PolarMawFeature.LARGE_OPENING_RADIUS) {
                 pos.move(direction);
-                if (!level.hasChunkAt(pos)) return shaft.bottomRadius();
+                if (!level.hasChunkAt(pos)) return shaft.viewRadius();
                 if (!level.getBlockState(pos).isAir()) break;
                 open++;
             }
@@ -365,13 +380,14 @@ public final class SeamPortalRenderer {
     /**
      * One far shaft's parameters, passed in TextureMat (seam_portal.fsh reads its columns):
      * (depth, view height, unused, light 0), the wall sprite's atlas rectangle (u0, v0, u1,
-     * v1), an unused column, and (light 1-4): the packed SeamLight samples.
+     * v1), (shaft layers shown, fade layers, sky spread, unused), and (light 1-4): the packed
+     * SeamLight samples.
      */
     private static Matrix4f shaftParameters(TextureAtlasSprite wall, float[] light) {
         return new Matrix4f(
                 new Vector4f(FAR_DEPTH, VIEW_HEIGHT, 0.0F, light[0]),
                 new Vector4f(wall.getU0(), wall.getV0(), wall.getU1(), wall.getV1()),
-                new Vector4f(),
+                new Vector4f(SHOWN_SHAFT_LAYERS, SHAFT_FADE_LAYERS, SKY_SPREAD, 0.0F),
                 new Vector4f(light[1], light[2], light[3], light[4]));
     }
 
@@ -412,7 +428,8 @@ public final class SeamPortalRenderer {
             int vertexSize = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
             float centreU = shaft.centreX() - (chunkX << 4) + 0.5F;
             float centreV = shaft.centreZ() - (chunkZ << 4) + 0.5F;
-            int bottom = shaft.bottomRadius();
+            int bottom = topRadius > PolarMawFeature.SMALL_OPENING_RADIUS
+                    ? PolarMawFeature.SMALL_OPENING_RADIUS : shaft.viewRadius();
             try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(runs.size() * 4 * vertexSize)) {
                 BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int[] run : runs) {
@@ -436,9 +453,9 @@ public final class SeamPortalRenderer {
         static SeamChunk build(int chunkX, int chunkZ, SeamTiles tiles, Map<SeamTiles.Shaft, Integer> tops) {
             List<ShaftMesh> meshes = new ArrayList<>();
             tiles.agartha().forEach((shaft, bits) -> meshes.add(
-                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.bottomRadius()), true)));
+                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.viewRadius()), true)));
             tiles.overworld().forEach((shaft, bits) -> meshes.add(
-                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.bottomRadius()), false)));
+                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.viewRadius()), false)));
             return new SeamChunk(chunkX, chunkZ, tiles, tops, meshes);
         }
 

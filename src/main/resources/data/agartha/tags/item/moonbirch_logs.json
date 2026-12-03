@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_moonbirch_log",
+    "agartha:amber_laced_moonbirch_wood",
+    "agartha:amber_laced_stripped_moonbirch_log",
+    "agartha:amber_laced_stripped_moonbirch_wood",
     "agartha:moonbirch_log",
     "agartha:moonbirch_wood",
     "agartha:stripped_moonbirch_log",
-    "agartha:stripped_moonbirch_wood"
+    "agartha:stripped_moonbirch_wood",
+    "agartha:vael_laced_moonbirch_log",
+    "agartha:vael_laced_moonbirch_wood",
+    "agartha:vael_laced_stripped_moonbirch_log",
+    "agartha:vael_laced_stripped_moonbirch_wood"
   ]
 }

@@ -10,8 +10,34 @@
       ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "agartha:duskwood_pressure_plate"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "agartha:vael_laced_duskwood_pressure_plate",
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "agartha:duskwood_pressure_plate"
+            }
+          ]
         }
       ],
       "rolls": 1.0

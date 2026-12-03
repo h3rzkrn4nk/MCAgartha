@@ -45,6 +45,8 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static final float SKY_RADIUS = 512.0F;
     private static final float SUN_DISTANCE = 480.0F;
     private static final float SUN_DISC_WIDTH = 154.0F;
+    /** Fixed eastward tilt from overhead. Match SUN_TILT_DEGREES in seam_panoramas.py. */
+    public static final float SUN_TILT_DEGREES = 18.0F;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
     /** Minimum angle (radians) of the far shore's painted horizon below eye level, so the
      *  seam stays behind near terrain even on the ground. */
@@ -79,9 +81,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private final State state;
     private final Matrix4f transform = new Matrix4f();
     private final Vector4f color = new Vector4f();
-    private final Vector3f sunDirection = new Vector3f(0.0F, 1.0F, 0.0F);
     private final Quaternionf sunRotation = new Quaternionf()
-        .rotationTo(new Vector3f(0, 0, 1), sunDirection);
+        .rotationZ((float) Math.toRadians(-SUN_TILT_DEGREES))
+        .rotateX(-(float) Math.PI / 2.0F);
+    private final Vector3f sunDirection = sunRotation.transform(new Vector3f(0.0F, 0.0F, 1.0F));
     private float cycleRed = 1, cycleGreen = 1, cycleBlue = 1;
     private boolean shaderPack;
     /** This frame's downward shift of the shore dome (blocks at sky scale). */

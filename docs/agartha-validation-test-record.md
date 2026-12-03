@@ -878,3 +878,57 @@ Raw [summary.json](../run/validation/benchmark_20261203T115426Z_259396/summary.j
 | agartha | 37015 | 3 | 1089 | 0 | 36.533 | 27.370 | 48.349 | 103.08/3.55 | 1:09.17 |
 | agartha | 37015 | 4 | 1089 | 0 | 37.867 | 26.405 | 46.465 | 102.04/3.4 | 1:07.69 |
 | agartha | 37015 | 5 | 1089 | 0 | 37.023 | 27.008 | 47.795 | 101.43/3.34 | 1:07.74 |
+
+### Benchmark evidence benchmark_20261203T150355Z_393352
+
+Performance gate: {"eligible": true, "passed": true, "sample_passed": true, "agartha_to_vanilla_median_throughput": 0.8793746000960336, "minimum_ratio": 0.85, "maximum_stage_p95_ms": 20, "failing_runs": [{"seed": 24680, "run": 1, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 18825.489124, "average_ms": 13.751270360847334, "max_ms": 75.721173, "p95_ms": 16.908013}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 5162.491772, "average_ms": 3.3941431768573307, "max_ms": 24.4947, "p95_ms": 6.612229}, {"name": "surface", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 4299.19775, "average_ms": 3.1403928049671297, "max_ms": 70.395733, "p95_ms": 4.066932}]}, {"seed": 24680, "run": 2, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 18604.458951, "average_ms": 13.589816618699782, "max_ms": 99.920472, "p95_ms": 17.470119}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 5500.210103, "average_ms": 3.6161802123602893, "max_ms": 59.095815, "p95_ms": 7.008932}, {"name": "surface", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 4428.963412, "average_ms": 3.2351814550766984, "max_ms": 90.601731, "p95_ms": 4.119822}]}, {"seed": 24680, "run": 3, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 18685.740309, "average_ms": 13.649189414901388, "max_ms": 75.288823, "p95_ms": 16.736938}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 5359.312883, "average_ms": 3.5235456166995394, "max_ms": 72.720031, "p95_ms": 5.835676}, {"name": "surface", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 4191.703239, "average_ms": 3.06187234404675, "max_ms": 62.950946, "p95_ms": 3.811237}]}]}
+
+Commit: `5eeb890e29ca80bcd507f9a27df071fac4084d76`; historical replay: `338ece330bbdbbd9202bbff1e98668afcce0af1a`.
+Working tree status and exact source SHA-256 inventory: [environment.json](../run/validation/benchmark_20261203T150355Z_393352/environment.json). Current work is an uncommitted development candidate.
+Official Minecraft 26.1.2 server SHA-256: `cd47e7c38328f64768fd17af8fcd8b22496b40b63d4ffee81e71ae059fedcb42`.
+NeoForge 26.1.2.129; Java: `openjdk version "25.0.5.1" 2026-11-17 LTS`.
+JVM flags: `-Xms4G -Xmx4G -XX:ActiveProcessorCount=4 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming`; CPU affinity: `[0, 1, 2, 3]`.
+CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.
+Warmup center (4096,4096); measured center (8192,4096); 33x33 chunks, sequential FULL completion.
+Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.
+Raw [summary.json](../run/validation/benchmark_20261203T150355Z_393352/summary.json) and per-run server.log/time.txt/result.json remain gitignored.
+
+| Build | Metric | Median | Minimum | Maximum | Population stddev |
+| --- | --- | ---: | ---: | ---: | ---: |
+| vanilla | chunks_per_second | 42.3724 | 38.9154 | 50.3599 | 2.9832 |
+| vanilla | measured_wall_ms | 25700.6704 | 21624.3645 | 27983.8126 | 1632.0425 |
+| vanilla | average_chunk_ms | 23.5987 | 19.8546 | 25.6948 | 1.4988 |
+| vanilla | p95_chunk_ms | 46.5187 | 38.9443 | 52.6708 | 4.1721 |
+| vanilla | startup_wall_ms | 6295.0000 | 6047.0000 | 6856.0000 | 282.8767 |
+| vanilla | warmup_wall_ms | 27742.4529 | 26090.3368 | 33260.4761 | 2657.6666 |
+| vanilla | heap_peak_bytes | 3122652152.0000 | 3092770120.0000 | 3152593776.0000 | 16459040.5994 |
+| vanilla | heap_retained_delta_bytes | 321030832.0000 | 287742496.0000 | 331924336.0000 | 18556200.9267 |
+| agartha | chunks_per_second | 37.2612 | 36.2044 | 39.1022 | 0.9799 |
+| agartha | measured_wall_ms | 29226.0777 | 27850.0661 | 30079.2140 | 750.0827 |
+| agartha | average_chunk_ms | 26.8346 | 25.5722 | 27.6177 | 0.6883 |
+| agartha | p95_chunk_ms | 47.5684 | 43.9676 | 50.3471 | 1.8550 |
+| agartha | startup_wall_ms | 8524.0000 | 8139.0000 | 9527.0000 | 452.5363 |
+| agartha | warmup_wall_ms | 28915.4041 | 27821.1210 | 31195.6187 | 1307.2166 |
+| agartha | heap_peak_bytes | 3774252208.0000 | 3753714360.0000 | 3799938432.0000 | 17524914.4846 |
+| agartha | heap_retained_delta_bytes | 712975976.0000 | 708164384.0000 | 721277184.0000 | 4669956.8964 |
+
+| Build | Seed | Run | Chunks | Failed | chunks/s | Average ms | p95 ms | CPU user/system s | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| vanilla | 12345 | 1 | 1089 | 0 | 42.002 | 23.806 | 52.671 | 89.95/2.44 | 0:59.67 |
+| agartha | 12345 | 1 | 1089 | 0 | 38.057 | 26.274 | 43.968 | 99.72/3.43 | 1:06.48 |
+| vanilla | 12345 | 2 | 1089 | 0 | 43.254 | 23.118 | 47.844 | 89.09/2.63 | 1:00.25 |
+| vanilla | 12345 | 3 | 1089 | 0 | 38.915 | 25.695 | 50.453 | 96.14/2.37 | 1:04.85 |
+| vanilla | 24680 | 1 | 1089 | 0 | 50.360 | 19.855 | 38.944 | 84.81/2.58 | 0:57.28 |
+| vanilla | 24680 | 2 | 1089 | 0 | 42.319 | 23.626 | 46.401 | 96.09/2.86 | 1:05.75 |
+| vanilla | 24680 | 3 | 1089 | 0 | 45.752 | 21.855 | 39.804 | 95.87/2.77 | 1:04.67 |
+| vanilla | 37015 | 1 | 1089 | 0 | 42.219 | 23.685 | 46.279 | 87.84/2.37 | 0:58.85 |
+| vanilla | 37015 | 2 | 1089 | 0 | 42.715 | 23.410 | 46.519 | 86.83/2.38 | 0:58.60 |
+| vanilla | 37015 | 3 | 1089 | 0 | 42.372 | 23.599 | 46.741 | 87.2/2.31 | 0:58.80 |
+| agartha | 12345 | 2 | 1089 | 0 | 39.102 | 25.572 | 44.555 | 99.22/3.37 | 1:05.64 |
+| agartha | 12345 | 3 | 1089 | 0 | 36.204 | 27.618 | 47.830 | 102.0/3.52 | 1:08.55 |
+| agartha | 24680 | 1 | 1089 | 0 | 36.692 | 27.250 | 48.363 | 103.85/3.64 | 1:10.61 |
+| agartha | 24680 | 2 | 1089 | 0 | 36.767 | 27.195 | 50.347 | 105.66/3.87 | 1:11.38 |
+| agartha | 24680 | 3 | 1089 | 0 | 37.261 | 26.835 | 47.568 | 106.14/3.75 | 1:11.10 |
+| agartha | 37015 | 1 | 1089 | 0 | 37.998 | 26.314 | 46.841 | 101.32/3.68 | 1:08.53 |
+| agartha | 37015 | 2 | 1089 | 0 | 36.982 | 27.038 | 47.728 | 102.48/3.36 | 1:08.12 |
+| agartha | 37015 | 3 | 1089 | 0 | 39.037 | 25.615 | 45.918 | 96.53/3.29 | 1:04.91 |

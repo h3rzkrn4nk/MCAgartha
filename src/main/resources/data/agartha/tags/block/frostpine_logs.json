@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_frostpine_log",
+    "agartha:amber_laced_frostpine_wood",
+    "agartha:amber_laced_stripped_frostpine_log",
+    "agartha:amber_laced_stripped_frostpine_wood",
     "agartha:frostpine_log",
     "agartha:frostpine_wood",
     "agartha:stripped_frostpine_log",
-    "agartha:stripped_frostpine_wood"
+    "agartha:stripped_frostpine_wood",
+    "agartha:vael_laced_frostpine_log",
+    "agartha:vael_laced_frostpine_wood",
+    "agartha:vael_laced_stripped_frostpine_log",
+    "agartha:vael_laced_stripped_frostpine_wood"
   ]
 }

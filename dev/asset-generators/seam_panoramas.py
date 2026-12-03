@@ -79,6 +79,11 @@ def over(dst, rgb, alpha):
 
 # ----------------------------------------------------------------- Agartha sky
 SKY_RADIUS, SUN_DISTANCE, SUN_DISC_WIDTH = 512.0, 480.0, 154.0
+SUN_TILT_DEGREES = 18.0  # Match AgarthaSkyboxRenderer.SUN_TILT_DEGREES.
+SUN_TILT = np.radians(SUN_TILT_DEGREES)
+SUN_DIRECTION = np.array([np.sin(SUN_TILT), np.cos(SUN_TILT), 0.0])
+SUN_RIGHT = np.array([np.cos(SUN_TILT), -np.sin(SUN_TILT), 0.0])
+SUN_UP = np.array([0.0, 0.0, -1.0])
 FADE_START, FADE_END = 14.0 / 180.0, 34.0 / 180.0
 LAT_SEGMENTS = 32
 
@@ -125,14 +130,9 @@ def islands():
     return out
 
 def sun_layer(d, distance, width):
-    """Local (u, v) on a sun-facing quad at the zenith (sunTransform: rotate +Z to +Y, so
-    local x = world x, local y = -world z), and a hit mask."""
-    facing = d[..., 1] > 1e-6
-    t = distance / np.where(facing, d[..., 1], 1.0)
-    lx = d[..., 0] * t / width
-    ly = -d[..., 2] * t / width
-    hit = facing & (np.abs(lx) <= 0.5) & (np.abs(ly) <= 0.5)
-    return np.clip(lx, -0.5, 0.5) + 0.5, 0.5 - np.clip(ly, -0.5, 0.5), hit
+    """Local (u, v) on the tilted sun quad, matching sunTransform."""
+    x, y, hit = quad_hit(d, SUN_DIRECTION * distance, SUN_RIGHT, SUN_UP, width / 2, width / 2)
+    return (x + 1) / 2, (1 - y) / 2, hit
 
 def agartha(d, night, tex):
     u, v = dome_uv(d)

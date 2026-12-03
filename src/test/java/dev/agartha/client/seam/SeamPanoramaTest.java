@@ -3,6 +3,8 @@ package dev.agartha.client.seam;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.agartha.client.sky.AgarthaSkyboxRenderer;
+import dev.agartha.world.PolarMawFeature;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -115,7 +117,9 @@ class SeamPanoramaTest {
         String fragment = Files.readString(SHADERS.resolve("seam_portal.fsh"));
         assertTrue(fragment.contains("vec3 dir = normalize(viewRay);"), "view direction");
         assertTrue(fragment.contains("vec3 farSide = vec3(dir.x, -dir.y, dir.z);"), "seam flip");
-        assertTrue(fragment.contains("vec3 lookup = vec3(farSide.x, -farSide.y, -farSide.z);"), "cubemap layout");
+        assertTrue(fragment.contains("vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));"), "sky lens");
+        assertTrue(fragment.contains("float spread = TextureMat[2].z;"), "sky spread from the renderer");
+        assertTrue(fragment.contains("vec3 lookup = vec3(lensed.x, -lensed.y, -lensed.z);"), "cubemap layout");
         assertTrue(fragment.contains("uniform samplerCube Sampler0;") && fragment.contains("uniform samplerCube Sampler1;"));
         assertTrue(fragment.contains("texture(Sampler0, lookup)") && fragment.contains("texture(Sampler1, lookup)"));
         assertTrue(fragment.contains("if (viewRay.y >= 0.0)"), "one-sided like the painted tile");
@@ -201,14 +205,35 @@ class SeamPanoramaTest {
         return Math.abs(ARGB.red(a) - ARGB.red(b)) + Math.abs(ARGB.green(a) - ARGB.green(b)) + Math.abs(ARGB.blue(a) - ARGB.blue(b));
     }
 
-    /** Looking straight down an overworld Maw shows the Black Sun overhead in Agartha. */
+    /** The shader's sky lookup with its wide-angle lens, for a camera-to-seam ray. */
+    static Vector3d lensedLookup(Vector3d viewRay) {
+        Vector3d dir = new Vector3d(viewRay).normalize();
+        double spread = SeamPortalRenderer.SKY_SPREAD;
+        Vector3d lensed = new Vector3d(dir.x * spread, -dir.y, dir.z * spread).normalize();
+        return new Vector3d(lensed.x, -lensed.y, -lensed.z);
+    }
+
+    /** From the near return pad (45 blocks above the seam) a small seam spans about 3
+     *  degrees either side of straight down; through the lens that reaches the Black Sun,
+     *  18 degrees east of the far zenith, and the brighter sky beyond it. */
     @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night"})
-    void straightDownShowsTheBlackSun(String name) {
-        int centre = cube(name).sample(lookup(new Vector3d(0, -1, 0)));
-        assertTrue(luma(centre) < 25, name + ": Black Sun at the zenith, got luma " + luma(centre));
-        double ring = 0;
-        for (int azimuth = 0; azimuth < 360; azimuth += 30) ring += luma(farSide(name, direction(azimuth, 50)));
-        assertTrue(ring / 12 > 2 * luma(centre) + 20, name + ": the sky around the sun is lit");
+    void lensShowsTheBlackSunFromTheReturnPad(String name) {
+        double edge = Math.atan2(PolarMawFeature.SMALL_OPENING_RADIUS + 0.5, SeamPortalRenderer.VIEW_HEIGHT);
+        Vector3d towardsSun = new Vector3d(Math.sin(edge), -Math.cos(edge), 0);
+        assertTrue(luma(cube(name).sample(lensedLookup(towardsSun))) < 25,
+                name + ": the seam's east edge should show the Black Sun");
+        Vector3d west = new Vector3d(-Math.sin(edge), -Math.cos(edge), 0);
+        assertTrue(luma(cube(name).sample(lensedLookup(west))) > 25,
+                name + ": the west edge should show the sky away from the sun");
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night"})
+    void straightDownShowsSkyAndTheBlackSunIsOffset(String name) {
+        double tilt = Math.toRadians(AgarthaSkyboxRenderer.SUN_TILT_DEGREES);
+        double sun = luma(farSide(name, new Vector3d(Math.sin(tilt), Math.cos(tilt), 0)));
+        double overhead = luma(cube(name).sample(lookup(new Vector3d(0, -1, 0))));
+        assertTrue(sun < 25, name + ": Black Sun should be east of the zenith, got luma " + sun);
+        assertTrue(overhead > sun + 25, name + ": straight down should show the sky, got luma " + overhead);
     }
 
     /**

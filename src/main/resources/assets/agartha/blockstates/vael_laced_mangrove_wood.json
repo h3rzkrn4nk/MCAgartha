@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "agartha:block/vael_laced_mangrove_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "agartha:block/vael_laced_mangrove_wood"
+    },
+    "axis=z": {
+      "model": "agartha:block/vael_laced_mangrove_wood",
+      "x": 90
+    }
+  }
+}

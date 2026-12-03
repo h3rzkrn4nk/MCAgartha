@@ -1,8 +1,8 @@
 {
   "has_precipitation": true,
-  "temperature": -0.8,
+  "temperature": 0.0,
   "downfall": 0.8,
-  "temperature_modifier": "none",
+  "temperature_modifier": "frozen",
   "attributes": {
     "minecraft:visual/sky_color": "#3e657a",
     "minecraft:visual/fog_color": "#b9d2db",

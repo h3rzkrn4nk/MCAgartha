@@ -10,17 +10,52 @@
       ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "functions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "function": "minecraft:copy_components",
-              "include": [
-                "minecraft:custom_name"
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name"
+                  ],
+                  "source": "block_entity"
+                }
               ],
-              "source": "block_entity"
+              "name": "agartha:amber_laced_palm_chest",
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name"
+                  ],
+                  "source": "block_entity"
+                }
+              ],
+              "name": "agartha:palm_chest"
             }
-          ],
-          "name": "agartha:palm_chest"
+          ]
         }
       ],
       "rolls": 1.0

@@ -171,6 +171,10 @@ public final class AgarthaCommands {
             int z,
             int seamY
     ) {
+        int viewRadius = PolarMawFeature.mawViewCentreRadius(level.getBlockState(new BlockPos(x, seamY, z)));
+        if (viewRadius != 0) {
+            return viewRadius + 1;
+        }
         int radius = completeMawRimRadius(
                 level,
                 x,

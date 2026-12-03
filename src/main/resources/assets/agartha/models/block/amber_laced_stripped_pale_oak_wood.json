@@ -1,0 +1,94 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "agartha:block/amber_laced_stripped_pale_oak_log",
+    "end": "agartha:block/amber_laced_stripped_pale_oak_log",
+    "emissive_down": "agartha:block/amber_laced_stripped_pale_oak_log_e",
+    "emissive_up": "agartha:block/amber_laced_stripped_pale_oak_log_e",
+    "emissive_north": "agartha:block/amber_laced_stripped_pale_oak_log_e",
+    "emissive_south": "agartha:block/amber_laced_stripped_pale_oak_log_e",
+    "emissive_west": "agartha:block/amber_laced_stripped_pale_oak_log_e",
+    "emissive_east": "agartha:block/amber_laced_stripped_pale_oak_log_e"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#emissive_down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#emissive_up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#emissive_north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#emissive_south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#emissive_west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#emissive_east",
+          "cullface": "east"
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ],
+  "render_type": "minecraft:cutout_mipped"
+}

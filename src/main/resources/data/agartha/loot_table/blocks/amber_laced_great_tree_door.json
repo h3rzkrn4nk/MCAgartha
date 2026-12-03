@@ -10,17 +10,50 @@
       ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "conditions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "block": "agartha:amber_laced_great_tree_door",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "half": "lower"
-              }
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "agartha:amber_laced_great_tree_door",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "name": "agartha:amber_laced_great_tree_door"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "agartha:amber_laced_great_tree_door",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "half": "lower"
+                  }
+                }
+              ],
+              "name": "agartha:great_tree_door"
             }
-          ],
-          "name": "agartha:great_tree_door"
+          ]
         }
       ],
       "rolls": 1.0

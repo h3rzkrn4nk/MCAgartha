@@ -1,0 +1,914 @@
+{
+  "vael_laced_frostpine": {
+    "colour": "vael",
+    "base": "frostpine",
+    "vanilla": false,
+    "source": "great_tree",
+    "blocks": {
+      "log": "vael_laced_frostpine_log",
+      "stripped": "vael_laced_stripped_frostpine_log",
+      "wood": "vael_laced_frostpine_wood",
+      "stripped_wood": "vael_laced_stripped_frostpine_wood",
+      "leaves": "vael_laced_frostpine_leaves",
+      "sapling": "vael_laced_frostpine_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:frostpine_log",
+      "stripped": "agartha:stripped_frostpine_log",
+      "wood": "agartha:frostpine_wood",
+      "stripped_wood": "agartha:stripped_frostpine_wood",
+      "leaves": "agartha:frostpine_leaves",
+      "sapling": "agartha:frostpine_sapling",
+      "planks": "agartha:frostpine_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_frostpine": {
+    "colour": "amber",
+    "base": "frostpine",
+    "vanilla": false,
+    "source": "pale",
+    "blocks": {
+      "log": "amber_laced_frostpine_log",
+      "stripped": "amber_laced_stripped_frostpine_log",
+      "wood": "amber_laced_frostpine_wood",
+      "stripped_wood": "amber_laced_stripped_frostpine_wood",
+      "leaves": "amber_laced_frostpine_leaves",
+      "sapling": "amber_laced_frostpine_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:frostpine_log",
+      "stripped": "agartha:stripped_frostpine_log",
+      "wood": "agartha:frostpine_wood",
+      "stripped_wood": "agartha:stripped_frostpine_wood",
+      "leaves": "agartha:frostpine_leaves",
+      "sapling": "agartha:frostpine_sapling",
+      "planks": "agartha:frostpine_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_bonewood": {
+    "colour": "vael",
+    "base": "bonewood",
+    "vanilla": false,
+    "source": "dreambloom",
+    "blocks": {
+      "log": "vael_laced_bonewood_log",
+      "stripped": "vael_laced_stripped_bonewood_log",
+      "wood": "vael_laced_bonewood_wood",
+      "stripped_wood": "vael_laced_stripped_bonewood_wood",
+      "leaves": "vael_laced_bonewood_leaves",
+      "sapling": "vael_laced_bonewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:bonewood_log",
+      "stripped": "agartha:stripped_bonewood_log",
+      "wood": "agartha:bonewood_wood",
+      "stripped_wood": "agartha:stripped_bonewood_wood",
+      "leaves": "agartha:bonewood_leaves",
+      "sapling": "agartha:bonewood_sapling",
+      "planks": "agartha:bonewood_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_bonewood": {
+    "colour": "amber",
+    "base": "bonewood",
+    "vanilla": false,
+    "source": "duskwood",
+    "blocks": {
+      "log": "amber_laced_bonewood_log",
+      "stripped": "amber_laced_stripped_bonewood_log",
+      "wood": "amber_laced_bonewood_wood",
+      "stripped_wood": "amber_laced_stripped_bonewood_wood",
+      "leaves": "amber_laced_bonewood_leaves",
+      "sapling": "amber_laced_bonewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:bonewood_log",
+      "stripped": "agartha:stripped_bonewood_log",
+      "wood": "agartha:bonewood_wood",
+      "stripped_wood": "agartha:stripped_bonewood_wood",
+      "leaves": "agartha:bonewood_leaves",
+      "sapling": "agartha:bonewood_sapling",
+      "planks": "agartha:bonewood_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_crimsonmaple": {
+    "colour": "vael",
+    "base": "crimsonmaple",
+    "vanilla": false,
+    "source": "duskwood",
+    "blocks": {
+      "log": "vael_laced_crimsonmaple_log",
+      "stripped": "vael_laced_stripped_crimsonmaple_log",
+      "wood": "vael_laced_crimsonmaple_wood",
+      "stripped_wood": "vael_laced_stripped_crimsonmaple_wood",
+      "leaves": "vael_laced_crimsonmaple_leaves",
+      "sapling": "vael_laced_crimsonmaple_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:crimsonmaple_log",
+      "stripped": "agartha:stripped_crimsonmaple_log",
+      "wood": "agartha:crimsonmaple_wood",
+      "stripped_wood": "agartha:stripped_crimsonmaple_wood",
+      "leaves": "agartha:crimsonmaple_leaves",
+      "sapling": "agartha:crimsonmaple_sapling",
+      "planks": "agartha:crimsonmaple_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_crimsonmaple": {
+    "colour": "amber",
+    "base": "crimsonmaple",
+    "vanilla": false,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "amber_laced_crimsonmaple_log",
+      "stripped": "amber_laced_stripped_crimsonmaple_log",
+      "wood": "amber_laced_crimsonmaple_wood",
+      "stripped_wood": "amber_laced_stripped_crimsonmaple_wood",
+      "leaves": "amber_laced_crimsonmaple_leaves",
+      "sapling": "amber_laced_crimsonmaple_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:crimsonmaple_log",
+      "stripped": "agartha:stripped_crimsonmaple_log",
+      "wood": "agartha:crimsonmaple_wood",
+      "stripped_wood": "agartha:stripped_crimsonmaple_wood",
+      "leaves": "agartha:crimsonmaple_leaves",
+      "sapling": "agartha:crimsonmaple_sapling",
+      "planks": "agartha:crimsonmaple_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_moonbirch": {
+    "colour": "vael",
+    "base": "moonbirch",
+    "vanilla": false,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_moonbirch_log",
+      "stripped": "vael_laced_stripped_moonbirch_log",
+      "wood": "vael_laced_moonbirch_wood",
+      "stripped_wood": "vael_laced_stripped_moonbirch_wood",
+      "leaves": "vael_laced_moonbirch_leaves",
+      "sapling": "vael_laced_moonbirch_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:moonbirch_log",
+      "stripped": "agartha:stripped_moonbirch_log",
+      "wood": "agartha:moonbirch_wood",
+      "stripped_wood": "agartha:stripped_moonbirch_wood",
+      "leaves": "agartha:moonbirch_leaves",
+      "sapling": "agartha:moonbirch_sapling",
+      "planks": "agartha:moonbirch_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_moonbirch": {
+    "colour": "amber",
+    "base": "moonbirch",
+    "vanilla": false,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_moonbirch_log",
+      "stripped": "amber_laced_stripped_moonbirch_log",
+      "wood": "amber_laced_moonbirch_wood",
+      "stripped_wood": "amber_laced_stripped_moonbirch_wood",
+      "leaves": "amber_laced_moonbirch_leaves",
+      "sapling": "amber_laced_moonbirch_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:moonbirch_log",
+      "stripped": "agartha:stripped_moonbirch_log",
+      "wood": "agartha:moonbirch_wood",
+      "stripped_wood": "agartha:stripped_moonbirch_wood",
+      "leaves": "agartha:moonbirch_leaves",
+      "sapling": "agartha:moonbirch_sapling",
+      "planks": "agartha:moonbirch_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_brinewood": {
+    "colour": "vael",
+    "base": "brinewood",
+    "vanilla": false,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_brinewood_log",
+      "stripped": "vael_laced_stripped_brinewood_log",
+      "wood": "vael_laced_brinewood_wood",
+      "stripped_wood": "vael_laced_stripped_brinewood_wood",
+      "leaves": "vael_laced_brinewood_leaves",
+      "sapling": "vael_laced_brinewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:brinewood_log",
+      "stripped": "agartha:stripped_brinewood_log",
+      "wood": "agartha:brinewood_wood",
+      "stripped_wood": "agartha:stripped_brinewood_wood",
+      "leaves": "agartha:brinewood_leaves",
+      "sapling": "agartha:brinewood_sapling",
+      "planks": "agartha:brinewood_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_brinewood": {
+    "colour": "amber",
+    "base": "brinewood",
+    "vanilla": false,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_brinewood_log",
+      "stripped": "amber_laced_stripped_brinewood_log",
+      "wood": "amber_laced_brinewood_wood",
+      "stripped_wood": "amber_laced_stripped_brinewood_wood",
+      "leaves": "amber_laced_brinewood_leaves",
+      "sapling": "amber_laced_brinewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:brinewood_log",
+      "stripped": "agartha:stripped_brinewood_log",
+      "wood": "agartha:brinewood_wood",
+      "stripped_wood": "agartha:stripped_brinewood_wood",
+      "leaves": "agartha:brinewood_leaves",
+      "sapling": "agartha:brinewood_sapling",
+      "planks": "agartha:brinewood_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_sinterwood": {
+    "colour": "vael",
+    "base": "sinterwood",
+    "vanilla": false,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_sinterwood_log",
+      "stripped": "vael_laced_stripped_sinterwood_log",
+      "wood": "vael_laced_sinterwood_wood",
+      "stripped_wood": "vael_laced_stripped_sinterwood_wood",
+      "leaves": "vael_laced_sinterwood_leaves",
+      "sapling": "vael_laced_sinterwood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:sinterwood_log",
+      "stripped": "agartha:stripped_sinterwood_log",
+      "wood": "agartha:sinterwood_wood",
+      "stripped_wood": "agartha:stripped_sinterwood_wood",
+      "leaves": "agartha:sinterwood_leaves",
+      "sapling": "agartha:sinterwood_sapling",
+      "planks": "agartha:sinterwood_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_sinterwood": {
+    "colour": "amber",
+    "base": "sinterwood",
+    "vanilla": false,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_sinterwood_log",
+      "stripped": "amber_laced_stripped_sinterwood_log",
+      "wood": "amber_laced_sinterwood_wood",
+      "stripped_wood": "amber_laced_stripped_sinterwood_wood",
+      "leaves": "amber_laced_sinterwood_leaves",
+      "sapling": "amber_laced_sinterwood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:sinterwood_log",
+      "stripped": "agartha:stripped_sinterwood_log",
+      "wood": "agartha:sinterwood_wood",
+      "stripped_wood": "agartha:stripped_sinterwood_wood",
+      "leaves": "agartha:sinterwood_leaves",
+      "sapling": "agartha:sinterwood_sapling",
+      "planks": "agartha:sinterwood_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_cloudcedar": {
+    "colour": "vael",
+    "base": "cloudcedar",
+    "vanilla": false,
+    "source": "dreambloom",
+    "blocks": {
+      "log": "vael_laced_cloudcedar_log",
+      "stripped": "vael_laced_stripped_cloudcedar_log",
+      "wood": "vael_laced_cloudcedar_wood",
+      "stripped_wood": "vael_laced_stripped_cloudcedar_wood",
+      "leaves": "vael_laced_cloudcedar_leaves",
+      "sapling": "vael_laced_cloudcedar_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:cloudcedar_log",
+      "stripped": "agartha:stripped_cloudcedar_log",
+      "wood": "agartha:cloudcedar_wood",
+      "stripped_wood": "agartha:stripped_cloudcedar_wood",
+      "leaves": "agartha:cloudcedar_leaves",
+      "sapling": "agartha:cloudcedar_sapling",
+      "planks": "agartha:cloudcedar_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_cloudcedar": {
+    "colour": "amber",
+    "base": "cloudcedar",
+    "vanilla": false,
+    "source": "duskwood",
+    "blocks": {
+      "log": "amber_laced_cloudcedar_log",
+      "stripped": "amber_laced_stripped_cloudcedar_log",
+      "wood": "amber_laced_cloudcedar_wood",
+      "stripped_wood": "amber_laced_stripped_cloudcedar_wood",
+      "leaves": "amber_laced_cloudcedar_leaves",
+      "sapling": "amber_laced_cloudcedar_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:cloudcedar_log",
+      "stripped": "agartha:stripped_cloudcedar_log",
+      "wood": "agartha:cloudcedar_wood",
+      "stripped_wood": "agartha:stripped_cloudcedar_wood",
+      "leaves": "agartha:cloudcedar_leaves",
+      "sapling": "agartha:cloudcedar_sapling",
+      "planks": "agartha:cloudcedar_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_galewood": {
+    "colour": "vael",
+    "base": "galewood",
+    "vanilla": false,
+    "source": "duskwood",
+    "blocks": {
+      "log": "vael_laced_galewood_log",
+      "stripped": "vael_laced_stripped_galewood_log",
+      "wood": "vael_laced_galewood_wood",
+      "stripped_wood": "vael_laced_stripped_galewood_wood",
+      "leaves": "vael_laced_galewood_leaves",
+      "sapling": "vael_laced_galewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:galewood_log",
+      "stripped": "agartha:stripped_galewood_log",
+      "wood": "agartha:galewood_wood",
+      "stripped_wood": "agartha:stripped_galewood_wood",
+      "leaves": "agartha:galewood_leaves",
+      "sapling": "agartha:galewood_sapling",
+      "planks": "agartha:galewood_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_galewood": {
+    "colour": "amber",
+    "base": "galewood",
+    "vanilla": false,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "amber_laced_galewood_log",
+      "stripped": "amber_laced_stripped_galewood_log",
+      "wood": "amber_laced_galewood_wood",
+      "stripped_wood": "amber_laced_stripped_galewood_wood",
+      "leaves": "amber_laced_galewood_leaves",
+      "sapling": "amber_laced_galewood_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:galewood_log",
+      "stripped": "agartha:stripped_galewood_log",
+      "wood": "agartha:galewood_wood",
+      "stripped_wood": "agartha:stripped_galewood_wood",
+      "leaves": "agartha:galewood_leaves",
+      "sapling": "agartha:galewood_sapling",
+      "planks": "agartha:galewood_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_cinderthorn": {
+    "colour": "vael",
+    "base": "cinderthorn",
+    "vanilla": false,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "vael_laced_cinderthorn_log",
+      "stripped": "vael_laced_stripped_cinderthorn_log",
+      "wood": "vael_laced_cinderthorn_wood",
+      "stripped_wood": "vael_laced_stripped_cinderthorn_wood",
+      "leaves": "vael_laced_cinderthorn_leaves",
+      "sapling": "vael_laced_cinderthorn_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:cinderthorn_log",
+      "stripped": "agartha:stripped_cinderthorn_log",
+      "wood": "agartha:cinderthorn_wood",
+      "stripped_wood": "agartha:stripped_cinderthorn_wood",
+      "leaves": "agartha:cinderthorn_leaves",
+      "sapling": "agartha:cinderthorn_sapling",
+      "planks": "agartha:cinderthorn_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_cinderthorn": {
+    "colour": "amber",
+    "base": "cinderthorn",
+    "vanilla": false,
+    "source": "great_tree",
+    "blocks": {
+      "log": "amber_laced_cinderthorn_log",
+      "stripped": "amber_laced_stripped_cinderthorn_log",
+      "wood": "amber_laced_cinderthorn_wood",
+      "stripped_wood": "amber_laced_stripped_cinderthorn_wood",
+      "leaves": "amber_laced_cinderthorn_leaves",
+      "sapling": "amber_laced_cinderthorn_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:cinderthorn_log",
+      "stripped": "agartha:stripped_cinderthorn_log",
+      "wood": "agartha:cinderthorn_wood",
+      "stripped_wood": "agartha:stripped_cinderthorn_wood",
+      "leaves": "agartha:cinderthorn_leaves",
+      "sapling": "agartha:cinderthorn_sapling",
+      "planks": "agartha:cinderthorn_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_palm": {
+    "colour": "vael",
+    "base": "palm",
+    "vanilla": false,
+    "source": "duskwood",
+    "blocks": {
+      "log": "vael_laced_palm_log",
+      "stripped": "vael_laced_stripped_palm_log",
+      "wood": "vael_laced_palm_wood",
+      "stripped_wood": "vael_laced_stripped_palm_wood",
+      "leaves": "vael_laced_palm_leaves",
+      "sapling": "vael_laced_palm_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:palm_log",
+      "stripped": "agartha:stripped_palm_log",
+      "wood": "agartha:palm_wood",
+      "stripped_wood": "agartha:stripped_palm_wood",
+      "leaves": "agartha:palm_leaves",
+      "sapling": "agartha:palm_sapling",
+      "planks": "agartha:palm_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_dreambloom": {
+    "colour": "amber",
+    "base": "dreambloom",
+    "vanilla": false,
+    "source": "pale",
+    "blocks": {
+      "log": "amber_laced_dreambloom_log",
+      "stripped": "amber_laced_stripped_dreambloom_log",
+      "wood": "amber_laced_dreambloom_wood",
+      "stripped_wood": "amber_laced_stripped_dreambloom_wood",
+      "leaves": "amber_laced_dreambloom_leaves",
+      "sapling": "amber_laced_dreambloom_sapling"
+    },
+    "base_blocks": {
+      "log": "agartha:dreambloom_log",
+      "stripped": "agartha:stripped_dreambloom_log",
+      "wood": "agartha:dreambloom_wood",
+      "stripped_wood": "agartha:stripped_dreambloom_wood",
+      "leaves": "agartha:dreambloom_leaves",
+      "sapling": "agartha:dreambloom_sapling",
+      "planks": "agartha:dreambloom_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_oak": {
+    "colour": "vael",
+    "base": "oak",
+    "vanilla": true,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "vael_laced_oak_log",
+      "stripped": "vael_laced_stripped_oak_log",
+      "wood": "vael_laced_oak_wood",
+      "stripped_wood": "vael_laced_stripped_oak_wood",
+      "leaves": "vael_laced_oak_leaves",
+      "sapling": "vael_laced_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:oak_log",
+      "stripped": "minecraft:stripped_oak_log",
+      "wood": "minecraft:oak_wood",
+      "stripped_wood": "minecraft:stripped_oak_wood",
+      "leaves": "minecraft:oak_leaves",
+      "sapling": "minecraft:oak_sapling",
+      "planks": "minecraft:oak_planks"
+    },
+    "tint": "foliage"
+  },
+  "amber_laced_oak": {
+    "colour": "amber",
+    "base": "oak",
+    "vanilla": true,
+    "source": "great_tree",
+    "blocks": {
+      "log": "amber_laced_oak_log",
+      "stripped": "amber_laced_stripped_oak_log",
+      "wood": "amber_laced_oak_wood",
+      "stripped_wood": "amber_laced_stripped_oak_wood",
+      "leaves": "amber_laced_oak_leaves",
+      "sapling": "amber_laced_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:oak_log",
+      "stripped": "minecraft:stripped_oak_log",
+      "wood": "minecraft:oak_wood",
+      "stripped_wood": "minecraft:stripped_oak_wood",
+      "leaves": "minecraft:oak_leaves",
+      "sapling": "minecraft:oak_sapling",
+      "planks": "minecraft:oak_planks"
+    },
+    "tint": "foliage"
+  },
+  "vael_laced_birch": {
+    "colour": "vael",
+    "base": "birch",
+    "vanilla": true,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_birch_log",
+      "stripped": "vael_laced_stripped_birch_log",
+      "wood": "vael_laced_birch_wood",
+      "stripped_wood": "vael_laced_stripped_birch_wood",
+      "leaves": "vael_laced_birch_leaves",
+      "sapling": "vael_laced_birch_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:birch_log",
+      "stripped": "minecraft:stripped_birch_log",
+      "wood": "minecraft:birch_wood",
+      "stripped_wood": "minecraft:stripped_birch_wood",
+      "leaves": "minecraft:birch_leaves",
+      "sapling": "minecraft:birch_sapling",
+      "planks": "minecraft:birch_planks"
+    },
+    "tint": -8345771
+  },
+  "amber_laced_birch": {
+    "colour": "amber",
+    "base": "birch",
+    "vanilla": true,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_birch_log",
+      "stripped": "amber_laced_stripped_birch_log",
+      "wood": "amber_laced_birch_wood",
+      "stripped_wood": "amber_laced_stripped_birch_wood",
+      "leaves": "amber_laced_birch_leaves",
+      "sapling": "amber_laced_birch_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:birch_log",
+      "stripped": "minecraft:stripped_birch_log",
+      "wood": "minecraft:birch_wood",
+      "stripped_wood": "minecraft:stripped_birch_wood",
+      "leaves": "minecraft:birch_leaves",
+      "sapling": "minecraft:birch_sapling",
+      "planks": "minecraft:birch_planks"
+    },
+    "tint": -8345771
+  },
+  "vael_laced_spruce": {
+    "colour": "vael",
+    "base": "spruce",
+    "vanilla": true,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_spruce_log",
+      "stripped": "vael_laced_stripped_spruce_log",
+      "wood": "vael_laced_spruce_wood",
+      "stripped_wood": "vael_laced_stripped_spruce_wood",
+      "leaves": "vael_laced_spruce_leaves",
+      "sapling": "vael_laced_spruce_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:spruce_log",
+      "stripped": "minecraft:stripped_spruce_log",
+      "wood": "minecraft:spruce_wood",
+      "stripped_wood": "minecraft:stripped_spruce_wood",
+      "leaves": "minecraft:spruce_leaves",
+      "sapling": "minecraft:spruce_sapling",
+      "planks": "minecraft:spruce_planks"
+    },
+    "tint": -10380959
+  },
+  "amber_laced_spruce": {
+    "colour": "amber",
+    "base": "spruce",
+    "vanilla": true,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_spruce_log",
+      "stripped": "amber_laced_stripped_spruce_log",
+      "wood": "amber_laced_spruce_wood",
+      "stripped_wood": "amber_laced_stripped_spruce_wood",
+      "leaves": "amber_laced_spruce_leaves",
+      "sapling": "amber_laced_spruce_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:spruce_log",
+      "stripped": "minecraft:stripped_spruce_log",
+      "wood": "minecraft:spruce_wood",
+      "stripped_wood": "minecraft:stripped_spruce_wood",
+      "leaves": "minecraft:spruce_leaves",
+      "sapling": "minecraft:spruce_sapling",
+      "planks": "minecraft:spruce_planks"
+    },
+    "tint": -10380959
+  },
+  "vael_laced_jungle": {
+    "colour": "vael",
+    "base": "jungle",
+    "vanilla": true,
+    "source": "great_tree",
+    "blocks": {
+      "log": "vael_laced_jungle_log",
+      "stripped": "vael_laced_stripped_jungle_log",
+      "wood": "vael_laced_jungle_wood",
+      "stripped_wood": "vael_laced_stripped_jungle_wood",
+      "leaves": "vael_laced_jungle_leaves",
+      "sapling": "vael_laced_jungle_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:jungle_log",
+      "stripped": "minecraft:stripped_jungle_log",
+      "wood": "minecraft:jungle_wood",
+      "stripped_wood": "minecraft:stripped_jungle_wood",
+      "leaves": "minecraft:jungle_leaves",
+      "sapling": "minecraft:jungle_sapling",
+      "planks": "minecraft:jungle_planks"
+    },
+    "tint": "foliage"
+  },
+  "amber_laced_jungle": {
+    "colour": "amber",
+    "base": "jungle",
+    "vanilla": true,
+    "source": "pale",
+    "blocks": {
+      "log": "amber_laced_jungle_log",
+      "stripped": "amber_laced_stripped_jungle_log",
+      "wood": "amber_laced_jungle_wood",
+      "stripped_wood": "amber_laced_stripped_jungle_wood",
+      "leaves": "amber_laced_jungle_leaves",
+      "sapling": "amber_laced_jungle_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:jungle_log",
+      "stripped": "minecraft:stripped_jungle_log",
+      "wood": "minecraft:jungle_wood",
+      "stripped_wood": "minecraft:stripped_jungle_wood",
+      "leaves": "minecraft:jungle_leaves",
+      "sapling": "minecraft:jungle_sapling",
+      "planks": "minecraft:jungle_planks"
+    },
+    "tint": "foliage"
+  },
+  "vael_laced_acacia": {
+    "colour": "vael",
+    "base": "acacia",
+    "vanilla": true,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_acacia_log",
+      "stripped": "vael_laced_stripped_acacia_log",
+      "wood": "vael_laced_acacia_wood",
+      "stripped_wood": "vael_laced_stripped_acacia_wood",
+      "leaves": "vael_laced_acacia_leaves",
+      "sapling": "vael_laced_acacia_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:acacia_log",
+      "stripped": "minecraft:stripped_acacia_log",
+      "wood": "minecraft:acacia_wood",
+      "stripped_wood": "minecraft:stripped_acacia_wood",
+      "leaves": "minecraft:acacia_leaves",
+      "sapling": "minecraft:acacia_sapling",
+      "planks": "minecraft:acacia_planks"
+    },
+    "tint": "foliage"
+  },
+  "amber_laced_acacia": {
+    "colour": "amber",
+    "base": "acacia",
+    "vanilla": true,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_acacia_log",
+      "stripped": "amber_laced_stripped_acacia_log",
+      "wood": "amber_laced_acacia_wood",
+      "stripped_wood": "amber_laced_stripped_acacia_wood",
+      "leaves": "amber_laced_acacia_leaves",
+      "sapling": "amber_laced_acacia_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:acacia_log",
+      "stripped": "minecraft:stripped_acacia_log",
+      "wood": "minecraft:acacia_wood",
+      "stripped_wood": "minecraft:stripped_acacia_wood",
+      "leaves": "minecraft:acacia_leaves",
+      "sapling": "minecraft:acacia_sapling",
+      "planks": "minecraft:acacia_planks"
+    },
+    "tint": "foliage"
+  },
+  "vael_laced_dark_oak": {
+    "colour": "vael",
+    "base": "dark_oak",
+    "vanilla": true,
+    "source": "dreambloom",
+    "blocks": {
+      "log": "vael_laced_dark_oak_log",
+      "stripped": "vael_laced_stripped_dark_oak_log",
+      "wood": "vael_laced_dark_oak_wood",
+      "stripped_wood": "vael_laced_stripped_dark_oak_wood",
+      "leaves": "vael_laced_dark_oak_leaves",
+      "sapling": "vael_laced_dark_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:dark_oak_log",
+      "stripped": "minecraft:stripped_dark_oak_log",
+      "wood": "minecraft:dark_oak_wood",
+      "stripped_wood": "minecraft:stripped_dark_oak_wood",
+      "leaves": "minecraft:dark_oak_leaves",
+      "sapling": "minecraft:dark_oak_sapling",
+      "planks": "minecraft:dark_oak_planks"
+    },
+    "tint": "foliage"
+  },
+  "amber_laced_dark_oak": {
+    "colour": "amber",
+    "base": "dark_oak",
+    "vanilla": true,
+    "source": "duskwood",
+    "blocks": {
+      "log": "amber_laced_dark_oak_log",
+      "stripped": "amber_laced_stripped_dark_oak_log",
+      "wood": "amber_laced_dark_oak_wood",
+      "stripped_wood": "amber_laced_stripped_dark_oak_wood",
+      "leaves": "amber_laced_dark_oak_leaves",
+      "sapling": "amber_laced_dark_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:dark_oak_log",
+      "stripped": "minecraft:stripped_dark_oak_log",
+      "wood": "minecraft:dark_oak_wood",
+      "stripped_wood": "minecraft:stripped_dark_oak_wood",
+      "leaves": "minecraft:dark_oak_leaves",
+      "sapling": "minecraft:dark_oak_sapling",
+      "planks": "minecraft:dark_oak_planks"
+    },
+    "tint": "foliage"
+  },
+  "vael_laced_mangrove": {
+    "colour": "vael",
+    "base": "mangrove",
+    "vanilla": true,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "vael_laced_mangrove_log",
+      "stripped": "vael_laced_stripped_mangrove_log",
+      "wood": "vael_laced_mangrove_wood",
+      "stripped_wood": "vael_laced_stripped_mangrove_wood",
+      "leaves": "vael_laced_mangrove_leaves",
+      "sapling": "vael_laced_mangrove_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:mangrove_log",
+      "stripped": "minecraft:stripped_mangrove_log",
+      "wood": "minecraft:mangrove_wood",
+      "stripped_wood": "minecraft:stripped_mangrove_wood",
+      "leaves": "minecraft:mangrove_leaves",
+      "sapling": "minecraft:mangrove_propagule",
+      "planks": "minecraft:mangrove_planks"
+    },
+    "tint": "foliage"
+  },
+  "amber_laced_mangrove": {
+    "colour": "amber",
+    "base": "mangrove",
+    "vanilla": true,
+    "source": "great_tree",
+    "blocks": {
+      "log": "amber_laced_mangrove_log",
+      "stripped": "amber_laced_stripped_mangrove_log",
+      "wood": "amber_laced_mangrove_wood",
+      "stripped_wood": "amber_laced_stripped_mangrove_wood",
+      "leaves": "amber_laced_mangrove_leaves",
+      "sapling": "amber_laced_mangrove_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:mangrove_log",
+      "stripped": "minecraft:stripped_mangrove_log",
+      "wood": "minecraft:mangrove_wood",
+      "stripped_wood": "minecraft:stripped_mangrove_wood",
+      "leaves": "minecraft:mangrove_leaves",
+      "sapling": "minecraft:mangrove_propagule",
+      "planks": "minecraft:mangrove_planks"
+    },
+    "tint": "foliage"
+  },
+  "vael_laced_cherry": {
+    "colour": "vael",
+    "base": "cherry",
+    "vanilla": true,
+    "source": "pale",
+    "blocks": {
+      "log": "vael_laced_cherry_log",
+      "stripped": "vael_laced_stripped_cherry_log",
+      "wood": "vael_laced_cherry_wood",
+      "stripped_wood": "vael_laced_stripped_cherry_wood",
+      "leaves": "vael_laced_cherry_leaves",
+      "sapling": "vael_laced_cherry_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:cherry_log",
+      "stripped": "minecraft:stripped_cherry_log",
+      "wood": "minecraft:cherry_wood",
+      "stripped_wood": "minecraft:stripped_cherry_wood",
+      "leaves": "minecraft:cherry_leaves",
+      "sapling": "minecraft:cherry_sapling",
+      "planks": "minecraft:cherry_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_cherry": {
+    "colour": "amber",
+    "base": "cherry",
+    "vanilla": true,
+    "source": "palm",
+    "blocks": {
+      "log": "amber_laced_cherry_log",
+      "stripped": "amber_laced_stripped_cherry_log",
+      "wood": "amber_laced_cherry_wood",
+      "stripped_wood": "amber_laced_stripped_cherry_wood",
+      "leaves": "amber_laced_cherry_leaves",
+      "sapling": "amber_laced_cherry_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:cherry_log",
+      "stripped": "minecraft:stripped_cherry_log",
+      "wood": "minecraft:cherry_wood",
+      "stripped_wood": "minecraft:stripped_cherry_wood",
+      "leaves": "minecraft:cherry_leaves",
+      "sapling": "minecraft:cherry_sapling",
+      "planks": "minecraft:cherry_planks"
+    },
+    "tint": null
+  },
+  "vael_laced_pale_oak": {
+    "colour": "vael",
+    "base": "pale_oak",
+    "vanilla": true,
+    "source": "duskwood",
+    "blocks": {
+      "log": "vael_laced_pale_oak_log",
+      "stripped": "vael_laced_stripped_pale_oak_log",
+      "wood": "vael_laced_pale_oak_wood",
+      "stripped_wood": "vael_laced_stripped_pale_oak_wood",
+      "leaves": "vael_laced_pale_oak_leaves",
+      "sapling": "vael_laced_pale_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:pale_oak_log",
+      "stripped": "minecraft:stripped_pale_oak_log",
+      "wood": "minecraft:pale_oak_wood",
+      "stripped_wood": "minecraft:stripped_pale_oak_wood",
+      "leaves": "minecraft:pale_oak_leaves",
+      "sapling": "minecraft:pale_oak_sapling",
+      "planks": "minecraft:pale_oak_planks"
+    },
+    "tint": null
+  },
+  "amber_laced_pale_oak": {
+    "colour": "amber",
+    "base": "pale_oak",
+    "vanilla": true,
+    "source": "spiritwood",
+    "blocks": {
+      "log": "amber_laced_pale_oak_log",
+      "stripped": "amber_laced_stripped_pale_oak_log",
+      "wood": "amber_laced_pale_oak_wood",
+      "stripped_wood": "amber_laced_stripped_pale_oak_wood",
+      "leaves": "amber_laced_pale_oak_leaves",
+      "sapling": "amber_laced_pale_oak_sapling"
+    },
+    "base_blocks": {
+      "log": "minecraft:pale_oak_log",
+      "stripped": "minecraft:stripped_pale_oak_log",
+      "wood": "minecraft:pale_oak_wood",
+      "stripped_wood": "minecraft:stripped_pale_oak_wood",
+      "leaves": "minecraft:pale_oak_leaves",
+      "sapling": "minecraft:pale_oak_sapling",
+      "planks": "minecraft:pale_oak_planks"
+    },
+    "tint": null
+  }
+}

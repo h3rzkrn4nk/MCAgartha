@@ -6,6 +6,7 @@ import dev.agartha.config.AgarthaConfig;
 import dev.agartha.network.AgarthaNetwork;
 import dev.agartha.network.CrossingStartedPayload;
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.MawSkyViewBlock;
 import dev.agartha.world.PolarMawFeature;
 import dev.agartha.world.WorldgenProfiler;
 import dev.agartha.world.WorldgenWarmup;
@@ -935,46 +936,43 @@ public final class AgarthaCrossing {
     }
 
     private static boolean isSeamOpening(ServerLevel level, BlockPos playerPos) {
-        BlockPos seamPos = new BlockPos(playerPos.getX(), level.getMinY(), playerPos.getZ());
-        int crustglassCount = countSeamRimBlocks(level, playerPos);
-        if (crustglassCount < 3
-                && PolarMawFeature.extendLegacyOverworldMaw(level, playerPos.getX(), playerPos.getZ())) {
-            crustglassCount = countSeamRimBlocks(level, playerPos);
+        int minY = level.getMinY();
+        BlockPos seamPos = playerPos.atY(minY);
+        BlockState state = level.getBlockState(seamPos);
+        int radius = PolarMawFeature.mawViewRadius(state);
+        if (radius != 0) {
+            int centerX = seamPos.getX() - state.getValue(MawSkyViewBlock.TILE_X) + radius;
+            int centerZ = seamPos.getZ() - state.getValue(MawSkyViewBlock.TILE_Z) + radius;
+            PolarMawFeature.ensureReturnPlatform(level, centerX, centerZ);
+            return true;
         }
-        if (crustglassCount < 3) {
-            return false;
-        }
-        var seamState = level.getBlockState(seamPos);
-        boolean open = level.isEmptyBlock(seamPos)
-                || seamState.is(AgarthaBlocks.MAW_SKY_AGARTHA_NARROW)
-                || seamState.is(AgarthaBlocks.MAW_SKY_AGARTHA_WIDE)
-                || seamState.is(AgarthaBlocks.MAW_SKY_OVERWORLD_NARROW)
-                || seamState.is(AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE);
-        if (!open) {
-            return false;
-        }
-        int centerX = (playerPos.getX() & ~15) + 8;
-        int centerZ = (playerPos.getZ() & ~15) + 8;
-        PolarMawFeature.ensureReturnPlatform(level, centerX, centerZ);
-        return true;
-    }
 
-    private static int countSeamRimBlocks(ServerLevel level, BlockPos playerPos) {
-        int crustglassCount = 0;
-        int searchRadius = PolarMawFeature.LARGE_OPENING_RADIUS + 1;
-        for (int dx = -searchRadius; dx <= searchRadius; dx++) {
-            for (int dz = -searchRadius; dz <= searchRadius; dz++) {
-                BlockPos seamPos = new BlockPos(
-                        playerPos.getX() + dx,
-                        level.getMinY(),
-                        playerPos.getZ() + dz
-                );
-                if (level.hasChunkAt(seamPos) && level.getBlockState(seamPos).is(AgarthaBlocks.CRUSTGLASS)) {
-                    crustglassCount++;
+        // Old wide shafts can still have Crustglass under a player outside the old aperture.
+        // Look only at possible Maw centres within reach of that floor.
+        int centerX = (seamPos.getX() & ~15) + 8;
+        int centerZ = (seamPos.getZ() & ~15) + 8;
+        if (state.is(AgarthaBlocks.CRUSTGLASS)) {
+            int reach = PolarMawFeature.LARGE_OPENING_RADIUS + 1;
+            for (int x = centerX - 16; x <= centerX + 16; x += 16) {
+                for (int z = centerZ - 16; z <= centerZ + 16; z += 16) {
+                    if (Math.max(Math.abs(x - seamPos.getX()), Math.abs(z - seamPos.getZ())) > reach) continue;
+                    BlockPos center = new BlockPos(x, minY, z);
+                    if (level.hasChunkAt(center)
+                            && PolarMawFeature.mawViewCentreRadius(level.getBlockState(center)) != 0) {
+                        PolarMawFeature.ensureReturnPlatform(level, x, z);
+                        return PolarMawFeature.mawViewRadius(level.getBlockState(seamPos)) != 0;
+                    }
                 }
             }
         }
-        return crustglassCount;
+        if (PolarMawFeature.extendLegacyOverworldMaw(level, centerX, centerZ)) {
+            return PolarMawFeature.mawViewRadius(level.getBlockState(seamPos)) != 0;
+        }
+        if (state.isAir() && PolarMawFeature.hasLegacyMawRim(level, centerX, centerZ)) {
+            PolarMawFeature.ensureReturnPlatform(level, centerX, centerZ);
+            return PolarMawFeature.mawViewRadius(level.getBlockState(seamPos)) != 0;
+        }
+        return false;
     }
 
     private static BlockPos crossingPlanePosition(ServerPlayer player) {

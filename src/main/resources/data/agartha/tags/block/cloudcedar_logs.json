@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_cloudcedar_log",
+    "agartha:amber_laced_cloudcedar_wood",
+    "agartha:amber_laced_stripped_cloudcedar_log",
+    "agartha:amber_laced_stripped_cloudcedar_wood",
     "agartha:cloudcedar_log",
     "agartha:cloudcedar_wood",
     "agartha:stripped_cloudcedar_log",
-    "agartha:stripped_cloudcedar_wood"
+    "agartha:stripped_cloudcedar_wood",
+    "agartha:vael_laced_cloudcedar_log",
+    "agartha:vael_laced_cloudcedar_wood",
+    "agartha:vael_laced_stripped_cloudcedar_log",
+    "agartha:vael_laced_stripped_cloudcedar_wood"
   ]
 }

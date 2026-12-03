@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "agartha:vael_chestplate"
+    "agartha:vael_chestplate",
+    "agartha:vael_winged_chestplate"
   ]
 }

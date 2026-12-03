@@ -31,6 +31,11 @@ public final class AgarthaItems {
             EquipmentAssets.ROOT_ID,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vael")
     );
+    /** Vael robes with Vael wings: the winged chestplate's worn look. */
+    public static final ResourceKey<EquipmentAsset> VAEL_WINGED_EQUIPMENT_ASSET = ResourceKey.create(
+            EquipmentAssets.ROOT_ID,
+            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vael_winged")
+    );
     public static final ArmorMaterial VAEL_ARMOR_MATERIAL = new ArmorMaterial(
             48,
             Map.of(
@@ -84,6 +89,21 @@ public final class AgarthaItems {
     public static final DeferredItem<Item> VAEL_CHESTPLATE = ITEMS.registerItem(
             "vael_chestplate",
             properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.CHESTPLATE))
+    );
+    /** A Vael chestplate that is also an elytra: full chestplate armour, and it glides. Made
+     *  from a Vael chestplate and an elytra (crafting_transmute keeps the chestplate's
+     *  enchantments, damage and name). Gliding wears it as an elytra wears, and like one it
+     *  stops gliding one use before breaking. */
+    public static final DeferredItem<Item> VAEL_WINGED_CHESTPLATE = ITEMS.registerItem(
+            "vael_winged_chestplate",
+            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.CHESTPLATE)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)
+                    .component(net.minecraft.core.component.DataComponents.GLIDER, net.minecraft.util.Unit.INSTANCE)
+                    .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                            net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                                    .setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE)
+                                    .setAsset(VAEL_WINGED_EQUIPMENT_ASSET)
+                                    .build()))
     );
     public static final DeferredItem<Item> VAEL_LEGGINGS = ITEMS.registerItem(
             "vael_leggings",

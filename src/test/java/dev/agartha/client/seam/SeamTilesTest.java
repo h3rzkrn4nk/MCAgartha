@@ -75,6 +75,7 @@ class SeamTilesTest {
                     // As PolarMawFeature.buildMaw places it.
                     int x = centreX + tileX - r, z = centreZ + tileZ - r;
                     assertEquals(new SeamTiles.Shaft(centreX, centreZ, r), SeamTiles.shaft(state, x, z));
+                    assertEquals(tileX == r && tileZ == r ? r : 0, PolarMawFeature.mawViewCentreRadius(state));
                 }
             }
         }

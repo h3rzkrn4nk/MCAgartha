@@ -16,7 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** Recipes reach the recipe book only once unlocked. Each one needs a hidden unlock
- *  advancement (written by tools/generate_recipe_advancements.py) that grants it when the
+ *  advancement (written by dev/generators/generate_recipe_advancements.py) that grants it when the
  *  player picks up a key ingredient. */
 class RecipeBookTest {
     static Stream<String> recipeNames() { return RecipeTestData.recipeNames(); }
@@ -24,7 +24,7 @@ class RecipeBookTest {
     @ParameterizedTest @MethodSource("recipeNames")
     void everyRecipeHasAnUnlockAdvancement(String name) {
         Path file = RecipeTestData.advancementFor(name)
-                .orElseThrow(() -> new AssertionError(name + " has no unlock advancement: run tools/generate_recipe_advancements.py"));
+                .orElseThrow(() -> new AssertionError(name + " has no unlock advancement: run dev/generators/generate_recipe_advancements.py"));
         JsonObject advancement = RecipeTestData.read(file);
         assertEquals("minecraft:recipes/root", advancement.get("parent").getAsString(), name);
         assertEquals("agartha:" + name, advancement.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString(), name);

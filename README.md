@@ -15,7 +15,7 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current release: **Pre-Alpha 0.1.1** (`0.1.1-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current release: **Pre-Alpha 0.1.2** (`0.1.2-pre-alpha`). See the [changelog](CHANGELOG.md).
 
 ## Current State
 
@@ -25,6 +25,7 @@ Current implementation:
 
 - Dimension, crossing, Maw generation, return attachment, and companion/elytra transfer paths
 - Polar Compass that points to the nearest Polar Maw, and Vael tool, armour, smelting and wood recipes
+- Winged Vael Chestplate (a Vael chestplate crafted with an elytra), and enchanted Vael gear that glows
 - Custom surface and cave terrain with climate-based biome selection and separate ocean/coast/inland routing
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
@@ -97,9 +98,11 @@ Agartha is a hollow tropical inner world beneath the polar ice. Travel outward f
 | Caves and Dreaming | Azure Caverns, Dreaming Deep, Understory, Dreaming Expanse |
 | Agartha versions of vanilla biomes | Snowy Taiga, Taiga, Old Growth Spruce Taiga, Grove, Windswept Hills, Plains, Forest, Birch Forest, Savanna, Wooded Badlands, Sparse Jungle, Mangrove Swamp |
 
-The 56 Agartha biomes listed above include 12 adaptations of vanilla biomes. The dimension also uses four vanilla biomes: Badlands, Desert, Snowy Slopes, and Stony Peaks. In Agartha, their forests are mostly Agartha tree families, with some vanilla trees mixed in. Vanilla structures such as villages do not generate in Agartha.
+The 56 Agartha biomes listed above include 12 adaptations of vanilla biomes. The dimension also uses four vanilla biomes: Badlands, Desert, Snowy Slopes, and Stony Peaks. In Agartha, their forests are mostly Agartha tree families, with some vanilla trees mixed in. Many trees are Vael- or Amber-laced, with glowing veins in their logs and leaves; laced blocks drop themselves when mined with Silk Touch. Vanilla structures such as villages do not generate in Agartha.
 
 The climate and terrain blend gradually at biome borders. Shores ease from ocean to land, and some rare regions contain unique resources or structures (planned). Under land, the caves are shared about evenly between three biomes: the Understory in the deep layer (below about Y 52), Azure Caverns in the high layer (about Y 56–92), and the Dreaming Deep in connected pockets through both.
+
+Water in the Sadistic Swamp is toxic and poisons players in it. The Icy Seas freeze in floes rather than one sheet.
 
 Vanilla monsters are blocked from spawning automatically in Agartha, including from spawners. Passive wildlife still spawns, and players can summon monsters with commands or spawn eggs.
 
@@ -128,15 +131,15 @@ The benchmark history records full acceptance runs for releases and development 
 
 ### Benchmark snapshot
 
-The Pre-Alpha 0.1.1 release build passed the full headless world-generation benchmark against vanilla Minecraft 26.1.2 on December 3, 2026. Each build ran five repetitions on each of seeds `12345`, `24680`, and `37015` for 15 runs per build. All measured and warmup chunks completed successfully.
+The Pre-Alpha 0.1.2 release build passed the full headless world-generation benchmark against vanilla Minecraft 26.1.2 on December 3, 2026. Each build ran three repetitions on each of seeds `12345`, `24680`, and `37015` for 9 runs per build. All measured and warmup chunks completed successfully.
 
-- Median throughput was **37.95 chunks/s** for Agartha and **44.41 chunks/s** for vanilla.
-- Agartha reached **85.5%** of vanilla median throughput, just clearing the **85%** gate.
-- Agartha's worst generation-stage p95 was **16.68 ms** for noise, below the **20 ms** limit.
-- Median per-run chunk p95 was **47.06 ms** for Agartha and **45.54 ms** for vanilla.
-- Median sampled heap peak was **3.74 GB** for Agartha and **3.12 GB** for vanilla.
+- Median throughput was **37.26 chunks/s** for Agartha and **42.37 chunks/s** for vanilla.
+- Agartha reached **87.9%** of vanilla median throughput, above the **85%** gate.
+- Agartha's worst generation-stage p95 was **17.47 ms** for noise, below the **20 ms** limit.
+- Median per-run chunk p95 was **47.57 ms** for Agartha and **46.52 ms** for vanilla.
+- Median sampled heap peak was **3.77 GB** for Agartha and **3.12 GB** for vanilla.
 
-Seed `24680` had the narrowest margin at **82.8%** of its vanilla median, below 85% on its own, because vanilla runs fastest on that seed. The suite passes on the overall median ratio. [Benchmark history](docs/Benchmark%20History.md#five-pass-rerun)
+Seed `24680` had the narrowest margin at **80.4%** of its vanilla median, below 85% on its own, because vanilla runs fastest on that seed. The suite passes on the overall median ratio. [Benchmark history](docs/Benchmark%20History.md#pre-alpha-012-release-build)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -148,7 +151,7 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 - LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has no started yet.
 - Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
 - Full acceptance runs are recorded in [the benchmark history](docs/Benchmark%20History.md).
-- Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `tools/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
+- Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
 
 ## Shaderpacks
 
@@ -168,13 +171,15 @@ To shrink captures for upload sites with a size limit, run `tools/compress_scree
 
 ### Other tools
 
-- `tools/generate_recipe_advancements.py` writes the hidden advancements that put each recipe in the recipe book once the player picks up a key ingredient, and removes ones for deleted recipes. Run it after adding, renaming or removing a recipe; `./gradlew test` fails if one is missing.
+Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/generators/). Run them when changing the resources they own.
+
+- `dev/generators/generate_recipe_advancements.py` writes the hidden advancements that put each recipe in the recipe book once the player picks up a key ingredient, and removes ones for deleted recipes. Run it after adding, renaming or removing a recipe; `./gradlew test` fails if one is missing.
 - `tools/feature_order.py --check` (or `--write`) keeps biome feature lists in an order compatible with vanilla. Minecraft refuses to load the dimension if two biomes list shared features in contradicting orders. Run it after editing a biome's features. It needs one Gradle build first, for the patched Minecraft JAR.
 
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-0.1.1-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-0.1.2-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, or `/agartha find polar_maw` after exploring nearby Overworld terrain.

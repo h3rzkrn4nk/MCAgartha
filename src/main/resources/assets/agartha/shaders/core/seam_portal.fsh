@@ -19,7 +19,7 @@ out vec4 fragColor;
 
 // TextureMat carries the far shaft (SeamPortalRenderer.shaftParameters):
 // [0] = (depth in layers, view height, -, light 0), [1] = wall sprite (u0, v0, u1, v1),
-// [2] unused, [3] = light 1-4. The light is SeamLight's: the near shaft's light at these
+// [2] = (shaft layers shown, layers they fade over, sky spread, -), [3] = light 1-4. The light is SeamLight's: the near shaft's light at these
 // heights above the seam, block * 16 + sky, three 8-bit samples to a float.
 const int MAX_LAYERS = 256;
 const int LIGHT_SAMPLES = 15;
@@ -59,6 +59,20 @@ float exitDistance(float p, float d, float w) {
     return 1.0e30;
 }
 
+// The far sky along a far-side direction. The window works as a wide-angle lens: the
+// direction's horizontal part is spread by the sky spread, so a window seen from high above
+// shows a broad piece of the sky rather than the few degrees straight overhead.
+vec3 farSky(vec3 farSide) {
+    float spread = TextureMat[2].z;
+    vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));
+    // Vanilla's cubemap layout (CubeMapTexture face order, rows flipped) wants (x, -y, -z).
+    vec3 lookup = vec3(lensed.x, -lensed.y, -lensed.z);
+    vec3 day = texture(Sampler0, lookup).rgb;
+    vec3 night = texture(Sampler1, lookup).rgb;
+    // ColorModulator: rgb tints (the far side's light), alpha is the night panorama's share.
+    return mix(day, night, ColorModulator.a) * ColorModulator.rgb;
+}
+
 void main() {
     // Seen from below the seam plane: the painted tile is one-sided, so is the window.
     if (viewRay.y >= 0.0) {
@@ -75,13 +89,17 @@ void main() {
     float viewHeight = TextureMat[0].y;
     float bottomRadius = shaftRadii.x;
     float topRadius = shaftRadii.y;
+    // Only the shaft's lowest layers are drawn, fading into the sky above them, so that
+    // the walls do not close the view of the sky down to a speck.
+    float shownLayers = TextureMat[2].x;
+    float fadeLayers = TextureMat[2].y;
 
     int hit = HIT_SKY;
     float hitDistance = 0.0;
     for (int step = 0; step < MAX_LAYERS; step++) {
         // Far block layer minY + layer, spanning depths step to step + 1.
         float layer = viewHeight + float(step);
-        if (layer > depthLayers) break;
+        if (layer > depthLayers || float(step) >= shownLayers) break;
         float enter = float(step) / rise;
         float leave = float(step + 1) / rise;
         vec2 p = start + dir.xz * enter;
@@ -122,14 +140,9 @@ void main() {
 
     vec4 color;
     float distanceAlong;
+    vec3 farSide = vec3(dir.x, -dir.y, dir.z);
     if (hit == HIT_SKY) {
-        vec3 farSide = vec3(dir.x, -dir.y, dir.z);
-        // Vanilla's cubemap layout (CubeMapTexture face order, rows flipped) wants (x, -y, -z).
-        vec3 lookup = vec3(farSide.x, -farSide.y, -farSide.z);
-        vec3 day = texture(Sampler0, lookup).rgb;
-        vec3 night = texture(Sampler1, lookup).rgb;
-        // ColorModulator: rgb tints (the far side's light), alpha is the night panorama's share.
-        color = vec4(mix(day, night, ColorModulator.a) * ColorModulator.rgb, 1.0);
+        color = vec4(farSky(farSide), 1.0);
         // The sky is not terrain: fog it as the opening itself.
         distanceAlong = 0.0;
     } else {
@@ -139,8 +152,11 @@ void main() {
         vec3 texel = textureGrad(Sampler2, uv, gradX * size, gradY * size).rgb;
         // Vanilla's directional face shading: down faces 0.5, x faces 0.6, z faces 0.8.
         float shade = hit == HIT_WALL_X ? 0.6 : hit == HIT_WALL_Z ? 0.8 : 0.5;
-        color = vec4(texel * shade * farLight(height), 1.0);
-        distanceAlong = hitDistance;
+        vec3 wallColor = texel * shade * farLight(height);
+        // Walls fade into the sky over the top fadeLayers of the shaft that is shown.
+        float fade = clamp((hitDistance * rise - (shownLayers - fadeLayers)) / max(fadeLayers, 1.0), 0.0, 1.0);
+        color = vec4(mix(wallColor, farSky(farSide), fade), 1.0);
+        distanceAlong = hitDistance * (1.0 - fade);
     }
     // Fog by the whole path: camera to seam, then up the far shaft from the pad.
     vec3 travelled = viewRay + dir * distanceAlong;

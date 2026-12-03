@@ -32,6 +32,11 @@ public final class AgarthaFlora {
         "moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood"
     };
     private static final java.util.Set<String> NEW_FAMILIES=java.util.Set.of("frostpine","galewood","cinderthorn","cloudcedar","brinewood","sinterwood","azurecap","hollowwood","moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood");
+    /** Partial laced sets (log, wood, stripped log and wood, leaves, sapling) of trees that had
+     *  no laced form: {colour, base}. laced_variants.json, from tools/generate_laced_variants.py. */
+    public static final String[][] LACED_VARIANTS = lacedVariants();
+    private static final java.util.Set<String> VANILLA_TREES = java.util.Set.of(
+            "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak");
     public static final Map<String, Supplier<Block>> BLOCKS = new LinkedHashMap<>();
     public static final Map<String, WoodType> WOOD_TYPES = new LinkedHashMap<>();
     private static final Map<String, String> STRIPPED = new LinkedHashMap<>();
@@ -72,6 +77,7 @@ public final class AgarthaFlora {
             add(set+"_chest", p -> new SingleChest(set,p), Blocks.CHEST, 0);
             registerSigns(set);
         }
+        for (String[] variant : LACED_VARIANTS) registerLacedVariant(variant[0], variant[1]);
         for(String family : new String[]{"frostpine","galewood","cinderthorn","cloudcedar","brinewood","sinterwood","azurecap","hollowwood","moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood"})
             add("potted_"+family+"_sapling",p->new FlowerPotBlock(block(family+"_sapling"),p),Blocks.POTTED_DANDELION,0);
         add("frostpine_leaves_snowy",FloraFireBlocks.Leaves::new,Blocks.OAK_LEAVES,0);
@@ -115,9 +121,51 @@ public final class AgarthaFlora {
     public static SaplingBlock sapling(String feature, BlockBehaviour.Properties properties) {
         var key = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha",feature));
         var grower = new TreeGrower("agartha:"+feature, Optional.empty(),Optional.of(key),Optional.empty());
-        return feature.equals("palm_tree") || feature.equals("amber_laced_palm_tree")
-                ? new PalmSapling(grower,properties) : NEW_FAMILIES.contains(feature.replaceFirst("_tree$",""))
+        // A laced sapling plants where its base family's sapling does.
+        String base = feature.replaceFirst("_tree$","").replaceFirst("^(vael|amber)_laced_","");
+        return base.equals("palm")
+                ? new PalmSapling(grower,properties) : NEW_FAMILIES.contains(base)
                     ? new TerrainSapling(grower,properties) : new SaplingBlock(grower,properties);
+    }
+
+    private static String[][] lacedVariants() {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (String base : new String[]{"frostpine","bonewood","crimsonmaple","moonbirch","brinewood","sinterwood","cloudcedar","galewood","cinderthorn"})
+            for (String colour : new String[]{"vael","amber"}) out.add(new String[]{colour, base});
+        out.add(new String[]{"vael","palm"});
+        out.add(new String[]{"amber","dreambloom"});
+        for (String base : new String[]{"oak","birch","spruce","jungle","acacia","dark_oak","mangrove","cherry","pale_oak"})
+            for (String colour : new String[]{"vael","amber"}) out.add(new String[]{colour, base});
+        return out.toArray(String[][]::new);
+    }
+
+    /** Log, wood, stripped log and wood, leaves and sapling of one partial laced set. They
+     *  glow as the full laced sets do (logs 4 or 6, leaves 2 or 3) and copy their base tree's
+     *  block properties (vanilla bases: the vanilla blocks' sounds and strength). */
+    private static void registerLacedVariant(String colour, String base) {
+        String family = colour + "_laced_" + base;
+        int logLight = colour.equals("vael") ? 4 : 6, leafLight = colour.equals("vael") ? 2 : 3;
+        boolean vanilla = VANILLA_TREES.contains(base);
+        Block log = vanilla ? vanillaBlock(base + "_log") : Blocks.OAK_LOG;
+        Block stripped = vanilla ? vanillaBlock("stripped_" + base + "_log") : Blocks.STRIPPED_OAK_LOG;
+        Block wood = vanilla ? vanillaBlock(base + "_wood") : Blocks.OAK_WOOD;
+        Block strippedWood = vanilla ? vanillaBlock("stripped_" + base + "_wood") : Blocks.STRIPPED_OAK_WOOD;
+        Block leaves = vanilla ? vanillaBlock(base + "_leaves") : Blocks.OAK_LEAVES;
+        Block sapling = base.equals("mangrove") ? Blocks.MANGROVE_PROPAGULE : vanilla ? vanillaBlock(base + "_sapling") : Blocks.OAK_SAPLING;
+        String strippedLog = stripped(family);
+        add(family + "_log", FloraFireBlocks.Pillar::new, log, logLight);
+        add(strippedLog, FloraFireBlocks.Pillar::new, stripped, logLight);
+        add(family + "_wood", FloraFireBlocks.Pillar::new, wood, logLight);
+        add(strippedLog.replace("_log", "_wood"), FloraFireBlocks.Pillar::new, strippedWood, logLight);
+        STRIPPED.put(family + "_log", strippedLog);
+        STRIPPED.put(family + "_wood", strippedLog.replace("_log", "_wood"));
+        add(family + "_leaves", FloraFireBlocks.Leaves::new, leaves, leafLight);
+        // Propagule properties (hanging, waterlogging) do not fit an ordinary sapling.
+        add(family + "_sapling", p -> sapling(family + "_tree", p), sapling == Blocks.MANGROVE_PROPAGULE ? Blocks.OAK_SAPLING : sapling, 0);
+    }
+
+    private static Block vanillaBlock(String name) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
     }
     private static void add(String name, Function<BlockBehaviour.Properties, ? extends Block> factory, Block template, int light) {
         var existing = AgarthaBlocks.BLOCKS.getEntries().stream().filter(e -> e.getId().getPath().equals(name)).findFirst();

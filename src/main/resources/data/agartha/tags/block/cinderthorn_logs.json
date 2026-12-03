@@ -1,9 +1,17 @@
 {
   "replace": false,
   "values": [
+    "agartha:amber_laced_cinderthorn_log",
+    "agartha:amber_laced_cinderthorn_wood",
+    "agartha:amber_laced_stripped_cinderthorn_log",
+    "agartha:amber_laced_stripped_cinderthorn_wood",
     "agartha:cinderthorn_log",
     "agartha:cinderthorn_wood",
     "agartha:stripped_cinderthorn_log",
-    "agartha:stripped_cinderthorn_wood"
+    "agartha:stripped_cinderthorn_wood",
+    "agartha:vael_laced_cinderthorn_log",
+    "agartha:vael_laced_cinderthorn_wood",
+    "agartha:vael_laced_stripped_cinderthorn_log",
+    "agartha:vael_laced_stripped_cinderthorn_wood"
   ]
 }

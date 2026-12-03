@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:amber_laced_mangrove_log",
+    "agartha:amber_laced_mangrove_wood",
+    "agartha:amber_laced_stripped_mangrove_log",
+    "agartha:amber_laced_stripped_mangrove_wood",
+    "agartha:vael_laced_mangrove_log",
+    "agartha:vael_laced_mangrove_wood",
+    "agartha:vael_laced_stripped_mangrove_log",
+    "agartha:vael_laced_stripped_mangrove_wood"
+  ]
+}

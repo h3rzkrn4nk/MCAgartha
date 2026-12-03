@@ -37,6 +37,8 @@ public class AgarthaClient {
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
         modBus.addListener(this::registerSkyboxes);
         modBus.addListener(CrossingParticleProvider::register);
+        modBus.addListener(LacedLeafTints::register);
+        modBus.addListener(VaelGearLook::register);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(this::registerIconResourceCheck);

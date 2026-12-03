@@ -339,11 +339,34 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         int minY = level.getMinY();
         int surfaceY = marker.surfaceY();
         boolean mirrored = level.dimension().equals(AGARTHA_LEVEL);
+        int radius = Math.max(openingRadius(marker.type(), minY, minY, surfaceY, mirrored),
+                openingRadius(marker.type(), minY, minY, surfaceY, !mirrored));
+        BlockPos seamCentre = new BlockPos(x, minY, z);
+        BlockState centre = level.getBlockState(seamCentre);
+        int viewRadius = mawViewCentreRadius(centre);
+        boolean crustglassRim = Direction.Plane.HORIZONTAL.stream().anyMatch(direction ->
+                level.getBlockState(seamCentre.relative(direction, radius + 1)).is(AgarthaBlocks.CRUSTGLASS));
+        if ((centre.isAir() || viewRadius != 0) && (viewRadius != radius || crustglassRim)) {
+            placeMawView(level, x, z, minY, radius, mirrored);
+        }
         double temperature = mawWallTemperature(level, x, z, surfaceY);
         if (marker.type() == MawType.TWISTED
                 && marker.markerRadius() == LEGACY_TWISTED_STAIR_RADIUS + 2) {
             buildTwistedCave(level, x, z, minY, surfaceY, mirrored, true, temperature);
         }
+    }
+
+    /** Radius encoded by a Maw view tile, or zero for any other block. */
+    public static int mawViewRadius(BlockState state) {
+        if (!(state.getBlock() instanceof MawSkyViewBlock)) return 0;
+        return state.is(AgarthaBlocks.MAW_SKY_AGARTHA_WIDE) || state.is(AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE)
+                ? LARGE_OPENING_RADIUS : SMALL_OPENING_RADIUS;
+    }
+
+    public static int mawViewCentreRadius(BlockState state) {
+        int radius = mawViewRadius(state);
+        return radius != 0 && state.getValue(MawSkyViewBlock.TILE_X) == radius
+                && state.getValue(MawSkyViewBlock.TILE_Z) == radius ? radius : 0;
     }
 
     private static MawMarker findMawMarker(ServerLevel level, int x, int z) {
@@ -454,6 +477,10 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         return MawType.CURRENT;
     }
 
+    public static boolean hasLegacyMawRim(ServerLevel level, int x, int z) {
+        return completeRimRadius(level, x, level.getMinY(), z, new int[]{3, 6, LARGE_OPENING_RADIUS + 1}) != 0;
+    }
+
     private static int completeRimRadius(ServerLevel level, int x, int y, int z, int[] candidates) {
         for (int radius : candidates) {
             boolean complete = true;
@@ -541,43 +568,44 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        // The seam tiles span the far side's opening; Crustglass floors the rest of the bottom
-        // layer out to the rim, so a shaft wider than the far opening has no hole beside it.
-        for (int dx = -rimRadius; dx <= rimRadius; dx++) {
-            for (int dz = -rimRadius; dz <= rimRadius; dz++) {
-                if (Math.max(Math.abs(dx), Math.abs(dz)) > reflectedBottomRadius) {
-                    level.setBlock(
-                            new BlockPos(x + dx, minY, z + dz),
-                            AgarthaBlocks.CRUSTGLASS.get().defaultBlockState(),
-                            2
-                    );
-                }
+        placeMawView(level, x, z, minY, rimRadius - 1, mirrored);
+        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
+        placeReturnPlatform(level, x, z);
+    }
+
+    /** Give the whole opening a view surface, with a solid base underneath the shaft walls. */
+    private static void placeMawView(WorldGenLevel level, int x, int z, int minY, int radius, boolean mirrored) {
+        int rim = radius + 1;
+        for (int offset = -rim; offset <= rim; offset++) {
+            level.setBlock(new BlockPos(x + offset, minY, z - rim), Blocks.PACKED_ICE.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(x + offset, minY, z + rim), Blocks.PACKED_ICE.defaultBlockState(), 2);
+            if (Math.abs(offset) < rim) {
+                level.setBlock(new BlockPos(x - rim, minY, z + offset), Blocks.PACKED_ICE.defaultBlockState(), 2);
+                level.setBlock(new BlockPos(x + rim, minY, z + offset), Blocks.PACKED_ICE.defaultBlockState(), 2);
             }
         }
-        boolean wideSkyView = reflectedBottomRadius > SMALL_OPENING_RADIUS;
+        boolean wideSkyView = radius > SMALL_OPENING_RADIUS;
         BlockState skyView = mirrored
                 ? (wideSkyView ? AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE : AgarthaBlocks.MAW_SKY_OVERWORLD_NARROW)
                         .get().defaultBlockState()
                 : (wideSkyView ? AgarthaBlocks.MAW_SKY_AGARTHA_WIDE : AgarthaBlocks.MAW_SKY_AGARTHA_NARROW)
                         .get().defaultBlockState();
-        for (int tileX = 0; tileX <= reflectedBottomRadius * 2; tileX++) {
-            for (int tileZ = 0; tileZ <= reflectedBottomRadius * 2; tileZ++) {
+        for (int tileX = 0; tileX <= radius * 2; tileX++) {
+            for (int tileZ = 0; tileZ <= radius * 2; tileZ++) {
                 BlockState tileState = skyView
                         .setValue(MawSkyViewBlock.TILE_X, tileX)
                         .setValue(MawSkyViewBlock.TILE_Z, tileZ);
                 level.setBlock(
                         new BlockPos(
-                                x + tileX - reflectedBottomRadius,
+                                x + tileX - radius,
                                 minY,
-                                z + tileZ - reflectedBottomRadius
+                                z + tileZ - radius
                         ),
                         tileState,
                         2
                 );
             }
         }
-        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
-        placeReturnPlatform(level, x, z);
     }
 
     /** Terrain heights around a Maw, from the noise terrain (before trees, ice spikes and the

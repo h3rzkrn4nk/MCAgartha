@@ -23,11 +23,11 @@ record SeamTiles(Map<Shaft, BitSet> agartha, Map<Shaft, BitSet> overworld) {
     static final float TOP = 1.0F / 16.0F;
 
     /**
-     * The far side's Maw shaft seen through a seam: the tiles span its bottom opening, a
-     * square of {@code bottomRadius} blocks around the centre column (PolarMawFeature lays
+     * The Maw view tiles span the wider of the two openings, a
+     * square of {@code viewRadius} blocks around the centre column (PolarMawFeature lays
      * them out with TILE_X/TILE_Z counted from the square's corner).
      */
-    record Shaft(int centreX, int centreZ, int bottomRadius) {
+    record Shaft(int centreX, int centreZ, int viewRadius) {
     }
 
     boolean isEmpty() {
@@ -47,16 +47,14 @@ record SeamTiles(Map<Shaft, BitSet> agartha, Map<Shaft, BitSet> overworld) {
         return showsAgartha(state) || showsOverworld(state);
     }
 
-    /** Radius of the far opening a tile belongs to: wide seams span a Large Maw's bottom. */
-    static int bottomRadius(BlockState state) {
-        return state.is(AgarthaBlocks.MAW_SKY_AGARTHA_WIDE) || state.is(AgarthaBlocks.MAW_SKY_OVERWORLD_WIDE)
-                ? PolarMawFeature.LARGE_OPENING_RADIUS
-                : PolarMawFeature.SMALL_OPENING_RADIUS;
+    /** Radius of the tile square. */
+    static int viewRadius(BlockState state) {
+        return PolarMawFeature.mawViewRadius(state);
     }
 
     /** The shaft a seam tile at world (x, z) belongs to. */
     static Shaft shaft(BlockState state, int x, int z) {
-        int radius = bottomRadius(state);
+        int radius = viewRadius(state);
         return new Shaft(x - state.getValue(MawSkyViewBlock.TILE_X) + radius,
                 z - state.getValue(MawSkyViewBlock.TILE_Z) + radius, radius);
     }

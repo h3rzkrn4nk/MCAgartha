@@ -70,6 +70,8 @@ final class RecipeTestData {
             case "minecraft:crafting_shapeless" -> collect(recipe.get("ingredients"), found);
             case "minecraft:smithing_transform" -> List.of("template", "base", "addition")
                     .forEach(part -> { if (recipe.has(part)) collect(recipe.get(part), found); });
+            case "minecraft:crafting_transmute" -> List.of("input", "material")
+                    .forEach(part -> { if (recipe.has(part)) collect(recipe.get(part), found); });
             default -> { if (recipe.has("ingredient")) collect(recipe.get("ingredient"), found); }
         }
         return found;
@@ -121,7 +123,7 @@ final class RecipeTestData {
         return RegistryOps.create(JsonOps.INSTANCE, lenient);
     }
 
-    /** The unlock advancement written for a recipe by tools/generate_recipe_advancements.py. */
+    /** The unlock advancement written for a recipe by dev/generators/generate_recipe_advancements.py. */
     static Optional<Path> advancementFor(String recipe) {
         try (Stream<Path> files = Files.walk(ADVANCEMENTS)) {
             return files.filter(p -> p.getFileName().toString().equals(recipe + ".json")).findFirst();

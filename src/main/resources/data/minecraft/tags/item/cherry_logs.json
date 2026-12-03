@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:amber_laced_cherry_log",
+    "agartha:amber_laced_cherry_wood",
+    "agartha:amber_laced_stripped_cherry_log",
+    "agartha:amber_laced_stripped_cherry_wood",
+    "agartha:vael_laced_cherry_log",
+    "agartha:vael_laced_cherry_wood",
+    "agartha:vael_laced_stripped_cherry_log",
+    "agartha:vael_laced_stripped_cherry_wood"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:amber_laced_acacia_log",
+    "agartha:amber_laced_acacia_wood",
+    "agartha:amber_laced_stripped_acacia_log",
+    "agartha:amber_laced_stripped_acacia_wood",
+    "agartha:vael_laced_acacia_log",
+    "agartha:vael_laced_acacia_wood",
+    "agartha:vael_laced_stripped_acacia_log",
+    "agartha:vael_laced_stripped_acacia_wood"
+  ]
+}
