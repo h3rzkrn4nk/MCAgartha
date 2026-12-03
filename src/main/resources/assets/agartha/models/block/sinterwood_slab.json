@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "agartha:block/sinterwood_planks",
+    "side": "agartha:block/sinterwood_planks",
+    "top": "agartha:block/sinterwood_planks"
+  }
+}

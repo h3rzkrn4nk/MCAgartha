@@ -1,0 +1,67 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.8,
+  "downfall": 0.0,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#513a38",
+    "minecraft:visual/fog_color": "#b56d50",
+    "minecraft:visual/water_fog_color": "#51372f"
+  },
+  "effects": {
+    "water_color": "#7f493b",
+    "foliage_color": "#87523f",
+    "grass_color": "#9b5b40"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves"
+  ],
+  "features": [
+    [],
+    [
+      "agartha:obsidian_veins",
+      "agartha:crying_obsidian_veins",
+      "agartha:volcano_caldera"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold",
+      "minecraft:ore_redstone"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:patch_grass_badlands",
+      "minecraft:patch_dead_bush_badlands",
+      "agartha:ash_flowers",
+      "agartha:ember_surface_vents",
+      "agartha:flora_ash_grass",
+      "agartha:flora_dry_grass",
+      "agartha:flora_glassroot_trees",
+      "agartha:surface_obsidian",
+      "agartha:surface_crying_obsidian"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.15,
+  "downfall": 1.0,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#2c2733",
+    "minecraft:visual/fog_color": "#6b596f",
+    "minecraft:visual/water_fog_color": "#292437",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.swamp"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#453b57",
+    "foliage_color": "#514959",
+    "grass_color": "#696174",
+    "grass_color_modifier": "dark_forest"
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "minecraft:bat",
+        "weight": 10,
+        "minCount": 8,
+        "maxCount": 8
+      }
+    ],
+    "creature": [
+      {
+        "type": "minecraft:frog",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "minecraft:sheep",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:pig",
+        "weight": 10,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:chicken",
+        "weight": 10,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:cow",
+        "weight": 8,
+        "minCount": 4,
+        "maxCount": 4
+      }
+    ],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [
+      "agartha:lowland_water",
+      "agartha:swamp_water"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:seagrass_swamp",
+      "minecraft:seagrass_river"
+    ],
+    [
+      "minecraft:forest_flowers",
+      "minecraft:patch_grass_normal",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "agartha:swamp_waterlilies",
+      "agartha:swamp_firefly_bushes",
+      "agartha:swamp_dead_vael_roots",
+      "agartha:swamp_healing_herbs",
+      "agartha:flora_mire_mushroom",
+      "agartha:flora_mire_trees",
+      "agartha:flora_mire_water_lily",
+      "agartha:vanilla_tree_background_sadistic_swamp_hills",
+      "minecraft:patch_sugar_cane",
+      "agartha:flora_bloomwillow_trees"
+    ],
+    []
+  ]
+}

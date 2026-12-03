@@ -1,0 +1,12 @@
+{
+  "frame_width": 512,
+  "frame_height": 512,
+  "columns": 8,
+  "rows": 4,
+  "frames": 32,
+  "order": "row_major",
+  "frame_time_ticks": 1,
+  "loop": true,
+  "blend": "additive",
+  "quad_size_relative_to_disc": 3.0
+}

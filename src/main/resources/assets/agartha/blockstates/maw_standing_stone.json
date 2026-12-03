@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "maw_type=0": { "model": "agartha:block/maw_standing_stone" },
+    "maw_type=1": { "model": "agartha:block/maw_standing_stone" },
+    "maw_type=2": { "model": "agartha:block/maw_standing_stone" },
+    "maw_type=3": { "model": "agartha:block/maw_standing_stone" },
+    "maw_type=4": { "model": "agartha:block/maw_standing_stone" },
+    "maw_type=5": { "model": "agartha:block/maw_standing_stone" }
+  }
+}

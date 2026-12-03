@@ -1,0 +1,65 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.8,
+  "downfall": 0.8,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#3e657a",
+    "minecraft:visual/fog_color": "#b9d2db",
+    "minecraft:visual/water_fog_color": "#16445d"
+  },
+  "effects": {
+    "water_color": "#1e607a",
+    "foliage_color": "#6f9ea5",
+    "grass_color": "#8fb3b9"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [],
+  "features": [
+    [],
+    [
+      "agartha:volcano_caldera"
+    ],
+    [
+      "minecraft:iceberg_packed",
+      "minecraft:iceberg_blue"
+    ],
+    [],
+    [
+      "minecraft:ice_patch"
+    ],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:seagrass_cold",
+      "minecraft:sea_pickle",
+      "minecraft:kelp_cold"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

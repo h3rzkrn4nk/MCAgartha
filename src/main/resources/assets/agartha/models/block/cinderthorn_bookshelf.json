@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/cinderthorn_planks",
+    "side": "agartha:block/cinderthorn_bookshelf"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "texture_size": [
+    64,
+    16
+  ],
+  "boxes": {
+    "core": {
+      "size": [
+        6,
+        6,
+        6
+      ],
+      "uv": [
+        32,
+        0
+      ]
+    },
+    "cage": {
+      "size": [
+        8,
+        8,
+        8
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}

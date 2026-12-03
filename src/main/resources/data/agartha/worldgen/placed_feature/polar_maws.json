@@ -1,0 +1,13 @@
+{
+  "feature": "agartha:polar_maw",
+  "placement": [
+    {
+      "type": "agartha:polar_maw_chunk",
+      "chance": 320
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    }
+  ]
+}

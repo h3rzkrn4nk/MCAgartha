@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 10,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:vael_stone"
+        },
+        "state": {
+          "Name": "agartha:vael_stone_copper_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_stone_grey_copper_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_blue_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_stone_blue_grey_copper_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_cobble_grey_copper_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_blue_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_cobble_blue_grey_copper_ore"
+        }
+      }
+    ]
+  }
+}

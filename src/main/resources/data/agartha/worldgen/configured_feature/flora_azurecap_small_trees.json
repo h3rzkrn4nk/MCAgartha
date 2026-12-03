@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "azurecap",
+    "feature": "agartha:azurecap_small_tree"
+  }
+}

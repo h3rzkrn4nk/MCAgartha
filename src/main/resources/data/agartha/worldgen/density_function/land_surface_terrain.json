@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:range_choice",
+  "input": "agartha:cached_continentalness",
+  "min_inclusive": -0.50,
+  "max_exclusive": -0.32,
+  "when_in_range": "agartha:shore_surface",
+  "when_out_of_range": "agartha:land_surface_relief"
+}

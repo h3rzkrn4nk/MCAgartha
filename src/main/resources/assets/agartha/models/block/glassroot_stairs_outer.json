@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "agartha:block/glassroot_planks",
+    "side": "agartha:block/glassroot_planks",
+    "top": "agartha:block/glassroot_planks"
+  }
+}

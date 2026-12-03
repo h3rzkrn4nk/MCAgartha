@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "agartha:glassroot_planks"
+  ],
+  "result": {
+    "id": "agartha:glassroot_button"
+  }
+}

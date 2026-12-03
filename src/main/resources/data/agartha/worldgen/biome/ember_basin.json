@@ -1,0 +1,82 @@
+{
+  "has_precipitation": false,
+  "temperature": 2.0,
+  "downfall": 0.0,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#2a2224",
+    "minecraft:visual/fog_color": "#b8431f",
+    "minecraft:visual/water_fog_color": "#4a3028",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.nether.basalt_deltas"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#c86a45",
+    "foliage_color": "#7a4a32",
+    "grass_color": "#9a5635"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "agartha:obsidian_veins",
+      "agartha:crying_obsidian_veins",
+      "agartha:volcano_caldera"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_diamond"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:patch_grass_badlands",
+      "minecraft:patch_dry_grass_badlands",
+      "minecraft:patch_dead_bush_badlands",
+      "agartha:ash_flowers",
+      "agartha:ember_surface_vents",
+      "agartha:flora_ash_flower_cluster",
+      "agartha:flora_ash_grass",
+      "agartha:flora_dry_grass",
+      "agartha:flora_cinderthorn_trees",
+      "agartha:surface_obsidian",
+      "agartha:surface_crying_obsidian"
+    ],
+    []
+  ]
+}

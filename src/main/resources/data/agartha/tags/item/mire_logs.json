@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:mire_log",
+    "agartha:mire_wood",
+    "agartha:stripped_mire_log",
+    "agartha:stripped_mire_wood"
+  ]
+}

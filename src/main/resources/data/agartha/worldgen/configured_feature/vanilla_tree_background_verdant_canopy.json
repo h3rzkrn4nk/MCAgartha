@@ -1,0 +1,23 @@
+{
+  "type": "agartha:vanilla_tree_background",
+  "config": {
+    "trees": [
+      {
+        "feature": "minecraft:jungle_tree",
+        "weight": 6
+      },
+      {
+        "feature": "minecraft:mega_jungle_tree",
+        "weight": 3
+      },
+      {
+        "feature": "minecraft:jungle_bush",
+        "weight": 3
+      },
+      {
+        "feature": "minecraft:fancy_oak",
+        "weight": 1
+      }
+    ]
+  }
+}

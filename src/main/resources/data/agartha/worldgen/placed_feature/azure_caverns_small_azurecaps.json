@@ -1,0 +1,12 @@
+{
+  "feature": "agartha:flora_azurecap_small_trees",
+  "placement": [
+    {
+      "type": "minecraft:count_on_every_layer",
+      "count": 6
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

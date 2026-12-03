@@ -1,0 +1,9 @@
+{
+  "feature": "agartha:dead_vael_roots",
+  "placement": [
+    { "type": "minecraft:noise_based_count", "noise_factor": 0.5, "noise_offset": 0.5, "noise_to_count_ratio": 8 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:height_range", "height": { "type": "minecraft:uniform", "min_inclusive": { "absolute": 69 }, "max_inclusive": { "absolute": 149 } } },
+    { "type": "minecraft:biome" }
+  ]
+}

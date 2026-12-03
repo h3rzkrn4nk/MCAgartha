@@ -1,0 +1,19 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#agartha:has_ores",
+  "features": [
+    "agartha:coal_ore",
+    "agartha:copper_ore",
+    "agartha:iron_ore",
+    "agartha:gold_ore",
+    "agartha:redstone_ore",
+    "agartha:lapis_ore",
+    "agartha:diamond_ore",
+    "agartha:emerald_ore",
+    "agartha:nether_quartz_ore",
+    "agartha:nether_gold_ore",
+    "agartha:ancient_debris",
+    "agartha:vael_ore"
+  ],
+  "step": "underground_ores"
+}

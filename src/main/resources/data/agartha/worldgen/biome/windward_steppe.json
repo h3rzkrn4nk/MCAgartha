@@ -1,0 +1,72 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.65,
+  "downfall": 0.25,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#7da6ab",
+    "minecraft:visual/fog_color": "#b7ba9e",
+    "minecraft:visual/water_fog_color": "#4c7880",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.meadow"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#5c9d9b",
+    "foliage_color": "#9da965",
+    "grass_color": "#b4b96c"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [
+      "agartha:lowland_water"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:seagrass_river"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:patch_bush",
+      "minecraft:patch_grass_plain",
+      "minecraft:flower_default",
+      "minecraft:patch_dry_grass_badlands",
+      "minecraft:patch_sugar_cane",
+      "agartha:flora_galewood_trees",
+      "agartha:flora_goldenash_trees"
+    ],
+    []
+  ]
+}

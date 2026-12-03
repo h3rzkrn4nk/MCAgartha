@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:aurora_bloom",
+    "agartha:bloomwillow_blossom_vine",
+    "agartha:bonewood_ribs",
+    "agartha:brinewood_coral_fruit",
+    "agartha:cinderthorn_thorns",
+    "agartha:cragpine_boulder_moss",
+    "agartha:crimsonmaple_fallen_leaf",
+    "agartha:dreamroot_flower",
+    "agartha:frostbell",
+    "agartha:frostpine_cone",
+    "agartha:galewood_tumbleweed",
+    "agartha:glassroot_shard",
+    "agartha:goldenash_seedpod",
+    "agartha:hollowwood_stalagwood",
+    "agartha:moonbirch_catkin",
+    "agartha:reef_bloom",
+    "agartha:shore_blossom_coral",
+    "agartha:shore_blossom_cream",
+    "agartha:spirit_bloom",
+    "agartha:woodland_bell",
+    "agartha:woodland_daisy",
+    "agartha:woodland_star"
+  ]
+}

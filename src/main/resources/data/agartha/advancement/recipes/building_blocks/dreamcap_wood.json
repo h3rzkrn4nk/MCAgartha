@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:dreamcap_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_dreamcap_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:dreamcap_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dreamcap_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:dreamcap_wood"
+    ]
+  }
+}

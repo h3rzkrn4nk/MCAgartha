@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "crimsonmaple",
+    "feature": "agartha:crimsonmaple_tree"
+  }
+}

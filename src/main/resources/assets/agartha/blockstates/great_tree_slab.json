@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/great_tree_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/great_tree_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/great_tree_slab_top"
+    }
+  }
+}

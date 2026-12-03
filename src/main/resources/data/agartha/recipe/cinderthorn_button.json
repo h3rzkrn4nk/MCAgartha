@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "agartha:cinderthorn_planks"
+  ],
+  "result": {
+    "id": "agartha:cinderthorn_button"
+  }
+}

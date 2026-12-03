@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:mire_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_mire_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:mire_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_mire_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:mire_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mire_planks",
+      "has_mire_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:mire_barrel"
+    ]
+  }
+}

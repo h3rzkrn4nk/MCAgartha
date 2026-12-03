@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "package": "dev.agartha.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "mixins": [
+    "ChunkMapProfilerMixin",
+    "ChunkStepProfilerMixin",
+    "ServerChunkCacheProfilerMixin",
+    "ChunkGenerationTaskProfilerMixin",
+    "SimpleRegionStorageProfilerMixin",
+    "ChunkGeneratorStructureStateMixin",
+    "ChunkGeneratorDecorationStepMixin",
+    "ConfiguredFeatureVegetationMixin"
+  ],
+  "client": [
+    "client.DebugEntryLightMixin",
+    "client.IrisCelestialUniformsMixin",
+    "client.IrisNightDarknessMixin",
+    "client.IrisNightFogMixin",
+    "client.IrisOreMaterialsMixin",
+    "client.ClientChunkCacheProfilerMixin",
+    "client.SectionCompilerProfilerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "spiritwood": {
+    "planks": "spiritwood_planks",
+    "log": "spiritwood_log",
+    "log_top": "spiritwood_log_top",
+    "stripped": "stripped_spiritwood_log",
+    "stripped_top": "stripped_spiritwood_log_top",
+    "leaves": "spiritwood_leaves",
+    "laced_of": null,
+    "sapling": "spiritwood_sapling (yours; not in this pack)"
+  },
+  "great_tree": {
+    "planks": "great_tree_planks",
+    "log": "great_tree_log",
+    "log_top": "great_tree_log_top",
+    "stripped": "stripped_great_tree_log",
+    "stripped_top": "stripped_great_tree_log_top",
+    "leaves": "great_tree_leaves",
+    "laced_of": null,
+    "sapling": "great_tree_sapling"
+  },
+  "pale": {
+    "planks": "pale_planks",
+    "log": "pale_log",
+    "log_top": "pale_log_top",
+    "stripped": "stripped_pale_log",
+    "stripped_top": "stripped_pale_log_top",
+    "leaves": "pale_leaves",
+    "laced_of": null,
+    "sapling": "pale_sapling"
+  },
+  "dreambloom": {
+    "planks": "dreambloom_planks",
+    "log": "dreambloom_log",
+    "log_top": "dreambloom_log_top",
+    "stripped": "stripped_dreambloom_log",
+    "stripped_top": "stripped_dreambloom_log_top",
+    "leaves": "dreambloom_leaves",
+    "laced_of": null,
+    "sapling": "dreambloom_sapling"
+  },
+  "palm": {
+    "planks": "palm_planks",
+    "log": "palm_log",
+    "log_top": "palm_log_top",
+    "stripped": "stripped_palm_log",
+    "stripped_top": "stripped_palm_log_top",
+    "leaves": "palm_leaves",
+    "laced_of": null,
+    "sapling": "palm_sapling"
+  },
+  "duskwood": {
+    "planks": "duskwood_planks",
+    "log": "duskwood_log",
+    "log_top": "duskwood_log_top",
+    "stripped": "stripped_duskwood_log",
+    "stripped_top": "stripped_duskwood_log_top",
+    "leaves": "duskwood_leaves",
+    "laced_of": null,
+    "sapling": "duskwood_sapling"
+  },
+  "mire": {
+    "planks": "mire_planks",
+    "log": "mire_log",
+    "log_top": "mire_log_top",
+    "stripped": "stripped_mire_log",
+    "stripped_top": "stripped_mire_log_top",
+    "leaves": "mire_leaves",
+    "laced_of": null,
+    "sapling": "mire_sapling"
+  },
+  "vael_laced_spiritwood": {
+    "planks": "vael_laced_spiritwood_planks",
+    "log": "vael_laced_spiritwood_log",
+    "log_top": "vael_laced_spiritwood_log_top",
+    "stripped": "vael_laced_stripped_spiritwood_log",
+    "stripped_top": "vael_laced_stripped_spiritwood_log_top",
+    "leaves": "vael_laced_spiritwood_leaves",
+    "laced_of": "spiritwood",
+    "crystal": "vael",
+    "sapling": "vael_laced_spiritwood_sapling"
+  },
+  "vael_laced_great_tree": {
+    "planks": "vael_laced_great_tree_planks",
+    "log": "vael_laced_great_tree_log",
+    "log_top": "vael_laced_great_tree_log_top",
+    "stripped": "vael_laced_stripped_great_tree_log",
+    "stripped_top": "vael_laced_stripped_great_tree_log_top",
+    "leaves": "vael_laced_great_tree_leaves",
+    "laced_of": "great_tree",
+    "crystal": "vael",
+    "sapling": "vael_laced_great_tree_sapling"
+  },
+  "vael_laced_pale": {
+    "planks": "vael_laced_pale_planks",
+    "log": "vael_laced_pale_log",
+    "log_top": "vael_laced_pale_log_top",
+    "stripped": "vael_laced_stripped_pale_log",
+    "stripped_top": "vael_laced_stripped_pale_log_top",
+    "leaves": "vael_laced_pale_leaves",
+    "laced_of": "pale",
+    "crystal": "vael",
+    "sapling": "vael_laced_pale_sapling"
+  },
+  "vael_laced_dreambloom": {
+    "planks": "vael_laced_dreambloom_planks",
+    "log": "vael_laced_dreambloom_log",
+    "log_top": "vael_laced_dreambloom_log_top",
+    "stripped": "vael_laced_stripped_dreambloom_log",
+    "stripped_top": "vael_laced_stripped_dreambloom_log_top",
+    "leaves": "vael_laced_dreambloom_leaves",
+    "laced_of": "dreambloom",
+    "crystal": "vael",
+    "sapling": "vael_laced_dreambloom_sapling"
+  },
+  "vael_laced_duskwood": {
+    "planks": "vael_laced_duskwood_planks",
+    "log": "vael_laced_duskwood_log",
+    "log_top": "vael_laced_duskwood_log_top",
+    "stripped": "vael_laced_stripped_duskwood_log",
+    "stripped_top": "vael_laced_stripped_duskwood_log_top",
+    "leaves": "vael_laced_duskwood_leaves",
+    "laced_of": "duskwood",
+    "crystal": "vael",
+    "sapling": "vael_laced_duskwood_sapling"
+  },
+  "amber_laced_spiritwood": {
+    "planks": "amber_laced_spiritwood_planks",
+    "log": "amber_laced_spiritwood_log",
+    "log_top": "amber_laced_spiritwood_log_top",
+    "stripped": "amber_laced_stripped_spiritwood_log",
+    "stripped_top": "amber_laced_stripped_spiritwood_log_top",
+    "leaves": "amber_laced_spiritwood_leaves",
+    "laced_of": "spiritwood",
+    "crystal": "amber",
+    "sapling": "amber_laced_spiritwood_sapling"
+  },
+  "amber_laced_great_tree": {
+    "planks": "amber_laced_great_tree_planks",
+    "log": "amber_laced_great_tree_log",
+    "log_top": "amber_laced_great_tree_log_top",
+    "stripped": "amber_laced_stripped_great_tree_log",
+    "stripped_top": "amber_laced_stripped_great_tree_log_top",
+    "leaves": "amber_laced_great_tree_leaves",
+    "laced_of": "great_tree",
+    "crystal": "amber",
+    "sapling": "amber_laced_great_tree_sapling"
+  },
+  "amber_laced_pale": {
+    "planks": "amber_laced_pale_planks",
+    "log": "amber_laced_pale_log",
+    "log_top": "amber_laced_pale_log_top",
+    "stripped": "amber_laced_stripped_pale_log",
+    "stripped_top": "amber_laced_stripped_pale_log_top",
+    "leaves": "amber_laced_pale_leaves",
+    "laced_of": "pale",
+    "crystal": "amber",
+    "sapling": "amber_laced_pale_sapling"
+  },
+  "amber_laced_palm": {
+    "planks": "amber_laced_palm_planks",
+    "log": "amber_laced_palm_log",
+    "log_top": "amber_laced_palm_log_top",
+    "stripped": "amber_laced_stripped_palm_log",
+    "stripped_top": "amber_laced_stripped_palm_log_top",
+    "leaves": "amber_laced_palm_leaves",
+    "laced_of": "palm",
+    "crystal": "amber",
+    "sapling": "amber_laced_palm_sapling"
+  },
+  "amber_laced_duskwood": {
+    "planks": "amber_laced_duskwood_planks",
+    "log": "amber_laced_duskwood_log",
+    "log_top": "amber_laced_duskwood_log_top",
+    "stripped": "amber_laced_stripped_duskwood_log",
+    "stripped_top": "amber_laced_stripped_duskwood_log_top",
+    "leaves": "amber_laced_duskwood_leaves",
+    "laced_of": "duskwood",
+    "crystal": "amber",
+    "sapling": "amber_laced_duskwood_sapling"
+  }
+}

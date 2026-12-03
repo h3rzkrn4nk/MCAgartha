@@ -1,0 +1,78 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0.4,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#14243f",
+    "minecraft:visual/fog_color": "#234777",
+    "minecraft:visual/water_fog_color": "#14243f",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.dripstone_caves"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#2e9fd1",
+    "foliage_color": "#3e7fb4",
+    "grass_color": "#57a2c5"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [],
+    [
+      "minecraft:large_dripstone"
+    ],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_diamond",
+      "minecraft:ore_copper",
+      "agartha:vril_crystal_ore"
+    ],
+    [
+      "minecraft:dripstone_cluster",
+      "minecraft:pointed_dripstone"
+    ],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:lush_caves_ceiling_vegetation",
+      "minecraft:cave_vines",
+      "minecraft:spore_blossom",
+      "minecraft:classic_vines_cave_feature",
+      "agartha:cave_glow_fungi",
+      "agartha:flora_azurecap_trees",
+      "agartha:azure_caverns_small_azurecaps"
+    ],
+    []
+  ]
+}

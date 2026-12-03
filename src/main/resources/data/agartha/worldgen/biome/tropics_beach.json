@@ -1,0 +1,62 @@
+{
+  "has_precipitation": true,
+  "temperature": 1.0,
+  "downfall": 0.9,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#48a890",
+    "minecraft:visual/fog_color": "#a7d2bd",
+    "minecraft:visual/water_fog_color": "#2d8790"
+  },
+  "effects": {
+    "water_color": "#35a99c",
+    "foliage_color": "#66ad70",
+    "grass_color": "#d2c17c"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:patch_sugar_cane",
+      "minecraft:warm_ocean_vegetation",
+      "minecraft:seagrass_warm",
+      "minecraft:sea_pickle",
+      "agartha:flora_shore_blossom_coral",
+      "agartha:flora_shore_blossom_cream",
+      "agartha:flora_brinewood_trees",
+      "agartha:flora_tall_tropical_grass",
+      "agartha:shore_palm"
+    ],
+    []
+  ]
+}

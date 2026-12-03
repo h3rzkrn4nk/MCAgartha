@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "agartha:block/mire_planks",
+    "side": "agartha:block/mire_planks",
+    "top": "agartha:block/mire_planks"
+  }
+}

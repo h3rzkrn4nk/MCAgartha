@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "agartha:block/tall_tropical_grass_bottom"
+  },
+  "render_type": "minecraft:cutout"
+}

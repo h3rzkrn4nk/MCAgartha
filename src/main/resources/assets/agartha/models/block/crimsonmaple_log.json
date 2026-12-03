@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/crimsonmaple_log_top",
+    "side": "agartha:block/crimsonmaple_log"
+  }
+}

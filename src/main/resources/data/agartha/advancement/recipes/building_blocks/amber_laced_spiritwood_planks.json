@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:amber_laced_spiritwood_planks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_amber_laced_spiritwood_logs": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#agartha:amber_laced_spiritwood_logs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_amber_laced_spiritwood_logs"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:amber_laced_spiritwood_planks"
+    ]
+  }
+}

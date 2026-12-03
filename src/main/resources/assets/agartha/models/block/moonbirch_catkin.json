@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/moonbirch_catkin"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,2232 @@
+{
+  "type": "agartha:agartha",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "agartha:agartha",
+    "biome_source": {
+      "type": "agartha:coastal_multi_noise",
+      "biomes": [
+        {
+          "biome": "agartha:dreaming_deep",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.35,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              -0.375
+            ],
+            "weirdness": [
+              0.55,
+              1.0
+            ],
+            "offset": 0.35
+          }
+        },
+        {
+          "biome": "agartha:auroral_den",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.76
+            ],
+            "humidity": [
+              0.35,
+              1.0
+            ],
+            "continentalness": [
+              0.05,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.15,
+              0.82
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:frost_heath",
+          "parameters": {
+            "temperature": [
+              -1,
+              -0.6
+            ],
+            "humidity": [
+              -1,
+              0.1
+            ],
+            "continentalness": [
+              -0.2,
+              1
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              -1,
+              0.82
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:frostspire_ranges",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.76
+            ],
+            "humidity": [
+              -1.0,
+              0.24
+            ],
+            "continentalness": [
+              0.05,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.82
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:hot_springs",
+          "parameters": {
+            "temperature": [
+              -0.52,
+              -0.26
+            ],
+            "humidity": [
+              0.45,
+              1
+            ],
+            "continentalness": [
+              -0.14,
+              0.64
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.4,
+              0.45
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:hot_springs",
+          "parameters": {
+            "temperature": [
+              -0.52,
+              -0.26
+            ],
+            "humidity": [
+              0.45,
+              1
+            ],
+            "continentalness": [
+              -0.14,
+              0.64
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.4,
+              0.45
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:mistwood",
+          "parameters": {
+            "temperature": [
+              -0.72,
+              -0.34
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.2,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.82
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:mistwood",
+          "parameters": {
+            "temperature": [
+              -0.72,
+              -0.34
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.2,
+              1.0
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.82
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:mystic_grove",
+          "parameters": {
+            "temperature": [
+              -0.18,
+              0.24
+            ],
+            "humidity": [
+              0.65,
+              1.0
+            ],
+            "continentalness": [
+              0.15,
+              0.8
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.2,
+              0.55
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:mystic_grove",
+          "parameters": {
+            "temperature": [
+              -0.18,
+              0.24
+            ],
+            "humidity": [
+              0.65,
+              1.0
+            ],
+            "continentalness": [
+              0.15,
+              0.8
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.2,
+              0.55
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:windward_steppe",
+          "parameters": {
+            "temperature": [
+              0.05,
+              0.42
+            ],
+            "humidity": [
+              -0.8,
+              0.1
+            ],
+            "continentalness": [
+              0.1,
+              1
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.15,
+              0.8
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:ominous_woods",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.35
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "continentalness": [
+              0.1,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.4,
+              0.15
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:ominous_woods",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.35
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "continentalness": [
+              0.1,
+              1.0
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.4,
+              0.15
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:lush_forest",
+          "parameters": {
+            "temperature": [
+              -0.2,
+              0.02
+            ],
+            "humidity": [
+              0.35,
+              1.0
+            ],
+            "continentalness": [
+              0.1,
+              1.0
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.5,
+              0.4
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:verdant_canopy",
+          "parameters": {
+            "temperature": [
+              0.12,
+              0.68
+            ],
+            "humidity": [
+              0.25,
+              1.0
+            ],
+            "continentalness": [
+              0.2,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.55
+            ],
+            "offset": 0.2
+          }
+        },
+        {
+          "biome": "agartha:verdant_canopy",
+          "parameters": {
+            "temperature": [
+              0.12,
+              0.68
+            ],
+            "humidity": [
+              0.25,
+              1.0
+            ],
+            "continentalness": [
+              0.2,
+              1.0
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.55
+            ],
+            "offset": 0.2
+          }
+        },
+        {
+          "biome": "agartha:woodland_edge",
+          "parameters": {
+            "temperature": [
+              -0.34,
+              0.55
+            ],
+            "humidity": [
+              0.4,
+              1.0
+            ],
+            "continentalness": [
+              0.1,
+              0.85
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.55,
+              0.82
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:snowy_cliffs",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.1
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.05
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:cliffs",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.52
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.05
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:cliffs",
+          "parameters": {
+            "temperature": [
+              0.52,
+              0.68
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.05
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:volcanic_cliffs",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.05
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:tropics_cliffs",
+          "parameters": {
+            "temperature": [
+              0.52,
+              1.0
+            ],
+            "humidity": [
+              0.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.05
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:snowy_beach",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.1
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:sunlit_shallows",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.44
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:stony_shore",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.44
+            ],
+            "humidity": [
+              -1.0,
+              0.2
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:reefstrand",
+          "parameters": {
+            "temperature": [
+              0.44,
+              0.52
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:stony_shore",
+          "parameters": {
+            "temperature": [
+              0.44,
+              0.52
+            ],
+            "humidity": [
+              -1.0,
+              0.2
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:tropics_beach",
+          "parameters": {
+            "temperature": [
+              0.52,
+              1.0
+            ],
+            "humidity": [
+              0.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:stony_shore",
+          "parameters": {
+            "temperature": [
+              0.52,
+              0.68
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:volcanic_beach",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": [
+              -0.4,
+              -0.35
+            ],
+            "erosion": [
+              -0.05,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:tropics",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              0.4,
+              1.0
+            ],
+            "continentalness": [
+              0.05,
+              0.6
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.8,
+              0.8
+            ],
+            "offset": 0.17
+          }
+        },
+        {
+          "biome": "agartha:tropics",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              0.4,
+              1.0
+            ],
+            "continentalness": [
+              0.05,
+              0.6
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.8,
+              0.8
+            ],
+            "offset": 0.17
+          }
+        },
+        {
+          "biome": "agartha:coral_reef",
+          "parameters": {
+            "temperature": [
+              0.44,
+              0.68
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.62,
+              -0.4
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.9
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:deep_ocean",
+          "parameters": {
+            "temperature": [
+              0.2,
+              0.68
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -1.0,
+              -0.62
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:warm_ocean",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -1.0,
+              -0.62
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:kelp_forest",
+          "parameters": {
+            "temperature": [
+              -0.2,
+              0.2
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -1.0,
+              -0.62
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25015
+          }
+        },
+        {
+          "biome": "agartha:ocean_shelf",
+          "parameters": {
+            "temperature": [
+              -0.1,
+              0.44
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.62,
+              -0.4
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:ocean_shelf",
+          "parameters": {
+            "temperature": [
+              0.44,
+              0.68
+            ],
+            "humidity": [
+              -1.0,
+              0.2
+            ],
+            "continentalness": [
+              -0.62,
+              -0.4
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:warm_ocean",
+          "parameters": {
+            "temperature": [
+              0.68,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.62,
+              -0.4
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:icy_seas",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.1
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -1.0,
+              -0.4
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:foggy_hills",
+          "parameters": {
+            "temperature": [
+              -0.72,
+              -0.34
+            ],
+            "humidity": [
+              0.2,
+              1.0
+            ],
+            "continentalness": [
+              -0.2,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.82,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:cloudbreak_highlands",
+          "parameters": {
+            "temperature": [
+              0.12,
+              0.68
+            ],
+            "humidity": [
+              0.45,
+              1
+            ],
+            "continentalness": [
+              0.05,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.35
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.82,
+              1
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:sadistic_swamp",
+          "parameters": {
+            "temperature": [
+              -0.34,
+              -0.05
+            ],
+            "humidity": [
+              0.45,
+              1.0
+            ],
+            "continentalness": [
+              0.08,
+              0.65
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.5,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:sadistic_swamp_hills",
+          "parameters": {
+            "temperature": [
+              -0.05,
+              0.12
+            ],
+            "humidity": [
+              0.45,
+              1.0
+            ],
+            "continentalness": [
+              0.08,
+              0.65
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.5,
+              1.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:sunscorch_scrub",
+          "parameters": {
+            "temperature": [
+              0.6,
+              1.0
+            ],
+            "humidity": [
+              -1,
+              0.2
+            ],
+            "continentalness": [
+              0.05,
+              1
+            ],
+            "erosion": [
+              0.2,
+              1.0
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              -1,
+              0.82
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:volcano",
+          "parameters": {
+            "temperature": [
+              0.66,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.22
+            ],
+            "continentalness": [
+              0.0,
+              0.95
+            ],
+            "erosion": [
+              -1.0,
+              -0.1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.45,
+              0.65
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:canyon",
+          "parameters": {
+            "temperature": [
+              0.35,
+              0.85
+            ],
+            "humidity": [
+              -1.0,
+              -0.1
+            ],
+            "continentalness": [
+              -0.2,
+              0.75
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0.12,
+              0.82
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:ember_basin",
+          "parameters": {
+            "temperature": [
+              0.6,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "continentalness": [
+              0.2,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              0.82
+            ],
+            "offset": 0.1
+          }
+        },
+        {
+          "biome": "agartha:dreaming_expanse",
+          "parameters": {
+            "temperature": [
+              0.43,
+              0.67
+            ],
+            "humidity": [
+              -1.0,
+              0.24
+            ],
+            "continentalness": [
+              0.76,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:azure_caverns",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -0.35,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.675,
+              -0.075
+            ],
+            "weirdness": [
+              -0.55,
+              0.55
+            ],
+            "offset": 0.55
+          }
+        },
+        {
+          "biome": "agartha:understory",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              -0.9
+            ],
+            "weirdness": [
+              -1.0,
+              -0.55
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:lush_forest",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              0.05,
+              1.0
+            ],
+            "erosion": [
+              0.35,
+              1.0
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.35
+          }
+        },
+        {
+          "biome": "agartha:woodland_edge",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "continentalness": [
+              0.05,
+              0.35
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:alpine_meadows",
+          "parameters": {
+            "temperature": [
+              -0.65,
+              0.15
+            ],
+            "humidity": [
+              0.1,
+              1
+            ],
+            "continentalness": [
+              0.18,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.35
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              -1,
+              -0.25
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:jagged_peaks",
+          "parameters": {
+            "temperature": [
+              -0.76,
+              -0.15
+            ],
+            "humidity": [
+              -1,
+              0.35
+            ],
+            "continentalness": [
+              0.25,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.6
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              -0.25,
+              0.8
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:crystal_highlands",
+          "parameters": {
+            "temperature": [
+              -0.05,
+              0.32
+            ],
+            "humidity": [
+              -0.1,
+              0.65
+            ],
+            "continentalness": [
+              0.25,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.55
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.25,
+              1
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:grove",
+          "parameters": {
+            "temperature": [
+              -0.72,
+              -0.34
+            ],
+            "humidity": [
+              0.2,
+              1
+            ],
+            "continentalness": [
+              0.05,
+              1
+            ],
+            "erosion": [
+              -0.6,
+              -0.35
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.8,
+              1
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "minecraft:stony_peaks",
+          "parameters": {
+            "temperature": [
+              -0.05,
+              0.4
+            ],
+            "humidity": [
+              -0.4,
+              0.4
+            ],
+            "continentalness": [
+              0.25,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.55
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.8,
+              1
+            ],
+            "offset": 0.00025
+          }
+        },
+        {
+          "biome": "minecraft:desert",
+          "parameters": {
+            "temperature": [
+              0.45,
+              1
+            ],
+            "humidity": [
+              -1,
+              -0.1
+            ],
+            "continentalness": [
+              0.05,
+              0.75
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.65,
+              1
+            ],
+            "offset": 0.00015
+          }
+        },
+        {
+          "biome": "agartha:mangrove_swamp",
+          "parameters": {
+            "temperature": [
+              0.35,
+              0.85
+            ],
+            "humidity": [
+              0.55,
+              1
+            ],
+            "continentalness": [
+              -0.1,
+              0.65
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              0.8,
+              1
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "agartha:snowy_taiga",
+          "parameters": {
+            "temperature": [
+              -1,
+              -0.6
+            ],
+            "humidity": [
+              -1,
+              0.2
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:snowy_taiga",
+          "parameters": {
+            "temperature": [
+              -1,
+              -0.72
+            ],
+            "humidity": [
+              0.1,
+              1
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:taiga",
+          "parameters": {
+            "temperature": [
+              -0.6,
+              -0.2
+            ],
+            "humidity": [
+              -1,
+              0.2
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:old_growth_spruce_taiga",
+          "parameters": {
+            "temperature": [
+              -0.34,
+              -0.2
+            ],
+            "humidity": [
+              0.2,
+              0.45
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "agartha:windswept_hills",
+          "parameters": {
+            "temperature": [
+              -0.3,
+              0.35
+            ],
+            "humidity": [
+              -1,
+              0.4
+            ],
+            "continentalness": [
+              -0.35,
+              0.18
+            ],
+            "erosion": [
+              -1,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25015
+          }
+        },
+        {
+          "biome": "agartha:plains",
+          "parameters": {
+            "temperature": [
+              -0.2,
+              0.35
+            ],
+            "humidity": [
+              -1,
+              0
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              -0.4
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:forest",
+          "parameters": {
+            "temperature": [
+              -0.2,
+              0.12
+            ],
+            "humidity": [
+              0.1,
+              0.65
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              0
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:birch_forest",
+          "parameters": {
+            "temperature": [
+              -0.2,
+              0.12
+            ],
+            "humidity": [
+              0.1,
+              0.65
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              0,
+              0.5
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:savanna",
+          "parameters": {
+            "temperature": [
+              0.42,
+              0.6
+            ],
+            "humidity": [
+              -1,
+              0
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              0.65
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "minecraft:badlands",
+          "parameters": {
+            "temperature": [
+              0.6,
+              1.0
+            ],
+            "humidity": [
+              -1,
+              0
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:wooded_badlands",
+          "parameters": {
+            "temperature": [
+              0.6,
+              1.0
+            ],
+            "humidity": [
+              0,
+              0.4
+            ],
+            "continentalness": [
+              -0.35,
+              1
+            ],
+            "erosion": [
+              -0.35,
+              0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25
+          }
+        },
+        {
+          "biome": "agartha:sparse_jungle",
+          "parameters": {
+            "temperature": [
+              0.35,
+              0.68
+            ],
+            "humidity": [
+              0.25,
+              1
+            ],
+            "continentalness": [
+              -0.35,
+              0.2
+            ],
+            "erosion": [
+              -0.35,
+              1
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              0.8
+            ],
+            "offset": 0.25015
+          }
+        },
+        {
+          "biome": "minecraft:snowy_slopes",
+          "parameters": {
+            "temperature": [
+              -0.76,
+              -0.3
+            ],
+            "humidity": [
+              -1,
+              0.1
+            ],
+            "continentalness": [
+              0.1,
+              1
+            ],
+            "erosion": [
+              -0.6,
+              -0.35
+            ],
+            "depth": [
+              0.0,
+              1.0
+            ],
+            "weirdness": [
+              -1,
+              1
+            ],
+            "offset": 0.25015
+          }
+        },
+        {
+          "biome": "agartha:inland_jagged_peaks",
+          "parameters": {
+            "temperature": [
+              0.0,
+              0.42
+            ],
+            "humidity": [
+              -0.45,
+              0.35
+            ],
+            "continentalness": [
+              0.3,
+              1
+            ],
+            "erosion": [
+              -1,
+              -0.65
+            ],
+            "depth": [
+              0,
+              1
+            ],
+            "weirdness": [
+              -0.15,
+              0.24
+            ],
+            "offset": 0
+          }
+        }
+      ]
+    }
+  }
+}

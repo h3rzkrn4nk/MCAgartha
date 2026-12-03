@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#agartha:pale_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "agartha:pale_planks"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "agartha:cache_column",
+  "argument": "agartha:climate_ridges",
+  "name": "cave_weirdness"
+}

@@ -1,0 +1,81 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.5,
+  "downfall": 0.8,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#5a7294",
+    "minecraft:visual/fog_color": "#bdd9e7",
+    "minecraft:visual/water_fog_color": "#5289a8",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.grove"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#4593ad",
+    "foliage_color": "#8bbfae",
+    "grass_color": "#bfd5cc",
+    "grass_color_modifier": "swamp"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ice_spike",
+      "minecraft:ice_patch"
+    ],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:spring_lava_frozen"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_grove",
+      "minecraft:flower_flower_forest",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_taiga_2",
+      "minecraft:pile_snow",
+      "minecraft:pile_ice",
+      "agartha:healing_herbs",
+      "agartha:flora_aurora_bloom",
+      "agartha:flora_frost_moss",
+      "agartha:flora_frostbell",
+      "agartha:flora_frostpine_trees"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

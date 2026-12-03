@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:stripped_mire_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_stripped_mire_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:stripped_mire_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_mire_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:stripped_mire_wood"
+    ]
+  }
+}

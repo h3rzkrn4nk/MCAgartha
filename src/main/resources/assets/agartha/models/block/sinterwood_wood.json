@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/sinterwood_log",
+    "side": "agartha:block/sinterwood_log"
+  }
+}

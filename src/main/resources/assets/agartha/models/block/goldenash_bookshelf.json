@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/goldenash_planks",
+    "side": "agartha:block/goldenash_bookshelf"
+  }
+}

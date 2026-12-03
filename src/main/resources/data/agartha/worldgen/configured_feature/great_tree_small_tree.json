@@ -1,0 +1,105 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "below_trunk_provider": {
+      "type": "minecraft:rule_based_state_provider",
+      "rules": [
+        {
+          "if_true": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "tag": "minecraft:cannot_replace_below_tree_trunk"
+            }
+          },
+          "then": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:rooted_dirt"
+            }
+          }
+        }
+      ]
+    },
+    "decorators": [
+      {
+        "type": "minecraft:leave_vine",
+        "probability": 0.35
+      },
+      {
+        "type": "minecraft:attached_to_leaves",
+        "probability": 0.12,
+        "exclusion_radius_xz": 1,
+        "exclusion_radius_y": 1,
+        "required_empty_blocks": 1,
+        "directions": [
+          "down"
+        ],
+        "block_provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "agartha:great_tree_vines",
+            "Properties": {
+              "up": "true",
+              "north": "false",
+              "south": "false",
+              "east": "false",
+              "west": "false"
+            }
+          }
+        }
+      }
+    ],
+    "foliage_placer": {
+      "type": "minecraft:blob_foliage_placer",
+      "radius": 3,
+      "offset": 0,
+      "height": 4
+    },
+    "foliage_provider": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "agartha:great_tree_leaves",
+            "Properties": {
+              "persistent": "true"
+            }
+          },
+          "weight": 11
+        },
+        {
+          "data": {
+            "Name": "agartha:great_tree_leaves_lanternfruit",
+            "Properties": {
+              "persistent": "true"
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "ignore_vines": false,
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 0,
+      "upper_size": 1
+    },
+    "trunk_placer": {
+      "type": "minecraft:straight_trunk_placer",
+      "base_height": 9,
+      "height_rand_a": 3,
+      "height_rand_b": 2
+    },
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "agartha:great_tree_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  }
+}

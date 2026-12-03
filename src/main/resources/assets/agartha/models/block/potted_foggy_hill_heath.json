@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/flower_pot_cross",
+  "textures": {
+    "plant": "agartha:block/foggy_hill_heath"
+  },
+  "render_type": "minecraft:cutout"
+}

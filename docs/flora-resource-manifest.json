@@ -1,0 +1,3921 @@
+{
+  "spiritwood_log": {
+    "family": "spiritwood",
+    "template": "oak_log",
+    "base": "spiritwood"
+  },
+  "stripped_spiritwood_log": {
+    "family": "spiritwood",
+    "template": "stripped_oak_log",
+    "base": "spiritwood"
+  },
+  "spiritwood_wood": {
+    "family": "spiritwood",
+    "template": "oak_wood",
+    "base": "spiritwood"
+  },
+  "stripped_spiritwood_wood": {
+    "family": "spiritwood",
+    "template": "stripped_oak_wood",
+    "base": "spiritwood"
+  },
+  "spiritwood_planks": {
+    "family": "spiritwood",
+    "template": "oak_planks",
+    "base": "spiritwood"
+  },
+  "spiritwood_leaves": {
+    "family": "spiritwood",
+    "template": "oak_leaves",
+    "base": "spiritwood"
+  },
+  "spiritwood_sapling": {
+    "family": "spiritwood",
+    "template": "oak_sapling",
+    "base": "spiritwood"
+  },
+  "spiritwood_slab": {
+    "family": "spiritwood",
+    "template": "oak_slab",
+    "base": "spiritwood"
+  },
+  "spiritwood_stairs": {
+    "family": "spiritwood",
+    "template": "oak_stairs",
+    "base": "spiritwood"
+  },
+  "spiritwood_fence": {
+    "family": "spiritwood",
+    "template": "oak_fence",
+    "base": "spiritwood"
+  },
+  "spiritwood_fence_gate": {
+    "family": "spiritwood",
+    "template": "oak_fence_gate",
+    "base": "spiritwood"
+  },
+  "spiritwood_door": {
+    "family": "spiritwood",
+    "template": "oak_door",
+    "base": "spiritwood"
+  },
+  "spiritwood_trapdoor": {
+    "family": "spiritwood",
+    "template": "oak_trapdoor",
+    "base": "spiritwood"
+  },
+  "spiritwood_button": {
+    "family": "spiritwood",
+    "template": "oak_button",
+    "base": "spiritwood"
+  },
+  "spiritwood_pressure_plate": {
+    "family": "spiritwood",
+    "template": "oak_pressure_plate",
+    "base": "spiritwood"
+  },
+  "spiritwood_ladder": {
+    "family": "spiritwood",
+    "template": "ladder",
+    "base": "spiritwood"
+  },
+  "spiritwood_bookshelf": {
+    "family": "spiritwood",
+    "template": "bookshelf",
+    "base": "spiritwood"
+  },
+  "spiritwood_barrel": {
+    "family": "spiritwood",
+    "template": "barrel",
+    "base": "spiritwood"
+  },
+  "spiritwood_chest": {
+    "family": "spiritwood",
+    "template": "chest",
+    "base": "spiritwood"
+  },
+  "spiritwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "spiritwood",
+    "base": "spiritwood"
+  },
+  "spiritwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "spiritwood",
+    "base": "spiritwood"
+  },
+  "great_tree_log": {
+    "family": "great_tree",
+    "template": "oak_log",
+    "base": "great_tree"
+  },
+  "stripped_great_tree_log": {
+    "family": "great_tree",
+    "template": "stripped_oak_log",
+    "base": "great_tree"
+  },
+  "great_tree_wood": {
+    "family": "great_tree",
+    "template": "oak_wood",
+    "base": "great_tree"
+  },
+  "stripped_great_tree_wood": {
+    "family": "great_tree",
+    "template": "stripped_oak_wood",
+    "base": "great_tree"
+  },
+  "great_tree_planks": {
+    "family": "great_tree",
+    "template": "oak_planks",
+    "base": "great_tree"
+  },
+  "great_tree_leaves": {
+    "family": "great_tree",
+    "template": "oak_leaves",
+    "base": "great_tree"
+  },
+  "great_tree_sapling": {
+    "family": "great_tree",
+    "template": "oak_sapling",
+    "base": "great_tree"
+  },
+  "great_tree_slab": {
+    "family": "great_tree",
+    "template": "oak_slab",
+    "base": "great_tree"
+  },
+  "great_tree_stairs": {
+    "family": "great_tree",
+    "template": "oak_stairs",
+    "base": "great_tree"
+  },
+  "great_tree_fence": {
+    "family": "great_tree",
+    "template": "oak_fence",
+    "base": "great_tree"
+  },
+  "great_tree_fence_gate": {
+    "family": "great_tree",
+    "template": "oak_fence_gate",
+    "base": "great_tree"
+  },
+  "great_tree_door": {
+    "family": "great_tree",
+    "template": "oak_door",
+    "base": "great_tree"
+  },
+  "great_tree_trapdoor": {
+    "family": "great_tree",
+    "template": "oak_trapdoor",
+    "base": "great_tree"
+  },
+  "great_tree_button": {
+    "family": "great_tree",
+    "template": "oak_button",
+    "base": "great_tree"
+  },
+  "great_tree_pressure_plate": {
+    "family": "great_tree",
+    "template": "oak_pressure_plate",
+    "base": "great_tree"
+  },
+  "great_tree_ladder": {
+    "family": "great_tree",
+    "template": "ladder",
+    "base": "great_tree"
+  },
+  "great_tree_bookshelf": {
+    "family": "great_tree",
+    "template": "bookshelf",
+    "base": "great_tree"
+  },
+  "great_tree_barrel": {
+    "family": "great_tree",
+    "template": "barrel",
+    "base": "great_tree"
+  },
+  "great_tree_chest": {
+    "family": "great_tree",
+    "template": "chest",
+    "base": "great_tree"
+  },
+  "great_tree_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "great_tree",
+    "base": "great_tree"
+  },
+  "great_tree_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "great_tree",
+    "base": "great_tree"
+  },
+  "pale_log": {
+    "family": "pale",
+    "template": "oak_log",
+    "base": "pale"
+  },
+  "stripped_pale_log": {
+    "family": "pale",
+    "template": "stripped_oak_log",
+    "base": "pale"
+  },
+  "pale_wood": {
+    "family": "pale",
+    "template": "oak_wood",
+    "base": "pale"
+  },
+  "stripped_pale_wood": {
+    "family": "pale",
+    "template": "stripped_oak_wood",
+    "base": "pale"
+  },
+  "pale_planks": {
+    "family": "pale",
+    "template": "oak_planks",
+    "base": "pale"
+  },
+  "pale_leaves": {
+    "family": "pale",
+    "template": "oak_leaves",
+    "base": "pale"
+  },
+  "pale_sapling": {
+    "family": "pale",
+    "template": "oak_sapling",
+    "base": "pale"
+  },
+  "pale_slab": {
+    "family": "pale",
+    "template": "oak_slab",
+    "base": "pale"
+  },
+  "pale_stairs": {
+    "family": "pale",
+    "template": "oak_stairs",
+    "base": "pale"
+  },
+  "pale_fence": {
+    "family": "pale",
+    "template": "oak_fence",
+    "base": "pale"
+  },
+  "pale_fence_gate": {
+    "family": "pale",
+    "template": "oak_fence_gate",
+    "base": "pale"
+  },
+  "pale_door": {
+    "family": "pale",
+    "template": "oak_door",
+    "base": "pale"
+  },
+  "pale_trapdoor": {
+    "family": "pale",
+    "template": "oak_trapdoor",
+    "base": "pale"
+  },
+  "pale_button": {
+    "family": "pale",
+    "template": "oak_button",
+    "base": "pale"
+  },
+  "pale_pressure_plate": {
+    "family": "pale",
+    "template": "oak_pressure_plate",
+    "base": "pale"
+  },
+  "pale_ladder": {
+    "family": "pale",
+    "template": "ladder",
+    "base": "pale"
+  },
+  "pale_bookshelf": {
+    "family": "pale",
+    "template": "bookshelf",
+    "base": "pale"
+  },
+  "pale_barrel": {
+    "family": "pale",
+    "template": "barrel",
+    "base": "pale"
+  },
+  "pale_chest": {
+    "family": "pale",
+    "template": "chest",
+    "base": "pale"
+  },
+  "pale_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "pale",
+    "base": "pale"
+  },
+  "pale_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "pale",
+    "base": "pale"
+  },
+  "dreambloom_log": {
+    "family": "dreambloom",
+    "template": "oak_log",
+    "base": "dreambloom"
+  },
+  "stripped_dreambloom_log": {
+    "family": "dreambloom",
+    "template": "stripped_oak_log",
+    "base": "dreambloom"
+  },
+  "dreambloom_wood": {
+    "family": "dreambloom",
+    "template": "oak_wood",
+    "base": "dreambloom"
+  },
+  "stripped_dreambloom_wood": {
+    "family": "dreambloom",
+    "template": "stripped_oak_wood",
+    "base": "dreambloom"
+  },
+  "dreambloom_planks": {
+    "family": "dreambloom",
+    "template": "oak_planks",
+    "base": "dreambloom"
+  },
+  "dreambloom_leaves": {
+    "family": "dreambloom",
+    "template": "oak_leaves",
+    "base": "dreambloom"
+  },
+  "dreambloom_sapling": {
+    "family": "dreambloom",
+    "template": "oak_sapling",
+    "base": "dreambloom"
+  },
+  "dreambloom_slab": {
+    "family": "dreambloom",
+    "template": "oak_slab",
+    "base": "dreambloom"
+  },
+  "dreambloom_stairs": {
+    "family": "dreambloom",
+    "template": "oak_stairs",
+    "base": "dreambloom"
+  },
+  "dreambloom_fence": {
+    "family": "dreambloom",
+    "template": "oak_fence",
+    "base": "dreambloom"
+  },
+  "dreambloom_fence_gate": {
+    "family": "dreambloom",
+    "template": "oak_fence_gate",
+    "base": "dreambloom"
+  },
+  "dreambloom_door": {
+    "family": "dreambloom",
+    "template": "oak_door",
+    "base": "dreambloom"
+  },
+  "dreambloom_trapdoor": {
+    "family": "dreambloom",
+    "template": "oak_trapdoor",
+    "base": "dreambloom"
+  },
+  "dreambloom_button": {
+    "family": "dreambloom",
+    "template": "oak_button",
+    "base": "dreambloom"
+  },
+  "dreambloom_pressure_plate": {
+    "family": "dreambloom",
+    "template": "oak_pressure_plate",
+    "base": "dreambloom"
+  },
+  "dreambloom_ladder": {
+    "family": "dreambloom",
+    "template": "ladder",
+    "base": "dreambloom"
+  },
+  "dreambloom_bookshelf": {
+    "family": "dreambloom",
+    "template": "bookshelf",
+    "base": "dreambloom"
+  },
+  "dreambloom_barrel": {
+    "family": "dreambloom",
+    "template": "barrel",
+    "base": "dreambloom"
+  },
+  "dreambloom_chest": {
+    "family": "dreambloom",
+    "template": "chest",
+    "base": "dreambloom"
+  },
+  "dreambloom_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "dreambloom",
+    "base": "dreambloom"
+  },
+  "dreambloom_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "dreambloom",
+    "base": "dreambloom"
+  },
+  "palm_log": {
+    "family": "palm",
+    "template": "oak_log",
+    "base": "palm"
+  },
+  "stripped_palm_log": {
+    "family": "palm",
+    "template": "stripped_oak_log",
+    "base": "palm"
+  },
+  "palm_wood": {
+    "family": "palm",
+    "template": "oak_wood",
+    "base": "palm"
+  },
+  "stripped_palm_wood": {
+    "family": "palm",
+    "template": "stripped_oak_wood",
+    "base": "palm"
+  },
+  "palm_planks": {
+    "family": "palm",
+    "template": "oak_planks",
+    "base": "palm"
+  },
+  "palm_leaves": {
+    "family": "palm",
+    "template": "oak_leaves",
+    "base": "palm"
+  },
+  "palm_sapling": {
+    "family": "palm",
+    "template": "oak_sapling",
+    "base": "palm"
+  },
+  "palm_slab": {
+    "family": "palm",
+    "template": "oak_slab",
+    "base": "palm"
+  },
+  "palm_stairs": {
+    "family": "palm",
+    "template": "oak_stairs",
+    "base": "palm"
+  },
+  "palm_fence": {
+    "family": "palm",
+    "template": "oak_fence",
+    "base": "palm"
+  },
+  "palm_fence_gate": {
+    "family": "palm",
+    "template": "oak_fence_gate",
+    "base": "palm"
+  },
+  "palm_door": {
+    "family": "palm",
+    "template": "oak_door",
+    "base": "palm"
+  },
+  "palm_trapdoor": {
+    "family": "palm",
+    "template": "oak_trapdoor",
+    "base": "palm"
+  },
+  "palm_button": {
+    "family": "palm",
+    "template": "oak_button",
+    "base": "palm"
+  },
+  "palm_pressure_plate": {
+    "family": "palm",
+    "template": "oak_pressure_plate",
+    "base": "palm"
+  },
+  "palm_ladder": {
+    "family": "palm",
+    "template": "ladder",
+    "base": "palm"
+  },
+  "palm_bookshelf": {
+    "family": "palm",
+    "template": "bookshelf",
+    "base": "palm"
+  },
+  "palm_barrel": {
+    "family": "palm",
+    "template": "barrel",
+    "base": "palm"
+  },
+  "palm_chest": {
+    "family": "palm",
+    "template": "chest",
+    "base": "palm"
+  },
+  "palm_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "palm",
+    "base": "palm"
+  },
+  "palm_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "palm",
+    "base": "palm"
+  },
+  "duskwood_log": {
+    "family": "duskwood",
+    "template": "oak_log",
+    "base": "duskwood"
+  },
+  "stripped_duskwood_log": {
+    "family": "duskwood",
+    "template": "stripped_oak_log",
+    "base": "duskwood"
+  },
+  "duskwood_wood": {
+    "family": "duskwood",
+    "template": "oak_wood",
+    "base": "duskwood"
+  },
+  "stripped_duskwood_wood": {
+    "family": "duskwood",
+    "template": "stripped_oak_wood",
+    "base": "duskwood"
+  },
+  "duskwood_planks": {
+    "family": "duskwood",
+    "template": "oak_planks",
+    "base": "duskwood"
+  },
+  "duskwood_leaves": {
+    "family": "duskwood",
+    "template": "oak_leaves",
+    "base": "duskwood"
+  },
+  "duskwood_sapling": {
+    "family": "duskwood",
+    "template": "oak_sapling",
+    "base": "duskwood"
+  },
+  "duskwood_slab": {
+    "family": "duskwood",
+    "template": "oak_slab",
+    "base": "duskwood"
+  },
+  "duskwood_stairs": {
+    "family": "duskwood",
+    "template": "oak_stairs",
+    "base": "duskwood"
+  },
+  "duskwood_fence": {
+    "family": "duskwood",
+    "template": "oak_fence",
+    "base": "duskwood"
+  },
+  "duskwood_fence_gate": {
+    "family": "duskwood",
+    "template": "oak_fence_gate",
+    "base": "duskwood"
+  },
+  "duskwood_door": {
+    "family": "duskwood",
+    "template": "oak_door",
+    "base": "duskwood"
+  },
+  "duskwood_trapdoor": {
+    "family": "duskwood",
+    "template": "oak_trapdoor",
+    "base": "duskwood"
+  },
+  "duskwood_button": {
+    "family": "duskwood",
+    "template": "oak_button",
+    "base": "duskwood"
+  },
+  "duskwood_pressure_plate": {
+    "family": "duskwood",
+    "template": "oak_pressure_plate",
+    "base": "duskwood"
+  },
+  "duskwood_ladder": {
+    "family": "duskwood",
+    "template": "ladder",
+    "base": "duskwood"
+  },
+  "duskwood_bookshelf": {
+    "family": "duskwood",
+    "template": "bookshelf",
+    "base": "duskwood"
+  },
+  "duskwood_barrel": {
+    "family": "duskwood",
+    "template": "barrel",
+    "base": "duskwood"
+  },
+  "duskwood_chest": {
+    "family": "duskwood",
+    "template": "chest",
+    "base": "duskwood"
+  },
+  "duskwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "duskwood",
+    "base": "duskwood"
+  },
+  "duskwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "duskwood",
+    "base": "duskwood"
+  },
+  "mire_log": {
+    "family": "mire",
+    "template": "oak_log",
+    "base": "mire"
+  },
+  "stripped_mire_log": {
+    "family": "mire",
+    "template": "stripped_oak_log",
+    "base": "mire"
+  },
+  "mire_wood": {
+    "family": "mire",
+    "template": "oak_wood",
+    "base": "mire"
+  },
+  "stripped_mire_wood": {
+    "family": "mire",
+    "template": "stripped_oak_wood",
+    "base": "mire"
+  },
+  "mire_planks": {
+    "family": "mire",
+    "template": "oak_planks",
+    "base": "mire"
+  },
+  "mire_leaves": {
+    "family": "mire",
+    "template": "oak_leaves",
+    "base": "mire"
+  },
+  "mire_sapling": {
+    "family": "mire",
+    "template": "oak_sapling",
+    "base": "mire"
+  },
+  "mire_slab": {
+    "family": "mire",
+    "template": "oak_slab",
+    "base": "mire"
+  },
+  "mire_stairs": {
+    "family": "mire",
+    "template": "oak_stairs",
+    "base": "mire"
+  },
+  "mire_fence": {
+    "family": "mire",
+    "template": "oak_fence",
+    "base": "mire"
+  },
+  "mire_fence_gate": {
+    "family": "mire",
+    "template": "oak_fence_gate",
+    "base": "mire"
+  },
+  "mire_door": {
+    "family": "mire",
+    "template": "oak_door",
+    "base": "mire"
+  },
+  "mire_trapdoor": {
+    "family": "mire",
+    "template": "oak_trapdoor",
+    "base": "mire"
+  },
+  "mire_button": {
+    "family": "mire",
+    "template": "oak_button",
+    "base": "mire"
+  },
+  "mire_pressure_plate": {
+    "family": "mire",
+    "template": "oak_pressure_plate",
+    "base": "mire"
+  },
+  "mire_ladder": {
+    "family": "mire",
+    "template": "ladder",
+    "base": "mire"
+  },
+  "mire_bookshelf": {
+    "family": "mire",
+    "template": "bookshelf",
+    "base": "mire"
+  },
+  "mire_barrel": {
+    "family": "mire",
+    "template": "barrel",
+    "base": "mire"
+  },
+  "mire_chest": {
+    "family": "mire",
+    "template": "chest",
+    "base": "mire"
+  },
+  "mire_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "mire",
+    "base": "mire"
+  },
+  "mire_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "mire",
+    "base": "mire"
+  },
+  "vael_laced_spiritwood_log": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_log",
+    "base": "spiritwood"
+  },
+  "vael_laced_stripped_spiritwood_log": {
+    "family": "vael_laced_spiritwood",
+    "template": "stripped_oak_log",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_wood": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_wood",
+    "base": "spiritwood"
+  },
+  "vael_laced_stripped_spiritwood_wood": {
+    "family": "vael_laced_spiritwood",
+    "template": "stripped_oak_wood",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_planks": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_planks",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_leaves": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_leaves",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_sapling": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_sapling",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_slab": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_slab",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_stairs": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_stairs",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_fence": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_fence",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_fence_gate": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_fence_gate",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_door": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_door",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_trapdoor": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_trapdoor",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_button": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_button",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_pressure_plate": {
+    "family": "vael_laced_spiritwood",
+    "template": "oak_pressure_plate",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_ladder": {
+    "family": "vael_laced_spiritwood",
+    "template": "ladder",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_bookshelf": {
+    "family": "vael_laced_spiritwood",
+    "template": "bookshelf",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_barrel": {
+    "family": "vael_laced_spiritwood",
+    "template": "barrel",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_chest": {
+    "family": "vael_laced_spiritwood",
+    "template": "chest",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "vael_laced_spiritwood",
+    "base": "spiritwood"
+  },
+  "vael_laced_spiritwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "vael_laced_spiritwood",
+    "base": "spiritwood"
+  },
+  "vael_laced_great_tree_log": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_log",
+    "base": "great_tree"
+  },
+  "vael_laced_stripped_great_tree_log": {
+    "family": "vael_laced_great_tree",
+    "template": "stripped_oak_log",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_wood": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_wood",
+    "base": "great_tree"
+  },
+  "vael_laced_stripped_great_tree_wood": {
+    "family": "vael_laced_great_tree",
+    "template": "stripped_oak_wood",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_planks": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_planks",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_leaves": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_leaves",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_sapling": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_sapling",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_slab": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_slab",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_stairs": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_stairs",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_fence": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_fence",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_fence_gate": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_fence_gate",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_door": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_door",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_trapdoor": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_trapdoor",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_button": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_button",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_pressure_plate": {
+    "family": "vael_laced_great_tree",
+    "template": "oak_pressure_plate",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_ladder": {
+    "family": "vael_laced_great_tree",
+    "template": "ladder",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_bookshelf": {
+    "family": "vael_laced_great_tree",
+    "template": "bookshelf",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_barrel": {
+    "family": "vael_laced_great_tree",
+    "template": "barrel",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_chest": {
+    "family": "vael_laced_great_tree",
+    "template": "chest",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "vael_laced_great_tree",
+    "base": "great_tree"
+  },
+  "vael_laced_great_tree_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "vael_laced_great_tree",
+    "base": "great_tree"
+  },
+  "vael_laced_pale_log": {
+    "family": "vael_laced_pale",
+    "template": "oak_log",
+    "base": "pale"
+  },
+  "vael_laced_stripped_pale_log": {
+    "family": "vael_laced_pale",
+    "template": "stripped_oak_log",
+    "base": "pale"
+  },
+  "vael_laced_pale_wood": {
+    "family": "vael_laced_pale",
+    "template": "oak_wood",
+    "base": "pale"
+  },
+  "vael_laced_stripped_pale_wood": {
+    "family": "vael_laced_pale",
+    "template": "stripped_oak_wood",
+    "base": "pale"
+  },
+  "vael_laced_pale_planks": {
+    "family": "vael_laced_pale",
+    "template": "oak_planks",
+    "base": "pale"
+  },
+  "vael_laced_pale_leaves": {
+    "family": "vael_laced_pale",
+    "template": "oak_leaves",
+    "base": "pale"
+  },
+  "vael_laced_pale_sapling": {
+    "family": "vael_laced_pale",
+    "template": "oak_sapling",
+    "base": "pale"
+  },
+  "vael_laced_pale_slab": {
+    "family": "vael_laced_pale",
+    "template": "oak_slab",
+    "base": "pale"
+  },
+  "vael_laced_pale_stairs": {
+    "family": "vael_laced_pale",
+    "template": "oak_stairs",
+    "base": "pale"
+  },
+  "vael_laced_pale_fence": {
+    "family": "vael_laced_pale",
+    "template": "oak_fence",
+    "base": "pale"
+  },
+  "vael_laced_pale_fence_gate": {
+    "family": "vael_laced_pale",
+    "template": "oak_fence_gate",
+    "base": "pale"
+  },
+  "vael_laced_pale_door": {
+    "family": "vael_laced_pale",
+    "template": "oak_door",
+    "base": "pale"
+  },
+  "vael_laced_pale_trapdoor": {
+    "family": "vael_laced_pale",
+    "template": "oak_trapdoor",
+    "base": "pale"
+  },
+  "vael_laced_pale_button": {
+    "family": "vael_laced_pale",
+    "template": "oak_button",
+    "base": "pale"
+  },
+  "vael_laced_pale_pressure_plate": {
+    "family": "vael_laced_pale",
+    "template": "oak_pressure_plate",
+    "base": "pale"
+  },
+  "vael_laced_pale_ladder": {
+    "family": "vael_laced_pale",
+    "template": "ladder",
+    "base": "pale"
+  },
+  "vael_laced_pale_bookshelf": {
+    "family": "vael_laced_pale",
+    "template": "bookshelf",
+    "base": "pale"
+  },
+  "vael_laced_pale_barrel": {
+    "family": "vael_laced_pale",
+    "template": "barrel",
+    "base": "pale"
+  },
+  "vael_laced_pale_chest": {
+    "family": "vael_laced_pale",
+    "template": "chest",
+    "base": "pale"
+  },
+  "vael_laced_pale_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "vael_laced_pale",
+    "base": "pale"
+  },
+  "vael_laced_pale_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "vael_laced_pale",
+    "base": "pale"
+  },
+  "vael_laced_dreambloom_log": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_log",
+    "base": "dreambloom"
+  },
+  "vael_laced_stripped_dreambloom_log": {
+    "family": "vael_laced_dreambloom",
+    "template": "stripped_oak_log",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_wood": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_wood",
+    "base": "dreambloom"
+  },
+  "vael_laced_stripped_dreambloom_wood": {
+    "family": "vael_laced_dreambloom",
+    "template": "stripped_oak_wood",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_planks": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_planks",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_leaves": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_leaves",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_sapling": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_sapling",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_slab": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_slab",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_stairs": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_stairs",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_fence": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_fence",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_fence_gate": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_fence_gate",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_door": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_door",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_trapdoor": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_trapdoor",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_button": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_button",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_pressure_plate": {
+    "family": "vael_laced_dreambloom",
+    "template": "oak_pressure_plate",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_ladder": {
+    "family": "vael_laced_dreambloom",
+    "template": "ladder",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_bookshelf": {
+    "family": "vael_laced_dreambloom",
+    "template": "bookshelf",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_barrel": {
+    "family": "vael_laced_dreambloom",
+    "template": "barrel",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_chest": {
+    "family": "vael_laced_dreambloom",
+    "template": "chest",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "vael_laced_dreambloom",
+    "base": "dreambloom"
+  },
+  "vael_laced_dreambloom_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "vael_laced_dreambloom",
+    "base": "dreambloom"
+  },
+  "vael_laced_duskwood_log": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_log",
+    "base": "duskwood"
+  },
+  "vael_laced_stripped_duskwood_log": {
+    "family": "vael_laced_duskwood",
+    "template": "stripped_oak_log",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_wood": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_wood",
+    "base": "duskwood"
+  },
+  "vael_laced_stripped_duskwood_wood": {
+    "family": "vael_laced_duskwood",
+    "template": "stripped_oak_wood",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_planks": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_planks",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_leaves": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_leaves",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_sapling": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_sapling",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_slab": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_slab",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_stairs": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_stairs",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_fence": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_fence",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_fence_gate": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_fence_gate",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_door": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_door",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_trapdoor": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_trapdoor",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_button": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_button",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_pressure_plate": {
+    "family": "vael_laced_duskwood",
+    "template": "oak_pressure_plate",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_ladder": {
+    "family": "vael_laced_duskwood",
+    "template": "ladder",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_bookshelf": {
+    "family": "vael_laced_duskwood",
+    "template": "bookshelf",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_barrel": {
+    "family": "vael_laced_duskwood",
+    "template": "barrel",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_chest": {
+    "family": "vael_laced_duskwood",
+    "template": "chest",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "vael_laced_duskwood",
+    "base": "duskwood"
+  },
+  "vael_laced_duskwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "vael_laced_duskwood",
+    "base": "duskwood"
+  },
+  "amber_laced_spiritwood_log": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_log",
+    "base": "spiritwood"
+  },
+  "amber_laced_stripped_spiritwood_log": {
+    "family": "amber_laced_spiritwood",
+    "template": "stripped_oak_log",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_wood": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_wood",
+    "base": "spiritwood"
+  },
+  "amber_laced_stripped_spiritwood_wood": {
+    "family": "amber_laced_spiritwood",
+    "template": "stripped_oak_wood",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_planks": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_planks",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_leaves": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_leaves",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_sapling": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_sapling",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_slab": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_slab",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_stairs": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_stairs",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_fence": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_fence",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_fence_gate": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_fence_gate",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_door": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_door",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_trapdoor": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_trapdoor",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_button": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_button",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_pressure_plate": {
+    "family": "amber_laced_spiritwood",
+    "template": "oak_pressure_plate",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_ladder": {
+    "family": "amber_laced_spiritwood",
+    "template": "ladder",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_bookshelf": {
+    "family": "amber_laced_spiritwood",
+    "template": "bookshelf",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_barrel": {
+    "family": "amber_laced_spiritwood",
+    "template": "barrel",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_chest": {
+    "family": "amber_laced_spiritwood",
+    "template": "chest",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "amber_laced_spiritwood",
+    "base": "spiritwood"
+  },
+  "amber_laced_spiritwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "amber_laced_spiritwood",
+    "base": "spiritwood"
+  },
+  "amber_laced_great_tree_log": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_log",
+    "base": "great_tree"
+  },
+  "amber_laced_stripped_great_tree_log": {
+    "family": "amber_laced_great_tree",
+    "template": "stripped_oak_log",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_wood": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_wood",
+    "base": "great_tree"
+  },
+  "amber_laced_stripped_great_tree_wood": {
+    "family": "amber_laced_great_tree",
+    "template": "stripped_oak_wood",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_planks": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_planks",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_leaves": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_leaves",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_sapling": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_sapling",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_slab": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_slab",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_stairs": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_stairs",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_fence": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_fence",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_fence_gate": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_fence_gate",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_door": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_door",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_trapdoor": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_trapdoor",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_button": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_button",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_pressure_plate": {
+    "family": "amber_laced_great_tree",
+    "template": "oak_pressure_plate",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_ladder": {
+    "family": "amber_laced_great_tree",
+    "template": "ladder",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_bookshelf": {
+    "family": "amber_laced_great_tree",
+    "template": "bookshelf",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_barrel": {
+    "family": "amber_laced_great_tree",
+    "template": "barrel",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_chest": {
+    "family": "amber_laced_great_tree",
+    "template": "chest",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "amber_laced_great_tree",
+    "base": "great_tree"
+  },
+  "amber_laced_great_tree_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "amber_laced_great_tree",
+    "base": "great_tree"
+  },
+  "amber_laced_pale_log": {
+    "family": "amber_laced_pale",
+    "template": "oak_log",
+    "base": "pale"
+  },
+  "amber_laced_stripped_pale_log": {
+    "family": "amber_laced_pale",
+    "template": "stripped_oak_log",
+    "base": "pale"
+  },
+  "amber_laced_pale_wood": {
+    "family": "amber_laced_pale",
+    "template": "oak_wood",
+    "base": "pale"
+  },
+  "amber_laced_stripped_pale_wood": {
+    "family": "amber_laced_pale",
+    "template": "stripped_oak_wood",
+    "base": "pale"
+  },
+  "amber_laced_pale_planks": {
+    "family": "amber_laced_pale",
+    "template": "oak_planks",
+    "base": "pale"
+  },
+  "amber_laced_pale_leaves": {
+    "family": "amber_laced_pale",
+    "template": "oak_leaves",
+    "base": "pale"
+  },
+  "amber_laced_pale_sapling": {
+    "family": "amber_laced_pale",
+    "template": "oak_sapling",
+    "base": "pale"
+  },
+  "amber_laced_pale_slab": {
+    "family": "amber_laced_pale",
+    "template": "oak_slab",
+    "base": "pale"
+  },
+  "amber_laced_pale_stairs": {
+    "family": "amber_laced_pale",
+    "template": "oak_stairs",
+    "base": "pale"
+  },
+  "amber_laced_pale_fence": {
+    "family": "amber_laced_pale",
+    "template": "oak_fence",
+    "base": "pale"
+  },
+  "amber_laced_pale_fence_gate": {
+    "family": "amber_laced_pale",
+    "template": "oak_fence_gate",
+    "base": "pale"
+  },
+  "amber_laced_pale_door": {
+    "family": "amber_laced_pale",
+    "template": "oak_door",
+    "base": "pale"
+  },
+  "amber_laced_pale_trapdoor": {
+    "family": "amber_laced_pale",
+    "template": "oak_trapdoor",
+    "base": "pale"
+  },
+  "amber_laced_pale_button": {
+    "family": "amber_laced_pale",
+    "template": "oak_button",
+    "base": "pale"
+  },
+  "amber_laced_pale_pressure_plate": {
+    "family": "amber_laced_pale",
+    "template": "oak_pressure_plate",
+    "base": "pale"
+  },
+  "amber_laced_pale_ladder": {
+    "family": "amber_laced_pale",
+    "template": "ladder",
+    "base": "pale"
+  },
+  "amber_laced_pale_bookshelf": {
+    "family": "amber_laced_pale",
+    "template": "bookshelf",
+    "base": "pale"
+  },
+  "amber_laced_pale_barrel": {
+    "family": "amber_laced_pale",
+    "template": "barrel",
+    "base": "pale"
+  },
+  "amber_laced_pale_chest": {
+    "family": "amber_laced_pale",
+    "template": "chest",
+    "base": "pale"
+  },
+  "amber_laced_pale_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "amber_laced_pale",
+    "base": "pale"
+  },
+  "amber_laced_pale_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "amber_laced_pale",
+    "base": "pale"
+  },
+  "amber_laced_palm_log": {
+    "family": "amber_laced_palm",
+    "template": "oak_log",
+    "base": "palm"
+  },
+  "amber_laced_stripped_palm_log": {
+    "family": "amber_laced_palm",
+    "template": "stripped_oak_log",
+    "base": "palm"
+  },
+  "amber_laced_palm_wood": {
+    "family": "amber_laced_palm",
+    "template": "oak_wood",
+    "base": "palm"
+  },
+  "amber_laced_stripped_palm_wood": {
+    "family": "amber_laced_palm",
+    "template": "stripped_oak_wood",
+    "base": "palm"
+  },
+  "amber_laced_palm_planks": {
+    "family": "amber_laced_palm",
+    "template": "oak_planks",
+    "base": "palm"
+  },
+  "amber_laced_palm_leaves": {
+    "family": "amber_laced_palm",
+    "template": "oak_leaves",
+    "base": "palm"
+  },
+  "amber_laced_palm_sapling": {
+    "family": "amber_laced_palm",
+    "template": "oak_sapling",
+    "base": "palm"
+  },
+  "amber_laced_palm_slab": {
+    "family": "amber_laced_palm",
+    "template": "oak_slab",
+    "base": "palm"
+  },
+  "amber_laced_palm_stairs": {
+    "family": "amber_laced_palm",
+    "template": "oak_stairs",
+    "base": "palm"
+  },
+  "amber_laced_palm_fence": {
+    "family": "amber_laced_palm",
+    "template": "oak_fence",
+    "base": "palm"
+  },
+  "amber_laced_palm_fence_gate": {
+    "family": "amber_laced_palm",
+    "template": "oak_fence_gate",
+    "base": "palm"
+  },
+  "amber_laced_palm_door": {
+    "family": "amber_laced_palm",
+    "template": "oak_door",
+    "base": "palm"
+  },
+  "amber_laced_palm_trapdoor": {
+    "family": "amber_laced_palm",
+    "template": "oak_trapdoor",
+    "base": "palm"
+  },
+  "amber_laced_palm_button": {
+    "family": "amber_laced_palm",
+    "template": "oak_button",
+    "base": "palm"
+  },
+  "amber_laced_palm_pressure_plate": {
+    "family": "amber_laced_palm",
+    "template": "oak_pressure_plate",
+    "base": "palm"
+  },
+  "amber_laced_palm_ladder": {
+    "family": "amber_laced_palm",
+    "template": "ladder",
+    "base": "palm"
+  },
+  "amber_laced_palm_bookshelf": {
+    "family": "amber_laced_palm",
+    "template": "bookshelf",
+    "base": "palm"
+  },
+  "amber_laced_palm_barrel": {
+    "family": "amber_laced_palm",
+    "template": "barrel",
+    "base": "palm"
+  },
+  "amber_laced_palm_chest": {
+    "family": "amber_laced_palm",
+    "template": "chest",
+    "base": "palm"
+  },
+  "amber_laced_palm_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "amber_laced_palm",
+    "base": "palm"
+  },
+  "amber_laced_palm_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "amber_laced_palm",
+    "base": "palm"
+  },
+  "amber_laced_duskwood_log": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_log",
+    "base": "duskwood"
+  },
+  "amber_laced_stripped_duskwood_log": {
+    "family": "amber_laced_duskwood",
+    "template": "stripped_oak_log",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_wood": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_wood",
+    "base": "duskwood"
+  },
+  "amber_laced_stripped_duskwood_wood": {
+    "family": "amber_laced_duskwood",
+    "template": "stripped_oak_wood",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_planks": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_planks",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_leaves": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_leaves",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_sapling": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_sapling",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_slab": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_slab",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_stairs": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_stairs",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_fence": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_fence",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_fence_gate": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_fence_gate",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_door": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_door",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_trapdoor": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_trapdoor",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_button": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_button",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_pressure_plate": {
+    "family": "amber_laced_duskwood",
+    "template": "oak_pressure_plate",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_ladder": {
+    "family": "amber_laced_duskwood",
+    "template": "ladder",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_bookshelf": {
+    "family": "amber_laced_duskwood",
+    "template": "bookshelf",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_barrel": {
+    "family": "amber_laced_duskwood",
+    "template": "barrel",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_chest": {
+    "family": "amber_laced_duskwood",
+    "template": "chest",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "amber_laced_duskwood",
+    "base": "duskwood"
+  },
+  "amber_laced_duskwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "amber_laced_duskwood",
+    "base": "duskwood"
+  },
+  "frostpine_log": {
+    "family": "frostpine",
+    "template": "oak_log",
+    "base": "frostpine"
+  },
+  "stripped_frostpine_log": {
+    "family": "frostpine",
+    "template": "stripped_oak_log",
+    "base": "frostpine"
+  },
+  "frostpine_wood": {
+    "family": "frostpine",
+    "template": "oak_wood",
+    "base": "frostpine"
+  },
+  "stripped_frostpine_wood": {
+    "family": "frostpine",
+    "template": "stripped_oak_wood",
+    "base": "frostpine"
+  },
+  "frostpine_planks": {
+    "family": "frostpine",
+    "template": "oak_planks",
+    "base": "frostpine"
+  },
+  "frostpine_leaves": {
+    "family": "frostpine",
+    "template": "oak_leaves",
+    "base": "frostpine"
+  },
+  "frostpine_sapling": {
+    "family": "frostpine",
+    "template": "oak_sapling",
+    "base": "frostpine"
+  },
+  "frostpine_slab": {
+    "family": "frostpine",
+    "template": "oak_slab",
+    "base": "frostpine"
+  },
+  "frostpine_stairs": {
+    "family": "frostpine",
+    "template": "oak_stairs",
+    "base": "frostpine"
+  },
+  "frostpine_fence": {
+    "family": "frostpine",
+    "template": "oak_fence",
+    "base": "frostpine"
+  },
+  "frostpine_fence_gate": {
+    "family": "frostpine",
+    "template": "oak_fence_gate",
+    "base": "frostpine"
+  },
+  "frostpine_door": {
+    "family": "frostpine",
+    "template": "oak_door",
+    "base": "frostpine"
+  },
+  "frostpine_trapdoor": {
+    "family": "frostpine",
+    "template": "oak_trapdoor",
+    "base": "frostpine"
+  },
+  "frostpine_button": {
+    "family": "frostpine",
+    "template": "oak_button",
+    "base": "frostpine"
+  },
+  "frostpine_pressure_plate": {
+    "family": "frostpine",
+    "template": "oak_pressure_plate",
+    "base": "frostpine"
+  },
+  "frostpine_ladder": {
+    "family": "frostpine",
+    "template": "ladder",
+    "base": "frostpine"
+  },
+  "frostpine_bookshelf": {
+    "family": "frostpine",
+    "template": "bookshelf",
+    "base": "frostpine"
+  },
+  "frostpine_barrel": {
+    "family": "frostpine",
+    "template": "barrel",
+    "base": "frostpine"
+  },
+  "frostpine_chest": {
+    "family": "frostpine",
+    "template": "chest",
+    "base": "frostpine"
+  },
+  "frostpine_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "frostpine",
+    "base": "frostpine"
+  },
+  "frostpine_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "frostpine",
+    "base": "frostpine"
+  },
+  "galewood_log": {
+    "family": "galewood",
+    "template": "oak_log",
+    "base": "galewood"
+  },
+  "stripped_galewood_log": {
+    "family": "galewood",
+    "template": "stripped_oak_log",
+    "base": "galewood"
+  },
+  "galewood_wood": {
+    "family": "galewood",
+    "template": "oak_wood",
+    "base": "galewood"
+  },
+  "stripped_galewood_wood": {
+    "family": "galewood",
+    "template": "stripped_oak_wood",
+    "base": "galewood"
+  },
+  "galewood_planks": {
+    "family": "galewood",
+    "template": "oak_planks",
+    "base": "galewood"
+  },
+  "galewood_leaves": {
+    "family": "galewood",
+    "template": "oak_leaves",
+    "base": "galewood"
+  },
+  "galewood_sapling": {
+    "family": "galewood",
+    "template": "oak_sapling",
+    "base": "galewood"
+  },
+  "galewood_slab": {
+    "family": "galewood",
+    "template": "oak_slab",
+    "base": "galewood"
+  },
+  "galewood_stairs": {
+    "family": "galewood",
+    "template": "oak_stairs",
+    "base": "galewood"
+  },
+  "galewood_fence": {
+    "family": "galewood",
+    "template": "oak_fence",
+    "base": "galewood"
+  },
+  "galewood_fence_gate": {
+    "family": "galewood",
+    "template": "oak_fence_gate",
+    "base": "galewood"
+  },
+  "galewood_door": {
+    "family": "galewood",
+    "template": "oak_door",
+    "base": "galewood"
+  },
+  "galewood_trapdoor": {
+    "family": "galewood",
+    "template": "oak_trapdoor",
+    "base": "galewood"
+  },
+  "galewood_button": {
+    "family": "galewood",
+    "template": "oak_button",
+    "base": "galewood"
+  },
+  "galewood_pressure_plate": {
+    "family": "galewood",
+    "template": "oak_pressure_plate",
+    "base": "galewood"
+  },
+  "galewood_ladder": {
+    "family": "galewood",
+    "template": "ladder",
+    "base": "galewood"
+  },
+  "galewood_bookshelf": {
+    "family": "galewood",
+    "template": "bookshelf",
+    "base": "galewood"
+  },
+  "galewood_barrel": {
+    "family": "galewood",
+    "template": "barrel",
+    "base": "galewood"
+  },
+  "galewood_chest": {
+    "family": "galewood",
+    "template": "chest",
+    "base": "galewood"
+  },
+  "galewood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "galewood",
+    "base": "galewood"
+  },
+  "galewood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "galewood",
+    "base": "galewood"
+  },
+  "cinderthorn_log": {
+    "family": "cinderthorn",
+    "template": "oak_log",
+    "base": "cinderthorn"
+  },
+  "stripped_cinderthorn_log": {
+    "family": "cinderthorn",
+    "template": "stripped_oak_log",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_wood": {
+    "family": "cinderthorn",
+    "template": "oak_wood",
+    "base": "cinderthorn"
+  },
+  "stripped_cinderthorn_wood": {
+    "family": "cinderthorn",
+    "template": "stripped_oak_wood",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_planks": {
+    "family": "cinderthorn",
+    "template": "oak_planks",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_leaves": {
+    "family": "cinderthorn",
+    "template": "oak_leaves",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_sapling": {
+    "family": "cinderthorn",
+    "template": "oak_sapling",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_slab": {
+    "family": "cinderthorn",
+    "template": "oak_slab",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_stairs": {
+    "family": "cinderthorn",
+    "template": "oak_stairs",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_fence": {
+    "family": "cinderthorn",
+    "template": "oak_fence",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_fence_gate": {
+    "family": "cinderthorn",
+    "template": "oak_fence_gate",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_door": {
+    "family": "cinderthorn",
+    "template": "oak_door",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_trapdoor": {
+    "family": "cinderthorn",
+    "template": "oak_trapdoor",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_button": {
+    "family": "cinderthorn",
+    "template": "oak_button",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_pressure_plate": {
+    "family": "cinderthorn",
+    "template": "oak_pressure_plate",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_ladder": {
+    "family": "cinderthorn",
+    "template": "ladder",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_bookshelf": {
+    "family": "cinderthorn",
+    "template": "bookshelf",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_barrel": {
+    "family": "cinderthorn",
+    "template": "barrel",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_chest": {
+    "family": "cinderthorn",
+    "template": "chest",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "cinderthorn",
+    "base": "cinderthorn"
+  },
+  "cinderthorn_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "cinderthorn",
+    "base": "cinderthorn"
+  },
+  "cloudcedar_log": {
+    "family": "cloudcedar",
+    "template": "oak_log",
+    "base": "cloudcedar"
+  },
+  "stripped_cloudcedar_log": {
+    "family": "cloudcedar",
+    "template": "stripped_oak_log",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_wood": {
+    "family": "cloudcedar",
+    "template": "oak_wood",
+    "base": "cloudcedar"
+  },
+  "stripped_cloudcedar_wood": {
+    "family": "cloudcedar",
+    "template": "stripped_oak_wood",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_planks": {
+    "family": "cloudcedar",
+    "template": "oak_planks",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_leaves": {
+    "family": "cloudcedar",
+    "template": "oak_leaves",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_sapling": {
+    "family": "cloudcedar",
+    "template": "oak_sapling",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_slab": {
+    "family": "cloudcedar",
+    "template": "oak_slab",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_stairs": {
+    "family": "cloudcedar",
+    "template": "oak_stairs",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_fence": {
+    "family": "cloudcedar",
+    "template": "oak_fence",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_fence_gate": {
+    "family": "cloudcedar",
+    "template": "oak_fence_gate",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_door": {
+    "family": "cloudcedar",
+    "template": "oak_door",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_trapdoor": {
+    "family": "cloudcedar",
+    "template": "oak_trapdoor",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_button": {
+    "family": "cloudcedar",
+    "template": "oak_button",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_pressure_plate": {
+    "family": "cloudcedar",
+    "template": "oak_pressure_plate",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_ladder": {
+    "family": "cloudcedar",
+    "template": "ladder",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_bookshelf": {
+    "family": "cloudcedar",
+    "template": "bookshelf",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_barrel": {
+    "family": "cloudcedar",
+    "template": "barrel",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_chest": {
+    "family": "cloudcedar",
+    "template": "chest",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "cloudcedar",
+    "base": "cloudcedar"
+  },
+  "cloudcedar_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "cloudcedar",
+    "base": "cloudcedar"
+  },
+  "brinewood_log": {
+    "family": "brinewood",
+    "template": "oak_log",
+    "base": "brinewood"
+  },
+  "stripped_brinewood_log": {
+    "family": "brinewood",
+    "template": "stripped_oak_log",
+    "base": "brinewood"
+  },
+  "brinewood_wood": {
+    "family": "brinewood",
+    "template": "oak_wood",
+    "base": "brinewood"
+  },
+  "stripped_brinewood_wood": {
+    "family": "brinewood",
+    "template": "stripped_oak_wood",
+    "base": "brinewood"
+  },
+  "brinewood_planks": {
+    "family": "brinewood",
+    "template": "oak_planks",
+    "base": "brinewood"
+  },
+  "brinewood_leaves": {
+    "family": "brinewood",
+    "template": "oak_leaves",
+    "base": "brinewood"
+  },
+  "brinewood_sapling": {
+    "family": "brinewood",
+    "template": "oak_sapling",
+    "base": "brinewood"
+  },
+  "brinewood_slab": {
+    "family": "brinewood",
+    "template": "oak_slab",
+    "base": "brinewood"
+  },
+  "brinewood_stairs": {
+    "family": "brinewood",
+    "template": "oak_stairs",
+    "base": "brinewood"
+  },
+  "brinewood_fence": {
+    "family": "brinewood",
+    "template": "oak_fence",
+    "base": "brinewood"
+  },
+  "brinewood_fence_gate": {
+    "family": "brinewood",
+    "template": "oak_fence_gate",
+    "base": "brinewood"
+  },
+  "brinewood_door": {
+    "family": "brinewood",
+    "template": "oak_door",
+    "base": "brinewood"
+  },
+  "brinewood_trapdoor": {
+    "family": "brinewood",
+    "template": "oak_trapdoor",
+    "base": "brinewood"
+  },
+  "brinewood_button": {
+    "family": "brinewood",
+    "template": "oak_button",
+    "base": "brinewood"
+  },
+  "brinewood_pressure_plate": {
+    "family": "brinewood",
+    "template": "oak_pressure_plate",
+    "base": "brinewood"
+  },
+  "brinewood_ladder": {
+    "family": "brinewood",
+    "template": "ladder",
+    "base": "brinewood"
+  },
+  "brinewood_bookshelf": {
+    "family": "brinewood",
+    "template": "bookshelf",
+    "base": "brinewood"
+  },
+  "brinewood_barrel": {
+    "family": "brinewood",
+    "template": "barrel",
+    "base": "brinewood"
+  },
+  "brinewood_chest": {
+    "family": "brinewood",
+    "template": "chest",
+    "base": "brinewood"
+  },
+  "brinewood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "brinewood",
+    "base": "brinewood"
+  },
+  "brinewood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "brinewood",
+    "base": "brinewood"
+  },
+  "sinterwood_log": {
+    "family": "sinterwood",
+    "template": "oak_log",
+    "base": "sinterwood"
+  },
+  "stripped_sinterwood_log": {
+    "family": "sinterwood",
+    "template": "stripped_oak_log",
+    "base": "sinterwood"
+  },
+  "sinterwood_wood": {
+    "family": "sinterwood",
+    "template": "oak_wood",
+    "base": "sinterwood"
+  },
+  "stripped_sinterwood_wood": {
+    "family": "sinterwood",
+    "template": "stripped_oak_wood",
+    "base": "sinterwood"
+  },
+  "sinterwood_planks": {
+    "family": "sinterwood",
+    "template": "oak_planks",
+    "base": "sinterwood"
+  },
+  "sinterwood_leaves": {
+    "family": "sinterwood",
+    "template": "oak_leaves",
+    "base": "sinterwood"
+  },
+  "sinterwood_sapling": {
+    "family": "sinterwood",
+    "template": "oak_sapling",
+    "base": "sinterwood"
+  },
+  "sinterwood_slab": {
+    "family": "sinterwood",
+    "template": "oak_slab",
+    "base": "sinterwood"
+  },
+  "sinterwood_stairs": {
+    "family": "sinterwood",
+    "template": "oak_stairs",
+    "base": "sinterwood"
+  },
+  "sinterwood_fence": {
+    "family": "sinterwood",
+    "template": "oak_fence",
+    "base": "sinterwood"
+  },
+  "sinterwood_fence_gate": {
+    "family": "sinterwood",
+    "template": "oak_fence_gate",
+    "base": "sinterwood"
+  },
+  "sinterwood_door": {
+    "family": "sinterwood",
+    "template": "oak_door",
+    "base": "sinterwood"
+  },
+  "sinterwood_trapdoor": {
+    "family": "sinterwood",
+    "template": "oak_trapdoor",
+    "base": "sinterwood"
+  },
+  "sinterwood_button": {
+    "family": "sinterwood",
+    "template": "oak_button",
+    "base": "sinterwood"
+  },
+  "sinterwood_pressure_plate": {
+    "family": "sinterwood",
+    "template": "oak_pressure_plate",
+    "base": "sinterwood"
+  },
+  "sinterwood_ladder": {
+    "family": "sinterwood",
+    "template": "ladder",
+    "base": "sinterwood"
+  },
+  "sinterwood_bookshelf": {
+    "family": "sinterwood",
+    "template": "bookshelf",
+    "base": "sinterwood"
+  },
+  "sinterwood_barrel": {
+    "family": "sinterwood",
+    "template": "barrel",
+    "base": "sinterwood"
+  },
+  "sinterwood_chest": {
+    "family": "sinterwood",
+    "template": "chest",
+    "base": "sinterwood"
+  },
+  "sinterwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "sinterwood",
+    "base": "sinterwood"
+  },
+  "sinterwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "sinterwood",
+    "base": "sinterwood"
+  },
+  "azurecap_log": {
+    "family": "azurecap",
+    "template": "oak_log",
+    "base": "azurecap"
+  },
+  "stripped_azurecap_log": {
+    "family": "azurecap",
+    "template": "stripped_oak_log",
+    "base": "azurecap"
+  },
+  "azurecap_wood": {
+    "family": "azurecap",
+    "template": "oak_wood",
+    "base": "azurecap"
+  },
+  "stripped_azurecap_wood": {
+    "family": "azurecap",
+    "template": "stripped_oak_wood",
+    "base": "azurecap"
+  },
+  "azurecap_planks": {
+    "family": "azurecap",
+    "template": "oak_planks",
+    "base": "azurecap"
+  },
+  "azurecap_cap": {
+    "family": "azurecap",
+    "template": "oak_leaves",
+    "base": "azurecap"
+  },
+  "azurecap_sapling": {
+    "family": "azurecap",
+    "template": "oak_sapling",
+    "base": "azurecap"
+  },
+  "azurecap_slab": {
+    "family": "azurecap",
+    "template": "oak_slab",
+    "base": "azurecap"
+  },
+  "azurecap_stairs": {
+    "family": "azurecap",
+    "template": "oak_stairs",
+    "base": "azurecap"
+  },
+  "azurecap_fence": {
+    "family": "azurecap",
+    "template": "oak_fence",
+    "base": "azurecap"
+  },
+  "azurecap_fence_gate": {
+    "family": "azurecap",
+    "template": "oak_fence_gate",
+    "base": "azurecap"
+  },
+  "azurecap_door": {
+    "family": "azurecap",
+    "template": "oak_door",
+    "base": "azurecap"
+  },
+  "azurecap_trapdoor": {
+    "family": "azurecap",
+    "template": "oak_trapdoor",
+    "base": "azurecap"
+  },
+  "azurecap_button": {
+    "family": "azurecap",
+    "template": "oak_button",
+    "base": "azurecap"
+  },
+  "azurecap_pressure_plate": {
+    "family": "azurecap",
+    "template": "oak_pressure_plate",
+    "base": "azurecap"
+  },
+  "azurecap_ladder": {
+    "family": "azurecap",
+    "template": "ladder",
+    "base": "azurecap"
+  },
+  "azurecap_bookshelf": {
+    "family": "azurecap",
+    "template": "bookshelf",
+    "base": "azurecap"
+  },
+  "azurecap_barrel": {
+    "family": "azurecap",
+    "template": "barrel",
+    "base": "azurecap"
+  },
+  "azurecap_chest": {
+    "family": "azurecap",
+    "template": "chest",
+    "base": "azurecap"
+  },
+  "azurecap_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "azurecap",
+    "base": "azurecap"
+  },
+  "azurecap_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "azurecap",
+    "base": "azurecap"
+  },
+  "hollowwood_log": {
+    "family": "hollowwood",
+    "template": "oak_log",
+    "base": "hollowwood"
+  },
+  "stripped_hollowwood_log": {
+    "family": "hollowwood",
+    "template": "stripped_oak_log",
+    "base": "hollowwood"
+  },
+  "hollowwood_wood": {
+    "family": "hollowwood",
+    "template": "oak_wood",
+    "base": "hollowwood"
+  },
+  "stripped_hollowwood_wood": {
+    "family": "hollowwood",
+    "template": "stripped_oak_wood",
+    "base": "hollowwood"
+  },
+  "hollowwood_planks": {
+    "family": "hollowwood",
+    "template": "oak_planks",
+    "base": "hollowwood"
+  },
+  "hollowwood_roots": {
+    "family": "hollowwood",
+    "template": "oak_leaves",
+    "base": "hollowwood"
+  },
+  "hollowwood_sapling": {
+    "family": "hollowwood",
+    "template": "oak_sapling",
+    "base": "hollowwood"
+  },
+  "hollowwood_slab": {
+    "family": "hollowwood",
+    "template": "oak_slab",
+    "base": "hollowwood"
+  },
+  "hollowwood_stairs": {
+    "family": "hollowwood",
+    "template": "oak_stairs",
+    "base": "hollowwood"
+  },
+  "hollowwood_fence": {
+    "family": "hollowwood",
+    "template": "oak_fence",
+    "base": "hollowwood"
+  },
+  "hollowwood_fence_gate": {
+    "family": "hollowwood",
+    "template": "oak_fence_gate",
+    "base": "hollowwood"
+  },
+  "hollowwood_door": {
+    "family": "hollowwood",
+    "template": "oak_door",
+    "base": "hollowwood"
+  },
+  "hollowwood_trapdoor": {
+    "family": "hollowwood",
+    "template": "oak_trapdoor",
+    "base": "hollowwood"
+  },
+  "hollowwood_button": {
+    "family": "hollowwood",
+    "template": "oak_button",
+    "base": "hollowwood"
+  },
+  "hollowwood_pressure_plate": {
+    "family": "hollowwood",
+    "template": "oak_pressure_plate",
+    "base": "hollowwood"
+  },
+  "hollowwood_ladder": {
+    "family": "hollowwood",
+    "template": "ladder",
+    "base": "hollowwood"
+  },
+  "hollowwood_bookshelf": {
+    "family": "hollowwood",
+    "template": "bookshelf",
+    "base": "hollowwood"
+  },
+  "hollowwood_barrel": {
+    "family": "hollowwood",
+    "template": "barrel",
+    "base": "hollowwood"
+  },
+  "hollowwood_chest": {
+    "family": "hollowwood",
+    "template": "chest",
+    "base": "hollowwood"
+  },
+  "hollowwood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "hollowwood",
+    "base": "hollowwood"
+  },
+  "hollowwood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "hollowwood",
+    "base": "hollowwood"
+  },
+  "moonbirch_log": {
+    "family": "moonbirch",
+    "template": "oak_log",
+    "base": "moonbirch"
+  },
+  "stripped_moonbirch_log": {
+    "family": "moonbirch",
+    "template": "stripped_oak_log",
+    "base": "moonbirch"
+  },
+  "moonbirch_wood": {
+    "family": "moonbirch",
+    "template": "oak_wood",
+    "base": "moonbirch"
+  },
+  "stripped_moonbirch_wood": {
+    "family": "moonbirch",
+    "template": "stripped_oak_wood",
+    "base": "moonbirch"
+  },
+  "moonbirch_planks": {
+    "family": "moonbirch",
+    "template": "oak_planks",
+    "base": "moonbirch"
+  },
+  "moonbirch_leaves": {
+    "family": "moonbirch",
+    "template": "oak_leaves",
+    "base": "moonbirch"
+  },
+  "moonbirch_sapling": {
+    "family": "moonbirch",
+    "template": "oak_sapling",
+    "base": "moonbirch"
+  },
+  "moonbirch_slab": {
+    "family": "moonbirch",
+    "template": "oak_slab",
+    "base": "moonbirch"
+  },
+  "moonbirch_stairs": {
+    "family": "moonbirch",
+    "template": "oak_stairs",
+    "base": "moonbirch"
+  },
+  "moonbirch_fence": {
+    "family": "moonbirch",
+    "template": "oak_fence",
+    "base": "moonbirch"
+  },
+  "moonbirch_fence_gate": {
+    "family": "moonbirch",
+    "template": "oak_fence_gate",
+    "base": "moonbirch"
+  },
+  "moonbirch_door": {
+    "family": "moonbirch",
+    "template": "oak_door",
+    "base": "moonbirch"
+  },
+  "moonbirch_trapdoor": {
+    "family": "moonbirch",
+    "template": "oak_trapdoor",
+    "base": "moonbirch"
+  },
+  "moonbirch_button": {
+    "family": "moonbirch",
+    "template": "oak_button",
+    "base": "moonbirch"
+  },
+  "moonbirch_pressure_plate": {
+    "family": "moonbirch",
+    "template": "oak_pressure_plate",
+    "base": "moonbirch"
+  },
+  "moonbirch_ladder": {
+    "family": "moonbirch",
+    "template": "ladder",
+    "base": "moonbirch"
+  },
+  "moonbirch_bookshelf": {
+    "family": "moonbirch",
+    "template": "bookshelf",
+    "base": "moonbirch"
+  },
+  "moonbirch_barrel": {
+    "family": "moonbirch",
+    "template": "barrel",
+    "base": "moonbirch"
+  },
+  "moonbirch_chest": {
+    "family": "moonbirch",
+    "template": "chest",
+    "base": "moonbirch"
+  },
+  "moonbirch_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "moonbirch",
+    "base": "moonbirch"
+  },
+  "moonbirch_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "moonbirch",
+    "base": "moonbirch"
+  },
+  "crimsonmaple_log": {
+    "family": "crimsonmaple",
+    "template": "oak_log",
+    "base": "crimsonmaple"
+  },
+  "stripped_crimsonmaple_log": {
+    "family": "crimsonmaple",
+    "template": "stripped_oak_log",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_wood": {
+    "family": "crimsonmaple",
+    "template": "oak_wood",
+    "base": "crimsonmaple"
+  },
+  "stripped_crimsonmaple_wood": {
+    "family": "crimsonmaple",
+    "template": "stripped_oak_wood",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_planks": {
+    "family": "crimsonmaple",
+    "template": "oak_planks",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_leaves": {
+    "family": "crimsonmaple",
+    "template": "oak_leaves",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_sapling": {
+    "family": "crimsonmaple",
+    "template": "oak_sapling",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_slab": {
+    "family": "crimsonmaple",
+    "template": "oak_slab",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_stairs": {
+    "family": "crimsonmaple",
+    "template": "oak_stairs",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_fence": {
+    "family": "crimsonmaple",
+    "template": "oak_fence",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_fence_gate": {
+    "family": "crimsonmaple",
+    "template": "oak_fence_gate",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_door": {
+    "family": "crimsonmaple",
+    "template": "oak_door",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_trapdoor": {
+    "family": "crimsonmaple",
+    "template": "oak_trapdoor",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_button": {
+    "family": "crimsonmaple",
+    "template": "oak_button",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_pressure_plate": {
+    "family": "crimsonmaple",
+    "template": "oak_pressure_plate",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_ladder": {
+    "family": "crimsonmaple",
+    "template": "ladder",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_bookshelf": {
+    "family": "crimsonmaple",
+    "template": "bookshelf",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_barrel": {
+    "family": "crimsonmaple",
+    "template": "barrel",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_chest": {
+    "family": "crimsonmaple",
+    "template": "chest",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "crimsonmaple",
+    "base": "crimsonmaple"
+  },
+  "crimsonmaple_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "crimsonmaple",
+    "base": "crimsonmaple"
+  },
+  "goldenash_log": {
+    "family": "goldenash",
+    "template": "oak_log",
+    "base": "goldenash"
+  },
+  "stripped_goldenash_log": {
+    "family": "goldenash",
+    "template": "stripped_oak_log",
+    "base": "goldenash"
+  },
+  "goldenash_wood": {
+    "family": "goldenash",
+    "template": "oak_wood",
+    "base": "goldenash"
+  },
+  "stripped_goldenash_wood": {
+    "family": "goldenash",
+    "template": "stripped_oak_wood",
+    "base": "goldenash"
+  },
+  "goldenash_planks": {
+    "family": "goldenash",
+    "template": "oak_planks",
+    "base": "goldenash"
+  },
+  "goldenash_leaves": {
+    "family": "goldenash",
+    "template": "oak_leaves",
+    "base": "goldenash"
+  },
+  "goldenash_sapling": {
+    "family": "goldenash",
+    "template": "oak_sapling",
+    "base": "goldenash"
+  },
+  "goldenash_slab": {
+    "family": "goldenash",
+    "template": "oak_slab",
+    "base": "goldenash"
+  },
+  "goldenash_stairs": {
+    "family": "goldenash",
+    "template": "oak_stairs",
+    "base": "goldenash"
+  },
+  "goldenash_fence": {
+    "family": "goldenash",
+    "template": "oak_fence",
+    "base": "goldenash"
+  },
+  "goldenash_fence_gate": {
+    "family": "goldenash",
+    "template": "oak_fence_gate",
+    "base": "goldenash"
+  },
+  "goldenash_door": {
+    "family": "goldenash",
+    "template": "oak_door",
+    "base": "goldenash"
+  },
+  "goldenash_trapdoor": {
+    "family": "goldenash",
+    "template": "oak_trapdoor",
+    "base": "goldenash"
+  },
+  "goldenash_button": {
+    "family": "goldenash",
+    "template": "oak_button",
+    "base": "goldenash"
+  },
+  "goldenash_pressure_plate": {
+    "family": "goldenash",
+    "template": "oak_pressure_plate",
+    "base": "goldenash"
+  },
+  "goldenash_ladder": {
+    "family": "goldenash",
+    "template": "ladder",
+    "base": "goldenash"
+  },
+  "goldenash_bookshelf": {
+    "family": "goldenash",
+    "template": "bookshelf",
+    "base": "goldenash"
+  },
+  "goldenash_barrel": {
+    "family": "goldenash",
+    "template": "barrel",
+    "base": "goldenash"
+  },
+  "goldenash_chest": {
+    "family": "goldenash",
+    "template": "chest",
+    "base": "goldenash"
+  },
+  "goldenash_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "goldenash",
+    "base": "goldenash"
+  },
+  "goldenash_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "goldenash",
+    "base": "goldenash"
+  },
+  "cragpine_log": {
+    "family": "cragpine",
+    "template": "oak_log",
+    "base": "cragpine"
+  },
+  "stripped_cragpine_log": {
+    "family": "cragpine",
+    "template": "stripped_oak_log",
+    "base": "cragpine"
+  },
+  "cragpine_wood": {
+    "family": "cragpine",
+    "template": "oak_wood",
+    "base": "cragpine"
+  },
+  "stripped_cragpine_wood": {
+    "family": "cragpine",
+    "template": "stripped_oak_wood",
+    "base": "cragpine"
+  },
+  "cragpine_planks": {
+    "family": "cragpine",
+    "template": "oak_planks",
+    "base": "cragpine"
+  },
+  "cragpine_leaves": {
+    "family": "cragpine",
+    "template": "oak_leaves",
+    "base": "cragpine"
+  },
+  "cragpine_sapling": {
+    "family": "cragpine",
+    "template": "oak_sapling",
+    "base": "cragpine"
+  },
+  "cragpine_slab": {
+    "family": "cragpine",
+    "template": "oak_slab",
+    "base": "cragpine"
+  },
+  "cragpine_stairs": {
+    "family": "cragpine",
+    "template": "oak_stairs",
+    "base": "cragpine"
+  },
+  "cragpine_fence": {
+    "family": "cragpine",
+    "template": "oak_fence",
+    "base": "cragpine"
+  },
+  "cragpine_fence_gate": {
+    "family": "cragpine",
+    "template": "oak_fence_gate",
+    "base": "cragpine"
+  },
+  "cragpine_door": {
+    "family": "cragpine",
+    "template": "oak_door",
+    "base": "cragpine"
+  },
+  "cragpine_trapdoor": {
+    "family": "cragpine",
+    "template": "oak_trapdoor",
+    "base": "cragpine"
+  },
+  "cragpine_button": {
+    "family": "cragpine",
+    "template": "oak_button",
+    "base": "cragpine"
+  },
+  "cragpine_pressure_plate": {
+    "family": "cragpine",
+    "template": "oak_pressure_plate",
+    "base": "cragpine"
+  },
+  "cragpine_ladder": {
+    "family": "cragpine",
+    "template": "ladder",
+    "base": "cragpine"
+  },
+  "cragpine_bookshelf": {
+    "family": "cragpine",
+    "template": "bookshelf",
+    "base": "cragpine"
+  },
+  "cragpine_barrel": {
+    "family": "cragpine",
+    "template": "barrel",
+    "base": "cragpine"
+  },
+  "cragpine_chest": {
+    "family": "cragpine",
+    "template": "chest",
+    "base": "cragpine"
+  },
+  "cragpine_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "cragpine",
+    "base": "cragpine"
+  },
+  "cragpine_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "cragpine",
+    "base": "cragpine"
+  },
+  "bloomwillow_log": {
+    "family": "bloomwillow",
+    "template": "oak_log",
+    "base": "bloomwillow"
+  },
+  "stripped_bloomwillow_log": {
+    "family": "bloomwillow",
+    "template": "stripped_oak_log",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_wood": {
+    "family": "bloomwillow",
+    "template": "oak_wood",
+    "base": "bloomwillow"
+  },
+  "stripped_bloomwillow_wood": {
+    "family": "bloomwillow",
+    "template": "stripped_oak_wood",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_planks": {
+    "family": "bloomwillow",
+    "template": "oak_planks",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_leaves": {
+    "family": "bloomwillow",
+    "template": "oak_leaves",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_sapling": {
+    "family": "bloomwillow",
+    "template": "oak_sapling",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_slab": {
+    "family": "bloomwillow",
+    "template": "oak_slab",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_stairs": {
+    "family": "bloomwillow",
+    "template": "oak_stairs",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_fence": {
+    "family": "bloomwillow",
+    "template": "oak_fence",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_fence_gate": {
+    "family": "bloomwillow",
+    "template": "oak_fence_gate",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_door": {
+    "family": "bloomwillow",
+    "template": "oak_door",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_trapdoor": {
+    "family": "bloomwillow",
+    "template": "oak_trapdoor",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_button": {
+    "family": "bloomwillow",
+    "template": "oak_button",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_pressure_plate": {
+    "family": "bloomwillow",
+    "template": "oak_pressure_plate",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_ladder": {
+    "family": "bloomwillow",
+    "template": "ladder",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_bookshelf": {
+    "family": "bloomwillow",
+    "template": "bookshelf",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_barrel": {
+    "family": "bloomwillow",
+    "template": "barrel",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_chest": {
+    "family": "bloomwillow",
+    "template": "chest",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "bloomwillow",
+    "base": "bloomwillow"
+  },
+  "bloomwillow_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "bloomwillow",
+    "base": "bloomwillow"
+  },
+  "glassroot_log": {
+    "family": "glassroot",
+    "template": "oak_log",
+    "base": "glassroot"
+  },
+  "stripped_glassroot_log": {
+    "family": "glassroot",
+    "template": "stripped_oak_log",
+    "base": "glassroot"
+  },
+  "glassroot_wood": {
+    "family": "glassroot",
+    "template": "oak_wood",
+    "base": "glassroot"
+  },
+  "stripped_glassroot_wood": {
+    "family": "glassroot",
+    "template": "stripped_oak_wood",
+    "base": "glassroot"
+  },
+  "glassroot_planks": {
+    "family": "glassroot",
+    "template": "oak_planks",
+    "base": "glassroot"
+  },
+  "glassroot_leaves": {
+    "family": "glassroot",
+    "template": "oak_leaves",
+    "base": "glassroot"
+  },
+  "glassroot_sapling": {
+    "family": "glassroot",
+    "template": "oak_sapling",
+    "base": "glassroot"
+  },
+  "glassroot_slab": {
+    "family": "glassroot",
+    "template": "oak_slab",
+    "base": "glassroot"
+  },
+  "glassroot_stairs": {
+    "family": "glassroot",
+    "template": "oak_stairs",
+    "base": "glassroot"
+  },
+  "glassroot_fence": {
+    "family": "glassroot",
+    "template": "oak_fence",
+    "base": "glassroot"
+  },
+  "glassroot_fence_gate": {
+    "family": "glassroot",
+    "template": "oak_fence_gate",
+    "base": "glassroot"
+  },
+  "glassroot_door": {
+    "family": "glassroot",
+    "template": "oak_door",
+    "base": "glassroot"
+  },
+  "glassroot_trapdoor": {
+    "family": "glassroot",
+    "template": "oak_trapdoor",
+    "base": "glassroot"
+  },
+  "glassroot_button": {
+    "family": "glassroot",
+    "template": "oak_button",
+    "base": "glassroot"
+  },
+  "glassroot_pressure_plate": {
+    "family": "glassroot",
+    "template": "oak_pressure_plate",
+    "base": "glassroot"
+  },
+  "glassroot_ladder": {
+    "family": "glassroot",
+    "template": "ladder",
+    "base": "glassroot"
+  },
+  "glassroot_bookshelf": {
+    "family": "glassroot",
+    "template": "bookshelf",
+    "base": "glassroot"
+  },
+  "glassroot_barrel": {
+    "family": "glassroot",
+    "template": "barrel",
+    "base": "glassroot"
+  },
+  "glassroot_chest": {
+    "family": "glassroot",
+    "template": "chest",
+    "base": "glassroot"
+  },
+  "glassroot_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "glassroot",
+    "base": "glassroot"
+  },
+  "glassroot_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "glassroot",
+    "base": "glassroot"
+  },
+  "dreamcap_log": {
+    "family": "dreamcap",
+    "template": "oak_log",
+    "base": "dreamcap"
+  },
+  "stripped_dreamcap_log": {
+    "family": "dreamcap",
+    "template": "stripped_oak_log",
+    "base": "dreamcap"
+  },
+  "dreamcap_wood": {
+    "family": "dreamcap",
+    "template": "oak_wood",
+    "base": "dreamcap"
+  },
+  "stripped_dreamcap_wood": {
+    "family": "dreamcap",
+    "template": "stripped_oak_wood",
+    "base": "dreamcap"
+  },
+  "dreamcap_planks": {
+    "family": "dreamcap",
+    "template": "oak_planks",
+    "base": "dreamcap"
+  },
+  "dreamcap_cap": {
+    "family": "dreamcap",
+    "template": "oak_leaves",
+    "base": "dreamcap"
+  },
+  "dreamcap_sapling": {
+    "family": "dreamcap",
+    "template": "oak_sapling",
+    "base": "dreamcap"
+  },
+  "dreamcap_slab": {
+    "family": "dreamcap",
+    "template": "oak_slab",
+    "base": "dreamcap"
+  },
+  "dreamcap_stairs": {
+    "family": "dreamcap",
+    "template": "oak_stairs",
+    "base": "dreamcap"
+  },
+  "dreamcap_fence": {
+    "family": "dreamcap",
+    "template": "oak_fence",
+    "base": "dreamcap"
+  },
+  "dreamcap_fence_gate": {
+    "family": "dreamcap",
+    "template": "oak_fence_gate",
+    "base": "dreamcap"
+  },
+  "dreamcap_door": {
+    "family": "dreamcap",
+    "template": "oak_door",
+    "base": "dreamcap"
+  },
+  "dreamcap_trapdoor": {
+    "family": "dreamcap",
+    "template": "oak_trapdoor",
+    "base": "dreamcap"
+  },
+  "dreamcap_button": {
+    "family": "dreamcap",
+    "template": "oak_button",
+    "base": "dreamcap"
+  },
+  "dreamcap_pressure_plate": {
+    "family": "dreamcap",
+    "template": "oak_pressure_plate",
+    "base": "dreamcap"
+  },
+  "dreamcap_ladder": {
+    "family": "dreamcap",
+    "template": "ladder",
+    "base": "dreamcap"
+  },
+  "dreamcap_bookshelf": {
+    "family": "dreamcap",
+    "template": "bookshelf",
+    "base": "dreamcap"
+  },
+  "dreamcap_barrel": {
+    "family": "dreamcap",
+    "template": "barrel",
+    "base": "dreamcap"
+  },
+  "dreamcap_chest": {
+    "family": "dreamcap",
+    "template": "chest",
+    "base": "dreamcap"
+  },
+  "dreamcap_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "dreamcap",
+    "base": "dreamcap"
+  },
+  "dreamcap_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "dreamcap",
+    "base": "dreamcap"
+  },
+  "bonewood_log": {
+    "family": "bonewood",
+    "template": "oak_log",
+    "base": "bonewood"
+  },
+  "stripped_bonewood_log": {
+    "family": "bonewood",
+    "template": "stripped_oak_log",
+    "base": "bonewood"
+  },
+  "bonewood_wood": {
+    "family": "bonewood",
+    "template": "oak_wood",
+    "base": "bonewood"
+  },
+  "stripped_bonewood_wood": {
+    "family": "bonewood",
+    "template": "stripped_oak_wood",
+    "base": "bonewood"
+  },
+  "bonewood_planks": {
+    "family": "bonewood",
+    "template": "oak_planks",
+    "base": "bonewood"
+  },
+  "bonewood_leaves": {
+    "family": "bonewood",
+    "template": "oak_leaves",
+    "base": "bonewood"
+  },
+  "bonewood_sapling": {
+    "family": "bonewood",
+    "template": "oak_sapling",
+    "base": "bonewood"
+  },
+  "bonewood_slab": {
+    "family": "bonewood",
+    "template": "oak_slab",
+    "base": "bonewood"
+  },
+  "bonewood_stairs": {
+    "family": "bonewood",
+    "template": "oak_stairs",
+    "base": "bonewood"
+  },
+  "bonewood_fence": {
+    "family": "bonewood",
+    "template": "oak_fence",
+    "base": "bonewood"
+  },
+  "bonewood_fence_gate": {
+    "family": "bonewood",
+    "template": "oak_fence_gate",
+    "base": "bonewood"
+  },
+  "bonewood_door": {
+    "family": "bonewood",
+    "template": "oak_door",
+    "base": "bonewood"
+  },
+  "bonewood_trapdoor": {
+    "family": "bonewood",
+    "template": "oak_trapdoor",
+    "base": "bonewood"
+  },
+  "bonewood_button": {
+    "family": "bonewood",
+    "template": "oak_button",
+    "base": "bonewood"
+  },
+  "bonewood_pressure_plate": {
+    "family": "bonewood",
+    "template": "oak_pressure_plate",
+    "base": "bonewood"
+  },
+  "bonewood_ladder": {
+    "family": "bonewood",
+    "template": "ladder",
+    "base": "bonewood"
+  },
+  "bonewood_bookshelf": {
+    "family": "bonewood",
+    "template": "bookshelf",
+    "base": "bonewood"
+  },
+  "bonewood_barrel": {
+    "family": "bonewood",
+    "template": "barrel",
+    "base": "bonewood"
+  },
+  "bonewood_chest": {
+    "family": "bonewood",
+    "template": "chest",
+    "base": "bonewood"
+  },
+  "bonewood_sign": {
+    "kind": "sign",
+    "block_only": false,
+    "family": "bonewood",
+    "base": "bonewood"
+  },
+  "bonewood_wall_sign": {
+    "kind": "sign",
+    "block_only": true,
+    "family": "bonewood",
+    "base": "bonewood"
+  },
+  "shore_blossom_coral": {
+    "kind": "plant"
+  },
+  "shore_blossom_cream": {
+    "kind": "plant"
+  },
+  "reef_bloom": {
+    "kind": "plant"
+  },
+  "woodland_bell": {
+    "kind": "plant"
+  },
+  "woodland_star": {
+    "kind": "plant"
+  },
+  "woodland_daisy": {
+    "kind": "plant"
+  },
+  "spirit_bloom": {
+    "kind": "plant"
+  },
+  "frostbell": {
+    "kind": "plant"
+  },
+  "aurora_bloom": {
+    "kind": "plant"
+  },
+  "dreamroot_flower": {
+    "kind": "plant"
+  },
+  "ash_flower_cluster": {
+    "kind": "plant"
+  },
+  "fern_glade_tuft": {
+    "kind": "plant"
+  },
+  "young_giant_fern": {
+    "kind": "plant"
+  },
+  "withered_giant_fern": {
+    "kind": "plant"
+  },
+  "dry_grass": {
+    "kind": "plant"
+  },
+  "ash_grass": {
+    "kind": "plant"
+  },
+  "foggy_hill_heath": {
+    "kind": "plant"
+  },
+  "pearlcap_small": {
+    "kind": "plant"
+  },
+  "dusk_mushroom": {
+    "kind": "plant"
+  },
+  "mire_mushroom": {
+    "kind": "plant"
+  },
+  "hot_spring_toadstool": {
+    "kind": "plant"
+  },
+  "vael_laced_dead_vael_roots": {
+    "kind": "plant"
+  },
+  "spiritwood_leaves_grove": {
+    "template": "oak_leaves",
+    "kind": "special"
+  },
+  "great_tree_leaves_lanternfruit": {
+    "template": "oak_leaves",
+    "kind": "special"
+  },
+  "dreambloom_leaves_grove": {
+    "template": "oak_leaves",
+    "kind": "special"
+  },
+  "pale_moss_block": {
+    "template": "moss_block",
+    "kind": "special"
+  },
+  "mire_roots": {
+    "template": "mangrove_roots",
+    "kind": "special"
+  },
+  "mire_water_lily": {
+    "template": "lily_pad",
+    "kind": "special"
+  },
+  "fallen_petals": {
+    "template": "pink_petals",
+    "kind": "special"
+  },
+  "tall_tropical_grass": {
+    "template": "tall_grass",
+    "kind": "special"
+  },
+  "spring_moss": {
+    "template": "moss_carpet",
+    "kind": "special"
+  },
+  "frost_moss": {
+    "template": "moss_carpet",
+    "kind": "special"
+  },
+  "cliff_glow_lichen": {
+    "template": "moss_carpet",
+    "kind": "special"
+  },
+  "pearlcap_cap": {
+    "template": "brown_mushroom_block",
+    "kind": "special"
+  },
+  "pearlcap_stem": {
+    "template": "mushroom_stem",
+    "kind": "special"
+  },
+  "pearlescent_froglight_cap": {
+    "template": "pearlescent_froglight",
+    "kind": "special"
+  },
+  "great_tree_vines": {
+    "template": "vine",
+    "kind": "special"
+  },
+  "glow_vine": {
+    "template": "vine",
+    "kind": "special"
+  },
+  "pale_hanging_moss": {
+    "template": "vine",
+    "kind": "special"
+  },
+  "mire_hanging_moss": {
+    "template": "vine",
+    "kind": "special"
+  },
+  "coconut_cluster": {
+    "kind": "hanging"
+  },
+  "frostpine_leaves_snowy": {
+    "kind": "special"
+  },
+  "frostpine_cone": {
+    "kind": "special"
+  },
+  "galewood_tumbleweed": {
+    "kind": "special"
+  },
+  "cinderthorn_thorns": {
+    "kind": "special"
+  },
+  "cloudcedar_mist_moss": {
+    "kind": "special"
+  },
+  "brinewood_coral_fruit": {
+    "kind": "special"
+  },
+  "sinterwood_crust": {
+    "kind": "special"
+  },
+  "azurecap_shelf": {
+    "kind": "special"
+  },
+  "hollowwood_stalagwood": {
+    "kind": "special"
+  },
+  "moonbirch_catkin": {
+    "kind": "special"
+  },
+  "crimsonmaple_fallen_leaf": {
+    "kind": "special"
+  },
+  "goldenash_seedpod": {
+    "kind": "special"
+  },
+  "cragpine_boulder_moss": {
+    "kind": "special"
+  },
+  "bloomwillow_blossom_vine": {
+    "kind": "special"
+  },
+  "glassroot_shard": {
+    "kind": "special"
+  },
+  "dreamcap_shelf": {
+    "kind": "special"
+  },
+  "bonewood_ribs": {
+    "kind": "special"
+  },
+  "potted_amber_laced_duskwood_sapling": {
+    "kind": "potted",
+    "plant": "amber_laced_duskwood_sapling"
+  },
+  "potted_amber_laced_great_tree_sapling": {
+    "kind": "potted",
+    "plant": "amber_laced_great_tree_sapling"
+  },
+  "potted_amber_laced_pale_sapling": {
+    "kind": "potted",
+    "plant": "amber_laced_pale_sapling"
+  },
+  "potted_amber_laced_palm_sapling": {
+    "kind": "potted",
+    "plant": "amber_laced_palm_sapling"
+  },
+  "potted_amber_laced_spiritwood_sapling": {
+    "kind": "potted",
+    "plant": "amber_laced_spiritwood_sapling"
+  },
+  "potted_ash_flower": {
+    "kind": "potted",
+    "plant": "ash_flower"
+  },
+  "potted_aurora_bloom": {
+    "kind": "potted",
+    "plant": "aurora_bloom"
+  },
+  "potted_azurecap_sapling": {
+    "kind": "potted",
+    "plant": "azurecap_sapling"
+  },
+  "potted_bloomwillow_sapling": {
+    "kind": "potted",
+    "plant": "bloomwillow_sapling"
+  },
+  "potted_bonewood_sapling": {
+    "kind": "potted",
+    "plant": "bonewood_sapling"
+  },
+  "potted_brinewood_sapling": {
+    "kind": "potted",
+    "plant": "brinewood_sapling"
+  },
+  "potted_cinderthorn_sapling": {
+    "kind": "potted",
+    "plant": "cinderthorn_sapling"
+  },
+  "potted_cloudcedar_sapling": {
+    "kind": "potted",
+    "plant": "cloudcedar_sapling"
+  },
+  "potted_cragpine_sapling": {
+    "kind": "potted",
+    "plant": "cragpine_sapling"
+  },
+  "potted_crimsonmaple_sapling": {
+    "kind": "potted",
+    "plant": "crimsonmaple_sapling"
+  },
+  "potted_dreambloom_sapling": {
+    "kind": "potted",
+    "plant": "dreambloom_sapling"
+  },
+  "potted_dreamcap_sapling": {
+    "kind": "potted",
+    "plant": "dreamcap_sapling"
+  },
+  "potted_dreamroot_flower": {
+    "kind": "potted",
+    "plant": "dreamroot_flower"
+  },
+  "potted_dusk_mushroom": {
+    "kind": "potted",
+    "plant": "dusk_mushroom"
+  },
+  "potted_duskwood_sapling": {
+    "kind": "potted",
+    "plant": "duskwood_sapling"
+  },
+  "potted_fern_glade_tuft": {
+    "kind": "potted",
+    "plant": "fern_glade_tuft"
+  },
+  "potted_foggy_hill_heath": {
+    "kind": "potted",
+    "plant": "foggy_hill_heath"
+  },
+  "potted_frostbell": {
+    "kind": "potted",
+    "plant": "frostbell"
+  },
+  "potted_frostpine_sapling": {
+    "kind": "potted",
+    "plant": "frostpine_sapling"
+  },
+  "potted_galewood_sapling": {
+    "kind": "potted",
+    "plant": "galewood_sapling"
+  },
+  "potted_glassroot_sapling": {
+    "kind": "potted",
+    "plant": "glassroot_sapling"
+  },
+  "potted_goldenash_sapling": {
+    "kind": "potted",
+    "plant": "goldenash_sapling"
+  },
+  "potted_great_tree_sapling": {
+    "kind": "potted",
+    "plant": "great_tree_sapling"
+  },
+  "potted_hollowwood_sapling": {
+    "kind": "potted",
+    "plant": "hollowwood_sapling"
+  },
+  "potted_hot_spring_toadstool": {
+    "kind": "potted",
+    "plant": "hot_spring_toadstool"
+  },
+  "potted_mire_mushroom": {
+    "kind": "potted",
+    "plant": "mire_mushroom"
+  },
+  "potted_mire_sapling": {
+    "kind": "potted",
+    "plant": "mire_sapling"
+  },
+  "potted_moonbirch_sapling": {
+    "kind": "potted",
+    "plant": "moonbirch_sapling"
+  },
+  "potted_pale_sapling": {
+    "kind": "potted",
+    "plant": "pale_sapling"
+  },
+  "potted_palm_sapling": {
+    "kind": "potted",
+    "plant": "palm_sapling"
+  },
+  "potted_pearlcap_small": {
+    "kind": "potted",
+    "plant": "pearlcap_small"
+  },
+  "potted_reef_bloom": {
+    "kind": "potted",
+    "plant": "reef_bloom"
+  },
+  "potted_shore_blossom_coral": {
+    "kind": "potted",
+    "plant": "shore_blossom_coral"
+  },
+  "potted_shore_blossom_cream": {
+    "kind": "potted",
+    "plant": "shore_blossom_cream"
+  },
+  "potted_sinterwood_sapling": {
+    "kind": "potted",
+    "plant": "sinterwood_sapling"
+  },
+  "potted_spirit_bloom": {
+    "kind": "potted",
+    "plant": "spirit_bloom"
+  },
+  "potted_vael_laced_dreambloom_sapling": {
+    "kind": "potted",
+    "plant": "vael_laced_dreambloom_sapling"
+  },
+  "potted_vael_laced_duskwood_sapling": {
+    "kind": "potted",
+    "plant": "vael_laced_duskwood_sapling"
+  },
+  "potted_vael_laced_great_tree_sapling": {
+    "kind": "potted",
+    "plant": "vael_laced_great_tree_sapling"
+  },
+  "potted_vael_laced_pale_sapling": {
+    "kind": "potted",
+    "plant": "vael_laced_pale_sapling"
+  },
+  "potted_vael_laced_spiritwood_sapling": {
+    "kind": "potted",
+    "plant": "vael_laced_spiritwood_sapling"
+  },
+  "potted_woodland_bell": {
+    "kind": "potted",
+    "plant": "woodland_bell"
+  },
+  "potted_woodland_daisy": {
+    "kind": "potted",
+    "plant": "woodland_daisy"
+  },
+  "potted_woodland_star": {
+    "kind": "potted",
+    "plant": "woodland_star"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.6,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#17131c",
+    "minecraft:visual/fog_color": "#3b2a2a",
+    "minecraft:visual/water_fog_color": "#17131c",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.lush_caves"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#4a3a55",
+    "foliage_color": "#493e50",
+    "grass_color": "#4e423a"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:understory_caverns"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_diamond"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:cave_vines",
+      "minecraft:classic_vines_cave_feature",
+      "agartha:dead_vael_roots",
+      "agartha:understory_glow_fungi",
+      "agartha:laced_roots",
+      "agartha:flora_hollowwood_trees",
+      "agartha:hollowwood_stalagwood"
+    ],
+    []
+  ]
+}

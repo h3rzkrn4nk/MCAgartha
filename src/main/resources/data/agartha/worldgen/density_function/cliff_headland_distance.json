@@ -1,0 +1,46 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "agartha:contour_distance",
+    "input": {
+      "type": "agartha:coast_cliff_margin",
+      "climate": {
+        "temperature": {
+          "type": "minecraft:noise",
+          "noise": "agartha:temperature",
+          "xz_scale": 1.3,
+          "y_scale": 0
+        },
+        "humidity": {
+          "type": "minecraft:noise",
+          "noise": "agartha:vegetation",
+          "xz_scale": 1.3,
+          "y_scale": 0
+        },
+        "continentalness": {
+          "type": "minecraft:noise",
+          "noise": "agartha:continentalness",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "erosion": {
+          "type": "minecraft:noise",
+          "noise": "agartha:erosion",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "weirdness": {
+          "type": "minecraft:noise",
+          "noise": "agartha:ridges",
+          "xz_scale": 1,
+          "y_scale": 0
+        }
+      }
+    },
+    "step": 2,
+    "limit": 64,
+    "cutoff": 0.3,
+    "grid": 4
+  },
+  "name": "cliff_headland_distance"
+}

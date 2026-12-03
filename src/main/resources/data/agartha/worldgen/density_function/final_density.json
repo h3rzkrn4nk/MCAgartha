@@ -1,0 +1,88 @@
+{
+  "type": "agartha:guarded_cave",
+  "terrain": "agartha:land_height",
+  "continents": "agartha:cached_continentalness",
+  "caves": {
+    "type": "minecraft:noise",
+    "noise": "agartha:cave_chambers",
+    "xz_scale": 0.8,
+    "y_scale": 0.8
+  },
+  "boost": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "agartha:smooth_band",
+        "input": "minecraft:y",
+        "a_lo": 2,
+        "a_scale": 0.16666666666666666,
+        "b_lo": 50,
+        "b_scale": 0.16666666666666666
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 0.35,
+        "argument2": {
+          "type": "agartha:smooth_band",
+          "input": "agartha:cave_weirdness",
+          "a_lo": 0.05,
+          "a_scale": 10.0
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "minecraft:y",
+          "a_lo": 50,
+          "a_scale": 0.16666666666666666,
+          "b_lo": 88,
+          "b_scale": 0.16666666666666666
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.35,
+          "argument2": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:cave_weirdness",
+            "a_lo": 0.25,
+            "a_scale": 10.0
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "minecraft:y",
+          "a_lo": 54,
+          "a_scale": 0.2,
+          "b_lo": 88,
+          "b_scale": 0.2
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.15,
+          "argument2": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:cave_weirdness",
+            "a_lo": -2.0,
+            "a_scale": 1.0,
+            "b_lo": 0.22,
+            "b_scale": 20.0
+          }
+        }
+      }
+    }
+  },
+  "max_boost": 0.5,
+  "min_y": 5,
+  "max_y": 90,
+  "min_cover": 15,
+  "cave_threshold": 0.62,
+  "land_start": -0.32
+}

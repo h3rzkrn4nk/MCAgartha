@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:add",
+  "argument1": "agartha:land_surface_base",
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 25.0,
+        "argument2": "agartha:highland_ridge"
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 14.0,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": "agartha:highland_ridge",
+          "argument2": "agartha:surface_detail"
+        }
+      }
+    },
+    "argument2": "agartha:cliff_overhang"
+  }
+}

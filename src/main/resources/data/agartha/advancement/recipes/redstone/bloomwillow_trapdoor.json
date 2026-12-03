@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:bloomwillow_trapdoor"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_bloomwillow_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:bloomwillow_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bloomwillow_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:bloomwillow_trapdoor"
+    ]
+  }
+}

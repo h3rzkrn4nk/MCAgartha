@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:glassroot_log",
+    "agartha:glassroot_wood",
+    "agartha:stripped_glassroot_log",
+    "agartha:stripped_glassroot_wood"
+  ]
+}

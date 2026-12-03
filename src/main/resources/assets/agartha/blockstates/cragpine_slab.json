@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/cragpine_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/cragpine_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/cragpine_slab_top"
+    }
+  }
+}

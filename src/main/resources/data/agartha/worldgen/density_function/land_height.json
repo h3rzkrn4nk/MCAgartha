@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:add",
+    "argument1": "agartha:cached_land_surface",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -1,
+      "argument2": "minecraft:y"
+    }
+  },
+  "argument2": "agartha:cliff_overhang"
+}

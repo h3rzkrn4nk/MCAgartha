@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - agartha",
+        "order": 0
+      },
+      "projectName": "agartha",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/run/sample-screenshots-jvs2sdi0/vanilla",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Data",
+      "presentation": {
+        "group": "Mod Development - agartha",
+        "order": 1
+      },
+      "projectName": "agartha",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/dataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - agartha",
+        "order": 2
+      },
+      "projectName": "agartha",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}

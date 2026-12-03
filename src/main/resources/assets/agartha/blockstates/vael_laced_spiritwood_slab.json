@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/vael_laced_spiritwood_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/vael_laced_spiritwood_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/vael_laced_spiritwood_slab_top"
+    }
+  }
+}

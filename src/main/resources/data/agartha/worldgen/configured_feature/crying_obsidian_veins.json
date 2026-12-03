@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 4,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:blackstone" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:basalt" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:smooth_basalt" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:red_terracotta" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:orange_terracotta" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "Name": "minecraft:crying_obsidian" }
+      }
+    ]
+  }
+}

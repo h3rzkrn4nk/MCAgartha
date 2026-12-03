@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 3,
+    "discard_chance_on_air_exposure": 0.25,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:vael_stone"
+        },
+        "state": {
+          "Name": "agartha:vael_stone_vael_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_stone_grey_vael_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_blue_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_stone_blue_grey_vael_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_cobble_grey_vael_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_blue_grey"
+        },
+        "state": {
+          "Name": "agartha:agartha_cobble_blue_grey_vael_ore"
+        }
+      }
+    ]
+  }
+}

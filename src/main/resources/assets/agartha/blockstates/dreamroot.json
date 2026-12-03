@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "age=0": {"model":"agartha:block/dreamroot_stage0"},
+    "age=1": {"model":"agartha:block/dreamroot_stage1"},
+    "age=2": {"model":"agartha:block/dreamroot_stage2"},
+    "age=3": {"model":"agartha:block/dreamroot_stage3"}
+  }
+}

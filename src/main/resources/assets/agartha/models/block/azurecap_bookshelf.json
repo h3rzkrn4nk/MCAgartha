@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/azurecap_planks",
+    "side": "agartha:block/azurecap_bookshelf"
+  }
+}

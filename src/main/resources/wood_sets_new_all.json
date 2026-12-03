@@ -1,0 +1,162 @@
+{
+  "frostpine": {
+    "planks": "frostpine_planks",
+    "log": "frostpine_log",
+    "log_top": "frostpine_log_top",
+    "stripped": "stripped_frostpine_log",
+    "stripped_top": "stripped_frostpine_log_top",
+    "leaves": "frostpine_leaves",
+    "laced_of": null,
+    "sapling": "frostpine_sapling"
+  },
+  "galewood": {
+    "planks": "galewood_planks",
+    "log": "galewood_log",
+    "log_top": "galewood_log_top",
+    "stripped": "stripped_galewood_log",
+    "stripped_top": "stripped_galewood_log_top",
+    "leaves": "galewood_leaves",
+    "laced_of": null,
+    "sapling": "galewood_sapling"
+  },
+  "cinderthorn": {
+    "planks": "cinderthorn_planks",
+    "log": "cinderthorn_log",
+    "log_top": "cinderthorn_log_top",
+    "stripped": "stripped_cinderthorn_log",
+    "stripped_top": "stripped_cinderthorn_log_top",
+    "leaves": "cinderthorn_leaves",
+    "laced_of": null,
+    "sapling": "cinderthorn_sapling"
+  },
+  "cloudcedar": {
+    "planks": "cloudcedar_planks",
+    "log": "cloudcedar_log",
+    "log_top": "cloudcedar_log_top",
+    "stripped": "stripped_cloudcedar_log",
+    "stripped_top": "stripped_cloudcedar_log_top",
+    "leaves": "cloudcedar_leaves",
+    "laced_of": null,
+    "sapling": "cloudcedar_sapling"
+  },
+  "brinewood": {
+    "planks": "brinewood_planks",
+    "log": "brinewood_log",
+    "log_top": "brinewood_log_top",
+    "stripped": "stripped_brinewood_log",
+    "stripped_top": "stripped_brinewood_log_top",
+    "leaves": "brinewood_leaves",
+    "laced_of": null,
+    "sapling": "brinewood_sapling"
+  },
+  "sinterwood": {
+    "planks": "sinterwood_planks",
+    "log": "sinterwood_log",
+    "log_top": "sinterwood_log_top",
+    "stripped": "stripped_sinterwood_log",
+    "stripped_top": "stripped_sinterwood_log_top",
+    "leaves": "sinterwood_leaves",
+    "laced_of": null,
+    "sapling": "sinterwood_sapling"
+  },
+  "azurecap": {
+    "planks": "azurecap_planks",
+    "log": "azurecap_log",
+    "log_top": "azurecap_log_top",
+    "stripped": "stripped_azurecap_log",
+    "stripped_top": "stripped_azurecap_log_top",
+    "leaves": "azurecap_cap",
+    "laced_of": null,
+    "sapling": "azurecap_sapling"
+  },
+  "hollowwood": {
+    "planks": "hollowwood_planks",
+    "log": "hollowwood_log",
+    "log_top": "hollowwood_log_top",
+    "stripped": "stripped_hollowwood_log",
+    "stripped_top": "stripped_hollowwood_log_top",
+    "leaves": "hollowwood_roots",
+    "laced_of": null,
+    "sapling": "hollowwood_sapling"
+  },
+  "moonbirch": {
+    "planks": "moonbirch_planks",
+    "log": "moonbirch_log",
+    "log_top": "moonbirch_log_top",
+    "stripped": "stripped_moonbirch_log",
+    "stripped_top": "stripped_moonbirch_log_top",
+    "leaves": "moonbirch_leaves",
+    "laced_of": null,
+    "sapling": "moonbirch_sapling"
+  },
+  "crimsonmaple": {
+    "planks": "crimsonmaple_planks",
+    "log": "crimsonmaple_log",
+    "log_top": "crimsonmaple_log_top",
+    "stripped": "stripped_crimsonmaple_log",
+    "stripped_top": "stripped_crimsonmaple_log_top",
+    "leaves": "crimsonmaple_leaves",
+    "laced_of": null,
+    "sapling": "crimsonmaple_sapling"
+  },
+  "goldenash": {
+    "planks": "goldenash_planks",
+    "log": "goldenash_log",
+    "log_top": "goldenash_log_top",
+    "stripped": "stripped_goldenash_log",
+    "stripped_top": "stripped_goldenash_log_top",
+    "leaves": "goldenash_leaves",
+    "laced_of": null,
+    "sapling": "goldenash_sapling"
+  },
+  "cragpine": {
+    "planks": "cragpine_planks",
+    "log": "cragpine_log",
+    "log_top": "cragpine_log_top",
+    "stripped": "stripped_cragpine_log",
+    "stripped_top": "stripped_cragpine_log_top",
+    "leaves": "cragpine_leaves",
+    "laced_of": null,
+    "sapling": "cragpine_sapling"
+  },
+  "bloomwillow": {
+    "planks": "bloomwillow_planks",
+    "log": "bloomwillow_log",
+    "log_top": "bloomwillow_log_top",
+    "stripped": "stripped_bloomwillow_log",
+    "stripped_top": "stripped_bloomwillow_log_top",
+    "leaves": "bloomwillow_leaves",
+    "laced_of": null,
+    "sapling": "bloomwillow_sapling"
+  },
+  "glassroot": {
+    "planks": "glassroot_planks",
+    "log": "glassroot_log",
+    "log_top": "glassroot_log_top",
+    "stripped": "stripped_glassroot_log",
+    "stripped_top": "stripped_glassroot_log_top",
+    "leaves": "glassroot_leaves",
+    "laced_of": null,
+    "sapling": "glassroot_sapling"
+  },
+  "dreamcap": {
+    "planks": "dreamcap_planks",
+    "log": "dreamcap_log",
+    "log_top": "dreamcap_log_top",
+    "stripped": "stripped_dreamcap_log",
+    "stripped_top": "stripped_dreamcap_log_top",
+    "leaves": "dreamcap_cap",
+    "laced_of": null,
+    "sapling": "dreamcap_sapling"
+  },
+  "bonewood": {
+    "planks": "bonewood_planks",
+    "log": "bonewood_log",
+    "log_top": "bonewood_log_top",
+    "stripped": "stripped_bonewood_log",
+    "stripped_top": "stripped_bonewood_log_top",
+    "leaves": "bonewood_leaves",
+    "laced_of": null,
+    "sapling": "bonewood_sapling"
+  }
+}

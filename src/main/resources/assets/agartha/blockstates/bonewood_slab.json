@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/bonewood_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/bonewood_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/bonewood_slab_top"
+    }
+  }
+}

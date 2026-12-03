@@ -1,0 +1,65 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.6,
+  "downfall": 0.8,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#8fa8bd",
+    "minecraft:visual/fog_color": "#d5e1e9",
+    "minecraft:visual/water_fog_color": "#4c7586"
+  },
+  "effects": {
+    "water_color": "#6a9eae",
+    "foliage_color": "#91a79c",
+    "grass_color": "#b7c7c4"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ice_patch"
+    ],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:trees_grove",
+      "minecraft:patch_grass_taiga_2",
+      "minecraft:patch_dead_bush_badlands",
+      "minecraft:pile_snow",
+      "minecraft:pile_ice",
+      "agartha:flora_frost_moss",
+      "agartha:flora_frostbell",
+      "agartha:flora_frostpine_trees"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

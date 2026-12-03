@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/cloudcedar_mist_moss"
+  },
+  "render_type": "minecraft:cutout"
+}

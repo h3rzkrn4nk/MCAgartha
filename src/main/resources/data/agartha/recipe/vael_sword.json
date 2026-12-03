@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "agartha:vael_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "I",
+    "I",
+    "S"
+  ],
+  "result": {
+    "id": "agartha:vael_sword",
+    "count": 1
+  }
+}

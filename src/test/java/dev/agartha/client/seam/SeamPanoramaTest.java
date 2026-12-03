@@ -1,0 +1,292 @@
+package dev.agartha.client.seam;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.imageio.ImageIO;
+import net.minecraft.client.renderer.texture.CubeMapTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
+import net.minecraft.util.ARGB;
+import org.joml.Vector3d;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The seam panoramas, end to end: the face PNGs are loaded by vanilla's CubeMapTexture (its
+ * face order and row flip), sampled the way the GPU samples a cubemap (OpenGL's face
+ * selection rules), along the direction the portal shader looks up for a view ray. What
+ * that shows is checked against things the panorama generator did not produce: continuity
+ * across the cube's edges, the far shore texture itself, and where the suns are.
+ */
+class SeamPanoramaTest {
+    private static final Path RESOURCES = Path.of(System.getProperty("agartha.resources"));
+    private static final Path SHADERS = RESOURCES.resolve("assets/agartha/shaders/core");
+    private static final Map<String, Cube> CUBES = new ConcurrentHashMap<>();
+
+    /** A cubemap as uploaded: GL layer (+X, -X, +Y, -Y, +Z, -Z) rows in upload order. */
+    record Cube(int size, int[][] layers) {
+        int texel(int layer, int s, int t) {
+            return layers[layer][t * size + s];
+        }
+
+        /** Nearest-texel sample along cube direction c, by the OpenGL cubemap rules. */
+        int sample(Vector3d c) {
+            double ax = Math.abs(c.x), ay = Math.abs(c.y), az = Math.abs(c.z);
+            int layer;
+            double ma, sc, tc;
+            if (ax >= ay && ax >= az) {
+                layer = c.x > 0 ? 0 : 1; ma = ax; sc = c.x > 0 ? -c.z : c.z; tc = -c.y;
+            } else if (ay >= az) {
+                layer = c.y > 0 ? 2 : 3; ma = ay; sc = c.x; tc = c.y > 0 ? c.z : -c.z;
+            } else {
+                layer = c.z > 0 ? 4 : 5; ma = az; sc = c.z > 0 ? c.x : -c.x; tc = -c.y;
+            }
+            double s = (sc / ma + 1) / 2, t = (tc / ma + 1) / 2;
+            int i = Math.min(size - 1, (int) Math.floor(s * size));
+            int j = Math.min(size - 1, (int) Math.floor(t * size));
+            return texel(layer, i, j);
+        }
+    }
+
+    static Cube cube(String name) {
+        return CUBES.computeIfAbsent(name, SeamPanoramaTest::loadCube);
+    }
+
+    private static Cube loadCube(String name) {
+        var pack = new PathPackResources(
+                new PackLocationInfo("agartha_test", Component.literal("Agartha"), PackSource.BUILT_IN, Optional.empty()), RESOURCES);
+        try (var manager = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(pack));
+             TextureContents contents = new CubeMapTexture(
+                     Identifier.fromNamespaceAndPath("agartha", "textures/environment/seam/" + name)).loadContents(manager)) {
+            var image = contents.image();
+            int size = image.getWidth();
+            assertEquals(size * 6, image.getHeight(), name + ": six square faces");
+            int[][] layers = new int[6][size * size];
+            for (int layer = 0; layer < 6; layer++)
+                for (int t = 0; t < size; t++)
+                    for (int s = 0; s < size; s++) layers[layer][t * size + s] = image.getPixel(s, layer * size + t);
+            return new Cube(size, layers);
+        } catch (IOException e) {
+            throw new AssertionError("Could not load seam panorama " + name, e);
+        }
+    }
+
+    /** The portal shader's lookup for a camera-to-seam ray (seam_portal.fsh). */
+    static Vector3d lookup(Vector3d viewRay) {
+        Vector3d farSide = new Vector3d(viewRay.x, -viewRay.y, viewRay.z);
+        return new Vector3d(farSide.x, -farSide.y, -farSide.z);
+    }
+
+    /** What a viewer sees along a world direction on the far side (the inverse of the
+     *  seam crossing applied to the ray). */
+    static int farSide(String panorama, Vector3d direction) {
+        Vector3d viewRay = new Vector3d(direction.x, -direction.y, direction.z);
+        return cube(panorama).sample(lookup(viewRay));
+    }
+
+    static double luma(int argb) {
+        return 0.2126 * ARGB.red(argb) + 0.7152 * ARGB.green(argb) + 0.0722 * ARGB.blue(argb);
+    }
+
+    static Vector3d direction(double azimuthDegrees, double elevationDegrees) {
+        double a = Math.toRadians(azimuthDegrees), e = Math.toRadians(elevationDegrees);
+        // Azimuth 0 = north (-Z), 90 = east (+X).
+        return new Vector3d(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+    }
+
+    @Test void shaderLooksUpTheDirectionThisTestSamples() throws IOException {
+        String fragment = Files.readString(SHADERS.resolve("seam_portal.fsh"));
+        assertTrue(fragment.contains("vec3 dir = normalize(viewRay);"), "view direction");
+        assertTrue(fragment.contains("vec3 farSide = vec3(dir.x, -dir.y, dir.z);"), "seam flip");
+        assertTrue(fragment.contains("vec3 lookup = vec3(farSide.x, -farSide.y, -farSide.z);"), "cubemap layout");
+        assertTrue(fragment.contains("uniform samplerCube Sampler0;") && fragment.contains("uniform samplerCube Sampler1;"));
+        assertTrue(fragment.contains("texture(Sampler0, lookup)") && fragment.contains("texture(Sampler1, lookup)"));
+        assertTrue(fragment.contains("if (viewRay.y >= 0.0)"), "one-sided like the painted tile");
+    }
+
+    /** The shaders only use names the vanilla includes they import declare. */
+    @Test void shadersUseOnlyDeclaredVanillaUniforms() throws IOException {
+        StringBuilder includes = new StringBuilder();
+        for (String include : List.of("dynamictransforms", "projection", "fog")) {
+            try (var in = Thread.currentThread().getContextClassLoader().getResourceAsStream("assets/minecraft/shaders/include/" + include + ".glsl")) {
+                assertTrue(in != null, "vanilla include " + include);
+                includes.append(new String(in.readAllBytes()));
+            }
+        }
+        for (String name : List.of("ModelViewMat", "ColorModulator", "ModelOffset", "TextureMat", "ProjMat", "FogColor",
+                "FogEnvironmentalStart", "FogEnvironmentalEnd", "FogRenderDistanceStart", "FogRenderDistanceEnd",
+                "apply_fog", "fog_spherical_distance", "fog_cylindrical_distance")) {
+            assertTrue(includes.toString().contains(name), name + " is declared by the imported vanilla includes");
+        }
+        String vertex = Files.readString(SHADERS.resolve("seam_portal.vsh"));
+        for (String imported : List.of("dynamictransforms", "projection"))
+            assertTrue(vertex.contains("#moj_import <minecraft:" + imported + ".glsl>"), imported);
+        String fragment = Files.readString(SHADERS.resolve("seam_portal.fsh"));
+        for (String imported : List.of("dynamictransforms", "fog"))
+            assertTrue(fragment.contains("#moj_import <minecraft:" + imported + ".glsl>"), imported);
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night", "overworld_day", "overworld_night"})
+    void loadsAsSquareCubemap(String name) {
+        Cube cube = cube(name);
+        assertEquals(512, cube.size(), name);
+        for (int face = 0; face < 6; face++) {
+            try {
+                BufferedImage image = ImageIO.read(RESOURCES.resolve("assets/agartha/textures/environment/seam/" + name + "_" + face + ".png").toFile());
+                assertEquals(cube.size(), image.getWidth(), name + "_" + face);
+                assertEquals(cube.size(), image.getHeight(), name + "_" + face);
+            } catch (IOException e) {
+                throw new AssertionError(e);
+            }
+        }
+    }
+
+    /**
+     * Across a cube edge, neighbouring directions must show neighbouring colours. A face that
+     * is rotated, mirrored or swapped breaks this at its edges; within a face it holds anyway,
+     * so the within-face difference is the baseline.
+     */
+    @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night", "overworld_day", "overworld_night"})
+    void facesMeetSeamlesslyAtEveryCubeEdge(String name) {
+        Cube cube = cube(name);
+        Random random = new Random(41);
+        double step = 3.0 / cube.size();
+        double[] sum = new double[2];
+        int[] count = new int[2];
+        int[][] edgePairs = new int[6][6];
+        for (int i = 0; i < 400_000; i++) {
+            Vector3d a = new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+            if (a.y > 0.05) continue; // cube +y is the far side's lower hemisphere: never seen through a seam
+            Vector3d b = new Vector3d(a).add(random.nextGaussian() * step, random.nextGaussian() * step, random.nextGaussian() * step).normalize();
+            int faceA = face(a), faceB = face(b);
+            int k = faceA == faceB ? 0 : 1;
+            sum[k] += colourDistance(cube.sample(a), cube.sample(b));
+            count[k]++;
+            if (k == 1) edgePairs[faceA][faceB]++;
+        }
+        int edges = 0;
+        for (int f = 0; f < 6; f++) for (int g = 0; g < 6; g++) if (edgePairs[f][g] > 0) edges++;
+        // The 8 edges that reach the visible hemisphere (all but the bottom face's), both ways.
+        assertEquals(16, edges, name + ": every visible cube edge sampled both ways");
+        double within = sum[0] / count[0], across = sum[1] / count[1];
+        assertTrue(across <= within * 1.6 + 1.0,
+                name + ": colours jump at cube edges (" + across + " across vs " + within + " within a face)");
+    }
+
+    private static int face(Vector3d c) {
+        double ax = Math.abs(c.x), ay = Math.abs(c.y), az = Math.abs(c.z);
+        if (ax >= ay && ax >= az) return c.x > 0 ? 0 : 1;
+        if (ay >= az) return c.y > 0 ? 2 : 3;
+        return c.z > 0 ? 4 : 5;
+    }
+
+    private static double colourDistance(int a, int b) {
+        return Math.abs(ARGB.red(a) - ARGB.red(b)) + Math.abs(ARGB.green(a) - ARGB.green(b)) + Math.abs(ARGB.blue(a) - ARGB.blue(b));
+    }
+
+    /** Looking straight down an overworld Maw shows the Black Sun overhead in Agartha. */
+    @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night"})
+    void straightDownShowsTheBlackSun(String name) {
+        int centre = cube(name).sample(lookup(new Vector3d(0, -1, 0)));
+        assertTrue(luma(centre) < 25, name + ": Black Sun at the zenith, got luma " + luma(centre));
+        double ring = 0;
+        for (int azimuth = 0; azimuth < 360; azimuth += 30) ring += luma(farSide(name, direction(azimuth, 50)));
+        assertTrue(ring / 12 > 2 * luma(centre) + 20, name + ": the sky around the sun is lit");
+    }
+
+    /**
+     * Headings line up with Agartha's real sky: near the horizon the panorama is the far
+     * shore texture, mapped onto the sky dome as AgarthaSkyboxRenderer maps it. Clouds and
+     * islands lie over it, so compare by correlation; a panorama turned by 90 degrees (or
+     * mirrored) would correlate far worse.
+     */
+    @Test void agarthaHeadingsMatchTheFarShore() throws IOException {
+        BufferedImage shore = ImageIO.read(RESOURCES.resolve("assets/agartha/textures/environment/far_shore.png").toFile());
+        Random random = new Random(7);
+        int n = 4000;
+        double[] seen = new double[n], expected = new double[n], turned = new double[n], mirrored = new double[n];
+        for (int i = 0; i < n; i++) {
+            Vector3d d = direction(random.nextDouble() * 360, 4 + random.nextDouble() * 40);
+            seen[i] = luma(farSide("agartha_day", d));
+            expected[i] = luma(domeTexel(shore, d.x, d.y, d.z));
+            turned[i] = luma(domeTexel(shore, d.z, d.y, -d.x));
+            mirrored[i] = luma(domeTexel(shore, -d.x, d.y, d.z));
+        }
+        double right = correlation(seen, expected);
+        assertTrue(right > 0.75, "panorama follows the far shore (r = " + right + ")");
+        assertTrue(right > correlation(seen, turned) + 0.3, "not turned by 90 degrees");
+        assertTrue(right > correlation(seen, mirrored) + 0.3, "not mirrored east-west");
+    }
+
+    /** Far shore texel for a direction: u = atan2(x, z) / 2pi, v = acos(y) / pi. */
+    private static int domeTexel(BufferedImage shore, double x, double y, double z) {
+        double u = Math.floorMod((long) Math.floor(Math.atan2(x, z) / (2 * Math.PI) * shore.getWidth()), shore.getWidth());
+        double v = Math.acos(Math.clamp(y / Math.sqrt(x * x + y * y + z * z), -1, 1)) / Math.PI * shore.getHeight();
+        return shore.getRGB((int) u, Math.min(shore.getHeight() - 1, (int) v));
+    }
+
+    private static double correlation(double[] a, double[] b) {
+        double ma = 0, mb = 0;
+        for (int i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; }
+        ma /= a.length; mb /= b.length;
+        double cov = 0, va = 0, vb = 0;
+        for (int i = 0; i < a.length; i++) {
+            cov += (a[i] - ma) * (b[i] - mb);
+            va += (a[i] - ma) * (a[i] - ma);
+            vb += (b[i] - mb) * (b[i] - mb);
+        }
+        return cov / Math.sqrt(va * vb);
+    }
+
+    /** The overworld day sky has its sun in the east, high up (where a mid-morning sun is),
+     *  and the night sky its moon in the west: both visible through a seam, and the right
+     *  way round. */
+    @Test void overworldSunRisesInTheEast() {
+        Vector3d sun = brightest("overworld_day");
+        assertTrue(sun.x > 0.4, "sun in the east: " + sun);
+        assertTrue(sun.y > 0.6, "sun high in the sky: " + sun);
+        Vector3d moon = brightest("overworld_night");
+        assertTrue(moon.x < -0.4, "moon in the west: " + moon);
+        assertTrue(moon.y > 0.4, "moon above the horizon: " + moon);
+        assertTrue(luma(farSide("overworld_day", direction(0, 60))) > 3 * luma(farSide("overworld_night", direction(0, 60))),
+                "day is brighter than night");
+    }
+
+    /** Far-side direction of the brightest disc about 2 degrees across, over upward
+     *  directions: averaging over a ring of neighbours ignores single bright stars. */
+    private static Vector3d brightest(String name) {
+        Random random = new Random(3);
+        Vector3d best = null;
+        double bestLuma = -1;
+        for (int i = 0; i < 100_000; i++) {
+            Vector3d d = new Vector3d(random.nextGaussian(), Math.abs(random.nextGaussian()), random.nextGaussian()).normalize();
+            Vector3d e1 = new Vector3d(d).cross(Math.abs(d.y) < 0.9 ? new Vector3d(0, 1, 0) : new Vector3d(1, 0, 0)).normalize();
+            Vector3d e2 = new Vector3d(d).cross(e1);
+            double l = luma(farSide(name, d));
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4;
+                Vector3d n = new Vector3d(d).fma(0.017 * Math.cos(a), e1).fma(0.017 * Math.sin(a), e2).normalize();
+                l += luma(farSide(name, n));
+            }
+            if (l > bestLuma) { bestLuma = l; best = d; }
+        }
+        return best;
+    }
+}

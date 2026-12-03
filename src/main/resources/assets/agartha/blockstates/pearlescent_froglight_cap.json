@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "agartha:block/pearlescent_froglight_cap_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "agartha:block/pearlescent_froglight_cap"
+    },
+    "axis=z": {
+      "model": "agartha:block/pearlescent_froglight_cap_horizontal",
+      "x": 90
+    }
+  }
+}

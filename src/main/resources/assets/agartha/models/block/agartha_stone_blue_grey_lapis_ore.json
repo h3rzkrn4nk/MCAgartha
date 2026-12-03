@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "agartha:block/agartha_stone_blue_grey_lapis_ore"
+  }
+}

@@ -1,0 +1,194 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141' // use the newest 2.x
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.named('jar', Jar) {
+    from('LICENSE')
+}
+
+tasks.named('sourcesJar', Jar) {
+    from('LICENSE')
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    // Always have Mojang's official names; 26.1 is unobfuscated, no Parchment.
+    runs {
+        // 1. Daily driver: core mod on the vanilla renderer.
+        // 2. Same run with -PwithExtras=true adds the runtime-only extras below.
+        client {
+            client()
+            if (System.getenv('AGARTHA_ITEM_CHECK')) {
+                // Opt-in item render check (dev.agartha.client.ItemRenderCheck) in its own game directory.
+                gameDirectory = file(System.getenv('AGARTHA_ITEM_CHECK'))
+                systemProperty 'agartha.itemCheck', gameDirectory.get().asFile.absolutePath
+            }
+            if (System.getenv('AGARTHA_SCREENSHOT_JOB')) {
+                gameDirectory = file(System.getenv('AGARTHA_SCREENSHOT_JOB'))
+                systemProperty 'agartha.screenshotJob', gameDirectory.get().asFile.absolutePath
+                programArguments.addAll '--width', '1920', '--height', '1080'
+                jvmArguments.addAll '-Xmx6G'
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            // Seed is driven by run/server/server.properties (level-seed); the moddev
+            // launcher does not accept --seed as a program argument.
+            // Headless seed-validation hooks (see dev.agartha.validation.SeedValidator).
+            // Inert unless the matching AGARTHA_* env vars are set.
+            systemProperty 'agartha.validate', System.getenv('AGARTHA_VALIDATE') ?: ''
+            systemProperty 'agartha.validate.out', System.getenv('AGARTHA_VALIDATE_OUT') ?: 'agartha-validation.json'
+            systemProperty 'agartha.validate.radius', System.getenv('AGARTHA_VALIDATE_RADIUS') ?: '2'
+            systemProperty 'agartha.validate.stop', System.getenv('AGARTHA_VALIDATE_STOP') ?: 'true'
+            systemProperty 'agartha.validate.search_radius', System.getenv('AGARTHA_VALIDATE_SEARCH_RADIUS') ?: '12000'
+            systemProperty 'agartha.validate.search_res', System.getenv('AGARTHA_VALIDATE_SEARCH_RES') ?: '64'
+            systemProperty 'agartha.validate.search_vres', System.getenv('AGARTHA_VALIDATE_SEARCH_VRES') ?: '32'
+            systemProperty 'agartha.benchmark', System.getenv('AGARTHA_BENCHMARK') ?: ''
+            systemProperty 'agartha.benchmark.out', System.getenv('AGARTHA_BENCHMARK_OUT') ?: 'agartha-worldgen-benchmark.json'
+            systemProperty 'agartha.benchmark.radius', System.getenv('AGARTHA_BENCHMARK_RADIUS') ?: '16'
+            if (System.getenv('AGARTHA_BENCHMARK_DIR')) {
+                gameDirectory = file(System.getenv('AGARTHA_BENCHMARK_DIR'))
+                jvmArguments.addAll '-Xms4G', '-Xmx4G', '-XX:ActiveProcessorCount=4'
+            }
+        }
+        // 3. Datagen into src/generated/resources.
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    // JUnit tests run inside a loaded game (FML and Minecraft bootstrapped, Agartha loaded).
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+}
+
+dependencies {
+    // Only hard dependency. Packages live under com.geckolib since 5.5.
+    implementation "maven.modrinth:geckolib:${geckolib_version}"
+
+    // Dev-client extras, never compiled against. Voxy, Foxy and Iris stay in the LOD instance.
+    if (project.findProperty('withExtras') == 'true') {
+        runtimeOnly "maven.modrinth:sodium:${sodium_version}"
+        runtimeOnly "maven.modrinth:ftb-quests:${ftbquests_version}"
+        runtimeOnly "maven.modrinth:ftb-library:${ftblibrary_version}"
+        runtimeOnly "maven.modrinth:ftb-teams:${ftbteams_version}"
+        runtimeOnly "maven.modrinth:architectury-api:${architectury_version}"
+        runtimeOnly "maven.modrinth:jade:${jade_version}"
+        runtimeOnly "maven.modrinth:jei:${jei_version}"
+    }
+}
+
+dependencies {
+    // Unit tests (src/test): biome selection and worldgen data checks, run by `./gradlew test`.
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // The data tests read resources straight from the source tree.
+    systemProperty 'agartha.resources', file('src/main/resources').absolutePath
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, neoforge_version: neoforge_version,
+            mod_loader_range : mod_loader_range, mod_id: mod_id, mod_name: mod_name,
+            mod_version      : mod_version, mod_license: mod_license, mod_authors: mod_authors,
+            geckolib_range   : geckolib_range
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+
+// Standalone Java 25 measurement agent for the official, unmodified vanilla server.
+sourceSets {
+    benchmark {
+        java.srcDir 'src/main/java'
+        java.include 'dev/agartha/benchmark/**', 'dev/agartha/validation/BenchmarkWorkload.java'
+    }
+}
+tasks.register('benchmarkBridgeJar', Jar) {
+    dependsOn tasks.named('compileBenchmarkJava')
+    archiveFileName = 'worldgen-benchmark-bridge.jar'
+    from(sourceSets.benchmark.output) {
+        include 'dev/agartha/validation/BenchmarkWorkload*', 'dev/agartha/benchmark/BenchmarkAgentHook*'
+    }
+}
+tasks.register('benchmarkAgentJar', Jar) {
+    dependsOn tasks.named('compileBenchmarkJava'), tasks.named('benchmarkBridgeJar')
+    archiveFileName = 'worldgen-benchmark-agent.jar'
+    from(sourceSets.benchmark.output) { include 'dev/agartha/benchmark/VanillaBenchmarkAgent*' }
+    manifest.attributes('Premain-Class': 'dev.agartha.benchmark.VanillaBenchmarkAgent',
+            'Boot-Class-Path': 'worldgen-benchmark-bridge.jar')
+}
+
+// Export the exact runServer Java command so /usr/bin/time measures the server JVM,
+// excluding Gradle compilation and daemon time. No alternative runtime/classpath.
+tasks.register('prepareWorldgenBenchmark') {
+    def serverTask = tasks.named('runServer')
+    dependsOn provider { serverTask.get().taskDependencies.getDependencies(serverTask.get()) }
+    doLast {
+        def run = serverTask.get()
+        def command = [run.javaLauncher.get().executablePath.asFile.absolutePath]
+        command.addAll(run.allJvmArgs)
+        command.addAll(['-cp', (run.classpath + run.classpathProvider).asPath, run.mainClass.get()])
+        command.addAll(run.args)
+        file('build/worldgen-benchmark-command.json').text = groovy.json.JsonOutput.toJson(command)
+    }
+}

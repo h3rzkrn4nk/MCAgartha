@@ -1,0 +1,90 @@
+{
+  "has_precipitation": true,
+  "temperature": 1.1,
+  "downfall": 0.9,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#357d63",
+    "minecraft:visual/fog_color": "#8bb99c",
+    "minecraft:visual/water_fog_color": "#28756c",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.jungle"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#35a99c",
+    "foliage_color": "#398b43",
+    "grass_color": "#75a94b"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [
+      "agartha:lowland_water"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "minecraft:seagrass_river"
+    ],
+    [
+      "agartha:flora_great_tree_trees",
+      "agartha:vanilla_tree_background_verdant_canopy",
+      "agartha:verdant_small_great_trees",
+      "agartha:verdant_jungle_bushes",
+      "minecraft:glow_lichen",
+      "minecraft:patch_tall_grass_2",
+      "minecraft:patch_large_fern",
+      "minecraft:patch_bush",
+      "minecraft:bamboo_light",
+      "minecraft:flower_warm",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_jungle",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:vines",
+      "minecraft:patch_melon",
+      "agartha:verdant_giant_fern",
+      "agartha:lanternfruit",
+      "agartha:deepwheat",
+      "agartha:healing_herbs",
+      "agartha:verdant_large_fern",
+      "agartha:verdant_tall_grass",
+      "agartha:verdant_bush"
+    ],
+    []
+  ]
+}

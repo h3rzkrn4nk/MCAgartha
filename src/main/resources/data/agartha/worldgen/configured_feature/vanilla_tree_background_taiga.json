@@ -1,0 +1,15 @@
+{
+  "type": "agartha:vanilla_tree_background",
+  "config": {
+    "trees": [
+      {
+        "feature": "minecraft:spruce",
+        "weight": 2
+      },
+      {
+        "feature": "minecraft:pine",
+        "weight": 1
+      }
+    ]
+  }
+}

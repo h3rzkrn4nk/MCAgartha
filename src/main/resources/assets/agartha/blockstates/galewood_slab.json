@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/galewood_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/galewood_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/galewood_slab_top"
+    }
+  }
+}

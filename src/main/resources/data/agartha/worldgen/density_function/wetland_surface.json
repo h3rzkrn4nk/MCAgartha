@@ -1,0 +1,69 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "agartha:terrain_blend",
+    "from": "agartha:land_surface_landforms",
+    "to": {
+      "type": "minecraft:add",
+      "argument1": 105,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 1.5,
+        "argument2": {
+          "type": "minecraft:noise",
+          "noise": "agartha:terrain_detail",
+          "xz_scale": 0.35,
+          "y_scale": 0
+        }
+      }
+    },
+    "alpha": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "agartha:smooth_band",
+        "input": "agartha:climate_temperature",
+        "a_lo": -0.42000000000000004,
+        "a_scale": 12.499999999999998,
+        "b_lo": 0.12,
+        "b_scale": 12.499999999999998
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "agartha:climate_humidity",
+          "a_lo": 0.4,
+          "a_scale": 5.000000000000001
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:cached_continentalness",
+            "a_lo": -0.020000000000000004,
+            "a_scale": 10.0,
+            "b_lo": 0.65,
+            "b_scale": 10.000000000000002
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:climate_ridges",
+              "a_lo": 0.45,
+              "a_scale": 5.0
+            },
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:climate_erosion",
+              "a_lo": 0,
+              "a_scale": 2.857142857142857
+            }
+          }
+        }
+      }
+    },
+    "lower_only": false
+  },
+  "name": "wetland_surface"
+}

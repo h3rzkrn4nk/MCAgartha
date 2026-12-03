@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "frostpine",
+    "feature": "agartha:frostpine_tree"
+  }
+}

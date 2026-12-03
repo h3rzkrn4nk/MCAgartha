@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Builds the Voxy test instance's mods folder: pinned jars from lod-instance.lock,
+# hash-checked, plus a symlink to the freshly built Agartha jar.
+# Point your launcher profile (NeoForge 26.1.2, Java 25) at instance/.
+set -euo pipefail
+cd "$(dirname "$0")"
+MODS=instance/mods
+SHADERS=instance/shaderpacks
+CACHE=cache
+mkdir -p "$MODS" "$SHADERS" "$CACHE"
+rm -f "$MODS"/*.jar
+
+while IFS='|' read -r name file sha url; do
+  name=$(echo "$name" | xargs); file=$(echo "$file" | xargs)
+  sha=$(echo "$sha" | xargs);   url=$(echo "$url" | xargs)
+  [[ -z "$name" || "$name" == \#* ]] && continue
+  if [[ -z "$sha" || -z "$url" ]]; then
+    echo "lockfile entry '$name' has no hash or url yet" >&2; exit 1
+  fi
+  [[ -f "$CACHE/$file" ]] || curl -fsSL "$url" -o "$CACHE/$file"
+  echo "$sha  $CACHE/$file" | sha256sum -c - >/dev/null \
+    || { echo "hash mismatch: $file" >&2; rm -f "$CACHE/$file"; exit 1; }
+  if [[ "$file" == *.zip ]]; then
+    ln -sf "../../$CACHE/$file" "$SHADERS/$file"
+  else
+    ln -sf "../../$CACHE/$file" "$MODS/$file"
+  fi
+  echo "ok  $file"
+done < lod-instance.lock
+
+AGARTHA_JAR=$(ls -t ../../build/libs/agartha-26.1.2-*.jar 2>/dev/null | grep -v sources | head -1 || true)
+[[ -n "$AGARTHA_JAR" ]] || { echo "no Agartha jar, run ./gradlew build first" >&2; exit 1; }
+ln -sf "../../$AGARTHA_JAR" "$MODS/$(basename "$AGARTHA_JAR")"
+echo "ok  $(basename "$AGARTHA_JAR")"
+echo "Pregenerate with Chunky or Ultra Fast Pregen before judging LODs. Keep Distant Horizons out."

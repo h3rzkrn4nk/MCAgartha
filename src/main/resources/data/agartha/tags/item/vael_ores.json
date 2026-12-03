@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:vael_stone_vael_ore",
+    "agartha:agartha_stone_grey_vael_ore",
+    "agartha:agartha_stone_blue_grey_vael_ore",
+    "agartha:agartha_cobble_grey_vael_ore",
+    "agartha:agartha_cobble_blue_grey_vael_ore"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "texture_size": [
+    64,
+    23
+  ],
+  "boxes": {
+    "abdomen": {
+      "size": [
+        7,
+        6,
+        8
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    },
+    "head": {
+      "size": [
+        5,
+        5,
+        4
+      ],
+      "uv": [
+        30,
+        0
+      ]
+    },
+    "leg": {
+      "size": [
+        1,
+        1,
+        8
+      ],
+      "uv": [
+        0,
+        14
+      ]
+    },
+    "gland": {
+      "size": [
+        3,
+        2,
+        3
+      ],
+      "uv": [
+        18,
+        14
+      ]
+    },
+    "spinneret": {
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "uv": [
+        30,
+        14
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}

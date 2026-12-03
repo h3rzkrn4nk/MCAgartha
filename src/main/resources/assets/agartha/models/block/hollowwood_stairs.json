@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "agartha:block/hollowwood_planks",
+    "side": "agartha:block/hollowwood_planks",
+    "top": "agartha:block/hollowwood_planks"
+  }
+}

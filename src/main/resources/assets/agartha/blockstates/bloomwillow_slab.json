@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/bloomwillow_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/bloomwillow_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/bloomwillow_slab_top"
+    }
+  }
+}

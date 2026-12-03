@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "agartha:vael_laced_dreambloom_planks",
+    "S": "agartha:vael_laced_dreambloom_slab"
+  },
+  "pattern": [
+    "PSP",
+    "P P",
+    "PSP"
+  ],
+  "result": {
+    "id": "agartha:vael_laced_dreambloom_barrel"
+  }
+}

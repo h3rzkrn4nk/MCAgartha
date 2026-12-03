@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Run the configured NeoForge server validator in a new disposable world per seed.
+Never overwrites development worlds or properties. See validate_seed.sh.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('seed',type=int);p.add_argument('biomes');p.add_argument('radius',type=int,nargs='?',default=2)
+    p.add_argument('search_radius',type=int,nargs='?',default=24000)
+    p.add_argument('--resources',type=Path,help='Disposable processed resource tree for controlled before/after comparisons')
+    p.add_argument('--skip-build',action='store_true');p.add_argument('--label',default='phases')
+    args=p.parse_args()
+    env=dict(os.environ);env.setdefault('JAVA_HOME','/home/lucas/.local/jdks/temurin-25')
+    env['PATH']=env['JAVA_HOME']+'/bin:'+env['PATH']
+    base=ROOT/'run/validation'/(args.label+'_'+str(args.seed)+'_'+time.strftime('%Y%m%dT%H%M%SZ',time.gmtime()))
+    base.mkdir(parents=True,exist_ok=False)
+    if not args.skip_build:
+        with (base/'build.log').open('w') as stream:
+            subprocess.run([str(ROOT/'gradlew'),'prepareWorldgenBenchmark','--console=plain'],cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
+    command=json.loads((ROOT/'build/worldgen-benchmark-command.json').read_text())
+    command[0]=env['JAVA_HOME']+'/bin/java'
+    split=next(i for i,v in enumerate(command) if v in ('-cp','-classpath','--class-path','-jar'))
+    report=base/'result.json'
+    flags=['-Xms1G','-Xmx4G','-XX:ActiveProcessorCount=4','-Dagartha.benchmark=',f'-Dagartha.validate={args.biomes}',f'-Dagartha.validate.radius={args.radius}',
+       f'-Dagartha.validate.search_radius={args.search_radius}','-Dagartha.validate.stop=true','-Dagartha.validate.discard=true',f'-Dagartha.validate.out={report}']
+    if args.resources:
+        flags.append('-Dfml.modFolders=agartha%%'+str(ROOT/'build/classes/java/main')+':agartha%%'+str(args.resources.resolve()))
+    command[split:split]=flags
+    (base/'command.json').write_text(json.dumps(command,indent=2))
+    (base/'eula.txt').write_text('eula=true\n')
+    (base/'server.properties').write_text(f'level-seed={args.seed}\nlevel-name=world\nonline-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=-1\n')
+    print('Validation evidence:',base,flush=True)
+    with (base/'server.log').open('w') as stream:
+        subprocess.run(command,cwd=base,env=env,stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,check=True)
+    d=json.loads(report.read_text())
+    if d['seed']!=args.seed:raise RuntimeError('Seed mismatch')
+    print('Report:',report,flush=True)
+    for name,row in d['biomes'].items():print(name,row.get('found'),row.get('position'),row.get('canopy_survey',{}),flush=True)
+
+if __name__=='__main__':main()

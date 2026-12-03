@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:spiritwood_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_spiritwood_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:spiritwood_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_spiritwood_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:spiritwood_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_spiritwood_planks",
+      "has_spiritwood_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:spiritwood_barrel"
+    ]
+  }
+}

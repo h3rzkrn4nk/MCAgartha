@@ -1,0 +1,8 @@
+# name | file name | sha256 | official Modrinth CDN download URL
+# Verified 2026-12-02 against game-version and loader metadata; Foxy bridges Fabric Voxy.
+iris | iris-neoforge-1.11.4+mc26.1.2.jar | 32d672a890d3c74f75227abc7e7ef048bbb83a799bf46632f03f0583d4c22be5 | https://cdn.modrinth.com/data/YL57xq9U/versions/qE5Y7GrZ/iris-neoforge-1.11.4%2Bmc26.1.2.jar
+sodium | sodium-neoforge-0.9.2+mc26.1.2.jar | e760fb2ad8bacd8e706f71e78e48f9d93a5c66a4d5976e4db053abebf9f08252 | https://cdn.modrinth.com/data/AANobbMI/versions/zg4YQ9EL/sodium-neoforge-0.9.2%2Bmc26.1.2.jar
+foxy | foxy-26.1.2-NeoForge-1.0.0.jar | ab16078e1c9091aac9be40fddd36e17e4583fb834fdf7c954975387fea62b4b1 | https://cdn.modrinth.com/data/KvhLwws0/versions/GebHhpsF/foxy-26.1.2-NeoForge-1.0.0.jar
+voxy | voxy-0.2.18-beta-26.1.2.jar | 17ebb7ff9f311f66e9a53b6ff57c7ef4c10bb72627d5f7d6fb34b68f811ed7d5 | https://cdn.modrinth.com/data/fxxUqruK/versions/Zt3LPI0b/voxy-0.2.18-beta-26.1.2.jar
+geckolib | geckolib-neoforge-26.1.2-5.5.2.jar | e335e5392274016c0e50d52f867b8975c6ee9d21035b45e4baf853a4d2d9dd2d | https://cdn.modrinth.com/data/8BmcQJ2H/versions/xfVfPcoC/geckolib-neoforge-26.1.2-5.5.2.jar
+complementary-reimagined | ComplementaryReimagined_r5.10.zip | 4a61c33c87a7febe7ce898c51ca233683cd1d9854dd8fb7b0d039c88dec2fca2 | https://cdn.modrinth.com/data/HVnmMxH1/versions/RKfUB9VC/ComplementaryReimagined_r5.10.zip

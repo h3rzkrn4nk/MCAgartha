@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:cragpine_log",
+    "agartha:cragpine_wood",
+    "agartha:stripped_cragpine_log",
+    "agartha:stripped_cragpine_wood"
+  ]
+}

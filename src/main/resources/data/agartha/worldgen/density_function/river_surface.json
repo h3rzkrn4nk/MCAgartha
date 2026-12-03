@@ -1,0 +1,79 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "agartha:terrain_blend",
+    "from": "agartha:land_surface",
+    "to": {
+      "type": "minecraft:add",
+      "argument1": 100,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 45,
+        "argument2": {
+          "type": "agartha:smooth_band",
+          "input": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:abs",
+              "argument": {
+                "type": "minecraft:noise",
+                "noise": "agartha:river_channels",
+                "xz_scale": 1,
+                "y_scale": 0
+              }
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 85,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": 32,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 1.7,
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": 1,
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": -1,
+                        "argument2": {
+                          "type": "agartha:smooth_band",
+                          "input": "agartha:cached_continentalness",
+                          "a_lo": -0.32,
+                          "a_scale": 3.7037037037037033
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "a_lo": 0.25,
+          "a_scale": 0.46511627906976744
+        }
+      }
+    },
+    "alpha": {
+      "type": "minecraft:mul",
+      "argument1": "agartha:surface_water_mask",
+      "argument2": {
+        "type": "agartha:smooth_band",
+        "input": {
+          "type": "minecraft:noise",
+          "noise": "agartha:river_regions",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "a_lo": -0.1,
+        "a_scale": 3.333333333333333
+      }
+    },
+    "lower_only": true
+  },
+  "name": "river_surface"
+}

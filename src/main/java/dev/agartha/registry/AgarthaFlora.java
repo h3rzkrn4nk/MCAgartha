@@ -1,0 +1,227 @@
+package dev.agartha.registry;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+/** Registry families match the checked-in wood_sets manifest. Entity-rendered
+ * furniture is tracked separately: no fake inventories, signs, or boat entities.
+ */
+public final class AgarthaFlora {
+    public static final String[] SETS = {
+        "spiritwood", "great_tree", "pale", "dreambloom", "palm", "duskwood", "mire",
+        "vael_laced_spiritwood", "vael_laced_great_tree", "vael_laced_pale", "vael_laced_dreambloom", "vael_laced_duskwood",
+        "amber_laced_spiritwood", "amber_laced_great_tree", "amber_laced_pale", "amber_laced_palm", "amber_laced_duskwood",
+        "frostpine","galewood","cinderthorn","cloudcedar","brinewood","sinterwood","azurecap","hollowwood",
+        "moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood"
+    };
+    private static final java.util.Set<String> NEW_FAMILIES=java.util.Set.of("frostpine","galewood","cinderthorn","cloudcedar","brinewood","sinterwood","azurecap","hollowwood","moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood");
+    public static final Map<String, Supplier<Block>> BLOCKS = new LinkedHashMap<>();
+    public static final Map<String, WoodType> WOOD_TYPES = new LinkedHashMap<>();
+    private static final Map<String, String> STRIPPED = new LinkedHashMap<>();
+
+    public static void register() {
+        for (String set : SETS) {
+            int logLight = set.startsWith("vael_") ? 4 : set.startsWith("amber_") ? 6 : 0;
+            int leafLight = set.startsWith("vael_") ? 2 : set.startsWith("amber_") ? 3 : 0;
+            if (set.equals("cinderthorn")) { logLight=5; leafLight=3; }
+            if (set.equals("azurecap") || set.equals("dreamcap")) logLight=6;
+            if (set.equals("glassroot")) leafLight=5;
+            int furnitureLight=NEW_FAMILIES.contains(set)?0:logLight;
+            String stripped = stripped(set);
+            if (set.equals("azurecap") || set.equals("dreamcap"))
+                add(set+"_log",HugeMushroomBlock::new,Blocks.MUSHROOM_STEM,logLight);
+            else add(set+"_log", FloraFireBlocks.Pillar::new, Blocks.OAK_LOG, logLight);
+            add(stripped, FloraFireBlocks.Pillar::new, Blocks.STRIPPED_OAK_LOG, furnitureLight);
+            add(set+"_wood", FloraFireBlocks.Pillar::new, Blocks.OAK_WOOD, furnitureLight);
+            add(stripped.replace("_log", "_wood"), FloraFireBlocks.Pillar::new, Blocks.STRIPPED_OAK_WOOD, furnitureLight);
+            STRIPPED.put(set+"_log", stripped);
+            STRIPPED.put(set+"_wood", stripped.replace("_log", "_wood"));
+            add(set+"_planks", FloraFireBlocks.Wood::new, Blocks.OAK_PLANKS, 0);
+            if (set.equals("azurecap") || set.equals("dreamcap")) add(set+"_cap",HugeMushroomBlock::new,Blocks.BROWN_MUSHROOM_BLOCK,10);
+            else if (set.equals("hollowwood")) add("hollowwood_roots",MangroveRootsBlock::new,Blocks.MANGROVE_ROOTS,0);
+            else add(set+"_leaves", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES, leafLight);
+            add(set+"_sapling", p -> sapling(set+"_tree", p), Blocks.OAK_SAPLING, 0);
+            add(set+"_slab", FloraFireBlocks.Slab::new, Blocks.OAK_SLAB, 0);
+            add(set+"_stairs", p -> new FloraFireBlocks.Stairs(block(set+"_planks").defaultBlockState(),p), Blocks.OAK_STAIRS, 0);
+            add(set+"_fence", FloraFireBlocks.Fence::new, Blocks.OAK_FENCE, 0);
+            add(set+"_fence_gate", FloraFireBlocks.Gate::new, Blocks.OAK_FENCE_GATE, 0);
+            add(set+"_door", FloraFireBlocks.Door::new, Blocks.OAK_DOOR, 0);
+            add(set+"_trapdoor", FloraFireBlocks.Trapdoor::new, Blocks.OAK_TRAPDOOR, 0);
+            add(set+"_button", FloraFireBlocks.Button::new, Blocks.OAK_BUTTON, 0);
+            add(set+"_pressure_plate", FloraFireBlocks.Plate::new, Blocks.OAK_PRESSURE_PLATE, 0);
+            add(set+"_ladder", FloraFireBlocks.Ladder::new, Blocks.LADDER, 0);
+            add(set+"_bookshelf", FloraFireBlocks.Wood::new, Blocks.BOOKSHELF, 0);
+            add(set+"_barrel", FloraFireBlocks.Barrel::new, Blocks.BARREL, 0);
+            add(set+"_chest", p -> new SingleChest(set,p), Blocks.CHEST, 0);
+            registerSigns(set);
+        }
+        for(String family : new String[]{"frostpine","galewood","cinderthorn","cloudcedar","brinewood","sinterwood","azurecap","hollowwood","moonbirch","crimsonmaple","goldenash","cragpine","bloomwillow","glassroot","dreamcap","bonewood"})
+            add("potted_"+family+"_sapling",p->new FlowerPotBlock(block(family+"_sapling"),p),Blocks.POTTED_DANDELION,0);
+        add("frostpine_leaves_snowy",FloraFireBlocks.Leaves::new,Blocks.OAK_LEAVES,0);
+        add("sinterwood_crust",Block::new,Blocks.CALCITE,0);
+        for(String extra : new String[]{"frostpine_cone","galewood_tumbleweed","cinderthorn_thorns","hollowwood_stalagwood","crimsonmaple_fallen_leaf","goldenash_seedpod","cragpine_boulder_moss","glassroot_shard","bonewood_ribs"})
+            add(extra,SurfaceFungus::new,Blocks.SHORT_GRASS,extra.equals("cinderthorn_thorns")?4:extra.equals("glassroot_shard")?5:0);
+        for(String extra : new String[]{"moonbirch_catkin","brinewood_coral_fruit","bloomwillow_blossom_vine","cloudcedar_mist_moss"})
+            add(extra,HangingPlant::new,Blocks.SHORT_GRASS,0);
+        for(String family : new String[]{"azurecap","dreamcap"}) add(family+"_shelf",ShelfFungus::new,Blocks.BROWN_MUSHROOM,7);
+        add("spiritwood_leaves_grove", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,0);
+        add("great_tree_leaves_lanternfruit", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,4);
+        add("dreambloom_leaves_grove", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,0);
+        for (String name : new String[]{"shore_blossom_coral","shore_blossom_cream","reef_bloom","woodland_bell",
+                "woodland_star","woodland_daisy","spirit_bloom","frostbell","aurora_bloom","dreamroot_flower",
+                "ash_flower_cluster","fern_glade_tuft","young_giant_fern","withered_giant_fern","dry_grass",
+                "ash_grass","foggy_hill_heath"}) {
+            add(name,name.equals("dreamroot_flower") ? SurfaceFungus::new : FloraFireBlocks.Plant::new,Blocks.SHORT_GRASS,0);
+        }
+        for (String name : new String[]{"pearlcap_small","dusk_mushroom","mire_mushroom","hot_spring_toadstool"}) {
+            add(name,SurfaceFungus::new,Blocks.BROWN_MUSHROOM,name.equals("dusk_mushroom") ? 3 : 0);
+        }
+        for (String name : new String[]{"spring_moss","frost_moss","cliff_glow_lichen"})
+            add(name,CarpetBlock::new,Blocks.MOSS_CARPET,name.equals("cliff_glow_lichen") ? 3 : 0);
+        add("pale_moss_block",Block::new,Blocks.MOSS_BLOCK,0);
+        add("mire_roots",MangroveRootsBlock::new,Blocks.MANGROVE_ROOTS,0);
+        add("mire_water_lily",LilyPadBlock::new,Blocks.LILY_PAD,0);
+        add("pearlcap_cap",HugeMushroomBlock::new,Blocks.BROWN_MUSHROOM_BLOCK,0);
+        add("pearlcap_stem",HugeMushroomBlock::new,Blocks.MUSHROOM_STEM,0);
+        add("pearlescent_froglight_cap",RotatedPillarBlock::new,Blocks.PEARLESCENT_FROGLIGHT,12);
+        add("fallen_petals",FlowerBedBlock::new,Blocks.PINK_PETALS,0);
+        add("tall_tropical_grass",DoublePlantBlock::new,Blocks.TALL_GRASS,0);
+        add("coconut_cluster",HangingCluster::new,Blocks.HANGING_ROOTS,0);
+        add("vael_laced_dead_vael_roots",SurfaceFungus::new,Blocks.SHORT_GRASS,2);
+        for (String name : new String[]{"great_tree_vines","glow_vine","pale_hanging_moss","mire_hanging_moss"})
+            add(name,FloraFireBlocks.Vine::new,Blocks.VINE,name.equals("glow_vine") ? 5 : 0);
+        for (String plant : new String[]{"amber_laced_duskwood_sapling","amber_laced_great_tree_sapling","amber_laced_pale_sapling","amber_laced_palm_sapling","amber_laced_spiritwood_sapling","ash_flower","aurora_bloom","dreambloom_sapling","dreamroot_flower","dusk_mushroom","duskwood_sapling","fern_glade_tuft","foggy_hill_heath","frostbell","great_tree_sapling","hot_spring_toadstool","mire_mushroom","mire_sapling","pale_sapling","palm_sapling","pearlcap_small","reef_bloom","shore_blossom_coral","shore_blossom_cream","spirit_bloom","vael_laced_dreambloom_sapling","vael_laced_duskwood_sapling","vael_laced_great_tree_sapling","vael_laced_pale_sapling","vael_laced_spiritwood_sapling","woodland_bell","woodland_daisy","woodland_star"}) {
+            add("potted_"+plant,p -> new FlowerPotBlock(block(plant),p),Blocks.POTTED_DANDELION,0);
+        }
+    }
+
+    public static SaplingBlock sapling(String feature, BlockBehaviour.Properties properties) {
+        var key = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha",feature));
+        var grower = new TreeGrower("agartha:"+feature, Optional.empty(),Optional.of(key),Optional.empty());
+        return feature.equals("palm_tree") || feature.equals("amber_laced_palm_tree")
+                ? new PalmSapling(grower,properties) : NEW_FAMILIES.contains(feature.replaceFirst("_tree$",""))
+                    ? new TerrainSapling(grower,properties) : new SaplingBlock(grower,properties);
+    }
+    private static void add(String name, Function<BlockBehaviour.Properties, ? extends Block> factory, Block template, int light) {
+        var existing = AgarthaBlocks.BLOCKS.getEntries().stream().filter(e -> e.getId().getPath().equals(name)).findFirst();
+        if (existing.isPresent()) { BLOCKS.put(name, () -> existing.get().get()); return; }
+        var holder = AgarthaBlocks.BLOCKS.registerBlock(name, factory,
+                () -> BlockBehaviour.Properties.ofFullCopy(template).lightLevel(s -> light)
+                        .overrideDescription("block.agartha."+name)
+                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
+                                Identifier.fromNamespaceAndPath("agartha","blocks/"+name)))));
+        BLOCKS.put(name, holder::get);
+        if (name.equals("mire_water_lily")) {
+            AgarthaBlocks.ITEMS.registerItem(name,p -> new net.minecraft.world.item.PlaceOnWaterBlockItem(holder.get(),p));
+        } else {
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem(name,holder);
+        }
+    }
+    public static Block block(String name) {
+        var entry=BLOCKS.get(name);
+        if (entry!=null) return entry.get();
+        return AgarthaBlocks.BLOCKS.getEntries().stream().filter(e -> e.getId().getPath().equals(name)).findFirst().orElseThrow().get();
+    }
+    private static void registerSigns(String family) {
+        WoodType type=WoodType.register(new WoodType("agartha:"+family,BlockSetType.OAK));
+        WOOD_TYPES.put(family,type);
+        var standing=AgarthaBlocks.BLOCKS.registerBlock(family+"_sign",p -> new StandingSignBlock(type,p),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SIGN)
+                        .overrideDescription("block.agartha."+family+"_sign")
+                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
+                                Identifier.fromNamespaceAndPath("agartha","blocks/"+family+"_sign")))));
+        var wall=AgarthaBlocks.BLOCKS.registerBlock(family+"_wall_sign",p -> new WallSignBlock(type,p),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_SIGN)
+                        .overrideDescription("block.agartha."+family+"_sign")
+                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
+                                Identifier.fromNamespaceAndPath("agartha","blocks/"+family+"_wall_sign")))));
+        BLOCKS.put(family+"_sign",standing::get); BLOCKS.put(family+"_wall_sign",wall::get);
+        AgarthaBlocks.ITEMS.registerItem(family+"_sign",p -> new net.minecraft.world.item.SignItem(standing.get(),wall.get(),p.stacksTo(16)));
+    }
+    public static void addEntityBlocks(net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) {
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.BARREL,
+                java.util.Arrays.stream(SETS).map(s -> block(s+"_barrel")).toArray(Block[]::new));
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.SIGN,
+                java.util.Arrays.stream(SETS).flatMap(s -> java.util.stream.Stream.of(block(s+"_sign"),block(s+"_wall_sign"))).toArray(Block[]::new));
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+                java.util.Arrays.stream(SETS).map(s -> block(s+"_chest")).toArray(Block[]::new));
+    }
+    public static String stripped(String set) {
+        return set.startsWith("vael_laced_") ? "vael_laced_stripped_"+set.substring(11)+"_log"
+                : set.startsWith("amber_laced_") ? "amber_laced_stripped_"+set.substring(12)+"_log"
+                : "stripped_"+set+"_log";
+    }
+    public static void strip(BlockEvent.BlockToolModificationEvent event) {
+        if (event.getItemAbility() != ItemAbilities.AXE_STRIP) return;
+        STRIPPED.forEach((from,to) -> {
+            if (event.getState().is(block(from))) event.setFinalState(block(to).defaultBlockState()
+                    .setValue(RotatedPillarBlock.AXIS,event.getState().hasProperty(RotatedPillarBlock.AXIS) ? event.getState().getValue(RotatedPillarBlock.AXIS) : Direction.Axis.Y));
+        });
+    }
+    private static final class TerrainSapling extends SaplingBlock {
+        TerrainSapling(TreeGrower grower,BlockBehaviour.Properties p){super(grower,p);}
+        @Override protected boolean mayPlaceOn(BlockState state,BlockGetter level,BlockPos pos){
+            return super.mayPlaceOn(state,level,pos) || state.isFaceSturdy(level,pos,Direction.UP);
+        }
+    }
+    private static final class HangingPlant extends BushBlock {
+        HangingPlant(BlockBehaviour.Properties p){super(p);}
+        @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
+            var above=l.getBlockState(p.above());
+            return above.is(net.minecraft.tags.BlockTags.LEAVES) || above.is(net.minecraft.tags.BlockTags.LOGS) || above.getBlock() instanceof HangingPlant;
+        }
+    }
+    private static final class ShelfFungus extends BushBlock {
+        ShelfFungus(BlockBehaviour.Properties p){super(p);}
+        @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
+            for(Direction d:Direction.Plane.HORIZONTAL)if(l.getBlockState(p.relative(d)).getBlock() instanceof HugeMushroomBlock)return true;
+            return false;
+        }
+    }
+    private static final class SurfaceFungus extends BushBlock {
+        SurfaceFungus(BlockBehaviour.Properties p) { super(p); }
+        @Override protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.isFaceSturdy(level,pos,Direction.UP);
+        }
+    }
+    private static final class PalmSapling extends SaplingBlock {
+        PalmSapling(TreeGrower grower, BlockBehaviour.Properties properties) { super(grower,properties); }
+        @Override protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return super.mayPlaceOn(state,level,pos) || state.is(Blocks.SAND) || state.is(Blocks.RED_SAND);
+        }
+    }
+    private static final class HangingCluster extends BushBlock {
+        HangingCluster(BlockBehaviour.Properties p) { super(p); }
+        @Override protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+            return level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.LEAVES);
+        }
+    }
+    /** Supplied chest artwork has single chests only; never join into missing halves. */
+    public static final class SingleChest extends ChestBlock implements FloraFireBlocks.FireValues {
+        public final String family;
+        SingleChest(String family,BlockBehaviour.Properties properties) {
+            super(() -> net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+                    net.minecraft.sounds.SoundEvents.CHEST_OPEN,net.minecraft.sounds.SoundEvents.CHEST_CLOSE,properties);
+            this.family=family;
+        }
+        @Override public boolean chestCanConnectTo(BlockState state) { return false; }
+    }
+    private AgarthaFlora() {}
+}

@@ -1,0 +1,10 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:noise",
+    "noise": "agartha:erosion",
+    "xz_scale": 1,
+    "y_scale": 0
+  },
+  "name": "climate_erosion"
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:cache_once",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": "agartha:cliff_headland_distance",
+    "argument2": "agartha:cliff_shift"
+  }
+}

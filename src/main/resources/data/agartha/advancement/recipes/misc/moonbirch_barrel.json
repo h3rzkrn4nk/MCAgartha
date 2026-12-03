@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:moonbirch_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_moonbirch_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:moonbirch_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_moonbirch_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:moonbirch_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moonbirch_planks",
+      "has_moonbirch_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:moonbirch_barrel"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+.DS_store
+.DS_Store
+.gradle/
+build/
+run/
+__pycache__/
+.kilo/
+.codex/
+dev/asset-generators/preview/

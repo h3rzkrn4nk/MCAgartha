@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/crimsonmaple_fallen_leaf"
+  },
+  "render_type": "minecraft:cutout"
+}
