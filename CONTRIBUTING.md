@@ -8,6 +8,8 @@ If you’d like to contribute regularly, open a GitHub issue titled `Join the pr
 
 If you already see an issue you’d like to work on, comment there with what you plan to tackle and any questions. You can also start with a small pull request. Use the issue or pull request to agree on scope, share progress, and ask for feedback.
 
+Texture contributions are especially appreciated, current textures should be treated as **reference**, they are largely AI generated. These will be revised/reworked for the full 1.0.0 release.
+
 ## Report a bug
 
 Search open and closed issues first. If you find the same problem, add any new reproduction details to that issue. For a new issue, include:
