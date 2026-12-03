@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:vael_boots"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vael_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vael_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vael_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:vael_boots"
+    ]
+  }
+}

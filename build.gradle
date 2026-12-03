@@ -25,6 +25,7 @@ tasks.named('sourcesJar', Jar) {
 
 repositories {
     mavenLocal()
+    mavenCentral()
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -40,6 +41,11 @@ neoForge {
         // 2. Same run with -PwithExtras=true adds the runtime-only extras below.
         client {
             client()
+            if (System.getenv('AGARTHA_ITEM_CHECK')) {
+                // Opt-in item render check (dev.agartha.client.ItemRenderCheck) in its own game directory.
+                gameDirectory = file(System.getenv('AGARTHA_ITEM_CHECK'))
+                systemProperty 'agartha.itemCheck', gameDirectory.get().asFile.absolutePath
+            }
             if (System.getenv('AGARTHA_SCREENSHOT_JOB')) {
                 gameDirectory = file(System.getenv('AGARTHA_SCREENSHOT_JOB'))
                 systemProperty 'agartha.screenshotJob', gameDirectory.get().asFile.absolutePath
@@ -87,6 +93,12 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
+
+    // JUnit tests run inside a loaded game (FML and Minecraft bootstrapped, Agartha loaded).
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 sourceSets.main.resources {
@@ -106,6 +118,23 @@ dependencies {
         runtimeOnly "maven.modrinth:architectury-api:${architectury_version}"
         runtimeOnly "maven.modrinth:jade:${jade_version}"
         runtimeOnly "maven.modrinth:jei:${jei_version}"
+    }
+}
+
+dependencies {
+    // Unit tests (src/test): biome selection and worldgen data checks, run by `./gradlew test`.
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // The data tests read resources straight from the source tree.
+    systemProperty 'agartha.resources', file('src/main/resources').absolutePath
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
     }
 }
 

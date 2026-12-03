@@ -141,13 +141,65 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
+        // A Gape whose rim is not enclosed becomes a plain shaft instead of no Maw, so the
+        // Polar Compass's prediction (PolarMawLocator) does not point at an empty chunk.
         if (shape == MawType.GAPE && !hasGapeTopCollision(level, x, z, surfaceY)) {
-            return false;
+            shape = MawType.values()[0];
         }
 
         buildMaw(level, x, z, surfaceY, shape, mirrored);
         return true;
     }
+
+    /** Whether a Maw at chunk centre (x, z) would pass {@link #place}'s site checks, judged from
+     *  the noise terrain alone (no chunk generation). Village overlap is not predicted;
+     *  {@link #hasGeneratedMaw} confirms candidates once their chunks exist. */
+    public static boolean predictSite(ServerLevel level, int x, int z) {
+        boolean mirrored = level.dimension().equals(AGARTHA_LEVEL);
+        if (!mirrored && !level.dimension().equals(Level.OVERWORLD)) return false;
+        if (!mirrored) {
+            BlockPos spawn = level.getLevelData().getRespawnData().pos();
+            if (spawn.distToCenterSqr(x + 0.5, spawn.getY(), z + 0.5) < 512.0 * 512.0) return false;
+        }
+        var generator = level.getChunkSource().getGenerator();
+        var randomState = level.getChunkSource().randomState();
+        // Cheap pre-check before sampling terrain: in the overworld's multi-noise layout no
+        // biome with base temperature <= 0.3 sits above climate temperature 0.2.
+        if (!mirrored && randomState.sampler().sample(x >> 2, level.getSeaLevel() >> 2, z >> 2).temperature()
+                > net.minecraft.world.level.biome.Climate.quantizeCoord(0.2F)) {
+            return false;
+        }
+        int surfaceY = generator.getFirstFreeHeight(x, z, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level, randomState);
+        if (surfaceY < 48 || surfaceY > level.getMaxY() - 8) return false;
+        var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, (surfaceY - 1) >> 2, z >> 2, randomState.sampler());
+        // Surface water fails place()'s fluid check unless freeze_top_layer, which runs earlier
+        // in the same step, has turned it to ice.
+        if (generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState) != surfaceY
+                && !biome.value().coldEnoughToSnow(new BlockPos(x, surfaceY - 1, z), level.getSeaLevel())) {
+            return false;
+        }
+        if (mirrored ? !biome.is(FROSTSPIRE)
+                : biome.value().getBaseTemperature() > 0.3F || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER)) {
+            return false;
+        }
+        int sampleCount = MAW_SURFACE_SAMPLE_RADIUS * 2 / MAW_SURFACE_SAMPLE_STEP + 1;
+        int[] heights = new int[sampleCount * sampleCount];
+        int index = 0;
+        for (int dx = -MAW_SURFACE_SAMPLE_RADIUS; dx <= MAW_SURFACE_SAMPLE_RADIUS; dx += MAW_SURFACE_SAMPLE_STEP)
+            for (int dz = -MAW_SURFACE_SAMPLE_RADIUS; dz <= MAW_SURFACE_SAMPLE_RADIUS; dz += MAW_SURFACE_SAMPLE_STEP)
+                heights[index++] = generator.getFirstFreeHeight(x + dx, z + dz, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level, randomState);
+        Arrays.sort(heights);
+        return surfaceY <= heights[heights.length / 2] + MAX_MAW_SURFACE_OUTLIER;
+    }
+
+    /** Whether a generated Maw stands at chunk centre (x, z). Callers must make sure the chunks
+     *  within {@link #MAW_CHECK_REACH} blocks are loaded, or this would generate them. */
+    public static boolean hasGeneratedMaw(ServerLevel level, int x, int z) {
+        return findMawMarker(level, x, z) != null;
+    }
+
+    /** Farthest block offset from a Maw's centre that {@link #hasGeneratedMaw} reads. */
+    public static final int MAW_CHECK_REACH = 13;
 
     private static int groundSurfaceY(WorldGenLevel level, int x, int z) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -302,19 +354,34 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 int markerX = x + direction.getStepX() * markerRadius;
                 int markerZ = z + direction.getStepZ() * markerRadius;
-                int markerTop = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, markerX, markerZ);
-                for (int y = Math.max(level.getMinY(), markerTop - 6); y < markerTop; y++) {
-                    BlockState state = level.getBlockState(new BlockPos(markerX, y, markerZ));
-                    if (state.is(AgarthaBlocks.MAW_STANDING_STONE)) {
-                        MawType type = MawType.fromMarkerId(state.getValue(AgarthaBlocks.MAW_TYPE));
-                        if (type != null) {
-                            return new MawMarker(type, markerTop - 5, markerRadius);
-                        }
+                int pillarTop = markerPillarTop(level, markerX, markerZ);
+                if (pillarTop != Integer.MIN_VALUE) {
+                    BlockState state = level.getBlockState(new BlockPos(markerX, pillarTop, markerZ));
+                    MawType type = MawType.fromMarkerId(state.getValue(AgarthaBlocks.MAW_TYPE));
+                    if (type != null) {
+                        return new MawMarker(type, pillarTop - 4, markerRadius);
                     }
                 }
             }
         }
         return null;
+    }
+
+    /** How far below the column's surface a marker pillar's top may be buried (uphill ground
+     *  above a pillar). Pillars stand at surfaceY - 1 .. surfaceY + 4 or lower, never near
+     *  the flip echo at the world bottom. */
+    private static final int MARKER_SCAN_DEPTH = 40;
+
+    /** Y of the top Maw standing stone in the column, scanning down from the surface, or
+     *  Integer.MIN_VALUE. */
+    private static int markerPillarTop(ServerLevel level, int x, int z) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int bottom = Math.max(level.getMinY() + RETURN_PLATFORM_BLOCK_OFFSET + 4, top - MARKER_SCAN_DEPTH);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, 0, z);
+        for (int y = top; y >= bottom; y--) {
+            if (level.getBlockState(pos.setY(y)).is(AgarthaBlocks.MAW_STANDING_STONE)) return y;
+        }
+        return Integer.MIN_VALUE;
     }
 
     public static boolean extendLegacyOverworldMaw(ServerLevel level, int x, int z) {
@@ -350,16 +417,14 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 int markerX = x + direction.getStepX() * markerRadius;
                 int markerZ = z + direction.getStepZ() * markerRadius;
-                int markerTop = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, markerX, markerZ);
-                for (int y = Math.max(level.getMinY(), markerTop - 6); y < markerTop; y++) {
-                    BlockState state = level.getBlockState(new BlockPos(markerX, y, markerZ));
-                    if (state.is(AgarthaBlocks.MAW_STANDING_STONE)) {
-                        MawType type = MawType.fromMarkerId(state.getValue(AgarthaBlocks.MAW_TYPE));
-                        if (type != null) {
-                            return type;
-                        }
-                        surfaceY = Math.max(surfaceY, markerTop - 5);
+                int pillarTop = markerPillarTop(level, markerX, markerZ);
+                if (pillarTop != Integer.MIN_VALUE) {
+                    BlockState state = level.getBlockState(new BlockPos(markerX, pillarTop, markerZ));
+                    MawType type = MawType.fromMarkerId(state.getValue(AgarthaBlocks.MAW_TYPE));
+                    if (type != null) {
+                        return type;
                     }
+                    surfaceY = Math.max(surfaceY, pillarTop - 4);
                 }
             }
         }
@@ -423,12 +488,14 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             boolean mirrored
     ) {
         int minY = level.getMinY();
+        // Read the terrain before any block changes: walls follow it instead of the centre.
+        Ground ground = Ground.sample(level, x, z, surfaceY);
         double temperature = mawWallTemperature(level, x, z, surfaceY);
         int bottomRadius = openingRadius(shape, minY, minY, surfaceY, mirrored);
         int reflectedBottomRadius = openingRadius(shape, minY, minY, surfaceY, !mirrored);
         int rimRadius = Math.max(bottomRadius, reflectedBottomRadius) + 1;
         if (shape == MawType.GAPE) {
-            buildGapeRift(level, x, z, minY, surfaceY, mirrored, temperature);
+            buildGapeRift(level, x, z, minY, surfaceY, mirrored, temperature, ground);
         } else if (shape == MawType.TWISTED) {
             buildTwistedCave(level, x, z, minY, surfaceY, mirrored, false, temperature);
         } else {
@@ -447,7 +514,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
                         BlockPos pos = new BlockPos(x + dx, y, z + dz);
                         if (distance <= openingRadius) {
                             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-                        } else if (distance == wallRadius && y > minY) {
+                        } else if (distance == wallRadius && y > minY && y <= ground.wallTop(pos.getX(), pos.getZ())) {
                             level.setBlock(pos, mawWallState(pos, minY, surfaceY, temperature), 2);
                         }
                     }
@@ -469,12 +536,11 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
             int pillarX = x + direction.getStepX() * markerRadius;
             int pillarZ = z + direction.getStepZ() * markerRadius;
-            for (int dy = -1; dy <= 4; dy++) {
-                level.setBlock(
-                        new BlockPos(pillarX, surfaceY + dy, pillarZ),
-                        markerState,
-                        2
-                );
+            // The pillar top stays at surfaceY + 4 (findMawMarker reads the Maw's height from
+            // it); on lower ground it gets a foundation instead of floating.
+            int pillarBottom = Math.min(surfaceY - 1, ground.at(pillarX, pillarZ) - 1);
+            for (int y = pillarBottom; y <= surfaceY + 4; y++) {
+                level.setBlock(new BlockPos(pillarX, y, pillarZ), markerState, 2);
             }
         }
 
@@ -512,8 +578,56 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         buildFlipEcho(level, x, z, minY, surfaceY, shape, mirrored, temperature);
-        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored);
+        clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
         placeReturnPlatform(level, x, z);
+    }
+
+    /** Terrain heights around a Maw, from the noise terrain (before trees, ice spikes and the
+     *  Maw itself). Wall columns stop at their own ground: on a slope the downhill walls no
+     *  longer stand above the terrain, and uphill the cut above the Maw's centre height is
+     *  lined instead of left as bare soil. Columns are computed on first use and cached. */
+    private static final class Ground {
+        /** Covers the widest Maw part: a Gape (up to 23 long, shifted 4) and its walls. */
+        static final int RADIUS = 20;
+        private static final int SIZE = RADIUS * 2 + 1;
+        private final int x0, z0, surfaceY, clearTop;
+        private final int[] heights = new int[SIZE * SIZE];
+        private final net.minecraft.world.level.chunk.ChunkGenerator generator;
+        private final net.minecraft.world.level.levelgen.RandomState randomState;
+        private final net.minecraft.world.level.LevelHeightAccessor heightAccessor;
+
+        private Ground(WorldGenLevel level, int x0, int z0, int surfaceY) {
+            this.x0 = x0;
+            this.z0 = z0;
+            this.surfaceY = surfaceY;
+            this.clearTop = Math.min(level.getMaxY() - 1, surfaceY + 32);
+            ServerLevel server = level.getLevel();
+            this.generator = server.getChunkSource().getGenerator();
+            this.randomState = server.getChunkSource().randomState();
+            this.heightAccessor = level;
+            Arrays.fill(heights, Integer.MIN_VALUE);
+        }
+
+        static Ground sample(WorldGenLevel level, int x, int z, int surfaceY) {
+            return new Ground(level, x, z, surfaceY);
+        }
+
+        /** First free Y above the noise terrain at (x, z). */
+        int at(int x, int z) {
+            int dx = x - x0, dz = z - z0;
+            if (Math.abs(dx) > RADIUS || Math.abs(dz) > RADIUS) return surfaceY;
+            int index = (dx + RADIUS) * SIZE + dz + RADIUS;
+            if (heights[index] == Integer.MIN_VALUE) {
+                heights[index] = generator.getFirstFreeHeight(x, z, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        heightAccessor, randomState);
+            }
+            return heights[index];
+        }
+
+        /** Highest wall block for the column: the ground's top block, at most clearTop. */
+        int wallTop(int x, int z) {
+            return Math.min(at(x, z) - 1, clearTop);
+        }
     }
 
     private static void clearMawSkyOpening(
@@ -522,9 +636,12 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             int z,
             int surfaceY,
             MawType shape,
-            boolean mirrored
+            boolean mirrored,
+            Ground ground,
+            double temperature
     ) {
         int clearTop = Math.min(level.getMaxY() - 1, surfaceY + 32);
+        int minY = level.getMinY();
         if (clearTop <= surfaceY + 1) {
             return;
         }
@@ -537,17 +654,15 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             int firstOffset = -(length / 2);
             int lastOffset = length - 1 - length / 2;
             for (int y = surfaceY + 2; y <= clearTop; y++) {
-                for (int offset = firstOffset; offset <= lastOffset; offset++) {
-                    for (int across = -1; across <= 1; across++) {
-                        level.setBlock(
-                                new BlockPos(
-                                        x + axisX * offset - axisZ * across,
-                                        y,
-                                        z + axisZ * offset + axisX * across
-                                ),
-                                Blocks.AIR.defaultBlockState(),
-                                2
-                        );
+                for (int offset = firstOffset - 1; offset <= lastOffset + 1; offset++) {
+                    for (int across = -2; across <= 2; across++) {
+                        BlockPos pos = new BlockPos(x + axisX * offset - axisZ * across, y, z + axisZ * offset + axisX * across);
+                        boolean inside = Math.abs(across) <= 1 && offset >= firstOffset && offset <= lastOffset;
+                        if (inside) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                        } else if (y <= ground.wallTop(pos.getX(), pos.getZ())) {
+                            level.setBlock(pos, mawWallState(pos, minY, surfaceY, temperature), 2);
+                        }
                     }
                 }
             }
@@ -556,13 +671,14 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
 
         int radius = openingRadius(shape, surfaceY, level.getMinY(), surfaceY, mirrored);
         for (int y = surfaceY + 2; y <= clearTop; y++) {
-            for (int dx = -radius; dx <= radius; dx++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    level.setBlock(
-                            new BlockPos(x + dx, y, z + dz),
-                            Blocks.AIR.defaultBlockState(),
-                            2
-                    );
+            for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+                for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                    BlockPos pos = new BlockPos(x + dx, y, z + dz);
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) <= radius) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    } else if (y <= ground.wallTop(pos.getX(), pos.getZ())) {
+                        level.setBlock(pos, mawWallState(pos, minY, surfaceY, temperature), 2);
+                    }
                 }
             }
         }
@@ -693,7 +809,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             int minY,
             int surfaceY,
             boolean mirrored,
-            double temperature
+            double temperature,
+            Ground ground
     ) {
         int platformY = returnPlatformY(level);
         int riftTopY = surfaceY + 1;
@@ -724,13 +841,11 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
                     int lineZ = z + centerZ + axisZ * offset;
                     for (int across = -2; across <= 2; across++) {
                         BlockPos pos = new BlockPos(lineX + normalX * across, y, lineZ + normalZ * across);
-                        level.setBlock(
-                                pos,
-                                    Math.abs(across) <= 1
-                                            ? Blocks.AIR.defaultBlockState()
-                                            : mawWallState(pos, minY, surfaceY, temperature),
-                                2
-                        );
+                        if (Math.abs(across) <= 1) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                        } else if (y <= ground.wallTop(pos.getX(), pos.getZ())) {
+                            level.setBlock(pos, mawWallState(pos, minY, surfaceY, temperature), 2);
+                        }
                     }
                 }
             }

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:azurecap_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_azurecap_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:azurecap_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_azurecap_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:azurecap_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_azurecap_planks",
+      "has_azurecap_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:azurecap_barrel"
+    ]
+  }
+}

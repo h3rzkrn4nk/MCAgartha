@@ -1,6 +1,6 @@
 # Contributing to Agartha
 
-Use this public release GitHub repository for bug reports, feature requests, build proposals, and reviews. Open an [issue](https://github.com/LucasTippelt/MCAgartha/issues) to report or discuss an idea. Open a [pull request](https://github.com/LucasTippelt/MCAgartha/pulls) when you have changes to review. Keep follow-up discussion and attachments on the relevant issue or pull request so contributors can find them.
+Use this public release GitHub repository for bug reports, feature requests, build proposals, and reviews. Open an [issue](https://github.com/h3rzkrn4nk/MCAgartha/issues) to report or discuss an idea. Open a [pull request](https://github.com/h3rzkrn4nk/MCAgartha/pulls) when you have changes to review. Keep follow-up discussion and attachments on the relevant issue or pull request so contributors can find them.
 
 ## Join the project
 

@@ -994,6 +994,12 @@ public final class AgarthaCrossing {
         return BlockPos.containing(player.getX(), seamY, player.getZ());
     }
 
+    /** Centre of the Agartha hub Maw every crossing arrives at (built on first arrival).
+     *  The first call runs a biome search; later calls are cached. Safe off the server thread. */
+    public static BlockPos agarthaHubMaw(ServerLevel level) {
+        return findAgarthaMaw(level);
+    }
+
     private static BlockPos findAgarthaMaw(ServerLevel level) {
         synchronized (MAW_CACHE) {
             return MAW_CACHE.computeIfAbsent(level, AgarthaCrossing::locateAgarthaMaw);

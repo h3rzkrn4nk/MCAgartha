@@ -1,11 +1,14 @@
 package dev.agartha.world;
 
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -16,6 +19,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * originating chunk. No neighbor FEATURES-stage biome queries.
  */
 public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
+    /** Share of trees that become a laced variant wherever one is allowed. */
+    static final int LACED_IN_FIVE = 2;
+    private static final Set<String> VIOLET_BIOMES = Set.of("mistwood","mystic_grove","dreaming_expanse","ominous_woods");
+    private static final Set<String> AMBER_BIOMES = Set.of("mistwood","lush_forest","woodland_edge","ominous_woods");
+    private static final Set<String> SPIRITWOOD_GROVE_BIOMES = Set.of("lush_forest","woodland_edge","mystic_grove");
     private static final Set<String> VIOLET = Set.of("spiritwood","great_tree","pale","dreambloom","duskwood");
     private static final Set<String> AMBER = Set.of("spiritwood","great_tree","pale","duskwood");
     private static final TagKey<Block> MARKERS = TagKey.create(Registries.BLOCK,
@@ -30,26 +38,46 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         if (!level.getFluidState(origin.below()).isEmpty() || !at.getFluidState().isEmpty()
                 || !(at.isAir() || at.canBeReplaced())) return false;
         String biome=level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath();
-        boolean marker=false;
-        int bx=origin.getX() & ~15, bz=origin.getZ() & ~15;
-        for (int dx=-4; dx<=4 && !marker; dx++) for (int dz=-4; dz<=4 && !marker; dz++) {
-            int x=origin.getX()+dx,z=origin.getZ()+dz;
-            if (x<bx || x>=bx+16 || z<bz || z>=bz+16) continue;
-            for (int y=origin.getY()-2;y<=origin.getY();y++)
-                if (level.getBlockState(new BlockPos(x,y,z)).is(MARKERS)) { marker=true; break; }
-        }
-        boolean violetBiome=Set.of("mistwood","mystic_grove","dreaming_expanse","ominous_woods").contains(biome);
-        boolean amberBiome=Set.of("mistwood","lush_forest","woodland_edge","ominous_woods").contains(biome)
-                || (family.equals("great_tree") && marker);
-        String selected=family;
-        int roll=context.random().nextInt(marker ? 10 : 50);
-        if (VIOLET.contains(family) && (marker || violetBiome) && roll==0) selected="vael_laced_"+family;
-        else if (AMBER.contains(family) && amberBiome && roll==1) selected="amber_laced_"+family;
-        else if (family.equals("spiritwood") && Set.of("lush_forest","woodland_edge","mystic_grove").contains(biome)) selected="spiritwood_grove";
-        else if (family.equals("dreambloom") && biome.equals("mystic_grove")) selected="dreambloom_grove";
+        String selected=select(family, biome, context.random(), () -> nearMarker(level, origin));
         var key=ResourceKey.create(Registries.CONFIGURED_FEATURE,
                 Identifier.fromNamespaceAndPath("agartha",selected+"_tree"));
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(key).value()
                 .place(level,context.chunkGenerator(),context.random(),origin);
+    }
+
+    /** The configured tree a {@code family} tree becomes in {@code biome}: a laced variant 2
+     *  times in 5 where one is allowed (Vael in violet biomes or near a leyline marker, Amber in
+     *  amber biomes or for great trees near a marker; an even split where both are), else the
+     *  plain or grove tree. The roll comes first, so the marker scan only runs for the 40% of
+     *  trees that could become laced and only when the biome alone does not decide it. */
+    static String select(String family, String biome, RandomSource random, BooleanSupplier marker) {
+        boolean laced = (VIOLET.contains(family) || AMBER.contains(family)) && random.nextInt(5) < LACED_IN_FIVE;
+        if (laced) {
+            boolean vael = VIOLET.contains(family) && VIOLET_BIOMES.contains(biome);
+            boolean amber = AMBER.contains(family) && AMBER_BIOMES.contains(biome);
+            boolean needsMarker = (VIOLET.contains(family) && !vael) || (family.equals("great_tree") && !amber);
+            if (needsMarker && marker.getAsBoolean()) {
+                vael = VIOLET.contains(family);
+                amber |= family.equals("great_tree");
+            }
+            if (vael && amber) return (random.nextBoolean() ? "vael_laced_" : "amber_laced_") + family;
+            if (vael) return "vael_laced_" + family;
+            if (amber) return "amber_laced_" + family;
+        }
+        if (family.equals("spiritwood") && SPIRITWOOD_GROVE_BIOMES.contains(biome)) return "spiritwood_grove";
+        if (family.equals("dreambloom") && biome.equals("mystic_grove")) return "dreambloom_grove";
+        return family;
+    }
+
+    /** A leyline marker within 4 blocks, in the origin's own chunk (no neighbour reads). */
+    private static boolean nearMarker(WorldGenLevel level, BlockPos origin) {
+        int bx=origin.getX() & ~15, bz=origin.getZ() & ~15;
+        for (int dx=-4; dx<=4; dx++) for (int dz=-4; dz<=4; dz++) {
+            int x=origin.getX()+dx,z=origin.getZ()+dz;
+            if (x<bx || x>=bx+16 || z<bz || z>=bz+16) continue;
+            for (int y=origin.getY()-2;y<=origin.getY();y++)
+                if (level.getBlockState(new BlockPos(x,y,z)).is(MARKERS)) return true;
+        }
+        return false;
     }
 }

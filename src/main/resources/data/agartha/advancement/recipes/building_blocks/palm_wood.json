@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:palm_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_palm_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:palm_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_palm_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:palm_wood"
+    ]
+  }
+}

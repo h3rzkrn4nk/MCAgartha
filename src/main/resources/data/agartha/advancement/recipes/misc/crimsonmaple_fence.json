@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:crimsonmaple_fence"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_crimsonmaple_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:crimsonmaple_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_crimsonmaple_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:crimsonmaple_fence"
+    ]
+  }
+}

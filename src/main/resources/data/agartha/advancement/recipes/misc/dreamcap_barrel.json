@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:dreamcap_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_dreamcap_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:dreamcap_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_dreamcap_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:dreamcap_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dreamcap_planks",
+      "has_dreamcap_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:dreamcap_barrel"
+    ]
+  }
+}

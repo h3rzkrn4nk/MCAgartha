@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:duskwood_fence_gate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_duskwood_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:duskwood_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_duskwood_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:duskwood_fence_gate"
+    ]
+  }
+}

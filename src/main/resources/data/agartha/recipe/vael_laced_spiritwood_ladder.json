@@ -2,11 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick"
+    "#": "minecraft:stick",
+    "P": "agartha:vael_laced_spiritwood_planks"
   },
   "pattern": [
     "# #",
-    "###",
+    "#P#",
     "# #"
   ],
   "result": {

@@ -2,11 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick"
+    "#": "minecraft:stick",
+    "P": "agartha:brinewood_planks"
   },
   "pattern": [
     "# #",
-    "###",
+    "#P#",
     "# #"
   ],
   "result": {

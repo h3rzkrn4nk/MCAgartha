@@ -13,7 +13,7 @@ public final class PearlcapFeature extends Feature<NoneFeatureConfiguration> {
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level=context.level(); var origin=context.origin();
         int height=3+context.random().nextInt(3), radius=2;
-        if (origin.getY()+height>=level.getMaxY() || origin.getY()<30 || origin.getY()>75
+        if (origin.getY()+height>=level.getMaxY() || origin.getY()<5 || origin.getY()>92
                 || !level.getBlockState(origin.below()).isFaceSturdy(level,origin.below(),net.minecraft.core.Direction.UP)) return false;
         for (int dy=0;dy<=height;dy++) for (int dx=-radius;dx<=radius;dx++) for (int dz=-radius;dz<=radius;dz++) {
             if (dy<height-1 && (dx!=0 || dz!=0)) continue;

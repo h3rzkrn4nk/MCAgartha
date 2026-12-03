@@ -44,6 +44,22 @@
     "agartha:jagged_peaks",
     "agartha:inland_jagged_peaks",
     "agartha:crystal_highlands",
-    "agartha:tropics_cliffs"
+    "agartha:tropics_cliffs",
+    "agartha:birch_forest",
+    "agartha:forest",
+    "agartha:grove",
+    "agartha:mangrove_swamp",
+    "agartha:old_growth_spruce_taiga",
+    "agartha:plains",
+    "agartha:savanna",
+    "agartha:snowy_taiga",
+    "agartha:sparse_jungle",
+    "agartha:taiga",
+    "agartha:windswept_hills",
+    "agartha:wooded_badlands",
+    "minecraft:badlands",
+    "minecraft:desert",
+    "minecraft:snowy_slopes",
+    "minecraft:stony_peaks"
   ]
 }

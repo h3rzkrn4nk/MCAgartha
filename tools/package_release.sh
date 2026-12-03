@@ -50,6 +50,11 @@ cp -a \
     "$ROOT/tools/benchmark_worldgen.sh" \
     "$ROOT/tools/test_benchmark_worldgen.py" \
     "$ROOT/tools/package_release.sh" \
+    "$ROOT/tools/feature_order.py" \
+    "$ROOT/tools/generate_recipe_advancements.py" \
+    "$ROOT/tools/generate_polar_compass.py" \
+    "$ROOT/tools/sample_screenshots.py" \
+    "$ROOT/tools/compress_screenshots.py" \
     "$DESTINATION/tools/"
 mkdir -p "$DESTINATION/tools/lod-instance"
 cp -a \
@@ -62,7 +67,7 @@ cp "$ROOT/build.gradle" "$ROOT/settings.gradle" "$ROOT/gradle.properties" \
     "$ROOT/gradlew" "$ROOT/gradlew.bat" "$DESTINATION/"
 cp -a "$ROOT/gradle/wrapper/." "$DESTINATION/gradle/wrapper/"
 
-for document in LICENSE LICENSE.txt COPYING NOTICE CHANGELOG.md; do
+for document in LICENSE LICENSE.txt COPYING NOTICE CHANGELOG.md CONTRIBUTING.md; do
     if [[ -f "$ROOT/$document" ]]; then
         cp "$ROOT/$document" "$DESTINATION/"
     fi

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:cinderthorn_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_cinderthorn_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:cinderthorn_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cinderthorn_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:cinderthorn_wood"
+    ]
+  }
+}

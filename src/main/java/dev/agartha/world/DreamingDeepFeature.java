@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int DREAMING_DEEP_MIN_Y = 30;
-    private static final int DREAMING_DEEP_MAX_Y = 75;
+    private static final int DREAMING_DEEP_MIN_Y = 5;
+    private static final int DREAMING_DEEP_MAX_Y = 92;
     private static final ResourceKey<Biome> DREAMING_DEEP = ResourceKey.create(
             Registries.BIOME,
             Identifier.fromNamespaceAndPath("agartha", "dreaming_deep")

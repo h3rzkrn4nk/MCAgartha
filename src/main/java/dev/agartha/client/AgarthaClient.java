@@ -30,6 +30,7 @@ public class AgarthaClient {
 
     public AgarthaClient(IEventBus modBus, ModContainer container) {
         WorldgenScreenshotCapture.register();
+        ItemRenderCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
         modBus.addListener(this::registerSkyboxes);
@@ -79,7 +80,7 @@ public class AgarthaClient {
                         String[] required = {
                                 "items/agartha_icon.json",
                                 "models/item/agartha_icon.json",
-                                "textures/icons/icon.png"
+                                "textures/item/agartha_icon.png"
                         };
                         for (String path : required) {
                             Identifier id = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);

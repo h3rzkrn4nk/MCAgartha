@@ -51,6 +51,10 @@ public final class AgarthaItems {
     public static final DeferredItem<Item> RAW_VAEL = ITEMS.registerSimpleItem("raw_vael");
     public static final DeferredItem<Item> VAEL_INGOT = ITEMS.registerSimpleItem("vael_ingot");
     public static final DeferredItem<Item> COCONUT = ITEMS.registerSimpleItem("coconut");
+    public static final DeferredItem<dev.agartha.item.PolarCompassItem> POLAR_COMPASS = ITEMS.registerItem(
+            "polar_compass",
+            properties -> new dev.agartha.item.PolarCompassItem(properties.stacksTo(1))
+    );
 
     public static final DeferredItem<Item> VAEL_PICKAXE = ITEMS.registerItem(
             "vael_pickaxe",

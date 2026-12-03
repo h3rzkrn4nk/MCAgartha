@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:amber_laced_great_tree_barrel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_amber_laced_great_tree_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:amber_laced_great_tree_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_amber_laced_great_tree_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:amber_laced_great_tree_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_amber_laced_great_tree_planks",
+      "has_amber_laced_great_tree_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:amber_laced_great_tree_barrel"
+    ]
+  }
+}

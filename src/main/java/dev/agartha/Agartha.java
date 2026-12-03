@@ -50,7 +50,7 @@ public class Agartha {
         dev.agartha.world.AgarthaTreeTypes.TRUNKS.register(modBus);
         dev.agartha.world.AgarthaTreeTypes.DECORATORS.register(modBus);
         dev.agartha.world.AgarthaBiomeSource.SOURCES.register(modBus);
-        dev.agartha.world.VegetationGround.MODIFIERS.register(modBus);
+        dev.agartha.world.AgarthaPlacements.MODIFIERS.register(modBus);
         dev.agartha.world.ColumnCacheDensity.TYPES.register(modBus);
         AgarthaCreativeTabs.register(modBus);
         NeoForge.EVENT_BUS.addListener(AgarthaCommands::register);

@@ -946,5 +946,8 @@
   "biome.agartha.wooded_badlands": "Wooded Badlands",
   "biome.agartha.sparse_jungle": "Sparse Jungle",
   "biome.agartha.mangrove_swamp": "Mangrove Swamp",
-  "biome.agartha.tropics_cliffs": "Tropics Cliffs"
+  "biome.agartha.tropics_cliffs": "Tropics Cliffs",
+  "item.agartha.polar_compass": "Polar Compass",
+  "item.agartha.polar_compass.desc": "Points to the nearest Polar Maw",
+  "item.agartha.polar_compass.none": "No Maw within 4,096 blocks"
 }

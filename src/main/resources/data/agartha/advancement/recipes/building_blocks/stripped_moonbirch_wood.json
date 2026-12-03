@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:stripped_moonbirch_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_stripped_moonbirch_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:stripped_moonbirch_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_moonbirch_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:stripped_moonbirch_wood"
+    ]
+  }
+}

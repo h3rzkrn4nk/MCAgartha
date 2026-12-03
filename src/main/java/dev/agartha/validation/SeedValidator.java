@@ -111,6 +111,8 @@ public final class SeedValidator {
         }
         report.add("biomes", biomesJson);
         report.add("climate",ClimateValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
         report.addProperty("elapsed_ms", (System.nanoTime() - start) / 1_000_000L);
         report.add("feature_placements",FeatureEvidence.snapshot());

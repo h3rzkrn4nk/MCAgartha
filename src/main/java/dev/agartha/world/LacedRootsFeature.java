@@ -16,7 +16,7 @@ public final class LacedRootsFeature extends Feature<NoneFeatureConfiguration> {
     public LacedRootsFeature() { super(NoneFeatureConfiguration.CODEC); }
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level=context.level();var origin=context.origin();
-        if (origin.getY()<5 || origin.getY()>40 || !level.isEmptyBlock(origin)
+        if (origin.getY()<5 || origin.getY()>52 || !level.isEmptyBlock(origin)
                 || !level.getBiome(origin).is(Identifier.fromNamespaceAndPath("agartha","understory"))) return false;
         boolean marker=false;int bx=origin.getX() & ~15,bz=origin.getZ() & ~15;
         for (int dx=-4;dx<=4;dx++) for (int dz=-4;dz<=4;dz++) {

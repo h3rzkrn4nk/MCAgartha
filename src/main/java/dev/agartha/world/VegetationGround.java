@@ -17,7 +17,6 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Keeps Agartha vegetation off and out from under custom trees and giant mushrooms. */
 public final class VegetationGround {
@@ -65,11 +64,6 @@ public final class VegetationGround {
             return true;
         }
 
-        @Override public PlacementModifierType<?> type() { return OPEN_CANOPY.get(); }
+        @Override public PlacementModifierType<?> type() { return AgarthaPlacements.OPEN_CANOPY.get(); }
     }
-
-    public static final DeferredRegister<PlacementModifierType<?>> MODIFIERS =
-            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, "agartha");
-    public static final net.neoforged.neoforge.registries.DeferredHolder<PlacementModifierType<?>, PlacementModifierType<OpenCanopyFilter>> OPEN_CANOPY =
-            MODIFIERS.register("open_canopy", () -> () -> OpenCanopyFilter.CODEC);
 }

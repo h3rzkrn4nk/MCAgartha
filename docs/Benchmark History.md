@@ -21,8 +21,10 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-release | 2026-12-02 | 9 (3 seeds × 3) | 44.73 | 43.09 | 0.963 | 40.4 | 3.45 GB | Passed | First full benchmark. Before it, Agartha generated at about 20.7 chunks/s (0.45× vanilla). Cave-noise work is now skipped where terrain height rules caves out, and the cave checks are fused into a single density function that samples terrain height once. Terrain output is bit-identical. |
 | Pre-Alpha 0.1.0 Development build | 2026-12-02 | 15 (3 seeds × 5) | 44.80 | 39.04 | 0.871 | 45.6 | 3.71 GB | Passed | New tree families and flora. Coastal cliffs rebuilt with sheer faces, overhangs and headlands. Pointed volcanoes with crater lakes and lava flows. More rugged highlands, Jagged Peaks spires and a stepped canyon. Denser forests with vanilla tree layers. 16 vanilla filler biomes, with vanilla structures excluded from Agartha. Agartha is about 9% slower than at the pre-release benchmark (39.04 vs 43.09 chunks/s). The main added costs are biome selection (about +18%, from choosing among more biomes) and surface rules (about +8%); terrain generation cost was unchanged. Vanilla varied widely between runs (39.2–55.4 chunks/s) while Agartha stayed within 36.7–40.7, so the ratio carries more uncertainty than Agartha's own throughput. |
 | Pre-Alpha 0.1.0 release | 2026-12-03 | 15 (3 seeds × 5) | 42.17 | 39.76 | 0.943 | 45.24 | 3.73 GB | Passed | Added Tropics Cliffs and snow-free Inland Jagged Peaks. Reworked coasts, caves, volcanic terrain, and vegetation. Blocked automatic vanilla monster spawns in Agartha and updated night rendering for Iris and Distant Horizons. Agartha throughput rose 1.9% and vanilla throughput fell 5.9%. [Full changes](#changes-since-the-previous-benchmark) |
+| Pre-Alpha 0.1.1 release | 2026-12-03 | 9 (3 seeds × 3) | 43.00 | 39.16 | 0.911 | 44.14 | 3.74 GB | Passed | Cave biomes split about evenly between the Understory, Azure Caverns and the Dreaming Deep, with an extra cave-density term. Seed-chosen Polar Maw chunks, Polar Compass, new recipes, and vegetation kept off and out from under custom trees and giant mushrooms. Agartha throughput fell 1.5% and vanilla throughput rose 2.0%. [Full changes](#changes-since-the-010-release) |
+| Pre-Alpha 0.1.1 release, 5 passes | 2026-12-03 | 15 (3 seeds × 5) | 44.41 | 37.95 | 0.855 | 47.06 | 3.74 GB | Passed (margin 0.005) | Deterministic biome overlaps, Agartha ores in all 16 vanilla-style biomes, rarer old-growth spruce taiga, terrain-following Polar Maws at 1 in 356 in the Frostspire Ranges, and recipe-book unlocks. Agartha throughput fell 3.1% and the pooled vanilla median rose 3.3%, but per seed vanilla was 0–2.6% slower and Agartha 2.4–5.5% slower. The noise stage, whose code did not change, was about 9% slower, so most of the drop is the machine rather than the code. [Full changes](#five-pass-rerun) |
 
-### December 3, 2026 release build
+### Pre-Alpha 0.1.0 release build
 
 The full acceptance run `benchmark_20261203T061846Z_29643` measured the development tree based on commit `15b2ca8`. All 30 runs completed with zero measured or warmup chunk failures.
 
@@ -45,6 +47,52 @@ Seed `24680` had the narrowest margin. Repetitions 2 and 5 reached 84.55% and 82
 Noise accounted for 53% of recorded Agartha generation-stage time and had the highest per-run stage p95 at 16.76 ms, below the 20 ms limit. Compared with the Dec 2 full run, median biome-stage p95 fell from 7.64 to 5.65 ms and median feature-stage p95 rose from 3.45 to 4.13 ms.
 
 Vanilla's median per-run chunk p95 was 46.87 ms. Its median sampled heap peak was 3.12 GB, compared with Agartha's 3.73 GB.
+
+### Pre-Alpha 0.1.1 release build
+
+The full acceptance run `benchmark_20261203T104044Z_207618` measured the 0.1.1 release tree. All 18 runs completed with zero measured or warmup chunk failures. An earlier attempt the same morning (`benchmark_20261203T102732Z_199249`) stopped at the early sample check. Its two Agartha runs (37.85 and 38.25 chunks/s on seed `12345`) matched this run. The early check compared them with vanilla's median across all three seeds, which was raised by fast seed `24680` runs.
+
+#### Changes since the 0.1.0 release
+
+- Rebalanced cave biomes to about a third each for the Understory (below about Y 52), Azure Caverns (about Y 56–92) and the Dreaming Deep (connected pockets through both layers). The final density adds one more banded cave-boost term.
+- Polar Maws are placed in chunks chosen by a hash of the world seed and chunk position instead of a rarity roll, at the same 1-in-320 rate. The Polar Compass predicts sites on a background thread, which is not part of chunk generation.
+- Dreamcaps and crystal mushrooms no longer generate on other vegetation or under tree canopies. No vegetation generates on top of Agartha's custom trees and giant mushrooms. This adds a canopy check to the two mushroom placements and a block check before each vegetation-step feature in Agartha.
+- Recipes, item assets and client biome visuals changed, but they do not affect world generation.
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 38.88 | 40.92 | 0.950× |
+| `24680` | 41.01 | 47.45 | 0.864× |
+| `37015` | 39.16 | 43.00 | 0.911× |
+
+Seed `24680` again had the narrowest margin. Repetition 3 reached 81.77% of that seed's vanilla median. Vanilla ranged from 39.95 to 53.43 chunks/s across all runs, while Agartha stayed within 38.19–41.80.
+
+Noise accounted for 53% of recorded Agartha generation-stage time and had the highest per-run stage p95 at 16.15 ms, below the 20 ms limit. Compared with the 0.1.0 release run, median biome-stage p95 fell from 5.65 to 5.37 ms and median feature-stage p95 rose from 4.13 to 4.55 ms.
+
+Vanilla's median per-run chunk p95 was 45.43 ms. Its median sampled heap peak was 3.12 GB, compared with Agartha's 3.74 GB.
+
+#### Five-pass rerun
+
+The full acceptance run `benchmark_20261203T115426Z_259396` measured the final 0.1.1 tree with five repetitions per seed. All 30 runs completed with zero measured or warmup chunk failures. The gate passed at a pooled ratio of 0.855 (37.95 against 44.41 chunks/s), just above the 0.85 minimum.
+
+Changes since the three-pass run:
+
+- Biome entries that claimed exactly the same climate now have one winner each. Before, the result depended on the previous lookup on the same thread. One duplicate deep-ocean entry was removed, and old-growth spruce taiga takes about 2% of the surface.
+- `#agartha:has_ores` now includes the 16 vanilla-style biomes, so Agartha's ore features run in those chunks too.
+- Polar Maw walls and pillars stop at the noise ground height around the Maw (sampled only when a Maw is built). Agartha Maws use their own 1-in-356 chunk filter in the Frostspire Ranges.
+- Recipe-book unlock advancements and recipe fixes do not affect world generation.
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 37.95 | 39.86 | 0.952× |
+| `24680` | 39.24 | 47.40 | 0.828× |
+| `37015` | 37.02 | 42.53 | 0.870× |
+
+Seed `24680` is below 0.85 on its own: its Agartha runs reached 80.3–85.4% of that seed's vanilla median. The gate compares pooled medians across all seeds, so it still passed. Vanilla ranged from 39.16 to 51.19 chunks/s, while Agartha stayed within 36.53–40.48.
+
+Median per-run stage p95, compared with the three-pass run: noise 15.57 ms (was 14.23), biomes 5.72 (5.37), features 4.69 (4.55), surface 3.91 (3.57). The highest per-run stage p95 was 16.68 ms (noise), below the 20 ms limit. Every stage slowed by a similar share, including noise, which nothing in this change set touches. That points to slower conditions on the test machine. The ore and biome changes may add a small part, but this run cannot separate it from the machine.
+
+Vanilla's median per-run chunk p95 was 45.54 ms. Its median sampled heap peak was 3.12 GB, compared with Agartha's 3.74 GB.
 
 ## Running the benchmark
 

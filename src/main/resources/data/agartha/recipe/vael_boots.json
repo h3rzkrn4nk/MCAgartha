@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": {
-      "item": "agartha:vael_ingot"
-    }
+    "I": "agartha:vael_ingot"
   },
   "pattern": [
     "I I",

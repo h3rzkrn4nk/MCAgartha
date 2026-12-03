@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:cloudcedar_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_cloudcedar_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:cloudcedar_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cloudcedar_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:cloudcedar_wood"
+    ]
+  }
+}

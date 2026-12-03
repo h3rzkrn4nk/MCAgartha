@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:moonbirch_chest"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_moonbirch_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:moonbirch_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moonbirch_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:moonbirch_chest"
+    ]
+  }
+}

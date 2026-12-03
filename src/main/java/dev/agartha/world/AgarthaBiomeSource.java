@@ -24,9 +24,9 @@ public final class AgarthaBiomeSource extends BiomeSource {
             .xmap(AgarthaBiomeSource::new, source -> source.parameters);
     static { SOURCES.register("coastal_multi_noise", () -> CODEC); }
 
-    private static final Set<String> OCEANS = Set.of("deep_ocean", "warm_ocean", "kelp_forest",
+    static final Set<String> OCEANS = Set.of("deep_ocean", "warm_ocean", "kelp_forest",
             "ocean_shelf", "coral_reef", "icy_seas");
-    private static final Set<String> COASTS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs",
+    static final Set<String> COASTS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs",
             "snowy_beach", "tropics_beach", "volcanic_beach", "stony_shore", "reefstrand", "sunlit_shallows");
     private final Climate.ParameterList<Holder<Biome>> parameters;
     private final Climate.ParameterList<Holder<Biome>> oceans;
@@ -35,23 +35,29 @@ public final class AgarthaBiomeSource extends BiomeSource {
     private final Climate.ParameterList<Holder<Biome>> inlandWithoutExtremeTerrain;
     private final Holder<Biome> understory, azureCaverns, dreamingDeep;
     /** Cave biomes are selected by their own bands (see biomeAtClimate), never by nearest climate. */
-    private static final Set<String> CAVES = Set.of("understory", "azure_caverns", "dreaming_deep");
-    private static final long AZURE_MIN_DEPTH = Climate.quantizeCoord(-0.675F), AZURE_MAX_DEPTH = Climate.quantizeCoord(-0.075F),
-            AZURE_MIN_WEIRDNESS = Climate.quantizeCoord(-0.55F), AZURE_MAX_WEIRDNESS = Climate.quantizeCoord(0.55F),
-            DREAMING_MAX_DEPTH = Climate.quantizeCoord(-0.375F);
-    private static final Set<String> CLIFFS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs");
+    static final Set<String> CAVES = Set.of("understory", "azure_caverns", "dreaming_deep");
+    /** Cave zone split into a deep layer (Y <= ~52) and a high layer (Y ~56-92); weirdness
+     *  divides each. Thresholds are land-weirdness percentiles (seeds 24680/12345, see
+     *  CaveCensus) chosen so Understory, Dreaming Deep and Azure Caverns each take about a
+     *  third of the cave zone: Understory ~57% of the deep layer, Azure ~80% of the high
+     *  layer, Dreaming Deep the high-weirdness columns through both. */
+    static final long CAVE_DEEP_MAX_DEPTH = Climate.quantizeCoord(-0.70F), CAVE_MAX_DEPTH = Climate.quantizeCoord(-0.075F),
+            UNDERSTORY_MAX_WEIRDNESS = Climate.quantizeCoord(0.075F), AZURE_MAX_WEIRDNESS = Climate.quantizeCoord(0.27F);
+    /** Continentalness bands: ocean below COAST_MIN_C, coast up to INLAND_MIN_C, inland above. */
+    static final long COAST_MIN_C = Climate.quantizeCoord(-0.40F), INLAND_MIN_C = Climate.quantizeCoord(-0.35F);
+    static final Set<String> CLIFFS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs");
     /** Coast entries as [Tmin,Tmax,Hmin,Hmax,Emin,Emax,Dmin,Dmax,Wmin,Wmax,offset], cliffs first. */
     private final double[][] coastCliffs, coastOthers;
     /** Nearest-climate fallback may pick a biome far outside its temperature range where no
      *  entry covers a climate (e.g. Taiga or Mistwood at warm, dry points), which put snowy
      *  biomes beside tropical ones. Such picks are re-chosen among entries within this gap. */
-    private static final long TEMPERATURE_SLACK = Climate.quantizeCoord(0.15F);
+    static final long TEMPERATURE_SLACK = Climate.quantizeCoord(0.15F);
     private final java.util.Map<Holder<Biome>, long[]> temperatureSpan = new java.util.HashMap<>();
     /** Fallback choice per 0.05-wide temperature band: the entries (without extreme terrain)
      *  whose slack-widened temperature range overlaps the band, as an R-tree. A brute-force
      *  scan here cost noticeable biome-stage time. Band overlap admits entries up to 0.05
      *  beyond the slack at band edges. */
-    private static final long BUCKET_WIDTH = Climate.quantizeCoord(0.05F);
+    static final long BUCKET_WIDTH = Climate.quantizeCoord(0.05F);
     private final Climate.ParameterList<Holder<Biome>>[] fallbackBuckets;
 
     private static volatile AgarthaBiomeSource latest;
@@ -150,26 +156,26 @@ public final class AgarthaBiomeSource extends BiomeSource {
         // The matrix explicitly allows the deepest Understory below every C band.
         // Keep this below its own depth/weirdness thresholds, away from seabeds.
         long c = point.continentalness();
+        long depth = point.depth(), weirdness = point.weirdness();
         // Not below the ocean partition: seabeds now reach Y25, inside Understory's depth.
-        if (point.depth() <= Climate.quantizeCoord(-0.90F)
-                && point.weirdness() <= Climate.quantizeCoord(-0.55F)
-                && c >= Climate.quantizeCoord(-0.40F)) return understory;
+        if (depth <= CAVE_DEEP_MAX_DEPTH && weirdness <= UNDERSTORY_MAX_WEIRDNESS
+                && c >= COAST_MIN_C) return understory;
         // Cave biomes fill their own bands directly; nearest-climate matching is only for
         // surface biomes (cave entries are left out of the inland lists). As climate entries
         // they leaked: without its offset Azure Caverns won low surfaces (Y100-112), with it
         // Azure only held Y55-65, and Dreaming Deep won every deep point by nearest match
         // (weirdness 0.12 included), mostly solid stone because its caverns follow W >= 0.55.
-        // Outside the bands the deep stone keeps the surface biome above it.
-        long depth = point.depth(), weirdness = point.weirdness();
-        boolean land = c >= Climate.quantizeCoord(-0.35F);
-        if (land && depth <= DREAMING_MAX_DEPTH && weirdness >= AZURE_MAX_WEIRDNESS) return dreamingDeep;
-        if (land && depth >= AZURE_MIN_DEPTH && depth <= AZURE_MAX_DEPTH
-                && weirdness >= AZURE_MIN_WEIRDNESS && weirdness <= AZURE_MAX_WEIRDNESS) return azureCaverns;
+        // Under land, everything up to Y ~92 is one of the three; below sea and shore the
+        // deep stone keeps the ocean/coast biome above it.
+        if (c >= INLAND_MIN_C && depth <= CAVE_MAX_DEPTH) {
+            if (depth > CAVE_DEEP_MAX_DEPTH && weirdness <= AZURE_MAX_WEIRDNESS) return azureCaverns;
+            return dreamingDeep;
+        }
         // Coast band -0.40..-0.35: the shelf below it is ocean, the bank above it inland.
         // (Was -0.42..-0.32, which made beaches and shores several hundred blocks wide
         // where continentalness changes slowly.)
-        if (c < Climate.quantizeCoord(-0.40F)) return oceans.findValue(point);
-        if (c < Climate.quantizeCoord(-0.35F)) return coasts.findValue(point);
+        if (c < COAST_MIN_C) return oceans.findValue(point);
+        if (c < INLAND_MIN_C) return coasts.findValue(point);
         Holder<Biome> selected = inland.findValue(point);
         // Multi-noise ranges are targets, so an extreme biome can otherwise win far
         // outside its own climate (e.g. Volcano in a temperate coastal transition).

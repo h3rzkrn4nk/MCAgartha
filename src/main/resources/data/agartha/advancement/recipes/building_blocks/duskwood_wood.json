@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:duskwood_wood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_duskwood_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:duskwood_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_duskwood_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:duskwood_wood"
+    ]
+  }
+}

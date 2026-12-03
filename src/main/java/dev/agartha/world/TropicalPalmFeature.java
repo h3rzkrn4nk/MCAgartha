@@ -112,7 +112,7 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
                 if (level.getBlockState(probe).is(BlockTags.LOGS)) return reject("spacing");
             }
         }
-        String family = cultivated ? saplingFamily : random.nextInt(50)==0 ? "amber_laced_palm" : "palm";
+        String family = cultivated ? saplingFamily : naturalFamily(random);
         // Crown: 0 classic arch, 1 long drooping fronds, 2 short upright fan with a tuft.
         int style = shape == 4 ? 2 : random.nextInt(3);
         Set<BlockPos> crown = new LinkedHashSet<>();
@@ -183,6 +183,11 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
             int lastDrop = style == 1 ? (length * 2) / 3 : style == 2 ? length / 3 : length / 2;
             crown.add(top.offset(direction[0] * length, -lastDrop - tipDrop, direction[1] * length));
         }
+    }
+
+    /** A natural palm is an Amber-laced palm 2 times in 5, as other laced trees are. */
+    static String naturalFamily(net.minecraft.util.RandomSource random) {
+        return random.nextInt(5) < LacedTreeFeature.LACED_IN_FIVE ? "amber_laced_palm" : "palm";
     }
 
     private static boolean reject(String reason){dev.agartha.validation.FeatureEvidence.record("palm_reject/"+reason,false);return false;}
