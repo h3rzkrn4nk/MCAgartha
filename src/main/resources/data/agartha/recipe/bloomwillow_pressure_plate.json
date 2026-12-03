@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "agartha:bloomwillow_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "agartha:bloomwillow_pressure_plate"
+  }
+}

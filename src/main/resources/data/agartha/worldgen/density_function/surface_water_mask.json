@@ -1,0 +1,57 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "agartha:smooth_band",
+        "input": "agartha:climate_erosion",
+        "a_lo": -0.15,
+        "a_scale": 2.0
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "agartha:climate_humidity",
+          "a_lo": 0.05,
+          "a_scale": 3.3333333333333335
+        },
+        "argument2": {
+          "type": "minecraft:max",
+          "argument1": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:climate_temperature",
+            "a_lo": -0.84,
+            "a_scale": 8.333333333333334,
+            "b_lo": 0.6,
+            "b_scale": 8.333333333333334
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:climate_temperature",
+              "a_lo": 0.5,
+              "a_scale": 6.666666666666666
+            },
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:climate_humidity",
+              "a_lo": 0.25,
+              "a_scale": 5.0
+            }
+          }
+        }
+      }
+    },
+    "argument2": {
+      "type": "agartha:smooth_band",
+      "input": "agartha:cached_continentalness",
+      "a_lo": -0.42,
+      "a_scale": 10.000000000000002
+    }
+  },
+  "name": "surface_water_mask"
+}

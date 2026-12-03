@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:goldenash_log",
+    "agartha:goldenash_wood",
+    "agartha:stripped_goldenash_log",
+    "agartha:stripped_goldenash_wood"
+  ]
+}

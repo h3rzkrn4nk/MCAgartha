@@ -1,0 +1,19 @@
+{
+  "type": "agartha:vanilla_tree_background",
+  "config": {
+    "trees": [
+      {
+        "feature": "minecraft:oak",
+        "weight": 2
+      },
+      {
+        "feature": "minecraft:fancy_oak",
+        "weight": 1
+      },
+      {
+        "feature": "minecraft:dark_oak",
+        "weight": 1
+      }
+    ]
+  }
+}

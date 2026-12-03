@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "agartha:cloudcedar_planks",
+    "S": "agartha:cloudcedar_slab"
+  },
+  "pattern": [
+    "PSP",
+    "P P",
+    "PSP"
+  ],
+  "result": {
+    "id": "agartha:cloudcedar_barrel"
+  }
+}

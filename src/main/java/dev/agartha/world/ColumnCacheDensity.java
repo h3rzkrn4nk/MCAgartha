@@ -1,0 +1,147 @@
+package dev.agartha.world;
+
+import com.mojang.serialization.MapCodec;
+import java.util.Arrays;
+import java.lang.ref.WeakReference;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Exact, bounded memoization for deterministic density functions independent of Y.
+ * Vanilla cache_2d retains only the last column and bypasses its cache in fillArray.
+ * A cell sweep revisits columns at every Y, so an expensive surface graph needs
+ * all 256 columns. Never use this for Y-dependent or blending-dependent inputs.
+ */
+public final class ColumnCacheDensity implements DensityFunction {
+    public static final DeferredRegister<MapCodec<? extends DensityFunction>> TYPES =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, "agartha");
+    private static final MapCodec<ColumnCacheDensity> MAP_CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument").forGetter((ColumnCacheDensity value) -> value.input),
+            com.mojang.serialization.Codec.STRING.optionalFieldOf("name", "").forGetter((ColumnCacheDensity value) -> value.name)
+    ).apply(i, ColumnCacheDensity::new));
+    private static final KeyDispatchDataCodec<ColumnCacheDensity> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
+    static {
+        TYPES.register("cache_column", () -> MAP_CODEC);
+        TYPES.register("terrain_blend", () -> TerrainBlendDensity.MAP_CODEC);
+        TYPES.register("guarded_cave", () -> GuardedCaveDensity.MAP_CODEC);
+        TYPES.register("volcano_cone", () -> VolcanoConeDensity.MAP_CODEC);
+        TYPES.register("contour_distance", () -> ContourDistanceDensity.MAP_CODEC);
+        TYPES.register("coast_cliff_margin", () -> CoastCliffMarginDensity.MAP_CODEC);
+        TYPES.register("smooth_band", () -> SmoothBandDensity.MAP_CODEC);
+    }
+
+    private final DensityFunction input;
+    // Label for the optional column-cost profile (AGARTHA_PROFILE_COLUMNS=<output file>).
+    private final String name;
+    // One tile per worker and mapped generator instance; never a global world cache.
+    private final ThreadLocal<Tile> tiles = ThreadLocal.withInitial(Tile::new);
+    // Both sides must be weak: a chunk-mapped result can itself retain its
+    // visitor/NoiseChunk. Strong values here would retain old chunks/worlds.
+    private final Map<Visitor, WeakReference<DensityFunction>> mappings = new WeakHashMap<>();
+
+    public ColumnCacheDensity(DensityFunction input) { this(input, ""); }
+    public ColumnCacheDensity(DensityFunction input, String name) { this.input = input; this.name = name; }
+
+    /** Dev profiling only: exclusive nanoseconds and misses per named cache, written at exit. */
+    private static final String PROFILE_OUT = System.getenv("AGARTHA_PROFILE_COLUMNS");
+    private static final boolean PROFILE = PROFILE_OUT != null && !PROFILE_OUT.isEmpty();
+    private static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.LongAdder[]> COSTS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final ThreadLocal<long[]> CHILD_NANOS = ThreadLocal.withInitial(() -> new long[1]);
+    /** Writes the column-cost profile when enabled; called before the benchmark halts. */
+    public static void dumpProfile() {
+        if (!PROFILE) return;
+        StringBuilder out = new StringBuilder("name\tmisses\texclusive_ms\n");
+        COSTS.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[1].sum(), a.getValue()[1].sum()))
+                .forEach(e -> out.append(e.getKey()).append('\t').append(e.getValue()[0].sum()).append('\t')
+                        .append(e.getValue()[1].sum() / 1_000_000L).append('\n'));
+        try { java.nio.file.Files.writeString(java.nio.file.Path.of(PROFILE_OUT), out); } catch (java.io.IOException ignored) { }
+    }
+
+    private double computeProfiled(FunctionContext context) {
+        long[] child = CHILD_NANOS.get();
+        long outerChild = child[0];
+        child[0] = 0;
+        long start = System.nanoTime();
+        double value = input.compute(context);
+        long total = System.nanoTime() - start;
+        long exclusive = total - child[0];
+        child[0] = outerChild + total;
+        var cost = COSTS.computeIfAbsent(name.isEmpty() ? "?" : name, k -> new java.util.concurrent.atomic.LongAdder[]{
+                new java.util.concurrent.atomic.LongAdder(), new java.util.concurrent.atomic.LongAdder()});
+        cost[0].increment();
+        cost[1].add(exclusive);
+        return value;
+    }
+
+    private static final class Tile {
+        int chunkX;
+        int chunkZ;
+        boolean initialized;
+        final double[] values = new double[256];
+        final boolean[] valid = new boolean[256];
+    }
+
+    // Each chunk maps its own instance, used by one worker thread: the first thread to
+    // compute owns a plain-field tile and skips the ThreadLocal lookup (a growing
+    // per-thread map, since every mapped instance adds an entry). Any other thread keeps
+    // using its own ThreadLocal tile. A thread always sees its own write to owner, so
+    // the identity test never hands one thread's tile to another.
+    private Thread owner;
+    private final Tile ownerTile = new Tile();
+
+    private Tile tile() {
+        Thread current = Thread.currentThread();
+        if (owner == current) return ownerTile;
+        if (owner == null) {
+            synchronized (ownerTile) {
+                if (owner == null) { owner = current; return ownerTile; }
+            }
+        }
+        return tiles.get();
+    }
+
+    @Override public double compute(FunctionContext context) {
+        Tile tile = tile();
+        int x = context.blockX();
+        int z = context.blockZ();
+        if (!tile.initialized || tile.chunkX != (x >> 4) || tile.chunkZ != (z >> 4)) {
+            tile.chunkX = x >> 4;
+            tile.chunkZ = z >> 4;
+            tile.initialized = true;
+            Arrays.fill(tile.valid, false);
+        }
+        int index = ((x & 15) << 4) | (z & 15);
+        if (!tile.valid[index]) {
+            double value = PROFILE ? computeProfiled(context) : input.compute(context);
+            tile.values[index] = value;
+            tile.valid[index] = true;
+        }
+        return tile.values[index];
+    }
+
+    @Override public void fillArray(double[] output, ContextProvider provider) {
+        provider.fillAllDirectly(output, this);
+    }
+
+    @Override public DensityFunction mapAll(Visitor visitor) {
+        synchronized (mappings) {
+            WeakReference<DensityFunction> reference = mappings.get(visitor);
+            DensityFunction existing = reference == null ? null : reference.get();
+            if (existing != null) return existing;
+            // Map a shared input once for this visitor, BEFORE recursively
+            // expanding it again through another holder. Each seed/chunk visitor
+            // still gets a fresh cache; sharing never crosses mapping contexts.
+            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name));
+            mappings.put(visitor, new WeakReference<>(mapped));
+            return mapped;
+        }
+    }
+
+    @Override public double minValue() { return input.minValue(); }
+    @Override public double maxValue() { return input.maxValue(); }
+    @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }
+}

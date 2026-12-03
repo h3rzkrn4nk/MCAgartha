@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/sinterwood_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/sinterwood_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/sinterwood_slab_top"
+    }
+  }
+}

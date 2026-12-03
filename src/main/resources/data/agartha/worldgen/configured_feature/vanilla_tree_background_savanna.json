@@ -1,0 +1,11 @@
+{
+  "type": "agartha:vanilla_tree_background",
+  "config": {
+    "trees": [
+      {
+        "feature": "minecraft:acacia",
+        "weight": 1
+      }
+    ]
+  }
+}

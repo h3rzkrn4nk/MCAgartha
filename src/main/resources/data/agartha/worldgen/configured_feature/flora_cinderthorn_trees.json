@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "cinderthorn",
+    "feature": "agartha:cinderthorn_tree"
+  }
+}

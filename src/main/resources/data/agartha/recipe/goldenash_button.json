@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "agartha:goldenash_planks"
+  ],
+  "result": {
+    "id": "agartha:goldenash_button"
+  }
+}

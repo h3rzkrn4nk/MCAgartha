@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "goldenash",
+    "feature": "agartha:goldenash_tree"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": 10,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "agartha:smooth_band",
+        "input": "agartha:cached_continentalness",
+        "a_lo": 0.1,
+        "a_scale": 3.333333333333333
+      },
+      "argument2": {
+        "type": "agartha:smooth_band",
+        "input": {
+          "type": "minecraft:noise",
+          "noise": "agartha:plateaus",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "a_lo": 0.3,
+        "a_scale": 3.999999999999999
+      }
+    }
+  },
+  "name": "plateau_height"
+}

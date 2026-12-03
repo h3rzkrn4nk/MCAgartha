@@ -1,0 +1,9 @@
+{
+  "ending": "release",
+  "sun_state": "sunless",
+  "vril_regen": 0.75,
+  "leyline_multiplier": 1.0,
+  "leyline_required": false,
+  "corruption_gain": 0.5,
+  "void_collapse_locked": true
+}

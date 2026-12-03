@@ -1,0 +1,76 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.3,
+  "downfall": 0.5,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#9f9bca",
+    "minecraft:visual/fog_color": "#c8c0de",
+    "minecraft:visual/water_fog_color": "#626b99",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.stony_peaks"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#91a5d1",
+    "foliage_color": "#91a2a3",
+    "grass_color": "#a6b7b0"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [
+      {
+        "type": "minecraft:goat",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "agartha:crystal_outcrop"
+    ],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_copper",
+      "minecraft:ore_emerald"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "agartha:healing_herbs",
+      "agartha:flora_cliff_glow_lichen",
+      "agartha:crystal_deposit"
+    ],
+    []
+  ]
+}

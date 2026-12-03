@@ -1,0 +1,15 @@
+{
+  "type": "agartha:vanilla_tree_background",
+  "config": {
+    "trees": [
+      {
+        "feature": "minecraft:mangrove",
+        "weight": 2
+      },
+      {
+        "feature": "minecraft:tall_mangrove",
+        "weight": 1
+      }
+    ]
+  }
+}

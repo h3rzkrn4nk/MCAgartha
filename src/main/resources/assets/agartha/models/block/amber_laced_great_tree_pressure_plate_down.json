@@ -1,0 +1,156 @@
+{
+  "textures": {
+    "particle": "#texture",
+    "texture": "agartha:block/amber_laced_great_tree_planks",
+    "emissive_down": "agartha:block/amber_laced_great_tree_planks_e",
+    "emissive_up": "agartha:block/amber_laced_great_tree_planks_e",
+    "emissive_north": "agartha:block/amber_laced_great_tree_planks_e",
+    "emissive_south": "agartha:block/amber_laced_great_tree_planks_e",
+    "emissive_west": "agartha:block/amber_laced_great_tree_planks_e",
+    "emissive_east": "agartha:block/amber_laced_great_tree_planks_e"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        0.5,
+        15
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#texture",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#texture"
+        },
+        "north": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#texture"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#texture"
+        },
+        "west": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#texture"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#texture"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        0.5,
+        15
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#emissive_down",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#emissive_up"
+        },
+        "north": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#emissive_north"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#emissive_south"
+        },
+        "west": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#emissive_west"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            15,
+            15.5
+          ],
+          "texture": "#emissive_east"
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ],
+  "parent": "minecraft:block/pressure_plate_down",
+  "render_type": "minecraft:cutout_mipped"
+}

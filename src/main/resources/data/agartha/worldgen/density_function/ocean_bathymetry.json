@@ -1,0 +1,18 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": 30,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 75,
+      "argument2": {
+        "type": "agartha:smooth_band",
+        "input": "agartha:cached_continentalness",
+        "a_lo": -0.72,
+        "a_scale": 2.5
+      }
+    }
+  },
+  "name": "ocean_bathymetry"
+}

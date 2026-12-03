@@ -1,0 +1,42 @@
+{
+  "texture_size": [
+    64,
+    14
+  ],
+  "boxes": {
+    "bell": {
+      "size": [
+        8,
+        6,
+        8
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    },
+    "tent": {
+      "size": [
+        1,
+        8,
+        1
+      ],
+      "uv": [
+        32,
+        0
+      ]
+    },
+    "core": {
+      "size": [
+        4,
+        3,
+        4
+      ],
+      "uv": [
+        36,
+        0
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}

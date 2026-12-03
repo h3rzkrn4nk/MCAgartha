@@ -1,0 +1,240 @@
+package dev.agartha.client;
+
+import dev.agartha.client.biome.AgarthaBiomeVisuals;
+import dev.agartha.client.sky.AgarthaSkyboxRenderer;
+import dev.agartha.Agartha;
+import dev.agartha.config.AgarthaConfig;
+import dev.agartha.world.WorldgenProfiler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.material.FogType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+/** Client-only entrypoint (sky, camera, lightmap). Keep client classes behind this. */
+@Mod(value = Agartha.MOD_ID, dist = Dist.CLIENT)
+public class AgarthaClient {
+    private static final float MAX_BIOME_FOG_DISTANCE = 192.0F;
+
+    public AgarthaClient(IEventBus modBus, ModContainer container) {
+        WorldgenScreenshotCapture.register();
+        container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
+        modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
+        modBus.addListener(this::registerSkyboxes);
+        modBus.addListener(CrossingParticleProvider::register);
+        modBus.addListener(BiomeAtmosphere::registerParticles);
+        modBus.addListener(CrossingAnimation::registerPayloadHandlers);
+        modBus.addListener(this::registerIconResourceCheck);
+        modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+                        AgarthaChestRenderer::new));
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
+                event -> event.enqueueWork(() -> dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
+                        .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
+        NeoForge.EVENT_BUS.addListener(this::adjustBiomeFog);
+        NeoForge.EVENT_BUS.addListener(this::colorBiomeFog);
+        NeoForge.EVENT_BUS.addListener(BiomeAtmosphere::tickPlayer);
+        NeoForge.EVENT_BUS.addListener(CrossingAnimation::adjustCamera);
+        NeoForge.EVENT_BUS.addListener(CrossingAnimation::renderOverlay);
+        NeoForge.EVENT_BUS.addListener(CrossingAnimation::tickPlayer);
+        NeoForge.EVENT_BUS.addListener(CrossingAnimation::onKey);
+        NeoForge.EVENT_BUS.addListener(CrossingAnimation::updateMawMovementInput);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            CrossingAnimation.tickLifecycle();
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.levelRenderer == null || minecraft.level == null) return;
+            var dispatcher = minecraft.levelRenderer.getSectionRenderDispatcher();
+            int queue = dispatcher == null ? 0 : dispatcher.getCompileQueueSize();
+            int freeBuffers = dispatcher == null ? -1 : dispatcher.getFreeBufferCount();
+            // Minecraft already returns a percentage, not a 0..1 fraction.
+            int gpuTenths = (int) Math.round(minecraft.getGpuUtilization() * 10.0);
+            WorldgenProfiler.recordClientFrameSnapshot(
+                minecraft.getFps(), minecraft.getFrameTimeNs(), queue, freeBuffers, gpuTenths);
+        });
+    }
+
+    private void registerIconResourceCheck(AddClientReloadListenersEvent event) {
+        event.addListener(
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "creative_tab_icon_check"),
+                new SimplePreparableReloadListener<Void>() {
+                    @Override
+                    protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+                        return null;
+                    }
+
+                    @Override
+                    protected void apply(Void ignored, ResourceManager resourceManager, ProfilerFiller profiler) {
+                        String[] required = {
+                                "items/agartha_icon.json",
+                                "models/item/agartha_icon.json",
+                                "textures/icons/icon.png"
+                        };
+                        for (String path : required) {
+                            Identifier id = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+                            if (resourceManager.getResourceStack(id).isEmpty()) {
+                                Agartha.LOGGER.error("Missing Agartha creative-tab icon resource: {}", id);
+                            }
+                        }
+                    }
+                });
+    }
+
+    public static AgarthaBiomeVisuals visualsFor(String biomeId) {
+        return AgarthaBiomeVisuals.forBiomeId(biomeId);
+    }
+
+    private void registerSkyboxes(RegisterCustomEnvironmentEffectRendererEvent event) {
+        for (AgarthaSkyboxRenderer.State state : AgarthaSkyboxRenderer.State.values()) {
+            String name = state.name().toLowerCase(java.util.Locale.ROOT);
+            event.registerSkyboxRenderer(
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name),
+                new AgarthaSkyboxRenderer(state)
+            );
+        }
+    }
+
+    private static final boolean DISTANT_HORIZONS =
+            net.neoforged.fml.ModList.get().isLoaded("distanthorizons");
+
+    private void adjustBiomeFog(ViewportEvent.RenderFog event) {
+        boolean crossing = AgarthaConfig.crossingEffects();
+        if (crossing && CrossingAnimation.isInMawInterior()) {
+            float fogStart = (Minecraft.getInstance().options.renderDistance().get() + 1) * 16.0F;
+            event.setNearPlaneDistance(fogStart);
+            event.setFarPlaneDistance(Math.max(event.getFarPlaneDistance(), fogStart + 16.0F));
+            return;
+        }
+        if (event.getType() == FogType.WATER) {
+            if (AgarthaConfig.biomeFog()) {
+                AgarthaBiomeVisuals visuals = visualsAt(event);
+                if (visuals != null && visuals.id().equals("deep_ocean")) {
+                    event.setNearPlaneDistance(0.0F);
+                    event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), 36.0F));
+                }
+            }
+            return;
+        }
+        if (event.getType() != FogType.ATMOSPHERIC) {
+            return;
+        }
+        if (crossing && CrossingAnimation.isActive()) {
+            boolean mawCrossing = CrossingAnimation.isMawCrossing();
+            float crossingFog = CrossingAnimation.fogStrength();
+            float fogAmount = mawCrossing
+                    ? crossingFog * 0.999F
+                    : crossingFog * 0.78F;
+            float minimumFar = mawCrossing ? 1.5F : 24.0F;
+            float far = Math.max(minimumFar, event.getFarPlaneDistance() * (1.0F - fogAmount));
+            event.setNearPlaneDistance(0.0F);
+            event.setFarPlaneDistance(far);
+            return;
+        }
+        float mawFog = crossing ? CrossingAnimation.mawFogStrength() : 0.0F;
+        if (mawFog > 0.0F) {
+            float far = Math.max(1.5F, event.getFarPlaneDistance() * (1.0F - mawFog * 0.9995F));
+            event.setNearPlaneDistance(0.0F);
+            event.setFarPlaneDistance(far);
+            return;
+        }
+        float mawTopFog = crossing ? CrossingAnimation.mawTopFogStrength() : 0.0F;
+        if (mawTopFog > 0.0F) {
+            float targetFar = 128.0F + (1.0F - mawTopFog) * 128.0F;
+            event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), targetFar * 0.2F));
+            event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), targetFar));
+            return;
+        }
+        // Distant Horizons draws terrain far past the vanilla render distance and manages
+        // fog itself; biome fog pulled in to the vanilla distance hid its LODs behind a wall
+        // of fog. With DH the biome fog keeps its colour but not its distance.
+        if (!AgarthaConfig.biomeFog() || DISTANT_HORIZONS) {
+            return;
+        }
+        AgarthaBiomeVisuals visuals = visualsAt(event);
+        if (visuals == null) {
+            return;
+        }
+
+        float fogRange = Math.min(event.getFarPlaneDistance(), MAX_BIOME_FOG_DISTANCE);
+        float far = fogRange * visuals.fogFar();
+        event.setNearPlaneDistance(Math.min(fogRange * visuals.fogNear(), far - 1.0F));
+        event.setFarPlaneDistance(far);
+    }
+
+    private void colorBiomeFog(ViewportEvent.ComputeFogColor event) {
+        if (CrossingAnimation.isInMawInterior()) {
+            return;
+        }
+        FogType fluid = event.getCamera().getFluidInCamera();
+        if (fluid != FogType.NONE) {
+            if (fluid == FogType.WATER && AgarthaConfig.biomeFog()) {
+                AgarthaBiomeVisuals visuals = visualsAt(event);
+                if (visuals != null && visuals.id().equals("deep_ocean")) {
+                    setFogColor(event, visuals.waterFog());
+                }
+            }
+            return;
+        }
+        boolean crossing = AgarthaConfig.crossingEffects();
+        if (crossing && CrossingAnimation.isActive()) {
+            int color = CrossingAnimation.crossingFogColor();
+            event.setRed(((color >> 16) & 0xFF) / 255.0F);
+            event.setGreen(((color >> 8) & 0xFF) / 255.0F);
+            event.setBlue((color & 0xFF) / 255.0F);
+            return;
+        }
+        if (crossing && CrossingAnimation.mawFogStrength() > 0.0F) {
+            int color = CrossingAnimation.mawFogColor();
+            event.setRed(((color >> 16) & 0xFF) / 255.0F);
+            event.setGreen(((color >> 8) & 0xFF) / 255.0F);
+            event.setBlue((color & 0xFF) / 255.0F);
+            return;
+        }
+        float mawTopFog = crossing ? CrossingAnimation.mawTopFogStrength() : 0.0F;
+        if (mawTopFog > 0.0F) {
+            int color = CrossingAnimation.mawTopFogColor();
+            float blend = mawTopFog * 0.65F;
+            event.setRed(event.getRed() * (1.0F - blend) + ((color >> 16) & 0xFF) / 255.0F * blend);
+            event.setGreen(event.getGreen() * (1.0F - blend) + ((color >> 8) & 0xFF) / 255.0F * blend);
+            event.setBlue(event.getBlue() * (1.0F - blend) + (color & 0xFF) / 255.0F * blend);
+            return;
+        }
+        if (!AgarthaConfig.biomeFog()) {
+            return;
+        }
+        AgarthaBiomeVisuals visuals = visualsAt(event);
+        if (visuals == null) {
+            return;
+        }
+
+        // Includes native biome blending and the dimension's day/dusk timeline.
+        setFogColor(event, event.getCamera().attributeProbe().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR, (float)event.getPartialTick()));
+    }
+
+    private static void setFogColor(ViewportEvent.ComputeFogColor event, int color) {
+        event.setRed(((color >> 16) & 0xFF) / 255.0F);
+        event.setGreen(((color >> 8) & 0xFF) / 255.0F);
+        event.setBlue((color & 0xFF) / 255.0F);
+    }
+
+    private AgarthaBiomeVisuals visualsAt(ViewportEvent event) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !Agartha.MOD_ID.equals(level.dimension().identifier().getNamespace())) {
+            return null;
+        }
+
+        return AgarthaBiomeVisuals.forPosition(level, event.getCamera().blockPosition());
+    }
+}

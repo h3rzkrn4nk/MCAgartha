@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/vael_laced_dreambloom_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/vael_laced_dreambloom_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/vael_laced_dreambloom_slab_top"
+    }
+  }
+}

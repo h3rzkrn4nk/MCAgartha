@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/crimsonmaple_planks",
+    "side": "agartha:block/crimsonmaple_bookshelf"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/flower_pot_cross",
+  "textures": {
+    "plant": "agartha:block/hot_spring_toadstool"
+  },
+  "render_type": "minecraft:cutout"
+}

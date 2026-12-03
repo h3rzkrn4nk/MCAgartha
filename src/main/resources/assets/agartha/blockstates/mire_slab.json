@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/mire_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/mire_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/mire_slab_top"
+    }
+  }
+}

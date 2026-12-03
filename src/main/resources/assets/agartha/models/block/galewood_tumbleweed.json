@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/galewood_tumbleweed"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,10 @@
+{
+  "ending": "wake",
+  "sun_state": "blazing",
+  "vril_regen": 1.5,
+  "leyline_multiplier": 1.25,
+  "leyline_required": true,
+  "corruption_gain": 1.25,
+  "vril_rain_frequency": 2.0,
+  "eclipses": false
+}

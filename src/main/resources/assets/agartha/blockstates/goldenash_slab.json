@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/goldenash_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/goldenash_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/goldenash_slab_top"
+    }
+  }
+}

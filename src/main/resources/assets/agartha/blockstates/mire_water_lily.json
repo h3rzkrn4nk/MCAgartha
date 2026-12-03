@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/mire_water_lily"
+      },
+      {
+        "model": "agartha:block/mire_water_lily",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/mire_water_lily",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/mire_water_lily",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "agartha:block/moonbirch_planks",
+    "side": "agartha:block/moonbirch_planks",
+    "top": "agartha:block/moonbirch_planks"
+  }
+}

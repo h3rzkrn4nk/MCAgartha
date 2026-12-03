@@ -1,0 +1,7 @@
+{
+  "type": "agartha:habitat_tree",
+  "config": {
+    "family": "glassroot",
+    "feature": "agartha:glassroot_tree"
+  }
+}

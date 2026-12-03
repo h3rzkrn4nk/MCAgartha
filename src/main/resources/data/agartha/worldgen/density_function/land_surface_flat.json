@@ -1,0 +1,44 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": 105,
+      "argument2": "agartha:coastal_bank"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "agartha:smooth_band",
+        "input": "agartha:cached_continentalness",
+        "a_lo": -0.32,
+        "a_scale": 5.0
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": 8,
+          "argument2": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:cached_continentalness",
+            "a_lo": -0.32,
+            "a_scale": 0.7575757575757576
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 2,
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "agartha:terrain_detail",
+            "xz_scale": 0.35,
+            "y_scale": 0
+          }
+        }
+      }
+    }
+  },
+  "name": "land_surface_flat"
+}

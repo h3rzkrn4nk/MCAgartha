@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "agartha:block/hollowwood_barrel_bottom",
+    "side": "agartha:block/hollowwood_barrel_side",
+    "top": "agartha:block/hollowwood_barrel_top"
+  }
+}

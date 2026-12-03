@@ -1,0 +1,19 @@
+{
+  "feature": "agartha:polar_maw",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 320
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

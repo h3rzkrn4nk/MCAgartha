@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/goldenash_seedpod"
+  },
+  "render_type": "minecraft:cutout"
+}

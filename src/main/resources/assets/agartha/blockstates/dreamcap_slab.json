@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/dreamcap_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/dreamcap_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/dreamcap_slab_top"
+    }
+  }
+}

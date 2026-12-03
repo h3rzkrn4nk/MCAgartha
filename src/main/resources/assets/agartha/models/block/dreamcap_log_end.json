@@ -1,0 +1,49 @@
+{
+  "textures": {
+    "particle": "#texture",
+    "texture": "agartha:block/dreamcap_log_top",
+    "emissive_north": "agartha:block/dreamcap_log_top_e"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#texture",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#emissive_north",
+          "cullface": "north"
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ],
+  "parent": "minecraft:block/template_single_face",
+  "render_type": "minecraft:cutout_mipped"
+}

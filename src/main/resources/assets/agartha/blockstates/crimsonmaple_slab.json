@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/crimsonmaple_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/crimsonmaple_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/crimsonmaple_slab_top"
+    }
+  }
+}

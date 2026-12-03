@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:dreamcap_log",
+    "agartha:dreamcap_wood",
+    "agartha:stripped_dreamcap_log",
+    "agartha:stripped_dreamcap_wood"
+  ]
+}

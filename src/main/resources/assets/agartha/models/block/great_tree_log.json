@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/great_tree_log_top",
+    "side": "agartha:block/great_tree_log"
+  }
+}

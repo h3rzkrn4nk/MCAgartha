@@ -1,0 +1,42 @@
+{
+  "texture_size": [
+    128,
+    24
+  ],
+  "boxes": {
+    "core": {
+      "size": [
+        12,
+        12,
+        12
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    },
+    "ring": {
+      "size": [
+        16,
+        2,
+        16
+      ],
+      "uv": [
+        48,
+        0
+      ]
+    },
+    "ray": {
+      "size": [
+        2,
+        8,
+        2
+      ],
+      "uv": [
+        112,
+        0
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}

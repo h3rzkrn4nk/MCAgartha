@@ -1,0 +1,10 @@
+{
+  "ending": "mend",
+  "sun_state": "steady",
+  "vril_regen": 1.0,
+  "leyline_multiplier": 1.0,
+  "leyline_near_lit_shrine_bonus": 0.25,
+  "leyline_required": true,
+  "corruption_gain": 1.0,
+  "eclipse_vigil_minutes_per_hour": 4
+}

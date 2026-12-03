@@ -1,0 +1,93 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": 22,
+      "argument2": {
+        "type": "agartha:smooth_band",
+        "input": {
+          "type": "minecraft:noise",
+          "noise": "agartha:rolling_hills",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "a_lo": -0.55,
+        "a_scale": 0.8695652173913044
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:climate_erosion",
+            "a_lo": 0.2,
+            "a_scale": 4.0
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": 18,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": 1,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "minecraft:abs",
+                  "argument": {
+                    "type": "minecraft:noise",
+                    "noise": "agartha:rugged_hills",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 1,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "minecraft:abs",
+                  "argument": {
+                    "type": "minecraft:noise",
+                    "noise": "agartha:rugged_hills",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 4,
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "agartha:terrain_detail",
+            "xz_scale": 0.7,
+            "y_scale": 0
+          }
+        }
+      }
+    }
+  },
+  "name": "hill_height"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/cragpine_boulder_moss"
+  },
+  "render_type": "minecraft:cutout"
+}

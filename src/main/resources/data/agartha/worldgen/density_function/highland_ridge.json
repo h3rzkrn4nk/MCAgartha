@@ -1,0 +1,10 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "agartha:smooth_band",
+    "input": "agartha:climate_ridges",
+    "a_lo": -0.5,
+    "a_scale": 0.8695652173913044
+  },
+  "name": "highland_ridge"
+}

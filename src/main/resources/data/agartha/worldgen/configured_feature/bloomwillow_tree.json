@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "below_trunk_provider": {
+      "type": "minecraft:rule_based_state_provider",
+      "rules": [
+        {
+          "if_true": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "tag": "minecraft:cannot_replace_below_tree_trunk"
+            }
+          },
+          "then": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          }
+        }
+      ]
+    },
+    "decorators": [
+      {
+        "type": "agartha:curtain",
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "agartha:bloomwillow_leaves",
+            "Properties": {
+              "persistent": "true"
+            }
+          }
+        },
+        "min_length": 3,
+        "max_length": 5,
+        "probability": 0.18,
+        "from_logs": false
+      },
+      {
+        "type": "minecraft:attached_to_leaves",
+        "probability": 0.08,
+        "exclusion_radius_xz": 1,
+        "exclusion_radius_y": 1,
+        "required_empty_blocks": 1,
+        "directions": [
+          "down"
+        ],
+        "block_provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "agartha:bloomwillow_blossom_vine"
+          }
+        }
+      }
+    ],
+    "foliage_placer": {
+      "type": "minecraft:blob_foliage_placer",
+      "radius": 3,
+      "offset": 0,
+      "height": 2
+    },
+    "foliage_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "agartha:bloomwillow_leaves",
+        "Properties": {
+          "persistent": "false",
+          "distance": "7",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "ignore_vines": true,
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 0,
+      "upper_size": 1
+    },
+    "trunk_placer": {
+      "type": "agartha:leaning_trunk",
+      "base_height": 7,
+      "height_rand_a": 3,
+      "height_rand_b": 0,
+      "direction": "east",
+      "amount": 2,
+      "width": 2
+    },
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "agartha:bloomwillow_wood",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  }
+}

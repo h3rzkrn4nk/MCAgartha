@@ -1,0 +1,37 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "agartha:contour_distance",
+    "input": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:noise",
+        "noise": "agartha:continentalness",
+        "xz_scale": 1,
+        "y_scale": 0
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": -1,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": -0.39,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 0.006,
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "agartha:cliff_detail",
+              "xz_scale": 0.25,
+              "y_scale": 0
+            }
+          }
+        }
+      }
+    },
+    "step": 2,
+    "limit": 64,
+    "cutoff": 0.1
+  },
+  "name": "cliff_face_distance"
+}

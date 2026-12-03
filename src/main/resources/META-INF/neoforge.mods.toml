@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+logoFile = "assets/agartha/textures/icon/agartha.png"
+description = '''Agartha: The Hollow Realm.'''
+
+[[mixins]]
+config = "agartha.mixins.json"
+
+# Dependency ranges follow the 26.1 line, not an exact build.
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${mod_loader_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1,26.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "geckolib"
+type = "required"
+versionRange = "${geckolib_range}"
+ordering = "NONE"
+side = "BOTH"

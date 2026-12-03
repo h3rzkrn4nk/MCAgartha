@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "agartha:block/bonewood_barrel_bottom",
+    "side": "agartha:block/bonewood_barrel_side",
+    "top": "agartha:block/bonewood_barrel_top"
+  }
+}

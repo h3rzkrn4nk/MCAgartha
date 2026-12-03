@@ -1,0 +1,71 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0.5,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#625080",
+    "minecraft:visual/fog_color": "#b7a0d4",
+    "minecraft:visual/water_fog_color": "#735991",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.cherry_grove"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#a984c7",
+    "foliage_color": "#9279aa",
+    "grass_color": "#a691c1"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:dreaming_vaults",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "agartha:dreamroot",
+      "agartha:crystal_mushrooms",
+      "agartha:glowing_crystal_mushrooms",
+      "agartha:dreaming_expanse_islands",
+      "agartha:dreaming_expanse_dreambloom_trees",
+      "agartha:flora_dreamroot_flower",
+      "agartha:flora_fallen_petals",
+      "agartha:dreaming_expanse_dreamcaps",
+      "agartha:dreaming_expanse_small_dreamcaps"
+    ],
+    []
+  ]
+}

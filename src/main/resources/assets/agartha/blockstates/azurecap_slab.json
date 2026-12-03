@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/azurecap_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/azurecap_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/azurecap_slab_top"
+    }
+  }
+}

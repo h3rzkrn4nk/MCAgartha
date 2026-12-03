@@ -1,0 +1,36 @@
+package dev.agartha.registry;
+
+import dev.agartha.Agartha;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class AgarthaCreativeTabs {
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Agartha.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Agartha.MOD_ID);
+    private static final DeferredItem<Item> ICON = ITEMS.registerSimpleItem("agartha_icon");
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AGARTHA_TAB =
+            TABS.register("agartha", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.agartha"))
+            .icon(() -> new ItemStack(ICON.get()))
+            .displayItems((parameters, output) -> {
+                AgarthaBlocks.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                AgarthaItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+            })
+            .build());
+
+    private AgarthaCreativeTabs() {
+    }
+
+    public static void register(net.neoforged.bus.api.IEventBus modBus) {
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
+}

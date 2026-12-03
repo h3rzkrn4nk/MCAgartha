@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"textures":{"sky":"agartha:block/maw_sky_overworld"},"elements":[{"from":[0,0,0],"to":[16,1,16],"faces":{"up":{"uv":[1.6842105263157894,11.789473684210526,2.526315789473684,12.631578947368421],"texture":"#sky"}}}]}

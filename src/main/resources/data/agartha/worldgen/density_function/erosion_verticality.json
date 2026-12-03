@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:range_choice",
+  "input": {
+    "type": "minecraft:noise",
+    "noise": "agartha:erosion",
+    "xz_scale": 1.0,
+    "y_scale": 0.0
+  },
+  "min_inclusive": -1.0,
+  "max_exclusive": -0.35,
+  "when_in_range": -1.0,
+  "when_out_of_range": {
+    "type": "minecraft:range_choice",
+    "input": {
+      "type": "minecraft:noise",
+      "noise": "agartha:erosion",
+      "xz_scale": 1.0,
+      "y_scale": 0.0
+    },
+    "min_inclusive": -0.35,
+    "max_exclusive": 0.35,
+    "when_in_range": 0.0,
+    "when_out_of_range": 1.0
+  }
+}

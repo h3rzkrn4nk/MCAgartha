@@ -1,0 +1,136 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/spiritwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/great_tree"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/pale"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/dreambloom"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/palm"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/duskwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/mire"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/vael_laced_spiritwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/vael_laced_great_tree"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/vael_laced_pale"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/vael_laced_dreambloom"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/vael_laced_duskwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/amber_laced_spiritwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/amber_laced_great_tree"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/amber_laced_pale"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/amber_laced_palm"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/amber_laced_duskwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/frostpine"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/galewood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/cinderthorn"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/cloudcedar"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/brinewood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/sinterwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/azurecap"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/hollowwood"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/moonbirch"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/crimsonmaple"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/goldenash"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/cragpine"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/bloomwillow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/glassroot"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/dreamcap"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "agartha:entity/chest/bonewood"
+    }
+  ]
+}

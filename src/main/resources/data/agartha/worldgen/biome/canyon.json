@@ -1,0 +1,77 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.4,
+  "downfall": 0.1,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#8b4835",
+    "minecraft:visual/fog_color": "#c56e43",
+    "minecraft:visual/water_fog_color": "#5d352f",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.badlands"
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#935745",
+    "foliage_color": "#a65f3e",
+    "grass_color": "#c47749"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [
+    "agartha:surface_caves",
+    "minecraft:canyon",
+    "agartha:azure_caverns"
+  ],
+  "features": [
+    [],
+    [
+      "agartha:obsidian_veins",
+      "agartha:crying_obsidian_veins"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold",
+      "minecraft:ore_redstone"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:patch_grass_badlands",
+      "minecraft:patch_dry_grass_badlands",
+      "minecraft:patch_dead_bush_badlands",
+      "agartha:ash_flowers",
+      "agartha:ember_surface_vents",
+      "agartha:flora_ash_grass",
+      "agartha:flora_dry_grass",
+      "agartha:flora_bonewood_trees",
+      "agartha:flora_cinderthorn_trees",
+      "agartha:surface_obsidian",
+      "agartha:surface_crying_obsidian"
+    ],
+    []
+  ]
+}

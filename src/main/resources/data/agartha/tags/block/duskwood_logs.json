@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:duskwood_log",
+    "agartha:duskwood_wood",
+    "agartha:stripped_duskwood_log",
+    "agartha:stripped_duskwood_wood"
+  ]
+}

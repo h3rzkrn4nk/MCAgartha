@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/moonbirch_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/moonbirch_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/moonbirch_slab_top"
+    }
+  }
+}

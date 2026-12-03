@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/vael_stone_iron_ore_agartha_stone_grey",
+        "weight": 64
+      },
+      {
+        "model": "agartha:block/vael_stone_iron_ore_agartha_cobble_grey",
+        "weight": 21
+      },
+      {
+        "model": "agartha:block/vael_stone_iron_ore_agartha_stone_blue_grey",
+        "weight": 11
+      },
+      {
+        "model": "agartha:block/vael_stone_iron_ore_agartha_cobble_blue_grey",
+        "weight": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "texture_size": [
+    64,
+    20
+  ],
+  "boxes": {
+    "body": {
+      "size": [
+        4,
+        3,
+        10
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    },
+    "head": {
+      "size": [
+        3,
+        3,
+        4
+      ],
+      "uv": [
+        0,
+        13
+      ]
+    },
+    "tail": {
+      "size": [
+        2,
+        2,
+        10
+      ],
+      "uv": [
+        28,
+        0
+      ]
+    },
+    "wing": {
+      "size": [
+        10,
+        1,
+        6
+      ],
+      "uv": [
+        14,
+        13
+      ]
+    },
+    "leg": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "uv": [
+        54,
+        13
+      ]
+    },
+    "crest": {
+      "size": [
+        1,
+        2,
+        3
+      ],
+      "uv": [
+        46,
+        13
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}

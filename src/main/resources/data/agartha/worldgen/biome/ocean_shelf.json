@@ -1,0 +1,59 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.65,
+  "downfall": 0.75,
+  "temperature_modifier": "none",
+  "attributes": {
+    "minecraft:visual/sky_color": "#3e8c9a",
+    "minecraft:visual/fog_color": "#86c4c3",
+    "minecraft:visual/water_fog_color": "#246574"
+  },
+  "effects": {
+    "water_color": "#267e88",
+    "foliage_color": "#60a28d",
+    "grass_color": "#73b79a"
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": [],
+  "features": [
+    [],
+    [
+      "agartha:volcano_caldera"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_water",
+      "minecraft:warm_ocean_vegetation",
+      "minecraft:seagrass_warm",
+      "minecraft:sea_pickle"
+    ],
+    []
+  ]
+}

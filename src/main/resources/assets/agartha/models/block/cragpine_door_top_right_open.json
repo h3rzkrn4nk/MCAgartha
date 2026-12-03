@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "agartha:block/cragpine_door_bottom",
+    "top": "agartha:block/cragpine_door_top"
+  },
+  "render_type": "minecraft:cutout"
+}

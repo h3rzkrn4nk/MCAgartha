@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "agartha:block/dreambloom_planks",
+    "side": "agartha:block/dreambloom_planks",
+    "top": "agartha:block/dreambloom_planks"
+  }
+}

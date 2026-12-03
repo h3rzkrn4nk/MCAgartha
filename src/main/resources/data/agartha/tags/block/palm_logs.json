@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:palm_log",
+    "agartha:palm_wood",
+    "agartha:stripped_palm_log",
+    "agartha:stripped_palm_wood"
+  ]
+}

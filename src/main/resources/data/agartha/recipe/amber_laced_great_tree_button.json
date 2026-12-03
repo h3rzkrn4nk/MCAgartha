@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "agartha:amber_laced_great_tree_planks"
+  ],
+  "result": {
+    "id": "agartha:amber_laced_great_tree_button"
+  }
+}

@@ -1,0 +1,494 @@
+package dev.agartha.registry;
+
+import dev.agartha.Agartha;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.tags.BlockTags;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+public final class AgarthaBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Agartha.MOD_ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Agartha.MOD_ID);
+
+    public static final DeferredBlock<Block> VAEL_BRICKS = solid("vael_stone", 3.0F);
+    public static final DeferredBlock<Block> VAEL_STONE = VAEL_BRICKS;
+    public static final DeferredBlock<Block> VAEL_STONE_CRACKED = solid("vael_stone_cracked", 2.0F);
+    public static final DeferredBlock<Block> VAEL_STONE_MOSSY = solid("vael_stone_mossy", 3.0F);
+    public static final DeferredBlock<Block> VAEL_CARVED_STONE = solid("vael_carved_stone", 3.0F);
+    public static final DeferredBlock<Block> AGARTHA_STONE_GREY = solid("agartha_stone_grey", 1.5F);
+    public static final DeferredBlock<Block> AGARTHA_STONE_BLUE_GREY = solid("agartha_stone_blue_grey", 1.5F);
+    public static final DeferredBlock<Block> AGARTHA_COBBLE_GREY = solid("agartha_cobble_grey", 2.0F);
+    public static final DeferredBlock<Block> AGARTHA_COBBLE_BLUE_GREY = solid("agartha_cobble_blue_grey", 2.0F);
+    public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
+    public static final DeferredBlock<dev.agartha.world.GeyserVentBlock> GEYSER_VENT = BLOCKS.registerBlock(
+            "geyser_vent", dev.agartha.world.GeyserVentBlock::new,
+            () -> Properties.ofFullCopy(Blocks.CALCITE).overrideDescription("block.agartha.geyser_vent")
+                    .overrideLootTable(java.util.Optional.of(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.LOOT_TABLE,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"blocks/geyser_vent")))));
+    public static final BooleanProperty SEAM_RING_RIM_IS_PAD = BooleanProperty.create("is_pad");
+    public static final DeferredBlock<Block> SEAM_RING_RIM = BLOCKS.registerBlock(
+            "seam_ring_rim",
+            SeamRingRimBlock::new,
+            properties -> properties.strength(4.0F, 8.0F)
+    );
+    public static final DeferredBlock<Block> MAW_SKY_AGARTHA_NARROW = mawSkyView("maw_sky_agartha_narrow");
+    public static final DeferredBlock<Block> MAW_SKY_AGARTHA_WIDE = mawSkyView("maw_sky_agartha_wide");
+    public static final DeferredBlock<Block> MAW_SKY_OVERWORLD_NARROW = mawSkyView("maw_sky_overworld_narrow");
+    public static final DeferredBlock<Block> MAW_SKY_OVERWORLD_WIDE = mawSkyView("maw_sky_overworld_wide");
+    public static final DeferredBlock<Block> CRUSTGLASS = BLOCKS.registerSimpleBlock(
+            "crustglass",
+            properties -> properties.strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 5)
+                    .noOcclusion()
+                    .sound(SoundType.GLASS)
+    );
+    /** Operator-placed, invisible, non-colliding trigger for the explicit crossing route. */
+    public static final DeferredBlock<Block> CROSSING_DEBUG_TRIGGER = BLOCKS.registerSimpleBlock(
+            "crossing_debug_trigger",
+            properties -> properties.noCollision().noOcclusion().strength(-1.0F, 3600000.0F)
+    );
+    public static final IntegerProperty MAW_TYPE = IntegerProperty.create("maw_type", 0, 5);
+    public static final DeferredBlock<Block> MAW_STANDING_STONE = BLOCKS.registerBlock(
+            "maw_standing_stone",
+            MawStandingStoneBlock::new,
+            properties -> properties.strength(4.0F, 8.0F)
+    );
+    public static final DeferredBlock<Block> HOLLOWED_STONE = solid("hollowed_stone", 3.0F);
+    public static final DeferredBlock<Block> FLOATING_STONE = solid("floating_stone", 2.0F);
+    public static final DeferredBlock<InvertedWaterfallBlock> INVERTED_WATERFALL = BLOCKS.registerBlock(
+            "inverted_waterfall",
+            InvertedWaterfallBlock::new,
+            properties -> properties.noCollision().noOcclusion().strength(0.0F)
+    );
+    public static final DeferredBlock<Block> VRIL_CRYSTAL = BLOCKS.registerSimpleBlock(
+            "vril_crystal",
+            properties -> properties.strength(3.0F, 4.5F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 4)
+    );
+    public static final DeferredBlock<Block> SPIRITWOOD_PLANKS = BLOCKS.registerBlock("spiritwood_planks", FloraFireBlocks.Wood::new, p -> p.strength(2,3).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<Block> GREAT_TREE_BARK = BLOCKS.registerBlock("great_tree_bark", FloraFireBlocks.Wood::new, p -> p.strength(2).sound(SoundType.WOOD).ignitedByLava());
+
+    public static final DeferredBlock<RotatedPillarBlock> SPIRITWOOD_LOG = log("spiritwood_log");
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_SPIRITWOOD_LOG = log("stripped_spiritwood_log");
+    public static final DeferredBlock<RotatedPillarBlock> PALE_LOG = log("pale_log");
+
+    public static final DeferredBlock<TintedParticleLeavesBlock> SPIRITWOOD_LEAVES = leaves("spiritwood_leaves");
+    public static final DeferredBlock<TintedParticleLeavesBlock> GREAT_TREE_LEAVES = leaves("great_tree_leaves");
+    public static final DeferredBlock<TintedParticleLeavesBlock> PALE_LEAVES = leaves("pale_leaves");
+
+    public static final DeferredBlock<net.minecraft.world.level.block.SaplingBlock> SPIRITWOOD_SAPLING = BLOCKS.registerBlock(
+            "spiritwood_sapling", p -> AgarthaFlora.sapling("spiritwood_tree",p),
+            p -> p.noCollision().instabreak().randomTicks().sound(SoundType.GRASS));
+    public static final DeferredBlock<BushBlock> ASH_FLOWER = plant("ash_flower");
+    public static final DeferredBlock<BushBlock> DEAD_VAEL_ROOTS = plant("dead_vael_roots");
+    public static final DeferredBlock<BushBlock> GLOW_FUNGI = BLOCKS.registerBlock(
+            "glow_fungi",
+            GlowFungiBlock::new,
+            properties -> properties.noCollision().instabreak().lightLevel(state -> 9).sound(SoundType.FUNGUS)
+    );
+    public static final DeferredBlock<BushBlock> HEALING_HERBS = plant("healing_herbs");
+    public static final DeferredBlock<DoublePlantBlock> GIANT_FERN = BLOCKS.registerBlock(
+            "giant_fern",
+            GiantFernBlock::new,
+            properties -> properties.noCollision().instabreak().sound(SoundType.GRASS)
+    );
+
+    public static final DeferredBlock<CropBlock> DEEPWHEAT = BLOCKS.registerBlock(
+            "deepwheat",
+            AgeSevenCropBlock::new,
+            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+    );
+    public static final DeferredBlock<CropBlock> DREAMROOT = BLOCKS.registerBlock(
+            "dreamroot",
+            AgeThreeCropBlock::new,
+            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+    );
+    public static final DeferredBlock<CropBlock> LANTERNFRUIT = BLOCKS.registerBlock(
+            "lanternfruit",
+            AgeThreeCropBlock::new,
+            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+    );
+    public static final DeferredItem<Item> TURNING_SIGIL =
+            ITEMS.registerItem("turning_sigil", Item::new, properties -> properties.stacksTo(1));
+    public static final DeferredItem<Item> RISING_STAIR =
+            ITEMS.registerItem("rising_stair", Item::new, properties -> properties.stacksTo(1));
+
+    private static final String[] ORE_HOSTS = {
+        "vael_stone",
+        "agartha_stone_grey",
+        "agartha_stone_blue_grey",
+        "agartha_cobble_grey",
+        "agartha_cobble_blue_grey"
+    };
+    private static final String[] ORE_SUFFIXES = {
+        "coal_ore",
+        "copper_ore",
+        "iron_ore",
+        "gold_ore",
+        "redstone_ore",
+        "lapis_ore",
+        "diamond_ore",
+        "emerald_ore",
+        "nether_quartz_ore",
+        "nether_gold_ore",
+        "ancient_debris",
+        "vael_ore"
+    };
+
+    static {
+        registerItem("vael_stone", VAEL_BRICKS);
+        registerItem("vael_stone_cracked", VAEL_STONE_CRACKED);
+        registerItem("vael_stone_mossy", VAEL_STONE_MOSSY);
+        registerItem("vael_carved_stone", VAEL_CARVED_STONE);
+        registerItem("agartha_stone_grey", AGARTHA_STONE_GREY);
+        registerItem("agartha_stone_blue_grey", AGARTHA_STONE_BLUE_GREY);
+        registerItem("agartha_cobble_grey", AGARTHA_COBBLE_GREY);
+        registerItem("agartha_cobble_blue_grey", AGARTHA_COBBLE_BLUE_GREY);
+        registerItem("sun_inlay", SUN_INLAY);
+        registerItem("seam_ring_rim", SEAM_RING_RIM);
+        registerItem("crustglass", CRUSTGLASS);
+        registerItem("maw_standing_stone", MAW_STANDING_STONE);
+        registerItem("hollowed_stone", HOLLOWED_STONE);
+        registerItem("floating_stone", FLOATING_STONE);
+        registerItem("vril_crystal", VRIL_CRYSTAL);
+        registerItem("spiritwood_planks", SPIRITWOOD_PLANKS);
+        registerItem("great_tree_bark", GREAT_TREE_BARK);
+        registerItem("spiritwood_log", SPIRITWOOD_LOG);
+        registerItem("stripped_spiritwood_log", STRIPPED_SPIRITWOOD_LOG);
+        registerItem("pale_log", PALE_LOG);
+        registerItem("spiritwood_leaves", SPIRITWOOD_LEAVES);
+        registerItem("great_tree_leaves", GREAT_TREE_LEAVES);
+        registerItem("pale_leaves", PALE_LEAVES);
+        registerItem("spiritwood_sapling", SPIRITWOOD_SAPLING);
+        registerItem("ash_flower", ASH_FLOWER);
+        registerItem("dead_vael_roots", DEAD_VAEL_ROOTS);
+        registerItem("glow_fungi", GLOW_FUNGI);
+        registerItem("healing_herbs", HEALING_HERBS);
+        registerItem("giant_fern", GIANT_FERN);
+        registerItem("deepwheat", DEEPWHEAT);
+        registerItem("dreamroot", DREAMROOT);
+        registerItem("lanternfruit", LANTERNFRUIT);
+        registerOreBlocks();
+    }
+
+    private AgarthaBlocks() {
+    }
+
+    private static DeferredBlock<Block> solid(String name, float hardness) {
+        return BLOCKS.registerSimpleBlock(
+                name,
+                properties -> properties.strength(hardness, hardness * 2.0F).sound(SoundType.STONE)
+        );
+    }
+
+    private static DeferredBlock<Block> mawSkyView(String name) {
+        return BLOCKS.registerBlock(
+                name,
+                MawSkyViewBlock::new,
+                properties -> properties.noCollision()
+                        .noOcclusion()
+                        .strength(-1.0F, 3600000.0F)
+                        .lightLevel(state -> 15)
+        );
+    }
+
+    private static DeferredBlock<RotatedPillarBlock> log(String name) {
+        return BLOCKS.registerBlock(
+                name,
+                FloraFireBlocks.Pillar::new,
+                properties -> properties.strength(2.0F).sound(SoundType.WOOD)
+        );
+    }
+
+    private static DeferredBlock<TintedParticleLeavesBlock> leaves(String name) {
+        return BLOCKS.registerBlock(
+                name,
+                PersistentLeavesBlock::new,
+                properties -> properties.strength(0.2F).randomTicks().noOcclusion().sound(SoundType.GRASS)
+        );
+    }
+
+    private static DeferredBlock<BushBlock> plant(String name) {
+        return BLOCKS.registerBlock(
+                name,
+                BushBlock::new,
+                properties -> properties.noCollision().instabreak().sound(SoundType.GRASS)
+        );
+    }
+
+    private static void registerItem(String name, Supplier<? extends Block> block) {
+        ITEMS.registerSimpleBlockItem(name, block);
+    }
+
+    private static void registerOreBlocks() {
+        for (String host : ORE_HOSTS) {
+            for (String ore : ORE_SUFFIXES) {
+                String name = host + "_" + ore;
+                float hardness = ore.equals("ancient_debris") ? 30.0F : 3.0F;
+                float resistance = ore.equals("ancient_debris") ? 1200.0F : hardness * 3.0F;
+                DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(
+                        name,
+                        properties -> properties.strength(hardness, resistance).requiresCorrectToolForDrops()
+                );
+                ITEMS.registerSimpleBlockItem(name, block);
+            }
+        }
+    }
+
+    private static class MawStandingStoneBlock extends Block {
+        private MawStandingStoneBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(MAW_TYPE, 4));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(MAW_TYPE);
+        }
+    }
+
+    private static class SeamRingRimBlock extends Block {
+        private SeamRingRimBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(SEAM_RING_RIM_IS_PAD, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(SEAM_RING_RIM_IS_PAD);
+        }
+
+        @Override
+        public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+            if (state.getValue(SEAM_RING_RIM_IS_PAD) && !entity.isSuppressingBounce()) {
+                entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+            } else {
+                super.fallOn(level, state, pos, entity, fallDistance);
+            }
+        }
+
+        @Override
+        public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
+            if (isPadAt(level, entity) && !entity.isSuppressingBounce()) {
+                bounceUp(entity);
+            } else {
+                super.updateEntityMovementAfterFallOn(level, entity);
+            }
+        }
+
+        @Override
+        public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+            if (state.getValue(SEAM_RING_RIM_IS_PAD)) {
+                double verticalMotion = Math.abs(entity.getDeltaMovement().y);
+                if (verticalMotion < 0.1 && !entity.isSteppingCarefully()) {
+                    double factor = 0.4 + 0.2 * verticalMotion;
+                    entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, factor, 1.0));
+                }
+            }
+            super.stepOn(level, pos, state, entity);
+        }
+
+        private boolean isPadAt(BlockGetter level, Entity entity) {
+            BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() - 0.1, entity.getZ());
+            BlockState state = level.getBlockState(pos);
+            return state.is(this) && state.getValue(SEAM_RING_RIM_IS_PAD);
+        }
+
+        private void bounceUp(Entity entity) {
+            Vec3 motion = entity.getDeltaMovement();
+            if (motion.y < 0.0) {
+                double factor = entity instanceof LivingEntity ? 0.25 : 0.20;
+                double rebound = Math.min(0.35, -motion.y * factor);
+                if (rebound < 0.08) rebound = 0.0;
+                entity.setDeltaMovement(motion.x, rebound, motion.z);
+            }
+        }
+    }
+
+    private static class GiantFernBlock extends DoublePlantBlock {
+        private static final int MAX_HEIGHT = 8;
+
+        private GiantFernBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+            BlockState below = level.getBlockState(pos.below());
+            return below.is(this)
+                    ? below.getValue(HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                    : mayPlaceOn(below, level, pos.below());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+                net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
+            if (direction == Direction.DOWN && !canSurvive(state,level,pos)) return Blocks.AIR.defaultBlockState();
+            if (direction == Direction.UP) {
+                return state.setValue(HALF, neighbor.is(this)
+                        ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                        : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+            }
+            return state;
+        }
+
+        private boolean grow(Level level, BlockPos pos) {
+            if (level.isClientSide()) {
+                return false;
+            }
+            BlockPos base = pos;
+            while (level.getBlockState(base.below()).is(this)
+                    && level.getBlockState(base.below()).getValue(DoublePlantBlock.HALF)
+                            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                base = base.below();
+            }
+
+            BlockPos top = base;
+            int height = 0;
+            while (level.getBlockState(top).is(this)) {
+                height++;
+                if (level.getBlockState(top).getValue(DoublePlantBlock.HALF)
+                        == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) {
+                    break;
+                }
+                top = top.above();
+                if (height >= MAX_HEIGHT) {
+                    break;
+                }
+            }
+
+            BlockState topState = level.getBlockState(top);
+            if (!topState.is(this)
+                    || topState.getValue(DoublePlantBlock.HALF)
+                            != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER
+                    || height >= MAX_HEIGHT
+                    || !level.isEmptyBlock(top.above())) {
+                return false;
+            }
+            level.setBlock(top, defaultBlockState(), 3);
+            level.setBlock(top.above(), defaultBlockState().setValue(DoublePlantBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+            return true;
+        }
+
+        @Override
+        public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+            // Mirror the target-version destruction/drop hooks, omitting only
+            // DoublePlantBlock's paired-half removal behavior.
+            if (!level.isClientSide() && !player.preventsBlockDrops()) {
+                Block.dropResources(state,level,pos,null,player,player.getMainHandItem());
+            }
+            if (!level.isClientSide() && state.getValue(DoublePlantBlock.HALF)
+                    == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                BlockPos cursor = pos.above();
+                while (level.getBlockState(cursor).is(this)) {
+                    level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 35);
+                    cursor = cursor.above();
+                }
+            }
+            spawnDestroyParticles(level,player,pos,state);
+            level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.BLOCK_DESTROY,pos,
+                    net.minecraft.world.level.gameevent.GameEvent.Context.of(player,state));
+            return state;
+        }
+    }
+
+    /** Server-side growth hook used by the logical-server right-click event. */
+    public static boolean growGiantFern(Level level, BlockPos pos) {
+        return ((GiantFernBlock) GIANT_FERN.get()).grow(level, pos);
+    }
+
+    private static class GlowFungiBlock extends BushBlock {
+        private GlowFungiBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.isFaceSturdy(level, pos, Direction.UP);
+        }
+    }
+
+    private static class PersistentLeavesBlock extends TintedParticleLeavesBlock implements FloraFireBlocks.FireValues {
+        private PersistentLeavesBlock(Properties properties) {
+            super(0.1F, properties);
+            registerDefaultState(defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        }
+    }
+
+    private static class AgeThreeCropBlock extends CropBlock {
+        private AgeThreeCropBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(BlockStateProperties.AGE_3);
+        }
+
+        @Override
+        protected IntegerProperty getAgeProperty() {
+            return BlockStateProperties.AGE_3;
+        }
+
+        @Override
+        public int getMaxAge() {
+            return 3;
+        }
+
+        @Override
+        protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+        }
+    }
+
+    private static class AgeSevenCropBlock extends CropBlock {
+        private AgeSevenCropBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(BlockStateProperties.AGE_7);
+        }
+
+        @Override
+        protected IntegerProperty getAgeProperty() {
+            return BlockStateProperties.AGE_7;
+        }
+
+        @Override
+        protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+        }
+    }
+}

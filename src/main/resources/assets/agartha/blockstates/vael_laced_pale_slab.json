@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/vael_laced_pale_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/vael_laced_pale_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/vael_laced_pale_slab_top"
+    }
+  }
+}

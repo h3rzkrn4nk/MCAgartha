@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "agartha:sinterwood_planks"
+  ],
+  "result": {
+    "id": "agartha:sinterwood_button"
+  }
+}

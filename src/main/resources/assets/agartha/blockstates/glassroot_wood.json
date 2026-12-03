@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "agartha:block/glassroot_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "agartha:block/glassroot_wood"
+    },
+    "axis=z": {
+      "model": "agartha:block/glassroot_wood",
+      "x": 90
+    }
+  }
+}

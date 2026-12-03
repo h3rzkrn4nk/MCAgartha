@@ -1,0 +1,10 @@
+{
+  "cell_width": 256,
+  "cell_height": 256,
+  "columns": 4,
+  "rows": 2,
+  "sprites": 8,
+  "order": "row_major",
+  "blend": "alpha",
+  "filter": "nearest"
+}

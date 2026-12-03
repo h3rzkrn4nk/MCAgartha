@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:great_tree_log",
+    "agartha:great_tree_wood",
+    "agartha:stripped_great_tree_log",
+    "agartha:stripped_great_tree_wood"
+  ]
+}

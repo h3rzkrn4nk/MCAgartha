@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:leaves",
+    "#minecraft:wart_blocks",
+    "#minecraft:replaceable_by_mushrooms",
+    "minecraft:mushroom_stem",
+    "minecraft:red_mushroom_block",
+    "minecraft:brown_mushroom_block",
+    "minecraft:bone_block",
+    "minecraft:pearlescent_froglight",
+    "agartha:dreamcap_cap",
+    "agartha:dreamcap_shelf",
+    "agartha:azurecap_cap",
+    "agartha:azurecap_shelf",
+    "agartha:pearlcap_cap",
+    "agartha:pearlcap_stem",
+    "agartha:pearlescent_froglight_cap"
+  ]
+}

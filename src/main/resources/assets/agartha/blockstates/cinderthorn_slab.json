@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/cinderthorn_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/cinderthorn_planks"
+    },
+    "type=top": {
+      "model": "agartha:block/cinderthorn_slab_top"
+    }
+  }
+}

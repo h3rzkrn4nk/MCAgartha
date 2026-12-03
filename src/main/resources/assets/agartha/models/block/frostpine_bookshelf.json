@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/frostpine_planks",
+    "side": "agartha:block/frostpine_bookshelf"
+  }
+}

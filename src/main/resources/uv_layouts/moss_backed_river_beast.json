@@ -1,0 +1,64 @@
+{
+  "texture_size": [
+    128,
+    33
+  ],
+  "boxes": {
+    "body": {
+      "size": [
+        10,
+        8,
+        16
+      ],
+      "uv": [
+        0,
+        0
+      ]
+    },
+    "moss": {
+      "size": [
+        10,
+        3,
+        14
+      ],
+      "uv": [
+        52,
+        0
+      ]
+    },
+    "head": {
+      "size": [
+        6,
+        6,
+        6
+      ],
+      "uv": [
+        100,
+        0
+      ]
+    },
+    "snout": {
+      "size": [
+        4,
+        3,
+        3
+      ],
+      "uv": [
+        12,
+        24
+      ]
+    },
+    "leg": {
+      "size": [
+        3,
+        6,
+        3
+      ],
+      "uv": [
+        0,
+        24
+      ]
+    }
+  },
+  "note": "Box UV (Blockbench/vanilla style): faces laid out top, bottom, right, front, left, back from `uv`."
+}
