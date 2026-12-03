@@ -18,7 +18,7 @@
         "@/home/lucas/MCArgatha/MCAgartha/build/moddev/clientRunVmArgs.txt",
         "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
       ],
-      "cwd": "${workspaceFolder}/run/sample-screenshots-jvs2sdi0/vanilla",
+      "cwd": "${workspaceFolder}/run",
       "env": {},
       "console": "internalConsole",
       "shortenCommandLine": "none"

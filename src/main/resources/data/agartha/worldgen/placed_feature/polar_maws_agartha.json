@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "agartha:polar_maw_chunk",
-      "chance": 356,
+      "chance": 400,
       "dimension": "agartha:agartha"
     },
     {

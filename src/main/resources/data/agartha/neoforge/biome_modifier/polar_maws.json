@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#agartha:overworld_polar_maws",
   "features": "agartha:polar_maws",
   "step": "top_layer_modification"
 }

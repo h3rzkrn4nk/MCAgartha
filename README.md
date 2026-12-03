@@ -117,7 +117,7 @@ A Polar Maw is  the main route beneath the ice. Rare, widely spaced Maws generat
 4. Cross the trigger layer beneath the return platform. The fall slows, the Threshold fills with mist and drifting light, and the camera turns before you arrive in Agartha.
 5. The destination is a mirrored Maw hub in the Frostspire Ranges. From there, leave upward toward the surface or return through the paired Maw.
 
-At the bottom of every Maw, the seam is a window: looking down, you see the view from the other side's return pad up its Maw to the sky. Under shader packs, or with `seam_portal` turned off in `agartha-client.toml`, the seam shows a flat painting instead.
+At the bottom of every Maw, the seam is a window: looking down, you see the view from the other side's return pad up its Maw to the sky. This works with shader packs too. With `seam_portal` turned off in `agartha-client.toml`, the seam shows a flat painting instead.
 
 You can also enter or return by mining Crustglass at the world seam. Crustglass requires a diamond-tier or better pickaxe. Elytra flight, leashed animals, tamed companions, and mounts follow through the crossing. Returning by Maw or other repeat/ritual routes is shorter after the first crossing. Death, logout, and normal respawn rules apply if a crossing is interrupted.
 
@@ -184,7 +184,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, or `/agartha find polar_maw` after exploring nearby Overworld terrain.
 
-One chunk in 320 is a Polar Maw candidate, chosen from the world seed so the Polar Compass can find Maws before their chunks generate. Cold-biome, terrain, village, and spawn-distance checks still apply. `/agartha find polar_maw` only searches nearby loaded chunks; the Polar Compass finds unexplored Maws too.
+Polar Maw candidates are chosen from the world seed so the Polar Compass can find them before their chunks generate. The Overworld checks one chunk in 360 for natural Maws in snowy and icy land biomes. Agartha checks one chunk in 400 for natural Maws in the Frostspire Ranges. Terrain, village, and spawn-distance checks still apply where relevant. `/agartha find polar_maw` searches nearby loaded chunks, and the Polar Compass also finds unexplored Maws.
 
 For the official launcher, use the launcher's game directory `mods` folder (typically `~/Library/Application Support/minecraft/mods` on macOS, `%AppData%\.minecraft\mods` on Windows, or `~/.minecraft/mods` on Linux). For Prism Launcher or another multi-instance launcher, use that instance's own `mods` folder.
 
