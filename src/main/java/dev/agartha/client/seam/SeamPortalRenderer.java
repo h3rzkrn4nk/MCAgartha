@@ -84,8 +84,14 @@ import org.joml.Vector4f;
  * terrain is, so the two halves of the view match. Its depth is not known on this side;
  * {@link #FAR_DEPTH} stands in for it.
  *
- * <p>The painting stays as the fallback: under a shader pack, with the option off, and for
- * tiles whose terrain section is not on screen.
+ * <p>Under a shader pack (Iris) the window is drawn after the pack has composited the
+ * frame: the pack's final pass would overwrite anything drawn among the terrain, and Iris
+ * keeps the scene depth in the main depth texture, so the window is still hidden behind
+ * whatever stands in front of the seam. It is drawn as it is without a pack, unlit by the
+ * pack's lighting.
+ *
+ * <p>The painting stays as the fallback: with the option off, and for tiles whose terrain
+ * section is not on screen.
  */
 public final class SeamPortalRenderer {
     private static final Identifier AGARTHA_DAY = texture("agartha_day");
@@ -146,6 +152,9 @@ public final class SeamPortalRenderer {
     private static boolean panoramasFailed;
     /** Set when drawing failed (a driver that rejects the shader, say): the painting stays. */
     private static boolean renderFailed;
+    /** Under a shader pack: this frame's window, prepared among the terrain and drawn once the
+     *  pack has finished the frame (renderAfterLevel). */
+    private static Prepared pending;
 
     private SeamPortalRenderer() {
     }
@@ -196,7 +205,7 @@ public final class SeamPortalRenderer {
     }
 
     private static boolean active() {
-        return AgarthaConfig.seamPortal() && panoramas != null && !renderFailed && !IrisSkyPipelines.shaderPackInUse();
+        return AgarthaConfig.seamPortal() && panoramas != null && !renderFailed;
     }
 
     // ------------------------------------------------------------------ index
@@ -307,23 +316,64 @@ public final class SeamPortalRenderer {
     // ------------------------------------------------------------------ drawing
 
     public static void render(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+        pending = null;
         if (CHUNKS.isEmpty() || !active()) return;
         try {
-            draw(event);
+            Prepared prepared = prepare(event);
+            if (prepared == null) return;
+            if (IrisSkyPipelines.shaderPackInUse()) {
+                pending = prepared;
+            } else {
+                draw(prepared);
+            }
         } catch (RuntimeException e) {
-            renderFailed = true;
-            Agartha.LOGGER.error("Seam portals could not be drawn; Maw seams keep their painted view", e);
+            fail(e);
         }
     }
 
-    private static void draw(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+    /**
+     * Under a shader pack: draws the window prepared this frame, once the level is rendered
+     * and the pack has composited it. The projection and fog are this frame's level ones,
+     * as they were when the window was prepared.
+     */
+    public static void renderAfterLevel() {
+        Prepared prepared = pending;
+        pending = null;
+        if (prepared == null || renderFailed) return;
+        GpuBufferSlice fog = RenderSystem.getShaderFog();
+        RenderSystem.backupProjectionMatrix();
+        try {
+            RenderSystem.setProjectionMatrix(prepared.projection, prepared.projectionType);
+            if (prepared.fog != null) RenderSystem.setShaderFog(prepared.fog);
+            draw(prepared);
+        } catch (RuntimeException e) {
+            fail(e);
+        } finally {
+            RenderSystem.restoreProjectionMatrix();
+            if (fog != null) RenderSystem.setShaderFog(fog);
+        }
+    }
+
+    private static void fail(RuntimeException e) {
+        renderFailed = true;
+        pending = null;
+        Agartha.LOGGER.error("Seam portals could not be drawn; Maw seams keep their painted view", e);
+    }
+
+    /** One frame's window: its draws with their uniforms already written, and the level's
+     *  projection and fog to draw them with. */
+    private record Prepared(List<Draw> draws, int maxQuads, GpuBufferSlice projection,
+                            com.mojang.blaze3d.ProjectionType projectionType, GpuBufferSlice fog) {
+    }
+
+    private static Prepared prepare(RenderLevelStageEvent.AfterOpaqueBlocks event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || level != indexedLevel) return;
+        if (level == null || level != indexedLevel) return null;
         int minY = level.getMinY();
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         // From below the seam plane no tile faces the camera (the painted face is one-sided too).
-        if (camera.y <= minY + SeamTiles.TOP) return;
+        if (camera.y <= minY + SeamTiles.TOP) return null;
 
         long ticks = level.getOverworldClockTime();
         Vector4f agarthaColor = SeamSky.agartha(ticks, new Vector4f());
@@ -349,9 +399,16 @@ public final class SeamPortalRenderer {
                 maxQuads = Math.max(maxQuads, mesh.quads);
             }
         }
-        if (draws.isEmpty()) return;
+        if (draws.isEmpty()) return null;
+        return new Prepared(draws, maxQuads, RenderSystem.getProjectionMatrixBuffer(), RenderSystem.getProjectionType(),
+                RenderSystem.getShaderFog());
+    }
+
+    private static void draw(Prepared prepared) {
+        Minecraft minecraft = Minecraft.getInstance();
+        TextureAtlas blocks = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
         var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer indexBuffer = indices.getBuffer(maxQuads * 6);
+        GpuBuffer indexBuffer = indices.getBuffer(prepared.maxQuads * 6);
         GpuSampler sampler = RenderSystem.getSamplerCache()
                 .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
         GpuSampler lightmapSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -365,7 +422,7 @@ public final class SeamPortalRenderer {
             pass.setIndexBuffer(indexBuffer, indices.type());
             pass.bindTexture("Sampler2", blocks.getTextureView(), blocks.getSampler());
             pass.bindTexture("Sampler3", minecraft.gameRenderer.lightmap(), lightmapSampler);
-            for (Draw draw : draws) {
+            for (Draw draw : prepared.draws) {
                 AbstractTexture day = panoramas[draw.mesh.agartha ? 0 : 2];
                 AbstractTexture night = panoramas[draw.mesh.agartha ? 1 : 3];
                 pass.setUniform("DynamicTransforms", draw.transform);

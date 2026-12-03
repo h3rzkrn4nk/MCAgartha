@@ -3,13 +3,20 @@
 All notable changes to Agartha: The Hollow Realm are listed here.
 Versions follow `0.x.y` until 1.0; jar names include the Minecraft version.
 
-## [Unreleased]
-
 ## [0.1.2-pre-alpha] - 2026-12-03
 
-Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
+- Agartha's custom skybox now renders when ShaderBlocks disables the vanilla skybox.
+- Vael ore now gets four placement attempts per chunk in Agartha, up from three.
+- Natural Polar Maws are slightly rarer. In the Overworld they form only in snowy
+  and icy land biomes, including Snowy Taiga. In Agartha they form in the Frostspire Ranges.
+- **The Polar Maw seam window works with shader packs.** Under Iris, the seam now shows
+  the window up the far Maw instead of the flat painting. It is drawn after the shader
+  pack has finished the frame, so the pack's lighting does not apply to the window
+  itself. The painting remains with the client option `seam_portal` turned off.
+- Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
 rougher seabeds, ice floes, irregular hot springs, toxic swamp water, and a Maw window
-that shows more of the far sky. **Use a fresh world** to see the world generation
+that shows more of the far sky. 
+**Use a fresh world** to see the world generation
 changes: chunks that already exist are not regenerated.
 
 ### Added
@@ -106,8 +113,8 @@ generated chunks, and existing chunks are not regenerated.
 - **Polar Maw placement.** Maws are just as rare (1 chunk in 320), but which chunks get one
   is now decided by the world seed, so the compass can find them before they generate.
   Gape-shaped Maws whose rim would be open become a plain shaft instead of no Maw.
-- **Polar Maws follow the terrain.** On slopes, a Maw's snow and ice walls and marker
-  pillars stop at the surrounding ground instead of standing up to 11 blocks above it.
+- **Polar Maws follow the terrain in both dimensions.** Shaft walls follow the local
+  slope, and marker pillars extend down to lower ground.
 - **Polar Maws in Agartha are as common as in the overworld.** In the Frostspire Ranges a
   chunk gets a Maw 1 time in 356, which gives the same number of Maws per area of suitable
   terrain as overworld cold biomes.

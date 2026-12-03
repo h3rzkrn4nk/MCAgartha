@@ -16,11 +16,14 @@
   "client": [
     "client.DebugEntryLightMixin",
     "client.IrisCelestialUniformsMixin",
+    "client.IrisDistantHorizonsDefinesMixin",
     "client.IrisNightDarknessMixin",
     "client.IrisNightFogMixin",
     "client.IrisOreMaterialsMixin",
+    "client.CustomSkyboxWithoutVanillaSkyMixin",
     "client.ClientChunkCacheProfilerMixin",
-    "client.SectionCompilerProfilerMixin"
+    "client.SectionCompilerProfilerMixin",
+    "client.SeamPortalLevelEndMixin"
   ],
   "injectors": {
     "defaultRequire": 1

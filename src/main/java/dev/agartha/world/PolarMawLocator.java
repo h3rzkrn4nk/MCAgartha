@@ -38,10 +38,11 @@ public final class PolarMawLocator {
     /** Predictions queued per level at once; the rest are queued on later calls. */
     private static final int MAX_PENDING = 64;
     private static final long SALT = 0x6A09E667F3BCC909L;
+    private static final int DEFAULT_CHANCE = 360;
     /** Cache states: predicted from noise terrain, or confirmed against generated chunks. */
     private static final byte UNKNOWN = 0, PREDICTED_MAW = 1, PREDICTED_NONE = 2, MAW = 3, NONE = 4;
     /** Placement chance per dimension, set by each placed feature's polar_maw_chunk filter. */
-    private static final Map<String, Integer> CHANCES = new ConcurrentHashMap<>(Map.of("minecraft:overworld", 320));
+    private static final Map<String, Integer> CHANCES = new ConcurrentHashMap<>();
     private static final Map<ServerLevel, LevelCache> CACHES = new WeakHashMap<>();
     private static final ExecutorService PREDICTOR = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "Agartha Polar Compass");
@@ -68,7 +69,7 @@ public final class PolarMawLocator {
 
     /** The rate set by the dimension's {@code polar_maw_chunk} filter (1 chunk in this many). */
     public static int chance(ServerLevel level) {
-        return CHANCES.getOrDefault(level.dimension().identifier().toString(), 320);
+        return CHANCES.getOrDefault(level.dimension().identifier().toString(), DEFAULT_CHANCE);
     }
 
     public static boolean isMawChunk(long seed, int chunkX, int chunkZ, int chance) {
@@ -96,6 +97,7 @@ public final class PolarMawLocator {
         }
         long seed = level.getSeed();
         int rate = chance(level);
+        int previousRate = level.dimension().equals(AGARTHA) ? 356 : 320;
         int originX = from.getX() >> 4, originZ = from.getZ() >> 4;
         BlockPos best = null;
         long bestDistance = Long.MAX_VALUE, nearestUnknown = Long.MAX_VALUE;
@@ -133,11 +135,12 @@ public final class PolarMawLocator {
                 int dx = switch (edge) { case 0 -> -ring + step; case 1 -> ring; case 2 -> ring - step; default -> -ring; };
                 int dz = switch (edge) { case 0 -> -ring; case 1 -> -ring + step; case 2 -> ring; default -> ring - step; };
                 int chunkX = originX + dx, chunkZ = originZ + dz;
-                if (!isMawChunk(seed, chunkX, chunkZ, rate)) continue;
+                boolean candidate = isMawChunk(seed, chunkX, chunkZ, rate);
+                if (!candidate && !isMawChunk(seed, chunkX, chunkZ, previousRate)) continue;
                 int x = (chunkX << 4) + 8, z = (chunkZ << 4) + 8;
                 long ddx = x - from.getX(), ddz = z - from.getZ(), distance = ddx * ddx + ddz * ddz;
                 if (distance >= bestDistance) continue;
-                byte state = lookup(level, cache, chunkX, chunkZ, x, z);
+                byte state = lookup(level, cache, chunkX, chunkZ, x, z, candidate);
                 if (state == UNKNOWN) {
                     nearestUnknown = Math.min(nearestUnknown, distance);
                 } else if (state == MAW || state == PREDICTED_MAW) {
@@ -151,7 +154,7 @@ public final class PolarMawLocator {
 
     /** Cached state of a candidate, confirming it if its area has loaded and queueing a
      *  background prediction if it is unknown. */
-    private static byte lookup(ServerLevel level, LevelCache cache, int chunkX, int chunkZ, int x, int z) {
+    private static byte lookup(ServerLevel level, LevelCache cache, int chunkX, int chunkZ, int x, int z, boolean candidate) {
         long key = ChunkPos.pack(chunkX, chunkZ);
         byte state = cache.states().getOrDefault(key, UNKNOWN);
         if (state == MAW || state == NONE) return state;
@@ -160,6 +163,8 @@ public final class PolarMawLocator {
             cache.states().put(key, state);
             return state;
         }
+        // Old placement candidates can still contain a generated Maw in a loaded area.
+        if (!candidate) return NONE;
         if (state == UNKNOWN && cache.pending().size() < MAX_PENDING && cache.pending().add(key)) {
             PREDICTOR.execute(() -> {
                 try {

@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "agartha:polar_maw_chunk",
-      "chance": 320
+      "chance": 360
     },
     {
       "type": "minecraft:heightmap",

@@ -15,8 +15,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.StructureTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -32,9 +32,13 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             Registries.DIMENSION,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
-    private static final ResourceKey<Biome> FROSTSPIRE = ResourceKey.create(
+    public static final ResourceKey<Biome> FROSTSPIRE = ResourceKey.create(
             Registries.BIOME,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "frostspire_ranges")
+    );
+    public static final TagKey<Biome> OVERWORLD_MAW_BIOMES = TagKey.create(
+            Registries.BIOME,
+            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "overworld_polar_maws")
     );
     public static final int SMALL_OPENING_RADIUS = 2;
     public static final int LARGE_OPENING_RADIUS = 9;
@@ -119,21 +123,15 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos surface = new BlockPos(x, surfaceY - 1, z);
         var biome = level.getBiome(surface);
         if (surfaceY < 48 || surfaceY > level.getMaxY() - 8
+                || !(mirrored ? biome.is(FROSTSPIRE) : biome.is(OVERWORLD_MAW_BIOMES))
                 || isHighSurfaceOutlier(level, x, z, surfaceY)
                 || !level.getFluidState(surface).isEmpty()) {
             return false;
         }
 
-        if (mirrored) {
-            if (!biome.is(FROSTSPIRE)) {
-                return false;
-            }
-        } else {
+        if (!mirrored) {
             BlockPos spawn = level.getLevel().getLevelData().getRespawnData().pos();
             if (spawn.distToCenterSqr(x + 0.5, spawn.getY(), z + 0.5) < 512.0 * 512.0
-                    || biome.value().getBaseTemperature() > 0.3F
-                    || biome.is(BiomeTags.IS_OCEAN)
-                    || biome.is(BiomeTags.IS_RIVER)
                     || overlapsVillage(level, x, surfaceY, z)) {
                 return false;
             }
@@ -161,23 +159,15 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         }
         var generator = level.getChunkSource().getGenerator();
         var randomState = level.getChunkSource().randomState();
-        // Cheap pre-check before sampling terrain: in the overworld's multi-noise layout no
-        // biome with base temperature <= 0.3 sits above climate temperature 0.2.
-        if (!mirrored && randomState.sampler().sample(x >> 2, level.getSeaLevel() >> 2, z >> 2).temperature()
-                > net.minecraft.world.level.biome.Climate.quantizeCoord(0.2F)) {
-            return false;
-        }
         int surfaceY = generator.getFirstFreeHeight(x, z, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level, randomState);
         if (surfaceY < 48 || surfaceY > level.getMaxY() - 8) return false;
-        var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, (surfaceY - 1) >> 2, z >> 2, randomState.sampler());
+        BlockPos surface = new BlockPos(x, surfaceY - 1, z);
+        var biome = level.getBiomeManager().withDifferentSource(level::getUncachedNoiseBiome).getBiome(surface);
+        if (!(mirrored ? biome.is(FROSTSPIRE) : biome.is(OVERWORLD_MAW_BIOMES))) return false;
         // Surface water fails place()'s fluid check unless freeze_top_layer, which runs earlier
         // in the same step, has turned it to ice.
         if (generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState) != surfaceY
-                && !biome.value().coldEnoughToSnow(new BlockPos(x, surfaceY - 1, z), level.getSeaLevel())) {
-            return false;
-        }
-        if (mirrored ? !biome.is(FROSTSPIRE)
-                : biome.value().getBaseTemperature() > 0.3F || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER)) {
+                && !biome.value().coldEnoughToSnow(surface, level.getSeaLevel())) {
             return false;
         }
         int sampleCount = MAW_SURFACE_SAMPLE_RADIUS * 2 / MAW_SURFACE_SAMPLE_STEP + 1;
@@ -608,10 +598,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    /** Terrain heights around a Maw, from the noise terrain (before trees, ice spikes and the
-     *  Maw itself). Wall columns stop at their own ground: on a slope the downhill walls no
-     *  longer stand above the terrain, and uphill the cut above the Maw's centre height is
-     *  lined instead of left as bare soil. Columns are computed on first use and cached. */
+    /** Terrain heights around a Maw. Overworld walls follow the actual terrain before the
+     *  cut, including surface snow and ice. Agartha uses its noise heights. */
     private static final class Ground {
         /** Covers the widest Maw part: a Gape (up to 23 long, shifted 4) and its walls. */
         static final int RADIUS = 20;
@@ -635,14 +623,26 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         static Ground sample(WorldGenLevel level, int x, int z, int surfaceY) {
-            return new Ground(level, x, z, surfaceY);
+            Ground ground = new Ground(level, x, z, surfaceY);
+            if (level.getLevel().dimension().equals(Level.OVERWORLD)) {
+                for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+                    for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+                        ground.heights[heightIndex(dx, dz)] = groundSurfaceY(level, x + dx, z + dz);
+                    }
+                }
+            }
+            return ground;
         }
 
-        /** First free Y above the noise terrain at (x, z). */
+        private static int heightIndex(int dx, int dz) {
+            return (dx + RADIUS) * SIZE + dz + RADIUS;
+        }
+
+        /** First free Y above the sampled terrain at (x, z). */
         int at(int x, int z) {
             int dx = x - x0, dz = z - z0;
             if (Math.abs(dx) > RADIUS || Math.abs(dz) > RADIUS) return surfaceY;
-            int index = (dx + RADIUS) * SIZE + dz + RADIUS;
+            int index = heightIndex(dx, dz);
             if (heights[index] == Integer.MIN_VALUE) {
                 heights[index] = generator.getFirstFreeHeight(x, z, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                         heightAccessor, randomState);

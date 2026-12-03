@@ -71,15 +71,14 @@ final class CompassValidation {
         out.addProperty("site_acceptance", sites / (double) siteSamples);
         out.addProperty("maws_per_million_chunks", 1e6 * sites / (double) siteSamples / chance);
         if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
-            // Overworld Maws only form on cold land: density inside the terrain they can use.
+            // Measure density inside the snowy and icy biomes that can host a Maw.
             var generator = level.getChunkSource().getGenerator();
             var sampler = level.getChunkSource().randomState().sampler();
             int cold = 0, coldSites = 0;
             for (int i = 0; i < 400_000 && cold < 600; i++) {
                 int x = (random.nextInt(-3000, 3000) << 4) + 8, z = (random.nextInt(-3000, 3000) << 4) + 8;
                 var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, 80 >> 2, z >> 2, sampler);
-                if (biome.value().getBaseTemperature() > 0.3F || biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN)
-                        || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)) continue;
+                if (!biome.is(PolarMawFeature.OVERWORLD_MAW_BIOMES)) continue;
                 cold++;
                 if (PolarMawFeature.predictSite(level, x, z)) coldSites++;
             }
@@ -94,8 +93,8 @@ final class CompassValidation {
             int frost = 0, frostSites = 0;
             for (int i = 0; i < 400_000 && frost < 600; i++) {
                 int x = (random.nextInt(-3000, 3000) << 4) + 8, z = (random.nextInt(-3000, 3000) << 4) + 8;
-                if (!generator.getBiomeSource().getNoiseBiome(x >> 2, 130 >> 2, z >> 2, sampler).getRegisteredName()
-                        .equals("agartha:frostspire_ranges")) continue;
+                if (!generator.getBiomeSource().getNoiseBiome(x >> 2, 130 >> 2, z >> 2, sampler)
+                        .is(PolarMawFeature.FROSTSPIRE)) continue;
                 frost++;
                 if (PolarMawFeature.predictSite(level, x, z)) frostSites++;
             }
@@ -110,7 +109,13 @@ final class CompassValidation {
         int predictedYes = 0, confirmedYes = 0, predictedNo = 0, falseNegatives = 0;
         JsonArray protrusions = new JsonArray();
         JsonArray misses = new JsonArray();
-        int oc = origin.getX() >> 4, oz = origin.getZ() >> 4;
+        BlockPos generationOrigin = origin;
+        if (level.dimension().identifier().getPath().equals("agartha")) {
+            var frostspire = level.findClosestBiome3d(biome -> biome.is(PolarMawFeature.FROSTSPIRE),
+                    origin.atY(130), 24_000, 64, 32);
+            if (frostspire != null) generationOrigin = frostspire.getFirst();
+        }
+        int oc = generationOrigin.getX() >> 4, oz = generationOrigin.getZ() >> 4;
         for (int r = 0; r <= 160 && (predictedYes < samples || predictedNo < samples); r++) {
             for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
