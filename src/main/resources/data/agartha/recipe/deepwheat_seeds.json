@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:deepwheat"
+  ],
+  "result": {
+    "id": "agartha:deepwheat_seeds",
+    "count": 2
+  }
+}

@@ -71,8 +71,9 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         return family;
     }
 
-    /** A leyline marker within 4 blocks, in the origin's own chunk (no neighbour reads). */
+    /** On a leyline, or a leyline marker within 4 blocks in the origin's own chunk (no neighbour reads). */
     private static boolean nearMarker(WorldGenLevel level, BlockPos origin) {
+        if (Leylines.forSeed(level.getSeed()).strength(origin.getX() + 0.5, origin.getZ() + 0.5) > 0.4) return true;
         int bx=origin.getX() & ~15, bz=origin.getZ() & ~15;
         for (int dx=-4; dx<=4; dx++) for (int dz=-4; dz<=4; dz++) {
             int x=origin.getX()+dx,z=origin.getZ()+dz;

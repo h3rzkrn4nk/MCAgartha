@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:deep_bread"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_deepwheat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:deepwheat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_deepwheat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:deep_bread"
+    ]
+  }
+}

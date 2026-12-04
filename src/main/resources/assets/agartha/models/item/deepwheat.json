@@ -1,1 +1,6 @@
-{ "parent": "agartha:block/deepwheat_stage0" }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/deepwheat"
+  }
+}

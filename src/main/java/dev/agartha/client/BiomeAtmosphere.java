@@ -60,6 +60,13 @@ public final class BiomeAtmosphere {
                 )
         );
         event.registerSpriteSet(
+                AgarthaParticles.LEYLINE_SPARK.get(),
+                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
+                        level, x, y, z, xd, yd, zd, sprites, random,
+                        0xE6C8FF, 0x7FE0D2, -0.004F, 34, 0.08F, 0.06F
+                )
+        );
+        event.registerSpriteSet(
                 AgarthaParticles.VRIL_SPLASH.get(),
                 sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
                         level, x, y, z, xd, yd, zd, sprites, random,
@@ -124,9 +131,10 @@ public final class BiomeAtmosphere {
                 }
             }
             case "hot_springs" -> {
-                if (tick % 20 == 0) {
+                if (tick % 6 == 0) {
                     spawnPoolSteam(level, player, random);
                 }
+                spawnSpringSurface(level, player, random);
             }
             default -> {
             }
@@ -221,6 +229,30 @@ public final class BiomeAtmosphere {
                 0.015 + random.nextDouble() * 0.02,
                 (random.nextDouble() - 0.5) * 0.02
         );
+    }
+
+    /** Steam wisps, bubbles and the odd splash across hot-spring water surfaces. */
+    private static void spawnSpringSurface(ClientLevel level, Player player, RandomSource random) {
+        for (int attempt = 0; attempt < 6; attempt++) {
+            int x = (int) Math.floor(player.getX()) + random.nextInt(29) - 14;
+            int z = (int) Math.floor(player.getZ()) + random.nextInt(29) - 14;
+            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
+            BlockPos water = top.below();
+            if (!level.getFluidState(water).is(FluidTags.WATER) || !level.getBlockState(top).isAir()
+                    || Math.abs(top.getY() - player.getY()) > 12) {
+                continue;
+            }
+            double px = x + random.nextDouble(), pz = z + random.nextDouble();
+            int roll = random.nextInt(10);
+            if (roll < 6) {
+                level.addParticle(ParticleTypes.WHITE_SMOKE, px, top.getY() + 0.1, pz,
+                        0.0, 0.015 + random.nextDouble() * 0.02, 0.0);
+            } else if (roll < 9) {
+                level.addParticle(ParticleTypes.BUBBLE_POP, px, top.getY() - 0.05, pz, 0.0, 0.02, 0.0);
+            } else {
+                level.addParticle(ParticleTypes.SPLASH, px, top.getY(), pz, 0.0, 0.0, 0.0);
+            }
+        }
     }
 
     private static void spawnPoolSteam(ClientLevel level, Player player, RandomSource random) {

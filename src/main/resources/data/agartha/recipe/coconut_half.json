@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:coconut"
+  ],
+  "result": {
+    "id": "agartha:coconut_half",
+    "count": 2
+  }
+}

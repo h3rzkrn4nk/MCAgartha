@@ -15,6 +15,7 @@ Edit the JSON files under `src/main/resources/data/agartha/` and test the result
 | Cave placement and size | `worldgen/density_function/final_density.json` and `worldgen/noise/cave_chambers.json` | The cave noise range, its `xz_scale`/`y_scale`, and the chamber noise settings control cave openings and chamber scale. |
 | Underground biome coverage | `dimension/agartha.json` and the configured carvers | The `depth`, `weirdness`, and `continentalness` ranges for `agartha:azure_caverns`, `agartha:dreaming_deep`, and `agartha:understory` control where those biomes are selected; the carver Y ranges (`azure_caverns` 55–95, `dreaming_deep_vaults` 30–75, `understory_caverns` 5–40) set the hard carved bounds. |
 | Ocean floor shape | `worldgen/density_function/ocean_bathymetry.json` and `shallow_ocean_floor.json` | Surface-height formulas for ocean terrain; this changes depth/shape, not the biome's climate range. |
+| Volcano scale | `src/main/java/dev/agartha/world/VolcanoConeDensity.java` | Inland Volcano cones and Volcanic Beach/Cliffs cinder cones have separate size profiles. Coastal cones are about 14–35 blocks in radius and 20–33 blocks tall before shrinking to fit biome edges. |
 
 ## Changing biome coverage
 

@@ -165,11 +165,13 @@ public class AgarthaClient {
         // Distant Horizons draws terrain far past the vanilla render distance and manages
         // fog itself; biome fog pulled in to the vanilla distance hid its LODs behind a wall
         // of fog. With DH the biome fog keeps its colour but not its distance.
-        if (!AgarthaConfig.biomeFog() || DISTANT_HORIZONS) {
+        // Hazy biomes are the exception: their fog is the biome, so it keeps its distance
+        // under DH too (shader packs read these as fogStart/fogEnd).
+        if (!AgarthaConfig.biomeFog()) {
             return;
         }
         AgarthaBiomeVisuals visuals = visualsAt(event);
-        if (visuals == null) {
+        if (visuals == null || (DISTANT_HORIZONS && !dev.agartha.client.compat.ShaderBiomeFog.FOGGY.contains(visuals.id()))) {
             return;
         }
 

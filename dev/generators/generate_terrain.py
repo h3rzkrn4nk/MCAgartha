@@ -115,10 +115,11 @@ volcano_region=mul(band(T,.64,1,.08),mul(band(H,-1,.25,.1),
     mul(band(C,0,1,.1),mul(band(E,-1,-.05,.1),band(W,-.4,.6,.1)))))
 apron=mul(.96,op('max',ref('volcano_blend'),volcano_region))
 landforms=ref('wetland_surface')
-# Rare pointed stratovolcanoes rise from the even apron. The cone samples climate at
-# candidate centres, so its inputs must be pure noise (no cache_column nodes).
+# Rare pointed stratovolcanoes rise from the even apron; the density function makes
+# volcanic-coast cones much smaller. It samples climate at candidate centres, so inputs
+# must be pure noise (no cache_column nodes).
 # The cone asks the biome source itself (Volcano mostly wins by nearest-climate
-# fallback outside its declared ranges), from raw climate noises sampled at its centre.
+# fallback outside its declared ranges; coast hosts are explicit), from raw climate noises.
 climate={k:noise(n) for k,n in [('temperature','temperature'),('humidity','vegetation'),
     ('continentalness','continentalness'),('erosion','erosion'),('weirdness','ridges')]}
 cone={'type':'agartha:volcano_cone','climate':climate,'jitter':ref('volcano_jitter'),

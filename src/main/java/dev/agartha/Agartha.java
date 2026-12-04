@@ -60,6 +60,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.LeylineParticles::onPlayerTick);
         dev.agartha.item.VaelWingAnvil.register();
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class,
             event -> WorldgenProfiler.onServerTickPre());

@@ -7,7 +7,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -126,6 +128,11 @@ public final class AgarthaBlocks {
             AgeSevenCropBlock::new,
             properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
     );
+    /** Plants deepwheat; also what a crop drops alongside the harvested deepwheat. */
+    public static final DeferredItem<BlockItem> DEEPWHEAT_SEEDS = ITEMS.registerItem(
+            "deepwheat_seeds",
+            properties -> new BlockItem(DEEPWHEAT.get(), properties.useItemDescriptionPrefix())
+    );
     public static final DeferredBlock<CropBlock> DREAMROOT = BLOCKS.registerBlock(
             "dreamroot",
             AgeThreeCropBlock::new,
@@ -193,7 +200,6 @@ public final class AgarthaBlocks {
         registerItem("glow_fungi", GLOW_FUNGI);
         registerItem("healing_herbs", HEALING_HERBS);
         registerItem("giant_fern", GIANT_FERN);
-        registerItem("deepwheat", DEEPWHEAT);
         registerItem("dreamroot", DREAMROOT);
         registerItem("lanternfruit", LANTERNFRUIT);
         registerOreBlocks();
@@ -484,6 +490,11 @@ public final class AgarthaBlocks {
         @Override
         protected IntegerProperty getAgeProperty() {
             return BlockStateProperties.AGE_7;
+        }
+
+        @Override
+        protected ItemLike getBaseSeedId() {
+            return DEEPWHEAT_SEEDS.get();
         }
 
         @Override

@@ -24,7 +24,8 @@ Agartha is playable as a Pre-Alpha world-generation and traversal project. The m
 Current implementation:
 
 - Dimension, crossing, Maw generation, return attachment, and companion/elytra transfer paths
-- Polar Compass that points to the nearest Polar Maw, and Vael tool, armour, smelting and wood recipes
+- Polar Compass that points to the nearest Polar Maw, and Vael tool, armour, smelting and wood recipes.
+  Vael axes, hoes and shovels support their vanilla right-click actions.
 - Winged Vael Chestplate (a Vael chestplate crafted with an elytra), and enchanted Vael gear that glows
 - Custom surface and cave terrain with climate-based biome selection and separate ocean/coast/inland routing
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
@@ -89,9 +90,9 @@ Agartha is a hollow tropical inner world beneath the polar ice. Travel outward f
 | Cold surface | Frostspire Ranges, Frost Heath, Auroral Den, Alpine Meadows, Jagged Peaks |
 | Temperate forests | Mistwood, Foggy Hills, Mystic Grove, Lush Forest, Woodland Edge |
 | Warm jungles | Tropics, Verdant Canopy |
-| Shores and beaches | Tropics Beach, Volcanic Beach, Snowy Beach, Sunlit Shallows, Reefstrand, Stony Shore |
+| Shores and beaches | Tropics Beach, Volcanic Beach (cinder cones), Snowy Beach, Sunlit Shallows, Reefstrand, Stony Shore |
 | Oceans | Coral Reef, Warm Ocean, Deep Ocean, Ocean Shelf, Icy Seas, Kelp Forest |
-| Cliffs | Cliffs, Snowy Cliffs, Volcanic Cliffs, Tropics Cliffs |
+| Cliffs | Cliffs, Snowy Cliffs, Volcanic Cliffs (cinder cones), Tropics Cliffs |
 | Inland highlands | Cloudbreak Highlands, Crystal Highlands, Windward Steppe, Ominous Woods, Inland Jagged Peaks |
 | Wetlands | Sadistic Swamp, Sadistic Swamp Hills, Hot Springs |
 | Hot and volcanic | Sunscorch Scrub, Ember Basin, Ember Canyon, Volcano |
@@ -155,7 +156,7 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 
 ## Shaderpacks
 
-Tested  with complimentory reimagined. Glowing ores and waving textures work. The custom skybox andcorrect day/night cycle/lighting may or may not load in other shaderpacks.
+Tested  with complimentory reimagined. Glowing ores and waving textures work. The custom skybox andcorrect day/night cycle/lighting and the maw portal **should** work in any shader pack, a few representative shader packs have been briefly tested.
 
 ### Worldgen screenshots
 

@@ -3,6 +3,47 @@
 All notable changes to Agartha: The Hollow Realm are listed here.
 Versions follow `0.x.y` until 1.0; jar names include the Minecraft version.
 
+## [0.1.2.0-pre-alpha] - 2026-12-04
+
+Leylines across Agartha, deepwheat farming and new foods, shader-pack fog for Agartha's
+hazy biomes, livelier hot springs, far more varied volcanoes, and vanilla right-click
+actions for Vael tools. **Use a fresh world** to see the
+world generation changes (leylines, volcanoes, loot): existing chunks are not regenerated.
+
+### Added
+
+- **Leylines**: a seed-hashed network of nodes linked by lines across Agartha. Along a line,
+  glowing flora grows thicker, sun inlays and Vril crystal surface, and trees and Understory
+  roots turn Vael-laced more often; each node holds a standing-stone ring around a Vril well.
+  Violet sparks drift up from lines near the player.
+- **Deepwheat farming and new foods.** Deepwheat Seeds plant the crop; harvested Deepwheat is
+  a separate item. Three deepwheat in a row bake **Deep Bread** (6 hunger, 0.7 saturation),
+  and one deepwheat crafts into 2 seeds. A coconut splits into 2 edible **Coconut Halves**
+  (3 hunger). All four items have dark violet textures, and each recipe unlocks in the
+  recipe book.
+- **Shader packs keep biome fog** in the Dreaming Deep, Dreaming Expanse, Azure Caverns,
+  Mistwood and Foggy Hills. Each biome's fog colour and distance reach the pack, and blend
+  smoothly between biomes. These biomes also keep their fog distance with Distant Horizons.
+  Packs that fade fog through the Darkness effect fade to black rather than the biome colour.
+- **Hot springs are livelier.** Pool steam rises about three times as often, and open spring
+  water steams, bubbles and splashes around the player.
+
+### Fixed
+
+- Fully grown deepwheat drops deepwheat and 0–3 seeds (more with Fortune), like wheat;
+  unripe deepwheat drops one seed. Deepwheat items in existing worlds become harvested
+  deepwheat, which no longer plants.
+- Coconut clusters drop 1–3 coconuts.
+- Vael axes strip logs and scrape/wax-remove blocks, Vael hoes till soil, and Vael shovels
+  flatten dirt or extinguish campfires, like their vanilla counterparts.
+
+### Changed
+
+- Volcanoes hosted by Volcanic Beach and Volcanic Cliffs are now small cinder cones
+  (roughly 14–35 blocks in radius and 20–33 blocks tall before biome-edge shrinking).
+- Volcano-biome cones now vary much more: small cinder cones, mid-sized cones and giants up to
+  1.3× the old reference size, some broad and squat, some giants with wide calderas.
+
 ## [0.1.2-pre-alpha] - 2026-12-03
 
 Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
