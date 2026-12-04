@@ -95,6 +95,40 @@ public final class VrilBalance {
     /** How close to a kindled Wayshrine a player must be to save (or clear) a spell slot. */
     public static final int SHRINE_SAVE_RADIUS = 6;
 
+    // ---- Wayfarer Path (design §6, §8) ----
+
+    /** Air-dash: the fastest launch speed in blocks per tick, whatever Power multiplies it to, and
+     *  the steepest climb (the vertical part of the launch, blocks per tick). */
+    public static final float DASH_MAX_SPEED = 2.2F;
+    public static final float DASH_MAX_RISE = 0.9F;
+    /** Glide: the slowest a glider falls (blocks per tick) and how hard it drifts toward where it
+     *  looks each tick, up to {@link #GLIDE_MAX_DRIFT} blocks per tick across the ground. */
+    public static final double GLIDE_FALL_SPEED = 0.12;
+    public static final double GLIDE_DRIFT = 0.02;
+    public static final double GLIDE_MAX_DRIFT = 0.55;
+    /** Wayfarer's Satchel: slots per Wayfarer tier (9, 18, 27); tier 3 arrives with Phase 6. */
+    public static final int SATCHEL_SLOTS_PER_TIER = 9;
+    public static final int SATCHEL_MAX_SLOTS = 27;
+    /** The corruption stage (Hollowing) at which the Satchel closes. The prototype caps corruption
+     *  below stage two, so this cannot happen yet; the rule is in place for Phase 6. */
+    public static final int SATCHEL_CLOSED_STAGE = 3;
+    /** Vril Steed: Vril drawn from its rider or summoner each second it stays, and how far (blocks)
+     *  it may be from its summoner before it fades. */
+    public static final float STEED_UPKEEP_PER_SECOND = 0.4F;
+    /** Vril Steed: ground speed (a fast horse is about 0.34) and the slowest it sinks when gliding
+     *  after a jump or off a ledge (blocks per tick; Glide is 0.12). */
+    public static final double STEED_SPEED = 0.4;
+    public static final double STEED_GLIDE_FALL_SPEED = 0.1;
+    public static final double STEED_LEASH_RANGE = 48.0;
+
+    /** Spirit Skiff: Vril the bound wisp takes to call the Skiff. */
+    public static final float SKIFF_CALL_COST = 5F;
+
+    /** Satchel slots at Wayfarer {@code tier}: 0 unawakened, then 9 per tier up to 27. */
+    public static int satchelSlots(int tier) {
+        return Math.clamp((long) SATCHEL_SLOTS_PER_TIER * Math.max(0, tier), 0, SATCHEL_MAX_SLOTS);
+    }
+
     private VrilBalance() {
     }
 

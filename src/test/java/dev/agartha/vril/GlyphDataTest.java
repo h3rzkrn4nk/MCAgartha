@@ -35,9 +35,25 @@ class GlyphDataTest {
         return out;
     }
 
-    @Test void prototypeShipsSixToEightGlyphs() throws IOException {
-        int count = glyphs().size();
-        assertTrue(count >= 6 && count <= 8, "phase 4 targets 6-8 glyphs, found " + count);
+    /** The Wayfarer glyphs, brought forward from phase 6 with the Vril Steed (phase 5). */
+    private static final java.util.Set<String> WAYFARER_GLYPHS = java.util.Set.of("dash", "glide", "satchel", "steed");
+
+    @Test void prototypeShipsSixToEightGlyphsPlusTheWayfarers() throws IOException {
+        Map<Identifier, Glyph> glyphs = glyphs();
+        long core = glyphs.values().stream().filter(g -> g.path() != VrilPath.WAYFARER).count();
+        assertTrue(core >= 6 && core <= 8, "phase 4 targets 6-8 glyphs, found " + core);
+        java.util.Set<String> wayfarer = new java.util.TreeSet<>();
+        glyphs.forEach((id, g) -> { if (g.path() == VrilPath.WAYFARER) wayfarer.add(id.getPath()); });
+        assertEquals(new java.util.TreeSet<>(WAYFARER_GLYPHS), wayfarer);
+    }
+
+    @Test void wayfarerGlyphsAreSelfSpells() throws IOException {
+        for (Map.Entry<Identifier, Glyph> e : glyphs().entrySet()) {
+            if (e.getValue().path() != VrilPath.WAYFARER) continue;
+            assertEquals(Glyph.Kind.EFFECT, e.getValue().kind(), e.getKey().toString());
+            assertEquals(List.of(glyph("self")), e.getValue().forms(), e.getKey() + " is cast on yourself");
+        }
+        assertEquals(2, glyphs().get(glyph("steed")).tier(), "the Vril Steed is Wayfarer tier 2 (design §8)");
     }
 
     @Test void everyGlyphIsImplementedAndConsistent() throws IOException {
@@ -66,8 +82,8 @@ class GlyphDataTest {
         assertEquals(List.of(), problems);
     }
 
-    @Test void bothPrototypePathsHaveTierOneAndTwoGlyphs() throws IOException {
-        for (VrilPath path : List.of(VrilPath.KEEPER, VrilPath.HOLLOW)) {
+    @Test void everyPathHasTierOneAndTwoGlyphs() throws IOException {
+        for (VrilPath path : VrilPath.AWAKENABLE) {
             for (int tier = 1; tier <= 2; tier++) {
                 int t = tier;
                 assertTrue(glyphs().values().stream().anyMatch(g -> g.path() == path && g.tier() == t),
@@ -126,5 +142,16 @@ class GlyphDataTest {
         assertEquals(List.of(glyph("heal"), glyph("light")), Spells.lessonPool(glyphs, keeper));
         keeper.learn(glyph("light"));
         assertEquals(List.of(glyph("heal"), glyph("power"), glyph("projectile"), glyph("ward")), Spells.lessonPool(glyphs, keeper));
+
+        // Wayfarer: every Wayfarer effect is cast on yourself, so Self comes first, then a tier 1
+        // Effect (the Steed waits for tier 2), then anything left.
+        VrilData wayfarer = new VrilData();
+        wayfarer.awaken(VrilPath.WAYFARER);
+        assertEquals(List.of(glyph("self")), Spells.lessonPool(glyphs, wayfarer));
+        wayfarer.learn(glyph("self"));
+        assertEquals(List.of(glyph("dash"), glyph("glide"), glyph("satchel")), Spells.lessonPool(glyphs, wayfarer));
+        wayfarer.learn(glyph("dash"));
+        assertEquals(List.of(glyph("glide"), glyph("power"), glyph("projectile"), glyph("satchel"), glyph("steed")),
+                Spells.lessonPool(glyphs, wayfarer));
     }
 }

@@ -33,11 +33,14 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Forms and effects are implemented by glyph id path: forms {@code self} and
  * {@code projectile}; effects {@code light}, {@code heal}, {@code ward}, {@code shadow} and
- * {@code drain}. A glyph registered by data without an implementation is refused, never cast.
+ * {@code drain}, and the Wayfarer's {@code dash}, {@code glide}, {@code satchel} and
+ * {@code steed} (Self only). A glyph registered by data without an implementation is refused,
+ * never cast.
  */
 public final class Spells {
     public static final Set<String> FORMS = Set.of("self", "projectile");
-    public static final Set<String> EFFECTS = Set.of("light", "heal", "ward", "shadow", "drain");
+    public static final Set<String> EFFECTS = Set.of("light", "heal", "ward", "shadow", "drain",
+            "dash", "glide", "satchel", "steed");
     /** Ward reaches allies within this many blocks of a self-cast. */
     private static final double WARD_RING_RADIUS = 4.0;
 
@@ -172,6 +175,11 @@ public final class Spells {
         ServerLevel level = player.level();
         VrilData data = data(player);
         long now = level.getGameTime();
+        // Casting Steed while a steed is out only sends it away: no Vril, no cooldown.
+        if (ids.size() >= 2 && ids.get(1).getPath().equals("steed") && ids.get(1).getNamespace().equals(dev.agartha.Agartha.MOD_ID)
+                && dev.agartha.entity.VrilSteed.dismissAll(level, player) > 0) {
+            return true;
+        }
         if (ids.size() >= 2 && now < data.cooldownUntil(ids.get(1))) return false;
         Optional<Registry<Glyph>> registry = glyphs(level);
         if (registry.isEmpty()) return false;
@@ -248,6 +256,14 @@ public final class Spells {
                 player.addEffect(new MobEffectInstance(AgarthaMagic.LANTERN_GLOW, duration, 0, false, false, true));
             }
             case "heal" -> heal(player, magnitude);
+            case "dash" -> dash(player, magnitude);
+            case "glide" -> {
+                int duration = seconds(magnitude);
+                player.removeEffect(AgarthaMagic.GLIDE);
+                player.addEffect(new MobEffectInstance(AgarthaMagic.GLIDE, duration, 0, false, false, true));
+            }
+            case "satchel" -> Satchel.open(player);
+            case "steed" -> dev.agartha.entity.VrilSteed.summon(level, player);
             case "ward" -> {
                 int duration = seconds(magnitude);
                 for (LivingEntity ally : level.getEntitiesOfClass(LivingEntity.class,
@@ -284,6 +300,21 @@ public final class Spells {
         level.sendParticles(particleFor(effect), at.x, at.y, at.z, 12, 0.25, 0.25, 0.25, 0.02);
     }
 
+    /** Air-dash: launches the caster where they look, on the ground or in the air. The launch
+     *  replaces most of their current motion and forgives the fall so far. */
+    private static void dash(ServerPlayer player, float magnitude) {
+        double speed = Math.min(magnitude, VrilBalance.DASH_MAX_SPEED);
+        Vec3 look = player.getLookAngle();
+        double rise = Math.clamp(look.y * speed, -VrilBalance.DASH_MAX_RISE * 0.5, VrilBalance.DASH_MAX_RISE);
+        // A dash along the ground still lifts a little, so it clears a step instead of scraping.
+        if (player.onGround()) rise = Math.max(rise, 0.3);
+        Vec3 horizontal = new Vec3(look.x, 0, look.z);
+        horizontal = horizontal.lengthSqr() < 1.0E-6 ? Vec3.ZERO : horizontal.normalize().scale(speed);
+        player.setDeltaMovement(player.getDeltaMovement().scale(0.2).add(horizontal.x, rise, horizontal.z));
+        player.hurtMarked = true; // sends the new motion to the client, which moves the player
+        player.resetFallDistance();
+    }
+
     /** Heals {@code amount} health over time: Mending heals 1 per {@link VrilEffects.Mending#INTERVAL} ticks. */
     private static void heal(LivingEntity target, float amount) {
         int interval = VrilEffects.Mending.INTERVAL;
@@ -311,7 +342,8 @@ public final class Spells {
         return switch (effect) {
             case "light" -> AgarthaMagic.SPELL_LIGHT.get();
             case "heal" -> AgarthaMagic.SPELL_HEAL.get();
-            case "ward" -> AgarthaMagic.SPELL_WARD.get();
+            case "ward", "dash", "glide", "steed" -> AgarthaMagic.SPELL_WARD.get();
+            case "satchel" -> AgarthaMagic.SPELL_LIGHT.get();
             default -> AgarthaMagic.SPELL_SHADOW.get();
         };
     }
@@ -345,6 +377,7 @@ public final class Spells {
         if (data.awakened(path)) return;
         data.awaken(path);
         player.sendSystemMessage(Component.translatable("message.agartha.path.awakened." + path.getSerializedName()));
+        dev.agartha.quest.QuestEvents.pathAwakened(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
                 0.6F, 0.7F);
         grantUnlocked(player);
@@ -359,12 +392,23 @@ public final class Spells {
         grantUnlocked(player);
     }
 
-    /** The Kindling completed for this caster: attune. (Paths are awakened in the shrine's dialog.) */
-    static void onKindling(ServerPlayer player, int attunement) {
+    /** The Kindling of the Wayshrine at {@code shrine} completed for this caster: attune, and count
+     *  the shrine toward the chapter 3 quest. (Paths are awakened in the shrine's dialog.) */
+    static void onKindling(ServerPlayer player, int attunement, ServerLevel level, net.minecraft.core.BlockPos shrine) {
         VrilData data = data(player);
         data.recordKindling();
+        boolean newShrine = data.recordKindledShrine(level.dimension().identifier(), shrine.asLong());
         player.sendSystemMessage(Component.translatable("message.agartha.ritual.kindled"));
+        // Chapter 3 asks for different Wayshrines: say whether this one counted, until it is done.
+        int needed = dev.agartha.quest.Journal.SHRINES_FOR_THREE_FLAMES;
+        int count = data.kindledShrineCount();
+        if (newShrine && count <= needed) {
+            player.sendSystemMessage(Component.translatable("message.agartha.ritual.new_shrine", count, needed));
+        } else if (!newShrine && count < needed) {
+            player.sendSystemMessage(Component.translatable("message.agartha.ritual.same_shrine", count, needed));
+        }
         attune(player, attunement);
+        dev.agartha.quest.QuestEvents.wayshrineKindled(player, data.kindledShrineCount());
     }
 
     // ---- Wayshrine progression (the caller checks the player is at a kindled shrine) ----
@@ -476,6 +520,32 @@ public final class Spells {
     }
 
     /** Teaches one random glyph from {@link #lessonPool}; returns it, or null if there is none. */
+    /**
+     * A Vael glyph scroll (found at Wayshrine sites, given by Elder Ilsa): one lesson from the same
+     * pool a kindled Wayshrine teaches from, free of attunement. Unreadable before any Path is
+     * awake. Returns the glyph learned, or null (and says why).
+     */
+    public static @Nullable Identifier learnFromScroll(ServerPlayer player) {
+        Optional<Registry<Glyph>> registry = glyphs(player.level());
+        if (registry.isEmpty()) return null;
+        VrilData data = data(player);
+        if (!data.awakened(VrilPath.NONE)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.unreadable"));
+            return null;
+        }
+        List<Identifier> pool = lessonPool(registry.get(), data);
+        if (pool.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.nothing"));
+            return null;
+        }
+        Identifier id = pool.get(player.getRandom().nextInt(pool.size()));
+        data.learn(id);
+        player.sendSystemMessage(Component.translatable("message.agartha.glyph.learned",
+                Component.translatable(glyphKey(id))));
+        sync(player);
+        return id;
+    }
+
     public static @Nullable Identifier learnAtShrine(ServerPlayer player) {
         Optional<Registry<Glyph>> registry = glyphs(player.level());
         if (registry.isEmpty()) return null;

@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
  * Vril mob effects. Ward (Keeper tier 2) cuts incoming damage; Mending is the Heal spell's healing;
+ * Glide (Wayfarer) slows a fall and drifts the glider where they look;
  * Lantern Glow marks a self-cast Light (so it shows, with its time left, among the player's effects);
  * Touched marks corruption stage one and has no behaviour of its own (its whispers and overlay are
  * client-side). Icons come from
@@ -26,6 +27,41 @@ public final class VrilEffects {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(VrilEffects::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(VrilEffects::tickGlide);
+    }
+
+    /**
+     * Glide, each tick on both sides. A player moves themselves, so the client slows the fall of
+     * its own player and drifts them where they look; the server, which never sees that motion
+     * change, forgives the fall instead. Grounded, swimming, flying or riding gliders are left alone.
+     */
+    public static void tickGlide(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        net.minecraft.world.entity.player.Player player = event.getEntity();
+        if (!player.hasEffect(AgarthaMagic.GLIDE) || player.onGround() || player.isInWater()
+                || player.isFallFlying() || player.getAbilities().flying || player.isPassenger()) {
+            return;
+        }
+        if (!player.level().isClientSide()) {
+            player.resetFallDistance();
+            return;
+        }
+        if (!player.isLocalPlayer()) return;
+        net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
+        if (motion.y >= -dev.agartha.vril.VrilBalance.GLIDE_FALL_SPEED) return;
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+        double lx = look.x, lz = look.z, len = Math.sqrt(lx * lx + lz * lz);
+        double dx = motion.x, dz = motion.z;
+        if (len > 1.0E-4) {
+            dx += lx / len * dev.agartha.vril.VrilBalance.GLIDE_DRIFT;
+            dz += lz / len * dev.agartha.vril.VrilBalance.GLIDE_DRIFT;
+        }
+        double across = Math.sqrt(dx * dx + dz * dz);
+        if (across > dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT) {
+            dx *= dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT / across;
+            dz *= dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT / across;
+        }
+        player.setDeltaMovement(dx, -dev.agartha.vril.VrilBalance.GLIDE_FALL_SPEED, dz);
+        player.resetFallDistance();
     }
 
     /** A mob effect with no tick behaviour. */

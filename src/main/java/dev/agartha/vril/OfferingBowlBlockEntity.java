@@ -267,7 +267,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             serverLevel.playSound(null, shrine, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.0F);
             serverLevel.playSound(null, shrine, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
             serverLevel.playSound(null, shrine, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
-            Spells.onKindling(player, r.attunement());
+            Spells.onKindling(player, r.attunement(), serverLevel, shrine);
             int left = VrilBalance.kindlingsLeft(kindlings, below.getValue(WayshrineBlock.LIMIT));
             player.sendSystemMessage(left == 0
                     ? Component.translatable("message.agartha.ritual.last_kindling")

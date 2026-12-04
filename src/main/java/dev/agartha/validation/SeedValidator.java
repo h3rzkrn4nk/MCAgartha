@@ -115,6 +115,7 @@ public final class SeedValidator {
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));

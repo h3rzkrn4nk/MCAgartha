@@ -5,13 +5,106 @@ Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) 
 jar names include the Minecraft version. Development builds on the `alpha` branch are named
 `alpha-0.x.y-dev`.
 
+## [alpha-0.2.2-dev] 
+
+**Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):
+a questslice of chapter 3 "The Keepers", the first creatures/mobs, two structures, the Wayfarer Path and two mounts. Structures are placeholders for now.
+It is still being playtested; use a fresh world. The magic guide
+([docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md)) covers the Wayfarer
+Path and Glyph Scrolls.
+
+### Added
+
+#### Questslice of Chapter 3: The Keepers
+
+- **Elder Ilsa**, the first Vael NPC, waits on level ground beside the hub Maw the first time
+  you arrive in Agartha (she comes back if she goes missing). Talking to her opens a dialog
+  with her portrait and numbered choices; she explains the chapter, points the way to the
+  nearest Wayshrine site, and answers questions about the Hollowed.
+- The chapter: meet Ilsa, craft the Spiritwood Staff, kindle a first Wayshrine, awaken a Path,
+  kindle three different shrines, and return to her for the **Spirit Skiff**. Progress is kept in
+  advancements (a new "The Keepers" tab, with hidden discoveries). After each Kindling a message
+  says how many different shrines count so far, or that this one was already kindled.
+- **Journal** (`J`): a book with tabs (The Keepers, Discoveries) like the Wayshrine dialog. The
+  left page lists the steps up to the current goal and your discoveries, a page at a time; click
+  any entry, finished ones too, to read its page on the right, with live progress for "Three
+  Flames".
+- NPCs and their dialogue are data (`data/agartha/agartha/npc/`, `dialogue/`) with conditions
+  and actions; the server checks every choice.
+
+#### Creatures
+
+- **Spirit deer**, rare and solitary, in the Mistwood and the Foggy Hills. Shy and quick: they
+  flee sprinting players and anyone who hurt them. Feed one Deepwheat or a Spirit Bloom from your
+  hand and it leads you to the nearest Vael Wayshrine site (up to about 512 blocks away),
+  floating fast over drops, cliffs and water on a trail of light while you keep up. Offer it
+  anything else and it tells you what it eats. Caught under an overhang, it turns
+  see-through and passes through the rock. They drop **Spirit Hide**, rarely a
+  spirit bloom.
+- **The Hollowed**, emptied Vael, in the dark of the Hollowbone biomes. They smell Vril from
+  32 blocks away and walk toward anyone carrying 10 or more. Each hit leaves 1% corruption.
+  They drop bones and sometimes a Hollowbone Shard.
+- Models and textures are placeholders; sounds are pitched vanilla sounds.
+
+#### Structures
+
+- **Vael Wayshrine site**, small and common on dry, level land away from leyline nodes: a dormant
+  Wayshrine with its bowl, four unlit candles and a charged crystal already set out, and a
+  Keeper's cache (Raw Vael, Deepwheat for a spirit deer, candles, often flint and steel and a Vril
+  crystal, sometimes a Glyph Scroll, and a note). Everything needed for a first Kindling.
+- **Abandoned Vael Outpost**, rarer and always off the leylines: a spiritwood lodge with a cold
+  stove, a cache, a duty roster and deepwheat seeds.
+- **Glyph Scroll**: teaches a glyph from your Paths for free, without a shrine lesson. Found in
+  site caches, and given once by Ilsa when you tell her you have awakened a Path.
+
+#### The Wayfarer Path
+
+- A third Path to awaken at a lit shrine, with its own tiers and lessons. All its glyphs are
+  Self only:
+  - **Dash** (tier 1, 8 Vril): a burst the way you look, on the ground or in the air.
+  - **Glide** (tier 1, 10 Vril): 20 seconds of slow drifting fall, no fall damage.
+  - **Satchel** (tier 1, 6 Vril): the Wayfarer's Satchel, your own pack of 9 slots (18 at tier 2),
+    kept on death.
+  - **Steed** (tier 2, 20 Vril): calls the **Vril Steed**, a fast stag of light only you ride.
+    After a jump or off a ledge it glides down gently. It drinks 0.4 Vril a second and fades
+    when you run dry or stray 48 blocks from it. Casting it again while it is out sends it away,
+    for free.
+
+#### Mounts
+
+- **Spirit Skiff**: Ilsa's reward for the chapter. The binding calls a glowing skiff onto water
+  for 5 Vril, with a wisp that helps it along. It finds room on the water a little way from
+  where you aim, so it can be called close to a shore. The binding is never used up; calling again sends
+  the old skiff away wherever it is, and Ilsa gives a new binding if you lose it.
+- **Vril Steed**: see the Wayfarer Path above.
+
+#### Commands and docs
+
+- `/agartha vril awaken` and `tier` accept `wayfarer`; `info` also counts the different shrines
+  you have kindled. `reset` forgets them too.
+- `/agartha npc ilsa` moves Elder Ilsa's home to where you stand; `/agartha npc place <profile>`
+  places a Vael NPC.
+- `tools/validate_seed.py --structures` finds, generates and checks both structures headless,
+  and places Ilsa.
+- The [content prototype playtest](docs/testing/agartha-content-prototype-playtest.md).
+
+### Known issues
+
+- A fed spirit deer occasionally doesn't lead to a Wayshrine site, without saying why (no "knows
+  of no shrine nearby" message). The cause isn't found yet.
+
+### Performance
+
+- **Benchmark pending:** the world-generation benchmark has not yet been rerun with the new
+  creatures and structures. Results will be added in a later development update.
+
 ## [alpha-0.2.1-dev] - 2026-12-04
 
 **Pre-release: a development build published only on GitHub**, not on CurseForge or Modrinth.
 It is the first build of the `alpha` branch and includes everything from the unpublished
 0.2.0-alpha. It brings the Vril magic prototype (roadmap phase 4), which is still being
 playtested: numbers will change, and worlds from this build may not carry over. Use a fresh
-world. The full player guide is [docs/Vril Magic System.md](docs/Vril%20Magic%20System.md).
+world. The full player guide is [docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md).
 
 ### Added
 
@@ -103,7 +196,7 @@ world. The full player guide is [docs/Vril Magic System.md](docs/Vril%20Magic%20
 
 - `/agartha vril` debug commands: `info`, `fill`, `attunement`, `awaken`, `tier`,
   `corruption`, `learn_all`, `reset`, `node`.
-- The magic system guide ([docs/Vril Magic System.md](docs/Vril%20Magic%20System.md)), and
+- The magic system guide ([docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md)), and
   planned designs for the Wayfarer's Satchel (a backpack spell) and Restore (an instant heal) in
   the design document.
 
@@ -127,7 +220,7 @@ world. The full player guide is [docs/Vril Magic System.md](docs/Vril%20Magic%20
 - The two-pass headless world generation benchmark across three seeds passed the performance gate.
   Agartha generated **43.01 chunks/s**, or **95.4%** of vanilla Minecraft 26.1.2's **45.06 chunks/s**.
   The highest Agartha generation-stage p95 was **15.25 ms** (noise), below the **20 ms** limit.
-  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/Benchmark%20History.md#alpha-021-development-build)
+  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-021-development-build)
 
 ## [0.1.3.0-pre-alpha] - 2026-12-04
 
@@ -274,7 +367,7 @@ which was never released on its own, together with everything since.
 
 ### Performance
 
-- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
 - Caching climate noise by column reduced median biome-generation time per run from **4.93 to 2.93 seconds**. Skipping dry sections during fluid activation and distant leyline checks helped reduce feature time from **5.64 to 4.41 seconds**.
 - Large Duskwood crowns reuse chunk and block-state reads during foliage placement. The profiler showed no measurable speedup for Duskwood itself.
 
@@ -355,7 +448,7 @@ changes: chunks that already exist are not regenerated.
   fastest, is still the weak spot. The slowest generation stage (noise) peaks at 17.47 ms
   at the 95th percentile, under the 20 ms limit. The rougher seabeds and the new trees and
   pools cost about 5% more noise time and 9% more feature time than 0.1.1.
-  [Benchmark history](docs/Benchmark%20History.md)
+  [Benchmark history](docs/testing/Benchmark%20History.md)
 
 ## [0.1.1-pre-alpha] - 2026-12-03
 
@@ -429,7 +522,7 @@ generated chunks, and existing chunks are not regenerated.
   Agartha generates **37.95 chunks/s**, **85.5%** of vanilla's 44.41 chunks/s, just above
   the 85% release gate. Per seed the ratio is 0.95, 0.83 and 0.87. Seed 24680, where
   vanilla is fastest, is the weak spot. The slowest generation stage (noise) stays at
-  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/Benchmark%20History.md)
+  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/testing/Benchmark%20History.md)
 
 ## [0.1.0-pre-alpha] - 2026-12-03
 
@@ -499,7 +592,7 @@ are not in yet (see the roadmap in the README).
 
 In the full headless benchmark, Agartha generated chunks at 94.3% of vanilla's
 median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds. Details are in
-[the benchmark history](docs/Benchmark%20History.md).
+[the benchmark history](docs/testing/Benchmark%20History.md).
 
 ### Compatibility
 

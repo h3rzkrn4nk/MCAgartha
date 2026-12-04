@@ -23,13 +23,16 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
-/** Client side of Vril magic: the glyph-wheel key, the Wayshrine dialog, HUD layers, corruption whispers, renderers, particles. */
+/** Client side of Vril magic: the glyph-wheel and journal keys, the Wayshrine dialog, HUD layers, corruption whispers, renderers, particles. */
 public final class VrilClient {
     public static final KeyMapping.Category CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "magic"));
     /** Hold (or tap) to open the glyph wheel. */
     public static final KeyMapping GLYPH_WHEEL = new KeyMapping("key.agartha.glyph_wheel",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY);
+    /** Opens the journal (chapter goals and discoveries). */
+    public static final KeyMapping JOURNAL = new KeyMapping("key.agartha.journal",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
     /** Cast saved spell 1-5 straight away with the focus in hand; unbound by default. */
     public static final KeyMapping[] QUICK_CAST = new KeyMapping[dev.agartha.vril.VrilData.SPELL_SLOTS];
     static {
@@ -51,12 +54,15 @@ public final class VrilClient {
         modBus.addListener(VrilClient::registerRenderers);
         modBus.addListener(VrilClient::registerParticles);
         modBus.addListener(VrilClient::registerPayloadHandlers);
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class,
+                event -> event.register(AgarthaMagic.SATCHEL_MENU.get(), SatchelScreen::new));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(GLYPH_WHEEL);
+        event.register(JOURNAL);
         for (KeyMapping key : QUICK_CAST) event.register(key);
     }
 
@@ -71,6 +77,10 @@ public final class VrilClient {
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(WayshrineStatusPayload.TYPE, (payload, context) -> WayshrineScreen.onStatus(payload));
+        event.register(dev.agartha.network.JournalPayload.TYPE,
+                (payload, context) -> dev.agartha.client.quest.JournalScreen.onPayload(payload));
+        event.register(dev.agartha.network.DialoguePayload.TYPE,
+                (payload, context) -> dev.agartha.client.npc.DialogueScreen.onPayload(payload));
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -99,6 +109,9 @@ public final class VrilClient {
             if (minecraft.screen == null && !player.isSpectator()) {
                 minecraft.setScreen(new GlyphWheelScreen());
             }
+        }
+        while (JOURNAL.consumeClick()) {
+            if (minecraft.screen == null) dev.agartha.client.quest.JournalScreen.open();
         }
         for (int i = 0; i < QUICK_CAST.length; i++) {
             while (QUICK_CAST[i].consumeClick()) {

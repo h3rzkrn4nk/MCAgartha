@@ -2,6 +2,14 @@
 
 NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 
+## Current State
+
+Agartha is an **Alpha 0.2.2 development build** (`alpha-0.2.2-dev`). The current content prototype is being playtested and should be run in a fresh world. It adds a questslice of chapter 3, **The Keepers**, with Elder Ilsa, the journal, spirit deer, the Hollowed, Vael Wayshrine sites, Abandoned Vael Outposts, the Wayfarer Path, Glyph Scrolls, the Spirit Skiff, and the Vril Steed.
+
+The main playable path is currently the Hollow Realm dimension and its traversal systems: rare Polar Maws, Crustglass entry routes, the Threshold crossing, Agartha landing areas, the Polar Compass, 56 surface and cave biomes, custom terrain, leylines, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation. Vril magic is implemented as a playtest prototype with three Paths, rituals, attunement, glyphs, shrine meditation, Vril crystals, and staged corruption.
+
+See the [changelog](CHANGELOG.md) for the current development-build details and the [detailed implementation state](#current-implementation) for known limitations and areas still under development.
+
 ## First run
 1. Generate the wrapper if `gradlew` is missing: `gradle wrapper --gradle-version 9.1.0`
    (or copy it from the 26.1.1 MDK).
@@ -15,9 +23,9 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current version: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`), a GitHub-only pre-release development build ([release notes](docs/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current version: **Alpha 0.2.2 dev** (`alpha-0.2.2-dev`), a development build of the `alpha` branch, not yet released. Latest pre-release: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`, GitHub only; [release notes](docs/releases/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
 
-## Current State
+## Current Implementation
 
 Agartha is playable as an Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
 
@@ -35,9 +43,13 @@ Current implementation:
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
-- Vril magic prototype (in the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
+- Vril magic prototype (since the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
   wheel (`C`), eight glyphs, the Keeper and Hollow Paths, attunement, the Kindling ritual at leyline-node
-  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [magic system guide](docs/Vril%20Magic%20System.md).
+  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [design document](docs/general/Agartha%20Design%20Document.md#6-vril-magic)
+  and the [magic system guide](docs/general/Vril%20Magic%20System.md).
+- Content prototype (alpha-0.2.2-dev, being playtested): chapter 3 "The Keepers" with Elder Ilsa and a
+  journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
+  Wayfarer Path, the Spirit Skiff and the Vril Steed.
 
 Current limitations:
 
@@ -46,9 +58,9 @@ Current limitations:
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
 - Alpha saves and worlds may require fresh generation after updates
 
-Subject to change in alpha:
+Subject to change:
 
-- Textures
+- Textures (most will get changed as they are placeholder/reference for now)
 - Biome/worldgen/cave finetuning
 - Tree types
 - Vanilla Biomes fleshing out worldgen may or may not stay/get replaced/customized
@@ -65,7 +77,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 - 8 to 10 structure types, 6 core NPCs, 3 bosses, three endings, and 30 to 40 spell glyphs at launch
 - Spirit Skiffs, Lantern Drifters, Steeds, Rune-Carpets, a Great Sky-Whale, and Rising Stairs
 - Vael Ore gear, Lanternfruit farming and more Deepwheat recipes, crafting, ritual items, lore tablets, and faction reputation
-- Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, and documentation
+- Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, documentation, and translation
 
 ## Development roadmap
 
@@ -73,13 +85,15 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
 | 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
-| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | In progress |
-| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, in-game playtest and solo balance pending |
-| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Planned |
+| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | Marked done, worldgen is not final yet though |
+| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, solo balance pending |
+| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | In progress: solo survival playtest and benchmark pending |
 | 6. Magic implementation | Remaining magic and progression, multiplayer, and balance | Planned |
 | 7. Structures | Planned structures, loot, and biome landmarks | Planned |
-| 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings | Planned |
-| 9. Release polish | Audio, balance, performance, textures, compatibility, modpacks, and documentation | Planned |
+| 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings, replacing/reworking placeholder text from phase 5 | Planned |
+| 9. Release polish | Audio, balance, performance, replacing/reworking textures, compatibility, modpacks, documentation, and translations | Planned |
+
+[Documentation](docs/README.md) · [TODO](docs/planning/TODO.md) · [Planned content](docs/structures/PLANNED.md) · [Ideas](docs/planning/IDEAS.md) · [Lore](docs/story/LORE.md) · [Issues](docs/planning/ISSUES.md)
 
 ## Version numbering
 
@@ -165,7 +179,7 @@ Pre-Alpha 0.1.3 generated a median of **38.95 chunks/s** across 15 Agartha runs,
 | `24680` | 43.83 | 47.39 | 92.5% |
 | `37015` | 38.95 | 41.81 | 93.2% |
 
-Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -176,7 +190,7 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 - Use the vanilla renderer for baseline testing. Sodium and the optional extras can be added with `-PwithExtras=true`, but the full LOD stack is a separate test setup.
 - LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has not started yet.
 - Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
-- Full acceptance runs are recorded in [the benchmark history](docs/Benchmark%20History.md).
+- Full acceptance runs are recorded in [the benchmark history](docs/testing/Benchmark%20History.md).
 - Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
 
 ## Shaderpacks
@@ -213,7 +227,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-alpha-0.2.1-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-alpha-0.2.2-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 

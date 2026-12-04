@@ -16,10 +16,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINATION="$1"
 MINECRAFT_VERSION="$(sed -n 's/^minecraft_version=//p' "$ROOT/gradle.properties")"
 MOD_VERSION="$(sed -n 's/^mod_version=//p' "$ROOT/gradle.properties")"
-# The jar is named after release_version when set (alpha-0.2.1-dev), else mod_version (build.gradle).
+# The jar is named after release_version when set (alpha-0.2.2-dev), else mod_version (build.gradle).
 RELEASE_VERSION="$(sed -n 's/^release_version=//p' "$ROOT/gradle.properties")"
 JAR_VERSION="${RELEASE_VERSION:-$MOD_VERSION}"
-# Release notes are named by the plain number: "Release Notes 0.2.1.md" for 0.2.1-alpha-dev.
+# Release notes are named by the plain number: "docs/releases/Release Notes 0.2.2.md" for 0.2.2-alpha-dev.
 NOTES_VERSION="$(printf '%s' "$MOD_VERSION" | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+')"
 
 mkdir -p "$DESTINATION"
@@ -41,13 +41,14 @@ if [[ ${#JARS[@]} -gt 1 ]]; then
 fi
 
 cp "$ROOT/README.md" "$DESTINATION/"
-mkdir -p "$DESTINATION/docs"
-cp "$ROOT/docs/Benchmark History.md" "$DESTINATION/docs/"
-cp "$ROOT/docs/Vril Magic System.md" "$DESTINATION/docs/"
-if [[ -n "$NOTES_VERSION" && -f "$ROOT/docs/Release Notes $NOTES_VERSION.md" ]]; then
-    cp "$ROOT/docs/Release Notes $NOTES_VERSION.md" "$DESTINATION/docs/"
+# Documents keep their docs/ subfolders, so the README's and changelog's links still resolve.
+mkdir -p "$DESTINATION/docs/testing" "$DESTINATION/docs/general" "$DESTINATION/docs/releases"
+cp "$ROOT/docs/testing/Benchmark History.md" "$DESTINATION/docs/testing/"
+cp "$ROOT/docs/general/Vril Magic System.md" "$DESTINATION/docs/general/"
+if [[ -n "$NOTES_VERSION" && -f "$ROOT/docs/releases/Release Notes $NOTES_VERSION.md" ]]; then
+    cp "$ROOT/docs/releases/Release Notes $NOTES_VERSION.md" "$DESTINATION/docs/releases/"
 else
-    echo "Warning: no docs/Release Notes $NOTES_VERSION.md to copy." >&2
+    echo "Warning: no docs/releases/Release Notes $NOTES_VERSION.md to copy." >&2
 fi
 
 mkdir -p "$DESTINATION/src"

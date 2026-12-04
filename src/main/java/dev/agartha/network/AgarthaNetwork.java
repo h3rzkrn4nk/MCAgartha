@@ -29,6 +29,20 @@ public final class AgarthaNetwork {
                 WayshrineActionPayload.TYPE,
                 WayshrineActionPayload.STREAM_CODEC,
                 WayshrineActionPayload::handle
+        ).playToClient(
+                DialoguePayload.TYPE,
+                DialoguePayload.STREAM_CODEC
+        ).playToServer(
+                DialogueChoicePayload.TYPE,
+                DialogueChoicePayload.STREAM_CODEC,
+                DialogueChoicePayload::handle
+        ).playToClient(
+                JournalPayload.TYPE,
+                JournalPayload.STREAM_CODEC
+        ).playToServer(
+                JournalRequestPayload.TYPE,
+                JournalRequestPayload.STREAM_CODEC,
+                JournalRequestPayload::handle
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
     }

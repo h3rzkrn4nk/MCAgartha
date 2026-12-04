@@ -182,4 +182,49 @@ class VrilBalanceTest {
         assertEquals(List.of(self, light), copy.slot(2));
         for (int i : new int[] {0, 1, 3, 4}) assertEquals(List.of(), copy.slot(i));
     }
+
+    @Test void satchelGrowsNineSlotsATier() {
+        assertEquals(0, VrilBalance.satchelSlots(0));
+        assertEquals(9, VrilBalance.satchelSlots(1));
+        assertEquals(18, VrilBalance.satchelSlots(2));
+        assertEquals(27, VrilBalance.satchelSlots(3));
+        assertEquals(VrilBalance.SATCHEL_MAX_SLOTS, VrilBalance.satchelSlots(9));
+        assertEquals(0, VrilBalance.satchelSlots(-1));
+        assertTrue(VrilBalance.satchelSlots(VrilBalance.MAX_TIER) <= VrilBalance.SATCHEL_MAX_SLOTS);
+    }
+
+    @Test void wayfarerTierSyncsAndSaves() {
+        VrilData d = new VrilData();
+        d.awaken(VrilPath.WAYFARER);
+        d.setTier(VrilPath.WAYFARER, 2);
+        assertTrue(d.awakened(VrilPath.WAYFARER));
+        assertTrue(d.awakened(VrilPath.NONE), "any awake Path opens the pathless glyphs");
+        assertFalse(d.awakened(VrilPath.KEEPER));
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        VrilData.STREAM_CODEC.encode(buf, d);
+        VrilData synced = VrilData.STREAM_CODEC.decode(buf);
+        assertEquals(0, buf.readableBytes());
+        assertEquals(2, synced.tier(VrilPath.WAYFARER));
+
+        Identifier agartha = Identifier.fromNamespaceAndPath("agartha", "agartha");
+        assertTrue(d.recordKindledShrine(agartha, 42L));
+        assertFalse(d.recordKindledShrine(agartha, 42L), "the same shrine counts once");
+        assertTrue(d.recordKindledShrine(agartha, 43L));
+        assertTrue(d.recordKindledShrine(Identifier.withDefaultNamespace("overworld"), 42L));
+        assertEquals(3, d.kindledShrineCount());
+
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        d.serialize(output);
+        VrilData saved = new VrilData();
+        saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        assertEquals(2, saved.tier(VrilPath.WAYFARER));
+        assertEquals(3, saved.kindledShrineCount());
+
+        d.reset();
+        assertEquals(0, d.tier(VrilPath.WAYFARER));
+        assertEquals(0, d.kindledShrineCount());
+    }
 }

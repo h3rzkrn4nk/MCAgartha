@@ -23,5 +23,71 @@
         "pitch": 1.3
       }
     ]
+  },
+  "entity.spirit_deer.ambient": {
+    "subtitle": "subtitles.agartha.entity.spirit_deer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.spirit_deer.hurt": {
+    "subtitle": "subtitles.agartha.entity.spirit_deer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.hurt",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.spirit_deer.death": {
+    "subtitle": "subtitles.agartha.entity.spirit_deer.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hollowed.ambient": {
+    "subtitle": "subtitles.agartha.entity.hollowed.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hollowed.hurt": {
+    "subtitle": "subtitles.agartha.entity.hollowed.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hollowed.death": {
+    "subtitle": "subtitles.agartha.entity.hollowed.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
   }
 }

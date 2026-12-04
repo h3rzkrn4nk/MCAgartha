@@ -38,16 +38,26 @@ final class VrilCommands {
                 .then(Commands.literal("attunement")
                         .then(Commands.argument("value", IntegerArgumentType.integer(0, 1000))
                                 .executes(c -> attunement(c.getSource(), IntegerArgumentType.getInteger(c, "value")))))
-                .then(Commands.literal("awaken")
-                        .then(Commands.literal("keeper").executes(c -> awaken(c.getSource(), VrilPath.KEEPER)))
-                        .then(Commands.literal("hollow").executes(c -> awaken(c.getSource(), VrilPath.HOLLOW))))
-                .then(Commands.literal("tier")
-                        .then(Commands.literal("keeper").then(Commands.argument("tier", IntegerArgumentType.integer(0, VrilBalance.MAX_TIER))
-                                .executes(c -> tier(c.getSource(), VrilPath.KEEPER, IntegerArgumentType.getInteger(c, "tier")))))
-                        .then(Commands.literal("hollow").then(Commands.argument("tier", IntegerArgumentType.integer(0, VrilBalance.MAX_TIER))
-                                .executes(c -> tier(c.getSource(), VrilPath.HOLLOW, IntegerArgumentType.getInteger(c, "tier"))))))
+                .then(pathNodes(Commands.literal("awaken"), false))
+                .then(pathNodes(Commands.literal("tier"), true))
                 .then(Commands.literal("learn_all").executes(c -> learnAll(c.getSource())))
                 .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())));
+    }
+
+    /** One sub-command per awakenable Path: {@code awaken <path>} or {@code tier <path> <tier>}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> pathNodes(LiteralArgumentBuilder<CommandSourceStack> node,
+            boolean withTier) {
+        for (VrilPath path : VrilPath.AWAKENABLE) {
+            LiteralArgumentBuilder<CommandSourceStack> sub = Commands.literal(path.getSerializedName());
+            if (withTier) {
+                sub.then(Commands.argument("tier", IntegerArgumentType.integer(0, VrilBalance.MAX_TIER))
+                        .executes(c -> tier(c.getSource(), path, IntegerArgumentType.getInteger(c, "tier"))));
+            } else {
+                sub.executes(c -> awaken(c.getSource(), path));
+            }
+            node.then(sub);
+        }
+        return node;
     }
 
     private static int info(CommandSourceStack source) throws CommandSyntaxException {
@@ -55,9 +65,9 @@ final class VrilCommands {
         VrilData d = Spells.data(player);
         source.sendSuccess(() -> Component.translatable("commands.agartha.vril.info",
                 VrilBalance.formatVril(d.vril()), VrilBalance.formatVril(d.maxVril()), d.availableAttunement(), d.widenings(),
-                d.tier(VrilPath.KEEPER), d.tier(VrilPath.HOLLOW),
+                d.tier(VrilPath.KEEPER), d.tier(VrilPath.HOLLOW), d.tier(VrilPath.WAYFARER),
                 Math.round(d.corruption() * 100F) + "%", d.stage(),
-                d.glyphs().size(), d.visitedNodeCount(), d.kindlings(),
+                d.glyphs().size(), d.visitedNodeCount(), d.kindlings(), d.kindledShrineCount(),
                 d.prepared().isEmpty() ? Component.literal("-") : Spells.spellName(d.prepared())), false);
         return 1;
     }

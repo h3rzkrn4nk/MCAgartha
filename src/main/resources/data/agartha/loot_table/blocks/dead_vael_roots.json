@@ -8,6 +8,12 @@
           "type": "minecraft:item",
           "name": "agartha:dead_vael_roots"
         }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
       ]
     },
     {

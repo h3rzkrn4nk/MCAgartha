@@ -45,7 +45,13 @@ public class Agartha {
         AgarthaBlocks.ITEMS.register(modBus);
         AgarthaItems.ITEMS.register(modBus);
         dev.agartha.registry.AgarthaMagic.register(modBus);
+        dev.agartha.quest.QuestEvents.register(modBus);
+        dev.agartha.registry.AgarthaEntities.register(modBus);
+        dev.agartha.world.structure.AgarthaStructures.register(modBus);
+        dev.agartha.npc.Dialogues.register();
+        dev.agartha.npc.KeeperCamp.register();
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
+        modBus.addListener(dev.agartha.npc.NpcRegistries::register);
         dev.agartha.vril.VrilEvents.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);

@@ -1,0 +1,87 @@
+package dev.agartha.quest;
+
+import dev.agartha.Agartha;
+import dev.agartha.network.JournalPayload;
+import dev.agartha.vril.Spells;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The in-mod journal (design §11; quest state lives in advancements, §15.7). Chapter 3's steps
+ * show up to the first one not yet done, which is the current goal; side discoveries show once
+ * found. Built on the server, which knows the player's advancement progress, and sent on request.
+ */
+public final class Journal {
+    /** Chapter 3, "The Keepers", in story order. */
+    public static final List<Identifier> CHAPTER = List.of(
+            id("keepers/root"), id("keepers/meet_ilsa"), id("keepers/first_light"), id("keepers/choose_path"),
+            id("keepers/spiritwood_staff"), id("keepers/three_flames"), id("keepers/spirit_skiff"));
+    static final Identifier THREE_FLAMES = id("keepers/three_flames");
+    /** How many different Wayshrines "Three Flames" asks for (its advancement's {@code min}). */
+    public static final int SHRINES_FOR_THREE_FLAMES = 3;
+    /** Things found along the way, shown once done. */
+    public static final List<Identifier> DISCOVERIES = List.of(
+            id("keepers/wayshrine_site"), id("keepers/vael_outpost"), id("keepers/ilsa_lesson"),
+            id("keepers/deers_path"), id("keepers/emptied"));
+
+    private Journal() {
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+    }
+
+    /** Sends {@code player} their journal. */
+    public static void send(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new JournalPayload(entries(player)));
+    }
+
+    public static List<JournalPayload.Entry> entries(ServerPlayer player) {
+        List<JournalPayload.Entry> entries = new ArrayList<>();
+        for (Identifier id : CHAPTER) {
+            JournalPayload.Entry entry = entry(player, id, false);
+            if (entry == null) continue;
+            entries.add(entry);
+            if (entry.state() == JournalPayload.Entry.CURRENT) break; // later steps stay unknown
+        }
+        for (Identifier id : DISCOVERIES) {
+            JournalPayload.Entry entry = entry(player, id, true);
+            if (entry != null && entry.state() == JournalPayload.Entry.FOUND) entries.add(entry);
+        }
+        return entries;
+    }
+
+    private static JournalPayload.Entry entry(ServerPlayer player, Identifier id, boolean discovery) {
+        AdvancementHolder holder = player.level().getServer().getAdvancements().get(id);
+        if (holder == null || holder.value().display().isEmpty()) return null;
+        DisplayInfo display = holder.value().display().get();
+        boolean done = player.getAdvancements().getOrStartProgress(holder).isDone();
+        int state = discovery ? (done ? JournalPayload.Entry.FOUND : -1)
+                : done ? JournalPayload.Entry.DONE : JournalPayload.Entry.CURRENT;
+        if (state < 0) return null;
+        Identifier icon = BuiltInRegistries.ITEM.getKey(display.getIcon().item().value());
+        return new JournalPayload.Entry(display.getTitle(), display.getDescription(),
+                Component.translatable(detailKey(id)), done ? Component.empty() : progress(player, id), icon, state);
+    }
+
+    /** The lang key of an entry's page text: {@code journal.agartha.keepers.meet_ilsa}. */
+    public static String detailKey(Identifier id) {
+        return "journal." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    /** A live count toward a step that takes several actions; empty for the others. */
+    private static Component progress(ServerPlayer player, Identifier id) {
+        if (id.equals(THREE_FLAMES)) {
+            int kindled = Math.min(Spells.data(player).kindledShrineCount(), SHRINES_FOR_THREE_FLAMES);
+            return Component.translatable("screen.agartha.journal.progress.shrines", kindled, SHRINES_FOR_THREE_FLAMES);
+        }
+        return Component.empty();
+    }
+}

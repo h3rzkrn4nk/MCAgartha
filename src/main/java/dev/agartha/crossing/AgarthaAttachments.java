@@ -17,6 +17,16 @@ public final class AgarthaAttachments {
                     AttachmentType.serializable(dev.agartha.vril.VrilData::new).copyOnDeath()
                             .sync((holder, to) -> holder == to, dev.agartha.vril.VrilData.STREAM_CODEC)
                             .build());
+    /** The Wayfarer's Satchel: saved, kept on death, never synced (its menu syncs what it shows). */
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.vril.SatchelData>> SATCHEL =
+            ATTACHMENTS.register("satchel", () ->
+                    AttachmentType.serializable(dev.agartha.vril.SatchelData::new).copyOnDeath().build());
+    /** The UUID of the Spirit Skiff this player called last ("" for none); older Skiffs fade on their own. */
+    public static final java.util.function.Supplier<AttachmentType<String>> ACTIVE_SKIFF =
+            ATTACHMENTS.register("active_skiff", () ->
+                    AttachmentType.builder(() -> "")
+                            .serialize(com.mojang.serialization.Codec.STRING.fieldOf("skiff"), s -> !s.isEmpty())
+                            .copyOnDeath().build());
 
     private AgarthaAttachments() {
     }

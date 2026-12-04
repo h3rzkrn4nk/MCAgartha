@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:vael_wayshrine_site",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 6,
+    "salt": 1847201153
+  }
+}

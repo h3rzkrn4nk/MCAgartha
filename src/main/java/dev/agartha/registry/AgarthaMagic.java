@@ -55,6 +55,8 @@ public final class AgarthaMagic {
             DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, Agartha.MOD_ID);
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Agartha.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, Agartha.MOD_ID);
 
     /** Items that act as a Vril focus (cast spells, begin rituals). */
     public static final TagKey<Item> VRIL_FOCUS =
@@ -124,6 +126,9 @@ public final class AgarthaMagic {
     /** The Heal spell: mends 1 health every {@link VrilEffects.Mending#INTERVAL} ticks. */
     public static final DeferredHolder<MobEffect, VrilEffects.Mending> MENDING =
             EFFECTS.register("mending", () -> new VrilEffects.Mending(MobEffectCategory.BENEFICIAL, 0x9FF0B4));
+    /** The Glide spell (Wayfarer): falls slowly and drifts where the glider looks ({@link VrilEffects#tickGlide}). */
+    public static final DeferredHolder<MobEffect, VrilEffects.Marker> GLIDE =
+            EFFECTS.register("glide", () -> new VrilEffects.Marker(MobEffectCategory.BENEFICIAL, 0xBFE6FF));
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> CORRUPTION_TOUCHED =
             EFFECTS.register("corruption_touched", () -> new VrilEffects.Marker(MobEffectCategory.HARMFUL, 0x8E7BA8));
     public static final DeferredHolder<SoundEvent, SoundEvent> CORRUPTION_WHISPER =
@@ -148,6 +153,14 @@ public final class AgarthaMagic {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPELL_SHADOW =
             PARTICLES.register("spell_shadow", () -> new SimpleParticleType(false));
 
+    // ---- Menus ----
+
+    /** The Wayfarer's Satchel (one to three rows, sent with the opening packet). */
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>,
+            net.minecraft.world.inventory.MenuType<dev.agartha.vril.SatchelMenu>> SATCHEL_MENU = MENUS.register(
+            "satchel", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
+                    dev.agartha.vril.SatchelMenu::client));
+
     private AgarthaMagic() {
     }
 
@@ -158,6 +171,7 @@ public final class AgarthaMagic {
         SOUNDS.register(modBus);
         POI_TYPES.register(modBus);
         PARTICLES.register(modBus);
+        MENUS.register(modBus);
         VrilEffects.register();
     }
 }

@@ -26,6 +26,7 @@ public final class VrilData implements ValueIOSerializable {
     /** Path tiers: 0 until awakened, then 1 to {@link VrilBalance#MAX_TIER}. */
     private int keeperTier;
     private int hollowTier;
+    private int wayfarerTier;
     private float corruption;
     private final Set<Identifier> glyphs = new LinkedHashSet<>();
     private final List<Identifier> prepared = new ArrayList<>();
@@ -38,6 +39,9 @@ public final class VrilData implements ValueIOSerializable {
     private long lastMeditationAttunement = Long.MIN_VALUE / 2;
     private long meditationReadyAt;
     private int kindlings;
+    /** The Wayshrines this player has kindled, as "dimension@position" keys: the chapter 3 quest
+     *  counts distinct shrines, not Kindlings. */
+    private final Set<String> kindledShrines = new LinkedHashSet<>();
     /** Max Vril widenings bought at shrines ({@link VrilBalance#maxVril(int, int)}). */
     private int widenings;
     /** The node count as synced to the client, which does not receive the node set itself. */
@@ -128,7 +132,8 @@ public final class VrilData implements ValueIOSerializable {
         return switch (path) {
             case KEEPER -> keeperTier > 0;
             case HOLLOW -> hollowTier > 0;
-            case NONE -> keeperTier > 0 || hollowTier > 0;
+            case WAYFARER -> wayfarerTier > 0;
+            case NONE -> keeperTier > 0 || hollowTier > 0 || wayfarerTier > 0;
         };
     }
 
@@ -141,6 +146,7 @@ public final class VrilData implements ValueIOSerializable {
         return switch (path) {
             case KEEPER -> keeperTier;
             case HOLLOW -> hollowTier;
+            case WAYFARER -> wayfarerTier;
             case NONE -> awakened(VrilPath.NONE) ? VrilBalance.MAX_TIER : 0;
         };
     }
@@ -150,6 +156,7 @@ public final class VrilData implements ValueIOSerializable {
         switch (path) {
             case KEEPER -> keeperTier = t;
             case HOLLOW -> hollowTier = t;
+            case WAYFARER -> wayfarerTier = t;
             case NONE -> { }
         }
     }
@@ -228,6 +235,17 @@ public final class VrilData implements ValueIOSerializable {
         kindlings++;
     }
 
+    /** Records a Kindling of the Wayshrine at {@code pos} in {@code dimension}; returns whether
+     *  this player had not kindled that shrine before. */
+    public boolean recordKindledShrine(net.minecraft.resources.Identifier dimension, long pos) {
+        return kindledShrines.add(dimension + "@" + pos);
+    }
+
+    /** How many different Wayshrines this player has kindled (server side only; not synced). */
+    public int kindledShrineCount() {
+        return kindledShrines.size();
+    }
+
     public boolean meditationAttunementDue(long gameTime) {
         return gameTime - lastMeditationAttunement >= VrilBalance.MEDITATION_ATTUNEMENT_INTERVAL;
     }
@@ -286,6 +304,7 @@ public final class VrilData implements ValueIOSerializable {
         attunementSpent = 0;
         keeperTier = 0;
         hollowTier = 0;
+        wayfarerTier = 0;
         corruption = 0F;
         glyphs.clear();
         prepared.clear();
@@ -294,6 +313,7 @@ public final class VrilData implements ValueIOSerializable {
         lastMeditationAttunement = Long.MIN_VALUE / 2;
         meditationReadyAt = 0L;
         kindlings = 0;
+        kindledShrines.clear();
         widenings = 0;
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, List.of());
         stopMeditation();
@@ -328,6 +348,7 @@ public final class VrilData implements ValueIOSerializable {
         output.putInt("attunement_spent", attunementSpent);
         output.putInt("keeper_tier", keeperTier);
         output.putInt("hollow_tier", hollowTier);
+        output.putInt("wayfarer_tier", wayfarerTier);
         output.putFloat("corruption", corruption);
         ValueOutput.TypedOutputList<Identifier> glyphList = output.list("glyphs", Identifier.CODEC);
         glyphs.forEach(glyphList::add);
@@ -338,6 +359,8 @@ public final class VrilData implements ValueIOSerializable {
         output.putLong("last_meditation_attunement", lastMeditationAttunement);
         output.putLong("meditation_ready_at", meditationReadyAt);
         output.putInt("kindlings", kindlings);
+        ValueOutput.TypedOutputList<String> shrineList = output.list("kindled_shrines", Codec.STRING);
+        kindledShrines.forEach(shrineList::add);
         output.putInt("widenings", widenings);
         ValueOutput.TypedOutputList<List<Identifier>> slotList = output.list("spell_slots", Identifier.CODEC.listOf());
         slots.forEach(slotList::add);
@@ -351,6 +374,7 @@ public final class VrilData implements ValueIOSerializable {
         // the Keeper by itself (keeper_awakened / hollow_awakened, no tier) start dormant.
         keeperTier = Math.clamp(input.getIntOr("keeper_tier", 0), 0, VrilBalance.MAX_TIER);
         hollowTier = Math.clamp(input.getIntOr("hollow_tier", 0), 0, VrilBalance.MAX_TIER);
+        wayfarerTier = Math.clamp(input.getIntOr("wayfarer_tier", 0), 0, VrilBalance.MAX_TIER);
         corruption = Math.clamp(input.getFloatOr("corruption", 0F), 0F, VrilBalance.CORRUPTION_CAP);
         widenings = Math.max(0, input.getIntOr("widenings", 0));
         vril = Math.clamp(input.getFloatOr("vril", VrilBalance.BASE_MAX_VRIL), 0F, maxVril());
@@ -364,6 +388,8 @@ public final class VrilData implements ValueIOSerializable {
         lastMeditationAttunement = input.getLongOr("last_meditation_attunement", Long.MIN_VALUE / 2);
         meditationReadyAt = input.getLongOr("meditation_ready_at", 0L);
         kindlings = Math.max(0, input.getIntOr("kindlings", 0));
+        kindledShrines.clear();
+        input.listOrEmpty("kindled_shrines", Codec.STRING).stream().forEach(kindledShrines::add);
         List<List<Identifier>> saved = input.listOrEmpty("spell_slots", Identifier.CODEC.listOf()).stream().toList();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, i < saved.size() ? List.copyOf(saved.get(i)) : List.of());
         stopMeditation();
@@ -380,6 +406,7 @@ public final class VrilData implements ValueIOSerializable {
         buf.writeVarInt(d.attunementSpent);
         buf.writeVarInt(d.keeperTier);
         buf.writeVarInt(d.hollowTier);
+        buf.writeVarInt(d.wayfarerTier);
         buf.writeFloat(d.corruption);
         buf.writeVarInt(d.glyphs.size());
         d.glyphs.forEach(buf::writeIdentifier);
@@ -406,6 +433,7 @@ public final class VrilData implements ValueIOSerializable {
         d.attunementSpent = buf.readVarInt();
         d.keeperTier = buf.readVarInt();
         d.hollowTier = buf.readVarInt();
+        d.wayfarerTier = buf.readVarInt();
         d.corruption = buf.readFloat();
         int glyphCount = buf.readVarInt();
         for (int i = 0; i < glyphCount; i++) d.glyphs.add(buf.readIdentifier());

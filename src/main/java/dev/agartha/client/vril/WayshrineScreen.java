@@ -94,7 +94,7 @@ public final class WayshrineScreen extends Screen {
             sprite("glyph/effect_grow"), sprite("glyph/effect_reveal"), sprite("glyph/effect_bind"),
             sprite("glyph/effect_sense")};
     private static final String[] TAB_NAMES = {"rest", "path", "level", "glyph", "inscribe", "progress"};
-    private static final VrilPath[] PATHS = {VrilPath.KEEPER, VrilPath.HOLLOW};
+    private static final VrilPath[] PATHS = VrilPath.AWAKENABLE.toArray(VrilPath[]::new);
     private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_GAP = 2;
     /** How far a tab reaches down over the panel's top edge. */
     private static final int TAB_OVERLAP = 3;
@@ -824,7 +824,7 @@ public final class WayshrineScreen extends Screen {
                         VrilBalance.tierUpAttunement(data.tier(path) + 1), VrilBalance.tierUpLevels(data.tier(path) + 1));
             }
         }
-        if (!data.awakened(VrilPath.KEEPER) || !data.awakened(VrilPath.HOLLOW)) {
+        if (VrilPath.AWAKENABLE.stream().anyMatch(path -> !data.awakened(path))) {
             return Component.translatable("screen.agartha.wayshrine.progress.next.other_path");
         }
         return Component.translatable("screen.agartha.wayshrine.progress.next.done");
