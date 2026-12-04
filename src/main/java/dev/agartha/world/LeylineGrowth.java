@@ -15,9 +15,10 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 /**
  * How leylines shape vegetation. On and near a line (strength at least {@link #NEAR}) every
  * tree with a laced form grows laced and in its larger "_large" shape, and surface
- * vegetation grows two to three times as dense. Away from leylines surface vegetation thins
- * with distance from the nearest line ({@link #offLineKeep}), so the lines stand out as
- * lush, glowing bands; the Verdant Canopy only thins to {@link #OFF_LINE_KEEP}.
+ * vegetation grows two to three times as dense. Just past a line's edge it drops to
+ * {@link #EDGE_KEEP} with no extra placements, so the band itself stands out; further away it
+ * thins on with distance from the nearest line ({@link #offLineKeep}), down to {@link #FAR_KEEP}.
+ * The Verdant Canopy only thins to {@link #OFF_LINE_KEEP}.
  */
 public final class LeylineGrowth {
     /** Strength from which vegetation counts as on or near a leyline (~10 blocks from a line). */
@@ -31,12 +32,17 @@ public final class LeylineGrowth {
      * the land as it grows lusher rather than seen from afar.
      */
     private static final double FADE_START = 30, FAR_DISTANCE = 1200;
-    /** Share of surface vegetation kept from {@link #FAR_DISTANCE} blocks away (all of it at a line's edge). */
+    /** Share of surface vegetation kept just past a line's edge: a clear step down from the
+     *  line itself, which keeps everything and adds one or two placements. */
+    public static final double EDGE_KEEP = 0.5;
+    /** Share of surface vegetation kept from {@link #FAR_DISTANCE} blocks away. */
     public static final double FAR_KEEP = 0.15;
-    /** Chance a natural tree of a laced family is laced far from any line (every one at a line's edge). */
+    /** Chance a natural tree of a laced family is laced just past a line's edge (every one on it). */
+    public static final double LACED_EDGE = 0.3;
+    /** Chance a natural tree of a laced family is laced far from any line. */
     public static final double LACED_FAR = 0.05;
-    /** Influence above which off-line placements gain an extra position, rising to one at the edge. */
-    private static final double EXTRA_FROM = 0.5;
+    /** Chance a natural tree grows in its larger leyline shape just past a line's edge (always on it). */
+    public static final double BIG_EDGE = 0.2;
     /** Grid of the soft noise that varies the kept share by up to a quarter either way. */
     private static final int NOISE_GRID = 96;
     private static final double NOISE_AMPLITUDE = 0.25;
@@ -129,11 +135,12 @@ public final class LeylineGrowth {
     }
 
     /** Whether a natural tree here grows in its larger leyline shape: always on or near a line,
-     *  else at the square of the line's influence, so trees shrink back with distance. */
+     *  else at {@link #BIG_EDGE} times the square of the line's influence, so trees shrink back
+     *  sharply at the line's edge and further with distance. */
     public static boolean big(WorldGenLevel level, BlockPos pos, RandomSource random) {
         if (near(level, pos)) return true;
         double i = influence(chunkInfluence(level, pos).distance);
-        return i > 0 && random.nextDouble() < i * i;
+        return i > 0 && random.nextDouble() < BIG_EDGE * i * i;
     }
 
     /** A line's influence at distance d from its centre, 0..1 (see {@link #FAR_DISTANCE}). */
@@ -170,13 +177,13 @@ public final class LeylineGrowth {
     }
 
     private static double keepFor(long seed, double d, double x, double z) {
-        double keep = FAR_KEEP + (1 - FAR_KEEP) * influence(d);
+        double keep = FAR_KEEP + (EDGE_KEEP - FAR_KEEP) * influence(d);
         return Math.clamp(keep * (1 + NOISE_AMPLITUDE * noise(seed, x, z)), 0.05, 1.0);
     }
 
     /** The laced chance at a distance d from the nearest line. */
     static double lacedFor(double d) {
-        return LACED_FAR + (1 - LACED_FAR) * influence(d);
+        return LACED_FAR + (LACED_EDGE - LACED_FAR) * influence(d);
     }
 
     /** Smoothstep from 0 at {@code start} to 1 at {@code end}. */
@@ -209,32 +216,37 @@ public final class LeylineGrowth {
         return Leylines.forSeed(level.getSeed()).nodeNear(x + 0.5, z + 0.5, WELL_CLEARING) != null;
     }
 
+    /** Radius around a node's Wayshrine that no vegetation starts in, so nothing grows over it. */
+    public static final double SHRINE_CLEARING = 6.0;
+
+    /** Whether (x, z) lies within {@link #SHRINE_CLEARING} of a node's Wayshrine. */
+    public static boolean nearShrine(WorldGenLevel level, int x, int z) {
+        return Leylines.forSeed(level.getSeed())
+                .nodeNear(x + 0.5 - LeylineFeature.SHRINE_OFFSET, z + 0.5, SHRINE_CLEARING) != null;
+    }
+
     /** Whether (x, z) lies in the clearing around a leyline node. */
     public static boolean inRingClearing(WorldGenLevel level, int x, int z) {
         return Leylines.forSeed(level.getSeed()).nodeNear(x + 0.5, z + 0.5, RING_CLEARING) != null;
     }
 
     public static void positions(WorldGenLevel level, RandomSource random, BlockPos pos, List<BlockPos> out, boolean tree) {
-        if (inWell(level, pos.getX(), pos.getZ())) return;
+        if (inWell(level, pos.getX(), pos.getZ()) || nearShrine(level, pos.getX(), pos.getZ())) return;
         if (tree && inRingClearing(level, pos.getX(), pos.getZ())) return;
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ());
         if (Math.abs(pos.getY() - surface) > 1) { out.add(pos); return; }
         double s = strength(level, pos);
-        int extra;
         if (s < NEAR) {
+            // Off the line: thinned, never multiplied, so the line's band reads as a clear edge.
             if (random.nextDouble() < offLineKeep(level, pos)) out.add(pos);
-            // Nearing a line, plants thicken towards its density: up to one extra placement.
-            double e = Math.clamp((influence(chunkInfluence(level, pos).distance) - EXTRA_FROM) / (1 - EXTRA_FROM), 0.0, 1.0);
-            if (random.nextDouble() >= e * e) return;
-            extra = 1;
-        } else {
-            out.add(pos);
-            extra = s >= CORE ? 2 : 1;
+            return;
         }
+        out.add(pos);
+        int extra = s >= CORE ? 2 : 1;
         for (int i = 0; i < extra; i++) {
             int x = pos.getX() + random.nextInt(SPREAD * 2 + 1) - SPREAD;
             int z = pos.getZ() + random.nextInt(SPREAD * 2 + 1) - SPREAD;
-            if (inWell(level, x, z) || (tree && inRingClearing(level, x, z))) continue;
+            if (inWell(level, x, z) || nearShrine(level, x, z) || (tree && inRingClearing(level, x, z))) continue;
             out.add(new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z));
         }
     }

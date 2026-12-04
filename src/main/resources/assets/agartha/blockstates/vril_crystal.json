@@ -1,5 +1,9 @@
 {
   "variants": {
-    "": { "model": "agartha:block/vril_crystal" }
+    "charge=0": { "model": "agartha:block/vril_crystal_spent" },
+    "charge=1": { "model": "agartha:block/vril_crystal" },
+    "charge=2": { "model": "agartha:block/vril_crystal" },
+    "charge=3": { "model": "agartha:block/vril_crystal" },
+    "charge=4": { "model": "agartha:block/vril_crystal" }
   }
 }

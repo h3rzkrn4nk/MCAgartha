@@ -36,7 +36,7 @@ public final class LeylineOvergrowthFeature extends Feature<NoneFeatureConfigura
         RandomSource random = context.random();
         int x0 = context.origin().getX() & ~15, z0 = context.origin().getZ() & ~15;
         BlockState lacedRoots = AgarthaFlora.block("vael_laced_dead_vael_roots").defaultBlockState();
-        boolean changed = false;
+        boolean changed = LeylineFeature.restoreShrine(level, lines, x0, z0);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {

@@ -15,11 +15,11 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current version: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`), a GitHub-only pre-release development build ([release notes](docs/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
 
 ## Current State
 
-Agartha is playable as a Pre-Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
+Agartha is playable as an Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -35,15 +35,19 @@ Current implementation:
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
+- Vril magic prototype (in the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
+  wheel (`C`), eight glyphs, the Keeper and Hollow Paths, attunement, the Kindling ritual at leyline-node
+  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [design document](docs/Agartha%20Design%20Document.md#6-vril-magic)
+  and the [magic system guide](docs/Vril%20Magic%20System.md).
 
 Current limitations:
 
 - In-game verification of all biome, cave, ocean, and Maw combinations is incomplete
 - Multiplayer support exists for individual crossing but completely untested, not a priority yet
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
-- Pre-Alpha saves and worlds may require fresh generation after updates
+- Alpha saves and worlds may require fresh generation after updates
 
-Subject to change in pre-alpha:
+Subject to change in alpha:
 
 - Textures
 - Biome/worldgen/cave finetuning
@@ -69,9 +73,9 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
-| 2. Vertical slice | Sky, Maws, attunement, and three playable biomes | Done |
+| 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
 | 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | In progress |
-| 4. Magic prototype | Glyph UI, two Paths, one ritual, corruption stage one, and solo balance | Planned |
+| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, in-game playtest and solo balance pending |
 | 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Planned |
 | 6. Magic implementation | Remaining magic and progression, multiplayer, and balance | Planned |
 | 7. Structures | Planned structures, loot, and biome landmarks | Planned |
@@ -82,7 +86,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 - Minecraft 26.1.2 is the current target.
 - Pre-1.0 releases use `0.x.y` (with an optional fourth build number, as in `0.1.3.0`); jar filenames include the Minecraft version.
-- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype; Beta spans magic completion through narrative completion; 1.0 follows release polish.
+- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype (this development repo versions the `alpha` branch as 0.2.x from phase 4; the public Alpha release follows phase 5); Beta spans magic completion through narrative completion; 1.0 follows release polish.
 - Later Minecraft releases use `port/<mc-version>` branches.
 
 ## Explore Agartha
@@ -121,7 +125,7 @@ Lines of pooled Vril cross Agartha between seed-chosen nodes, about one every 4,
 - The air over a line is clear: biome fog and atmosphere particles fade out there.
 - Dead Vael Roots under a line, down into the Understory, are laced.
 
-Leylines are planned to drive Vril regeneration, rituals and the Polar Compass hum as the magic systems arrive.
+Each node also holds a Wayshrine, the centre of the Vril magic prototype; leylines strengthen the Power modifier and rituals. The Polar Compass hum is still planned.
 
 ### Food and farming
 
@@ -148,7 +152,7 @@ The public crossing supports reduced-motion settings and multiplayer. Players cr
 
 ## Performance
 
-Agartha is in Pre-Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
+Agartha is in Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
 There will be additional optimization work done before the full release, this section is just to prevent excessive performance degradation.
 The benchmark history records full acceptance runs for releases and development builds.
 
@@ -210,7 +214,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-0.1.3.0-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-alpha-0.2.1-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
@@ -229,7 +233,7 @@ No other LOD mod support is implemented or tested yet.
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
-`alpha` holds unreleased Alpha content (the Vril magic prototype) on top of `main`; it is not part of a release yet.
+`alpha` holds Alpha content (the Vril magic prototype) on top of `main`; its builds are published only as GitHub pre-releases (first: `alpha-0.2.1-dev`).
 
 ## Contributing
 

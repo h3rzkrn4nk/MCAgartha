@@ -3,7 +3,8 @@ set -euo pipefail
 
 usage() {
     echo "Usage: $0 <release-folder>" >&2
-    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, benchmark history)." >&2
+    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, benchmark history," >&2
+    echo "magic system guide, and this version's release notes)." >&2
 }
 
 if [[ $# -ne 1 ]]; then
@@ -15,14 +16,19 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINATION="$1"
 MINECRAFT_VERSION="$(sed -n 's/^minecraft_version=//p' "$ROOT/gradle.properties")"
 MOD_VERSION="$(sed -n 's/^mod_version=//p' "$ROOT/gradle.properties")"
+# The jar is named after release_version when set (alpha-0.2.1-dev), else mod_version (build.gradle).
+RELEASE_VERSION="$(sed -n 's/^release_version=//p' "$ROOT/gradle.properties")"
+JAR_VERSION="${RELEASE_VERSION:-$MOD_VERSION}"
+# Release notes are named by the plain number: "Release Notes 0.2.1.md" for 0.2.1-alpha-dev.
+NOTES_VERSION="$(printf '%s' "$MOD_VERSION" | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+')"
 
 mkdir -p "$DESTINATION"
 
 mapfile -t JARS < <(find "$ROOT/build/libs" -maxdepth 1 -type f \
-    -name "agartha-${MINECRAFT_VERSION}-${MOD_VERSION}.jar" -print 2>/dev/null | sort)
+    -name "agartha-${MINECRAFT_VERSION}-${JAR_VERSION}.jar" -print 2>/dev/null | sort)
 
 if [[ ${#JARS[@]} -eq 0 ]]; then
-    echo "Error: No Agartha $MINECRAFT_VERSION $MOD_VERSION mod JAR found in build/libs/." >&2
+    echo "Error: No Agartha $MINECRAFT_VERSION $JAR_VERSION mod JAR found in build/libs/." >&2
     echo "Run ./gradlew clean build first." >&2
     exit 1
 fi
@@ -37,6 +43,12 @@ fi
 cp "$ROOT/README.md" "$DESTINATION/"
 mkdir -p "$DESTINATION/docs"
 cp "$ROOT/docs/Benchmark History.md" "$DESTINATION/docs/"
+cp "$ROOT/docs/Vril Magic System.md" "$DESTINATION/docs/"
+if [[ -n "$NOTES_VERSION" && -f "$ROOT/docs/Release Notes $NOTES_VERSION.md" ]]; then
+    cp "$ROOT/docs/Release Notes $NOTES_VERSION.md" "$DESTINATION/docs/"
+else
+    echo "Warning: no docs/Release Notes $NOTES_VERSION.md to copy." >&2
+fi
 
 mkdir -p "$DESTINATION/src"
 tar -C "$ROOT" --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' \

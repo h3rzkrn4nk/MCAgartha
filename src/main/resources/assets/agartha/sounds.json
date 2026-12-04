@@ -1,0 +1,27 @@
+{
+  "corruption.whisper": {
+    "subtitle": "subtitles.agartha.corruption.whisper",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/mood1",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/mood2",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/mood3",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/mood4",
+        "volume": 0.6,
+        "pitch": 1.3
+      }
+    ]
+  }
+}

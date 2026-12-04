@@ -2,7 +2,132 @@
 
 All notable changes to Agartha: The Hollow Realm are listed here.
 Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) until 1.0;
-jar names include the Minecraft version.
+jar names include the Minecraft version. Development builds on the `alpha` branch are named
+`alpha-0.x.y-dev`.
+
+## [alpha-0.2.1-dev] - 2026-12-04
+
+**Pre-release: a development build published only on GitHub**, not on CurseForge or Modrinth.
+It is the first build of the `alpha` branch and includes everything from the unpublished
+0.2.0-alpha. It brings the Vril magic prototype (roadmap phase 4), which is still being
+playtested: numbers will change, and worlds from this build may not carry over. Use a fresh
+world. The full player guide is [docs/Vril Magic System.md](docs/Vril%20Magic%20System.md).
+
+### Added
+
+#### Wayshrines and the Kindling
+
+- Every **leyline node** now has a dormant **Wayshrine**, standing level with the Vril well on a
+  small cleared terrace (a calcite platform over water). No vegetation grows within 6 blocks of
+  it. Checked headless on 98 nodes over two seeds: all present, none covered.
+- The **Kindling** ritual wakes a shrine: set an **Offering Bowl** on it, put a **Diamond or a
+  Raw Vael** in the bowl, light 4 candles within 3 blocks (the well's Vril crystal spire counts as
+  the circle's crystal), and use the Spiritwood Staff on the bowl. It costs 30 Vril and takes
+  5 seconds; stay within 16 blocks. Runes spiral in and a chime rises each second. The shrine
+  wakes with a pillar of light, rings of runes and a fountain of sparks, visible from afar, and
+  gives +10 attunement. A broken ritual burns the offering in a cloud of smoke.
+- The bowl shows the offering lying in it. Right-click with an empty hand takes it back;
+  left-click knocks it out.
+- **Each Wayshrine bears 1 to 5 Kindlings, ever**, rolled at random per shrine on first use. The
+  dialog shows how many are left. Mining and replacing a shrine keeps its limit and count.
+- **Exhausted Wayshrine** (new block and item): a shrine that goes dormant with no Kindlings left
+  cracks into one. It answers nothing and drops as itself.
+- Wayshrines drop only when mined with a diamond or netherite pickaxe.
+
+#### The Wayshrine dialog
+
+- Using a Wayshrine opens a parchment dialog that doesn't pause the game. A dormant shrine shows
+  a live Kindling checklist (bowl, offering, candles, crystal, Vril) and the ritual's progress.
+- A lit shrine has six tabs:
+  - **Rest**: meditate, or extinguish the flame (asks twice).
+  - **Paths**: awaken the Keeper or the Hollow, with how-to text.
+  - **Level up**: buy Path tier 2 (30 attunement and 10 experience levels), or **widen your
+    well** for +10 maximum Vril (10 attunement, rising by 5 each time; the shrine goes dormant).
+  - **Learn a glyph**: a random lesson for 10 attunement; the shrine goes dormant after.
+  - **Inscribe spells**: save the bound spell into one of 5 slots.
+  - **Progress**: attunement, Vril, Path tiers, every glyph known or still to find, shrines
+    kindled, nodes found, and a hint for the next step.
+- On short screens the header shrinks and the text scrolls; long labels wrap.
+
+#### Paths, attunement and glyphs
+
+- **Paths**: Keeper (light, healing, protection) and Hollow (shadow and drain, which corrupt),
+  awakened at a lit shrine. One player can follow both.
+- **Attunement** comes from Kindling (+10) and meditation (+1 a day). It is spent on lessons,
+  tiers and widenings; every point ever gained also adds 0.1 maximum Vril, so spending never
+  lowers it. The UI shows the attunement you have to spend.
+- **Eight glyphs**: Self and Projectile (Forms); Light, Heal and Ward (Keeper); Shadow and Drain
+  (Hollow, projectile only); Power (strength ×1.75 for ×1.6 the Vril on a leyline or near a lit
+  shrine, ×2.4 elsewhere). You start with none. All are shrine lessons; the first two give a
+  Form, then an Effect that binds with it, so two Kindlings give a first spell.
+
+#### Casting
+
+- **Spiritwood Staff** (a Vril crystal on two Spiritwood logs) casts the bound spell. It has
+  250 durability (1 per cast, 5 per ritual), repairs with Vril crystal, and takes Unbreaking and
+  Mending.
+- **Glyph wheel** (`C`): hold, pick Form → Effect → up to two Modifiers, release. Tap `C` to keep
+  it open. `1`–`5` binds a saved spell.
+- **Quick cast** keys (Controls → Agartha: Vril, unbound by default) cast saved spells 1–5 with a
+  staff in either hand.
+- **Cooldowns belong to the Effect**: spells with different Effects can be cast back to back.
+- **Casting short of Vril** still works: the missing Vril becomes corruption (0.4% per point),
+  and at the corruption cap it is paid in health (0.2 damage per point).
+- The HUD shows the Vril and corruption meters above the hunger bar and the bound spell beside
+  the hotbar, with a cooldown sweep and a low-Vril warning. **Ward**, **Lantern Glow** and
+  **Mending** show in the inventory with their time left.
+
+#### Vril and its sources
+
+- **Maximum Vril** starts at **50** and has no cap. Each earned attunement point adds **0.1**
+  and each widening adds **10**.
+- **Regeneration depends on difficulty.** Peaceful to Normal: 0.5/s anywhere, +0.9/s within
+  24 blocks of a lit Wayshrine, +1.5/s within 4 blocks of a charged Vril crystal. **Hard**: only
+  near a lit Wayshrine or a charged crystal. Leylines don't speed it up.
+- **Vril crystals run dry**: 4 charges, one lost per 25 Vril drawn; a spent crystal goes dark and
+  never refills. Mining it keeps the charge.
+- **Meditation** at a lit Wayshrine (from the dialog, or crouch-use with anything in hand):
+  3 seconds of spiralling runes and light, then Vril refills and corruption drops 25 points;
+  2-minute cooldown.
+
+#### Corruption
+
+- **Stage one, Touched (25%)**: a breathing purple veil at the screen edges and faint whispers
+  (both can be turned off in the client config). Corruption is capped just below 50% for now.
+- Sources: Hollow spells, casts that leave you below 10% Vril, casting short of Vril,
+  **Hollowbone Shards** (+40 Vril, +10% corruption; a 4% drop from Dead Vael Roots in the
+  Understory, Ominous Woods and Sadistic Swamp) and **standing in Dead Vael Roots** (+1% every
+  2 seconds; the roots crumble after 8).
+
+#### Commands and docs
+
+- `/agartha vril` debug commands: `info`, `fill`, `attunement`, `awaken`, `tier`,
+  `corruption`, `learn_all`, `reset`, `node`.
+- The magic system guide ([docs/Vril Magic System.md](docs/Vril%20Magic%20System.md)), and
+  planned designs for the Wayfarer's Satchel (a backpack spell) and Restore (an instant heal) in
+  the design document.
+
+### Changed
+
+- Leylines stand out more clearly from the land beside them. Just past a line's edge,
+  vegetation drops to half density, gets no extra placements, and only some trees are laced
+  (30%) or large (20%). On the line nothing changed. Further out it still thins with distance.
+  Applies to newly generated chunks.
+
+### Fixed
+
+- Agartha's stone mines like vanilla stone. Agartha stone and cobble, Vael stone (plain, cracked,
+  mossy, carved), Sun inlay, Hollowed and Floating stone, Maw standing stones and the seam ring
+  rim need a pickaxe to drop anything and are slow by hand; several of them were also missing
+  from the pickaxe tag, so a pickaxe didn't speed them up.
+- The view through a Polar Maw's seam no longer shows a brown haze around the Black Sun.
+
+### Performance
+
+- The two-pass headless world generation benchmark across three seeds passed the performance gate.
+  Agartha generated **43.01 chunks/s**, or **95.4%** of vanilla Minecraft 26.1.2's **45.06 chunks/s**.
+  The highest Agartha generation-stage p95 was **15.25 ms** (noise), below the **20 ms** limit.
+  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/Benchmark%20History.md#alpha-021-development-build)
 
 ## [0.1.3.0-pre-alpha] - 2026-12-04
 

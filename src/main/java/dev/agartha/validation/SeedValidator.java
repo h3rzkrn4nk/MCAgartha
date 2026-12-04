@@ -90,7 +90,7 @@ public final class SeedValidator {
         int searchVRes = intProp("agartha.validate.search_vres", 32);
         boolean stop = Boolean.parseBoolean(System.getProperty("agartha.validate.stop", "true"));
 
-        List<String> biomes = (spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora")) ? List.of() : spec.equalsIgnoreCase("all")
+        List<String> biomes = (spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -110,7 +110,8 @@ public final class SeedValidator {
             biomesJson.add(path, validateBiome(level, path, radius, searchRadius, searchRes, searchVRes));
         }
         report.add("biomes", biomesJson);
-        report.add("climate",ClimateValidation.run(level));
+        if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
+        else report.add("climate",ClimateValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));

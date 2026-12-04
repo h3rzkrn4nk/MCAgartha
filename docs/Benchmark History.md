@@ -7,7 +7,7 @@ This file records full headless world-generation benchmarks for Agartha releases
 - **Throughput** is chunks per second generated to full status, over a 33×33-chunk measured region (1089 chunks) after an identical warmup region. Every run uses a new JVM and a new world.
 - **Ratio** is the median Agartha throughput divided by the median vanilla Minecraft throughput, measured in the same suite on the same machine.
 - **Current gate:** a release passes when the ratio is at least 0.85 and every Agartha generation stage stays at or below 20 ms at the 95th percentile. The December 2 runs used a minimum ratio of 0.75.
-- **Suite:** every benchmark here is a full suite across seeds 12345, 24680 and 37015, with several repetitions per seed.
+- **Suite:** the benchmarks use seeds 12345, 24680 and 37015. The results table lists the repetition count for each build.
 - **Scope:** the results cover server-side world generation on the test machine only. They do not measure client FPS, rendering, memory over long play sessions, or performance on other hardware.
 
 ## Test machine
@@ -27,6 +27,7 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.3 early build | 2026-12-04 | 9 (3 seeds × 3) | 41.60 | 37.62 | 0.904 | 47.08 | 3.73 GB | Passed | Leylines (seed-hashed node network, line flora, node stone rings and wells), leyline vegetation (always-laced, larger trees and denser plants on lines; surface vegetation thinned to 55% off them), deepwheat and foods, shader biome fog, livelier hot springs and more varied volcanoes. Agartha throughput rose 1.0% against the 0.1.2 run and the ratio rose from 0.879 to 0.904; feature time rose about 9%. Later 0.1.3 world generation changes are not measured. [Full changes](#pre-alpha-013-early-build) |
 | Pre-Alpha 0.1.3 Duskwood build | 2026-12-04 | 15 (3 seeds × 5) | 42.24 | 35.57 | 0.842 | 47.97 | 3.88 GB | Failed preflight | Remaining samples completed separately. [Details](#pre-alpha-013-duskwood-optimization) |
 | Pre-Alpha 0.1.3 worldgen optimization | 2026-12-04 | 15 Agartha, 15 prior vanilla | 42.24 | 38.95 | 0.922 | 41.82 | 3.84 GB | Above thresholds using prior baseline | Reuse climate samples by column, skip dry sections in fluid activation and skip distant leyline checks. [Details](#pre-alpha-013-worldgen-optimization) |
+| Alpha 0.2.1 development build | 2026-12-04 | 6 (3 seeds × 2) | 45.06 | 43.01 | 0.954 | 38.92 | 3.78 GB | Passed | Wayshrines and cleared terraces at leyline nodes, with sparser vegetation just outside leylines. [Details](#alpha-021-development-build) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -102,6 +103,7 @@ Vanilla's median per-run chunk p95 was 45.54 ms. Its median sampled heap peak wa
 
 ```bash
 JAVA_HOME=/path/to/jdk25 tools/benchmark_worldgen.sh --full                   # 3 seeds × 3 repetitions
+JAVA_HOME=/path/to/jdk25 tools/benchmark_worldgen.sh --full --repetitions 2   # 3 seeds × 2 repetitions
 JAVA_HOME=/path/to/jdk25 tools/benchmark_worldgen.sh --full --repetitions 5   # 3 seeds × 5 repetitions
 ```
 
@@ -172,3 +174,15 @@ Five Agartha runs per seed reached **38.95 chunks/s**, up **9.5%** from the Dusk
 | 37015 | 35.57 | 38.95 | 9.5% | 41.81 | 93.2% |
 
 The largest stage gain was biome generation. Median cumulative time per Agartha run fell from 4.93 to 2.93 seconds after caching the five height-independent climate noises by column. Feature time fell from 5.64 to 4.41 seconds. Shallow-ocean fill fell from 853 to 127 ms after skipping dry sections during fluid activation. The leyline placement and overgrowth features fell from 171 to 15 ms and 205 to 20 ms, respectively. Noise still dominated at 17.67 seconds (previously 17.91). Duskwood itself showed no pooled timing gain. [Validation record](agartha-validation-test-record.md#agartha-only-five-pass-worldgen-comparison)
+
+### Alpha 0.2.1 development build
+
+The paired two-pass run `benchmark_20261204T131612Z_375257` measured the `alpha-0.2.1-dev` working tree based on `af63905` against a fresh vanilla Minecraft 26.1.2 baseline. Each of the 12 runs completed 1,089 warmup chunks and 1,089 measured chunks with zero failures. [Local benchmark report](../run/validation/benchmark_20261204T131612Z_375257/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 41.94 | 40.99 | 1.023× |
+| `24680` | 45.62 | 47.03 | 0.970× |
+| `37015` | 42.72 | 45.12 | 0.947× |
+
+The pooled throughput ratio was **0.954**, above the **0.85** minimum. The highest Agartha stage p95 was **15.25 ms** for noise on seed `37015`, pass 1, below the **20 ms** limit. Median per-run chunk p95 was **38.92 ms** for Agartha and **45.19 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.12 GB**, respectively.

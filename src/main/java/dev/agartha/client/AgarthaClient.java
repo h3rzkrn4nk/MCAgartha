@@ -45,6 +45,7 @@ public class AgarthaClient {
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(this::registerIconResourceCheck);
+        dev.agartha.client.vril.VrilClient.register(modBus);
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
                         AgarthaChestRenderer::new));

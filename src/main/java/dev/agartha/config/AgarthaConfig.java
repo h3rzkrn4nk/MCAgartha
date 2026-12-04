@@ -11,6 +11,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
+    public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
@@ -39,6 +40,10 @@ public final class AgarthaConfig {
                         "instead of a flat painting.")
                 .translation("agartha.configuration.seam_portal")
                 .define("seam_portal", true);
+        CORRUPTION_EFFECTS = builder
+                .comment("Corruption cues while Touched: the screen-edge overlay and occasional whispers.")
+                .translation("agartha.configuration.corruption_effects")
+                .define("corruption_effects", true);
         SHADER_BIOME_FOG = builder
                 .comment("Under a shader pack, hazy biomes (Mistwood, Foggy Hills, the Dreaming biomes,",
                         "Azure Caverns) pass their fog to the pack. Needs biome_fog.")
@@ -82,6 +87,10 @@ public final class AgarthaConfig {
 
     public static boolean seamPortal() {
         return SEAM_PORTAL.get();
+    }
+
+    public static boolean corruptionEffects() {
+        return CORRUPTION_EFFECTS.get();
     }
 
     public static boolean shaderBiomeFog() {

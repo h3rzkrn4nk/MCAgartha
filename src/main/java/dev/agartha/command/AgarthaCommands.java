@@ -249,6 +249,7 @@ public final class AgarthaCommands {
                                         context.getSource(),
                                         StringArgumentType.getString(context, "biome")
                                 ))))
+                .then(VrilCommands.node())
                 .then(Commands.literal("debug")
                         .then(Commands.literal("surface")
                                 .executes(context -> debugSurface(context.getSource(), 64))

@@ -67,6 +67,17 @@
     "agartha:agartha_cobble_blue_grey_nether_gold_ore",
     "agartha:agartha_cobble_blue_grey_ancient_debris",
     "agartha:agartha_cobble_blue_grey_vael_ore",
-    "agartha:geyser_vent"
+    "agartha:geyser_vent",
+    "agartha:wayshrine",
+    "agartha:exhausted_wayshrine",
+    "agartha:vael_stone",
+    "agartha:vael_stone_cracked",
+    "agartha:vael_stone_mossy",
+    "agartha:vael_carved_stone",
+    "agartha:sun_inlay",
+    "agartha:seam_ring_rim",
+    "agartha:maw_standing_stone",
+    "agartha:hollowed_stone",
+    "agartha:floating_stone"
   ]
 }

@@ -44,6 +44,9 @@ public class Agartha {
         AgarthaBlocks.BLOCKS.register(modBus);
         AgarthaBlocks.ITEMS.register(modBus);
         AgarthaItems.ITEMS.register(modBus);
+        dev.agartha.registry.AgarthaMagic.register(modBus);
+        modBus.addListener(dev.agartha.vril.VrilRegistries::register);
+        dev.agartha.vril.VrilEvents.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
         AgarthaWorldgenFeatures.FEATURES.register(modBus);

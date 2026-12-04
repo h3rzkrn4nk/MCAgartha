@@ -1,0 +1,14 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 1,
+  "cost": 14,
+  "magnitude": 6,
+  "corruption": 0.02,
+  "cooldown": 20,
+  "forms": [
+    "agartha:projectile"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_shadow"
+}

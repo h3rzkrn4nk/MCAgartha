@@ -58,7 +58,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> SEAM_RING_RIM = BLOCKS.registerBlock(
             "seam_ring_rim",
             SeamRingRimBlock::new,
-            properties -> properties.strength(4.0F, 8.0F)
+            properties -> properties.strength(4.0F, 8.0F).requiresCorrectToolForDrops()
     );
     public static final DeferredBlock<Block> MAW_SKY_AGARTHA_NARROW = mawSkyView("maw_sky_agartha_narrow");
     public static final DeferredBlock<Block> MAW_SKY_AGARTHA_WIDE = mawSkyView("maw_sky_agartha_wide");
@@ -81,7 +81,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> MAW_STANDING_STONE = BLOCKS.registerBlock(
             "maw_standing_stone",
             MawStandingStoneBlock::new,
-            properties -> properties.strength(4.0F, 8.0F)
+            properties -> properties.strength(4.0F, 8.0F).requiresCorrectToolForDrops()
     );
     public static final DeferredBlock<Block> HOLLOWED_STONE = solid("hollowed_stone", 3.0F);
     public static final DeferredBlock<Block> FLOATING_STONE = solid("floating_stone", 2.0F);
@@ -90,11 +90,13 @@ public final class AgarthaBlocks {
             InvertedWaterfallBlock::new,
             properties -> properties.noCollision().noOcclusion().strength(0.0F)
     );
-    public static final DeferredBlock<Block> VRIL_CRYSTAL = BLOCKS.registerSimpleBlock(
+    /** Depletes as players draw Vril from it; see {@link dev.agartha.vril.VrilCrystalBlock}. */
+    public static final DeferredBlock<dev.agartha.vril.VrilCrystalBlock> VRIL_CRYSTAL = BLOCKS.registerBlock(
             "vril_crystal",
+            dev.agartha.vril.VrilCrystalBlock::new,
             properties -> properties.strength(3.0F, 4.5F)
                     .requiresCorrectToolForDrops()
-                    .lightLevel(state -> 12)
+                    .lightLevel(dev.agartha.vril.VrilCrystalBlock::light)
     );
     public static final DeferredBlock<Block> SPIRITWOOD_PLANKS = BLOCKS.registerBlock("spiritwood_planks", FloraFireBlocks.Wood::new, p -> p.strength(2,3).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredBlock<Block> GREAT_TREE_BARK = BLOCKS.registerBlock("great_tree_bark", FloraFireBlocks.Wood::new, p -> p.strength(2).sound(SoundType.WOOD).ignitedByLava());
@@ -111,7 +113,10 @@ public final class AgarthaBlocks {
             "spiritwood_sapling", p -> AgarthaFlora.sapling("spiritwood_tree",p),
             p -> p.noCollision().instabreak().randomTicks().sound(SoundType.GRASS));
     public static final DeferredBlock<BushBlock> ASH_FLOWER = plant("ash_flower");
-    public static final DeferredBlock<BushBlock> DEAD_VAEL_ROOTS = plant("dead_vael_roots");
+    /** Corrupts players standing in it and crumbles; see {@link dev.agartha.vril.DeadVaelRootsBlock}. */
+    public static final DeferredBlock<dev.agartha.vril.DeadVaelRootsBlock> DEAD_VAEL_ROOTS = BLOCKS.registerBlock(
+            "dead_vael_roots", dev.agartha.vril.DeadVaelRootsBlock::new,
+            properties -> properties.noCollision().instabreak().sound(SoundType.GRASS));
     public static final DeferredBlock<BushBlock> GLOW_FUNGI = BLOCKS.registerBlock(
             "glow_fungi",
             GlowFungiBlock::new,
@@ -212,7 +217,10 @@ public final class AgarthaBlocks {
     private static DeferredBlock<Block> solid(String name, float hardness) {
         return BLOCKS.registerSimpleBlock(
                 name,
+                // Like vanilla stone: a pickaxe (minecraft:mineable/pickaxe) speeds it up, and
+                // bare hands are slow and get no drop.
                 properties -> properties.strength(hardness, hardness * 2.0F).sound(SoundType.STONE)
+                        .requiresCorrectToolForDrops()
         );
     }
 
