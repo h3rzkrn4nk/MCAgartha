@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "agartha:block/vril_crystal"
+    "end": "agartha:block/vril_crystal_end",
+    "side": "agartha:block/vril_crystal"
   }
 }

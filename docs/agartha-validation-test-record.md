@@ -932,3 +932,324 @@ Raw [summary.json](../run/validation/benchmark_20261203T150355Z_393352/summary.j
 | agartha | 37015 | 1 | 1089 | 0 | 37.998 | 26.314 | 46.841 | 101.32/3.68 | 1:08.53 |
 | agartha | 37015 | 2 | 1089 | 0 | 36.982 | 27.038 | 47.728 | 102.48/3.36 | 1:08.12 |
 | agartha | 37015 | 3 | 1089 | 0 | 39.037 | 25.615 | 45.918 | 96.53/3.29 | 1:04.91 |
+
+## Leyline vegetation (December 4, 2026)
+
+Trees with laced forms are always laced and larger on and near leylines, surface vegetation is denser there and thinned to 55% elsewhere.
+
+- **Unit tests:** `./gradlew test`, 0 failures.
+- **Headless survey** (`tools/validate_seed.py 12345 lush_forest 1 2000 --leylines`, `run/validation/leyline-veg-main_12345_20261204T045317Z`): node at X −250, Z 843 (Mystic Grove), 192 × 192 blocks around it, surface columns classified by leyline strength (on: ≥ 0.15). No server errors.
+
+| | Columns | Plant tops | Tree tops | Laced tree tops |
+| --- | --- | --- | --- | --- |
+| On a line | 7,328 | 820 (11.2%) | 4,289 (58.5%) | 2,639 (61.5% of tree tops; about 72% excluding Mire and Bloomwillow, which have no laced form) |
+| Off the lines | 29,536 | 1,146 (3.9%) | 14,629 (49.5%) | 1,564 (10.7%) |
+
+  Laced trees keep some unlaced logs and leaves by design (25% on leyline trees), so laced tree tops stay below 100% even where every tree is laced.
+- **Dev client** (`runClient` with a `WorldgenScreenshotCapture` job, seed 12345, vanilla renderer, `run/leyline-client-test-054153`): the node overview, close and west views show large, heavily laced great trees and dreambloom around the node, and sparser forest off the line. Passed; the only log warnings were the optional Iris mixins without Iris installed.
+
+### Wider, sparser leylines (December 4, 2026)
+
+Lines widened (22-block half-width, 36-block node pools) and spaced out (720-block cells); `/agartha find|tp leyline` and `leyline_node` added; Vril crystal moved to the overgrowth pass and restricted to natural ground; no trees within 14 blocks of a node. Extra on-line vegetation placements now pass their feature's placement filters: before this, a neighbouring chunk's grass patch could replace the block under a crystal, leaving it floating on grass.
+
+- **Unit tests:** `./gradlew test`, 0 failures, including the new `LeylinesTest` (nearest line point and nearest node match a brute-force search over 13 × 13 cells, 300 seeds each).
+- **Headless survey** (`tools/validate_seed.py 12345 lush_forest 1 2000 --leylines`, `run/validation/leyline-veg_12345_20261204T053159Z`): node at X −1055, Z −538 (Birch Forest). No server errors.
+
+| | Columns | Plant tops | Tree tops | Laced tree tops |
+| --- | --- | --- | --- | --- |
+| On a line | 10,562 | 1,231 (11.7%) | 6,130 (58.0%) | 4,597 (75.0%) |
+| Off the lines | 26,302 | 1,275 (4.8%) | 6,711 (25.5%) | 1,519 (22.6%) |
+
+  Ground under Vril crystal: grass block 137, podzol 10, mycelium 7; no crystal on a plant. Tree blocks inside the node ring: 0.
+- The benchmark below predates the deepwheat fix and these leyline changes.
+
+### Leyline sparks, rarer crystal, well rim, deepwheat water (December 4, 2026)
+
+Leyline sparks about six times as frequent; Vril crystal on lines about seven times rarer and brighter (light 12) with a + vein on its top and bottom; sun inlays only on the well rim, which is levelled, cleared above and kept free of vegetation; deepwheat planted only on farmland, grows only with water, and up to 1 + 3 × strength times as fast on a leyline.
+
+- **Unit tests:** `./gradlew test`, 0 failures.
+- **Leyline survey** (`run/validation/leyline-veg_12345_20261204T053829Z`, same node): Vril crystal 21 (was 154; ground: grass block 17, mycelium 3, podzol 1; none on plants); sun inlays outside the well 0; all 12 rim slots sun inlay with air above; tree blocks in the ring 0. On-line plant tops 1,247, laced tree tops 4,605 of 6,132.
+- **Deepwheat growth** (`tools/validate_seed.py 12345 lush_forest 1 2000 --deepwheat`, `run/validation/deepwheat-water_*`, 20 trials each, average random ticks to ripe):
+
+| Plot | Ripe trials | Random ticks | About |
+| --- | --- | --- | --- |
+| Moist farmland | 20/20 | 54.3 | 62 min |
+| Moist farmland on a leyline (strength 0.75) | 20/20 | 15.8 | 18 min |
+| Dry farmland | 0/20 | – | never |
+| Grass, no water | 0/20 | – | never |
+| Grass, water 2 blocks away | 20/20 | 200.7 | 3.8 h |
+
+### Wider, rarer leylines, clear air, settings menu (December 4, 2026)
+
+Leylines widened again (40-block half-width, 48-block node pools) and spaced to 1,200-block cells; Vril crystal on lines ten times rarer; line sparks cut to about a twentieth, nodes unchanged; biome fog and atmosphere clear on lines (`LeylineStatePayload`); `/agartha tp leyline` now loads the target chunk before reading its height (it landed at the world's bottom, Y 1, in unloaded chunks); Agartha config screen in the Mods menu.
+
+- **Unit tests:** `./gradlew test`, 0 failures.
+- **Leyline survey** (`run/validation/leyline-veg_12345_20261204T055447Z`): node at X −601, Z −429 (Birch Forest). On-line columns 19,454 (was 10,562), off-line 17,410; Vril crystal 4, all on grass block; tree blocks in the ring 0; 12 of 12 rim slots sun inlay with air above; no inlays elsewhere.
+- **Dev client** (`runClient`, seed 12345, vanilla renderer, temporary check driver since removed): Mods → Agartha → Config opens "Agartha Settings"; Client Settings → Visual Effects lists all seven toggles with names. `/agartha tp leyline` landed at Y 123 on podzol, `/agartha tp leyline_node` at Y 146 on grass beside the ring, and a second line teleport from Mistwood at Y 127; the clearing reached 1.0 on each line and was 0 in Mistwood away from a line. Node screenshot shows the ring, uncovered inlay rim, crystal spire and spark column.
+
+### Distance-based thinning, hot springs, mist moss (December 4, 2026)
+
+Off-line vegetation keeps about 50% just outside a line, falling to about 15% from 280 blocks away (±25% soft noise; Verdant Canopy 55%); hot springs larger, more frequent and varied (satellite clusters, four rim palettes, depths 1–5; geysers placed before pools); hanging curtains keep two blocks of open air below.
+
+- **Unit tests:** `./gradlew test`, 0 failures, including `LeylinesTest.vegetationThinsWithDistanceFromLines` (mean kept share above 0.4 within 50 blocks of a line, below 0.2 beyond 300).
+- **Far forest** (`validate_seed.py 12345 old_growth_spruce_taiga 2 6000`, 404 blocks from a line, kept share 0.12): Agartha leaves in the 64 × 64 centre 642 (3,361 with the flat 55%); vanilla background trees 13 placed of 17 attempts (32 of 50 before). Lush Forest, 134 blocks from a line (kept share 0.34): 1,658 Agartha leaves.
+- **Hot springs** (`validate_seed.py 12345 hot_springs 4 6000`, same 144 × 144 area): water 9,685 (4,903 before), geyser vents 7 (4), dripstone blocks 188 (9).
+- **Mist moss** (`old_growth_spruce_taiga`): before, 346 mist moss blocks rested on leaves and 86 on soil; after, every curtain hangs with air below (44 curtains, none touching). No plants without support beyond vanilla mushrooms, whose light check does not apply before lighting.
+- **Dev client** (seed 12345, temporary check driver since removed): a far spruce taiga shows open, scattered trees; the leyline band nearby is a dense laced canopy. Hot springs showed separate sealed pools with sinter-and-moss and tuff-and-dripstone rims.
+
+### Rarer Maws, cascading and healing hot springs, wide Maw windows (December 4, 2026)
+
+Polar Maws four times as rare (Overworld 1 chunk in 1,440, Agartha 1 in 1,600; existing worlds keep their old rates through `PolarMawLocator.previousRates`); hot spring satellites sit no higher than the main pool and lower ones are fed by a stepped channel; rims of grass and moss; Hot Springs water gives Regeneration I (`HealingWater`); the seam window of a Maw that opens wide at the bottom is as wide as the opening; Maw fog only while the crossing plays.
+
+- **Unit tests:** `./gradlew test`, 0 failures, including the new `HealingWaterTest`.
+- **Headless survey** (`validate_seed.py 12345 hot_springs 4 6000`): every channel placed (7 of 7) and every satellite at or below its main pool (7 of 7); 7–10 geysers. A dev-client check confirmed Regeneration in Hot Springs water.
+- **Not verified in a client:** the wide-opening seam window in an Overworld Maw, and whether channel water stays put once the chunks tick (the last client check ran out of memory).
+
+### Sparser leylines, laced trees by distance, `leyline_far` (December 4, 2026)
+
+Leyline cells 2,000 blocks (was 1,200), links east/south 55% (65%) and diagonal 15% (22%); off-line vegetation fades over 400 blocks (280). Laced chance for natural trees with laced forms is 0.8 just outside a line, falling to 0.08 from 800 blocks (was a flat 2 in 5); on a line every one is still laced. New debug target `/agartha find|tp leyline_far`.
+
+- **Unit tests:** `./gradlew test`, 5,523 tests, 0 failures. `LeylinesTest` adds `farthestPointIsFarFromEveryLine` (20 seeds; within 40 blocks of the best of 200 random points in the cell) and `lacedChanceFallsWithDistanceFromLines`.
+- **Headless survey** (`tools/validate_seed.py 12345 lush_forest 1 4000 --leylines --label leyline-sparse`, `run/validation/leyline-sparse_12345_20261204T064444Z`): node at X −1002, Z −716 (Birch Forest). No server errors.
+
+| | Columns | Tree tops | Laced tree tops |
+| --- | --- | --- | --- |
+| On a line | 19,463 | 10,192 | 7,545 (74.0%) |
+| Off the lines, within 96 blocks of the node | 17,401 | 3,665 | 1,575 (43.0%) |
+| `leyline_far` point X 152, Z −1786 (Taiga, 1,070 blocks from a line), 128 × 128 | 16,384 | 1,685 | 15 (0.9%) |
+
+  Tree blocks inside the node ring: 0; sun inlays outside the well: 0.
+- The benchmark below predates both batches.
+
+### Zenith sky without the brown smudge (December 4, 2026)
+
+The far-shore map's polar rows are a brown band (about RGB 101, 88, 60), and the zenith cap under the faded shore was drawn in that one colour: a flat brown disc around the Black Sun, 18° from overhead. The cap now maps a plain terrain patch (map u 0.22, v 0.69, below the v = 0.5 seam) flat across the zenith at the shore's scale.
+
+- **Build:** `./gradlew compileJava`, no errors.
+- **Offline preview** (the dome, fade and cap maths reproduced in Python, looking straight up with a 100° view): the old cap reproduces the reported brown disc; the new one shows continuous land around the sun for `far_shore`, `far_shore_bleached`, `far_shore_starry` and `far_shore_low`.
+- **Not verified in a client.**
+
+### Hot spring channels, leyline taper, trees at biome edges (December 4, 2026)
+
+- **Hot spring channels.** Satellites were mostly rejected: aimed 8–14 blocks from the main pool's centre, they landed in or beside its water (55 of 98 rejections), or outside the write area (14). They now go 7–10 blocks past the main pool's shore, below its rim and inside the write area, tried lowest first, and 70% of springs get them (45% before). `validate_seed.py 12345 hot_springs 4 6000` (`run/validation/springs-sat3_12345_20261204T070311Z`): satellites 42 (9 before), channels 39 (8), main pools 81 (90), spring water 10,611 (10,275), geysers 6 (7–10 in earlier runs). No server errors (the first run logged unprimed-heightmap errors from the satellite search in a loaded level; fixed).
+- **Leylines** 4,000-block cells (2,000 before). One influence per chunk, eased from 1 at a line's edge to 0 at 1,200 blocks, now drives the kept share (1 to 0.15), an extra placement in the inner half, the laced chance (1 to 0.05) and the larger-shape chance (influence²). Ring clearing 18 blocks (14). `validate_seed.py 12345 lush_forest 1 6000 --leylines` (`run/validation/leyline-taper2_*`): node at X 2880, Z 2862 (Forest).
+
+| | Columns | Tree tops | Laced tree tops |
+| --- | --- | --- | --- |
+| On a line | 16,525 | 13,244 | 10,049 (75.9%) |
+| Off the lines, within 96 blocks of the node | 20,339 | 14,907 | 10,959 (73.5%) |
+| `leyline_far` point X 1810, Z 6637 (Windswept Hills, 3,918 blocks from a line), 128 × 128 | 16,384 | 290 | 9 (3.1%) |
+
+  Tree blocks inside the node ring: 0 (8 with the 14-block clearing, from big crowns rooted just outside it); sun inlays outside the well: 0. No server errors.
+- **Trees at biome edges.** In the vegetal step a tree is skipped where a log stands within 3 blocks of its origin (origin to 4 blocks up). Not yet checked in a client at a biome edge.
+- **Unit tests:** `./gradlew test`, 5,523 tests, 0 failures.
+
+### Rarer Overworld Maws, lower crossing start, Crustglass floor and cave landings (December 4, 2026)
+
+- **Overworld Maws** 1 chunk in 23,040 (1,440 before; the compass still finds Maws at 1,440, 360 and 320). Agartha unchanged (1,600).
+- **Maw crossing start** two blocks below the top of the return platform in both dimensions (`AgarthaCrossing.MAW_CROSSING_START`); it started at the fog band, three blocks above the top. Not checked in a client.
+- **Overworld floor** (`validate_seed.py 12345 plains 0 2000 --crust`, `run/validation/crust_12345_20261204T071226Z`): 5 × 5 chunks around X 320, Z 320: all 6,400 floor-layer blocks Crustglass, 19,269 Crustglass and 0 bedrock in the bottom six layers.
+- **Cave landings** (`AgarthaCrossing.findCave`, six spots per dimension): 11 of 12 found, each with no fluid around, out of the sky and 45–66 air blocks of 75 around the feet; Overworld at Y −58 to −33 (deepslate, clay, smooth basalt floors), Agartha at Y 5 to 33 (mud, amethyst, rooted dirt, Vael stone). One Agartha spot (X −1500, Z 2200) had no cave in reach and falls back to the nearest surface. Searches took 0–3 ms each. The full fall-through (hold, warm-up, transfer) was not run with a player. No server errors.
+- **Unit tests:** `./gradlew test`, 5,523 tests, 0 failures.
+
+### Agartha Maws as rare as the Overworld's, fog veils the sky (December 4, 2026)
+
+- **Agartha Maws** 1 chunk in 23,040 (1,600 before; the compass still finds Maws at 1,600, 400 and 356). The hub Maw every crossing arrives at is unaffected.
+- **Sky fog veil** (`SkyFogOcclusion`): a band from below the horizon to 6° above eye level, fading out by 24°; target opacity by biome fog distance — Mistwood (0.30), Understory, Azure Caverns, Dreaming Deep and Ominous Woods 1.0; Dreaming Expanse 0.96; Volcano 0.59; Ember Basin 0.53; Auroral Den and Frostspire Ranges 0.15; Hot Springs 0.07; Cloudbreak Highlands 0.02; others 0.
+- **Build and tests:** `./gradlew compileJava` and `./gradlew test` (5,523 tests, 0 failures).
+- **Dev client** (seed 12345, 25 blocks above the ground, looking level and 35° up): Mistwood (X −1312, Z −1472): the horizon fades into the fog while the far shore overhead stays clear. Volcano: a red band at the horizon fading out above it; at about 0.6 opacity the fogged terrain's silhouette shows against the band. Lush Forest: no veil. The Dreaming Expanse shot landed inside an island and shows nothing of the sky. The log shows 980 `setBlock in a far chunk` errors from `dreaming_expanse_islands`, which also appear in runs from December 2 (not from this change).
+
+### Benchmark evidence benchmark_20261204T045342Z_34134
+
+Performance gate: {"eligible": true, "passed": true, "sample_passed": true, "agartha_to_vanilla_median_throughput": 0.9044688830277029, "minimum_ratio": 0.85, "maximum_stage_p95_ms": 20, "failing_runs": [{"seed": 24680, "run": 1, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 17732.858948, "average_ms": 12.953147514974434, "max_ms": 74.955467, "p95_ms": 15.303217}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 5629.529714, "average_ms": 3.7012029677843525, "max_ms": 48.74075, "p95_ms": 5.69608}, {"name": "features", "calls": 1225, "successes": 1225, "failures": 0, "total_ms": 4435.975309, "average_ms": 3.6212043338775515, "max_ms": 54.928532, "p95_ms": 5.413946}]}, {"seed": 24680, "run": 2, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 17192.541223, "average_ms": 12.558466926953981, "max_ms": 69.103103, "p95_ms": 14.152388}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 4800.717543, "average_ms": 3.1562902978303744, "max_ms": 25.641485, "p95_ms": 5.413966}, {"name": "features", "calls": 1225, "successes": 1225, "failures": 0, "total_ms": 4417.986042, "average_ms": 3.606519217959184, "max_ms": 42.195747, "p95_ms": 5.376436}]}, {"seed": 24680, "run": 3, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 17390.072207, "average_ms": 12.702755447041637, "max_ms": 69.710014, "p95_ms": 14.251175}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 4876.203814, "average_ms": 3.205919667324129, "max_ms": 53.168406, "p95_ms": 5.527372}, {"name": "features", "calls": 1225, "successes": 1225, "failures": 0, "total_ms": 4495.480513, "average_ms": 3.669780010612245, "max_ms": 60.719194, "p95_ms": 5.542119}]}]}
+
+Commit: `6728124ab0064b32075fd5a844313719ef5fea57`; historical replay: `338ece330bbdbbd9202bbff1e98668afcce0af1a`.
+Working tree status and exact source SHA-256 inventory: [environment.json](../run/validation/benchmark_20261204T045342Z_34134/environment.json). Current work is an uncommitted development candidate.
+Official Minecraft 26.1.2 server SHA-256: `cd47e7c38328f64768fd17af8fcd8b22496b40b63d4ffee81e71ae059fedcb42`.
+NeoForge 26.1.2.129; Java: `openjdk version "25.0.5.1" 2026-11-17 LTS`.
+JVM flags: `-Xms4G -Xmx4G -XX:ActiveProcessorCount=4 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming`; CPU affinity: `[0, 1, 2, 3]`.
+CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.
+Warmup center (4096,4096); measured center (8192,4096); 33x33 chunks, sequential FULL completion.
+Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.
+Raw [summary.json](../run/validation/benchmark_20261204T045342Z_34134/summary.json) and per-run server.log/time.txt/result.json remain gitignored.
+
+| Build | Metric | Median | Minimum | Maximum | Population stddev |
+| --- | --- | ---: | ---: | ---: | ---: |
+| vanilla | chunks_per_second | 41.5967 | 40.3507 | 50.6233 | 3.4681 |
+| vanilla | measured_wall_ms | 26179.9475 | 21511.8332 | 26988.3967 | 1885.7361 |
+| vanilla | average_chunk_ms | 24.0374 | 19.7513 | 24.7812 | 1.7315 |
+| vanilla | p95_chunk_ms | 47.0824 | 37.2094 | 49.6450 | 4.4674 |
+| vanilla | startup_wall_ms | 6293.0000 | 5784.0000 | 6702.0000 | 241.0293 |
+| vanilla | warmup_wall_ms | 27739.0881 | 25486.7548 | 30942.4875 | 1587.8256 |
+| vanilla | heap_peak_bytes | 3125913888.0000 | 3114027920.0000 | 3148417736.0000 | 11365248.0089 |
+| vanilla | heap_retained_delta_bytes | 320721136.0000 | 287735680.0000 | 331711304.0000 | 18481731.9483 |
+| agartha | chunks_per_second | 37.6229 | 36.4058 | 39.1151 | 0.9530 |
+| agartha | measured_wall_ms | 28945.1058 | 27840.9199 | 29912.8530 | 725.0818 |
+| agartha | average_chunk_ms | 26.5774 | 25.5635 | 27.4656 | 0.6657 |
+| agartha | p95_chunk_ms | 47.0801 | 43.2968 | 49.6922 | 1.8925 |
+| agartha | startup_wall_ms | 8339.0000 | 8167.0000 | 9379.0000 | 346.4768 |
+| agartha | warmup_wall_ms | 29368.1852 | 29030.7862 | 29709.6534 | 234.7715 |
+| agartha | heap_peak_bytes | 3734880432.0000 | 3716937608.0000 | 3767839848.0000 | 18132754.2333 |
+| agartha | heap_retained_delta_bytes | 711287496.0000 | 702146072.0000 | 715615048.0000 | 4892924.1033 |
+
+| Build | Seed | Run | Chunks | Failed | chunks/s | Average ms | p95 ms | CPU user/system s | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| vanilla | 12345 | 1 | 1089 | 0 | 41.597 | 24.037 | 48.501 | 90.53/2.37 | 1:00.25 |
+| agartha | 12345 | 1 | 1089 | 0 | 39.115 | 25.564 | 43.297 | 101.73/3.4 | 1:07.32 |
+| vanilla | 12345 | 2 | 1089 | 0 | 40.351 | 24.781 | 47.828 | 92.82/2.46 | 1:03.01 |
+| vanilla | 12345 | 3 | 1089 | 0 | 45.710 | 21.876 | 44.211 | 84.56/2.33 | 0:56.43 |
+| vanilla | 24680 | 1 | 1089 | 0 | 47.611 | 21.002 | 38.562 | 88.17/2.09 | 0:58.97 |
+| vanilla | 24680 | 2 | 1089 | 0 | 50.623 | 19.751 | 37.209 | 84.63/2.35 | 0:56.29 |
+| vanilla | 24680 | 3 | 1089 | 0 | 45.801 | 21.831 | 39.888 | 92.81/2.49 | 1:02.07 |
+| vanilla | 37015 | 1 | 1089 | 0 | 41.455 | 24.120 | 47.604 | 89.76/2.35 | 1:00.54 |
+| vanilla | 37015 | 2 | 1089 | 0 | 41.125 | 24.314 | 47.082 | 90.59/2.21 | 1:00.27 |
+| vanilla | 37015 | 3 | 1089 | 0 | 40.611 | 24.621 | 49.645 | 91.16/2.53 | 1:01.99 |
+| agartha | 12345 | 2 | 1089 | 0 | 37.252 | 26.842 | 47.080 | 101.49/3.28 | 1:08.47 |
+| agartha | 12345 | 3 | 1089 | 0 | 37.623 | 26.577 | 46.071 | 101.35/3.28 | 1:07.66 |
+| agartha | 24680 | 1 | 1089 | 0 | 38.493 | 25.977 | 47.167 | 100.22/3.2 | 1:07.16 |
+| agartha | 24680 | 2 | 1089 | 0 | 39.004 | 25.636 | 45.711 | 99.66/3.27 | 1:06.67 |
+| agartha | 24680 | 3 | 1089 | 0 | 38.812 | 25.763 | 45.139 | 102.04/3.24 | 1:07.09 |
+| agartha | 37015 | 1 | 1089 | 0 | 36.821 | 27.156 | 48.786 | 105.44/3.33 | 1:08.44 |
+| agartha | 37015 | 2 | 1089 | 0 | 37.258 | 26.838 | 48.524 | 101.52/3.34 | 1:08.15 |
+| agartha | 37015 | 3 | 1089 | 0 | 36.406 | 27.466 | 49.692 | 102.45/3.37 | 1:08.72 |
+
+## Wild crops and Deepwheat growth (December 4, 2026)
+
+`tools/validate_seed.py 12345 plains 0 2000 --deepwheat` (`DeepwheatValidation`): counts crops in 256 × 256 blocks of Verdant Canopy around X −320, Z 640 (11,270 columns, 82% under canopy), then grows test crops above the terrain with random ticks.
+
+| Build | Wild Deepwheat | Wild Lanternfruit | Notes |
+| --- | ---: | ---: | --- |
+| Before (`deepwheat_12345_20261204T051857Z`) | 0 | 0 | Crops refused grass and moss, and their light check fails during world generation. |
+| Grass and worldgen fix, single plants | 13 | 3 | Ground: moss 10, podzol 3. |
+| Patches that may replace grass and ferns (`deepwheat_12345_20261204T052219Z`) | 32 | 6 | Ages 1–7 all present; ground: moss 27, podzol 5. |
+
+- **Growth:** on moist farmland in full light, Deepwheat ripened after 39 random ticks (about 44 minutes at the default random tick speed) and dropped 1 Deepwheat and 3 seeds; on grass after 171 random ticks (about 3 hours), dropping 1 Deepwheat and 4 seeds. No server errors.
+
+### Deeper hot springs, wide streams, springs joining springs (December 4, 2026)
+
+Pools 2–4 deep (was 1–3) and basins 4–6 (was 3–5), still stepping one block per ring from the shore. `channel()` now joins any two bodies of water: a main pool and its satellite, or a main pool and another spring's pool already in the world (`neighbourPool`: standing hot-spring water at least two deep, within 26 blocks and 6 blocks of height; the higher spills into the lower). Half of all streams add a second column of water beside the path. Streams whose cells (±1) would leave the feature's write area are skipped.
+
+- **Tests:** `./gradlew test`, 5,523 passed (`HotSpringShapeTest` with the new depths: neighbouring depths differ by at most one, and most springs reach full depth). `feature_order.py --check` clean.
+- **Headless survey** (`validate_seed.py 12345 hot_springs 4 6000`, `run/validation/springs-wide_12345_20261204T073813Z`): main pools 69 (81 before: the deeper shell has to be terrain all the way down), satellites 37 (42), satellite streams 29 of 37 (39 of 42), main-to-main streams 43 of 67 attempts; 29 of the 72 streams two blocks wide; geysers 7. No server errors or warnings beyond vanilla command-ambiguity notices; no far-chunk writes.
+- **Not verified in a client:** the look of the wide and main-to-main streams.
+
+
+### Benchmark evidence benchmark_20261204T073845Z_161265
+
+Incomplete run sets: `{"agartha": {"completed_runs": 2, "expected_runs": 15}}`. Historical aggregates are excluded when incomplete.
+
+Performance gate: {"eligible": false, "passed": false, "sample_passed": false, "agartha_to_vanilla_median_throughput": 0.8120830356904168, "minimum_ratio": 0.85, "maximum_stage_p95_ms": 20, "failing_runs": []}
+
+Commit: `6728124ab0064b32075fd5a844313719ef5fea57`; historical replay: `338ece330bbdbbd9202bbff1e98668afcce0af1a`.
+Working tree status and exact source SHA-256 inventory: [environment.json](../run/validation/benchmark_20261204T073845Z_161265/environment.json). Current work is an uncommitted development candidate.
+Official Minecraft 26.1.2 server SHA-256: `cd47e7c38328f64768fd17af8fcd8b22496b40b63d4ffee81e71ae059fedcb42`.
+NeoForge 26.1.2.129; Java: `openjdk version "25.0.5.1" 2026-11-17 LTS`.
+JVM flags: `-Xms4G -Xmx4G -XX:ActiveProcessorCount=4 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming`; CPU affinity: `[0, 1, 2, 3]`.
+CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.
+Warmup center (4096,4096); measured center (8192,4096); 33x33 chunks, sequential FULL completion.
+Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.
+Raw [summary.json](../run/validation/benchmark_20261204T073845Z_161265/summary.json) and per-run server.log/time.txt/result.json remain gitignored.
+
+| Build | Metric | Median | Minimum | Maximum | Population stddev |
+| --- | --- | ---: | ---: | ---: | ---: |
+| vanilla | chunks_per_second | 43.8965 | 39.4801 | 48.7072 | 3.0392 |
+| vanilla | measured_wall_ms | 24808.3712 | 22358.0699 | 27583.5383 | 1700.2777 |
+| vanilla | average_chunk_ms | 22.7799 | 20.5297 | 25.3281 | 1.5614 |
+| vanilla | p95_chunk_ms | 44.8940 | 37.9006 | 49.2073 | 3.7954 |
+| vanilla | startup_wall_ms | 6062.0000 | 5775.0000 | 6657.0000 | 246.4531 |
+| vanilla | warmup_wall_ms | 27844.9654 | 24298.5552 | 29754.7151 | 1754.0696 |
+| vanilla | heap_peak_bytes | 3126666728.0000 | 3118181072.0000 | 3156091136.0000 | 14351322.9545 |
+| vanilla | heap_retained_delta_bytes | 320882584.0000 | 287449048.0000 | 330956360.0000 | 18250949.5087 |
+| agartha | chunks_per_second | 35.6476 | 35.6072 | 35.6879 | 0.0403 |
+| agartha | measured_wall_ms | 30549.0964 | 30514.5258 | 30583.6670 | 34.5706 |
+| agartha | average_chunk_ms | 28.0512 | 28.0193 | 28.0832 | 0.0319 |
+| agartha | p95_chunk_ms | 46.9120 | 46.7766 | 47.0475 | 0.1355 |
+| agartha | startup_wall_ms | 8159.0000 | 8084.0000 | 8234.0000 | 75.0000 |
+| agartha | warmup_wall_ms | 30451.6879 | 30439.7490 | 30463.6269 | 11.9390 |
+| agartha | heap_peak_bytes | 3874897672.0000 | 3869482504.0000 | 3880312840.0000 | 5415168.0000 |
+| agartha | heap_retained_delta_bytes | 814959192.0000 | 814494624.0000 | 815423760.0000 | 464568.0000 |
+
+| Build | Seed | Run | Chunks | Failed | chunks/s | Average ms | p95 ms | CPU user/system s | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| vanilla | 12345 | 1 | 1089 | 0 | 41.140 | 24.306 | 47.286 | 92.29/2.44 | 1:01.54 |
+| agartha | 12345 | 1 | 1089 | 0 | 35.688 | 28.019 | 47.047 | 104.37/3.8 | 1:10.25 |
+| vanilla | 12345 | 2 | 1089 | 0 | 39.480 | 25.328 | 48.148 | 93.43/2.31 | 1:03.05 |
+| vanilla | 12345 | 3 | 1089 | 0 | 40.829 | 24.491 | 46.701 | 91.62/2.44 | 1:01.87 |
+| vanilla | 12345 | 4 | 1089 | 0 | 40.587 | 24.637 | 49.207 | 91.47/2.3 | 1:01.47 |
+| vanilla | 12345 | 5 | 1089 | 0 | 40.830 | 24.491 | 47.091 | 91.63/2.25 | 1:01.22 |
+| vanilla | 24680 | 1 | 1089 | 0 | 47.970 | 20.845 | 39.119 | 88.99/2.3 | 0:59.31 |
+| vanilla | 24680 | 2 | 1089 | 0 | 48.707 | 20.530 | 37.901 | 87.05/2.17 | 0:58.08 |
+| vanilla | 24680 | 3 | 1089 | 0 | 48.090 | 20.793 | 38.460 | 87.55/2.25 | 0:58.76 |
+| vanilla | 24680 | 4 | 1089 | 0 | 48.434 | 20.646 | 38.464 | 87.87/2.41 | 0:59.08 |
+| vanilla | 24680 | 5 | 1089 | 0 | 45.584 | 21.935 | 39.798 | 90.38/2.33 | 1:00.42 |
+| vanilla | 37015 | 1 | 1089 | 0 | 45.022 | 22.208 | 44.886 | 83.27/2.35 | 0:55.05 |
+| vanilla | 37015 | 2 | 1089 | 0 | 44.054 | 22.699 | 44.434 | 86.89/2.45 | 0:57.90 |
+| vanilla | 37015 | 3 | 1089 | 0 | 43.641 | 22.913 | 45.013 | 84.76/2.27 | 0:57.00 |
+| vanilla | 37015 | 4 | 1089 | 0 | 43.397 | 23.042 | 45.402 | 84.72/2.2 | 0:57.38 |
+| vanilla | 37015 | 5 | 1089 | 0 | 43.896 | 22.780 | 44.894 | 85.08/2.27 | 0:57.06 |
+| agartha | 12345 | 2 | 1089 | 0 | 35.607 | 28.083 | 46.777 | 107.27/3.75 | 1:10.40 |
+
+### Five-repetition benchmark attempt (December 4, 2026)
+
+`tools/benchmark_worldgen.sh --full --repetitions 5` (`run/validation/benchmark_20261204T073845Z_161265`) stopped after 15 vanilla runs and 2 Agartha runs. The runner's early stop compares the Agartha median so far (seed 12345 only, 35.65 chunks/s) with the vanilla median over all three seeds (43.90), giving 0.81, under the 0.85 gate. Against vanilla on the same seed (40.83 chunks/s) the ratio is 0.87, down from 0.90 on the earlier 0.1.3 build (39.12 chunks/s). The difference is almost all in the feature stage (+2.2 s per run), mainly `duskwood_growth` (Ominous Woods trees): 6,312 placements at 0.41 ms each, against 2,615 at 0.22 ms. The cause is the wider leyline taper (more trees kept, more of them in the larger form), not the leyline lookup, which is cached per chunk. Noise, the slowest stage, is unchanged (17.2 s per run). No result for the full suite; the published benchmark remains the earlier build's.
+
+### Benchmark evidence benchmark_20261204T081216Z_179269
+
+Incomplete run sets: `{"vanilla": {"completed_runs": 1, "expected_runs": 15}, "agartha": {"completed_runs": 1, "expected_runs": 15}}`. Historical aggregates are excluded when incomplete.
+
+Performance gate: {"eligible": false, "passed": false, "sample_passed": false, "agartha_to_vanilla_median_throughput": 0.7968548161943753, "minimum_ratio": 0.85, "maximum_stage_p95_ms": 20, "failing_runs": [{"seed": 12345, "run": 1, "top_3_stages_or_features": [{"name": "noise", "calls": 1369, "successes": 1369, "failures": 0, "total_ms": 18684.277465, "average_ms": 13.648120865595324, "max_ms": 70.246235, "p95_ms": 16.98889}, {"name": "features", "calls": 1225, "successes": 1225, "failures": 0, "total_ms": 6714.353506, "average_ms": 5.481104902857143, "max_ms": 69.764021, "p95_ms": 9.813442}, {"name": "biomes", "calls": 1521, "successes": 1521, "failures": 0, "total_ms": 4966.620689, "average_ms": 3.2653653445101907, "max_ms": 45.366109, "p95_ms": 6.246136}]}]}
+
+Commit: `6728124ab0064b32075fd5a844313719ef5fea57`; historical replay: `338ece330bbdbbd9202bbff1e98668afcce0af1a`.
+Working tree status and exact source SHA-256 inventory: [environment.json](../run/validation/benchmark_20261204T081216Z_179269/environment.json). Current work is an uncommitted development candidate.
+Official Minecraft 26.1.2 server SHA-256: `cd47e7c38328f64768fd17af8fcd8b22496b40b63d4ffee81e71ae059fedcb42`.
+NeoForge 26.1.2.129; Java: `openjdk version "25.0.5.1" 2026-11-17 LTS`.
+JVM flags: `-Xms4G -Xmx4G -XX:ActiveProcessorCount=4 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming`; CPU affinity: `[0, 1, 2, 3]`.
+CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.
+Warmup center (4096,4096); measured center (8192,4096); 33x33 chunks, sequential FULL completion.
+Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.
+Raw [summary.json](../run/validation/benchmark_20261204T081216Z_179269/summary.json) and per-run server.log/time.txt/result.json remain gitignored.
+
+| Build | Metric | Median | Minimum | Maximum | Population stddev |
+| --- | --- | ---: | ---: | ---: | ---: |
+| vanilla | chunks_per_second | 41.4510 | 41.4510 | 41.4510 | 0.0000 |
+| vanilla | measured_wall_ms | 26272.0038 | 26272.0038 | 26272.0038 | 0.0000 |
+| vanilla | average_chunk_ms | 24.1240 | 24.1240 | 24.1240 | 0.0000 |
+| vanilla | p95_chunk_ms | 45.9251 | 45.9251 | 45.9251 | 0.0000 |
+| vanilla | startup_wall_ms | 6245.0000 | 6245.0000 | 6245.0000 | 0.0000 |
+| vanilla | warmup_wall_ms | 27265.9034 | 27265.9034 | 27265.9034 | 0.0000 |
+| vanilla | heap_peak_bytes | 3126065928.0000 | 3126065928.0000 | 3126065928.0000 | 0.0000 |
+| vanilla | heap_retained_delta_bytes | 321135848.0000 | 321135848.0000 | 321135848.0000 | 0.0000 |
+| agartha | chunks_per_second | 33.0304 | 33.0304 | 33.0304 | 0.0000 |
+| agartha | measured_wall_ms | 32969.6241 | 32969.6241 | 32969.6241 | 0.0000 |
+| agartha | average_chunk_ms | 30.2723 | 30.2723 | 30.2723 | 0.0000 |
+| agartha | p95_chunk_ms | 50.3264 | 50.3264 | 50.3264 | 0.0000 |
+| agartha | startup_wall_ms | 8103.0000 | 8103.0000 | 8103.0000 | 0.0000 |
+| agartha | warmup_wall_ms | 30763.9893 | 30763.9893 | 30763.9893 | 0.0000 |
+| agartha | heap_peak_bytes | 3878141360.0000 | 3878141360.0000 | 3878141360.0000 | 0.0000 |
+| agartha | heap_retained_delta_bytes | 810369008.0000 | 810369008.0000 | 810369008.0000 | 0.0000 |
+
+| Build | Seed | Run | Chunks | Failed | chunks/s | Average ms | p95 ms | CPU user/system s | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| vanilla | 12345 | 1 | 1089 | 0 | 41.451 | 24.124 | 45.925 | 89.68/2.29 | 1:00.61 |
+| agartha | 12345 | 1 | 1089 | 0 | 33.030 | 30.272 | 50.326 | 108.1/3.87 | 1:13.06 |
+
+### Duskwood five-pass measurements (December 4, 2026)
+
+The official runner stopped after its first matched pair on seed 12345 at 79.7% of vanilla. The remaining 28 samples used the runner's same server commands, workload, CPU affinity and fresh-world procedure. The [supplemental summary](../run/validation/benchmark_20261204T081216Z_179269/supplemental-summary.json) includes the original pair once and all 28 additional runs. Both the official preflight and the completed sample set fell below the 85% throughput threshold.
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| 12345 | 33.03 | 39.95 | 82.7% |
+| 24680 | 39.25 | 47.39 | 82.8% |
+| 37015 | 35.57 | 41.81 | 85.1% |
+| All 15 runs per build | 35.57 | 42.24 | 84.2% |
+
+All 30 runs completed 1,089 warmup and 1,089 measured chunks each, with zero failures. Agartha's highest stage p95 was 17.72 ms for noise, below the 20 ms limit. On seed 12345, median time per `duskwood_growth` call was 0.422 ms across five runs, versus 0.413 ms across the two runs before the foliage change. The profiler measures the whole feature, including both tree sizes. These timings show no measurable Duskwood speedup.
+
+### Agartha-only five-pass worldgen comparison
+
+All 15 Agartha runs completed on three seeds, five repetitions each. The 16,335 measured chunks and 16,335 warmup chunks completed with zero failures. The 85% throughput and 20 ms stage-p95 thresholds were both met against the prior vanilla baseline. The highest stage p95 was 15.23 ms (noise). The pooled median was 38.95 chunks/s against the recorded vanilla median of 42.24.
+
+The comparison uses all 15 vanilla rows from `benchmark_20261204T081216Z_179269`. The two vanilla runs completed before switching to Agartha-only and the interrupted third vanilla run are excluded. The summary records the source of each row. This is a historical-baseline comparison. [Raw summary](../run/validation/benchmark_20261204T085021Z_205136/agartha-only-summary.json) · [Per-seed results and stage timings](Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+
+The build passed 5,523 tests. All five router inputs resolved to the same noise names and scales as before, with zero vertical scale. A separate comparison checked the leyline chunk exclusion against full strength evaluation across 524,288 columns near nodes, segments and arbitrary terrain. Every excluded column had zero strength.

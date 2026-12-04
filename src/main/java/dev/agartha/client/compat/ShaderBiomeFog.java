@@ -19,6 +19,9 @@ public final class ShaderBiomeFog {
     /** Biomes whose haze is part of the biome: shader packs must keep it. */
     public static final Set<String> FOGGY = Set.of(
             "dreaming_deep", "dreaming_expanse", "azure_caverns", "mistwood", "foggy_hills");
+    /** Shader packs thicken fog more than vanilla does: these biomes push it farther out
+     *  under a pack (all three channels), so they stay hazy without a close wall. */
+    private static final java.util.Map<String, Float> SHADER_DISTANCE = java.util.Map.of("mistwood", 2.0F);
     /** The biomes' vanilla fog range (AgarthaClient's MAX_BIOME_FOG_DISTANCE). */
     private static final float FOG_RANGE = 192.0F;
 
@@ -36,12 +39,12 @@ public final class ShaderBiomeFog {
             lastFrame = now;
             float k = Math.min(1.0F, dt * 3.0F);
             AgarthaBiomeVisuals target = foggyBiome(Minecraft.getInstance());
-            float goal = target != null ? 1.0F : 0.0F;
+            float goal = target != null ? 1.0F - dev.agartha.client.LeylineClearing.amount() : 0.0F;
             strength += (goal - strength) * k;
             if (Math.abs(goal - strength) < 0.002F) strength = goal;
             if (target != null) {
                 // Near-opaque a little past the biome's vanilla fog end.
-                float far = Math.max(24.0F, target.fogFar() * FOG_RANGE * 1.1F);
+                float far = Math.max(24.0F, target.fogFar() * FOG_RANGE * 1.1F * distanceScale(target.id()));
                 int c = target.fog();
                 if (strength <= k + 0.002F) { // entering from clear air: take the new biome as is
                     opaqueAt = far; red = ((c >> 16) & 0xFF) / 255.0F; green = ((c >> 8) & 0xFF) / 255.0F; blue = (c & 0xFF) / 255.0F;
@@ -62,6 +65,11 @@ public final class ShaderBiomeFog {
         return s <= 0.0F ? 0.0F : s * 1.316F / (0.075F * opaqueAt);
     }
 
+    /** How much farther a biome's fog sits under a shader pack than in vanilla (1 = same). */
+    public static float distanceScale(String biome) {
+        return SHADER_DISTANCE.getOrDefault(biome, 1.0F);
+    }
+
     /** The current biome fog colour as 0..1 RGB. */
     public static float[] color() {
         return new float[] {red, green, blue};
@@ -69,7 +77,7 @@ public final class ShaderBiomeFog {
 
     private static AgarthaBiomeVisuals foggyBiome(Minecraft minecraft) {
         var level = minecraft.level;
-        if (level == null || !AgarthaConfig.biomeFog()) return null;
+        if (level == null || !AgarthaConfig.biomeFog() || !AgarthaConfig.shaderBiomeFog()) return null;
         var camera = minecraft.gameRenderer.getMainCamera();
         if (camera.getFluidInCamera() != FogType.NONE) return null;
         AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(level, camera.blockPosition());

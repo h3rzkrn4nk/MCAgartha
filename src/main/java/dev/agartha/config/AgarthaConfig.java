@@ -11,34 +11,51 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
+    public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
+    public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.push("effects");
+        builder.translation("agartha.configuration.effects").push("effects");
         ATMOSPHERE_PARTICLES = builder
                 .comment("Biome atmosphere particles: motes, sun shafts, ash, embers, vril rain, spring steam.")
+                .translation("agartha.configuration.atmosphere_particles")
                 .define("atmosphere_particles", true);
         CUSTOM_SKYBOX = builder
                 .comment("Agartha sky dome, clouds, sun and corona. When disabled the vanilla sky is rendered.")
+                .translation("agartha.configuration.custom_skybox")
                 .define("custom_skybox", true);
         BIOME_FOG = builder
                 .comment("Biome-specific fog distance and fog color.")
+                .translation("agartha.configuration.biome_fog")
                 .define("biome_fog", true);
         CROSSING_EFFECTS = builder
                 .comment("Crossing and maw visual effects: fog, camera motion, overlays and particles.")
+                .translation("agartha.configuration.crossing_effects")
                 .define("crossing_effects", true);
         SEAM_PORTAL = builder
                 .comment("Polar Maw seams are a window up the other side's Maw to its sky,",
-                        "instead of a flat painting. The painting stays under shader packs.")
+                        "instead of a flat painting.")
+                .translation("agartha.configuration.seam_portal")
                 .define("seam_portal", true);
+        SHADER_BIOME_FOG = builder
+                .comment("Under a shader pack, hazy biomes (Mistwood, Foggy Hills, the Dreaming biomes,",
+                        "Azure Caverns) pass their fog to the pack. Needs biome_fog.")
+                .translation("agartha.configuration.shader_biome_fog")
+                .define("shader_biome_fog", true);
+        LEYLINE_SPARKS = builder
+                .comment("Violet sparks rising from leylines and their node wells.")
+                .translation("agartha.configuration.leyline_sparks")
+                .define("leyline_sparks", true);
         builder.pop();
         SPEC = builder.build();
 
         ModConfigSpec.Builder serverBuilder = new ModConfigSpec.Builder();
-        serverBuilder.push("debug");
+        serverBuilder.translation("agartha.configuration.debug").push("debug");
         DEBUG_CROSSING_BLOCK = serverBuilder
                 .comment("Allow operators to activate agartha:crossing_debug_trigger blocks.")
+                .translation("agartha.configuration.crossing_debug_block")
                 .define("crossing_debug_block", false);
         serverBuilder.pop();
         SERVER_SPEC = serverBuilder.build();
@@ -65,6 +82,14 @@ public final class AgarthaConfig {
 
     public static boolean seamPortal() {
         return SEAM_PORTAL.get();
+    }
+
+    public static boolean shaderBiomeFog() {
+        return SHADER_BIOME_FOG.get();
+    }
+
+    public static boolean leylineSparks() {
+        return LEYLINE_SPARKS.get();
     }
 
     public static boolean debugCrossingBlock() {

@@ -32,6 +32,9 @@ public class AgarthaClient {
         WorldgenScreenshotCapture.register();
         ItemRenderCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
+        // Mods menu → Agartha → Config: NeoForge's settings screen for the client and server configs.
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
         modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
@@ -50,6 +53,7 @@ public class AgarthaClient {
                         .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
         NeoForge.EVENT_BUS.addListener(this::adjustBiomeFog);
         NeoForge.EVENT_BUS.addListener(this::colorBiomeFog);
+        dev.agartha.client.sky.SkyFogOcclusion.register();
         NeoForge.EVENT_BUS.addListener(BiomeAtmosphere::tickPlayer);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::adjustCamera);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::renderOverlay);
@@ -148,14 +152,17 @@ public class AgarthaClient {
             event.setFarPlaneDistance(far);
             return;
         }
-        float mawFog = crossing ? CrossingAnimation.mawFogStrength() : 0.0F;
+        // Maw fog belongs to the crossing only: walking a Maw's shaft, near its seam or its top,
+        // stays clear until a crossing starts.
+        boolean crossingNow = crossing && CrossingAnimation.isActive();
+        float mawFog = crossingNow ? CrossingAnimation.mawFogStrength() : 0.0F;
         if (mawFog > 0.0F) {
             float far = Math.max(1.5F, event.getFarPlaneDistance() * (1.0F - mawFog * 0.9995F));
             event.setNearPlaneDistance(0.0F);
             event.setFarPlaneDistance(far);
             return;
         }
-        float mawTopFog = crossing ? CrossingAnimation.mawTopFogStrength() : 0.0F;
+        float mawTopFog = crossingNow ? CrossingAnimation.mawTopFogStrength() : 0.0F;
         if (mawTopFog > 0.0F) {
             float targetFar = 128.0F + (1.0F - mawTopFog) * 128.0F;
             event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), targetFar * 0.2F));
@@ -176,8 +183,17 @@ public class AgarthaClient {
         }
 
         float fogRange = Math.min(event.getFarPlaneDistance(), MAX_BIOME_FOG_DISTANCE);
-        float far = fogRange * visuals.fogFar();
-        event.setNearPlaneDistance(Math.min(fogRange * visuals.fogNear(), far - 1.0F));
+        float scale = dev.agartha.client.compat.IrisSkyPipelines.shaderPackInUse()
+                ? dev.agartha.client.compat.ShaderBiomeFog.distanceScale(visuals.id()) : 1.0F;
+        float far = Math.min(fogRange * visuals.fogFar() * scale, event.getFarPlaneDistance());
+        float near = Math.min(fogRange * visuals.fogNear() * scale, far - 1.0F);
+        // Leylines are clear air: the biome fog lifts back to the normal render-distance fog.
+        float clear = LeylineClearing.amount();
+        if (clear > 0.0F) {
+            far += (event.getFarPlaneDistance() - far) * clear;
+            near += (event.getNearPlaneDistance() - near) * clear;
+        }
+        event.setNearPlaneDistance(Math.min(near, far - 1.0F));
         event.setFarPlaneDistance(far);
     }
 
@@ -203,14 +219,15 @@ public class AgarthaClient {
             event.setBlue((color & 0xFF) / 255.0F);
             return;
         }
-        if (crossing && CrossingAnimation.mawFogStrength() > 0.0F) {
+        boolean crossingNow = crossing && CrossingAnimation.isActive();
+        if (crossingNow && CrossingAnimation.mawFogStrength() > 0.0F) {
             int color = CrossingAnimation.mawFogColor();
             event.setRed(((color >> 16) & 0xFF) / 255.0F);
             event.setGreen(((color >> 8) & 0xFF) / 255.0F);
             event.setBlue((color & 0xFF) / 255.0F);
             return;
         }
-        float mawTopFog = crossing ? CrossingAnimation.mawTopFogStrength() : 0.0F;
+        float mawTopFog = crossingNow ? CrossingAnimation.mawTopFogStrength() : 0.0F;
         if (mawTopFog > 0.0F) {
             int color = CrossingAnimation.mawTopFogColor();
             float blend = mawTopFog * 0.65F;

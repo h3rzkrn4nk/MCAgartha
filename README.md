@@ -15,11 +15,11 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current release: **Pre-Alpha 0.1.2** (`0.1.2-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
 
 ## Current State
 
-Agartha is playable as a Pre-Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
+Agartha is playable as a Pre-Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -28,6 +28,10 @@ Current implementation:
   Vael axes, hoes and shovels support their vanilla right-click actions.
 - Winged Vael Chestplate (a Vael chestplate crafted with an elytra), and enchanted Vael gear that glows
 - Custom surface and cave terrain with climate-based biome selection and separate ocean/coast/inland routing
+- Leylines: a seed-hashed network of glowing lines and standing-stone nodes that shapes the vegetation around it
+- Deepwheat farming (seeds and harvest), Deep Bread, and edible Coconut Halves
+- Biome fog that shader packs keep in the hazy biomes, including with Distant Horizons, and a fog-veiled horizon in those biomes
+- A Crustglass world floor in both dimensions that can be mined and fallen through to the other dimension
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
@@ -57,7 +61,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 - mounts, new creatures/enemies, the first structure and quest chapter, then the remaining magic and progression systems
 - 8 to 10 structure types, 6 core NPCs, 3 bosses, three endings, and 30 to 40 spell glyphs at launch
 - Spirit Skiffs, Lantern Drifters, Steeds, Rune-Carpets, a Great Sky-Whale, and Rising Stairs
-- Vael Ore gear, Lanternfruit and Deepwheat farming, crafting, ritual items, lore tablets, and faction reputation
+- Vael Ore gear, Lanternfruit farming and more Deepwheat recipes, crafting, ritual items, lore tablets, and faction reputation
 - Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, and documentation
 
 ## Development roadmap
@@ -77,13 +81,13 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 ## Version numbering
 
 - Minecraft 26.1.2 is the current target.
-- Pre-1.0 releases use `0.x.y`; jar filenames include the Minecraft version.
+- Pre-1.0 releases use `0.x.y` (with an optional fourth build number, as in `0.1.3.0`); jar filenames include the Minecraft version.
 - Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype; Beta spans magic completion through narrative completion; 1.0 follows release polish.
 - Later Minecraft releases use `port/<mc-version>` branches.
 
 ## Explore Agartha
 
-Agartha is a hollow tropical inner world beneath the polar ice. Travel outward from your first Maw to discover snowbound peaks, fog forests, warm oceans, crystal caves, wild wetlands, volcanic ranges, and the Disorienting depths of the Dreaming regions.
+Agartha is a hollow tropical inner world beneath the polar ice. Travel outward from your first Maw to discover snowbound peaks, fog forests, warm oceans, crystal caves, wild wetlands, volcanic ranges, and the disorienting depths of the Dreaming regions.
 
 | Region | Public-facing biomes |
 | --- | --- |
@@ -95,7 +99,7 @@ Agartha is a hollow tropical inner world beneath the polar ice. Travel outward f
 | Cliffs | Cliffs, Snowy Cliffs, Volcanic Cliffs (cinder cones), Tropics Cliffs |
 | Inland highlands | Cloudbreak Highlands, Crystal Highlands, Windward Steppe, Ominous Woods, Inland Jagged Peaks |
 | Wetlands | Sadistic Swamp, Sadistic Swamp Hills, Hot Springs |
-| Hot and volcanic | Sunscorch Scrub, Ember Basin, Ember Canyon, Volcano |
+| Hot and volcanic | Sunscorch Scrub, Ember Basin, Ember Canyon, Volcano (cones from small cinder cones to giant calderas) |
 | Caves and Dreaming | Azure Caverns, Dreaming Deep, Understory, Dreaming Expanse |
 | Agartha versions of vanilla biomes | Snowy Taiga, Taiga, Old Growth Spruce Taiga, Grove, Windswept Hills, Plains, Forest, Birch Forest, Savanna, Wooded Badlands, Sparse Jungle, Mangrove Swamp |
 
@@ -103,44 +107,62 @@ The 56 Agartha biomes listed above include 12 adaptations of vanilla biomes. The
 
 The climate and terrain blend gradually at biome borders. Shores ease from ocean to land, and some rare regions contain unique resources or structures (planned). Under land, the caves are shared about evenly between three biomes: the Understory in the deep layer (below about Y 52), Azure Caverns in the high layer (about Y 56–92), and the Dreaming Deep in connected pockets through both.
 
-Water in the Sadistic Swamp is toxic and poisons players in it. The Icy Seas freeze in floes rather than one sheet.
+Water in the Sadistic Swamp is toxic and poisons players in it. The Icy Seas freeze in floes rather than one sheet. Hot springs, from shallow terraces to deep basins and clusters of pools joined by stepped streams, one or two blocks wide, with grassy and mossy rims, steam, bubble and splash; higher pools, including neighbouring springs, spill down into lower ones, and their water slowly heals (Regeneration I).
+
+### Leylines
+
+Lines of pooled Vril cross Agartha between seed-chosen nodes, about one every 4,000 blocks, joined by lines about 60 blocks wide, with wide gaps between lines. They are found by following the land as it grows lusher: over about 1,200 blocks towards a line, vegetation thickens and trees grow more often laced and larger. They read as lush, glowing bands through the land:
+
+- On and near a line, every tree with a laced form grows laced and larger; off the lines laced and large trees grow rarer with distance, smoothly down to 1 in 20 laced far away. Also on and near a line, plants grow two to three times as densely and into their tall forms, and glowing flora and, very rarely, Vril crystal break through, and deepwheat grows up to about 3.5 times as fast. Away from the lines, vegetation thins with distance, to scattered trees far from any line (the Verdant Canopy stays lush).
+- Vril crystal breaks through natural ground only, never on top of plants or mushrooms.
+- Each node holds a ring of standing stones, with no trees within 18 blocks, around a small Vril well rimmed with sun inlays.
+- `/agartha find leyline` and `/agartha tp leyline` find or teleport to the nearest line; `leyline_node` targets the nearest node. The debug target `leyline_far` finds the point within about 4,000 blocks furthest from every line.
+- Violet sparks drift up thickly around nodes and sparsely along lines.
+- The air over a line is clear: biome fog and atmosphere particles fade out there.
+- Dead Vael Roots under a line, down into the Understory, are laced.
+
+Leylines are planned to drive Vril regeneration, rituals and the Polar Compass hum as the magic systems arrive.
+
+### Food and farming
+
+Deepwheat grows wild in the Verdant Canopy. Plant Deepwheat Seeds on farmland; like wheat, the crop needs water nearby to grow. A ripe crop drops Deepwheat and more seeds. Three Deepwheat bake into Deep Bread. Coconut clusters on palms drop 1–3 coconuts, and a coconut splits into two edible Coconut Halves.
 
 Vanilla monsters are blocked from spawning automatically in Agartha, including from spawners. Passive wildlife still spawns, and players can summon monsters with commands or spawn eggs.
 
 ## Cross the Threshold
 
-A Polar Maw is  the main route beneath the ice. Rare, widely spaced Maws generate in cold Overworld regions and are marked by a dim blue entrance, and an open shaft down to the seam. The Maw crossing is currently somewhat polished (should only need sound design, small placement tweaks and minor behavior tweaks).
+A Polar Maw is the main route beneath the ice. Rare, widely spaced Maws generate in cold Overworld regions and are marked by a dim blue entrance, and an open shaft down to the seam. The Maw crossing is currently somewhat polished (should only need sound design, small placement tweaks and minor behavior tweaks).
 
 1. *Planned:* find abandoned explorer camps in the Overworld that point toward the poles.
-2. Craft a **Polar Compass** (a compass surrounded by 4 packed ice and 4 snowballs) and follow it to the nearest Polar Maw within 4,096 blocks. It spins when no Maw is that close. Inside Agartha it points to the Maw hub, your way home.
+2. Craft a **Polar Compass** (a compass surrounded by 4 packed ice and 4 snowballs) and follow it to the nearest Polar Maw within 4,096 blocks. It spins when no Maw is that close, which is common: Maws are very rare (see below). Inside Agartha it points to the Maw hub, your way home.
 
 3. Enter the Maw or use Elytra and firework rockets to descend toward the Crustglass iris.
 4. Cross the trigger layer beneath the return platform. The fall slows, the Threshold fills with mist and drifting light, and the camera turns before you arrive in Agartha.
 5. The destination is a mirrored Maw hub in the Frostspire Ranges. From there, leave upward toward the surface or return through the paired Maw.
 
-At the bottom of every Maw, the seam is a window: looking down, you see the view from the other side's return pad up its Maw to the sky. This works with shader packs too. With `seam_portal` turned off in `agartha-client.toml`, the seam shows a flat painting instead.
+At the bottom of every Maw, the seam is a window: looking down, you see the view from the other side's return pad up its Maw to the sky. Maws that open wide at the bottom show a window as wide as their opening. This works with shader packs too. Maw shafts are clear of fog; it only closes in during the crossing. With `seam_portal` turned off in `agartha-client.toml`, the seam shows a flat painting instead.
 
-You can also enter or return by mining Crustglass at the world seam. Crustglass requires a diamond-tier or better pickaxe. Elytra flight, leashed animals, tamed companions, and mounts follow through the crossing. Returning by Maw or other repeat/ritual routes is shorter after the first crossing. Death, logout, and normal respawn rules apply if a crossing is interrupted.
+You can also cross by mining through the world floor, which is Crustglass in both dimensions (the Overworld's bedrock generates as Crustglass). Crustglass requires a diamond-tier or better pickaxe. Falling through a mined hole lands you in an open, dry cave low in the other dimension near the same coordinates. Elytra flight, leashed animals, tamed companions, and mounts follow through the crossing. Returning by Maw or other repeat/ritual routes is shorter after the first crossing. Death, logout, and normal respawn rules apply if a crossing is interrupted.
 
 The public crossing supports reduced-motion settings and multiplayer. Players cross individually, and tamed companions remain with them.
 
 ## Performance
 
 Agartha is in Pre-Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
-There will be additional optimization work done before the full release, this section is just to prevent excessive performance degredation.
+There will be additional optimization work done before the full release, this section is just to prevent excessive performance degradation.
 The benchmark history records full acceptance runs for releases and development builds.
 
 ### Benchmark snapshot
 
-The Pre-Alpha 0.1.2 release build passed the full headless world-generation benchmark against vanilla Minecraft 26.1.2 on December 3, 2026. Each build ran three repetitions on each of seeds `12345`, `24680`, and `37015` for 9 runs per build. All measured and warmup chunks completed successfully.
+Pre-Alpha 0.1.3 generated a median of **38.95 chunks/s** across 15 Agartha runs, up **9.5%** from 35.57 chunks/s on the preceding build. That is **92.2%** of the **42.24 chunks/s** vanilla Minecraft 26.1.2 baseline recorded in the five-pass suite. All 15 Agartha runs completed without warmup or measured chunk failures.
 
-- Median throughput was **37.26 chunks/s** for Agartha and **42.37 chunks/s** for vanilla.
-- Agartha reached **87.9%** of vanilla median throughput, above the **85%** gate.
-- Agartha's worst generation-stage p95 was **17.47 ms** for noise, below the **20 ms** limit.
-- Median per-run chunk p95 was **47.57 ms** for Agartha and **46.52 ms** for vanilla.
-- Median sampled heap peak was **3.77 GB** for Agartha and **3.12 GB** for vanilla.
+| Seed (five runs each) | Agartha median chunks/s | Recorded vanilla median chunks/s | Agartha / vanilla |
+| --- | ---: | ---: | ---: |
+| `12345` | 37.19 | 39.95 | 93.1% |
+| `24680` | 43.83 | 47.39 | 92.5% |
+| `37015` | 38.95 | 41.81 | 93.2% |
 
-Seed `24680` had the narrowest margin at **80.4%** of its vanilla median, below 85% on its own, because vanilla runs fastest on that seed. The suite passes on the overall median ratio. [Benchmark history](docs/Benchmark%20History.md#pre-alpha-012-release-build)
+Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -149,14 +171,18 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 - Create a fresh world for terrain and world-generation tests; existing chunks will not be regenerated.
 - Add render distance and simulation distance gradually. Custom terrain and cave systems can be more expensive than vanilla generation.
 - Use the vanilla renderer for baseline testing. Sodium and the optional extras can be added with `-PwithExtras=true`, but the full LOD stack is a separate test setup.
-- LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has no started yet.
+- LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has not started yet.
 - Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
 - Full acceptance runs are recorded in [the benchmark history](docs/Benchmark%20History.md).
 - Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
 
 ## Shaderpacks
 
-Tested  with complimentory reimagined. Glowing ores and waving textures work. The custom skybox andcorrect day/night cycle/lighting and the maw portal **should** work in any shader pack, a few representative shader packs have been briefly tested.
+Tested with Complementary Reimagined. Glowing ores and waving textures work. The custom skybox, the correct day/night cycle and lighting, and the Maw portal **should** work in any shader pack; a few representative shader packs have been briefly tested.
+
+The fog of the Dreaming Deep, Dreaming Expanse, Azure Caverns, Mistwood and Foggy Hills reaches shader packs in each biome's own colour and distance, also with Distant Horizons. Packs that fade fog through the Darkness effect show it as a fade to black rather than the biome colour.
+
+In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up to a little above eye level), with or without a shader pack; the Biome Fog setting turns it off.
 
 ### Worldgen screenshots
 
@@ -175,27 +201,35 @@ To shrink captures for upload sites with a size limit, run `tools/compress_scree
 Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/generators/). Run them when changing the resources they own.
 
 - `dev/generators/generate_recipe_advancements.py` writes the hidden advancements that put each recipe in the recipe book once the player picks up a key ingredient, and removes ones for deleted recipes. Run it after adding, renaming or removing a recipe; `./gradlew test` fails if one is missing.
+- `dev/generators/generate_leyline_trees.py` writes the larger, more laced `_large` shapes that trees grow into on leylines. Run it after changing a laced tree.
+- `dev/generators/generate_vril_crystal_end.py` draws Vril crystal's top and bottom face (the side vein as a +) from its side texture.
+- `dev/generators/generate_crop_foods.py` draws the Deepwheat, Deepwheat Seeds, Deep Bread and Coconut Half item textures.
+- `tools/validate_seed.py <seed> <biome> [radius] [search radius]` surveys a biome in a disposable headless world. `--leylines` adds vegetation on and off a leyline around a forested node and at the point furthest from the lines; `--deepwheat` counts wild deepwheat and grows test crops; `--crust` checks the Overworld's Crustglass floor and the cave landings for falls through it.
 - `tools/feature_order.py --check` (or `--write`) keeps biome feature lists in an order compatible with vanilla. Minecraft refuses to load the dimension if two biomes list shared features in contradicting orders. Run it after editing a biome's features. It needs one Gradle build first, for the patched Minecraft JAR.
 
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-0.1.2-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-0.1.3.0-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
-6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, or `/agartha find polar_maw` after exploring nearby Overworld terrain.
 
-Polar Maw candidates are chosen from the world seed so the Polar Compass can find them before their chunks generate. The Overworld checks one chunk in 360 for natural Maws in snowy and icy land biomes. Agartha checks one chunk in 400 for natural Maws in the Frostspire Ranges. Terrain, village, and spawn-distance checks still apply where relevant. `/agartha find polar_maw` searches nearby loaded chunks, and the Polar Compass also finds unexplored Maws.
+6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, `/agartha find leyline`, `leyline_node` or `leyline_far`, or `/agartha find polar_maw` after exploring nearby Overworld terrain.
+
+Agartha's client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`.
+
+Polar Maw candidates are chosen from the world seed so the Polar Compass can find them before their chunks generate. The Overworld checks one chunk in 23,040 for natural Maws (roughly one Maw for every 16 snowy biome areas) in snowy and icy land biomes. Agartha checks one chunk in 23,040 for natural Maws in the Frostspire Ranges, as rare as the Overworld. Terrain, village, and spawn-distance checks still apply where relevant. `/agartha find polar_maw` searches nearby loaded chunks, and the Polar Compass also finds unexplored Maws.
 
 For the official launcher, use the launcher's game directory `mods` folder (typically `~/Library/Application Support/minecraft/mods` on macOS, `%AppData%\.minecraft\mods` on Windows, or `~/.minecraft/mods` on Linux). For Prism Launcher or another multi-instance launcher, use that instance's own `mods` folder.
 
 ## LOD mod support
-Distant horizons is tested and validated with and without complementory reimagined shaders.
-No other LODs mod support is  implemented or tested yet.
+Distant Horizons is tested and validated with and without Complementary Reimagined shaders.
+No other LOD mod support is implemented or tested yet.
 
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
+`alpha` holds unreleased Alpha content (the Vril magic prototype) on top of `main`; it is not part of a release yet.
 
 ## Contributing
 

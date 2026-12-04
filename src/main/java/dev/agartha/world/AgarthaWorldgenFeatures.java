@@ -12,6 +12,7 @@ public final class AgarthaWorldgenFeatures {
 
     static {
         FEATURES.register("polar_maw", () -> profiled("polar_maw", new PolarMawFeature(NoneFeatureConfiguration.CODEC)));
+        FEATURES.register("crustglass_floor", () -> profiled("crustglass_floor", new CrustglassFloorFeature()));
         FEATURES.register("cave_glow_fungi", () -> profiled("cave_glow_fungi", new CaveGlowFungiFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("dreaming_deep_cave", () -> profiled("dreaming_deep_cave", new DreamingDeepFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("dreaming_expanse_islands", () -> profiled("dreaming_expanse_islands", new DreamingExpanseFeature(NoneFeatureConfiguration.CODEC)));
@@ -35,6 +36,7 @@ public final class AgarthaWorldgenFeatures {
         FEATURES.register("surface_obsidian", () -> profiled("surface_obsidian",new VolcanicObsidianOutcropFeature(false)));
         FEATURES.register("surface_crying_obsidian", () -> profiled("surface_crying_obsidian",new VolcanicObsidianOutcropFeature(true)));
         FEATURES.register("leylines", () -> profiled("leylines", new LeylineFeature()));
+        FEATURES.register("leyline_overgrowth", () -> profiled("leyline_overgrowth", new LeylineOvergrowthFeature()));
         FEATURES.register("habitat_tree", HabitatTreeFeature::new);
         FEATURES.register("giant_mushroom", GiantMushroomFeature::new);
         for (String family : new String[]{"spiritwood","great_tree","pale","dreambloom","duskwood","mire"})

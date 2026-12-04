@@ -13,9 +13,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Leylines on the surface (see {@link Leylines}): along a line, glowing flora grows thicker,
- * sun-inlay markers surface (they also promote Vael-laced trees and roots) and Vril crystal
- * breaks through; at a node, a standing-stone ring rises around a Vril well. Runs once per
+ * Leylines on the surface (see {@link Leylines}): along a line, glowing flora grows thicker
+ * (Vril crystal is placed later, by {@link LeylineOvergrowthFeature}, once vegetation stands);
+ * at a node, a standing-stone ring rises around a Vril well rimmed with sun inlays, the only
+ * place sun inlays generate. Runs once per
  * chunk; writes stay within one block of the chunk except the ring, which stays within 8.
  */
 public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
@@ -26,6 +27,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
+        if (!LeylineGrowth.mayHaveStrength(level, context.origin())) return false;
         Leylines lines = Leylines.forSeed(level.getSeed());
         RandomSource random = context.random();
         int x0 = context.origin().getX() & ~15, z0 = context.origin().getZ() & ~15;
@@ -45,14 +47,8 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos top = surface(level, x, z);
                 if (top == null) continue;
                 BlockPos ground = top.below();
-                double roll = random.nextDouble();
-                if (s > 0.6 && roll < 0.035 * s) {
-                    level.setBlock(ground, AgarthaBlocks.SUN_INLAY.get().defaultBlockState(), 2);
-                    placed = true;
-                } else if (roll < 0.045 * s) {
-                    crystal(level, random, top);
-                    placed = true;
-                } else if (roll < 0.20 * s && level.getBlockState(ground).is(BlockTags.DIRT)) {
+                if (random.nextDouble() < 0.20 * s && level.getBlockState(ground).is(BlockTags.DIRT)
+                        && lines.nodeNear(x + 0.5, z + 0.5, LeylineGrowth.WELL_CLEARING) == null) {
                     BlockState flora = random.nextInt(3) == 0
                             ? AgarthaBlocks.GLOW_FUNGI.get().defaultBlockState()
                             : AgarthaBlocks.HEALING_HERBS.get().defaultBlockState();
@@ -76,14 +72,6 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         return level.getBlockState(top).isAir() ? top : null;
     }
 
-    private static void crystal(WorldGenLevel level, RandomSource random, BlockPos top) {
-        int h = 1 + random.nextInt(2);
-        for (int i = 0; i < h; i++) {
-            if (!level.getBlockState(top.above(i)).isAir()) return;
-            level.setBlock(top.above(i), AgarthaBlocks.VRIL_CRYSTAL.get().defaultBlockState(), 2);
-        }
-    }
-
     /** Standing stones in a ring around a small Vril well: a crystal spire in a shallow pool. */
     private static boolean ring(WorldGenLevel level, RandomSource random, int cx, int cz) {
         BlockPos centre = surface(level, cx, cz);
@@ -100,17 +88,21 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
                 level.setBlock(base.above(y), AgarthaBlocks.MAW_STANDING_STONE.get().defaultBlockState(), 2);
             }
         }
-        // The well: inlay rim, water ring, crystal spire.
+        // The well: inlay rim, water ring, crystal spire, on level ground with open air above
+        // (higher terrain is cut back, gaps under the rim filled), so nothing covers the rim.
         BlockPos floor = centre.below();
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             int d2 = dx * dx + dz * dz;
             if (d2 > 5) continue;
             BlockPos p = floor.offset(dx, 0, dz);
-            if (d2 >= 4) level.setBlock(p, AgarthaBlocks.SUN_INLAY.get().defaultBlockState(), 2);
-            else if (d2 > 0) {
+            for (int y = 1; y <= 4; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
+            if (d2 >= 4) {
+                for (int y = 1; y <= 3 && !level.getBlockState(p.below(y)).isSolidRender(); y++)
+                    level.setBlock(p.below(y), Blocks.DIRT.defaultBlockState(), 2);
+                level.setBlock(p, AgarthaBlocks.SUN_INLAY.get().defaultBlockState(), 2);
+            } else if (d2 > 0) {
                 level.setBlock(p.below(), Blocks.CALCITE.defaultBlockState(), 2);
                 level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
-                for (int y = 1; y <= 3; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
             }
         }
         level.setBlock(floor, Blocks.CALCITE.defaultBlockState(), 2);

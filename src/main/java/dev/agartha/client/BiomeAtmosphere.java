@@ -61,7 +61,7 @@ public final class BiomeAtmosphere {
         );
         event.registerSpriteSet(
                 AgarthaParticles.LEYLINE_SPARK.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
+                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> !AgarthaConfig.leylineSparks() ? null : new AtmosphereParticle(
                         level, x, y, z, xd, yd, zd, sprites, random,
                         0xE6C8FF, 0x7FE0D2, -0.004F, 34, 0.08F, 0.06F
                 )
@@ -82,7 +82,8 @@ public final class BiomeAtmosphere {
                 || !(minecraft.level instanceof ClientLevel level)
                 || CrossingAnimation.isInMawInterior()
                 || !level.dimension().identifier().equals(AGARTHA_DIMENSION)
-                || !AgarthaConfig.atmosphereParticles()) {
+                || !AgarthaConfig.atmosphereParticles()
+                || LeylineClearing.amount() > 0.5F) {
             return;
         }
 

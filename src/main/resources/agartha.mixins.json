@@ -11,7 +11,8 @@
     "SimpleRegionStorageProfilerMixin",
     "ChunkGeneratorStructureStateMixin",
     "ChunkGeneratorDecorationStepMixin",
-    "ConfiguredFeatureVegetationMixin"
+    "ConfiguredFeatureVegetationMixin",
+    "PlacedFeatureLeylineMixin"
   ],
   "client": [
     "client.DebugEntryLightMixin",

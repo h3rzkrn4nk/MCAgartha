@@ -110,6 +110,7 @@ public final class CrossingAnimation {
 
     public static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(CrossingStartedPayload.TYPE, (payload, context) -> onPayload(payload));
+        event.register(dev.agartha.network.LeylineStatePayload.TYPE, (payload, context) -> LeylineClearing.onPayload(payload));
     }
 
     public static void onPayload(CrossingStartedPayload payload) {

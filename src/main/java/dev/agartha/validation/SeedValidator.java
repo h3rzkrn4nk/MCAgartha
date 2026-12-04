@@ -111,6 +111,9 @@ public final class SeedValidator {
         }
         report.add("biomes", biomesJson);
         report.add("climate",ClimateValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
+        if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
@@ -245,6 +248,9 @@ public final class SeedValidator {
 
         long nativeCanopy=0,vanillaCanopy=0,targetColumns=0;
         Map<String, Long> blockCounts = new LinkedHashMap<>();
+        Map<String, Integer> unsupported = new java.util.TreeMap<>();
+        Map<String, Integer> decaying = new java.util.TreeMap<>();
+        Map<String, Integer> mossBelow = new java.util.TreeMap<>(), mossChains = new java.util.TreeMap<>();
         for (int bx = minBx; bx < maxBx; bx++) {
             for (int bz = minBz; bz < maxBz; bz++) {
                 boolean surveyColumn=bx>=center.getX()-32 && bx<center.getX()+32 && bz>=center.getZ()-32 && bz<center.getZ()+32;
@@ -256,6 +262,18 @@ public final class SeedValidator {
                         continue;
                     }
                     Identifier id = state.getBlock().builtInRegistryHolder().key().identifier();
+                    if(id.getPath().equals("cloudcedar_mist_moss")){BlockPos here=new BlockPos(bx,y,bz);
+                        var under=level.getBlockState(here.below());
+                        mossBelow.merge(under.isAir()?"air":under.getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+                        if(!level.getBlockState(here.above()).is(state.getBlock())){int len=0;while(level.getBlockState(here.below(len)).is(state.getBlock()))len++;
+                            int gap=0;while(gap<40&&level.getBlockState(here.below(len+gap)).isAir())gap++;mossChains.merge("len"+len+(gap==0?" touching":gap<=2?" gap1-2":" hanging"),1,Integer::sum);}}
+                    if(state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock){
+                        BlockPos here=new BlockPos(bx,y,bz);
+                        if(!state.canSurvive(level,here))unsupported.merge(id.getPath()+" under "+level.getBlockState(here.above()).getBlock().builtInRegistryHolder().key().identifier().getPath()
+                                +" on "+level.getBlockState(here.below()).getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+                    }
+                    if(state.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE)&&!state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                            &&state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE)>=7)decaying.merge(id.getPath(),1,Integer::sum);
                     if(surveyColumn && target && state.is(net.minecraft.tags.BlockTags.LEAVES)){
                         if(id.getNamespace().equals("agartha"))nativeCanopy++;else if(id.getNamespace().equals("minecraft"))vanillaCanopy++;
                     }
@@ -288,10 +306,22 @@ public final class SeedValidator {
             blocksJson.addProperty(e.getKey(), e.getValue());
         }
         out.add("blocks", blocksJson);
+        // Plants standing where they cannot survive (they drop as items on the next update), and dropped items.
+        JsonObject unsupportedJson=new JsonObject();unsupported.forEach(unsupportedJson::addProperty);out.add("unsupported_plants",unsupportedJson);
+        JsonObject decayJson=new JsonObject();decaying.forEach(decayJson::addProperty);out.add("decaying_leaves",decayJson);
+        if(!mossBelow.isEmpty()){JsonObject mb=new JsonObject();mossBelow.forEach(mb::addProperty);out.add("mist_moss_below",mb);
+            JsonObject mc=new JsonObject();mossChains.forEach(mc::addProperty);out.add("mist_moss_chains",mc);}
+        Map<String,Integer> items=new java.util.TreeMap<>();
+        for(var item:level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(minBx,minY,minBz,maxBx,maxY,maxBz)))
+            items.merge(item.getItem().getItem().builtInRegistryHolder().key().identifier().getPath(),item.getItem().getCount(),Integer::sum);
+        JsonObject itemsJson=new JsonObject();items.forEach(itemsJson::addProperty);out.add("dropped_items",itemsJson);
         JsonObject canopy=new JsonObject();canopy.addProperty("target_columns",targetColumns);
         canopy.addProperty("agartha_leaves",nativeCanopy);canopy.addProperty("vanilla_leaves",vanillaCanopy);
         canopy.addProperty("vanilla_fraction",nativeCanopy+vanillaCanopy==0?0:(double)vanillaCanopy/(nativeCanopy+vanillaCanopy));
         out.add("canopy_survey",canopy);
+        {double[] lp=dev.agartha.world.Leylines.forSeed(level.getSeed()).nearestPoint(center.getX()+.5,center.getZ()+.5);
+         out.addProperty("leyline_distance",Math.round(Math.hypot(center.getX()+.5-lp[0],center.getZ()+.5-lp[1])));
+         out.addProperty("off_line_keep",Math.round(dev.agartha.world.LeylineGrowth.offLineKeep(level,center.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE,center.getX(),center.getZ())))*100)/100.0);}
         var climatePoint=level.getChunkSource().randomState().sampler()
                 .sample(center.getX()>>2,140>>2,center.getZ()>>2);
         JsonObject climateAtCenter=new JsonObject();
@@ -413,6 +443,101 @@ public final class SeedValidator {
             .sorted()
             .forEach(paths::add);
         return paths;
+    }
+
+    /** Vegetation on and off a leyline around the nearest forested node: surface columns topped
+     *  by plants, tall plants, and tree columns (leaves or logs on top) with how many are laced. */
+    private static JsonObject leylines(ServerLevel level){
+        JsonObject out=new JsonObject();
+        var lines=dev.agartha.world.Leylines.forSeed(level.getSeed());
+        Set<String> forests=Set.of("lush_forest","mistwood","forest","woodland_edge","tropics","mystic_grove","birch_forest","taiga","verdant_canopy","foggy_hills");
+        dev.agartha.world.Leylines.Node node=null;
+        search:
+        for(int r=0;r<8;r++)for(int cx=-r;cx<=r;cx++)for(int cz=-r;cz<=r;cz++){
+            if(Math.max(Math.abs(cx),Math.abs(cz))!=r)continue;
+            var n=lines.node(cx,cz);
+            String b=climateBiome(level,BlockPos.containing(n.x(),140,n.z())).unwrapKey().orElseThrow().identifier().getPath();
+            if(forests.contains(b)){node=n;out.addProperty("biome",b);break search;}
+        }
+        if(node==null){out.addProperty("found",false);return out;}
+        out.addProperty("node_x",(int)node.x());out.addProperty("node_z",(int)node.z());
+        int half=96;
+        int[][] stats=new int[2][5]; // [on/off][columns, plant tops, tall plants, tree tops, laced tree tops]
+        Map<String,Integer> unlacedOnLine=new java.util.TreeMap<>();
+        for(int x=(int)node.x()-half;x<(int)node.x()+half;x++)for(int z=(int)node.z()-half;z<(int)node.z()+half;z++){
+            var chunk=level.getChunk(x>>4,z>>4);
+            int y=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15);
+            var state=level.getBlockState(new BlockPos(x,y,z));
+            int i=lines.strength(x+.5,z+.5)>=dev.agartha.world.LeylineGrowth.NEAR?0:1;
+            stats[i][0]++;
+            String id=state.getBlock().builtInRegistryHolder().key().identifier().getPath();
+            if(state.is(net.minecraft.tags.BlockTags.LEAVES)||state.is(net.minecraft.tags.BlockTags.LOGS)){
+                stats[i][3]++; if(id.contains("laced"))stats[i][4]++; else if(i==0)unlacedOnLine.merge(id,1,Integer::sum);
+            }else if(state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock){
+                stats[i][1]++; if(state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock)stats[i][2]++;
+            }
+        }
+        String[] names={"columns","plant_tops","tall_plants","tree_tops","laced_tree_tops"};
+        for(int i=0;i<2;i++){JsonObject o=new JsonObject();for(int k=0;k<5;k++)o.addProperty(names[k],stats[i][k]);out.add(i==0?"on_line":"off_line",o);}
+        JsonObject unlaced=new JsonObject();unlacedOnLine.forEach(unlaced::addProperty);out.add("unlaced_tree_tops_on_line",unlaced);
+        // The leyline_far point near the node: tree tops and laced share far from every line.
+        {double[] far=lines.farthestPoint(node.x(),node.z(),dev.agartha.world.Leylines.CELL);
+         JsonObject o=new JsonObject();int fx=(int)far[0],fz=(int)far[1],cols=0,trees=0,laced=0;
+         o.addProperty("x",fx);o.addProperty("z",fz);o.addProperty("line_distance",(int)far[2]);
+         o.addProperty("biome",climateBiome(level,new BlockPos(fx,140,fz)).unwrapKey().orElseThrow().identifier().getPath());
+         for(int x=fx-64;x<fx+64;x++)for(int z=fz-64;z<fz+64;z++){
+             var chunk=level.getChunk(x>>4,z>>4);
+             var state=level.getBlockState(new BlockPos(x,chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15),z));
+             cols++;
+             if(state.is(net.minecraft.tags.BlockTags.LEAVES)||state.is(net.minecraft.tags.BlockTags.LOGS)){
+                 trees++;if(state.getBlock().builtInRegistryHolder().key().identifier().getPath().contains("laced"))laced++;}
+         }
+         o.addProperty("columns",cols);o.addProperty("tree_tops",trees);o.addProperty("laced_tree_tops",laced);
+         out.add("far_from_lines",o);}
+        // Vril crystal footing (excluding the node well's spire) and tree blocks inside the ring.
+        Map<String,Integer> crystalGround=new java.util.TreeMap<>();int ringTreeBlocks=0;List<String> odd=new ArrayList<>();
+        var crystal=dev.agartha.registry.AgarthaBlocks.VRIL_CRYSTAL.get();
+        for(int x=(int)node.x()-half;x<(int)node.x()+half;x++)for(int z=(int)node.z()-half;z<(int)node.z()+half;z++){
+            var chunk=level.getChunk(x>>4,z>>4);
+            int top=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15);
+            double dn=Math.hypot(x+.5-node.x(),z+.5-node.z());
+            for(int y=top-12;y<=top;y++){
+                var st=level.getBlockState(new BlockPos(x,y,z));
+                if(dn<=7&&(st.is(net.minecraft.tags.BlockTags.LOGS)||st.is(net.minecraft.tags.BlockTags.LEAVES)))ringTreeBlocks++;
+                if(st.is(crystal)&&dn>3){
+                    var below=level.getBlockState(new BlockPos(x,y-1,z));
+                    if(!below.is(crystal)){
+                        String id=below.getBlock().builtInRegistryHolder().key().identifier().getPath();
+                        crystalGround.merge(id,1,Integer::sum);
+                        if(!below.isSolidRender()&&odd.size()<6){
+                            StringBuilder col=new StringBuilder(x+","+y+","+z+":");
+                            for(int dy=-3;dy<=2;dy++)col.append(' ').append(level.getBlockState(new BlockPos(x,y+dy,z)).getBlock().builtInRegistryHolder().key().identifier().getPath());
+                            odd.add(col.toString());
+                        }
+                    }
+                }
+            }
+        }
+        JsonObject cg=new JsonObject();crystalGround.forEach(cg::addProperty);out.add("vril_crystal_ground",cg);
+        out.addProperty("tree_blocks_inside_ring",ringTreeBlocks);
+        // The well rim: every rim slot should hold a sun inlay; no inlays elsewhere.
+        {int nx=(int)Math.floor(node.x()),nz=(int)Math.floor(node.z());
+         int ny=level.getChunk(nx>>4,nz>>4).getHeight(Heightmap.Types.WORLD_SURFACE,nx&15,nz&15);
+         while(ny>level.getMinY()&&!level.getBlockState(new BlockPos(nx,ny,nz)).is(crystal))ny--;
+         while(level.getBlockState(new BlockPos(nx,ny-1,nz)).is(crystal))ny--;
+         var inlay=dev.agartha.registry.AgarthaBlocks.SUN_INLAY.get();
+         JsonArray rim=new JsonArray();int rimInlays=0,stray=0;
+         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){int d2=dx*dx+dz*dz;if(d2<4||d2>5)continue;
+             StringBuilder col=new StringBuilder(dx+","+dz+":");
+             for(int dy=-2;dy<=1;dy++){var st=level.getBlockState(new BlockPos(nx+dx,ny+dy,nz+dz));if(dy==-1&&st.is(inlay))rimInlays++;
+                 col.append(' ').append(st.getBlock().builtInRegistryHolder().key().identifier().getPath());}
+             rim.add(col.toString());}
+         for(int x=nx-half;x<nx+half;x++)for(int z=nz-half;z<nz+half;z++){if(Math.abs(x-nx)<=2&&Math.abs(z-nz)<=2)continue;
+             int top=level.getChunk(x>>4,z>>4).getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15);
+             for(int y=top-6;y<=top;y++)if(level.getBlockState(new BlockPos(x,y,z)).is(inlay))stray++;}
+         out.addProperty("well_rim_inlays",rimInlays);out.add("well_rim_columns",rim);out.addProperty("sun_inlays_outside_well",stray);}
+        JsonArray oddJson=new JsonArray();odd.forEach(oddJson::add);out.add("crystal_on_plant_columns",oddJson);
+        return out;
     }
 
     private static Holder<Biome> climateBiome(ServerLevel level,BlockPos p){

@@ -31,11 +31,16 @@ public final class VegetationGround {
 
     public static void setStep(int step) { STEP.get()[0] = step; }
 
+    /** True while the vegetal decoration step runs for an Agartha chunk. */
+    public static boolean agarthaVegetalStep(ChunkGenerator generator) {
+        return STEP.get()[0] == VEGETAL && generator.getBiomeSource() instanceof AgarthaBiomeSource;
+    }
+
     /** True when a vegetal-step feature in the Agartha dimension would start on top of a custom
      *  tree or mushroom. Checked for every configured feature, so scattered patch members
      *  (flowers, grass) are covered as well as the patch or tree origin itself. */
     public static boolean onCustomTree(WorldGenLevel level, ChunkGenerator generator, BlockPos origin) {
-        return STEP.get()[0] == VEGETAL && generator.getBiomeSource() instanceof AgarthaBiomeSource
+        return agarthaVegetalStep(generator)
                 && level.getBlockState(origin.below()).is(CUSTOM_TREE_BLOCKS);
     }
 

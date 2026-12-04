@@ -46,8 +46,13 @@ public final class HotSpringShape {
      * widens every lobe (geysers sit in wider basins).
      */
     public static HotSpringShape create(RandomSource random, boolean basin, int extra) {
-        int lobeCount = basin ? 3 + random.nextInt(2) : 2 + random.nextInt(2);
-        double base = (basin ? 3.5 + random.nextDouble() * 1.5 : 2.0 + random.nextDouble() * 1.5) + extra;
+        return create(random, basin, extra, MAX_REACH);
+    }
+
+    /** A spring that reaches at most {@code maxReach} blocks from its origin (satellite pools stay small). */
+    public static HotSpringShape create(RandomSource random, boolean basin, int extra, double maxReach) {
+        int lobeCount = basin ? 3 + random.nextInt(3) : 2 + random.nextInt(3);
+        double base = (basin ? 4.5 + random.nextDouble() * 2.5 : 2.5 + random.nextDouble() * 2.5) + extra;
         double heading = random.nextDouble() * Math.PI * 2;
         Lobe[] lobes = new Lobe[lobeCount];
         for (int i = 0; i < lobeCount; i++) {
@@ -67,13 +72,14 @@ public final class HotSpringShape {
             lobes[i] = new Lobe(Math.cos(direction) * along, Math.sin(direction) * along, Math.max(rx, 1.6),
                     Math.max(rz, 1.3), random.nextDouble() * Math.PI, wobble, phase);
         }
-        int maxDepth = basin ? 3 + random.nextInt(2) : 2 + random.nextInt(2);
+        // Shallow warm terraces to deep blue basins.
+        int maxDepth = basin ? 4 + random.nextInt(3) : 2 + random.nextInt(3);
 
         double far = 0;
         for (Lobe lobe : lobes) far = Math.max(far, Math.hypot(lobe.x, lobe.z) + Math.max(lobe.rx, lobe.rz) * 1.5);
-        if (far > MAX_REACH) {
+        if (far > maxReach) {
             // A feature writes at most a chunk beyond its own: shrink the whole spring to fit.
-            double s = MAX_REACH / far;
+            double s = maxReach / far;
             for (int i = 0; i < lobes.length; i++) {
                 Lobe l = lobes[i];
                 lobes[i] = new Lobe(l.x * s, l.z * s, Math.max(l.rx * s, 1.6), Math.max(l.rz * s, 1.3), l.angle, l.wobble, l.phase);
