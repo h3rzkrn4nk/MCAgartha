@@ -37,8 +37,7 @@ Current implementation:
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
 - Vril magic prototype (in the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
   wheel (`C`), eight glyphs, the Keeper and Hollow Paths, attunement, the Kindling ritual at leyline-node
-  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [design document](docs/Agartha%20Design%20Document.md#6-vril-magic)
-  and the [magic system guide](docs/Vril%20Magic%20System.md).
+  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [magic system guide](docs/Vril%20Magic%20System.md).
 
 Current limitations:
 
