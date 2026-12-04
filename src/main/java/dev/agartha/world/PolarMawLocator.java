@@ -38,7 +38,7 @@ public final class PolarMawLocator {
     /** Predictions queued per level at once; the rest are queued on later calls. */
     private static final int MAX_PENDING = 64;
     private static final long SALT = 0x6A09E667F3BCC909L;
-    private static final int DEFAULT_CHANCE = 360;
+    private static final int DEFAULT_CHANCE = 23040;
     /** Cache states: predicted from noise terrain, or confirmed against generated chunks. */
     private static final byte UNKNOWN = 0, PREDICTED_MAW = 1, PREDICTED_NONE = 2, MAW = 3, NONE = 4;
     /** Placement chance per dimension, set by each placed feature's polar_maw_chunk filter. */
@@ -97,7 +97,8 @@ public final class PolarMawLocator {
         }
         long seed = level.getSeed();
         int rate = chance(level);
-        int previousRate = level.dimension().equals(AGARTHA) ? 356 : 320;
+        // Earlier placement rates: Maws already generated in older worlds are still found.
+        int[] previousRates = level.dimension().equals(AGARTHA) ? new int[] {1600, 400, 356} : new int[] {1440, 360, 320};
         int originX = from.getX() >> 4, originZ = from.getZ() >> 4;
         BlockPos best = null;
         long bestDistance = Long.MAX_VALUE, nearestUnknown = Long.MAX_VALUE;
@@ -136,7 +137,11 @@ public final class PolarMawLocator {
                 int dz = switch (edge) { case 0 -> -ring; case 1 -> -ring + step; case 2 -> ring; default -> ring - step; };
                 int chunkX = originX + dx, chunkZ = originZ + dz;
                 boolean candidate = isMawChunk(seed, chunkX, chunkZ, rate);
-                if (!candidate && !isMawChunk(seed, chunkX, chunkZ, previousRate)) continue;
+                if (!candidate) {
+                    boolean previous = false;
+                    for (int previousRate : previousRates) previous |= isMawChunk(seed, chunkX, chunkZ, previousRate);
+                    if (!previous) continue;
+                }
                 int x = (chunkX << 4) + 8, z = (chunkZ << 4) + 8;
                 long ddx = x - from.getX(), ddz = z - from.getZ(), distance = ddx * ddx + ddz * ddz;
                 if (distance >= bestDistance) continue;

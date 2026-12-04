@@ -27,6 +27,9 @@ public final class AgarthaParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VRIL_SPLASH =
             PARTICLES.register("vril_splash", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LEYLINE_SPARK =
+            PARTICLES.register("leyline_spark", () -> new SimpleParticleType(false));
+
     private AgarthaParticles() {
     }
 }

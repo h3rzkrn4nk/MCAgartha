@@ -47,6 +47,7 @@ public class Agartha {
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
         AgarthaWorldgenFeatures.FEATURES.register(modBus);
+        dev.agartha.world.DuskwoodFoliagePlacer.PLACERS.register(modBus);
         dev.agartha.world.AgarthaTreeTypes.TRUNKS.register(modBus);
         dev.agartha.world.AgarthaTreeTypes.DECORATORS.register(modBus);
         dev.agartha.world.AgarthaBiomeSource.SOURCES.register(modBus);
@@ -60,6 +61,8 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
+        dev.agartha.effect.HealingWater.register();
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.LeylineParticles::onPlayerTick);
         dev.agartha.item.VaelWingAnvil.register();
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class,
             event -> WorldgenProfiler.onServerTickPre());

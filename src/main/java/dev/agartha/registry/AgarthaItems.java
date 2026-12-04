@@ -8,8 +8,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -56,6 +60,17 @@ public final class AgarthaItems {
     public static final DeferredItem<Item> RAW_VAEL = ITEMS.registerSimpleItem("raw_vael");
     public static final DeferredItem<Item> VAEL_INGOT = ITEMS.registerSimpleItem("vael_ingot");
     public static final DeferredItem<Item> COCONUT = ITEMS.registerSimpleItem("coconut");
+    /** Split coconut: the edible half. Two come from one coconut. */
+    public static final DeferredItem<Item> COCONUT_HALF = ITEMS.registerSimpleItem(
+            "coconut_half",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.6F).build())
+    );
+    /** Harvested deepwheat; three bake into deep bread. */
+    public static final DeferredItem<Item> DEEPWHEAT = ITEMS.registerSimpleItem("deepwheat");
+    public static final DeferredItem<Item> DEEP_BREAD = ITEMS.registerSimpleItem(
+            "deep_bread",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())
+    );
     public static final DeferredItem<dev.agartha.item.PolarCompassItem> POLAR_COMPASS = ITEMS.registerItem(
             "polar_compass",
             properties -> new dev.agartha.item.PolarCompassItem(properties.stacksTo(1))
@@ -67,15 +82,15 @@ public final class AgarthaItems {
     );
     public static final DeferredItem<Item> VAEL_AXE = ITEMS.registerItem(
             "vael_axe",
-            properties -> new Item(properties.axe(VAEL_TOOL_MATERIAL, 5.0F, -3.1F))
+            properties -> new AxeItem(VAEL_TOOL_MATERIAL, 5.0F, -3.1F, properties)
     );
     public static final DeferredItem<Item> VAEL_SHOVEL = ITEMS.registerItem(
             "vael_shovel",
-            properties -> new Item(properties.shovel(VAEL_TOOL_MATERIAL, 1.5F, -3.0F))
+            properties -> new ShovelItem(VAEL_TOOL_MATERIAL, 1.5F, -3.0F, properties)
     );
     public static final DeferredItem<Item> VAEL_HOE = ITEMS.registerItem(
             "vael_hoe",
-            properties -> new Item(properties.hoe(VAEL_TOOL_MATERIAL, 0.0F, -3.0F))
+            properties -> new HoeItem(VAEL_TOOL_MATERIAL, 0.0F, -3.0F, properties)
     );
     public static final DeferredItem<Item> VAEL_SWORD = ITEMS.registerItem(
             "vael_sword",

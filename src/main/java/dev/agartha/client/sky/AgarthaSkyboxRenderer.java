@@ -80,11 +80,18 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static PendingSky pendingSky;
 
     private static GpuBuffer domeBuffer;
-    /** The shore dome with vertex alpha fading out toward the zenith, and the solid cap
-     *  drawn under it in the texture's (near-uniform) top-row colour. The shore texture is
-     *  a flat painted map: on a sphere its top rows converge to one point and swirl. */
+    /** The shore dome with vertex alpha fading out toward the zenith, and the cap drawn
+     *  under it. The shore texture is a flat painted map: on a sphere its top rows converge
+     *  to one point and swirl, and they are painted as a brown band. The cap instead maps a
+     *  plain patch of mid-latitude terrain flat across the zenith, at the shore's own scale,
+     *  so the sky overhead (and around the Black Sun) shows land rather than a brown smudge. */
     private static GpuBuffer shoreDomeBuffer;
     private static GpuBuffer shoreCapBuffer;
+    /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above eye
+     *  level, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the far
+     *  shore's horizon while the sky overhead stays clear. */
+    private static GpuBuffer veilBuffer;
+    private static final float VEIL_SOLID_TO = (float) Math.toRadians(6.0), VEIL_CLEAR_FROM = (float) Math.toRadians(24.0);
     private static GpuBuffer sunQuadBuffer;
     private static GpuBuffer coronaFramesBuffer;
     private static GpuBuffer islandBuffer;
@@ -252,6 +259,13 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             fogColorBlue,
             atmosphereOpacity
         );
+        // Hazy biomes' fog veils the low sky as it does terrain: a fog-coloured band from below
+        // the horizon to a little above eye level.
+        float occlusion = SkyFogOcclusion.amount(visuals, mawInterior);
+        AbstractTexture occlusionTexture = occlusion > 0.004F ? texture("sky_occlusion") : null;
+        GpuBufferSlice occlusionTransform = occlusionTexture != null
+            ? fogVeilTransform(modelViewMatrix, SKY_RADIUS - 9.0F, occlusion)
+            : null;
         boolean lowDetail = minecraft.options.graphicsPreset().get() == GraphicsPreset.FAST;
         GpuBufferSlice farSkyTransform;
         GpuBufferSlice starryShoreTransform = null;
@@ -306,6 +320,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                 RenderSystem.bindDefaultUniforms(pass);
                 if (!mawInterior) {
                     draw(pass, atmosphereTexture, domeBuffer, 0, DOME_INDEX_COUNT, atmosphereTransform);
+                }
+                if (occlusionTexture != null) {
+                    draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);
                 }
             }
             return;
@@ -423,6 +440,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             if (!mawInterior) {
                 draw(pass, atmosphereTexture, domeBuffer, 0, DOME_INDEX_COUNT, atmosphereTransform);
             }
+            if (occlusionTexture != null) {
+                draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);
+            }
         }
     }
 
@@ -506,6 +526,13 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         return writeTransform(red, green, blue, alpha);
     }
 
+    /** The fog veil: this frame's fog colour as is (it already follows the day cycle). */
+    private GpuBufferSlice fogVeilTransform(Matrix4fc modelViewMatrix, float radius, float alpha) {
+        transform.set(modelViewMatrix).scale(radius);
+        color.set(SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), alpha);
+        return RenderSystem.getDynamicUniforms().writeTransform(transform, color, ZERO, IDENTITY);
+    }
+
     private GpuBufferSlice writeTransform(float red, float green, float blue, float alpha) {
         color.set(red * cycleRed, green * cycleGreen, blue * cycleBlue, alpha);
         return RenderSystem.getDynamicUniforms().writeTransform(transform, color, ZERO, IDENTITY);
@@ -582,6 +609,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         domeBuffer = buildDome();
         shoreDomeBuffer = buildShoreDome(false);
         shoreCapBuffer = buildShoreDome(true);
+        veilBuffer = buildVeil();
         sunQuadBuffer = buildSunQuad();
         coronaFramesBuffer = buildCoronaFrames();
         islandBuffer = buildIslands();
@@ -621,12 +649,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                     float u0 = longitude / (float) LONGITUDE_SEGMENTS;
                     float u1 = (longitude + 1) / (float) LONGITUDE_SEGMENTS;
                     if (cap) {
-                        // Every vertex samples the top row, which is almost one colour.
-                        float tu = 0.5F, tv = 0.0002F;
-                        addSphereVertex(builder, u0, v0, tu, tv, -1);
-                        addSphereVertex(builder, u1, v0, tu, tv, -1);
-                        addSphereVertex(builder, u1, v1, tu, tv, -1);
-                        addSphereVertex(builder, u0, v1, tu, tv, -1);
+                        addCapVertex(builder, u0, v0);
+                        addCapVertex(builder, u1, v0);
+                        addCapVertex(builder, u1, v1);
+                        addCapVertex(builder, u0, v1);
                     } else {
                         addSphereVertex(builder, u0, v0, u0, v0, shoreFade(v0));
                         addSphereVertex(builder, u1, v0, u1, v0, shoreFade(v0));
@@ -637,6 +663,52 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             }
             return upload(cap ? "Agartha shore cap" : "Agartha shore dome", builder);
         }
+    }
+
+    /** Centre (texture u, v) of the terrain patch the zenith cap shows: plain land in the
+     *  lower half of the map, clear of the v = 0.5 seam and of landmarks (glades, ice, volcanoes). */
+    private static final float CAP_U = 0.22F, CAP_V = 0.69F;
+    /** Beyond this planar radius (sin of the polar angle, about 44 degrees) the opaque shore
+     *  hides the cap; clamping keeps its samples inside the patch. */
+    private static final float CAP_MAX_RADIUS = 0.7F;
+
+    /** A cap vertex whose texture coordinates project the dome straight down onto the patch:
+     *  one radian of arc near the zenith covers 1/(2 pi) of the map's width and 1/pi of its
+     *  height, as at the equator, so the patch has the shore's scale. */
+    private static void addCapVertex(BufferBuilder builder, float u, float v) {
+        float longitude = u * TWO_PI;
+        float radius = Math.min((float) Math.sin(v * (float) Math.PI), CAP_MAX_RADIUS);
+        float x = (float) Math.sin(longitude) * radius, z = (float) Math.cos(longitude) * radius;
+        addSphereVertex(builder, u, v, CAP_U + x / TWO_PI, CAP_V + z / (float) Math.PI, -1);
+    }
+
+    private static GpuBuffer buildVeil() {
+        int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
+        int rows = LATITUDE_SEGMENTS;
+        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            for (int latitude = 0; latitude < rows; latitude++) {
+                float v0 = latitude / (float) rows;
+                float v1 = (latitude + 1) / (float) rows;
+                for (int longitude = 0; longitude < LONGITUDE_SEGMENTS; longitude++) {
+                    float u0 = longitude / (float) LONGITUDE_SEGMENTS;
+                    float u1 = (longitude + 1) / (float) LONGITUDE_SEGMENTS;
+                    addSphereVertex(builder, u0, v0, 0.5F, 0.5F, veilAlpha(v0));
+                    addSphereVertex(builder, u1, v0, 0.5F, 0.5F, veilAlpha(v0));
+                    addSphereVertex(builder, u1, v1, 0.5F, 0.5F, veilAlpha(v1));
+                    addSphereVertex(builder, u0, v1, 0.5F, 0.5F, veilAlpha(v1));
+                }
+            }
+            return upload("Agartha fog veil", builder);
+        }
+    }
+
+    /** Veil opacity at dome v (0 = zenith): elevation above eye level decides. */
+    private static int veilAlpha(float v) {
+        float elevation = (0.5F - v) * (float) Math.PI;
+        float t = Math.clamp((elevation - VEIL_SOLID_TO) / (VEIL_CLEAR_FROM - VEIL_SOLID_TO), 0.0F, 1.0F);
+        int alpha = Math.round(255.0F * (1.0F - t * t * (3.0F - 2.0F * t)));
+        return alpha << 24 | 0xFFFFFF;
     }
 
     private static int shoreFade(float v) {

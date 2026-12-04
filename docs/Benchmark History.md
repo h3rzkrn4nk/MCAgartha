@@ -24,6 +24,9 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.1 release | 2026-12-03 | 9 (3 seeds × 3) | 43.00 | 39.16 | 0.911 | 44.14 | 3.74 GB | Passed | Cave biomes split about evenly between the Understory, Azure Caverns and the Dreaming Deep, with an extra cave-density term. Seed-chosen Polar Maw chunks, Polar Compass, new recipes, and vegetation kept off and out from under custom trees and giant mushrooms. Agartha throughput fell 1.5% and vanilla throughput rose 2.0%. [Full changes](#changes-since-the-010-release) |
 | Pre-Alpha 0.1.1 release, 5 passes | 2026-12-03 | 15 (3 seeds × 5) | 44.41 | 37.95 | 0.855 | 47.06 | 3.74 GB | Passed (margin 0.005) | Deterministic biome overlaps, Agartha ores in all 16 vanilla-style biomes, rarer old-growth spruce taiga, terrain-following Polar Maws at 1 in 356 in the Frostspire Ranges, and recipe-book unlocks. Agartha throughput fell 3.1% and the pooled vanilla median rose 3.3%, but per seed vanilla was 0–2.6% slower and Agartha 2.4–5.5% slower. The noise stage, whose code did not change, was about 9% slower, so most of the drop is the machine rather than the code. [Full changes](#five-pass-rerun) |
 | Pre-Alpha 0.1.2 release | 2026-12-03 | 9 (3 seeds × 3) | 42.37 | 37.26 | 0.879 | 47.57 | 3.77 GB | Passed | Rougher seabeds (two new seabed noises in the coastal surface), ice floes in the Icy Seas, irregular and more frequent hot spring pools, laced variants of supplemental and vanilla trees, and larger, more frequent Vael ore veins. Agartha throughput fell 1.8% against the 0.1.1 five-pass run (4.9% against the 0.1.1 three-pass run); noise-stage time rose about 5% and feature-stage time about 9%. [Full changes](#pre-alpha-012-release-build) |
+| Pre-Alpha 0.1.3 early build | 2026-12-04 | 9 (3 seeds × 3) | 41.60 | 37.62 | 0.904 | 47.08 | 3.73 GB | Passed | Leylines (seed-hashed node network, line flora, node stone rings and wells), leyline vegetation (always-laced, larger trees and denser plants on lines; surface vegetation thinned to 55% off them), deepwheat and foods, shader biome fog, livelier hot springs and more varied volcanoes. Agartha throughput rose 1.0% against the 0.1.2 run and the ratio rose from 0.879 to 0.904; feature time rose about 9%. Later 0.1.3 world generation changes are not measured. [Full changes](#pre-alpha-013-early-build) |
+| Pre-Alpha 0.1.3 Duskwood build | 2026-12-04 | 15 (3 seeds × 5) | 42.24 | 35.57 | 0.842 | 47.97 | 3.88 GB | Failed preflight | Remaining samples completed separately. [Details](#pre-alpha-013-duskwood-optimization) |
+| Pre-Alpha 0.1.3 worldgen optimization | 2026-12-04 | 15 Agartha, 15 prior vanilla | 42.24 | 38.95 | 0.922 | 41.82 | 3.84 GB | Above thresholds using prior baseline | Reuse climate samples by column, skip dry sections in fluid activation and skip distant leyline checks. [Details](#pre-alpha-013-worldgen-optimization) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -126,3 +129,46 @@ Seed `24680` is again the weak spot: vanilla is fastest there, and all three Aga
 Noise remained the costliest stage, with a median per-run p95 of 16.11 ms (0.1.1: 14.23 ms) and a highest p95 of 17.47 ms, below the 20 ms limit. Median total noise time per run rose from 17.43 to 18.34 s and feature time from 3.72 to 4.07 s. Vanilla's median was 1.5% below the 0.1.1 three-pass run, so part of the change is the machine.
 
 Vanilla's median per-run chunk p95 was 46.52 ms. Its median sampled heap peak was 3.12 GB, compared with Agartha's 3.77 GB.
+
+
+### Pre-Alpha 0.1.3 early build
+
+The full acceptance run `benchmark_20261204T045342Z_34134` measured an early 0.1.3 tree (uncommitted, based on commit `6728124`) with three repetitions per seed.
+
+**Not measured:** world generation changed after this run and before the 0.1.3 release: leylines respaced (2,000- then 4,000-block cells) with a 1,200-block vegetation, laced and tree-size taper; distance-thinned off-line vegetation; a trunk-spacing check on every surface tree in Agartha's vegetal step; hot spring clusters with satellite pools and channels (5 pool attempts a chunk); the Overworld Crustglass floor feature (once per chunk, bottom five layers); rarer Polar Maws. All 18 runs completed with zero measured or warmup chunk failures. The gate passed at a pooled ratio of 0.904 (37.62 against 41.60 chunks/s).
+
+#### Changes since the 0.1.2 release
+
+- Leylines: a seed-hashed network of nodes (one per 480-block cell) linked by lines. A once-per-chunk feature places line flora, sun inlays and Vril crystal, and a standing-stone ring with a Vril well at each node.
+- Leyline vegetation: a `PlacedFeature` mixin adds one or two extra placements of surface vegetation on lines and keeps 55% of placements off them. Trees on lines are always laced and use larger `_large` shapes (74 generated configured trees). A last-pass feature grows plants on lines into tall forms and laces Dead Vael Roots down the column.
+- Inland volcanoes in three size classes with squat shields and wider calderas; small cinder cones on volcanic coasts.
+- Deepwheat loot and items, coconut loot, and client-only changes (shader fog, hot spring particles, textures) that do not affect generation.
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 37.62 | 41.60 | 0.904× |
+| `24680` | 38.81 | 47.61 | 0.815× |
+| `37015` | 36.82 | 41.13 | 0.895× |
+
+Seed `24680` is again the weak spot: vanilla is fastest there, and all three Agartha runs on it fell below 0.85 of that seed's vanilla median (0.808–0.819). The pooled ratio cleared the gate.
+
+Noise remained the costliest stage, with a median per-run p95 of 14.81 ms (0.1.2: 16.11 ms) and a highest p95 of 15.47 ms, below the 20 ms limit. Median total noise time per run fell from 18.34 to 17.73 s, and feature time rose from 4.07 to 4.44 s, the cost of the leyline vegetation and features. Vanilla's median was 1.8% below the 0.1.2 run, so part of the change is the machine.
+
+Vanilla's median per-run chunk p95 was 47.08 ms. Its median sampled heap peak was 3.13 GB, compared with Agartha's 3.73 GB.
+
+
+### Pre-Alpha 0.1.3 Duskwood optimization
+
+The December 4 five-pass attempt stopped at preflight on seed 12345 (79.7% of vanilla). Completing the remaining samples separately with the same workload gave **35.57 chunks/s for Agartha and 42.24 for vanilla**, or **84.2%** across 15 runs per build. Both results fell below the 85% gate. Seed-matched median ratios were 82.7% for 12345, 82.8% for 24680 and 85.1% for 37015. All chunks generated successfully. [Five-pass measurements](agartha-validation-test-record.md#duskwood-five-pass-measurements-december-4-2026)
+
+### Pre-Alpha 0.1.3 worldgen optimization
+
+Five Agartha runs per seed reached **38.95 chunks/s**, up **9.5%** from the Duskwood build's 35.57. The comparison reuses that build's five vanilla runs per seed on the same machine and workload. Against that fixed baseline the pooled ratio rose from 84.2% to **92.2%**. The earlier 0.1.3 build measured 37.62 chunks/s (90.4%) in a three-pass paired suite, and 0.1.2 measured 37.26 (87.9%). The 0.1.0 release measured 39.76 (94.3%) over five passes.
+
+| Seed | Previous Agartha chunks/s | Optimized Agartha chunks/s | Gain | Recorded vanilla chunks/s | Ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 12345 | 33.03 | 37.19 | 12.6% | 39.95 | 93.1% |
+| 24680 | 39.25 | 43.83 | 11.7% | 47.39 | 92.5% |
+| 37015 | 35.57 | 38.95 | 9.5% | 41.81 | 93.2% |
+
+The largest stage gain was biome generation. Median cumulative time per Agartha run fell from 4.93 to 2.93 seconds after caching the five height-independent climate noises by column. Feature time fell from 5.64 to 4.41 seconds. Shallow-ocean fill fell from 853 to 127 ms after skipping dry sections during fluid activation. The leyline placement and overgrowth features fell from 171 to 15 ms and 205 to 20 ms, respectively. Noise still dominated at 17.67 seconds (previously 17.91). Duskwood itself showed no pooled timing gain. [Validation record](agartha-validation-test-record.md#agartha-only-five-pass-worldgen-comparison)

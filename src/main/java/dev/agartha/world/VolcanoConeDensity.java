@@ -12,12 +12,12 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 /** Sparse stratovolcano landmarks as a 2D height offset (blocks above the local surface).
  *
- * <p>A seeded jittered grid proposes up to four centres per cell; the first where the
- * dimension's own biome selection picks Volcano (centre and flank probes) hosts a cone.
- * Volcano mostly wins by nearest-climate fallback outside its declared ranges, so a
- * hand-written climate mask cannot match it. The profile is concave (pointed summit), with a
- * bowl-shaped crater and radial gullies. Cones are terrain, so they are seamless
- * across chunks; {@link VolcanoCalderaFeature} only fills the crater.
+ * <p>A seeded jittered grid proposes candidate centres; the first hosted by Volcano or a
+ * volcanic coast (centre and flank probes) hosts a cone. Coastal cones are small cinder cones;
+ * inland Volcano cones remain large landmarks. Volcano mostly wins by nearest-climate fallback
+ * outside its declared ranges, so a hand-written climate mask cannot match it. The profile is
+ * concave (pointed summit), with a bowl-shaped crater and radial gullies. Cones are terrain, so
+ * they are seamless across chunks; {@link VolcanoCalderaFeature} only fills the crater.
  */
 public final class VolcanoConeDensity implements DensityFunction {
     static final MapCodec<VolcanoConeDensity> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -50,7 +50,7 @@ public final class VolcanoConeDensity implements DensityFunction {
     private final NoiseHolder jitter;
     private final int cellSize;
     private final double radius, maxRadius, height, craterRadius, craterDepth, flankProbe;
-    private static final double MAX_RADIUS_SCALE = 1.15, MAX_HEIGHT_SCALE = 1.2;
+    private static final double MAX_RADIUS_SCALE = 1.3, MAX_HEIGHT_SCALE = 1.35;
     private final Map<Long, Cone> cells = new ConcurrentHashMap<>();
 
     public VolcanoConeDensity(Climate climate, NoiseHolder jitter, int cellSize, double radius,
@@ -149,21 +149,20 @@ public final class VolcanoConeDensity implements DensityFunction {
         if (jitter.noise() != null) {
             // Many candidates, and each shrinks until it fits: small or ragged Volcano
             // regions still get a (smaller) cone instead of staying a flat basalt plain.
-            double bx = 0, bz = 0, px = 0, pz = 0, coneRadius = 0;
+            double bx = 0, bz = 0, px = 0, pz = 0, coneRadius = 0, full = 0;
+            boolean coastal = false;
             int flank = 0;
             for (int k = 0; k < CANDIDATES && flank < 3; k++) {
                 bx = cx * 1031.37 + k * 97.13; bz = cz * 1031.37 - k * 61.71;
                 px = (cx + 0.2 + 0.6 * hash(bx, 11.0, bz)) * cellSize;
                 pz = (cz + 0.2 + 0.6 * hash(bx, 23.0, bz)) * cellSize;
                 int host = climate.coneHost(px, pz);
-                // Volcanic coasts get calderas too, in about half of the cells they cross,
-                // and somewhat smaller; their flanks may stand in the sea.
+                // Volcanic coasts get calderas too, in about half of the cells they cross;
+                // their flanks may stand in the sea.
                 if (host == 0 || (host == 1 && hash(bx, 97.0, bz) > 0.5)) continue;
-                boolean coastal = host == 1;
-                // Size varies per cone, from small cinder cones to broad giants; coastal
-                // calderas are small to mid-sized (0.35-0.7 of the inland reference).
+                coastal = host == 1;
                 double size = hash(bx, 59.0, bz);
-                double full = Math.min(maxRadius, radius * (coastal ? 0.35 + 0.35 * size : 0.45 + 0.7 * size));
+                full = Math.min(maxRadius, radius * (coastal ? 0.12 + 0.18 * size : inlandScale(size, hash(bx, 61.0, bz))));
                 for (double scale : SHRINK) {
                     // The centre and at least three of four flank probes must select Volcano,
                     // so cones stand inside the biome rather than on its border.
@@ -179,9 +178,14 @@ public final class VolcanoConeDensity implements DensityFunction {
             }
             {
                 if (flank >= 3) {
-                    // Shrunken cones keep their slope: height scales with the radius.
-                    double h = height * (0.65 + 0.55 * hash(bx, 37.0, bz)) * Math.min(1, 0.45 + 0.75 * coneRadius / radius);
-                    double crater = Math.max(5, craterRadius * (0.8 + 0.5 * hash(bx, 67.0, bz)) * Math.sqrt(coneRadius / radius));
+                    // Shrunken cones keep their slope; coastal cones use cinder-cone dimensions.
+                    double h = coastal
+                            ? height * (0.18 + 0.12 * hash(bx, 37.0, bz)) * (coneRadius / full)
+                            : inlandHeight(coneRadius, hash(bx, 37.0, bz), hash(bx, 43.0, bz));
+                    // Some of the broadest cones collapsed into wide calderas.
+                    double caldera = !coastal && coneRadius > radius * 0.95 && hash(bx, 47.0, bz) < 0.45 ? 1.8 : 1.0;
+                    double crater = Math.max(coastal ? 3 : 5,
+                            caldera * craterRadius * (0.8 + 0.5 * hash(bx, 67.0, bz)) * Math.sqrt(coneRadius / radius));
                     // Always at least one breach; some cones spill two or three ways.
                     double b = hash(bx, 71.0, bz);
                     int n = 1 + (b < 0.4 ? 1 : 0) + (b < 0.12 ? 1 : 0);
@@ -210,6 +214,22 @@ public final class VolcanoConeDensity implements DensityFunction {
         if (cells.size() > 16384) cells.clear();
         cells.put(key, cone);
         return cone;
+    }
+
+    /** Inland cone radius as a fraction of the reference radius, in three size classes:
+     *  cinder cones (30%), mid-sized cones (45%) and giants (25%). */
+    static double inlandScale(double sizeClass, double within) {
+        if (sizeClass < 0.30) return 0.28 + 0.20 * within;
+        if (sizeClass < 0.75) return 0.55 + 0.35 * within;
+        return 0.95 + 0.35 * within;
+    }
+
+    /** Inland cone height: grows with the radius (shrunken cones keep their slope), with a
+     *  per-cone steepness; about one cone in six is a squat shield instead of a spire. */
+    private double inlandHeight(double coneRadius, double steep, double shield) {
+        double h = height * (0.3 + 0.9 * coneRadius / radius) * (0.8 + 0.4 * steep);
+        if (shield < 0.17) h *= 0.6;
+        return Math.min(h, height * MAX_HEIGHT_SCALE);
     }
 
     /** All cones whose grid cell lies within {@code cellRadius} cells of (x, z); for validation. */

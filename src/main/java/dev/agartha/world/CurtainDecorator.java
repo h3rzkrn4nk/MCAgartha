@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 
 public final class CurtainDecorator extends TreeDecorator {
+    private static final int CLEARANCE=2;
     public static final MapCodec<CurtainDecorator> CODEC=RecordCodecBuilder.mapCodec(i -> i.group(
         BlockStateProvider.CODEC.fieldOf("provider").forGetter(p -> p.provider),
         Codec.intRange(1,5).fieldOf("min_length").forGetter(p -> p.min),
@@ -33,9 +34,13 @@ public final class CurtainDecorator extends TreeDecorator {
             if(fromLogs && anchor.getY()<top-1 || c.random().nextFloat()>probability)continue;
             BlockPos start=fromLogs?anchor.relative(Direction.Plane.HORIZONTAL.getRandomDirection(c.random())):anchor.below();
             int length=min+c.random().nextInt(max-min+1);
+            // A curtain hangs free: it ends at least CLEARANCE blocks of air above whatever is
+            // below (leaves, ground), so it never rests on the canopy or the forest floor.
+            int air=0;
+            while(air<length+CLEARANCE&&c.isAir(start.below(air)))air++;
+            length=Math.min(length,air-CLEARANCE);
             for(int y=0;y<length;y++){
                 BlockPos pos=start.below(y);
-                if(!c.isAir(pos))break;
                 c.setBlock(pos,provider.getState(c.level(),c.random(),pos));
             }
         }

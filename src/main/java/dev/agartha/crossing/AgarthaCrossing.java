@@ -63,7 +63,6 @@ public final class AgarthaCrossing {
     private static final int WARMUP_REGION_CHUNKS = (WARMUP_RADIUS * 2 + 1) * (WARMUP_RADIUS * 2 + 1);
     private static final int MAW_PRE_TRANSFER_TURN_TICKS = 48;
     private static final int MAW_POST_TRANSFER_LOCK_TICKS = 18;
-    private static final double MAW_FOG_HEIGHT = PolarMawFeature.MAW_FOG_HEIGHT_OFFSET;
     private static final int MAW_FALL_DECELERATION_TICKS = 24;
     private static final double MAW_MAX_FALL_SPEED = 0.6;
     private static final double MAW_DESCENT_SPEED = 0.22;
@@ -71,7 +70,18 @@ public final class AgarthaCrossing {
     private static final double MAW_PLATFORM_TOP_OFFSET = PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET;
     private static final double OVERWORLD_MAW_TRIGGER_OFFSET = MAW_PLATFORM_TOP_OFFSET - 3.0;
     private static final double AGARTHA_MAW_TRIGGER_OFFSET = MAW_PLATFORM_TOP_OFFSET - 6.0;
+    /** Height above the world floor where a Maw crossing starts: two blocks below the top of
+     *  the return platform. */
+    private static final double MAW_CROSSING_START = MAW_PLATFORM_TOP_OFFSET - 2.0;
     private static final Map<ServerLevel, BlockPos> MAW_CACHE = new WeakHashMap<>();
+    /** Players held just under the seam while the far side of a mined Crustglass hole loads. */
+    private static final Map<UUID, CrustHold> CRUST_HOLDS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** A Crustglass hole leads to an open cave near the same X and Z in the other dimension:
+     *  searched within this many blocks, from this many to that many blocks above its floor. */
+    private static final int CAVE_SEARCH_RADIUS = 32, CAVE_MIN_ABOVE_FLOOR = 4, CAVE_MAX_ABOVE_FLOOR = 56;
+
+    private record CrustHold(Vec3 position, boolean originalNoGravity) {
+    }
 
     private AgarthaCrossing() {
     }
@@ -123,7 +133,7 @@ public final class AgarthaCrossing {
         Vec3 velocity = player.getDeltaMovement();
         double minY = player.level().getMinY();
         double y = player.getY();
-        double fogBottom = minY + MAW_FOG_HEIGHT;
+        double fogBottom = minY + MAW_CROSSING_START;
         boolean enteringFogBand = y > fogBottom && y + velocity.y <= fogBottom;
         boolean alreadyPastSeam = y <= minY;
         if (!alreadyPastSeam
@@ -141,6 +151,15 @@ public final class AgarthaCrossing {
             return;
         }
 
+        CrustHold hold = CRUST_HOLDS.get(player.getUUID());
+        if (hold != null) {
+            // Under a mined Crustglass hole while the other side loads: stay put.
+            player.setNoGravity(true);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setPos(hold.position());
+            player.resetFallDistance();
+            return;
+        }
         CrossingAttachment data = player.getExistingData(AgarthaAttachments.CROSSING).orElse(null);
         if (data != null && data.pendingCrossDimensionTransfer() && data.transitionTicks() == 0) {
             // Destination warmup is asynchronous. Hold at the flip plane until its
@@ -199,7 +218,7 @@ public final class AgarthaCrossing {
                 && player.getY() < player.level().getMaxY() - 1
                 && isSeamOpening(player.level(), player.blockPosition())) {
             double minY = player.level().getMinY();
-            if (player.getY() <= minY + MAW_FOG_HEIGHT) {
+            if (player.getY() <= minY + MAW_CROSSING_START) {
                 if (!player.onGround()
                         && player.getY() > minY
                         && player.getDeltaMovement().y < 0.0
@@ -213,7 +232,16 @@ public final class AgarthaCrossing {
         }
 
         BlockPos seamPosition = crossingPlanePosition(player);
-        if (seamPosition == null || !isSeamOpening(player.level(), seamPosition)) {
+        if (seamPosition == null) {
+            return;
+        }
+        if (!isSeamOpening(player.level(), seamPosition)) {
+            // Not a Maw: a hole mined through the Crustglass floor leads to a cave on the other side.
+            if (!player.isSpectator()
+                    && (player.level().dimension().equals(Level.OVERWORLD) || player.level().dimension().equals(AGARTHA_LEVEL))
+                    && isCrustHole(player.level(), seamPosition)) {
+                crossThroughCrust(player, player.getData(AgarthaAttachments.CROSSING));
+            }
             return;
         }
         if (player.level().dimension().equals(AGARTHA_LEVEL)) {
@@ -426,8 +454,114 @@ public final class AgarthaCrossing {
         return data.pendingCrossDimensionTransfer() || data.transitionTicks() > 0 || data.mawCrossingActive();
     }
 
+    /** Whether {@code seam} (on the world floor) is an open hole in a Crustglass floor. */
+    private static boolean isCrustHole(ServerLevel level, BlockPos seam) {
+        if (!level.getBlockState(seam).getCollisionShape(level, seam).isEmpty()) return false;
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (level.getBlockState(seam.offset(dx, 0, dz)).is(AgarthaBlocks.CRUSTGLASS)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Falling through a mined Crustglass hole: hold the player under the seam, load the area
+     * at the same X and Z in the other dimension, then land in the nearest open, dry, lava-free
+     * cave low in that dimension (the nearest safe surface if there is none).
+     */
+    private static void crossThroughCrust(ServerPlayer player, CrossingAttachment data) {
+        if (isTransferBusy(data) || CRUST_HOLDS.containsKey(player.getUUID())) return;
+        ServerLevel source = player.level();
+        boolean toAgartha = source.dimension().equals(Level.OVERWORLD);
+        ServerLevel target = toAgartha ? source.getServer().getLevel(AGARTHA_LEVEL) : source.getServer().overworld();
+        if (target == null) return;
+        BlockPos centre = BlockPos.containing(player.getX(), target.getMinY(), player.getZ());
+        boolean firstCrossing = toAgartha && !data.hasCrossed();
+        int session = data.beginSession();
+        CRUST_HOLDS.put(player.getUUID(), new CrustHold(
+                new Vec3(player.getX(), Math.min(player.getY(), source.getMinY() - 0.5), player.getZ()), player.isNoGravity()));
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        PacketDistributor.sendToPlayer(player, CrossingStartedPayload.start(
+                session,
+                CrossingStartedPayload.PHASE_STANDARD,
+                toAgartha ? (firstCrossing ? FIRST_CROSSING_TICKS : REPEAT_CROSSING_TICKS) : RETURN_CROSSING_TICKS,
+                firstCrossing,
+                !toAgartha,
+                false,
+                0.0F,
+                player.isNoGravity(),
+                ""));
+        PacketDistributor.sendToPlayer(player, CrossingStartedPayload.prepare(
+                session, WARMUP_REGION_CHUNKS, centre.getX() >> 4, centre.getZ() >> 4));
+        WorldgenWarmup.warmRegion(target, centre, WARMUP_RADIUS, "crust_cave_region",
+                progressListener(player, session, "Preparing destination region: ")).whenComplete((ignored, error) -> target.getServer().execute(() -> {
+            CrustHold hold = CRUST_HOLDS.remove(player.getUUID());
+            if (hold == null || player.isRemoved() || player.level() != source) return;
+            player.setNoGravity(hold.originalNoGravity());
+            BlockPos landing = null;
+            if (error == null) {
+                landing = findCave(target, centre);
+                if (landing == null) landing = findSafeSurface(target, centre.atY(target.getSeaLevel()));
+            }
+            if (landing == null || !transfer(player, source, target, landing, landing.getY(),
+                    player.getYRot(), player.getXRot(), data, !toAgartha, false)) {
+                PacketDistributor.sendToPlayer(player, CrossingStartedPayload.cancel(session));
+                player.sendSystemMessage(Component.translatable("commands.agartha.teleport.failed"));
+                BlockPos back = findSafeSurface(source, player.blockPosition().atY(source.getSeaLevel()));
+                if (back != null) player.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
+                player.resetFallDistance();
+            }
+        }));
+    }
+
+    /** The lowest open cave spot near {@code centre}'s X and Z: two blocks of air on a sturdy,
+     *  dry floor, out of the sky, with no water or lava around it and room to move. */
+    public static BlockPos findCave(ServerLevel level, BlockPos centre) {
+        int floor = level.getMinY();
+        int top = Math.min(floor + CAVE_MAX_ABOVE_FLOOR, level.getMaxY() - 3);
+        for (int y = floor + CAVE_MIN_ABOVE_FLOOR; y <= top; y++) {
+            for (int r = 0; r <= CAVE_SEARCH_RADIUS; r += 2) {
+                for (int dx = -r; dx <= r; dx += 2) for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    BlockPos feet = new BlockPos(centre.getX() + dx, y, centre.getZ() + dz);
+                    if (isOpenCave(level, feet)) return feet;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Air blocks needed in the 5 x 3 x 5 space around a cave landing (of 75). */
+    private static final int CAVE_MIN_AIR = 45;
+
+    private static boolean isOpenCave(ServerLevel level, BlockPos feet) {
+        BlockPos floor = feet.below();
+        if (!level.isEmptyBlock(feet) || !level.isEmptyBlock(feet.above())
+                || !level.getFluidState(floor).isEmpty()
+                || !level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)
+                || level.canSeeSky(feet)
+                || !level.getWorldBorder().isWithinBounds(feet)) return false;
+        int air = 0;
+        var at = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = -1; dy <= 2; dy++) {
+            BlockState state = level.getBlockState(at.set(feet.getX() + dx, feet.getY() + dy, feet.getZ() + dz));
+            if (!state.getFluidState().isEmpty() || state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                    || state.is(net.minecraft.tags.BlockTags.FIRE)) return false;
+            if (dy >= 0 && state.isAir()) air++;
+        }
+        return air >= CAVE_MIN_AIR;
+    }
+
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            CrustHold hold = CRUST_HOLDS.remove(player.getUUID());
+            if (hold != null) {
+                // Leaving while held under a Crustglass hole: save the player on the surface above.
+                player.setNoGravity(hold.originalNoGravity());
+                BlockPos back = findSafeSurface(player.level(), player.blockPosition().atY(player.level().getSeaLevel()));
+                if (back != null) player.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
+                player.resetFallDistance();
+            }
             player.getExistingData(AgarthaAttachments.CROSSING)
                     .ifPresent(data -> restoreAtAnchor(player, data));
         }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "agartha:deepwheat"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "agartha:deep_bread"
+  }
+}

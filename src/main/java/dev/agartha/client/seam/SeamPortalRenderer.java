@@ -77,9 +77,11 @@ import org.joml.Vector4f;
  * layers are drawn, fading into the sky, and the sky is spread like a wide-angle lens
  * ({@link #SKY_SPREAD}), so a seam shows a broad piece of the far sky.
  *
- * <p>The far Maw is the near one's mirror image, as PolarMawFeature builds them: its bottom
- * opening is narrow when the near shaft's bottom is wide, and its top is as wide as
- * the near shaft's bottom. The tiles cover the wider opening of the two shafts. Its layers
+ * <p>The far Maw continues the near one through the seam: its bottom opening is as wide as
+ * the near shaft just above the seam, so a wide opening looks into a wide far shaft and a
+ * narrow one into a narrow shaft, and it tapers as the near shaft does (a wide bottom
+ * narrows towards the far top; a narrow bottom of a large Maw widens). The tiles cover the
+ * wider opening of the two shafts. Its layers
  * are lit as the near shaft's layers at the same height (SeamLight), through the lightmap as
  * terrain is, so the two halves of the view match. Its depth is not known on this side;
  * {@link #FAR_DEPTH} stands in for it.
@@ -270,8 +272,8 @@ public final class SeamPortalRenderer {
     }
 
     /**
-     * Radius of the far Maw's top opening. The far Maw is this one mirrored, so its top is as
-     * wide as this shaft just above the seam: measured from the centre column out to the
+     * Width of this shaft just above the seam, which the far shaft's bottom opening matches:
+     * measured from the centre column out to the
      * walls. Where that cannot be read (a neighbouring chunk not loaded, a centre that is no
      * shaft) the far shaft takes the width of the view tiles.
      */
@@ -485,8 +487,11 @@ public final class SeamPortalRenderer {
             int vertexSize = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
             float centreU = shaft.centreX() - (chunkX << 4) + 0.5F;
             float centreV = shaft.centreZ() - (chunkZ << 4) + 0.5F;
-            int bottom = topRadius > PolarMawFeature.SMALL_OPENING_RADIUS
+            // topRadius is the near opening's width (farTopRadius): the far shaft starts as wide.
+            int bottom = topRadius;
+            int top = bottom > PolarMawFeature.SMALL_OPENING_RADIUS
                     ? PolarMawFeature.SMALL_OPENING_RADIUS : shaft.viewRadius();
+            topRadius = top;
             try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(runs.size() * 4 * vertexSize)) {
                 BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int[] run : runs) {

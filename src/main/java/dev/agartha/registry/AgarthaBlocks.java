@@ -7,9 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
@@ -91,7 +94,7 @@ public final class AgarthaBlocks {
             "vril_crystal",
             properties -> properties.strength(3.0F, 4.5F)
                     .requiresCorrectToolForDrops()
-                    .lightLevel(state -> 4)
+                    .lightLevel(state -> 12)
     );
     public static final DeferredBlock<Block> SPIRITWOOD_PLANKS = BLOCKS.registerBlock("spiritwood_planks", FloraFireBlocks.Wood::new, p -> p.strength(2,3).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredBlock<Block> GREAT_TREE_BARK = BLOCKS.registerBlock("great_tree_bark", FloraFireBlocks.Wood::new, p -> p.strength(2).sound(SoundType.WOOD).ignitedByLava());
@@ -125,6 +128,11 @@ public final class AgarthaBlocks {
             "deepwheat",
             AgeSevenCropBlock::new,
             properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+    );
+    /** Plants deepwheat; also what a crop drops alongside the harvested deepwheat. */
+    public static final DeferredItem<BlockItem> DEEPWHEAT_SEEDS = ITEMS.registerItem(
+            "deepwheat_seeds",
+            properties -> new FarmlandSeedItem(DEEPWHEAT.get(), properties.useItemDescriptionPrefix())
     );
     public static final DeferredBlock<CropBlock> DREAMROOT = BLOCKS.registerBlock(
             "dreamroot",
@@ -193,7 +201,6 @@ public final class AgarthaBlocks {
         registerItem("glow_fungi", GLOW_FUNGI);
         registerItem("healing_herbs", HEALING_HERBS);
         registerItem("giant_fern", GIANT_FERN);
-        registerItem("deepwheat", DEEPWHEAT);
         registerItem("dreamroot", DREAMROOT);
         registerItem("lanternfruit", LANTERNFRUIT);
         registerOreBlocks();
@@ -445,6 +452,26 @@ public final class AgarthaBlocks {
         }
     }
 
+    /** World generation has no light yet, so crops' light check would reject every wild crop:
+     *  while generating, a crop only needs ground it can grow on. In play the light check stays. */
+    private static boolean wildCropSurvives(CropBlock crop, BlockState state, LevelReader level, BlockPos pos) {
+        return level instanceof net.minecraft.world.level.WorldGenLevel && !(level instanceof Level)
+                && level.getBlockState(pos.below()).is(BlockTags.SUPPORTS_VEGETATION);
+    }
+
+    /** Seeds that, like wheat seeds, are only planted on farmland. */
+    private static class FarmlandSeedItem extends BlockItem {
+        private FarmlandSeedItem(Block block, Item.Properties properties) {
+            super(block, properties);
+        }
+
+        @Override
+        protected boolean canPlace(net.minecraft.world.item.context.BlockPlaceContext context, BlockState state) {
+            return context.getLevel().getBlockState(context.getClickedPos().below()).is(Blocks.FARMLAND)
+                    && super.canPlace(context, state);
+        }
+    }
+
     private static class AgeThreeCropBlock extends CropBlock {
         private AgeThreeCropBlock(Properties properties) {
             super(properties);
@@ -467,7 +494,13 @@ public final class AgarthaBlocks {
 
         @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-            return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+            // Grass, dirt, podzol, moss and farmland: wild crops grow on grass; planted ones on farmland.
+            return state.is(BlockTags.SUPPORTS_VEGETATION);
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+            return wildCropSurvives(this, state, level, pos) || super.canSurvive(state, level, pos);
         }
     }
 
@@ -487,8 +520,52 @@ public final class AgarthaBlocks {
         }
 
         @Override
+        protected ItemLike getBaseSeedId() {
+            return DEEPWHEAT_SEEDS.get();
+        }
+
+        /** Like vanilla wheat, deepwheat needs light and water: hydrated farmland, or (for wild
+         *  plants on grass) water within four blocks or rain. On a leyline it grows up to about
+         *  four times as fast. */
+        @Override
+        protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
+                net.minecraft.util.RandomSource random) {
+            if (!level.isAreaLoaded(pos, 1) || level.getRawBrightness(pos, 0) < 9) return;
+            int age = getAge(state);
+            if (age >= getMaxAge() || !watered(level, pos.below())) return;
+            float speed = getGrowthSpeed(state, level, pos) * leylineBoost(level, pos);
+            if (net.neoforged.neoforge.common.CommonHooks.canCropGrow(level, pos, state,
+                    random.nextInt((int) (25.0F / speed) + 1) == 0)) {
+                level.setBlock(pos, getStateForAge(age + 1), 2);
+                net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(level, pos, state);
+            }
+        }
+
+        private static boolean watered(Level level, BlockPos soil) {
+            BlockState state = level.getBlockState(soil);
+            if (state.hasProperty(BlockStateProperties.MOISTURE)) return state.getValue(BlockStateProperties.MOISTURE) > 0;
+            if (level.isRainingAt(soil.above())) return true;
+            for (BlockPos p : BlockPos.betweenClosed(soil.offset(-4, 0, -4), soil.offset(4, 1, 4))) {
+                if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) return true;
+            }
+            return false;
+        }
+
+        private static float leylineBoost(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+            if (!level.dimension().identifier().equals(net.minecraft.resources.Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"))) return 1.0F;
+            double s = dev.agartha.world.Leylines.forSeed(level.getSeed()).strength(pos.getX() + 0.5, pos.getZ() + 0.5);
+            return s < dev.agartha.world.LeylineGrowth.NEAR ? 1.0F : (float) (1.0 + 3.0 * s);
+        }
+
+        @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-            return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+            // Grass, dirt, podzol, moss and farmland: wild crops grow on grass; planted ones on farmland.
+            return state.is(BlockTags.SUPPORTS_VEGETATION);
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+            return wildCropSurvives(this, state, level, pos) || super.canSurvive(state, level, pos);
         }
     }
 }

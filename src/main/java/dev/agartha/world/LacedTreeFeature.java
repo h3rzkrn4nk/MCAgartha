@@ -19,8 +19,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * originating chunk. No neighbor FEATURES-stage biome queries.
  */
 public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
-    /** Share of trees that become a laced variant wherever one is allowed. */
-    static final int LACED_IN_FIVE = 2;
+    /** Share of trees that become a laced variant wherever one is allowed, when no
+     *  leyline-distance chance is given ({@link LeylineGrowth#lacedChance} in worldgen). */
+    static final double LACED_CHANCE = 0.4;
     static final Set<String> VIOLET_BIOMES = Set.of("mistwood","mystic_grove","dreaming_expanse","ominous_woods");
     static final Set<String> AMBER_BIOMES = Set.of("mistwood","lush_forest","woodland_edge","ominous_woods");
     private static final Set<String> SPIRITWOOD_GROVE_BIOMES = Set.of("lush_forest","woodland_edge","mystic_grove");
@@ -38,9 +39,14 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         if (!level.getFluidState(origin.below()).isEmpty() || !at.getFluidState().isEmpty()
                 || !(at.isAir() || at.canBeReplaced())) return false;
         String biome=level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath();
-        String selected=select(family, biome, context.random(), () -> nearMarker(level, origin));
+        // Laced and larger more often the nearer a leyline; on and near one, always.
+        boolean leyline=LeylineGrowth.near(level, origin);
+        String selected=select(family, biome, context.random(), () -> nearMarker(level, origin), leyline,
+                LeylineGrowth.lacedChance(level, origin));
+        boolean big=LeylineGrowth.big(level, origin, context.random());
         var key=ResourceKey.create(Registries.CONFIGURED_FEATURE,
                 Identifier.fromNamespaceAndPath("agartha",selected+"_tree"));
+        if (big) key=LeylineGrowth.large(level, key);
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(key).value()
                 .place(level,context.chunkGenerator(),context.random(),origin);
     }
@@ -51,7 +57,23 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
      *  plain or grove tree. The roll comes first, so the marker scan only runs for the 40% of
      *  trees that could become laced and only when the biome alone does not decide it. */
     static String select(String family, String biome, RandomSource random, BooleanSupplier marker) {
-        boolean laced = (VIOLET.contains(family) || AMBER.contains(family)) && random.nextInt(5) < LACED_IN_FIVE;
+        return select(family, biome, random, marker, false, LACED_CHANCE);
+    }
+
+    /** As above, laced at {@code chance} instead of 2 in 5; on or near a leyline a family with
+     *  a laced form is always laced, in the biome's colour where it leans one way, else either
+     *  colour the family has. */
+    static String select(String family, String biome, RandomSource random, BooleanSupplier marker, boolean leyline,
+            double chance) {
+        boolean canVael = VIOLET.contains(family), canAmber = AMBER.contains(family);
+        if (leyline && (canVael || canAmber)) {
+            boolean violetBiome = VIOLET_BIOMES.contains(biome), amberBiome = AMBER_BIOMES.contains(biome);
+            boolean vael = canVael && canAmber
+                    ? (violetBiome != amberBiome ? violetBiome : random.nextBoolean())
+                    : canVael;
+            return (vael ? "vael_laced_" : "amber_laced_") + family;
+        }
+        boolean laced = (VIOLET.contains(family) || AMBER.contains(family)) && random.nextDouble() < chance;
         if (laced) {
             boolean vael = VIOLET.contains(family) && VIOLET_BIOMES.contains(biome);
             // Dreambloom grows only in violet country; its amber form shares Mystic Grove.
@@ -71,8 +93,9 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         return family;
     }
 
-    /** A leyline marker within 4 blocks, in the origin's own chunk (no neighbour reads). */
+    /** On a leyline, or a leyline marker within 4 blocks in the origin's own chunk (no neighbour reads). */
     private static boolean nearMarker(WorldGenLevel level, BlockPos origin) {
+        if (Leylines.forSeed(level.getSeed()).strength(origin.getX() + 0.5, origin.getZ() + 0.5) > 0.4) return true;
         int bx=origin.getX() & ~15, bz=origin.getZ() & ~15;
         for (int dx=-4; dx<=4; dx++) for (int dz=-4; dz<=4; dz++) {
             int x=origin.getX()+dx,z=origin.getZ()+dz;

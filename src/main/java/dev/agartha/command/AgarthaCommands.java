@@ -58,6 +58,10 @@ public final class AgarthaCommands {
             java.util.Arrays.stream(MawType.values()).map(MawType::commandName)
     ).toList();
     private static final int MAW_SEARCH_RADIUS_CHUNKS = 64;
+    /** {@code leyline}: the closest point on any line; {@code leyline_node}: the closest node;
+     *  {@code leyline_far} (debug): the point within a grid cell of the player furthest from
+     *  every line, where vegetation is thinnest and laced trees rarest. */
+    private static final List<String> LEYLINE_TARGETS = List.of("leyline", "leyline_node", "leyline_far");
     private static final int WARMUP_RADIUS = 2;
     private static final int WARMUP_REGION_CHUNKS = (WARMUP_RADIUS * 2 + 1) * (WARMUP_RADIUS * 2 + 1);
     private static final int BIOME_SEARCH_RADIUS = 16_000;
@@ -92,7 +96,7 @@ public final class AgarthaCommands {
                 .filter(identifier -> identifier.getNamespace().equals(Agartha.MOD_ID))
                 .map(Identifier::getPath)
                 .sorted();
-        return Stream.concat(biomes, MAW_TARGETS.stream()).toList();
+        return Stream.concat(Stream.concat(biomes, MAW_TARGETS.stream()), LEYLINE_TARGETS.stream()).toList();
     }
 
     private static boolean isAgarthaBiome(ServerLevel level, String name) {
@@ -650,7 +654,73 @@ public final class AgarthaCommands {
         return 1;
     }
 
+    /** The nearest leyline point or node (x, z) to the player in Agartha, or null outside it. */
+    private static double[] nearestLeyline(CommandSourceStack source, ServerLevel level, boolean node) {
+        ServerPlayer player = source.getPlayer();
+        BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+        var lines = dev.agartha.world.Leylines.forSeed(level.getSeed());
+        if (node) {
+            var n = lines.nearestNode(origin.getX() + 0.5, origin.getZ() + 0.5);
+            return n == null ? null : new double[] {Math.floor(n.x()) + 0.5, Math.floor(n.z()) + 0.5};
+        }
+        double[] p = lines.nearestPoint(origin.getX() + 0.5, origin.getZ() + 0.5);
+        return p == null ? null : new double[] {Math.floor(p[0]) + 0.5, Math.floor(p[1]) + 0.5};
+    }
+
+    /** The leyline_far target: the point furthest from every line near the player. */
+    private static int findLeylineGap(CommandSourceStack source, ServerLevel level, boolean teleport) {
+        ServerPlayer player = source.getPlayer();
+        BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+        double[] far = dev.agartha.world.Leylines.forSeed(level.getSeed())
+                .farthestPoint(origin.getX() + 0.5, origin.getZ() + 0.5, dev.agartha.world.Leylines.CELL);
+        int x = (int) Math.floor(far[0]), z = (int) Math.floor(far[1]);
+        int lineDistance = (int) Math.round(far[2]);
+        if (!teleport) {
+            int distance = (int) Math.round(Math.hypot(x - origin.getX(), z - origin.getZ()));
+            source.sendSuccess(() -> Component.translatable("commands.agartha.leyline.far.found",
+                    x, z, lineDistance, distance), false);
+            return 1;
+        }
+        var chunk = level.getChunk(x >> 4, z >> 4);
+        int y = Math.min(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1, level.getMaxY() - 2);
+        return teleport(source, level, x + 0.5, y, z + 0.5,
+                Component.translatable("commands.agartha.leyline.far.teleport.success", x, y, z, lineDistance));
+    }
+
+    private static int findLeyline(CommandSourceStack source, String target, boolean teleport) {
+        ServerLevel level = getAgarthaLevel(source);
+        if (level == null) return 0;
+        if (target.equals("leyline_far")) return findLeylineGap(source, level, teleport);
+        boolean node = target.equals("leyline_node");
+        double[] xz = nearestLeyline(source, level, node);
+        if (xz == null) {
+            source.sendFailure(Component.translatable("commands.agartha.leyline.not_found"));
+            return 0;
+        }
+        int x = (int) Math.floor(xz[0]), z = (int) Math.floor(xz[1]);
+        String kind = node ? "commands.agartha.leyline.kind.node" : "commands.agartha.leyline.kind.line";
+        if (!teleport) {
+            ServerPlayer player = source.getPlayer();
+            BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+            int distance = (int) Math.round(Math.hypot(x - origin.getX(), z - origin.getZ()));
+            source.sendSuccess(() -> Component.translatable("commands.agartha.leyline.found",
+                    Component.translatable(kind), x, z, distance), false);
+            return 1;
+        }
+        // A node's well holds a crystal spire: land in the clearing beside the stone ring instead.
+        int landX = node ? x + 10 : x;
+        // Load (and generate) the target chunk first: the level's height lookup reports the
+        // bottom of the world for chunks that are not loaded yet.
+        var chunk = level.getChunk(landX >> 4, z >> 4);
+        int surface = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, landX & 15, z & 15);
+        // The chunk reports its top block: land on top of it.
+        int y = Math.min(surface + 1, level.getMaxY() - 2);
+        return teleport(source, level, landX + 0.5, y, z + 0.5,
+                Component.translatable("commands.agartha.leyline.teleport.success", Component.translatable(kind), landX, y, z));
+    }
+
     private static int findBiome(CommandSourceStack source, String biomeName) {
+        if (LEYLINE_TARGETS.contains(biomeName)) return findLeyline(source, biomeName, false);
         if (isMawTarget(biomeName)) {
             MawType requestedType = MawType.fromCommandName(biomeName);
             PolarMawLocation maw = findNearestPolarMaw(source, requestedType);
@@ -721,6 +791,7 @@ public final class AgarthaCommands {
 
     private static int teleportToBiome(CommandSourceStack source, String biomeName)
             throws CommandSyntaxException {
+        if (LEYLINE_TARGETS.contains(biomeName)) return findLeyline(source, biomeName, true);
         if (isMawTarget(biomeName)) {
             MawType requestedType = MawType.fromCommandName(biomeName);
             PolarMawLocation maw = findNearestPolarMaw(source, requestedType);

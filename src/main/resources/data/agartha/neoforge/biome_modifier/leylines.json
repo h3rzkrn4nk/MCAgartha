@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#agartha:has_ores",
+  "features": "agartha:leylines",
+  "step": "local_modifications"
+}

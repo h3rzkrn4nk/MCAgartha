@@ -49,8 +49,10 @@ public final class HabitatTreeFeature extends Feature<HabitatTreeFeature.Config>
         var key=c.config().feature();
         if(family.equals("frostpine") && java.util.Set.of("snowy_beach","snowy_cliffs","frostspire_ranges","auroral_den","snowy_taiga","grove").contains(biome))
             key=ResourceKey.create(Registries.CONFIGURED_FEATURE,Identifier.fromNamespaceAndPath("agartha","frostpine_snowy_tree"));
-        // 2 in 5 natural trees of the laced families become Violet or Amber laced.
-        key=LacedVariants.habitatTree(family,biome,c.random(),key);
+        // Natural trees of the laced families become Violet or Amber laced, and grow in their
+        // larger shape, more often the nearer a leyline; on and near one, always.
+        key=LacedVariants.habitatTree(family,biome,c.random(),key,LeylineGrowth.lacedChance(level,p));
+        if(LeylineGrowth.big(level,p,c.random()))key=LeylineGrowth.large(level,key);
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(key).value().place(level,c.chunkGenerator(),c.random(),p);
     }
 }

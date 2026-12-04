@@ -11,5 +11,6 @@ public final class AgarthaNetwork {
                 CrossingStartedPayload.TYPE,
                 CrossingStartedPayload.STREAM_CODEC
         );
+        event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
     }
 }

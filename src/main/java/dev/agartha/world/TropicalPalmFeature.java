@@ -77,6 +77,10 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
         }
 
         var random = context.random();
+        // Near leylines natural palms are more often laced and half again as tall; on and
+        // near one, always.
+        boolean leyline = !cultivated && LeylineGrowth.near(level, origin);
+        boolean big = !cultivated && LeylineGrowth.big(level, origin, random);
         // Shape: 0 straight, 1 leaning, 2 bent (vertical then curving), 3 twin fork, 4 young.
         int shape = cultivated ? random.nextInt(3) : pick(random.nextInt(100), 30, 28, 20, 12);
         int height = switch (shape) {
@@ -84,6 +88,7 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
             case 3 -> (inland ? 8 : 6) + random.nextInt(4);
             default -> inland ? 8 + random.nextInt(8) : 5 + random.nextInt(6);
         };
+        if (big) height += height / 2;
         if (groundY + height + 3 >= level.getMaxY()) return false;
         int[] lean = FROND_DIRECTIONS[random.nextInt(4) * 2];   // cardinal only, so logs stay face-connected
         java.util.List<BlockPos> trunk = new java.util.ArrayList<>();
@@ -113,7 +118,7 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
                 if (level.getBlockState(probe).is(BlockTags.LOGS)) return reject("spacing");
             }
         }
-        String family = cultivated ? saplingFamily : naturalFamily(random);
+        String family = cultivated ? saplingFamily : leyline ? lacedFamily(random) : naturalFamily(random, LeylineGrowth.lacedChance(level, origin));
         // Crown: 0 classic arch, 1 long drooping fronds, 2 short upright fan with a tuft.
         int style = shape == 4 ? 2 : random.nextInt(3);
         Set<BlockPos> crown = new LinkedHashSet<>();
@@ -188,7 +193,16 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
 
     /** A natural palm is laced 2 times in 5, as other laced trees are: Amber or Violet evenly. */
     static String naturalFamily(net.minecraft.util.RandomSource random) {
-        if (random.nextInt(5) >= LacedTreeFeature.LACED_IN_FIVE) return "palm";
+        return naturalFamily(random, LacedTreeFeature.LACED_CHANCE);
+    }
+
+    /** As above, laced at {@code chance} (falling with distance from the nearest leyline). */
+    static String naturalFamily(net.minecraft.util.RandomSource random, double chance) {
+        if (random.nextDouble() >= chance) return "palm";
+        return random.nextBoolean() ? "amber_laced_palm" : "vael_laced_palm";
+    }
+
+    static String lacedFamily(net.minecraft.util.RandomSource random) {
         return random.nextBoolean() ? "amber_laced_palm" : "vael_laced_palm";
     }
 

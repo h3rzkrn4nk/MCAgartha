@@ -1,7 +1,157 @@
 # Changelog
 
 All notable changes to Agartha: The Hollow Realm are listed here.
-Versions follow `0.x.y` until 1.0; jar names include the Minecraft version.
+Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) until 1.0;
+jar names include the Minecraft version.
+
+## [0.1.3.0-pre-alpha] - 2026-12-04
+
+**This is the last pre-alpha release. Alpha development has begun. Woohoo!
+Worldgen and leylines will still be fine-tuned during alpha and beta.**
+
+Leylines across Agartha, deepwheat farming and new foods, cascading and healing hot springs,
+a Crustglass world floor you can fall through, far rarer Polar Maws, shader-pack fog and a
+fog-veiled horizon in Agartha's hazy biomes, and far more varied volcanoes. **Use a fresh
+world** to see the world generation changes (leylines, volcanoes, hot springs, the Crustglass
+floor, Maw placement): existing chunks are not regenerated.
+
+This is the public release of the devrepo work committed as `0.1.2.0` (6728124: leylines, deepwheat
+and foods, shader-pack biome fog, livelier spring water, varied volcanoes, Vael tool actions),
+which was never released on its own, together with everything since.
+
+### Added
+
+- **Leylines**: a seed-hashed network of nodes linked by lines across Agartha, standing out as
+  lush, glowing bands about 60 blocks wide, with a node roughly every 4,000 blocks and gaps of
+  up to a few thousand blocks between lines. Each node holds a standing-stone ring around a
+  Vril well rimmed with sun inlays, the only place sun inlays generate; no trees grow within
+  18 blocks of the well, and the well and its rim stay clear of plants and overhanging ground.
+  Violet sparks drift up thickly around nodes and sparsely along lines. On and near a line
+  (within about 30 blocks):
+  - every tree with a laced form grows laced, and in a larger shape: trunks half again as tall,
+    crowns a block wider, and 75% of logs and leaves laced (45% on other laced trees). Oak,
+    jungle, mangrove and pine trees grow as their big forms. Natural palms are laced and taller.
+  - surface vegetation grows two to three times as densely, grass, ferns and vanilla flowers
+    grow into their tall forms, and glowing flora and, very rarely, Vril crystal surface.
+    Vril crystal only stands on natural ground (soil, stone, sand, gravel), never on plants,
+    mushrooms or trees.
+  - deepwheat grows up to about 3.5 times as fast.
+  - Dead Vael Roots, down into the Understory, become laced.
+  - the air is clear: biome fog (including shader-pack fog) and atmosphere particles fade out
+    while the player stands on a line.
+- **Leylines are found by following the land.** A line's influence eases from full at its edge
+  to nothing about 1,200 blocks away, with no sharp boundary:
+  - surface plants and trees are all kept at a line's edge, with up to one extra placement in
+    the inner half of the taper, thinning to about 15% far from any line, varied by a soft
+    noise so the thinning is patchy. Far from any line, forests open into scattered trees. The
+    Verdant Canopy keeps 55%. Cave and seabed vegetation is unchanged.
+  - the chance that a tree with a laced form grows laced falls from every one at the edge to
+    1 in 20 far away.
+  - the chance that a tree grows in its larger leyline shape falls with the square of the
+    influence (unlaced oak, jungle, mangrove and pine trees grow as their vanilla big forms).
+  In a test world, 74% of tree tops just off a line near a node were laced, much as on the
+  line itself (76%), against 3% about 3,900 blocks from any line.
+- **`/agartha find leyline` and `/agartha tp leyline`** find or teleport to the nearest point
+  on a leyline; `leyline_node` targets the nearest node (standing-stone ring and Vril well).
+  The debug target `leyline_far` finds the surface point within about 4,000 blocks that lies
+  furthest from every line.
+- **The Overworld's floor is Crustglass.** Bedrock at the bottom of the Overworld generates as
+  Crustglass instead, so the world floor can be mined with a diamond pickaxe.
+- **Falling through the world floor.** Mining through the Crustglass floor (outside a Maw) and
+  dropping in, in the Overworld or Agartha, crosses to the other dimension: the player lands in
+  an open, dry cave low down near the same coordinates, away from water and lava, or on the
+  nearest safe surface if no cave is near. Before, the fall led into the void.
+- **Deepwheat farming and new foods.** Deepwheat Seeds plant the crop; harvested Deepwheat is
+  a separate item. Three deepwheat in a row bake **Deep Bread** (6 hunger, 0.7 saturation),
+  and one deepwheat crafts into 2 seeds. A coconut splits into 2 edible **Coconut Halves**
+  (3 hunger). All four items have dark violet textures, and each recipe unlocks in the
+  recipe book.
+- **Healing hot springs.** Standing or swimming in water in the Hot Springs gives a gentle
+  Regeneration I that lasts about 5 seconds after you leave.
+- **Agartha's fog veils the low sky.** In hazy biomes the sky near the horizon fades into the
+  fog colour as terrain does, from below the horizon to a little above eye level (solid to 6°,
+  gone by 24°), so the far shore's horizon disappears into the haze while the sky overhead
+  stays clear. The veil is solid in Mistwood, the Dreaming Expanse and the Ominous Woods,
+  about half strength over volcanoes and the Ember Basin, and absent in clear biomes. It eases
+  between biomes, lifts over leylines with the fog, stays off in Maws, and follows the Biome
+  Fog setting.
+- **Shader packs keep biome fog** in the Dreaming Deep, Dreaming Expanse, Azure Caverns,
+  Mistwood and Foggy Hills. Each biome's fog colour and distance reach the pack, and blend
+  smoothly between biomes. Under a shader pack, Mistwood's fog sits twice as far out as
+  without one (thickest at about 125 blocks), since packs thicken fog. These biomes also keep
+  their fog distance with Distant Horizons. Packs that fade fog through the Darkness effect
+  fade to black rather than the biome colour.
+- **Agartha settings in the Mods menu.** Mods → Agartha → Config edits the client settings
+  (atmosphere particles, Agartha sky, biome fog, shader-pack fog, crossing effects, seam
+  window, leyline sparks) and, in a world, the server's debug setting. Shader-pack fog and
+  leyline sparks are new toggles.
+- Vael axes strip logs and scrape/wax-remove blocks, Vael hoes till soil, and Vael shovels
+  flatten dirt or extinguish campfires, like their vanilla counterparts.
+
+### Changed
+
+- **More, bigger, deeper, cascading hot springs.** Springs are larger (wider lobes, up to five
+  per pool), settle into rolling ground, and are deeper: pools 2–4 blocks deep (was 1–3) and
+  basins 4–6 (was 3–5), stepping down a block at a time from the shore. Most (70%) come in
+  clusters of up to three smaller satellite pools set just past the main pool's shore where the
+  ground falls away, each fed from the main pool by a stepped stream, so higher springs spill
+  down into lower ones. Neighbouring springs join up too: where another spring's pool lies
+  within about 26 blocks, the higher one spills into the lower. About half of all streams run
+  two blocks wide. Rims are grass, moss, or a mix of both, with mossy raised edges. Geysers are
+  placed first, so they keep their spots. Pool steam rises about three times as often, and open
+  spring water steams, bubbles and splashes around the player. In a test area (seed 12345, 4
+  regions) the Hot Springs held 69 main pools, 37 satellites and 72 streams (43 joining main
+  pools, 29 to satellites; 29 two blocks wide), against 39 streams before.
+- **Polar Maws are far rarer.** 1 chunk in 23,040 is a candidate in both dimensions (was 1 in
+  360 in the Overworld and 1 in 400 in Agartha), roughly one Maw for every 16 snowy biome
+  areas. Every crossing still arrives at Agartha's hub Maw, and the Polar Compass still finds
+  Maws generated at the old rates. With Maws this rare, the compass (4,096-block range) often
+  finds none nearby.
+- **The Maw crossing starts lower**: two blocks below the top of the return platform, in both
+  dimensions (it started three blocks above it).
+- **No fog in Maws.** The shaft stays clear; the Maw's fog only closes in during the crossing
+  itself.
+- Maws that open wide at the bottom show a seam window as wide as their opening.
+- **Deepwheat needs water.** Like wheat, Deepwheat Seeds plant only on farmland, and the crop
+  grows only on hydrated farmland (wild plants on grass: water within 4 blocks, or rain).
+- **Vril crystal glows brighter** (light level 12, was 4), and its top and bottom faces carry a
+  + of the vein, so the veins of stacked crystal link up.
+- Volcanoes hosted by Volcanic Beach and Volcanic Cliffs are now small cinder cones
+  (roughly 14–35 blocks in radius and 20–33 blocks tall before biome-edge shrinking).
+- Volcano-biome cones now vary much more: small cinder cones, mid-sized cones and giants up to
+  1.3× the old reference size, some broad and squat, some giants with wide calderas.
+
+### Fixed
+
+- No brown smudge around the Black Sun: the sky straight overhead was one flat brown colour;
+  the far shore now continues as land across the zenith, with every sky variant and graphics
+  preset.
+- Trees no longer grow into each other at biome edges (or among a leyline's extra trees): a
+  tree is skipped where another trunk already stands within 3 blocks.
+- Cloudcedar mist moss no longer generates resting on leaves or the forest floor, where it
+  looked like dropped clumps: hanging curtains (mist moss, catkins, coral fruit, blossom vines)
+  only hang where at least two blocks of open air stay below them.
+- **Wild Deepwheat, Dreamroot and Lanternfruit generate again.** None had been generating:
+  the crops refused grass and moss, and their light check failed during world generation,
+  before light exists. They now grow on grass, dirt, podzol, moss and farmland, and generate
+  in small patches of mixed ages, from young to ripe, under the canopy. In a test world, wild
+  Deepwheat went from none to about one plant per Verdant Canopy chunk. Planted crops still
+  need light to grow; on moist farmland Deepwheat ripens in about an hour.
+- Fully grown deepwheat drops deepwheat and 0–3 seeds (more with Fortune), like wheat;
+  unripe deepwheat drops one seed. Deepwheat items in existing worlds become harvested
+  deepwheat, which no longer plants.
+- Coconut clusters drop 1–3 coconuts.
+
+### Known issues
+
+- The Dreaming Expanse's floating islands can write blocks outside their chunk's write area
+  during generation ("setBlock in a far chunk" in the log). This predates 0.1.3.
+
+### Performance
+
+- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+- Caching climate noise by column reduced median biome-generation time per run from **4.93 to 2.93 seconds**. Skipping dry sections during fluid activation and distant leyline checks helped reduce feature time from **5.64 to 4.41 seconds**.
+- Large Duskwood crowns reuse chunk and block-state reads during foliage placement. The profiler showed no measurable speedup for Duskwood itself.
 
 ## [0.1.2-pre-alpha] - 2026-12-03
 

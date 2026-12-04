@@ -11,7 +11,7 @@ public final class GeyserFeature extends HotSpringPoolFeature {
 
     /** The basin preflight needs near-flat ground, which rolling Hot Springs terrain
      *  rarely offers at one random point: geysers try more spots than plain pools. */
-    @Override protected int retries() { return 5; }
+    @Override protected int retries() { return 8; }
 
     @Override protected int extraRadius(net.minecraft.util.RandomSource random) { return random.nextInt(3); }
 
