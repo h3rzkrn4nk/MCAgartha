@@ -2,7 +2,7 @@ package dev.agartha.effect;
 
 import dev.agartha.Agartha;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *  the water and briefly after. Biomes in {@code #agartha:healing_water}. */
 public final class HealingWater {
     public static final TagKey<Biome> HEALING_WATER = TagKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "healing_water"));
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "healing_water"));
     /** Regeneration applied per dose: a little lingers after leaving the water. */
     static final int DURATION = 100;
     /** A fresh dose once the running one has fallen below this many ticks. Regeneration I

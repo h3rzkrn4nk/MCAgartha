@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cross","textures":{"cross":"agartha:block/dead_vael_roots"}}
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/dead_vael_roots"
+  },
+  "render_type": "minecraft:cutout"
+}

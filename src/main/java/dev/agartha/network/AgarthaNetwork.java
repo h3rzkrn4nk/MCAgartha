@@ -9,7 +9,8 @@ public final class AgarthaNetwork {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(
                 CrossingStartedPayload.TYPE,
-                CrossingStartedPayload.STREAM_CODEC
+                CrossingStartedPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.CrossingAnimation.onPayload(payload))
         ).playToServer(
                 PrepareSpellPayload.TYPE,
                 PrepareSpellPayload.STREAM_CODEC,
@@ -24,26 +25,30 @@ public final class AgarthaNetwork {
                 SaveSpellPayload::handle
         ).playToClient(
                 WayshrineStatusPayload.TYPE,
-                WayshrineStatusPayload.STREAM_CODEC
+                WayshrineStatusPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.vril.WayshrineScreen.onStatus(payload))
         ).playToServer(
                 WayshrineActionPayload.TYPE,
                 WayshrineActionPayload.STREAM_CODEC,
                 WayshrineActionPayload::handle
         ).playToClient(
                 DialoguePayload.TYPE,
-                DialoguePayload.STREAM_CODEC
+                DialoguePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.npc.DialogueScreen.onPayload(payload))
         ).playToServer(
                 DialogueChoicePayload.TYPE,
                 DialogueChoicePayload.STREAM_CODEC,
                 DialogueChoicePayload::handle
         ).playToClient(
                 JournalPayload.TYPE,
-                JournalPayload.STREAM_CODEC
+                JournalPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.quest.JournalScreen.onPayload(payload))
         ).playToServer(
                 JournalRequestPayload.TYPE,
                 JournalRequestPayload.STREAM_CODEC,
                 JournalRequestPayload::handle
         );
-        event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
+        event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.LeylineClearing.onPayload(payload)));
     }
 }

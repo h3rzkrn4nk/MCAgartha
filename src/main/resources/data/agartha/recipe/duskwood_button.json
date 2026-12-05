@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:duskwood_planks"
+    {
+      "item": "agartha:duskwood_planks"
+    }
   ],
   "result": {
     "id": "agartha:duskwood_button"

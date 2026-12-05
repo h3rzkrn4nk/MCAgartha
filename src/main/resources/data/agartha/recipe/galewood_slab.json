@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:galewood_planks"
+    "#": {
+      "item": "agartha:galewood_planks"
+    }
   },
   "pattern": [
     "###"

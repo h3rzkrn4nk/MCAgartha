@@ -12,8 +12,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,7 +83,7 @@ public final class SpellBolt extends ThrowableProjectile {
         super.onHitBlock(hit);
         if (!level().isClientSide()) {
             // Step back off the face so a light lands in the air before it, not inside the block.
-            Vec3 at = hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()).scale(0.3));
+            Vec3 at = hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.3));
             release(null, at);
         }
     }
@@ -97,20 +97,22 @@ public final class SpellBolt extends ThrowableProjectile {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurt(DamageSource source, float damage) {
         return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
+        super.addAdditionalSaveData(tag);
         output.putString("effect", effect());
         output.putFloat("magnitude", magnitude);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
+        super.readAdditionalSaveData(tag);
         entityData.set(EFFECT, input.getStringOr("effect", ""));
         magnitude = input.getFloatOr("magnitude", 0F);
     }

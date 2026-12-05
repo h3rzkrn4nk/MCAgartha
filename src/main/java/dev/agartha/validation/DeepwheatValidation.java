@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -29,7 +29,7 @@ final class DeepwheatValidation {
 
     static JsonObject run(ServerLevel level) {
         JsonObject out = new JsonObject();
-        var key = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("agartha", "verdant_canopy"));
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("agartha", "verdant_canopy"));
         var found = level.findClosestBiome3d(h -> h.is(key), new BlockPos(0, 140, 0), 12000, 64, 32);
         if (found == null) { out.addProperty("found", false); return out; }
         BlockPos centre = found.getFirst();
@@ -53,7 +53,7 @@ final class DeepwheatValidation {
                     if (state.is(crop)) {
                         plants++;
                         ages[((CropBlock) crop).getAge(state)]++;
-                        ground.merge(level.getBlockState(p.below()).getBlock().builtInRegistryHolder().key().identifier().getPath(), 1, Integer::sum);
+                        ground.merge(level.getBlockState(p.below()).getBlock().builtInRegistryHolder().key().location().getPath(), 1, Integer::sum);
                     }
                 }
             }
@@ -121,7 +121,7 @@ final class DeepwheatValidation {
         if (ripened > 0 && state.is(crop) && crop.isMaxAge(state)) {
             var drops = new JsonObject();
             for (var stack : Block.getDrops(state, level, pos, null))
-                drops.addProperty(stack.getItem().builtInRegistryHolder().key().identifier().getPath(), stack.getCount());
+                drops.addProperty(stack.getItem().builtInRegistryHolder().key().location().getPath(), stack.getCount());
             out.add("ripe_drops", drops);
         }
         return out;

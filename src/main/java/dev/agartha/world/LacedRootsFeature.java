@@ -3,7 +3,7 @@ package dev.agartha.world;
 import dev.agartha.registry.AgarthaFlora;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -12,12 +12,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 /** Rare Understory accent, promoted under leylines and near leyline marker blocks. */
 public final class LacedRootsFeature extends Feature<NoneFeatureConfiguration> {
-    private static final TagKey<Block> MARKERS=TagKey.create(Registries.BLOCK,Identifier.fromNamespaceAndPath("agartha","leyline_markers"));
+    private static final TagKey<Block> MARKERS=TagKey.create(Registries.BLOCK,ResourceLocation.fromNamespaceAndPath("agartha","leyline_markers"));
     public LacedRootsFeature() { super(NoneFeatureConfiguration.CODEC); }
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level=context.level();var origin=context.origin();
         if (origin.getY()<5 || origin.getY()>52 || !level.isEmptyBlock(origin)
-                || !level.getBiome(origin).is(Identifier.fromNamespaceAndPath("agartha","understory"))) return false;
+                || !level.getBiome(origin).is(ResourceLocation.fromNamespaceAndPath("agartha","understory"))) return false;
         // Leylines run on through the Understory below.
         boolean marker=Leylines.forSeed(level.getSeed()).strength(origin.getX()+0.5,origin.getZ()+0.5)>0.4;int bx=origin.getX() & ~15,bz=origin.getZ() & ~15;
         for (int dx=-4;dx<=4;dx++) for (int dz=-4;dz<=4;dz++) {

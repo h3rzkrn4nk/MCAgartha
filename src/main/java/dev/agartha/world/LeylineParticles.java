@@ -5,7 +5,7 @@ import dev.agartha.network.LeylineStatePayload;
 import dev.agartha.registry.AgarthaParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 public final class LeylineParticles {
     private static final ResourceKey<Level> AGARTHA_LEVEL =
-            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
     private static final int RANGE = 28;
 
     private LeylineParticles() {}
@@ -59,7 +59,7 @@ public final class LeylineParticles {
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,
                     BlockPos.containing(node.x(), player.getY(), node.z()));
-            level.sendParticles(player, AgarthaParticles.LEYLINE_SPARK.get(), false, false,
+            level.sendParticles(player, AgarthaParticles.LEYLINE_SPARK.get(), false,
                     node.x() + 0.5, top.getY() + random.nextDouble() * 2, node.z() + 0.5,
                     6, 0.6, 0.4, 0.6, 0.05);
         }
@@ -80,7 +80,7 @@ public final class LeylineParticles {
     private static void spark(ServerLevel level, ServerPlayer player, RandomSource random, double x, double z, double s) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
         if (Math.abs(y - player.getY()) > 24) return;
-        level.sendParticles(player, AgarthaParticles.LEYLINE_SPARK.get(), false, false,
+        level.sendParticles(player, AgarthaParticles.LEYLINE_SPARK.get(), false,
                 x, y + 0.2 + random.nextDouble() * 1.5, z, 0, 0.0, 0.03 + 0.04 * s, 0.0, 1.0);
     }
 }

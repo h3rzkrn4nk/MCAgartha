@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:goldenash_logs"
+    {
+      "tag": "agartha:goldenash_logs"
+    }
   ],
   "result": {
     "count": 4,

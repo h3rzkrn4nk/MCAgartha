@@ -43,12 +43,12 @@ public final class VanillaTreeBackgroundFeature extends Feature<VanillaTreeBackg
         // 2 in 5 vanilla trees grow as their Violet or Amber laced form.
         // Laced, and in a larger shape, more often the nearer a leyline; on and near one, always.
         boolean big = LeylineGrowth.big(level, origin, context.random());
-        selected = LacedVariants.vanillaTree(selected, level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath(),
+        selected = LacedVariants.vanillaTree(selected, level.getBiome(origin).unwrapKey().orElseThrow().location().getPath(),
                 context.random(), big, LeylineGrowth.lacedChance(level, origin));
         if (big) selected = LeylineGrowth.large(level, selected);
         boolean result = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(selected).value()
             .place(level, context.chunkGenerator(), context.random(), origin);
-        dev.agartha.validation.FeatureEvidence.record("vanilla_tree_background/"+level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath(),result);
+        dev.agartha.validation.FeatureEvidence.record("vanilla_tree_background/"+level.getBiome(origin).unwrapKey().orElseThrow().location().getPath(),result);
         return result;
     }
 

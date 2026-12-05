@@ -5,7 +5,7 @@ import dev.agartha.npc.Dialogues;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -17,7 +17,7 @@ public record DialogueChoicePayload(int index) implements CustomPacketPayload {
     public static final int CLOSED = -1;
 
     public static final Type<DialogueChoicePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue_choice"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue_choice"));
 
     public static final StreamCodec<FriendlyByteBuf, DialogueChoicePayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> buf.writeVarInt(p.index + 1),

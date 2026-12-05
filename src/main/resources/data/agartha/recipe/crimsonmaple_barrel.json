@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:crimsonmaple_planks",
-    "S": "agartha:crimsonmaple_slab"
+    "P": {
+      "item": "agartha:crimsonmaple_planks"
+    },
+    "S": {
+      "item": "agartha:crimsonmaple_slab"
+    }
   },
   "pattern": [
     "PSP",

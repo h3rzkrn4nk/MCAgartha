@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:vael_laced_duskwood_planks"
+    "#": {
+      "item": "agartha:vael_laced_duskwood_planks"
+    }
   },
   "pattern": [
     "###",

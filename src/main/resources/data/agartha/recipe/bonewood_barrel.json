@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:bonewood_planks",
-    "S": "agartha:bonewood_slab"
+    "P": {
+      "item": "agartha:bonewood_planks"
+    },
+    "S": {
+      "item": "agartha:bonewood_slab"
+    }
   },
   "pattern": [
     "PSP",

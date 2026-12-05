@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * The Winged Vael Chestplate made at an anvil: a Vael chestplate on the left, an elytra on
@@ -54,7 +54,7 @@ public final class VaelWingAnvil {
             case KEEP -> { }
         }
         event.setOutput(result);
-        event.setXpCost(xpCost(change));
+        event.setCost(xpCost(change));
         event.setMaterialCost(1);
     }
 }

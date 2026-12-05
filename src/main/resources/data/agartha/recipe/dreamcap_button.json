@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:dreamcap_planks"
+    {
+      "item": "agartha:dreamcap_planks"
+    }
   ],
   "result": {
     "id": "agartha:dreamcap_button"

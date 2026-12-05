@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -28,7 +28,9 @@ public final class GeyserValidation {
         if(!biomes.has("hot_springs") || !biomes.getAsJsonObject("hot_springs").get("found").getAsBoolean())return false;
         var p=biomes.getAsJsonObject("hot_springs").getAsJsonArray("position");
         int x=p.get(0).getAsInt(),z=p.get(2).getAsInt();
-        var feature=l.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getValue(Identifier.fromNamespaceAndPath("agartha","geyser"));
+        var featureKey = net.minecraft.resources.ResourceKey.create(Registries.CONFIGURED_FEATURE,
+            ResourceLocation.fromNamespaceAndPath("agartha", "geyser"));
+        var feature = l.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(featureKey).value();
         diagnostic=new JsonObject(); int attempts=0,rejected=0;boolean unchanged=true;
         outer:for(int dx=-32;dx<=32;dx+=8)for(int dz=-32;dz<=32;dz+=8){
             var o=new BlockPos(x+dx,l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz),z+dz);

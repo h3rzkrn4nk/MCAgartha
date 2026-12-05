@@ -28,6 +28,6 @@ public abstract class ChunkGeneratorStructureStateMixin {
             RandomState randomState, long seed, BiomeSource biomeSource, HolderLookup<StructureSet> structureSets) {
         Stream<Holder.Reference<StructureSet>> all = lookup.listElements();
         if (!(biomeSource instanceof AgarthaBiomeSource)) return all;
-        return all.filter(set -> !set.key().identifier().getNamespace().equals("minecraft"));
+        return all.filter(set -> !set.key().location().getNamespace().equals("minecraft"));
     }
 }

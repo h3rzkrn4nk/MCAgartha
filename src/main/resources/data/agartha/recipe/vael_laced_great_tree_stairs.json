@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:vael_laced_great_tree_planks"
+    "#": {
+      "item": "agartha:vael_laced_great_tree_planks"
+    }
   },
   "pattern": [
     "#  ",

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:stripped_galewood_log"
+    "#": {
+      "item": "agartha:stripped_galewood_log"
+    }
   },
   "pattern": [
     "##",

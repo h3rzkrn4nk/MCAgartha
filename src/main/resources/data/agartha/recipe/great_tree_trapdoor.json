@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_trapdoor",
   "key": {
-    "#": "agartha:great_tree_planks"
+    "#": {
+      "item": "agartha:great_tree_planks"
+    }
   },
   "pattern": [
     "###",

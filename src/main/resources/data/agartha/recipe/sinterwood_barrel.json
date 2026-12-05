@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:sinterwood_planks",
-    "S": "agartha:sinterwood_slab"
+    "P": {
+      "item": "agartha:sinterwood_planks"
+    },
+    "S": {
+      "item": "agartha:sinterwood_slab"
+    }
   },
   "pattern": [
     "PSP",

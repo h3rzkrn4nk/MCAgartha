@@ -6,15 +6,15 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class SpellGrammarTest {
-    private static final Identifier SELF = id("self");
-    private static final Identifier PROJECTILE = id("projectile");
-    private static final Identifier HEAL = id("heal");
-    private static final Identifier SHADOW = id("shadow");
-    private static final Identifier POWER = id("power");
+    private static final ResourceLocation SELF = id("self");
+    private static final ResourceLocation PROJECTILE = id("projectile");
+    private static final ResourceLocation HEAL = id("heal");
+    private static final ResourceLocation SHADOW = id("shadow");
+    private static final ResourceLocation POWER = id("power");
 
     private static final Glyph G_SELF = glyph(Glyph.Kind.FORM, 2, 1, 0, 1, 0, 0, List.of());
     private static final Glyph G_PROJECTILE = glyph(Glyph.Kind.FORM, 6, 1, 0, 1, 0, 0, List.of());
@@ -23,24 +23,24 @@ class SpellGrammarTest {
     private static final Glyph G_POWER = new Glyph(Glyph.Kind.MODIFIER, VrilPath.NONE, 0, 0, 1.6F, 0, 1.75F, 0, 0,
             List.of(), VrilBalance.STRONG_MAGIC_FIELD, Glyph.Source.SHRINE, id("glyph/x"));
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("agartha", path);
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath("agartha", path);
     }
 
     private static Glyph glyph(Glyph.Kind kind, float cost, float costMul, float magnitude, float magMul,
-            float corruption, int cooldown, List<Identifier> forms) {
+            float corruption, int cooldown, List<ResourceLocation> forms) {
         return new Glyph(kind, VrilPath.NONE, 0, cost, costMul, magnitude, magMul, corruption, cooldown, forms,
                 0F, Glyph.Source.AWAKENING, id("glyph/x"));
     }
 
-    private static SpellGrammar.Entry e(Identifier id) {
+    private static SpellGrammar.Entry e(ResourceLocation id) {
         Glyph g = id.equals(SELF) ? G_SELF : id.equals(PROJECTILE) ? G_PROJECTILE : id.equals(HEAL) ? G_HEAL
                 : id.equals(SHADOW) ? G_SHADOW : id.equals(POWER) ? G_POWER : null;
         return new SpellGrammar.Entry(id, g);
     }
 
-    private static SpellGrammar.Problem check(Identifier... ids) {
-        Set<Identifier> known = new HashSet<>(List.of(SELF, PROJECTILE, HEAL, SHADOW, POWER));
+    private static SpellGrammar.Problem check(ResourceLocation... ids) {
+        Set<ResourceLocation> known = new HashSet<>(List.of(SELF, PROJECTILE, HEAL, SHADOW, POWER));
         return SpellGrammar.check(Arrays.stream(ids).map(SpellGrammarTest::e).toList(), known);
     }
 

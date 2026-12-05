@@ -3,22 +3,19 @@
   "temperature": 0.45,
   "downfall": 0.35,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#8493a0",
-    "minecraft:visual/fog_color": "#c1c8c9",
-    "minecraft:visual/water_fog_color": "#495e68",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.stony_peaks"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#677d88",
-    "foliage_color": "#748276",
-    "grass_color": "#929080"
+    "water_color": 6782344,
+    "foliage_color": 7635574,
+    "grass_color": 9605248,
+    "sky_color": 8688544,
+    "fog_color": 12699849,
+    "water_fog_color": 4808296,
+    "music": {
+      "sound": "minecraft:music.overworld.stony_peaks",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,9 +28,11 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves"
+    ]
+  },
   "features": [
     [],
     [],

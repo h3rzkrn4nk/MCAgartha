@@ -2,16 +2,16 @@ package dev.agartha.vril;
 
 import dev.agartha.Agartha;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
 /** Datapack registries for Vril magic: glyphs (synced to clients) and rituals (server only). */
 public final class VrilRegistries {
     public static final ResourceKey<Registry<Glyph>> GLYPH =
-            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "glyph"));
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "glyph"));
     public static final ResourceKey<Registry<Ritual>> RITUAL =
-            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "ritual"));
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "ritual"));
 
     private VrilRegistries() {
     }
@@ -21,7 +21,7 @@ public final class VrilRegistries {
         event.dataPackRegistry(RITUAL, Ritual.CODEC);
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path);
     }
 }

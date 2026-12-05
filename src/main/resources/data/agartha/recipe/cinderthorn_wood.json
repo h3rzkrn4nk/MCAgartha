@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:cinderthorn_log"
+    "#": {
+      "item": "agartha:cinderthorn_log"
+    }
   },
   "pattern": [
     "##",

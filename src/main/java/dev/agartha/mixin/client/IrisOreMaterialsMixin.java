@@ -3,7 +3,7 @@ package dev.agartha.mixin.client;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,7 +37,7 @@ public abstract class IrisOreMaterialsMixin {
                 "diamond_ore", "emerald_ore", "nether_quartz_ore", "nether_gold_ore", "ancient_debris", "vael_ore"};
         for (String ore : ores) {
             var vanilla = ore.equals("vael_ore") ? Blocks.DIAMOND_ORE
-                    : BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(ore));
+                    : BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(ore));
             if (vanilla == null || !original.containsKey(vanilla.defaultBlockState())) continue;
             // Complementary's generic bright-ore material turns coal pixels white in darkness.
             // Coal must retain the shader pack's own dark vanilla-coal material mapping.
@@ -45,9 +45,9 @@ public abstract class IrisOreMaterialsMixin {
                     ? 10024 : original.getInt(vanilla.defaultBlockState());
             if (material < 0) continue;
             for (String host : hosts) {
-                var id = Identifier.fromNamespaceAndPath("agartha", host + "_" + ore);
+                var id = ResourceLocation.fromNamespaceAndPath("agartha", host + "_" + ore);
                 if (!BuiltInRegistries.BLOCK.containsKey(id)) continue;
-                for (BlockState state : BuiltInRegistries.BLOCK.getValue(id).getStateDefinition().getPossibleStates()) {
+                for (BlockState state : BuiltInRegistries.BLOCK.get(id).getStateDefinition().getPossibleStates()) {
                     if (!original.containsKey(state)) result.put(state, material);
                 }
             }

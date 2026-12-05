@@ -3,7 +3,7 @@ package dev.agartha.registry;
 import dev.agartha.Agartha;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -12,50 +12,40 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class AgarthaItems {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Agartha.MOD_ID);
+    public static final dev.agartha.compat.Registrations.Items ITEMS = new dev.agartha.compat.Registrations.Items(Agartha.MOD_ID);
 
     private static final TagKey<Item> VAEL_REPAIR_INGREDIENTS = TagKey.create(
             BuiltInRegistries.ITEM.key(),
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "repairs/vael")
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "repairs/vael")
     );
 
-    public static final ToolMaterial VAEL_TOOL_MATERIAL =
-            new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 3200, 12.0F, 5.0F, 20, VAEL_REPAIR_INGREDIENTS);
-    public static final ResourceKey<EquipmentAsset> VAEL_EQUIPMENT_ASSET = ResourceKey.create(
-            EquipmentAssets.ROOT_ID,
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vael")
-    );
-    /** Vael robes with Vael wings: the winged chestplate's worn look. */
-    public static final ResourceKey<EquipmentAsset> VAEL_WINGED_EQUIPMENT_ASSET = ResourceKey.create(
-            EquipmentAssets.ROOT_ID,
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vael_winged")
-    );
-    public static final ArmorMaterial VAEL_ARMOR_MATERIAL = new ArmorMaterial(
-            48,
-            Map.of(
-                    ArmorType.BOOTS, 4,
-                    ArmorType.LEGGINGS, 7,
-                    ArmorType.CHESTPLATE, 9,
-                    ArmorType.HELMET, 4,
-                    ArmorType.BODY, 8
-            ),
-            20,
-            SoundEvents.ARMOR_EQUIP_NETHERITE,
-            4.5F,
-            0.2F,
-            VAEL_REPAIR_INGREDIENTS,
-            VAEL_EQUIPMENT_ASSET
-    );
+    public static final net.minecraft.world.item.Tier VAEL_TOOL_MATERIAL = new net.minecraft.world.item.Tier() {
+        public int getUses() { return 3200; }
+        public float getSpeed() { return 12.0F; }
+        public float getAttackDamageBonus() { return 5.0F; }
+        public net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getIncorrectBlocksForDrops() { return BlockTags.INCORRECT_FOR_NETHERITE_TOOL; }
+        public int getEnchantmentValue() { return 20; }
+        public net.minecraft.world.item.crafting.Ingredient getRepairIngredient() { return net.minecraft.world.item.crafting.Ingredient.of(VAEL_REPAIR_INGREDIENTS); }
+    };
+    private static final DeferredRegister<net.minecraft.world.item.ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.ARMOR_MATERIAL, Agartha.MOD_ID);
+    public static final net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial> VAEL_ARMOR_MATERIAL =
+            ARMOR_MATERIALS.register("vael", () -> new net.minecraft.world.item.ArmorMaterial(
+                    Map.of(net.minecraft.world.item.ArmorItem.Type.BOOTS, 4,
+                            net.minecraft.world.item.ArmorItem.Type.LEGGINGS, 7,
+                            net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, 9,
+                            net.minecraft.world.item.ArmorItem.Type.HELMET, 4,
+                            net.minecraft.world.item.ArmorItem.Type.BODY, 8),
+                    20, SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> net.minecraft.world.item.crafting.Ingredient.of(VAEL_REPAIR_INGREDIENTS),
+                    java.util.List.of(new net.minecraft.world.item.ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vael"))),
+                    4.5F, 0.2F));
+    public static void registerMaterials(net.neoforged.bus.api.IEventBus bus) { ARMOR_MATERIALS.register(bus); }
 
     public static final DeferredItem<Item> RAW_VAEL = ITEMS.registerSimpleItem("raw_vael");
     public static final DeferredItem<Item> VAEL_INGOT = ITEMS.registerSimpleItem("vael_ingot");
@@ -78,32 +68,32 @@ public final class AgarthaItems {
 
     public static final DeferredItem<Item> VAEL_PICKAXE = ITEMS.registerItem(
             "vael_pickaxe",
-            properties -> new Item(properties.pickaxe(VAEL_TOOL_MATERIAL, 1.0F, -2.8F))
+            properties -> new net.minecraft.world.item.PickaxeItem(VAEL_TOOL_MATERIAL, properties.attributes(net.minecraft.world.item.PickaxeItem.createAttributes(VAEL_TOOL_MATERIAL, 1.0F, -2.8F)))
     );
     public static final DeferredItem<Item> VAEL_AXE = ITEMS.registerItem(
             "vael_axe",
-            properties -> new AxeItem(VAEL_TOOL_MATERIAL, 5.0F, -3.1F, properties)
+            properties -> new AxeItem(VAEL_TOOL_MATERIAL, properties.attributes(AxeItem.createAttributes(VAEL_TOOL_MATERIAL, 5.0F, -3.1F)))
     );
     public static final DeferredItem<Item> VAEL_SHOVEL = ITEMS.registerItem(
             "vael_shovel",
-            properties -> new ShovelItem(VAEL_TOOL_MATERIAL, 1.5F, -3.0F, properties)
+            properties -> new ShovelItem(VAEL_TOOL_MATERIAL, properties.attributes(ShovelItem.createAttributes(VAEL_TOOL_MATERIAL, 1.5F, -3.0F)))
     );
     public static final DeferredItem<Item> VAEL_HOE = ITEMS.registerItem(
             "vael_hoe",
-            properties -> new HoeItem(VAEL_TOOL_MATERIAL, 0.0F, -3.0F, properties)
+            properties -> new HoeItem(VAEL_TOOL_MATERIAL, properties.attributes(HoeItem.createAttributes(VAEL_TOOL_MATERIAL, 0, -3.0F)))
     );
     public static final DeferredItem<Item> VAEL_SWORD = ITEMS.registerItem(
             "vael_sword",
-            properties -> new Item(properties.sword(VAEL_TOOL_MATERIAL, 3.0F, -2.4F))
+            properties -> new net.minecraft.world.item.SwordItem(VAEL_TOOL_MATERIAL, properties.attributes(net.minecraft.world.item.SwordItem.createAttributes(VAEL_TOOL_MATERIAL, 3, -2.4F)))
     );
 
     public static final DeferredItem<Item> VAEL_HELMET = ITEMS.registerItem(
             "vael_helmet",
-            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.HELMET))
+            properties -> new dev.agartha.item.VaelArmorItem(VAEL_ARMOR_MATERIAL, net.minecraft.world.item.ArmorItem.Type.HELMET, properties.durability(net.minecraft.world.item.ArmorItem.Type.HELMET.getDurability(48)))
     );
     public static final DeferredItem<Item> VAEL_CHESTPLATE = ITEMS.registerItem(
             "vael_chestplate",
-            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.CHESTPLATE))
+            properties -> new dev.agartha.item.VaelArmorItem(VAEL_ARMOR_MATERIAL, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, properties.durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(48)))
     );
     /** A Vael chestplate that is also an elytra: full chestplate armour, and it glides. Made
      *  from a Vael chestplate and an elytra (crafting_transmute keeps the chestplate's
@@ -111,22 +101,17 @@ public final class AgarthaItems {
      *  stops gliding one use before breaking. */
     public static final DeferredItem<Item> VAEL_WINGED_CHESTPLATE = ITEMS.registerItem(
             "vael_winged_chestplate",
-            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.CHESTPLATE)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)
-                    .component(net.minecraft.core.component.DataComponents.GLIDER, net.minecraft.util.Unit.INSTANCE)
-                    .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                            net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                                    .setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE)
-                                    .setAsset(VAEL_WINGED_EQUIPMENT_ASSET)
-                                    .build()))
+            properties -> new dev.agartha.item.WingedVaelArmorItem(VAEL_ARMOR_MATERIAL,
+                    properties.durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(48))
+                            .rarity(net.minecraft.world.item.Rarity.EPIC))
     );
     public static final DeferredItem<Item> VAEL_LEGGINGS = ITEMS.registerItem(
             "vael_leggings",
-            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.LEGGINGS))
+            properties -> new dev.agartha.item.VaelArmorItem(VAEL_ARMOR_MATERIAL, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, properties.durability(net.minecraft.world.item.ArmorItem.Type.LEGGINGS.getDurability(48)))
     );
     public static final DeferredItem<Item> VAEL_BOOTS = ITEMS.registerItem(
             "vael_boots",
-            properties -> new Item(properties.humanoidArmor(VAEL_ARMOR_MATERIAL, ArmorType.BOOTS))
+            properties -> new dev.agartha.item.VaelArmorItem(VAEL_ARMOR_MATERIAL, net.minecraft.world.item.ArmorItem.Type.BOOTS, properties.durability(net.minecraft.world.item.ArmorItem.Type.BOOTS.getDurability(48)))
     );
 
     private AgarthaItems() {

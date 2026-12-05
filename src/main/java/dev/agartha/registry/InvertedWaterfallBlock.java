@@ -3,7 +3,6 @@ package dev.agartha.registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,14 +19,7 @@ public final class InvertedWaterfallBlock extends Block {
     }
 
     @Override
-    protected void entityInside(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Entity entity,
-            InsideBlockEffectApplier effectApplier,
-            boolean isClient
-    ) {
+        public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (entity.isShiftKeyDown()) {
             return;
         }

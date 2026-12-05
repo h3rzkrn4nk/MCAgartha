@@ -5,10 +5,38 @@ Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) 
 jar names include the Minecraft version. Development builds on the `alpha` branch are named
 `alpha-0.x.y-dev`.
 
-## [alpha-0.2.2-dev] 
+## [alpha-0.2.2-dev — Minecraft 1.21.1 backport] - 2026-12-5
+
+**First backport build of Agartha**, based on the Alpha 0.2.2 development content at
+`alpha` commit `3b65bae`. Targets Minecraft 1.21.1, NeoForge 21.1.268, Java 21 and
+GeckoLib 4.9.6. Build: `agartha-1.21.1-alpha-0.2.2-dev.jar`.
+
+Development prioritizes **Minecraft 26.1.2**. Backports will release only at larger
+milestones, with approximately **1–2 builds per major release phase** (Alpha, Beta,
+the 1.0 release, etc.). Backports may lag behind the current development branch.
+
+### Backport changes
+
+- Fixed the Polar Compass ignoring loaded Overworld Maws outside its predicted spawn
+  locations. Cached searches now refresh periodically to discover newly built or loaded Maws.
+- Ported sky, seam portals, day/night lighting, items, chests, Vael armour and wings,
+  creature rendering and saved player data to Minecraft 1.21.1 APIs.
+- Converted biome, world-generation, recipe, ritual and model resources for 1.21.1.
+- Laced pale oak uses Agartha's pale wood; unsupported later-version vegetation is omitted.
+- Verified 5,578 Java tests, dedicated-server chunk generation, and client rendering
+  with vanilla and Iris/Complementary. Multiplayer and Distant Horizons remain unverified.
+- Automated testing has been performed, and core mechanics have been tested manually
+  in Creative mode. The full headless validation suite was stopped before completion;
+  exhaustive Survival progression and multiplayer testing remain outstanding.
+- Requires a fresh world; downgrading Minecraft 26.1.2 saves is unsupported.
+
+See the [1.21.1 release notes](docs/releases/Release%20Notes%200.2.2%20-%201.21.1.md) for installation,
+content and compatibility details. The shared Alpha 0.2.2 content changes follow below.
+
+## [alpha-0.2.2-dev] - 2026-12-5
 
 **Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):
-a questslice of chapter 3 "The Keepers", the first creatures/mobs, two structures, the Wayfarer Path and two mounts. Structures are placeholders for now.
+chapter 3 "The Keepers", the first creatures, two structures, the Wayfarer Path and two mounts.
 It is still being playtested; use a fresh world. The magic guide
 ([docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md)) covers the Wayfarer
 Path and Glyph Scrolls.
@@ -95,8 +123,8 @@ Path and Glyph Scrolls.
 
 ### Performance
 
-- **Benchmark pending:** the world-generation benchmark has not yet been rerun with the new
-  creatures and structures. Results will be added in a later development update.
+- Not benchmarked yet: the world-generation benchmark has to be run again with the new
+  creatures and structures.
 
 ## [alpha-0.2.1-dev] - 2026-12-04
 

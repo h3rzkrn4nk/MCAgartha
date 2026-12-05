@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "agartha:palm_planks"
+    "#": {
+      "item": "agartha:palm_planks"
+    }
   },
   "pattern": [
     "##",

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:cragpine_logs"
+    {
+      "tag": "agartha:cragpine_logs"
+    }
   ],
   "result": {
     "count": 4,

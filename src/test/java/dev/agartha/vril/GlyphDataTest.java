@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** The shipped glyph and ritual data: decodes, binds, has icons, lang and a Java implementation. */
@@ -22,14 +22,14 @@ class GlyphDataTest {
     private static final Path RESOURCES = Path.of(System.getProperty("agartha.resources", "src/main/resources"));
     private static final Path GLYPHS = RESOURCES.resolve("data/agartha/agartha/glyph");
 
-    private static Map<Identifier, Glyph> glyphs() throws IOException {
-        Map<Identifier, Glyph> out = new LinkedHashMap<>();
+    private static Map<ResourceLocation, Glyph> glyphs() throws IOException {
+        Map<ResourceLocation, Glyph> out = new LinkedHashMap<>();
         try (Stream<Path> files = Files.list(GLYPHS)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                 String name = file.getFileName().toString().replace(".json", "");
                 Glyph glyph = Glyph.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Files.readString(file)))
                         .getOrThrow(message -> new AssertionError(file + ": " + message));
-                out.put(Identifier.fromNamespaceAndPath("agartha", name), glyph);
+                out.put(ResourceLocation.fromNamespaceAndPath("agartha", name), glyph);
             }
         }
         return out;
@@ -39,7 +39,7 @@ class GlyphDataTest {
     private static final java.util.Set<String> WAYFARER_GLYPHS = java.util.Set.of("dash", "glide", "satchel", "steed");
 
     @Test void prototypeShipsSixToEightGlyphsPlusTheWayfarers() throws IOException {
-        Map<Identifier, Glyph> glyphs = glyphs();
+        Map<ResourceLocation, Glyph> glyphs = glyphs();
         long core = glyphs.values().stream().filter(g -> g.path() != VrilPath.WAYFARER).count();
         assertTrue(core >= 6 && core <= 8, "phase 4 targets 6-8 glyphs, found " + core);
         java.util.Set<String> wayfarer = new java.util.TreeSet<>();
@@ -48,7 +48,7 @@ class GlyphDataTest {
     }
 
     @Test void wayfarerGlyphsAreSelfSpells() throws IOException {
-        for (Map.Entry<Identifier, Glyph> e : glyphs().entrySet()) {
+        for (Map.Entry<ResourceLocation, Glyph> e : glyphs().entrySet()) {
             if (e.getValue().path() != VrilPath.WAYFARER) continue;
             assertEquals(Glyph.Kind.EFFECT, e.getValue().kind(), e.getKey().toString());
             assertEquals(List.of(glyph("self")), e.getValue().forms(), e.getKey() + " is cast on yourself");
@@ -57,9 +57,9 @@ class GlyphDataTest {
     }
 
     @Test void everyGlyphIsImplementedAndConsistent() throws IOException {
-        Map<Identifier, Glyph> glyphs = glyphs();
+        Map<ResourceLocation, Glyph> glyphs = glyphs();
         List<String> problems = new ArrayList<>();
-        for (Map.Entry<Identifier, Glyph> entry : glyphs.entrySet()) {
+        for (Map.Entry<ResourceLocation, Glyph> entry : glyphs.entrySet()) {
             String name = entry.getKey().getPath();
             Glyph g = entry.getValue();
             switch (g.kind()) {
@@ -67,7 +67,7 @@ class GlyphDataTest {
                 case EFFECT -> { if (!Spells.EFFECTS.contains(name)) problems.add(name + ": effect not implemented"); }
                 case MODIFIER -> { }
             }
-            for (Identifier form : g.forms()) {
+            for (ResourceLocation form : g.forms()) {
                 Glyph f = glyphs.get(form);
                 if (f == null || f.kind() != Glyph.Kind.FORM) problems.add(name + ": binds with non-form " + form);
             }
@@ -96,7 +96,7 @@ class GlyphDataTest {
         JsonObject lang = JsonParser.parseString(Files.readString(
                 RESOURCES.resolve("assets/agartha/lang/en_us.json"))).getAsJsonObject();
         List<String> missing = new ArrayList<>();
-        for (Identifier id : glyphs().keySet()) {
+        for (ResourceLocation id : glyphs().keySet()) {
             String key = Spells.glyphKey(id);
             if (!lang.has(key)) missing.add(key);
             if (!lang.has(key + ".desc")) missing.add(key + ".desc");
@@ -108,19 +108,19 @@ class GlyphDataTest {
         JsonObject ritual = JsonParser.parseString(Files.readString(
                 RESOURCES.resolve("data/agartha/agartha/ritual/kindling.json"))).getAsJsonObject();
         var offerings = ritual.get("offering").getAsJsonArray();
-        assertEquals("minecraft:diamond", offerings.get(0).getAsString());
-        assertEquals("agartha:raw_vael", offerings.get(1).getAsString());
+        assertEquals("minecraft:diamond", offerings.get(0).getAsJsonObject().get("item").getAsString());
+        assertEquals("agartha:raw_vael", offerings.get(1).getAsJsonObject().get("item").getAsString());
         assertEquals("kindle_wayshrine", ritual.get("result").getAsString());
         assertTrue(ritual.get("duration").getAsInt() > 0);
         assertTrue(ritual.get("attunement").getAsInt() > 0);
     }
 
-    private static Identifier glyph(String name) {
-        return Identifier.fromNamespaceAndPath("agartha", name);
+    private static ResourceLocation glyph(String name) {
+        return ResourceLocation.fromNamespaceAndPath("agartha", name);
     }
 
     @Test void playersStartWithNoGlyphsAndFirstLessonsBuildASpell() throws IOException {
-        Map<Identifier, Glyph> glyphs = glyphs();
+        Map<ResourceLocation, Glyph> glyphs = glyphs();
         assertTrue(glyphs.values().stream().allMatch(g -> g.learnedFrom() == Glyph.Source.SHRINE),
                 "every glyph is a shrine lesson: none comes free with a Path or a leyline node");
 

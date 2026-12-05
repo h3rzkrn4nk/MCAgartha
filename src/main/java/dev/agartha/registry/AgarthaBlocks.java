@@ -1,6 +1,7 @@
 package dev.agartha.registry;
 
 import dev.agartha.Agartha;
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,8 +35,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 public final class AgarthaBlocks {
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Agartha.MOD_ID);
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Agartha.MOD_ID);
+    public static final dev.agartha.compat.Registrations.Blocks BLOCKS = new dev.agartha.compat.Registrations.Blocks(Agartha.MOD_ID);
+    public static final dev.agartha.compat.Registrations.Items ITEMS = new dev.agartha.compat.Registrations.Items(Agartha.MOD_ID);
 
     public static final DeferredBlock<Block> VAEL_BRICKS = solid("vael_stone", 3.0F);
     public static final DeferredBlock<Block> VAEL_STONE = VAEL_BRICKS;
@@ -50,10 +50,8 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
     public static final DeferredBlock<dev.agartha.world.GeyserVentBlock> GEYSER_VENT = BLOCKS.registerBlock(
             "geyser_vent", dev.agartha.world.GeyserVentBlock::new,
-            () -> Properties.ofFullCopy(Blocks.CALCITE).overrideDescription("block.agartha.geyser_vent")
-                    .overrideLootTable(java.util.Optional.of(net.minecraft.resources.ResourceKey.create(
-                            net.minecraft.core.registries.Registries.LOOT_TABLE,
-                            net.minecraft.resources.Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"blocks/geyser_vent")))));
+            // On 1.21.1 a copied Properties keeps no loot key, so the block uses its own blocks/geyser_vent table.
+            () -> Properties.ofFullCopy(Blocks.CALCITE));
     public static final BooleanProperty SEAM_RING_RIM_IS_PAD = BooleanProperty.create("is_pad");
     public static final DeferredBlock<Block> SEAM_RING_RIM = BLOCKS.registerBlock(
             "seam_ring_rim",
@@ -75,7 +73,7 @@ public final class AgarthaBlocks {
     /** Operator-placed, invisible, non-colliding trigger for the explicit crossing route. */
     public static final DeferredBlock<Block> CROSSING_DEBUG_TRIGGER = BLOCKS.registerSimpleBlock(
             "crossing_debug_trigger",
-            properties -> properties.noCollision().noOcclusion().strength(-1.0F, 3600000.0F)
+            properties -> properties.noCollission().noOcclusion().strength(-1.0F, 3600000.0F)
     );
     public static final IntegerProperty MAW_TYPE = IntegerProperty.create("maw_type", 0, 5);
     public static final DeferredBlock<Block> MAW_STANDING_STONE = BLOCKS.registerBlock(
@@ -88,7 +86,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<InvertedWaterfallBlock> INVERTED_WATERFALL = BLOCKS.registerBlock(
             "inverted_waterfall",
             InvertedWaterfallBlock::new,
-            properties -> properties.noCollision().noOcclusion().strength(0.0F)
+            properties -> properties.noCollission().noOcclusion().strength(0.0F)
     );
     /** Depletes as players draw Vril from it; see {@link dev.agartha.vril.VrilCrystalBlock}. */
     public static final DeferredBlock<dev.agartha.vril.VrilCrystalBlock> VRIL_CRYSTAL = BLOCKS.registerBlock(
@@ -105,49 +103,49 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<RotatedPillarBlock> STRIPPED_SPIRITWOOD_LOG = log("stripped_spiritwood_log");
     public static final DeferredBlock<RotatedPillarBlock> PALE_LOG = log("pale_log");
 
-    public static final DeferredBlock<TintedParticleLeavesBlock> SPIRITWOOD_LEAVES = leaves("spiritwood_leaves");
-    public static final DeferredBlock<TintedParticleLeavesBlock> GREAT_TREE_LEAVES = leaves("great_tree_leaves");
-    public static final DeferredBlock<TintedParticleLeavesBlock> PALE_LEAVES = leaves("pale_leaves");
+    public static final DeferredBlock<LeavesBlock> SPIRITWOOD_LEAVES = leaves("spiritwood_leaves");
+    public static final DeferredBlock<LeavesBlock> GREAT_TREE_LEAVES = leaves("great_tree_leaves");
+    public static final DeferredBlock<LeavesBlock> PALE_LEAVES = leaves("pale_leaves");
 
     public static final DeferredBlock<net.minecraft.world.level.block.SaplingBlock> SPIRITWOOD_SAPLING = BLOCKS.registerBlock(
             "spiritwood_sapling", p -> AgarthaFlora.sapling("spiritwood_tree",p),
-            p -> p.noCollision().instabreak().randomTicks().sound(SoundType.GRASS));
+            p -> p.noCollission().instabreak().randomTicks().sound(SoundType.GRASS));
     public static final DeferredBlock<BushBlock> ASH_FLOWER = plant("ash_flower");
     /** Corrupts players standing in it and crumbles; see {@link dev.agartha.vril.DeadVaelRootsBlock}. */
     public static final DeferredBlock<dev.agartha.vril.DeadVaelRootsBlock> DEAD_VAEL_ROOTS = BLOCKS.registerBlock(
             "dead_vael_roots", dev.agartha.vril.DeadVaelRootsBlock::new,
-            properties -> properties.noCollision().instabreak().sound(SoundType.GRASS));
+            properties -> properties.noCollission().instabreak().sound(SoundType.GRASS));
     public static final DeferredBlock<BushBlock> GLOW_FUNGI = BLOCKS.registerBlock(
             "glow_fungi",
             GlowFungiBlock::new,
-            properties -> properties.noCollision().instabreak().lightLevel(state -> 9).sound(SoundType.FUNGUS)
+            properties -> properties.noCollission().instabreak().lightLevel(state -> 9).sound(SoundType.FUNGUS)
     );
     public static final DeferredBlock<BushBlock> HEALING_HERBS = plant("healing_herbs");
     public static final DeferredBlock<DoublePlantBlock> GIANT_FERN = BLOCKS.registerBlock(
             "giant_fern",
             GiantFernBlock::new,
-            properties -> properties.noCollision().instabreak().sound(SoundType.GRASS)
+            properties -> properties.noCollission().instabreak().sound(SoundType.GRASS)
     );
 
     public static final DeferredBlock<CropBlock> DEEPWHEAT = BLOCKS.registerBlock(
             "deepwheat",
             AgeSevenCropBlock::new,
-            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+            properties -> properties.noCollission().instabreak().sound(SoundType.CROP)
     );
     /** Plants deepwheat; also what a crop drops alongside the harvested deepwheat. */
     public static final DeferredItem<BlockItem> DEEPWHEAT_SEEDS = ITEMS.registerItem(
             "deepwheat_seeds",
-            properties -> new FarmlandSeedItem(DEEPWHEAT.get(), properties.useItemDescriptionPrefix())
+            properties -> new FarmlandSeedItem(DEEPWHEAT.get(), properties)
     );
     public static final DeferredBlock<CropBlock> DREAMROOT = BLOCKS.registerBlock(
             "dreamroot",
             AgeThreeCropBlock::new,
-            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+            properties -> properties.noCollission().instabreak().sound(SoundType.CROP)
     );
     public static final DeferredBlock<CropBlock> LANTERNFRUIT = BLOCKS.registerBlock(
             "lanternfruit",
             AgeThreeCropBlock::new,
-            properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
+            properties -> properties.noCollission().instabreak().sound(SoundType.CROP)
     );
     public static final DeferredItem<Item> TURNING_SIGIL =
             ITEMS.registerItem("turning_sigil", Item::new, properties -> properties.stacksTo(1));
@@ -228,7 +226,7 @@ public final class AgarthaBlocks {
         return BLOCKS.registerBlock(
                 name,
                 MawSkyViewBlock::new,
-                properties -> properties.noCollision()
+                properties -> properties.noCollission()
                         .noOcclusion()
                         .strength(-1.0F, 3600000.0F)
                         .lightLevel(state -> 15)
@@ -243,7 +241,7 @@ public final class AgarthaBlocks {
         );
     }
 
-    private static DeferredBlock<TintedParticleLeavesBlock> leaves(String name) {
+    private static DeferredBlock<LeavesBlock> leaves(String name) {
         return BLOCKS.registerBlock(
                 name,
                 PersistentLeavesBlock::new,
@@ -254,8 +252,8 @@ public final class AgarthaBlocks {
     private static DeferredBlock<BushBlock> plant(String name) {
         return BLOCKS.registerBlock(
                 name,
-                BushBlock::new,
-                properties -> properties.noCollision().instabreak().sound(SoundType.GRASS)
+                FloraFireBlocks.Plant::new,
+                properties -> properties.noCollission().instabreak().sound(SoundType.GRASS)
         );
     }
 
@@ -302,7 +300,7 @@ public final class AgarthaBlocks {
         }
 
         @Override
-        public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+        public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
             if (state.getValue(SEAM_RING_RIM_IS_PAD) && !entity.isSuppressingBounce()) {
                 entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
             } else {
@@ -311,11 +309,11 @@ public final class AgarthaBlocks {
         }
 
         @Override
-        public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
+        public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
             if (isPadAt(level, entity) && !entity.isSuppressingBounce()) {
                 bounceUp(entity);
             } else {
-                super.updateEntityMovementAfterFallOn(level, entity);
+                super.updateEntityAfterFallOn(level, entity);
             }
         }
 
@@ -364,9 +362,8 @@ public final class AgarthaBlocks {
         }
 
         @Override
-        protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
-                net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
-                BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
+        protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
             if (direction == Direction.DOWN && !canSurvive(state,level,pos)) return Blocks.AIR.defaultBlockState();
             if (direction == Direction.UP) {
                 return state.setValue(HALF, neighbor.is(this)
@@ -419,7 +416,7 @@ public final class AgarthaBlocks {
         public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
             // Mirror the target-version destruction/drop hooks, omitting only
             // DoublePlantBlock's paired-half removal behavior.
-            if (!level.isClientSide() && !player.preventsBlockDrops()) {
+            if (!level.isClientSide() && !player.isCreative()) {
                 Block.dropResources(state,level,pos,null,player,player.getMainHandItem());
             }
             if (!level.isClientSide() && state.getValue(DoublePlantBlock.HALF)
@@ -443,8 +440,15 @@ public final class AgarthaBlocks {
     }
 
     private static class GlowFungiBlock extends BushBlock {
+        private static final MapCodec<GlowFungiBlock> CODEC = simpleCodec(GlowFungiBlock::new);
+
         private GlowFungiBlock(Properties properties) {
             super(properties);
+        }
+
+        @Override
+        protected MapCodec<? extends BushBlock> codec() {
+            return CODEC;
         }
 
         @Override
@@ -453,18 +457,22 @@ public final class AgarthaBlocks {
         }
     }
 
-    private static class PersistentLeavesBlock extends TintedParticleLeavesBlock implements FloraFireBlocks.FireValues {
+    private static class PersistentLeavesBlock extends LeavesBlock implements FloraFireBlocks.FireValues {
         private PersistentLeavesBlock(Properties properties) {
-            super(0.1F, properties);
+            super(properties);
             registerDefaultState(defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
         }
+    }
+
+    private static boolean supportsWildCrop(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.MOSS_REPLACEABLE) || state.is(Blocks.FARMLAND);
     }
 
     /** World generation has no light yet, so crops' light check would reject every wild crop:
      *  while generating, a crop only needs ground it can grow on. In play the light check stays. */
     private static boolean wildCropSurvives(CropBlock crop, BlockState state, LevelReader level, BlockPos pos) {
         return level instanceof net.minecraft.world.level.WorldGenLevel && !(level instanceof Level)
-                && level.getBlockState(pos.below()).is(BlockTags.SUPPORTS_VEGETATION);
+            && supportsWildCrop(level.getBlockState(pos.below()));
     }
 
     /** Seeds that, like wheat seeds, are only planted on farmland. */
@@ -503,7 +511,7 @@ public final class AgarthaBlocks {
         @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
             // Grass, dirt, podzol, moss and farmland: wild crops grow on grass; planted ones on farmland.
-            return state.is(BlockTags.SUPPORTS_VEGETATION);
+            return supportsWildCrop(state);
         }
 
         @Override
@@ -560,7 +568,7 @@ public final class AgarthaBlocks {
         }
 
         private static float leylineBoost(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
-            if (!level.dimension().identifier().equals(net.minecraft.resources.Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"))) return 1.0F;
+            if (!level.dimension().location().equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"))) return 1.0F;
             double s = dev.agartha.world.Leylines.forSeed(level.getSeed()).strength(pos.getX() + 0.5, pos.getZ() + 0.5);
             return s < dev.agartha.world.LeylineGrowth.NEAR ? 1.0F : (float) (1.0 + 3.0 * s);
         }
@@ -568,7 +576,7 @@ public final class AgarthaBlocks {
         @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
             // Grass, dirt, podzol, moss and farmland: wild crops grow on grass; planted ones on farmland.
-            return state.is(BlockTags.SUPPORTS_VEGETATION);
+            return supportsWildCrop(state);
         }
 
         @Override

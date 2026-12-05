@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:palm_planks"
+    "#": {
+      "item": "agartha:palm_planks"
+    }
   },
   "pattern": [
     "###"

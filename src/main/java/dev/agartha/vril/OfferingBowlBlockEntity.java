@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,9 +20,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import javax.annotation.Nullable;
 
 /**
  * Holds the bowl's offering and runs a ritual (design §15.6): started by a caster with a focus,
@@ -35,7 +35,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     private static final int CHECK_INTERVAL = 20;
 
     private ItemStack offering = ItemStack.EMPTY;
-    private @Nullable Identifier ritual;
+    private @Nullable ResourceLocation ritual;
     private @Nullable UUID caster;
     private int progress;
 
@@ -90,44 +90,44 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     public boolean tryBegin(ServerPlayer player) {
         if (!(level instanceof ServerLevel serverLevel)) return false;
         if (running()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.ritual.running"));
+            player.displayClientMessage(Component.translatable("message.agartha.ritual.running"), true);
             return false;
         }
         if (offering.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.ritual.empty"));
+            player.displayClientMessage(Component.translatable("message.agartha.ritual.empty"), true);
             return false;
         }
-        Optional<Holder.Reference<Ritual>> match = serverLevel.registryAccess().lookupOrThrow(VrilRegistries.RITUAL)
-                .listElements().filter(h -> h.value().offering().test(offering)).findFirst();
+        Optional<Holder.Reference<Ritual>> match = serverLevel.registryAccess().registryOrThrow(VrilRegistries.RITUAL)
+                .holders().filter(h -> h.value().offering().test(offering)).findFirst();
         if (match.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.ritual.no_answer"));
+            player.displayClientMessage(Component.translatable("message.agartha.ritual.no_answer"), true);
             return false;
         }
         Ritual r = match.get().value();
         String problem = check(serverLevel, r);
         if (problem != null) {
-            player.sendOverlayMessage(Component.translatable(problem));
+            player.displayClientMessage(Component.translatable(problem), true);
             return false;
         }
         VrilData data = Spells.data(player);
         if (!player.getAbilities().instabuild && !data.spend(r.vrilCost())) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.ritual.no_vril",
-                    Math.round(r.vrilCost())));
+            player.displayClientMessage(Component.translatable("message.agartha.ritual.no_vril",
+                    Math.round(r.vrilCost())), true);
             return false;
         }
         Spells.sync(player);
-        ritual = match.get().key().identifier();
+        ritual = match.get().key().location();
         caster = player.getUUID();
         progress = 0;
         setChanged();
         serverLevel.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 1.4F);
-        player.sendOverlayMessage(Component.translatable("message.agartha.ritual.begun"));
+        player.displayClientMessage(Component.translatable("message.agartha.ritual.begun"), true);
         return true;
     }
 
     void serverTick(ServerLevel serverLevel) {
         if (ritual == null) return;
-        Optional<Ritual> found = serverLevel.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).getOptional(ritual);
+        Optional<Ritual> found = serverLevel.registryAccess().registryOrThrow(VrilRegistries.RITUAL).getOptional(ritual);
         if (found.isEmpty()) {
             fail(serverLevel, "message.agartha.ritual.no_answer");
             return;
@@ -227,7 +227,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     /** How far the running ritual has come, 0..1; 0 when none runs. */
     public float progress(ServerLevel serverLevel) {
         if (ritual == null) return 0F;
-        return serverLevel.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).getOptional(ritual)
+        return serverLevel.registryAccess().registryOrThrow(VrilRegistries.RITUAL).getOptional(ritual)
                 .map(r -> Math.clamp((float) progress / r.duration(), 0F, 1F)).orElse(0F);
     }
 
@@ -241,7 +241,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.9F);
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
         serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 40, 0.4, 0.3, 0.4, 0.02);
-        serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, x, y + 0.2, z, 8, 0.2, 0.1, 0.2, 0.01);
+        serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 0.2, z, 8, 0.2, 0.1, 0.2, 0.01);
         serverLevel.sendParticles(ParticleTypes.SMOKE, x, y, z, 30, 0.8, 0.3, 0.8, 0.02);
         // A broken ritual burns the offering.
         if (!offering.isEmpty()) {
@@ -283,22 +283,22 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     private static void kindlingBurst(ServerLevel level, BlockPos shrine) {
         double x = shrine.getX() + 0.5, y = shrine.getY() + 1.0, z = shrine.getZ() + 0.5;
         // Pillar: light shafts and end rods climbing well above the shrine.
-        level.sendParticles(AgarthaParticles.LIGHT_SHAFT.get(), true, true, x, y + 3.0, z, 160, 0.35, 3.0, 0.35, 0.02);
-        level.sendParticles(ParticleTypes.END_ROD, true, true, x, y + 0.5, z, 80, 0.15, 0.4, 0.15, 0.25);
+        level.sendParticles(AgarthaParticles.LIGHT_SHAFT.get(), x, y + 3.0, z, 160, 0.35, 3.0, 0.35, 0.02);
+        level.sendParticles(ParticleTypes.END_ROD, x, y + 0.5, z, 80, 0.15, 0.4, 0.15, 0.25);
         // Rings of runes expanding outward over the ritual circle and beyond.
         for (int ring = 1; ring <= 5; ring++) {
             int points = 16 + ring * 8;
             double speed = 0.08 + ring * 0.05;
             for (int i = 0; i < points; i++) {
                 double a = i * Math.PI * 2 / points;
-                level.sendParticles(AgarthaParticles.RUNE.get(), true, true, x + Math.cos(a) * 0.6,
+                level.sendParticles(AgarthaParticles.RUNE.get(), x + Math.cos(a) * 0.6,
                         y + 0.1 + ring * 0.15, z + Math.sin(a) * 0.6, 0, Math.cos(a), 0.02, Math.sin(a), speed);
             }
         }
         // Fountain: sparks and motes thrown up and out, falling back around the circle.
-        level.sendParticles(AgarthaParticles.LEYLINE_SPARK.get(), true, true, x, y + 1.0, z, 120, 1.2, 1.5, 1.2, 0.12);
-        level.sendParticles(AgarthaParticles.MOTE.get(), true, true, x, y + 1.5, z, 100, 2.0, 1.5, 2.0, 0.05);
-        level.sendParticles(AgarthaMagic.SPELL_LIGHT.get(), true, true, x, y + 1.0, z, 60, 1.5, 1.0, 1.5, 0.08);
+        level.sendParticles(AgarthaParticles.LEYLINE_SPARK.get(), x, y + 1.0, z, 120, 1.2, 1.5, 1.2, 0.12);
+        level.sendParticles(AgarthaParticles.MOTE.get(), x, y + 1.5, z, 100, 2.0, 1.5, 2.0, 0.05);
+        level.sendParticles(AgarthaMagic.SPELL_LIGHT.get(), x, y + 1.0, z, 60, 1.5, 1.0, 1.5, 0.08);
     }
 
     private void stop() {
@@ -308,8 +308,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    /** Drops the offering when the bowl is broken; called from {@link OfferingBowlBlock#onRemove}. */
+    public void dropOffering(BlockPos pos) {
         if (level != null && !offering.isEmpty()) {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, offering);
             offering = ItemStack.EMPTY;
@@ -317,19 +317,21 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        ValueOutput output = new ValueOutput(tag, registries);
+        super.saveAdditional(tag, registries);
         output.store("offering", ItemStack.OPTIONAL_CODEC, offering);
-        output.storeNullable("ritual", Identifier.CODEC, ritual);
+        output.storeNullable("ritual", ResourceLocation.CODEC, ritual);
         output.storeNullable("caster", UUIDUtil.CODEC, caster);
         output.putInt("progress", progress);
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        ValueInput input = new ValueInput(tag, registries);
+        super.loadAdditional(tag, registries);
         offering = input.read("offering", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        ritual = input.read("ritual", Identifier.CODEC).orElse(null);
+        ritual = input.read("ritual", ResourceLocation.CODEC).orElse(null);
         caster = input.read("caster", UUIDUtil.CODEC).orElse(null);
         progress = Math.max(0, input.getIntOr("progress", 0));
     }

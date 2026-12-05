@@ -1,6 +1,7 @@
 package dev.agartha.client.vril;
 
 import dev.agartha.Agartha;
+import dev.agartha.client.gui.GuiTextures;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.network.SaveSpellPayload;
 import dev.agartha.network.WayshrineActionPayload;
@@ -19,23 +20,20 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -49,25 +47,25 @@ import org.lwjgl.glfw.GLFW;
  * shrine to sleep); and Inscribe (save the bound spell to a slot the glyph wheel binds from).
  */
 public final class WayshrineScreen extends Screen {
-    private static final Identifier PANEL = sprite("dialogue/panel");
-    private static final Identifier PORTRAIT = sprite("dialogue/portrait_frame");
-    private static final Identifier DIVIDER = sprite("dialogue/divider");
-    private static final Identifier CHOICE = sprite("dialogue/choice_normal");
-    private static final Identifier CHOICE_HOVER = sprite("dialogue/choice_hover");
-    private static final Identifier CHOICE_DISABLED = sprite("dialogue/choice_disabled");
-    private static final Identifier SUCCESS = sprite("ritual/success");
-    private static final Identifier FAILURE = sprite("ritual/failure");
-    private static final Identifier PENDING = sprite("ritual/pending");
-    private static final Identifier PIP_FULL = sprite("ritual/pip_full");
-    private static final Identifier PIP_EMPTY = sprite("ritual/pip_empty");
-    private static final Identifier PROGRESS_BACKGROUND = sprite("ritual/progress_background");
-    private static final Identifier PROGRESS_FILL = sprite("ritual/progress_fill");
-    private static final Identifier VRIL_ICON = sprite("hud/vril_icon");
-    private static final Identifier VRIL_BACKGROUND = sprite("hud/vril_meter_background");
-    private static final Identifier VRIL_PROGRESS = sprite("hud/vril_meter_progress");
-    private static final Identifier CORRUPTION_ICON = sprite("hud/corruption_icon");
-    private static final Identifier CORRUPTION_BACKGROUND = sprite("hud/corruption_meter_background");
-    private static final Identifier CORRUPTION_PROGRESS = sprite("hud/corruption_meter_progress");
+    private static final ResourceLocation PANEL = sprite("dialogue/panel");
+    private static final ResourceLocation PORTRAIT = sprite("dialogue/portrait_frame");
+    private static final ResourceLocation DIVIDER = sprite("dialogue/divider");
+    private static final ResourceLocation CHOICE = sprite("dialogue/choice_normal");
+    private static final ResourceLocation CHOICE_HOVER = sprite("dialogue/choice_hover");
+    private static final ResourceLocation CHOICE_DISABLED = sprite("dialogue/choice_disabled");
+    private static final ResourceLocation SUCCESS = sprite("ritual/success");
+    private static final ResourceLocation FAILURE = sprite("ritual/failure");
+    private static final ResourceLocation PENDING = sprite("ritual/pending");
+    private static final ResourceLocation PIP_FULL = sprite("ritual/pip_full");
+    private static final ResourceLocation PIP_EMPTY = sprite("ritual/pip_empty");
+    private static final ResourceLocation PROGRESS_BACKGROUND = sprite("ritual/progress_background");
+    private static final ResourceLocation PROGRESS_FILL = sprite("ritual/progress_fill");
+    private static final ResourceLocation VRIL_ICON = sprite("hud/vril_icon");
+    private static final ResourceLocation VRIL_BACKGROUND = sprite("hud/vril_meter_background");
+    private static final ResourceLocation VRIL_PROGRESS = sprite("hud/vril_meter_progress");
+    private static final ResourceLocation CORRUPTION_ICON = sprite("hud/corruption_icon");
+    private static final ResourceLocation CORRUPTION_BACKGROUND = sprite("hud/corruption_meter_background");
+    private static final ResourceLocation CORRUPTION_PROGRESS = sprite("hud/corruption_meter_progress");
 
     private static final int WIDTH = 240;
     private static final int PAD = 12;
@@ -85,12 +83,12 @@ public final class WayshrineScreen extends Screen {
     private static final int DISABLED = 0xFF7A725F;
 
     private static final int SLOT_ROW = 16, SLOT_GAP = 2;
-    private static final Identifier TAB =
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/tab.png");
-    private static final Identifier TAB_SELECTED =
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/tab_selected.png");
+    private static final ResourceLocation TAB =
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/tab.png");
+    private static final ResourceLocation TAB_SELECTED =
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/tab_selected.png");
     private static final int TAB_REST = 0, TAB_PATH = 1, TAB_LEVEL = 2, TAB_GLYPH = 3, TAB_INSCRIBE = 4, TAB_PROGRESS = 5, TABS = 6;
-    private static final Identifier[] TAB_ICONS = {sprite("glyph/effect_cleanse"), sprite("path/keeper"),
+    private static final ResourceLocation[] TAB_ICONS = {sprite("glyph/effect_cleanse"), sprite("path/keeper"),
             sprite("glyph/effect_grow"), sprite("glyph/effect_reveal"), sprite("glyph/effect_bind"),
             sprite("glyph/effect_sense")};
     private static final String[] TAB_NAMES = {"rest", "path", "level", "glyph", "inscribe", "progress"};
@@ -118,8 +116,8 @@ public final class WayshrineScreen extends Screen {
         this.status = status;
     }
 
-    private static Identifier sprite(String path) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+    private static ResourceLocation sprite(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path);
     }
 
     /** Client handler for {@link WayshrineStatusPayload}: opens or refreshes the dialog. */
@@ -139,11 +137,11 @@ public final class WayshrineScreen extends Screen {
     }
 
     private static void send(BlockPos pos, int action) {
-        ClientPacketDistributor.sendToServer(new WayshrineActionPayload(pos, action));
+        PacketDistributor.sendToServer(new WayshrineActionPayload(pos, action));
     }
 
     private static void send(BlockPos pos, int action, VrilPath path) {
-        ClientPacketDistributor.sendToServer(new WayshrineActionPayload(pos, action, path.ordinal()));
+        PacketDistributor.sendToServer(new WayshrineActionPayload(pos, action, path.ordinal()));
     }
 
     private static Component pathName(VrilPath path) {
@@ -168,28 +166,23 @@ public final class WayshrineScreen extends Screen {
 
     /** Every glyph the player's Paths still have to teach, in order: the Learn tab shows them all,
      *  brightening the ones the next lesson can be ({@link #shrineGlyphs}). */
-    private List<Identifier> glyphsLeft() {
+    private List<ResourceLocation> glyphsLeft() {
         if (minecraft.level == null) return List.of();
-        return minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH)
+        return minecraft.level.registryAccess().registry(VrilRegistries.GLYPH)
                 .map(r -> Spells.shrineGlyphs(r, data())).orElse(List.of())
-                .stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
+                .stream().sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
     /** The glyphs the next lesson at this shrine can be. */
-    private List<Identifier> shrineGlyphs() {
+    private List<ResourceLocation> shrineGlyphs() {
         if (minecraft.level == null) return List.of();
-        return minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH)
+        return minecraft.level.registryAccess().registry(VrilRegistries.GLYPH)
                 .map(r -> Spells.lessonPool(r, data())).orElse(List.of());
     }
 
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    @Override
-    public boolean isInGameUi() {
-        return true;
     }
 
     @Override
@@ -219,42 +212,42 @@ public final class WayshrineScreen extends Screen {
     // ---- Input ----
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int hitTab = tabAt(event.x(), event.y());
-        if (hitTab >= 0 && event.button() == 0) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int hitTab = tabAt(mouseX, mouseY);
+        if (hitTab >= 0 && button == 0) {
             selectTab(hitTab);
             return true;
         }
-        int slot = slotAt(event.x(), event.y());
+        int slot = slotAt(mouseX, mouseY);
         if (slot >= 0) {
-            if (event.button() == 0) saveSlot(slot);
-            else if (event.button() == 1) clearSlot(slot);
+            if (button == 0) saveSlot(slot);
+            else if (button == 1) clearSlot(slot);
             return true;
         }
-        if (event.button() == 0) {
-            int i = choiceAt(event.x(), event.y());
+        if (button == 0) {
+            int i = choiceAt(mouseX, mouseY);
             if (i >= 0 && choices.get(i).enabled()) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 choices.get(i).action().run();
                 return true;
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int digit = event.getDigit();
-        if (status.lit() && event.key() == GLFW.GLFW_KEY_TAB) {
-            selectTab((tab + (event.hasShiftDown() ? TABS - 1 : 1)) % TABS);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        int digit = keyCode == GLFW.GLFW_KEY_0 ? 10 : keyCode - GLFW.GLFW_KEY_1 + 1;
+        if (status.lit() && keyCode == GLFW.GLFW_KEY_TAB) {
+            selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? TABS - 1 : 1)) % TABS);
             return true;
         }
         if (status.lit() && tab == TAB_INSCRIBE && digit >= 1 && digit <= VrilData.SPELL_SLOTS) {
-            if (event.hasControlDown()) clearSlot(digit - 1);
+            if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0) clearSlot(digit - 1);
             else saveSlot(digit - 1);
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private int choiceAt(double mouseX, double mouseY) {
@@ -370,8 +363,8 @@ public final class WayshrineScreen extends Screen {
     // ---- Drawing ----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
         if (!status.lit()) tab = TAB_REST;
@@ -397,7 +390,7 @@ public final class WayshrineScreen extends Screen {
         scroll = Math.clamp(scroll, 0, maxScroll);
 
         if (status.lit()) drawTabs(graphics, false);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, panelX, panelY, WIDTH, panelHeight);
+        graphics.blitSprite(PANEL, panelX, panelY, WIDTH, panelHeight);
         if (status.lit()) drawTabs(graphics, true);
         glyphPoolTop = -1;
         progressIcons.clear();
@@ -421,12 +414,12 @@ public final class WayshrineScreen extends Screen {
         for (int i = 0; i < choices.size(); i++) {
             Choice c = choices.get(i);
             int h = choiceHeight(c);
-            Identifier frame = !c.enabled() ? CHOICE_DISABLED : i == hovered ? CHOICE_HOVER : CHOICE;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, bx, y, bw, h);
+            ResourceLocation frame = !c.enabled() ? CHOICE_DISABLED : i == hovered ? CHOICE_HOVER : CHOICE;
+            graphics.blitSprite(frame, bx, y, bw, h);
             List<FormattedCharSequence> lines = choiceLines(c);
             int ty = y + (h - lines.size() * 10 + 2) / 2;
             for (FormattedCharSequence line : lines) {
-                graphics.text(font, line, bx + (bw - font.width(line)) / 2, ty, c.enabled() ? INK : DISABLED, false);
+                graphics.drawString(font, line, bx + (bw - font.width(line)) / 2, ty, c.enabled() ? INK : DISABLED, false);
                 ty += 10;
             }
             y += h + BUTTON_GAP;
@@ -436,8 +429,8 @@ public final class WayshrineScreen extends Screen {
         if (status.lit() && tab == TAB_PROGRESS) progressTooltip(graphics, mouseX, mouseY);
         int hoveredTab = tabAt(mouseX, mouseY);
         if (hoveredTab >= 0) {
-            graphics.setTooltipForNextFrame(font, List.of(Component.translatable(
-                    "screen.agartha.wayshrine.tab." + TAB_NAMES[hoveredTab])), Optional.empty(), mouseX, mouseY);
+            graphics.renderComponentTooltip(font, List.of(Component.translatable(
+                "screen.agartha.wayshrine.tab." + TAB_NAMES[hoveredTab])), mouseX, mouseY);
         }
     }
 
@@ -451,7 +444,7 @@ public final class WayshrineScreen extends Screen {
     /** How far the body is scrolled, and the most it can be; its visible band on screen. */
     private int scroll, maxScroll, viewTop, viewBottom;
 
-    private int tallestPanel(GuiGraphicsExtractor graphics) {
+    private int tallestPanel(GuiGraphics graphics) {
         int tallest = panelHeight(graphics, tab);
         if (status.lit()) for (int t = 0; t < TABS; t++) tallest = Math.max(tallest, panelHeight(graphics, t));
         return tallest;
@@ -472,7 +465,7 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** The panel's height on the given tab: header, body and that tab's choices. */
-    private int panelHeight(GuiGraphicsExtractor graphics, int measured) {
+    private int panelHeight(GuiGraphics graphics, int measured) {
         int was = tab;
         tab = measured;
         int bodyHeight = body(graphics, 0, 0, false, mouseX, mouseY);
@@ -492,15 +485,15 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** Draws the unselected tabs (behind the panel) or the selected one (over its edge). */
-    private void drawTabs(GuiGraphicsExtractor graphics, boolean selected) {
+    private void drawTabs(GuiGraphics graphics, boolean selected) {
         for (int t = 0; t < TABS; t++) {
             boolean isSelected = t == tab;
             if (isSelected != selected) continue;
             int x = tabX(t), y = tabY() + (isSelected ? 0 : 2);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, isSelected ? TAB_SELECTED : TAB, x, y, 0, 0,
-                    TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TAB_ICONS[t],
-                    x + (TAB_WIDTH - 16) / 2, y + 4, 16, 16, isSelected ? 1F : 0.6F);
+            GuiTextures.blit(graphics, isSelected ? TAB_SELECTED : TAB, x, y,
+                    TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
+                blitSpriteAlpha(graphics, TAB_ICONS[t], x + (TAB_WIDTH - 16) / 2, y + 4, 16, 16,
+                    isSelected ? 1F : 0.6F);
         }
     }
 
@@ -528,7 +521,7 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** Lays out (and, if {@code draw}, draws) the header and body from {@code top}; returns its height. */
-    private int body(GuiGraphicsExtractor graphics, int x0, int top, boolean draw, int mouseX, int mouseY) {
+    private int body(GuiGraphics graphics, int x0, int top, boolean draw, int mouseX, int mouseY) {
         int inner = WIDTH - 2 * PAD;
         int left = x0 + PAD;
         int y = top;
@@ -536,20 +529,20 @@ public final class WayshrineScreen extends Screen {
         // Header: the shrine in the portrait frame, its name and state; one line when compact.
         if (compact) {
             if (draw) {
-                graphics.text(font, title, left, y, INK, false);
+                graphics.drawString(font, title, left, y, INK, false);
                 Component state = stateLine();
-                graphics.text(font, state, left + inner - font.width(state), y, status.lit() ? KINDLED : MUTED, false);
+                graphics.drawString(font, state, left + inner - font.width(state), y, status.lit() ? KINDLED : MUTED, false);
             }
             y += 12;
         } else if (draw) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PORTRAIT, left, y, 40, 40);
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(left + 4, y + 4);
-            graphics.pose().scale(2F, 2F);
-            graphics.fakeItem(new ItemStack(AgarthaMagic.WAYSHRINE_ITEM.get()), 0, 0);
-            graphics.pose().popMatrix();
-            graphics.text(font, title, left + 48, y + 8, INK, false);
-            graphics.text(font, stateLine(), left + 48, y + 22, status.lit() ? KINDLED : MUTED, false);
+            graphics.blitSprite(PORTRAIT, left, y, 40, 40);
+            graphics.pose().pushPose();
+            graphics.pose().translate(left + 4, y + 4, 0.0F);
+            graphics.pose().scale(2F, 2F, 1F);
+            graphics.renderFakeItem(new ItemStack(AgarthaMagic.WAYSHRINE_ITEM.get()), 0, 0);
+            graphics.pose().popPose();
+            graphics.drawString(font, title, left + 48, y + 8, INK, false);
+            graphics.drawString(font, stateLine(), left + 48, y + 22, status.lit() ? KINDLED : MUTED, false);
         }
         if (!compact) y += 44;
 
@@ -559,14 +552,14 @@ public final class WayshrineScreen extends Screen {
                 : "screen.agartha.wayshrine." + TAB_NAMES[tab] + ".text", VrilBalance.LESSON_ATTUNEMENT), left, y,
                 inner, MUTED, draw);
         y += 2;
-        if (draw) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DIVIDER, x0 + (WIDTH - 96) / 2, y, 96, 7);
+        if (draw) graphics.blitSprite(DIVIDER, x0 + (WIDTH - 96) / 2, y, 96, 7);
         y += 11;
 
         return (status.lit() ? kindled(graphics, left, y, inner, draw) : dormant(graphics, left, y, inner, draw,
                 mouseX, mouseY)) - top;
     }
 
-    private int kindled(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw) {
+    private int kindled(GuiGraphics graphics, int left, int y, int inner, boolean draw) {
         VrilData data = data();
         switch (tab) {
             case TAB_INSCRIBE -> { return slots(graphics, left, y, inner, draw, data); }
@@ -595,14 +588,14 @@ public final class WayshrineScreen extends Screen {
     // ---- Paths, tiers and glyphs (kindled shrine) ----
 
     /** One line per Path: its icon, name and whether it is awake (and at which tier). */
-    private int paths(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
+    private int paths(GuiGraphics graphics, int left, int y, int inner, boolean draw, VrilData data) {
         for (VrilPath path : PATHS) {
             boolean awake = data.awakened(path);
             if (draw) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("path/" + path.getSerializedName()),
-                        left, y, 16, 16, awake ? 1F : 0.6F);
-                graphics.text(font, pathName(path), left + 20, y + 1, INK, false);
-                graphics.text(font, awake ? Component.translatable("screen.agartha.wayshrine.path.tier", data.tier(path))
+                blitSpriteAlpha(graphics, sprite("path/" + path.getSerializedName()), left, y, 16, 16,
+                    awake ? 1F : 0.6F);
+                graphics.drawString(font, pathName(path), left + 20, y + 1, INK, false);
+                graphics.drawString(font, awake ? Component.translatable("screen.agartha.wayshrine.path.tier", data.tier(path))
                                 : Component.translatable("screen.agartha.wayshrine.path.dormant"),
                         left + inner - font.width(awake ? Component.translatable("screen.agartha.wayshrine.path.tier",
                                 data.tier(path)) : Component.translatable("screen.agartha.wayshrine.path.dormant")),
@@ -619,13 +612,13 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** What the player can spend, then each awakened Path's next tier and its price. */
-    private int levels(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
+    private int levels(GuiGraphics graphics, int left, int y, int inner, boolean draw, VrilData data) {
         LocalPlayer player = minecraft.player;
         int levels = player == null ? 0 : player.experienceLevel;
         if (draw) {
-            graphics.text(font, Component.translatable("screen.agartha.wayshrine.level.attunement",
+            graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.level.attunement",
                     data.availableAttunement()), left, y, INK, false);
-            graphics.text(font, Component.translatable("screen.agartha.wayshrine.level.experience", levels),
+            graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.level.experience", levels),
                     left, y + 11, INK, false);
         }
         y += 26;
@@ -635,7 +628,7 @@ public final class WayshrineScreen extends Screen {
             any = true;
             int next = data.tier(path) + 1;
             Component label;
-            Identifier icon;
+            ResourceLocation icon;
             if (next > VrilBalance.MAX_TIER) {
                 label = Component.translatable("screen.agartha.wayshrine.level.at_max", pathName(path), data.tier(path));
                 icon = SUCCESS;
@@ -644,7 +637,7 @@ public final class WayshrineScreen extends Screen {
                         VrilBalance.tierUpAttunement(next), VrilBalance.tierUpLevels(next));
                 icon = affordable(data, next) ? SUCCESS : FAILURE;
             }
-            if (draw) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("path/" + path.getSerializedName()),
+            if (draw) graphics.blitSprite(sprite("path/" + path.getSerializedName()),
                     left, y, 16, 16);
             y = checkRow(graphics, left + 18, y, inner - 18, icon, label, 0, 0, draw);
         }
@@ -655,7 +648,7 @@ public final class WayshrineScreen extends Screen {
             Component label = Component.translatable("screen.agartha.wayshrine.widen.cost",
                     VrilBalance.formatVril(data.maxVril()),
                     VrilBalance.formatVril(data.maxVril() + VrilBalance.VRIL_PER_WIDENING), cost);
-            if (draw) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("hud/vril_icon"), left, y, 16, 16);
+            if (draw) graphics.blitSprite(sprite("hud/vril_icon"), left, y, 16, 16);
             y = checkRow(graphics, left + 18, y, inner - 18, wideningAffordable(data) ? SUCCESS : FAILURE,
                     label, 0, 0, draw);
         }
@@ -665,12 +658,12 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** The glyphs the flame could choose from, then the warning that the shrine sleeps after. */
-    private int glyphs(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
+    private int glyphs(GuiGraphics graphics, int left, int y, int inner, boolean draw, VrilData data) {
         if (!data.awakened(VrilPath.NONE)) {
             return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.no_path"), left, y, inner, BAD, draw);
         }
-        List<Identifier> pool = glyphsLeft();
-        List<Identifier> next = shrineGlyphs();
+        List<ResourceLocation> pool = glyphsLeft();
+        List<ResourceLocation> next = shrineGlyphs();
         if (pool.isEmpty() || next.isEmpty()) {
             return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.glyph.none"), left, y, inner,
                     DISABLED, draw);
@@ -680,22 +673,22 @@ public final class WayshrineScreen extends Screen {
         if (draw) {
             glyphPoolTop = y;
             Optional<Registry<Glyph>> registry = minecraft.level == null ? Optional.empty()
-                    : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
+                    : minecraft.level.registryAccess().registry(VrilRegistries.GLYPH);
             int x = left;
-            for (Identifier id : pool) {
-                Glyph g = registry.map(r -> r.getValue(id)).orElse(null);
+            for (ResourceLocation id : pool) {
+                Glyph g = registry.map(r -> r.get(id)).orElse(null);
                 if (g != null) {
                     boolean castable = data.tier(g.path()) >= g.tier();
                     boolean candidate = next.contains(id);
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, g.icon(), x, y, 16, 16,
-                            candidate ? (castable ? 1F : 0.6F) : 0.3F);
+                    blitSpriteAlpha(graphics, g.icon(), x, y, 16, 16,
+                        candidate ? (castable ? 1F : 0.6F) : 0.3F);
                     if (candidate) graphics.fill(x, y + 17, x + 16, y + 18, KINDLED);
                 }
                 x += 20;
             }
         }
         y += 22;
-        if (draw) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FAILURE, left, y, 16, 16);
+        if (draw) graphics.blitSprite(FAILURE, left, y, 16, 16);
         int after = paragraph(graphics, Component.translatable("screen.agartha.wayshrine.glyph.warning"), left + 20, y + 4,
                 inner - 20, BAD, draw);
         return Math.max(after, y + ROW);
@@ -704,14 +697,14 @@ public final class WayshrineScreen extends Screen {
     /** Top of the glyph pool icons as last drawn. */
     private int glyphPoolTop = -1;
 
-    private void glyphTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void glyphTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         if (glyphPoolTop < 0 || mouseY < glyphPoolTop || mouseY >= glyphPoolTop + 16 || !inView(mouseY)) return;
-        List<Identifier> pool = glyphsLeft();
+        List<ResourceLocation> pool = glyphsLeft();
         int i = (mouseX - (panelX + PAD)) / 20;
         if (mouseX < panelX + PAD || i >= pool.size() || (mouseX - (panelX + PAD)) % 20 >= 16) return;
-        Identifier id = pool.get(i);
+        ResourceLocation id = pool.get(i);
         Glyph g = minecraft.level == null ? null
-                : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH).map(r -> r.getValue(id)).orElse(null);
+                : minecraft.level.registryAccess().registry(VrilRegistries.GLYPH).map(r -> r.get(id)).orElse(null);
         if (g == null) return;
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(Spells.glyphKey(id)).withStyle(ChatFormatting.GOLD));
@@ -723,7 +716,7 @@ public final class WayshrineScreen extends Screen {
         }
         lines.add(Component.translatable(shrineGlyphs().contains(id) ? "screen.agartha.wayshrine.glyph.next"
                 : "screen.agartha.wayshrine.glyph.later").withStyle(ChatFormatting.DARK_AQUA));
-        graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 
     // ---- Progress (kindled shrine) ----
@@ -731,16 +724,16 @@ public final class WayshrineScreen extends Screen {
     /** Glyph icons drawn on the Progress tab this frame, for their tooltips. */
     private final List<GlyphIcon> progressIcons = new ArrayList<>();
 
-    private record GlyphIcon(Identifier id, Glyph glyph, int x, int y) {}
+    private record GlyphIcon(ResourceLocation id, Glyph glyph, int x, int y) {}
 
     /** Every glyph in the game, sorted by Path and tier. */
-    private List<Map.Entry<Identifier, Glyph>> allGlyphs() {
+    private List<Map.Entry<ResourceLocation, Glyph>> allGlyphs() {
         if (minecraft.level == null) return List.of();
-        return minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH)
+        return minecraft.level.registryAccess().registry(VrilRegistries.GLYPH)
                 .map(r -> r.entrySet().stream()
-                        .map(e -> Map.entry(e.getKey().identifier(), e.getValue()))
-                        .sorted(Comparator.<Map.Entry<Identifier, Glyph>>comparingInt(e -> e.getValue().path().ordinal())
-                                .thenComparingInt(e -> e.getValue().tier())
+                .map(e -> Map.entry(e.getKey().location(), e.getValue()))
+                .sorted(Comparator.<Map.Entry<ResourceLocation, Glyph>>comparingInt(e -> e.getValue().path().ordinal())
+                    .thenComparingInt(e -> e.getValue().tier())
                                 .thenComparing(e -> e.getKey().toString()))
                         .toList())
                 .orElse(List.of());
@@ -748,7 +741,7 @@ public final class WayshrineScreen extends Screen {
 
     /** The player's whole journey: attunement and capacity, Path tiers, the glyph collection,
      *  counts of shrines kindled and nodes found, and a hint for the next step. */
-    private int progress(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
+    private int progress(GuiGraphics graphics, int left, int y, int inner, boolean draw, VrilData data) {
         // Neither attunement nor capacity has a ceiling: the first bar fills toward the next
         // widening's price, the second shows how full the well is now.
         int nextWidening = VrilBalance.wideningCost(data.widenings());
@@ -762,46 +755,46 @@ public final class WayshrineScreen extends Screen {
         for (VrilPath path : PATHS) {
             boolean awake = data.awakened(path);
             if (draw) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("path/" + path.getSerializedName()),
-                        left, y, 16, 16, awake ? 1F : 0.45F);
-                graphics.text(font, pathName(path), left + 20, y + 4, awake ? INK : DISABLED, false);
+                blitSpriteAlpha(graphics, sprite("path/" + path.getSerializedName()), left, y, 16, 16,
+                    awake ? 1F : 0.45F);
+                graphics.drawString(font, pathName(path), left + 20, y + 4, awake ? INK : DISABLED, false);
                 if (awake) {
                     for (int t = 0; t < VrilBalance.MAX_TIER; t++) {
                         int px = left + inner - (VrilBalance.MAX_TIER - t) * 9;
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, t < data.tier(path) ? PIP_FULL : PIP_EMPTY,
+                        graphics.blitSprite(t < data.tier(path) ? PIP_FULL : PIP_EMPTY,
                                 px, y + 4, 8, 8);
                     }
                 } else {
                     Component dormant = Component.translatable("screen.agartha.wayshrine.path.dormant");
-                    graphics.text(font, dormant, left + inner - font.width(dormant), y + 4, DISABLED, false);
+                    graphics.drawString(font, dormant, left + inner - font.width(dormant), y + 4, DISABLED, false);
                 }
             }
             y += ROW;
         }
         y += 2;
-        List<Map.Entry<Identifier, Glyph>> glyphs = allGlyphs();
+        List<Map.Entry<ResourceLocation, Glyph>> glyphs = allGlyphs();
         long known = glyphs.stream().filter(e -> data.glyphs().contains(e.getKey())).count();
-        if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.progress.glyphs", known,
+        if (draw) graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.progress.glyphs", known,
                 glyphs.size()), left, y, INK, false);
         y += 12;
         int perRow = Math.max(1, (inner + 4) / 20);
         for (int i = 0; i < glyphs.size(); i++) {
             int gx = left + (i % perRow) * 20, gy = y + (i / perRow) * 20;
             if (draw) {
-                Map.Entry<Identifier, Glyph> e = glyphs.get(i);
+                Map.Entry<ResourceLocation, Glyph> e = glyphs.get(i);
                 boolean has = data.glyphs().contains(e.getKey());
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, e.getValue().icon(), gx, gy, 16, 16, has ? 1F : 0.2F);
+                blitSpriteAlpha(graphics, e.getValue().icon(), gx, gy, 16, 16, has ? 1F : 0.2F);
                 progressIcons.add(new GlyphIcon(e.getKey(), e.getValue(), gx, gy));
             }
         }
         if (!glyphs.isEmpty()) y += ((glyphs.size() + perRow - 1) / perRow) * 20;
         y += 2;
         if (draw) {
-            graphics.text(font, Component.translatable("screen.agartha.wayshrine.progress.kindlings", data.kindlings()),
+            graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.progress.kindlings", data.kindlings()),
                     left, y, MUTED, false);
-            graphics.text(font, Component.translatable("screen.agartha.wayshrine.progress.nodes",
+            graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.progress.nodes",
                     data.visitedNodeCount()), left, y + 10, MUTED, false);
-            graphics.text(font, Component.translatable("screen.agartha.wayshrine.progress.corruption",
+            graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.progress.corruption",
                     Math.round(data.corruption() * 100)), left, y + 20, data.stage() > 0 ? BAD : MUTED, false);
         }
         y += 34;
@@ -831,21 +824,21 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** A label with a slim progress bar under it. */
-    private int barRow(GuiGraphicsExtractor graphics, int left, int y, int inner, Component label, float fraction,
+    private int barRow(GuiGraphics graphics, int left, int y, int inner, Component label, float fraction,
             boolean draw) {
         if (draw) {
-            graphics.text(font, label, left, y, INK, false);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_BACKGROUND, left, y + 10, inner, PROGRESS_HEIGHT);
+            graphics.drawString(font, label, left, y, INK, false);
+            graphics.blitSprite(PROGRESS_BACKGROUND, left, y + 10, inner, PROGRESS_HEIGHT);
             int filled = Math.round(inner * Math.clamp(fraction, 0F, 1F));
             if (filled > 0) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_FILL, inner, PROGRESS_HEIGHT, 0, 0,
+                graphics.blitSprite(PROGRESS_FILL, inner, PROGRESS_HEIGHT, 0, 0,
                         left, y + 10, filled, PROGRESS_HEIGHT);
             }
         }
         return y + 20;
     }
 
-    private void progressTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void progressTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         if (!inView(mouseY)) return;
         for (GlyphIcon icon : progressIcons) {
             if (mouseX < icon.x() || mouseX >= icon.x() + 16 || mouseY < icon.y() || mouseY >= icon.y() + 16) continue;
@@ -864,7 +857,7 @@ public final class WayshrineScreen extends Screen {
                 lines.add(Component.translatable("screen.agartha.wayshrine.progress.source."
                         + g.learnedFrom().getSerializedName()).withStyle(ChatFormatting.YELLOW));
             }
-            graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
             return;
         }
     }
@@ -874,7 +867,7 @@ public final class WayshrineScreen extends Screen {
     /** Top of the first slot row as last drawn; -1 when no rows are shown. */
     private int slotsTop = -1;
 
-    private int slots(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
+    private int slots(GuiGraphics graphics, int left, int y, int inner, boolean draw, VrilData data) {
         if (data.prepared().size() < 2) {
             y = paragraph(graphics, Component.translatable("screen.agartha.wayshrine.slots.none_bound"), left, y, inner,
                     BAD, draw);
@@ -882,33 +875,33 @@ public final class WayshrineScreen extends Screen {
         y += 3;
         if (draw) slotsTop = y;
         Optional<Registry<Glyph>> registry = minecraft.level == null ? Optional.empty()
-                : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
+                : minecraft.level.registryAccess().registry(VrilRegistries.GLYPH);
         boolean canSave = data.prepared().size() >= 2;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
             if (draw) {
-                List<Identifier> saved = data.slot(i);
+                List<ResourceLocation> saved = data.slot(i);
                 boolean hovered = i == slotAt(mouseX, mouseY);
-                Identifier frame = !canSave && saved.isEmpty() ? CHOICE_DISABLED
+                ResourceLocation frame = !canSave && saved.isEmpty() ? CHOICE_DISABLED
                         : hovered ? CHOICE_HOVER : CHOICE;
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, left, y, inner, SLOT_ROW);
-                graphics.text(font, String.valueOf(i + 1), left + 6, y + 4, saved.isEmpty() ? DISABLED : INK, false);
+                graphics.blitSprite(frame, left, y, inner, SLOT_ROW);
+                graphics.drawString(font, String.valueOf(i + 1), left + 6, y + 4, saved.isEmpty() ? DISABLED : INK, false);
                 if (saved.isEmpty()) {
-                    graphics.text(font, Component.translatable("screen.agartha.glyph_wheel.slot_empty"), left + 18, y + 4,
+                    graphics.drawString(font, Component.translatable("screen.agartha.glyph_wheel.slot_empty"), left + 18, y + 4,
                             DISABLED, false);
                 } else {
                     int ix = left + 17;
-                    for (Identifier id : saved) {
-                        Glyph g = registry.map(r -> r.getValue(id)).orElse(null);
-                        if (g != null) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, g.icon(), ix, y + 2, 12, 12);
+                    for (ResourceLocation id : saved) {
+                        Glyph g = registry.map(r -> r.get(id)).orElse(null);
+                        if (g != null) graphics.blitSprite(g.icon(), ix, y + 2, 12, 12);
                         ix += 14;
                     }
-                    graphics.text(font, Spells.spellName(saved), ix + 2, y + 4, INK, false);
+                    graphics.drawString(font, Spells.spellName(saved), ix + 2, y + 4, INK, false);
                 }
             }
             y += SLOT_ROW + SLOT_GAP;
         }
         y += 1;
-        if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.slots_hint"), left, y, DISABLED, false);
+        if (draw) graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.slots_hint"), left, y, DISABLED, false);
         return y + 10;
     }
 
@@ -925,27 +918,27 @@ public final class WayshrineScreen extends Screen {
 
     /** Saves the bound spell to {@code slot}. */
     private void saveSlot(int slot) {
-        List<Identifier> bound = data().prepared();
+        List<ResourceLocation> bound = data().prepared();
         if (bound.size() < 2) return;
         click();
-        ClientPacketDistributor.sendToServer(new SaveSpellPayload(slot, List.copyOf(bound)));
+        PacketDistributor.sendToServer(new SaveSpellPayload(slot, List.copyOf(bound)));
     }
 
     private void clearSlot(int slot) {
         if (data().slot(slot).isEmpty()) return;
         click();
-        ClientPacketDistributor.sendToServer(new SaveSpellPayload(slot, List.of()));
+        PacketDistributor.sendToServer(new SaveSpellPayload(slot, List.of()));
     }
 
     private void click() {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    private void slotTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void slotTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         int i = slotAt(mouseX, mouseY);
         if (i < 0) return;
         VrilData data = data();
-        List<Identifier> saved = data.slot(i);
+        List<ResourceLocation> saved = data.slot(i);
         String key = String.valueOf(i + 1);
         List<Component> lines = new ArrayList<>();
         if (!saved.isEmpty()) lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
@@ -959,10 +952,10 @@ public final class WayshrineScreen extends Screen {
         if (!saved.isEmpty()) {
             lines.add(Component.translatable("screen.agartha.wayshrine.slot.clear", key).withStyle(ChatFormatting.GRAY));
         }
-        graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 
-    private int dormant(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, int mouseX, int mouseY) {
+    private int dormant(GuiGraphics graphics, int left, int y, int inner, boolean draw, int mouseX, int mouseY) {
         if (!status.kindling()) {
             return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.no_ritual"), left, y, inner,
                     BAD, draw);
@@ -971,7 +964,7 @@ public final class WayshrineScreen extends Screen {
             return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.exhausted"), left, y, inner,
                     BAD, draw);
         }
-        if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.kindling"), left, y, INK, false);
+        if (draw) graphics.drawString(font, Component.translatable("screen.agartha.wayshrine.kindling"), left, y, INK, false);
         y += 12;
         if (status.ritualProgress() > 0F) {
             y = progressRow(graphics, left, y, inner, Component.translatable("screen.agartha.wayshrine.ritual_running"),
@@ -980,7 +973,7 @@ public final class WayshrineScreen extends Screen {
                     y + 2, inner, MUTED, draw);
         }
         List<ItemStack> offerings = status.offeringItems().stream()
-                .map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(id))).filter(s -> !s.isEmpty()).toList();
+                .map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).filter(s -> !s.isEmpty()).toList();
         MutableComponent offeringName = Component.empty();
         for (int i = 0; i < offerings.size(); i++) {
             if (i > 0) offeringName.append(" / ");
@@ -995,9 +988,9 @@ public final class WayshrineScreen extends Screen {
                 Component.translatable("screen.agartha.wayshrine.offering", offeringName), 0, 0, draw);
         for (int i = 0; draw && i < offerings.size(); i++) {
             int ix = left + inner - 16 - (offerings.size() - 1 - i) * 18;
-            graphics.fakeItem(offerings.get(i), ix, offeringY);
+            graphics.renderFakeItem(offerings.get(i), ix, offeringY);
             if (mouseX >= ix && mouseX < ix + 16 && mouseY >= offeringY && mouseY < offeringY + 16) {
-                graphics.setTooltipForNextFrame(font, offerings.get(i), mouseX, mouseY);
+                graphics.renderTooltip(font, offerings.get(i), mouseX, mouseY);
             }
         }
         if (status.candlesNeeded() > 0) {
@@ -1025,64 +1018,71 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** A status icon and label; with {@code need > 0}, pips for {@code have} of {@code need} at the right. */
-    private int checkRow(GuiGraphicsExtractor graphics, int left, int y, int inner, Identifier icon, Component label,
+    private int checkRow(GuiGraphics graphics, int left, int y, int inner, ResourceLocation icon, Component label,
             int have, int need, boolean draw) {
         if (draw) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, left, y, 16, 16);
+            graphics.blitSprite(icon, left, y, 16, 16);
             for (int i = 0; i < need; i++) {
                 int px = left + inner - (need - i) * 9;
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, i < have ? PIP_FULL : PIP_EMPTY, px, y + 4, 8, 8);
+                graphics.blitSprite(i < have ? PIP_FULL : PIP_EMPTY, px, y + 4, 8, 8);
             }
         }
         // The label wraps beside the icon, clear of the pips, and the row grows to fit it.
         List<FormattedCharSequence> lines = font.split(label, Math.max(40, inner - 20 - need * 9 - 2));
         int ty = y + 4;
         for (FormattedCharSequence line : lines) {
-            if (draw) graphics.text(font, line, left + 20, ty, icon == FAILURE ? BAD : INK, false);
+            if (draw) graphics.drawString(font, line, left + 20, ty, icon == FAILURE ? BAD : INK, false);
             ty += 10;
         }
         return Math.max(y + ROW, ty + 2);
     }
 
-    private int meterRow(GuiGraphicsExtractor graphics, int left, int y, Identifier icon, Identifier background,
-            Identifier progress, float fraction, Component value, boolean draw) {
+    private int meterRow(GuiGraphics graphics, int left, int y, ResourceLocation icon, ResourceLocation background,
+            ResourceLocation progress, float fraction, Component value, boolean draw) {
         if (draw) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, left + 3, y + 4, 9, 9);
+            graphics.blitSprite(icon, left + 3, y + 4, 9, 9);
             int mx = left + 20;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, mx, y + 4, METER_WIDTH, METER_HEIGHT);
+            graphics.blitSprite(background, mx, y + 4, METER_WIDTH, METER_HEIGHT);
             int filled = Math.round(METER_WIDTH * Math.clamp(fraction, 0F, 1F));
             if (filled > 0) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, progress, METER_WIDTH, METER_HEIGHT, 0, 0,
+                graphics.blitSprite(progress, METER_WIDTH, METER_HEIGHT, 0, 0,
                         mx, y + 4, filled, METER_HEIGHT);
             }
-            graphics.text(font, value, mx + METER_WIDTH + 6, y + 5, INK, false);
+            graphics.drawString(font, value, mx + METER_WIDTH + 6, y + 5, INK, false);
         }
         return y + ROW;
     }
 
-    private int progressRow(GuiGraphicsExtractor graphics, int left, int y, int inner, Component label, float fraction,
+    private int progressRow(GuiGraphics graphics, int left, int y, int inner, Component label, float fraction,
             boolean draw) {
         if (draw) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PENDING, left, y, 16, 16);
-            graphics.text(font, label, left + 20, y + 4, INK, false);
+            graphics.blitSprite(PENDING, left, y, 16, 16);
+            graphics.drawString(font, label, left + 20, y + 4, INK, false);
             int px = left + inner - PROGRESS_WIDTH;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_BACKGROUND, px, y + 5, PROGRESS_WIDTH,
+            graphics.blitSprite(PROGRESS_BACKGROUND, px, y + 5, PROGRESS_WIDTH,
                     PROGRESS_HEIGHT);
             int filled = Math.round(PROGRESS_WIDTH * Math.clamp(fraction, 0F, 1F));
             if (filled > 0) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_FILL, PROGRESS_WIDTH, PROGRESS_HEIGHT, 0, 0,
+                graphics.blitSprite(PROGRESS_FILL, PROGRESS_WIDTH, PROGRESS_HEIGHT, 0, 0,
                         px, y + 5, filled, PROGRESS_HEIGHT);
             }
         }
         return y + ROW;
     }
 
-    private int paragraph(GuiGraphicsExtractor graphics, Component text, int left, int y, int inner, int color,
+    private int paragraph(GuiGraphics graphics, Component text, int left, int y, int inner, int color,
             boolean draw) {
         for (FormattedCharSequence line : font.split(text, inner)) {
-            if (draw) graphics.text(font, line, left, y, color, false);
+            if (draw) graphics.drawString(font, line, left, y, color, false);
             y += 10;
         }
         return y;
+    }
+
+    private static void blitSpriteAlpha(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width,
+            int height, float alpha) {
+        graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
+        graphics.blitSprite(sprite, x, y, width, height);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

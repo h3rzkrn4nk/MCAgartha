@@ -21,7 +21,9 @@ final class ShrineValidation {
         JsonObject out = new JsonObject();
         JsonArray missing = new JsonArray();
         int checked = 0, found = 0, blocked = 0;
+        Integer row = Integer.getInteger("agartha.validate.shrine_row");
         for (int cx = -cells; cx <= cells; cx++) for (int cz = -cells; cz <= cells; cz++) {
+            if (row != null && cx != row) continue;
             Leylines.Node node = lines.node(cx, cz);
             int sx = (int) Math.floor(node.x()) + 3, sz = (int) Math.floor(node.z());
             // Generate the 5x5 chunks around the shrine so neighbours' decoration has run too.
@@ -29,7 +31,7 @@ final class ShrineValidation {
             checked++;
             int top = level.getChunk(sx >> 4, sz >> 4).getHeight(Heightmap.Types.WORLD_SURFACE, sx & 15, sz & 15) + 2;
             BlockPos at = null;
-            for (int y = top; y > level.getMinY(); y--) {
+            for (int y = top; y > level.getMinBuildHeight(); y--) {
                 if (level.getBlockState(new BlockPos(sx, y, sz)).is(AgarthaMagic.WAYSHRINE.get())) { at = new BlockPos(sx, y, sz); break; }
             }
             if (at != null) {
@@ -37,13 +39,13 @@ final class ShrineValidation {
                 if (!level.getBlockState(at.above()).isAir()) {
                     blocked++;
                     missing.add("blocked " + at.toShortString() + " under "
-                            + level.getBlockState(at.above()).getBlock().builtInRegistryHolder().key().identifier());
+                            + level.getBlockState(at.above()).getBlock().builtInRegistryHolder().key().location());
                 }
             } else {
                 StringBuilder col = new StringBuilder("missing " + sx + "," + sz + " (" + level.getBiome(new BlockPos(sx, top, sz))
-                        .unwrapKey().map(k -> k.identifier().getPath()).orElse("?") + "):");
+                        .unwrapKey().map(k -> k.location().getPath()).orElse("?") + "):");
                 for (int y = top; y > top - 8; y--) col.append(' ').append(level.getBlockState(new BlockPos(sx, y, sz))
-                        .getBlock().builtInRegistryHolder().key().identifier().getPath());
+                        .getBlock().builtInRegistryHolder().key().location().getPath());
                 missing.add(col.toString());
             }
         }

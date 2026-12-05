@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_sign",
   "key": {
-    "#": "agartha:duskwood_planks",
-    "X": "minecraft:stick"
+    "#": {
+      "item": "agartha:duskwood_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "###",

@@ -1,18 +1,18 @@
 # Agartha: The Hollow Realm
 
-NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
+Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle 9.1+, ModDevGradle. Singleplayer first.
 
-## Current State
+**Alpha 0.2.2 for Minecraft 1.21.1 is the first backport build of Agartha.** It ports the Alpha 0.2.2 development content from `alpha` commit `3b65bae`. Read the [1.21.1 release notes](docs/releases/Release%20Notes%200.2.2%20-%201.21.1.md) for content, compatibility changes and known limitations.
 
-Agartha is an **Alpha 0.2.2 development build** (`alpha-0.2.2-dev`). The current content prototype is being playtested and should be run in a fresh world. It adds a questslice of chapter 3, **The Keepers**, with Elder Ilsa, the journal, spirit deer, the Hollowed, Vael Wayshrine sites, Abandoned Vael Outposts, the Wayfarer Path, Glyph Scrolls, the Spirit Skiff, and the Vril Steed.
+Development prioritizes **Minecraft 26.1.2**. Backports will release only at larger milestones, with approximately **1–2 builds per major release phase** (Alpha, Beta, the 1.0 release, and similar milestones). Expect backports to lag behind ongoing development; this is a milestone release schedule, not a build-for-build update schedule.
 
-The main playable path is currently the Hollow Realm dimension and its traversal systems: rare Polar Maws, Crustglass entry routes, the Threshold crossing, Agartha landing areas, the Polar Compass, 56 surface and cave biomes, custom terrain, leylines, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation. Vril magic is implemented as a playtest prototype with three Paths, rituals, attunement, glyphs, shrine meditation, Vril crystals, and staged corruption.
+Use a new world for this build; the 26.1.2 version uses newer registry and save formats. See the [port notes](docs/planning/port-1.21.1-handoff.md) for conversion details and verification status.
 
-See the [changelog](CHANGELOG.md) for the current development-build details and the [detailed implementation state](#current-implementation) for known limitations and areas still under development.
+Automated testing has been performed for this backport, and core mechanics have been tested manually in Creative mode. These checks do not constitute exhaustive Survival progression or multiplayer testing.
 
 ## First run
 1. Generate the wrapper if `gradlew` is missing: `gradle wrapper --gradle-version 9.1.0`
-   (or copy it from the 26.1.1 MDK).
+   (or copy it from the 1.21.1 MDK).
 2. The baseline GeckoLib version is pinned in `gradle.properties`; fill the optional extra mod versions there only when using `-PwithExtras=true`.
 3. `./gradlew runClient` (add `-PwithExtras=true` for Sodium, FTB Quests, Jade, JEI).
 
@@ -21,11 +21,11 @@ See the [changelog](CHANGELOG.md) for the current development-build details and 
 | --- | --- |
 | `runClient` | Daily driver, vanilla renderer |
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
-| `build` | Jar named `agartha-26.1.2-<version>.jar` |
+| `build` | Jar named `agartha-1.21.1-<version>.jar` |
 
-Current version: **Alpha 0.2.2 dev** (`alpha-0.2.2-dev`), a development build of the `alpha` branch, not yet released. Latest pre-release: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`, GitHub only; [release notes](docs/releases/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current version: **Alpha 0.2.2 dev** (`alpha-0.2.2-dev`), a development build on the `1.21.1-port` branch, not yet released. Latest pre-release: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`, GitHub only; [release notes](docs/releases/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
 
-## Current Implementation
+## Current State
 
 Agartha is playable as an Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
 
@@ -85,9 +85,9 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
 | 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
-| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | Marked done, worldgen is not final yet though |
-| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, solo balance pending |
-| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | In progress: solo survival playtest and benchmark pending |
+| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | In progress |
+| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, in-game playtest and solo balance pending |
+| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Planned |
 | 6. Magic implementation | Remaining magic and progression, multiplayer, and balance | Planned |
 | 7. Structures | Planned structures, loot, and biome landmarks | Planned |
 | 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings, replacing/reworking placeholder text from phase 5 | Planned |
@@ -97,7 +97,8 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 ## Version numbering
 
-- Minecraft 26.1.2 is the current target.
+- Minecraft 26.1.2 is the primary development target; this branch is the Minecraft 1.21.1 backport.
+- Backports release only at larger milestones: approximately 1–2 builds per major release phase, such as Alpha, Beta and 1.0.
 - Pre-1.0 releases use `0.x.y` (with an optional fourth build number, as in `0.1.3.0`); jar filenames include the Minecraft version.
 - Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype (this development repo versions the `alpha` branch as 0.2.x from phase 4; the public Alpha release follows phase 5); Beta spans magic completion through narrative completion; 1.0 follows release polish.
 - Later Minecraft releases use `port/<mc-version>` branches.
@@ -189,9 +190,31 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 - Add render distance and simulation distance gradually. Custom terrain and cave systems can be more expensive than vanilla generation.
 - Use the vanilla renderer for baseline testing. Sodium and the optional extras can be added with `-PwithExtras=true`, but the full LOD stack is a separate test setup.
 - LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has not started yet.
-- Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
+- The historical performance suite uses `tools/benchmark_worldgen.sh --smoke` or `--full`. These are benchmarks, separate from functional validation, and the recorded 26.1.2 results above do not establish this backport's performance.
 - Full acceptance runs are recorded in [the benchmark history](docs/testing/Benchmark%20History.md).
 - Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
+
+### Functional validation on 1.21.1
+
+Use Java 21. The headless validator creates disposable worlds and saves commands, logs and JSON reports under `run/validation/`:
+
+```bash
+python3 tools/validate_seed.py 12345 all 2 24000 --full
+```
+
+`--full` enables functional biome, climate, cave, sapling, leyline, farming, Crustglass, structure, shrine, compass and geyser checks; it does not run benchmarks. Repeat for seeds `24680`, `37015`, `48150` and `59285`. A biome reported as not found is untested. Inspect the JSON findings as well as the process exit status. The suite freezes its compiled runtime and splits checks into separate worlds to bound memory use; only the Overworld-specific checks require normal Overworld terrain. Use `--resume /absolute/path/to/suite` to continue an interrupted suite with its original frozen build.
+
+Camera and loading-screen behaviour require a graphical client. This opt-in check uses its own disposable world and checks visible Maw descent, flip and arrival in both directions:
+
+```bash
+AGARTHA_CROSSING_CHECK="$PWD/build/port-validation/crossing-camera-check" ./gradlew runClient
+```
+
+Glyph-wheel rendering, selection and saved-spell binding can be checked at GUI scales 2 and 3:
+
+```bash
+AGARTHA_GUI_CHECK="$PWD/build/port-validation/glyph-wheel-check" ./gradlew runClient
+```
 
 ## Shaderpacks
 
@@ -203,10 +226,10 @@ In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up 
 
 ### Worldgen screenshots
 
-Run this from a graphical desktop with Java 25 to generate 24 named PNGs in `SampleScreenshots/`. The vanilla, Complementary Reimagined, and Distant Horizons plus Complementary Reimagined modes each pick eight biomes and capture them across day and night. Each mode uses its own random seed to choose and generate the biomes. The seed is recorded in its PNGs. The profiles disable Minecraft's vanilla clouds and Complementary's cloud layer while retaining Agartha's custom sky.
+Run this from a graphical desktop with Java 21 to generate 24 named PNGs in `SampleScreenshots/`. The vanilla, Complementary Reimagined, and Distant Horizons plus Complementary Reimagined modes each pick eight biomes and capture them across day and night. Each mode uses its own random seed to choose and generate the biomes. The seed is recorded in its PNGs. The profiles disable Minecraft's vanilla clouds and Complementary's cloud layer while retaining Agartha's custom sky.
 
 ```bash
-tools/sample_screenshots.py --instance /path/to/26.1.2/minecraft
+tools/sample_screenshots.py --instance /path/to/1.21.1/minecraft
 ```
 
 Use the Minecraft game directory containing the NeoForge Iris, Sodium, and Distant Horizons JARs in `mods/` and the Complementary Reimagined ZIP in `shaderpacks/`. The script starts temporary single-player clients. It waits for the chunks in view to load and for their terrain meshes to be built. The Distant Horizons profile also waits for generated terrain data within its 20-chunk radius. Use `--seed` once per selected mode to replay particular worlds, or add `--mode vanilla --only inland_jagged_peaks` for a single test capture.
@@ -225,10 +248,10 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 - `tools/feature_order.py --check` (or `--write`) keeps biome feature lists in an order compatible with vanilla. Minecraft refuses to load the dimension if two biomes list shared features in contradicting orders. Run it after editing a biome's features. It needs one Gradle build first, for the patched Minecraft JAR.
 
 ## Load a packaged test build
-1. Build with Java 25: `./gradlew build`.
-2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-alpha-0.2.2-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
-4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
+1. Build with Java 21: `./gradlew build`.
+2. Create a separate Minecraft 1.21.1 instance with NeoForge 21.1.268, and configure its launcher to use Java 21.
+3. Copy `build/libs/agartha-1.21.1-alpha-0.2.2-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+4. Install [GeckoLib 4.9.6 for NeoForge 1.21.1](https://modrinth.com/mod/geckolib/version/k7D9pAsm) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
 6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, `/agartha find leyline`, `leyline_node` or `leyline_far`, or `/agartha find polar_maw` after exploring nearby Overworld terrain.
@@ -240,13 +263,14 @@ Polar Maw candidates are chosen from the world seed so the Polar Compass can fin
 For the official launcher, use the launcher's game directory `mods` folder (typically `~/Library/Application Support/minecraft/mods` on macOS, `%AppData%\.minecraft\mods` on Windows, or `~/.minecraft/mods` on Linux). For Prism Launcher or another multi-instance launcher, use that instance's own `mods` folder.
 
 ## LOD mod support
-Distant Horizons is tested and validated with and without Complementary Reimagined shaders.
-No other LOD mod support is implemented or tested yet.
+Distant Horizons has not yet been verified on this Minecraft 1.21.1 backport. The radiant sky and seam portals have been checked with the vanilla renderer and with Iris 1.8.12, Sodium 0.6.13 and Complementary Reimagined r5.10.1.
+No LOD mod compatibility is confirmed for this backport build.
 
 
 ## Branches
-`main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
-`alpha` holds Alpha content (the Vril magic prototype) on top of `main`; its builds are published only as GitHub pre-releases (first: `alpha-0.2.1-dev`).
+`main` and `alpha` target Minecraft 26.1.2, which remains the development priority. `alpha` holds the Alpha magic and content prototypes on top of `main`; its development builds are published only as GitHub pre-releases (first: `alpha-0.2.1-dev`).
+
+`1.21.1-port` holds the first backport, Alpha 0.2.2 for Minecraft 1.21.1. Backports will receive milestone builds only, approximately 1–2 per major release phase (Alpha, Beta, 1.0, etc.). Later Minecraft ports use `port/<mc version>` branches.
 
 ## Contributing
 

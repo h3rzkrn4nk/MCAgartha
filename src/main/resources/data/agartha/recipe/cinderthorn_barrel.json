@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:cinderthorn_planks",
-    "S": "agartha:cinderthorn_slab"
+    "P": {
+      "item": "agartha:cinderthorn_planks"
+    },
+    "S": {
+      "item": "agartha:cinderthorn_slab"
+    }
   },
   "pattern": [
     "PSP",

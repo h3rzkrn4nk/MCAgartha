@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:goldenash_planks"
+    {
+      "item": "agartha:goldenash_planks"
+    }
   ],
   "result": {
     "id": "agartha:goldenash_button"

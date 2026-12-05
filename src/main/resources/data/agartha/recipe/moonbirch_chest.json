@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:moonbirch_planks"
+    "#": {
+      "item": "agartha:moonbirch_planks"
+    }
   },
   "pattern": [
     "###",

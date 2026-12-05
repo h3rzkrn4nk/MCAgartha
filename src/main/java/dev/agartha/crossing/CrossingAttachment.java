@@ -1,8 +1,8 @@
 package dev.agartha.crossing;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import dev.agartha.compat.ValueIOSerializable;
 
 public final class CrossingAttachment implements ValueIOSerializable {
     private String returnDimension = "";

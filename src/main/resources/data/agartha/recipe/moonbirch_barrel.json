@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:moonbirch_planks",
-    "S": "agartha:moonbirch_slab"
+    "P": {
+      "item": "agartha:moonbirch_planks"
+    },
+    "S": {
+      "item": "agartha:moonbirch_slab"
+    }
   },
   "pattern": [
     "PSP",

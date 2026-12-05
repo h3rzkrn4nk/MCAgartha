@@ -8,9 +8,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.LilyPadBlock;
+import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,8 +49,8 @@ public final class IrisFoliageMaterials {
         if (block instanceof CropBlock) return block.defaultBlockState().hasProperty(BlockStateProperties.AGE_3)
                 ? Blocks.BEETROOTS : Blocks.WHEAT;
         if (block instanceof VineBlock) return Blocks.VINE;
-        if (block instanceof LilyPadBlock) return Blocks.LILY_PAD;
-        if (block instanceof FlowerBedBlock) return Blocks.PINK_PETALS;
+        if (block instanceof WaterlilyBlock) return Blocks.LILY_PAD;
+        if (block instanceof PinkPetalsBlock) return Blocks.PINK_PETALS;
         if (block instanceof BushBlock && !STATIONARY_BUSHES.contains(name)) return Blocks.DANDELION;
         return null;
     }

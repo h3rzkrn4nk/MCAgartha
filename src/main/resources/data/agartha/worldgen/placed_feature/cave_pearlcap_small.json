@@ -49,16 +49,54 @@
     {
       "type": "minecraft:random_offset",
       "xz_spread": {
-        "type": "minecraft:trapezoid",
-        "min": -3,
-        "max": 3,
-        "plateau": 0
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -3,
+            "weight": 1
+          },
+          {
+            "data": -2,
+            "weight": 2
+          },
+          {
+            "data": -1,
+            "weight": 3
+          },
+          {
+            "data": 0,
+            "weight": 4
+          },
+          {
+            "data": 1,
+            "weight": 3
+          },
+          {
+            "data": 2,
+            "weight": 2
+          },
+          {
+            "data": 3,
+            "weight": 1
+          }
+        ]
       },
       "y_spread": {
-        "type": "minecraft:trapezoid",
-        "min": -1,
-        "max": 1,
-        "plateau": 0
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -1,
+            "weight": 1
+          },
+          {
+            "data": 0,
+            "weight": 2
+          },
+          {
+            "data": 1,
+            "weight": 1
+          }
+        ]
       }
     },
     {

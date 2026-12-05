@@ -41,7 +41,7 @@ public abstract class SimpleRegionStorageProfilerMixin {
         CompletableFuture<Optional<CompoundTag>> future = cir.getReturnValue();
         if (future == null) return;
         future.whenComplete((result, error) -> WorldgenProfiler.recordDiskIoAt(
-            "read", pos.x(), pos.z(), System.nanoTime() - started, error == null
+            "read", pos.x, pos.z, System.nanoTime() - started, error == null
         ));
     }
 
@@ -68,7 +68,7 @@ public abstract class SimpleRegionStorageProfilerMixin {
         CompletableFuture<Void> future = cir.getReturnValue();
         if (future == null) return;
         future.whenComplete((result, error) -> WorldgenProfiler.recordDiskIoAt(
-            "write", pos.x(), pos.z(), System.nanoTime() - started, error == null
+            "write", pos.x, pos.z, System.nanoTime() - started, error == null
         ));
     }
 }

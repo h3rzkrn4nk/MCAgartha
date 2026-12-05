@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:goldenash_log"
+    "#": {
+      "item": "agartha:goldenash_log"
+    }
   },
   "pattern": [
     "##",

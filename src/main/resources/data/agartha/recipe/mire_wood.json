@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:mire_log"
+    "#": {
+      "item": "agartha:mire_log"
+    }
   },
   "pattern": [
     "##",

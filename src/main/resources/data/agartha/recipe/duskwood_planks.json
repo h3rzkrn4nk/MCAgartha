@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:duskwood_logs"
+    {
+      "tag": "agartha:duskwood_logs"
+    }
   ],
   "result": {
     "count": 4,

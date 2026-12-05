@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_sign",
   "key": {
-    "#": "agartha:frostpine_planks",
-    "X": "minecraft:stick"
+    "#": {
+      "item": "agartha:frostpine_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "###",

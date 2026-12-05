@@ -14,13 +14,13 @@ public final class CrossingParticleProvider {
     public static void register(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(
                 AgarthaParticles.RUNE.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
-                        new RuneParticle(level, x, y, z, xd, yd, zd, sprites, random)
+                sprites -> (type, level, x, y, z, xd, yd, zd) ->
+                        new RuneParticle(level, x, y, z, xd, yd, zd, sprites, level.random)
         );
         event.registerSpriteSet(
                 AgarthaParticles.LIGHT_SHAFT_TEAL.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
-                        new LightShaftParticle(level, x, y, z, xd, yd, zd, sprites, random)
+                sprites -> (type, level, x, y, z, xd, yd, zd) ->
+                        new LightShaftParticle(level, x, y, z, xd, yd, zd, sprites, level.random)
         );
     }
 

@@ -44,7 +44,7 @@ public final class LeylineOvergrowthFeature extends Feature<NoneFeatureConfigura
                 double s = lines.strength(x + 0.5, z + 0.5);
                 if (s < LeylineGrowth.NEAR) continue;
                 int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-                for (int y = level.getMinY() + 1; y < top; y++) {
+                for (int y = level.getMinBuildHeight() + 1; y < top; y++) {
                     if (level.getBlockState(p.set(x, y, z)).is(AgarthaBlocks.DEAD_VAEL_ROOTS.get())
                             && lacedRoots.canSurvive(level, p)) {
                         level.setBlock(p, lacedRoots, 2);
@@ -71,7 +71,8 @@ public final class LeylineOvergrowthFeature extends Feature<NoneFeatureConfigura
         }
         BlockPos at = new BlockPos(x, y, z), below = at.below();
         BlockState ground = level.getBlockState(below);
-        boolean natural = ground.is(BlockTags.SUPPORTS_VEGETATION) || ground.is(BlockTags.BASE_STONE_OVERWORLD)
+        boolean natural = ground.is(BlockTags.DIRT) || ground.is(BlockTags.MOSS_REPLACEABLE)
+            || ground.is(BlockTags.BASE_STONE_OVERWORLD)
                 || ground.is(BlockTags.SAND) || ground.is(Blocks.GRAVEL) || ground.is(Blocks.CALCITE);
         if (!natural || ground.is(VegetationGround.CUSTOM_TREE_BLOCKS) || !ground.getFluidState().isEmpty()
                 || !ground.isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) return false;

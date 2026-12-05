@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -80,7 +80,7 @@ public final class Wayshrines {
      *  left becomes an Exhausted Wayshrine instead; returns whether it did (the caller's own
      *  "needs a new offering" message would then be wrong). */
     private static boolean sleep(ServerPlayer player, BlockPos pos, BlockState state) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (exhaust(level, pos, state)) {
             player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.exhausted_now"));
             return true;
@@ -116,7 +116,7 @@ public final class Wayshrines {
 
     private static WayshrineStatusPayload status(ServerPlayer player, BlockPos pos, boolean open) {
         if (!inReach(player, pos)) return WayshrineStatusPayload.gone(pos);
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockState shrineState = WayshrineBlock.rolled(level, pos);
         boolean lit = shrineState.getValue(WayshrineBlock.LIT);
         int kindlingsLeft = WayshrineBlock.kindlingsLeft(shrineState);
@@ -138,8 +138,8 @@ public final class Wayshrines {
         OfferingBowlBlockEntity bowl = level.getBlockEntity(bowlPos) instanceof OfferingBowlBlockEntity b ? b : null;
         boolean offeringOk = bowl != null && r != null && r.offering().test(bowl.offering());
         OfferingBowlBlockEntity.Circle circle = OfferingBowlBlockEntity.circle(level, bowlPos);
-        List<Identifier> offeringItems = r == null ? List.of()
-                : r.offering().items().map(Holder::value).map(BuiltInRegistries.ITEM::getKey).limit(8).toList();
+        List<ResourceLocation> offeringItems = r == null ? List.of()
+                : java.util.Arrays.stream(r.offering().getItems()).map(net.minecraft.world.item.ItemStack::getItem).distinct().map(BuiltInRegistries.ITEM::getKey).limit(8).toList();
         boolean needsField = r != null && r.minLeyline() > 0F;
         boolean fieldOk = !needsField || VrilField.strength(level, bowlPos) >= r.minLeyline();
         return new WayshrineStatusPayload(pos, open, true, false, r != null, bowl != null, offeringOk,

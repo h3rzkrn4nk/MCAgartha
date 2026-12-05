@@ -96,7 +96,7 @@ public final class VolcanoConeDensity implements DensityFunction {
         }
         private String surfacePath(double x, double z) {
             var biome = surfaceBiome(x, z);
-            return biome == null ? "" : biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+            return biome == null ? "" : biome.unwrapKey().map(k -> k.location().getPath()).orElse("");
         }
         private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> surfaceBiome(double x, double z) {
             AgarthaBiomeSource source = AgarthaBiomeSource.latest();
@@ -116,10 +116,10 @@ public final class VolcanoConeDensity implements DensityFunction {
     private static final double[] SHRINK = {1.0, 0.75, 0.55};
     private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> VOLCANO =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha", "volcano"));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "volcano"));
     private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> EMBER_BASIN =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha", "ember_basin"));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "ember_basin"));
 
     /** The wired instance for a world's jitter noise, for the crater feature. */
     public static VolcanoConeDensity forNoise(NormalNoise noise) {
@@ -132,7 +132,7 @@ public final class VolcanoConeDensity implements DensityFunction {
 
     /** World-seeded uniform value in [0,1) from the jitter noise's fine digits. */
     private double hash(double a, double b, double c) {
-        double v = jitter.getValue(a, b, c);
+        double v = jitter.noise().getValue(a, b, c);
         double f = Math.abs(v) * 7919.0;
         return f - Math.floor(f);
     }

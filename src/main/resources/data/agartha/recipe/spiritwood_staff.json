@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "C": "agartha:vril_crystal",
-    "S": "agartha:spiritwood_log"
+    "C": {
+      "item": "agartha:vril_crystal"
+    },
+    "S": {
+      "item": "agartha:spiritwood_log"
+    }
   },
   "pattern": [
     "  C",

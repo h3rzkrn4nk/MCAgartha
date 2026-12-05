@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:pale_planks"
+    "#": {
+      "item": "agartha:pale_planks"
+    }
   },
   "pattern": [
     "#  ",

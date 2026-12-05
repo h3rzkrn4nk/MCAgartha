@@ -15,11 +15,10 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
@@ -28,16 +27,16 @@ import net.minecraft.world.entity.HumanoidArm;
  * sweep; and the faint corruption overlay while Touched.
  */
 final class VrilHud {
-    private static final Identifier VRIL_BACKGROUND = sprite("hud/vril_meter_background");
-    private static final Identifier VRIL_PROGRESS = sprite("hud/vril_meter_progress");
-    private static final Identifier CORRUPTION_BACKGROUND = sprite("hud/corruption_meter_background");
-    private static final Identifier CORRUPTION_PROGRESS = sprite("hud/corruption_meter_progress");
-    private static final Identifier READY_FRAME = sprite("spell_state/ready_frame");
-    private static final Identifier NO_VRIL = sprite("spell_state/no_vril");
+    private static final ResourceLocation VRIL_BACKGROUND = sprite("hud/vril_meter_background");
+    private static final ResourceLocation VRIL_PROGRESS = sprite("hud/vril_meter_progress");
+    private static final ResourceLocation CORRUPTION_BACKGROUND = sprite("hud/corruption_meter_background");
+    private static final ResourceLocation CORRUPTION_PROGRESS = sprite("hud/corruption_meter_progress");
+    private static final ResourceLocation READY_FRAME = sprite("spell_state/ready_frame");
+    private static final ResourceLocation NO_VRIL = sprite("spell_state/no_vril");
     /** Stage one's screen-edge veil. ({@code corruption_overlay_1} is too faint to read at any alpha;
      *  3 and 4 are kept for the later stages.) */
-    private static final Identifier OVERLAY =
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/misc/corruption_overlay_2.png");
+    private static final ResourceLocation OVERLAY =
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/misc/corruption_overlay_2.png");
     private static final int METER_WIDTH = 81;
     private static final int METER_HEIGHT = 9;
     private static final int COOLDOWN_FRAMES = 8;
@@ -47,8 +46,8 @@ final class VrilHud {
     private VrilHud() {
     }
 
-    private static Identifier sprite(String path) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+    private static ResourceLocation sprite(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path);
     }
 
     private static VrilData data(LocalPlayer player) {
@@ -59,7 +58,7 @@ final class VrilHud {
         return minecraft.options.hideGui || minecraft.player == null || minecraft.player.isSpectator();
     }
 
-    static void renderMeters(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    static void renderMeters(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (hidden(minecraft) || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer()) return;
         VrilData data = data(minecraft.player);
@@ -79,27 +78,27 @@ final class VrilHud {
         }
     }
 
-    private static void meter(GuiGraphicsExtractor graphics, Identifier background, Identifier progress,
+    private static void meter(GuiGraphics graphics, ResourceLocation background, ResourceLocation progress,
             int x, int y, float fraction) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, x, y, METER_WIDTH, METER_HEIGHT);
+        graphics.blitSprite(background, x, y, METER_WIDTH, METER_HEIGHT);
         int filled = Math.round(METER_WIDTH * Math.clamp(fraction, 0F, 1F));
         if (filled > 0) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, progress, METER_WIDTH, METER_HEIGHT, 0, 0,
+            graphics.blitSprite(progress, METER_WIDTH, METER_HEIGHT, 0, 0,
                     x, y, filled, METER_HEIGHT);
         }
     }
 
-    static void renderPreparedSpell(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    static void renderPreparedSpell(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (hidden(minecraft) || minecraft.level == null) return;
         LocalPlayer player = minecraft.player;
         VrilData data = data(player);
         if (data.prepared().isEmpty()) return;
-        Optional<Registry<Glyph>> registry = minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
+        Optional<Registry<Glyph>> registry = minecraft.level.registryAccess().registry(VrilRegistries.GLYPH);
         if (registry.isEmpty()) return;
         List<Glyph> spell = new ArrayList<>();
-        for (Identifier id : data.prepared()) {
-            Glyph g = registry.get().getValue(id);
+        for (ResourceLocation id : data.prepared()) {
+            Glyph g = registry.get().get(id);
             if (g == null) return;
             spell.add(g);
         }
@@ -111,7 +110,7 @@ final class VrilHud {
         long remaining = data.prepared().size() < 2 ? 0L
                 : data.cooldownUntil(data.prepared().get(1)) - minecraft.level.getGameTime();
         int cooldown = SpellGrammar.cooldown(spell);
-        Identifier cooldownSprite = remaining > 0 && cooldown > 0
+        ResourceLocation cooldownSprite = remaining > 0 && cooldown > 0
                 ? sprite("spell_state/cooldown_" + Math.clamp((int) (COOLDOWN_FRAMES * remaining / cooldown), 0,
                         COOLDOWN_FRAMES - 1))
                 : null;
@@ -119,16 +118,16 @@ final class VrilHud {
                 && data.vril() + 1.0E-4F < SpellGrammar.cost(spell, dev.agartha.client.LeylineClearing.strength());
         for (int i = 0; i < spell.size(); i++) {
             int sx = x + i * SLOT;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, sx, y, SLOT, SLOT);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spell.get(i).icon(), sx + 2, y + 2, 16, 16);
+            graphics.blitSprite(READY_FRAME, sx, y, SLOT, SLOT);
+            graphics.blitSprite(spell.get(i).icon(), sx + 2, y + 2, 16, 16);
             if (cooldownSprite != null) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, cooldownSprite, sx + 2, y + 2, 16, 16);
+                graphics.blitSprite(cooldownSprite, sx + 2, y + 2, 16, 16);
             }
         }
-        if (lowVril) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, x + 2, y + 2, 16, 16);
+        if (lowVril) graphics.blitSprite(NO_VRIL, x + 2, y + 2, 16, 16);
     }
 
-    static void renderCorruptionOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    static void renderCorruptionOverlay(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui || !AgarthaConfig.corruptionEffects()
                 || !minecraft.player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
@@ -141,7 +140,8 @@ final class VrilHud {
         float pulse = 0.2F * (float) Math.sin((minecraft.player.tickCount + delta.getGameTimeDeltaPartialTick(false)) * 0.063F);
         int alpha = Math.round(255 * Math.clamp(0.5F + 0.3F * strength + pulse, 0.15F, 1F));
         int w = graphics.guiWidth(), h = graphics.guiHeight();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, OVERLAY, 0, 0, 0, 0, w, h, 256, 256, 256, 256,
-                (alpha << 24) | 0xFFFFFF);
+        graphics.setColor(1.0F, 1.0F, 1.0F, alpha / 255.0F);
+        graphics.blit(OVERLAY, 0, 0, w, h, 0.0F, 0.0F, 256, 256, 256, 256);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

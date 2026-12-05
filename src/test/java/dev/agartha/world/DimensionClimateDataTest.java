@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** The climate entries in dimension/agartha.json: well-formed, pointing at real biomes,
@@ -69,7 +69,7 @@ class DimensionClimateDataTest {
         // AgarthaBiomeSource partitions by path, so agartha:x and minecraft:x would be conflated.
         Map<String, Set<String>> namespaces = new HashMap<>();
         for (var e : entries()) {
-            Identifier id = Identifier.parse(e.biome());
+            ResourceLocation id = ResourceLocation.parse(e.biome());
             namespaces.computeIfAbsent(id.getPath(), p -> new TreeSet<>()).add(id.getNamespace());
         }
         var conflicts = namespaces.entrySet().stream().filter(x -> x.getValue().size() > 1).map(Map.Entry::getKey).toList();

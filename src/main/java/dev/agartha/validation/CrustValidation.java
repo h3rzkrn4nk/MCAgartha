@@ -7,7 +7,7 @@ import dev.agartha.crossing.AgarthaCrossing;
 import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -24,19 +24,19 @@ final class CrustValidation {
         JsonObject out = new JsonObject();
         ServerLevel overworld = server.overworld();
         ServerLevel agartha = server.getLevel(ResourceKey.create(Registries.DIMENSION,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
         // Floor of a 5 x 5 chunk area in the Overworld.
         int bedrock = 0, crustglass = 0, floorCrust = 0, floorColumns = 0;
         var pos = new BlockPos.MutableBlockPos();
         for (int cx = 20; cx < 25; cx++) for (int cz = 20; cz < 25; cz++) {
             var chunk = overworld.getChunk(cx, cz, ChunkStatus.FULL, true);
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-                for (int y = overworld.getMinY(); y < overworld.getMinY() + 6; y++) {
+                for (int y = overworld.getMinBuildHeight(); y < overworld.getMinBuildHeight() + 6; y++) {
                     var state = chunk.getBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z));
                     if (state.is(Blocks.BEDROCK)) bedrock++;
                     if (state.is(AgarthaBlocks.CRUSTGLASS)) {
                         crustglass++;
-                        if (y == overworld.getMinY()) floorCrust++;
+                        if (y == overworld.getMinBuildHeight()) floorCrust++;
                     }
                 }
                 floorColumns++;
@@ -58,7 +58,7 @@ final class CrustValidation {
                     for (int cz = (spot[1] >> 4) - 2; cz <= (spot[1] >> 4) + 2; cz++)
                         level.getChunk(cx, cz, ChunkStatus.FULL, true);
                 long start = System.nanoTime();
-                BlockPos cave = AgarthaCrossing.findCave(level, new BlockPos(spot[0], level.getMinY(), spot[1]));
+                BlockPos cave = AgarthaCrossing.findCave(level, new BlockPos(spot[0], level.getMinBuildHeight(), spot[1]));
                 JsonObject row = new JsonObject();
                 row.addProperty("from", spot[0] + "," + spot[1]);
                 row.addProperty("millis", (System.nanoTime() - start) / 1_000_000);
@@ -67,7 +67,7 @@ final class CrustValidation {
                 } else {
                     row.addProperty("found", true);
                     row.addProperty("at", cave.getX() + "," + cave.getY() + "," + cave.getZ());
-                    row.addProperty("floor", level.getBlockState(cave.below()).getBlock().builtInRegistryHolder().key().identifier().toString());
+                    row.addProperty("floor", level.getBlockState(cave.below()).getBlock().builtInRegistryHolder().key().location().toString());
                     int air = 0;
                     boolean fluid = false;
                     for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = -1; dy <= 2; dy++) {
@@ -81,7 +81,7 @@ final class CrustValidation {
                 }
                 caves.add(row);
             }
-            out.add(level.dimension().identifier().getPath() + "_caves", caves);
+            out.add(level.dimension().location().getPath() + "_caves", caves);
         }
         return out;
     }

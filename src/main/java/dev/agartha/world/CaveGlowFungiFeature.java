@@ -4,7 +4,7 @@ import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.biome.Biome;
@@ -18,11 +18,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class CaveGlowFungiFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<Biome> AZURE_CAVERNS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "azure_caverns")
+            ResourceLocation.fromNamespaceAndPath("agartha", "azure_caverns")
     );
     private static final ResourceKey<Biome> UNDERSTORY = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "understory")
+            ResourceLocation.fromNamespaceAndPath("agartha", "understory")
     );
 
     public CaveGlowFungiFeature(com.mojang.serialization.Codec<NoneFeatureConfiguration> codec) {
@@ -52,7 +52,7 @@ public final class CaveGlowFungiFeature extends Feature<NoneFeatureConfiguration
 
             for (int offset = 0; offset <= 12; offset++) {
                 int y = startY - offset;
-                if (y <= level.getMinY() + 1) {
+                if (y <= level.getMinBuildHeight() + 1) {
                     break;
                 }
 

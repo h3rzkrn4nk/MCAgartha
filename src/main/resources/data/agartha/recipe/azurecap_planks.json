@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:azurecap_logs"
+    {
+      "tag": "agartha:azurecap_logs"
+    }
   ],
   "result": {
     "count": 4,

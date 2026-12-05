@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:dreamcap_log"
+    "#": {
+      "item": "agartha:dreamcap_log"
+    }
   },
   "pattern": [
     "##",

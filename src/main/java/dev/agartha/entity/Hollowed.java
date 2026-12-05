@@ -1,11 +1,11 @@
 package dev.agartha.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilData;
@@ -30,7 +30,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * The Hollowed (design §10): Vael emptied by the Hollowing. Hostile and drawn to Vril: one senses a
@@ -79,8 +79,8 @@ public final class Hollowed extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
-        boolean hit = super.doHurtTarget(level, target);
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
         if (hit) {
             triggerAnim("attack", "swing");
             if (target instanceof ServerPlayer player && !player.getAbilities().instabuild) {
@@ -145,9 +145,9 @@ public final class Hollowed extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<Hollowed>("move", 4,
+        controllers.add(new AnimationController<Hollowed>(this, "move", 4,
                 test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
-        controllers.add(new AnimationController<Hollowed>("attack", 2, test -> com.geckolib.animation.object.PlayState.STOP)
+        controllers.add(new AnimationController<Hollowed>(this, "attack", 2, test -> software.bernie.geckolib.animation.PlayState.STOP)
                 .triggerableAnim("swing", ATTACK));
     }
 

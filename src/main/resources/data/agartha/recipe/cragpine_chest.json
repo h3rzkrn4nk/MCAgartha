@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:cragpine_planks"
+    "#": {
+      "item": "agartha:cragpine_planks"
+    }
   },
   "pattern": [
     "###",

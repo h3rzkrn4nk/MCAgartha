@@ -22,7 +22,7 @@ BASELINE = "338ece330bbdbbd9202bbff1e98668afcce0af1a"
 SEEDS = [12345, 24680, 37015]
 FLAGS = ["-Xms4G", "-Xmx4G", "-XX:ActiveProcessorCount=4", "-Djava.awt.headless=true",
          "-Dfile.encoding=UTF-8", "-Duser.country=US", "-Duser.language=en", "-Duser.variant",
-         "--sun-misc-unsafe-memory-access=allow", "--enable-native-access=ALL-UNNAMED",
+         "--enable-native-access=ALL-UNNAMED",
          "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
          "--add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming"]
 EXPORT_TASK = """
@@ -51,22 +51,35 @@ def get_json(url):
         return json.load(response)
 
 
+MINECRAFT_VERSION = "1.21.1"
+NEOFORGE_VERSION = "21.1.268"
+JAVA_MAJOR = "21"
+
+
 def vanilla_jar(out):
+    """The official server and its Mojang mappings: the 1.21.1 server is obfuscated, and the
+    agent maps the workload's Mojang names through server.txt."""
     manifest = get_json("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
-    entry = next(v for v in manifest["versions"] if v["id"] == "26.1.2")
+    entry = next(v for v in manifest["versions"] if v["id"] == MINECRAFT_VERSION)
     version = get_json(entry["url"])
     download = version["downloads"]["server"]
     supplied = os.environ.get("VANILLA_SERVER_JAR")
-    jar = Path(supplied).resolve() if supplied else out / "minecraft_server.26.1.2.jar"
+    jar = Path(supplied).resolve() if supplied else out / f"minecraft_server.{MINECRAFT_VERSION}.jar"
     if not supplied:
         with urllib.request.urlopen(download["url"], timeout=120) as response, jar.open("wb") as stream:
             shutil.copyfileobj(response, stream)
     if digest(jar, "sha1") != download["sha1"]:
-        raise ValueError("Vanilla server does not match Mojang's pinned 26.1.2 SHA-1")
+        raise ValueError(f"Vanilla server does not match Mojang's pinned {MINECRAFT_VERSION} SHA-1")
+    mappings_download = version["downloads"]["server_mappings"]
+    mappings = out / f"server-mappings.{MINECRAFT_VERSION}.txt"
+    with urllib.request.urlopen(mappings_download["url"], timeout=120) as response, mappings.open("wb") as stream:
+        shutil.copyfileobj(response, stream)
+    if digest(mappings, "sha1") != mappings_download["sha1"]:
+        raise ValueError(f"Server mappings do not match Mojang's pinned {MINECRAFT_VERSION} SHA-1")
     (out / "vanilla-version.json").write_text(json.dumps(version, indent=2))
-    return jar, {"minecraft_version": "26.1.2", "neoforge_version": "26.1.2.129",
-                 "jar": str(jar), "sha256": digest(jar), "official_sha1": download["sha1"],
-                 "url": download["url"]}
+    return jar, mappings, {"minecraft_version": MINECRAFT_VERSION, "neoforge_version": NEOFORGE_VERSION,
+                           "jar": str(jar), "sha256": digest(jar), "official_sha1": download["sha1"],
+                           "url": download["url"], "mappings_sha1": mappings_download["sha1"]}
 
 
 def build(root, tasks, log, env):
@@ -83,6 +96,13 @@ def time_metrics(path):
         line = line.strip()
         if line.startswith("Elapsed (wall clock) time"):
             result["elapsed"] = line.split("): ", 1)[1]
+        # BSD time on macOS reports RSS in bytes; keep the report's kB unit.
+        fields = line.split()
+        if len(fields) == 2 and fields[0] in ("real", "user", "sys"):
+            key = {"real": "elapsed", "user": "user_seconds", "sys": "system_seconds"}[fields[0]]
+            result[key] = fields[1] if key == "elapsed" else float(fields[1])
+        if line.endswith("maximum resident set size") and fields[0].isdigit():
+            result["max_rss_kb"] = int(fields[0]) // 1024
         for label, key in labels.items():
             if line.startswith(label + ":"):
                 result[key] = float(line.split(":", 1)[1])
@@ -189,7 +209,8 @@ def run_server(kind, seed, repeat, out, command, env, radius, timeout, profile=F
     (base / "command.json").write_text(json.dumps(command, indent=2))
     print(f"{kind}: seed={seed}, repetition={repeat}, radius={radius}", flush=True)
     with (base / "server.log").open("w") as stream:
-        process = subprocess.Popen(["/usr/bin/time", "-v", "-o", str(base / "time.txt"), *command],
+        time_flags = ["-lp"] if platform.system() == "Darwin" else ["-v"]
+        process = subprocess.Popen(["/usr/bin/time", *time_flags, "-o", str(base / "time.txt"), *command],
                                    cwd=base, env=env, stdin=subprocess.DEVNULL, stdout=stream,
                                    stderr=subprocess.STDOUT, start_new_session=True)
         try:
@@ -238,8 +259,8 @@ def write_record(out, summary):
              f"Commit: `{environment['commit']}`; historical replay: `{BASELINE}`.",
              "Working tree status and exact source SHA-256 inventory: [environment.json](../" +
              str(out.relative_to(ROOT)) + "/environment.json). Current work is an uncommitted development candidate.",
-             "Official Minecraft 26.1.2 server SHA-256: `" + environment["versions"]["sha256"] + "`.",
-             "NeoForge 26.1.2.129; Java: `" + environment["java_version"].splitlines()[0] + "`.",
+             f"Official Minecraft {MINECRAFT_VERSION} server SHA-256: `" + environment["versions"]["sha256"] + "`.",
+             f"NeoForge {NEOFORGE_VERSION}; Java: `" + environment["java_version"].splitlines()[0] + "`.",
              "JVM flags: `" + " ".join(FLAGS) + "`; CPU affinity: `" + str(environment["affinity"]) + "`.",
              "CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.",
              "Warmup center (4096,4096); measured center (8192,4096); " +
@@ -306,24 +327,32 @@ def main():
         env.pop(name, None)
     java = shutil.which("java", path=str(Path(env["JAVA_HOME"]) / "bin") if env.get("JAVA_HOME") else None)
     if not java:
-        raise RuntimeError("Java 25 required; set JAVA_HOME or PATH")
+        raise RuntimeError(f"Java {JAVA_MAJOR} required; set JAVA_HOME or PATH")
     java_version = subprocess.check_output([java, "-version"], stderr=subprocess.STDOUT, text=True)
-    if 'version "25' not in java_version:
-        raise RuntimeError(f"Java 25 required: {java_version}")
+    if f'version "{JAVA_MAJOR}' not in java_version:
+        raise RuntimeError(f"Java {JAVA_MAJOR} required: {java_version}")
     env["JAVA_HOME"] = str(Path(java).resolve().parent.parent)
     env["PATH"] = str(Path(java).parent) + os.pathsep + env["PATH"]
     env["LC_ALL"] = "C"
-    affinity = sorted(os.sched_getaffinity(0))[:4]
-    os.sched_setaffinity(0, affinity)
+    affinity = None
+    if hasattr(os, "sched_getaffinity"):
+        affinity = sorted(os.sched_getaffinity(0))[:4]
+        os.sched_setaffinity(0, affinity)
+    elif args.full:
+        raise RuntimeError("Full acceptance runs require Linux CPU affinity; use --smoke or --diagnostic on macOS")
     if not Path("/usr/bin/time").is_file():
-        raise RuntimeError("GNU /usr/bin/time required")
-    jar, version = vanilla_jar(out)
+        raise RuntimeError("/usr/bin/time required")
+    jar, mappings, version = vanilla_jar(out)
     environment = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                    "historical_commit": BASELINE, "git_status": subprocess.check_output(
                        ["git", "status", "--short"], cwd=ROOT, text=True),
-                   "os": platform.platform(), "cpu": Path("/proc/cpuinfo").read_text(),
-                   "ram": Path("/proc/meminfo").read_text(), "affinity": affinity,
-                   "disk": subprocess.check_output(["df", "-T", str(out)], text=True),
+                   "os": platform.platform(),
+                   "cpu": Path("/proc/cpuinfo").read_text() if Path("/proc/cpuinfo").exists() else
+                       subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
+                   "ram": Path("/proc/meminfo").read_text() if Path("/proc/meminfo").exists() else
+                       subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip(),
+                   "affinity": affinity,
+                   "disk": subprocess.check_output(["df", "-k", str(out)], text=True),
                    "java_version": java_version, "jvm_flags": FLAGS, "versions": version,
                    "cache_policy": "New process and new world per run; OS page cache retained consistently. "
                        "Measured region checked unloaded; centers 4096 chunks apart; no existing worlds.",
@@ -350,7 +379,7 @@ def main():
         ([12345], 1, 16) if args.diagnostic else (SEEDS, args.repetitions, 16))
     rows = []
     def suite(kind, command, first_only=False):
-        # Gradle toolchain discovery can select another installed Java 25. Pin the
+        # Gradle toolchain discovery can select another installed Java. Pin the
         # measured runtime to the same executable used for the vanilla baseline.
         command = [java, *command[1:]]
         for seed in seeds:
@@ -363,7 +392,7 @@ def main():
                     return
                 if first_only:
                     return
-    vanilla_command = [java, f"-javaagent:{agent}", "-jar", str(jar), "--nogui"]
+    vanilla_command = [java, f"-javaagent:{agent}={mappings}", "-jar", str(jar), "--nogui"]
     suite("vanilla", vanilla_command, first_only=True)
     build_env = dict(env, AGARTHA_BENCHMARK="true", AGARTHA_BENCHMARK_DIR=str(out / "prepare-only"))
     build(ROOT, ["build", "prepareWorldgenBenchmark"], out / "agartha-build.log", build_env)

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:stripped_frostpine_log"
+    "#": {
+      "item": "agartha:stripped_frostpine_log"
+    }
   },
   "pattern": [
     "##",

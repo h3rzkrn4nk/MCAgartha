@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:hollowwood_planks"
+    "#": {
+      "item": "agartha:hollowwood_planks"
+    }
   },
   "pattern": [
     "###",

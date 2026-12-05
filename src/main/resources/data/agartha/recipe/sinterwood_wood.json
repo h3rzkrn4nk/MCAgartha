@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:sinterwood_log"
+    "#": {
+      "item": "agartha:sinterwood_log"
+    }
   },
   "pattern": [
     "##",

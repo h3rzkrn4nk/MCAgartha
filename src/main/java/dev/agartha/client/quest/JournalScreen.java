@@ -5,23 +5,19 @@ import dev.agartha.network.JournalPayload;
 import dev.agartha.network.JournalRequestPayload;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -32,10 +28,10 @@ import org.lwjgl.glfw.GLFW;
  * ({@link JournalPayload}) when the journal opens.
  */
 public final class JournalScreen extends Screen {
-    private static final Identifier BOOK = texture("book_spread");
-    private static final Identifier TAB = texture("tab"), TAB_SELECTED = texture("tab_selected");
-    private static final Identifier PAGE_BACK = texture("page_back"), PAGE_BACK_HOVER = texture("page_back_hover");
-    private static final Identifier PAGE_FORWARD = texture("page_forward"), PAGE_FORWARD_HOVER = texture("page_forward_hover");
+    private static final ResourceLocation BOOK = texture("book_spread");
+    private static final ResourceLocation TAB = texture("tab"), TAB_SELECTED = texture("tab_selected");
+    private static final ResourceLocation PAGE_BACK = texture("page_back"), PAGE_BACK_HOVER = texture("page_back_hover");
+    private static final ResourceLocation PAGE_FORWARD = texture("page_forward"), PAGE_FORWARD_HOVER = texture("page_forward_hover");
     private static final int BOOK_WIDTH = 292, BOOK_HEIGHT = 180;
     /** Each page's text area inside the spread. */
     private static final int PAGE_LEFT_X = 18, PAGE_RIGHT_X = 156, PAGE_TOP = 16, PAGE_WIDTH = 118, PAGE_BOTTOM = 164;
@@ -58,19 +54,19 @@ public final class JournalScreen extends Screen {
         super(Component.translatable("screen.agartha.journal"));
     }
 
-    private static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/" + name + ".png");
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/journal/" + name + ".png");
     }
 
     private static ItemStack icon(String item) {
-        return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, item))
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, item))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
     /** Opens the journal and asks the server for its entries. */
     public static void open() {
         Minecraft.getInstance().setScreen(new JournalScreen());
-        ClientPacketDistributor.sendToServer(JournalRequestPayload.INSTANCE);
+        PacketDistributor.sendToServer(JournalRequestPayload.INSTANCE);
     }
 
     /** Client handler for {@link JournalPayload}. */
@@ -142,56 +138,56 @@ public final class JournalScreen extends Screen {
     // ---- Input ----
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (dev.agartha.client.vril.VrilClient.JOURNAL.matches(event)) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (dev.agartha.client.vril.VrilClient.JOURNAL.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }
-        switch (event.key()) {
-            case GLFW.GLFW_KEY_TAB -> selectTab((tab + (event.hasShiftDown() ? TABS - 1 : 1)) % TABS);
+        switch (keyCode) {
+            case GLFW.GLFW_KEY_TAB -> selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? TABS - 1 : 1)) % TABS);
             case GLFW.GLFW_KEY_UP -> select(selected - 1);
             case GLFW.GLFW_KEY_DOWN -> select(selected + 1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> turnPage(-1);
             case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_PAGE_DOWN -> turnPage(1);
             default -> {
-                return super.keyPressed(event);
+                return super.keyPressed(keyCode, scanCode, modifiers);
             }
         }
         return true;
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
-            int hitTab = tabAt(event.x(), event.y());
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int hitTab = tabAt(mouseX, mouseY);
             if (hitTab >= 0) {
                 selectTab(hitTab);
                 return true;
             }
-            if (overBack(event.x(), event.y())) {
+            if (overBack(mouseX, mouseY)) {
                 turnPage(-1);
                 return true;
             }
-            if (overForward(event.x(), event.y())) {
+            if (overForward(mouseX, mouseY)) {
                 turnPage(1);
                 return true;
             }
-            int row = rowAt(event.x(), event.y());
+            int row = rowAt(mouseX, mouseY);
             if (row >= 0) {
                 select(row);
                 return true;
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (scrollY == 0) return false;
-        if (x >= bookX() + PAGE_RIGHT_X - 4) {
-            readScroll = Math.clamp(readScroll - (int) Math.signum(scrollY) * 2, 0, maxReadScroll());
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if (deltaY == 0) return false;
+        if (mouseX >= bookX() + PAGE_RIGHT_X - 4) {
+            readScroll = Math.clamp(readScroll - (int) Math.signum(deltaY) * 2, 0, maxReadScroll());
         } else {
-            turnPage(scrollY > 0 ? -1 : 1);
+            turnPage(deltaY > 0 ? -1 : 1);
         }
         return true;
     }
@@ -244,22 +240,22 @@ public final class JournalScreen extends Screen {
     // ---- Drawing ----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         int x = bookX(), y = bookY();
         drawTabs(graphics, false);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK, x, y, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BOOK_WIDTH, BOOK_HEIGHT);
+        graphics.blit(BOOK, x, y, 0, 0.0F, 0.0F, BOOK_WIDTH, BOOK_HEIGHT, BOOK_WIDTH, BOOK_HEIGHT);
         drawTabs(graphics, true);
         int left = x + PAGE_LEFT_X;
         heading(graphics, Component.translatable("screen.agartha.journal." + TAB_NAMES[tab]), left, y + PAGE_TOP);
         if (entries == null) {
-            graphics.text(font, Component.literal("…"), left, y + LIST_TOP, MUTED, false);
+            graphics.drawString(font, Component.literal("…"), left, y + LIST_TOP, MUTED, false);
             return;
         }
         List<JournalPayload.Entry> list = shown();
         if (list.isEmpty()) {
             for (FormattedCharSequence line : font.split(Component.translatable("screen.agartha.journal.nothing_yet"), PAGE_WIDTH)) {
-                graphics.text(font, line, left, y + LIST_TOP, MUTED, false);
+                graphics.drawString(font, line, left, y + LIST_TOP, MUTED, false);
             }
         }
         int hovered = rowAt(mouseX, mouseY);
@@ -272,34 +268,34 @@ public final class JournalScreen extends Screen {
         if (selected >= 0 && selected < list.size()) drawReading(graphics, list.get(selected), x + PAGE_RIGHT_X, y + PAGE_TOP);
         int hoveredTab = tabAt(mouseX, mouseY);
         if (hoveredTab >= 0) {
-            graphics.setTooltipForNextFrame(font, List.of(Component.translatable(
-                    "screen.agartha.journal." + TAB_NAMES[hoveredTab])), Optional.empty(), mouseX, mouseY);
+                graphics.renderTooltip(font, Component.translatable(
+                    "screen.agartha.journal." + TAB_NAMES[hoveredTab]), mouseX, mouseY);
         }
     }
 
-    private void drawTabs(GuiGraphicsExtractor graphics, boolean selectedPass) {
+    private void drawTabs(GuiGraphics graphics, boolean selectedPass) {
         for (int t = 0; t < TABS; t++) {
             boolean isSelected = t == tab;
             if (isSelected != selectedPass) continue;
             int tx = tabX(t), ty = tabY() + (isSelected ? 0 : 2);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, isSelected ? TAB_SELECTED : TAB, tx, ty, 0, 0,
-                    TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
-            graphics.item(TAB_ICONS[t], tx + (TAB_WIDTH - 16) / 2, ty + 4);
+                graphics.blit(isSelected ? TAB_SELECTED : TAB, tx, ty, TAB_WIDTH, TAB_HEIGHT,
+                    0.0F, 0.0F, TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
+                graphics.renderItem(TAB_ICONS[t], tx + (TAB_WIDTH - 16) / 2, ty + 4);
         }
     }
 
-    private void heading(GuiGraphicsExtractor graphics, Component text, int x, int y) {
+    private void heading(GuiGraphics graphics, Component text, int x, int y) {
         Component bold = text.copy().withStyle(ChatFormatting.BOLD);
-        graphics.text(font, bold, x + (PAGE_WIDTH - font.width(bold)) / 2, y, INK, false);
+        graphics.drawString(font, bold, x + (PAGE_WIDTH - font.width(bold)) / 2, y, INK, false);
     }
 
     /** One list row: icon and title (one line, cut short with an ellipsis). */
-    private void drawRow(GuiGraphicsExtractor graphics, JournalPayload.Entry entry, int x, int y, boolean isSelected,
+    private void drawRow(GuiGraphics graphics, JournalPayload.Entry entry, int x, int y, boolean isSelected,
             boolean isHovered) {
         if (isSelected || isHovered) {
             graphics.fill(x - 2, y, x + PAGE_WIDTH + 2, y + ROW_HEIGHT - 1, isSelected ? 0x303B2A18 : 0x183B2A18);
         }
-        BuiltInRegistries.ITEM.getOptional(entry.icon()).ifPresent(item -> graphics.item(new ItemStack(item), x, y + 1));
+        BuiltInRegistries.ITEM.getOptional(entry.icon()).ifPresent(item -> graphics.renderItem(new ItemStack(item), x, y + 1));
         boolean done = entry.state() == JournalPayload.Entry.DONE;
         Component title = done ? Component.literal("✔ ").append(entry.title()) : entry.title();
         List<FormattedCharSequence> lines = font.split(title, PAGE_WIDTH - 22);
@@ -308,22 +304,22 @@ public final class JournalScreen extends Screen {
                 : FormattedCharSequence.composite(font.split(title, PAGE_WIDTH - 22 - font.width("…")).get(0),
                         FormattedCharSequence.forward("…", Style.EMPTY));
         int color = entry.state() == JournalPayload.Entry.CURRENT ? GOAL : done ? MUTED : INK;
-        graphics.text(font, line, x + 20, y + 6, color, false);
+        graphics.drawString(font, line, x + 20, y + 6, color, false);
     }
 
-    private void drawArrows(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawArrows(GuiGraphics graphics, int mouseX, int mouseY) {
         int ax = bookX() + PAGE_LEFT_X, ay = bookY() + ARROW_Y;
         if (page > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, overBack(mouseX, mouseY) ? PAGE_BACK_HOVER : PAGE_BACK,
-                    ax, ay, 0, 0, ARROW_WIDTH, ARROW_HEIGHT, ARROW_WIDTH, ARROW_HEIGHT);
+                graphics.blit(overBack(mouseX, mouseY) ? PAGE_BACK_HOVER : PAGE_BACK,
+                    ax, ay, 0, 0.0F, 0.0F, ARROW_WIDTH, ARROW_HEIGHT, ARROW_WIDTH, ARROW_HEIGHT);
         }
         if (page < pages() - 1) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, overForward(mouseX, mouseY) ? PAGE_FORWARD_HOVER : PAGE_FORWARD,
-                    ax + PAGE_WIDTH - ARROW_WIDTH, ay, 0, 0, ARROW_WIDTH, ARROW_HEIGHT, ARROW_WIDTH, ARROW_HEIGHT);
+                graphics.blit(overForward(mouseX, mouseY) ? PAGE_FORWARD_HOVER : PAGE_FORWARD,
+                    ax + PAGE_WIDTH - ARROW_WIDTH, ay, 0, 0.0F, 0.0F, ARROW_WIDTH, ARROW_HEIGHT, ARROW_WIDTH, ARROW_HEIGHT);
         }
         if (pages() > 1) {
             Component count = Component.translatable("screen.agartha.journal.page", page + 1, pages());
-            graphics.text(font, count, ax + (PAGE_WIDTH - font.width(count)) / 2, ay + 3, MUTED, false);
+            graphics.drawString(font, count, ax + (PAGE_WIDTH - font.width(count)) / 2, ay + 3, MUTED, false);
         }
     }
 
@@ -370,12 +366,12 @@ public final class JournalScreen extends Screen {
         return Math.max(0, readLines(entry).size() - readCapacity(entry));
     }
 
-    private void drawReading(GuiGraphicsExtractor graphics, JournalPayload.Entry entry, int x, int y) {
-        BuiltInRegistries.ITEM.getOptional(entry.icon()).ifPresent(item -> graphics.item(new ItemStack(item), x, y));
+    private void drawReading(GuiGraphics graphics, JournalPayload.Entry entry, int x, int y) {
+        BuiltInRegistries.ITEM.getOptional(entry.icon()).ifPresent(item -> graphics.renderItem(new ItemStack(item), x, y));
         List<FormattedCharSequence> title = font.split(entry.title().copy().withStyle(ChatFormatting.BOLD), PAGE_WIDTH - 20);
         int ty = y + (title.size() == 1 ? 4 : 0);
         for (FormattedCharSequence line : title) {
-            graphics.text(font, line, x + 20, ty, INK, false);
+            graphics.drawString(font, line, x + 20, ty, INK, false);
             ty += LINE;
         }
         int top = y + readTop(entry);
@@ -386,7 +382,7 @@ public final class JournalScreen extends Screen {
         int ly = top;
         for (int i = readScroll; i < lines.size() && i < readScroll + capacity; i++) {
             ReadLine line = lines.get(i);
-            if (line.text() != null) graphics.text(font, line.text(), x, ly, line.color(), false);
+            if (line.text() != null) graphics.drawString(font, line.text(), x, ly, line.color(), false);
             ly += line.text() == null ? LINE / 2 : LINE;
         }
         if (lines.size() > capacity) {

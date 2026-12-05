@@ -1,6 +1,7 @@
 package dev.agartha.mixin;
 
 import dev.agartha.Agartha;
+import dev.agartha.world.ChunkStageTimings;
 import dev.agartha.world.WorldgenProfiler;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.level.GenerationChunkHolder;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChunkStep.class)
 public abstract class ChunkStepProfilerMixin {
-    private static final ThreadLocal<StageTiming> AGARTHA_STEP_START = new ThreadLocal<>();
+    private static final ThreadLocal<ChunkStageTimings.StepStarted> AGARTHA_STEP_START = new ThreadLocal<>();
 
     static {
         Agartha.LOGGER.info("[AgarthaWorldgen] mixin injected ChunkStepProfilerMixin");
@@ -32,10 +33,10 @@ public abstract class ChunkStepProfilerMixin {
         CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir
     ) {
         if (WorldgenProfiler.isEnabled()) {
-            AGARTHA_STEP_START.set(new StageTiming(
+            AGARTHA_STEP_START.set(new ChunkStageTimings.StepStarted(
                 System.nanoTime(),
-                input.getPos().x(),
-                input.getPos().z()
+                input.getPos().x,
+                input.getPos().z
             ));
         }
     }
@@ -50,7 +51,7 @@ public abstract class ChunkStepProfilerMixin {
         ChunkAccess input,
         CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir
     ) {
-        StageTiming timing = AGARTHA_STEP_START.get();
+        ChunkStageTimings.StepStarted timing = AGARTHA_STEP_START.get();
         AGARTHA_STEP_START.remove();
         if (!WorldgenProfiler.isEnabled() || timing == null) return;
 
@@ -83,5 +84,4 @@ public abstract class ChunkStepProfilerMixin {
         });
     }
 
-    private record StageTiming(long startedNanos, int chunkX, int chunkZ) {}
 }

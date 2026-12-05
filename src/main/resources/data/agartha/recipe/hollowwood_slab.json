@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:hollowwood_planks"
+    "#": {
+      "item": "agartha:hollowwood_planks"
+    }
   },
   "pattern": [
     "###"

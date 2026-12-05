@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:bloomwillow_planks",
-    "S": "agartha:bloomwillow_slab"
+    "P": {
+      "item": "agartha:bloomwillow_planks"
+    },
+    "S": {
+      "item": "agartha:bloomwillow_slab"
+    }
   },
   "pattern": [
     "PSP",

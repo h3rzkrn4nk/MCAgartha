@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "agartha:cloudcedar_planks"
+    "#": {
+      "item": "agartha:cloudcedar_planks"
+    }
   },
   "pattern": [
     "##",

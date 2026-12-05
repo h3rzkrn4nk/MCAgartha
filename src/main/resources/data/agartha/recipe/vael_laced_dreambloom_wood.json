@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:vael_laced_dreambloom_log"
+    "#": {
+      "item": "agartha:vael_laced_dreambloom_log"
+    }
   },
   "pattern": [
     "##",

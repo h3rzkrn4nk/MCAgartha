@@ -10,7 +10,7 @@ from benchmark_worldgen import SEEDS, benchmark_command, build_summary, evaluate
 def suite():
     return [dict(implementation=kind, seed=seed, run=run, measured_chunks=1089,
                  warmup_chunks=1089, warmup_failed_chunks=0, failed_chunks=0,
-                 chunks_per_second=100 if kind == "vanilla" else 80,
+                 chunks_per_second=100 if kind == "vanilla" else 90,
                  profiler={"stages": [{"name": "noise", "p95_ms": 19, "total_ms": 200}], "features": []})
             for kind in ("vanilla", "agartha") for seed in SEEDS for run in range(1, 4)]
 
@@ -34,6 +34,13 @@ class BenchmarkProtocolTests(unittest.TestCase):
         self.assertTrue(summary["performance_gate"]["passed"])
         self.assertNotIn("historical", summary["summary"])
         self.assertEqual(summary["incomplete_builds"]["historical"]["completed_runs"], 1)
+
+    def test_macos_time_uses_the_same_report_units(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "time.txt"
+            path.write_text("real 1.50\nuser 1.25\nsys 0.25\n2097152 maximum resident set size\n")
+            self.assertEqual(time_metrics(path), {"elapsed": "1.50", "user_seconds": 1.25,
+                                                  "system_seconds": 0.25, "max_rss_kb": 2048})
 
     def test_jvm_overrides_follow_moddev_argfile(self):
         command = benchmark_command(["java", "@vmargs.txt", "-cp", "classes", "Main"], "result.json", 0)

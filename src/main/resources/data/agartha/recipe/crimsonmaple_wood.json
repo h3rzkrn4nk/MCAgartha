@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:crimsonmaple_log"
+    "#": {
+      "item": "agartha:crimsonmaple_log"
+    }
   },
   "pattern": [
     "##",

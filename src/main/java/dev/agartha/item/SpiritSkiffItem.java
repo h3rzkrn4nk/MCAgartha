@@ -14,10 +14,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -40,44 +38,43 @@ public final class SpiritSkiffItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         HitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
-        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
+        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return InteractionResultHolder.pass(stack);
         Vec3 view = player.getViewVector(1.0F);
         List<Entity> entities = level.getEntities(player,
-                player.getBoundingBox().expandTowards(view.scale(5.0)).inflate(1.0), EntitySelector.CAN_BE_PICKED);
+                player.getBoundingBox().expandTowards(view.scale(5.0)).inflate(1.0), Entity::isPickable);
         Vec3 eye = player.getEyePosition();
         for (Entity entity : entities) {
-            if (entity.getBoundingBox().inflate(entity.getPickRadius()).contains(eye)) return InteractionResult.PASS;
+            if (entity.getBoundingBox().inflate(entity.getPickRadius()).contains(eye)) return InteractionResultHolder.pass(stack);
         }
         // The wisp answers only over water.
         if (!level.getFluidState(blockHit.getBlockPos()).is(FluidTags.WATER)) {
             if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.skiff.needs_water"));
+                serverPlayer.displayClientMessage(Component.translatable("message.agartha.skiff.needs_water"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(stack);
         }
-        SpiritSkiff skiff = AgarthaEntities.SPIRIT_SKIFF.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
-        if (skiff == null) return InteractionResult.FAIL;
+        SpiritSkiff skiff = AgarthaEntities.SPIRIT_SKIFF.get().create(level);
+        if (skiff == null) return InteractionResultHolder.fail(stack);
         skiff.setYRot(player.getYRot());
         Vec3 at = findRoom(level, skiff, hit.getLocation());
         if (at == null) {
             if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.skiff.no_room"));
+                serverPlayer.displayClientMessage(Component.translatable("message.agartha.skiff.no_room"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(stack);
         }
-        skiff.setInitialPos(at.x, at.y, at.z);
+        skiff.setPos(at.x, at.y, at.z);
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
             boolean free = serverPlayer.getAbilities().instabuild;
             VrilData data = Spells.data(serverPlayer);
             if (!free && !data.spend(VrilBalance.SKIFF_CALL_COST)) {
-                serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.skiff.no_vril"));
-                return InteractionResult.FAIL;
+                serverPlayer.displayClientMessage(Component.translatable("message.agartha.skiff.no_vril"), true);
+                return InteractionResultHolder.fail(stack);
             }
             if (!free) Spells.sync(serverPlayer);
-            EntityType.createDefaultStackConfig(serverLevel, stack, serverPlayer).accept(skiff);
             dismissOthers(serverLevel, serverPlayer);
             skiff.setOwner(serverPlayer.getUUID());
             serverLevel.addFreshEntity(skiff);
@@ -86,7 +83,7 @@ public final class SpiritSkiffItem extends Item {
             serverLevel.playSound(null, skiff.blockPosition(), SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundSource.NEUTRAL,
                     0.8F, 1.1F);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     /** How far (blocks) from where the player aims the wisp looks for open water. */
@@ -97,7 +94,7 @@ public final class SpiritSkiffItem extends Item {
      * a few blocks around it (aiming close to a shore, reeds or another boat no longer fails).
      * The Skiff floats on the water's surface there. Null if there is no room.
      */
-    private static @org.jspecify.annotations.Nullable Vec3 findRoom(Level level, SpiritSkiff skiff, Vec3 aim) {
+    private static @javax.annotation.Nullable Vec3 findRoom(Level level, SpiritSkiff skiff, Vec3 aim) {
         for (double ring : SEARCH_RINGS) {
             int steps = ring == 0.0 ? 1 : 8;
             for (int i = 0; i < steps; i++) {

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "agartha:palm_planks",
-    "X": "minecraft:book"
+    "#": {
+      "item": "agartha:palm_planks"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
   },
   "pattern": [
     "###",

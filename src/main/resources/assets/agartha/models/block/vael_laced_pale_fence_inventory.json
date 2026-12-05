@@ -616,8 +616,10 @@
         }
       },
       "__comment": "Left post",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -688,8 +690,10 @@
         }
       },
       "__comment": "Right post",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -741,8 +745,10 @@
         }
       },
       "__comment": "Top bar",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -803,8 +809,10 @@
         }
       },
       "__comment": "Top bar left",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -865,8 +873,10 @@
         }
       },
       "__comment": "Top bar right",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -918,8 +928,10 @@
         }
       },
       "__comment": "Lower bar",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -980,8 +992,10 @@
         }
       },
       "__comment": "Lower bar left",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -1042,8 +1056,10 @@
         }
       },
       "__comment": "Lower bar right",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "render_type": "minecraft:cutout_mipped"

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:glassroot_planks",
-    "S": "agartha:glassroot_slab"
+    "P": {
+      "item": "agartha:glassroot_planks"
+    },
+    "S": {
+      "item": "agartha:glassroot_slab"
+    }
   },
   "pattern": [
     "PSP",

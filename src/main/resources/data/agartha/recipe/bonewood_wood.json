@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:bonewood_log"
+    "#": {
+      "item": "agartha:bonewood_log"
+    }
   },
   "pattern": [
     "##",

@@ -10,14 +10,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -25,8 +24,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Client side of Vril magic: the glyph-wheel and journal keys, the Wayshrine dialog, HUD layers, corruption whispers, renderers, particles. */
 public final class VrilClient {
-    public static final KeyMapping.Category CATEGORY =
-            new KeyMapping.Category(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "magic"));
+    public static final String CATEGORY = "key.category.agartha.magic";
     /** Hold (or tap) to open the glyph wheel. */
     public static final KeyMapping GLYPH_WHEEL = new KeyMapping("key.agartha.glyph_wheel",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY);
@@ -53,14 +51,12 @@ public final class VrilClient {
         modBus.addListener(VrilClient::registerLayers);
         modBus.addListener(VrilClient::registerRenderers);
         modBus.addListener(VrilClient::registerParticles);
-        modBus.addListener(VrilClient::registerPayloadHandlers);
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class,
                 event -> event.register(AgarthaMagic.SATCHEL_MENU.get(), SatchelScreen::new));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CATEGORY);
         event.register(GLYPH_WHEEL);
         event.register(JOURNAL);
         for (KeyMapping key : QUICK_CAST) event.register(key);
@@ -68,19 +64,11 @@ public final class VrilClient {
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "corruption_overlay"), VrilHud::renderCorruptionOverlay);
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "corruption_overlay"), VrilHud::renderCorruptionOverlay);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_meters"), VrilHud::renderMeters);
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vril_meters"), VrilHud::renderMeters);
         event.registerAbove(VanillaGuiLayers.HOTBAR,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "prepared_spell"), VrilHud::renderPreparedSpell);
-    }
-
-    private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-        event.register(WayshrineStatusPayload.TYPE, (payload, context) -> WayshrineScreen.onStatus(payload));
-        event.register(dev.agartha.network.JournalPayload.TYPE,
-                (payload, context) -> dev.agartha.client.quest.JournalScreen.onPayload(payload));
-        event.register(dev.agartha.network.DialoguePayload.TYPE,
-                (payload, context) -> dev.agartha.client.npc.DialogueScreen.onPayload(payload));
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "prepared_spell"), VrilHud::renderPreparedSpell);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -97,8 +85,8 @@ public final class VrilClient {
     }
 
     private static void spell(RegisterParticleProvidersEvent event, SimpleParticleType type, int color, int fade) {
-        event.registerSpriteSet(type, sprites -> (t, level, x, y, z, xd, yd, zd, random) ->
-                new SpellParticle(level, x, y, z, xd, yd, zd, sprites, random, color, fade));
+        event.registerSpriteSet(type, sprites -> (t, level, x, y, z, xd, yd, zd) ->
+            new SpellParticle(level, x, y, z, xd, yd, zd, sprites, level.random, color, fade));
     }
 
     private static void tick() {
@@ -116,7 +104,7 @@ public final class VrilClient {
         for (int i = 0; i < QUICK_CAST.length; i++) {
             while (QUICK_CAST[i].consumeClick()) {
                 if (minecraft.screen == null && !player.isSpectator()) {
-                    net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                    net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                             new dev.agartha.network.QuickCastPayload(i));
                 }
             }

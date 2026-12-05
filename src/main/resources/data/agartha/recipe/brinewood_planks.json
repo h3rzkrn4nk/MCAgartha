@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:brinewood_logs"
+    {
+      "tag": "agartha:brinewood_logs"
+    }
   ],
   "result": {
     "count": 4,

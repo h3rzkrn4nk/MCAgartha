@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:hollowwood_log"
+    "#": {
+      "item": "agartha:hollowwood_log"
+    }
   },
   "pattern": [
     "##",

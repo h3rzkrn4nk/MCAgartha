@@ -3,9 +3,9 @@ package dev.agartha.vril;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import dev.agartha.compat.ValueIOSerializable;
 
 /**
  * The Wayfarer's Satchel (design §6): a Vril-bound pack stored on the player, kept on death.
@@ -26,12 +26,12 @@ public final class SatchelData implements ValueIOSerializable {
 
     @Override
     public void serialize(ValueOutput output) {
-        ContainerHelper.saveAllItems(output, items);
+        ContainerHelper.saveAllItems(output.tag, items, output.registries);
     }
 
     @Override
     public void deserialize(ValueInput input) {
         for (int i = 0; i < items.size(); i++) items.set(i, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(input, items);
+        ContainerHelper.loadAllItems(input.tag, items, input.registries);
     }
 }

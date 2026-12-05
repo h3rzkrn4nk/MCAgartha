@@ -877,13 +877,13 @@
       "sapling": "vael_laced_pale_oak_sapling"
     },
     "base_blocks": {
-      "log": "minecraft:pale_oak_log",
-      "stripped": "minecraft:stripped_pale_oak_log",
-      "wood": "minecraft:pale_oak_wood",
-      "stripped_wood": "minecraft:stripped_pale_oak_wood",
-      "leaves": "minecraft:pale_oak_leaves",
-      "sapling": "minecraft:pale_oak_sapling",
-      "planks": "minecraft:pale_oak_planks"
+      "log": "agartha:pale_log",
+      "stripped": "agartha:stripped_pale_log",
+      "wood": "agartha:pale_wood",
+      "stripped_wood": "agartha:stripped_pale_wood",
+      "leaves": "agartha:pale_leaves",
+      "sapling": "agartha:pale_sapling",
+      "planks": "agartha:pale_planks"
     },
     "tint": null
   },
@@ -901,13 +901,13 @@
       "sapling": "amber_laced_pale_oak_sapling"
     },
     "base_blocks": {
-      "log": "minecraft:pale_oak_log",
-      "stripped": "minecraft:stripped_pale_oak_log",
-      "wood": "minecraft:pale_oak_wood",
-      "stripped_wood": "minecraft:stripped_pale_oak_wood",
-      "leaves": "minecraft:pale_oak_leaves",
-      "sapling": "minecraft:pale_oak_sapling",
-      "planks": "minecraft:pale_oak_planks"
+      "log": "agartha:pale_log",
+      "stripped": "agartha:stripped_pale_log",
+      "wood": "agartha:pale_wood",
+      "stripped_wood": "agartha:stripped_pale_wood",
+      "leaves": "agartha:pale_leaves",
+      "sapling": "agartha:pale_sapling",
+      "planks": "agartha:pale_planks"
     },
     "tint": null
   }

@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "agartha:moonbirch_planks"
+    "#": {
+      "item": "agartha:moonbirch_planks"
+    }
   },
   "pattern": [
     "##",

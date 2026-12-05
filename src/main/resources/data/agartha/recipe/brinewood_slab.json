@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:brinewood_planks"
+    "#": {
+      "item": "agartha:brinewood_planks"
+    }
   },
   "pattern": [
     "###"

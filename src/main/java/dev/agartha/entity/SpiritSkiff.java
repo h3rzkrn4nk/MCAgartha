@@ -1,11 +1,11 @@
 package dev.agartha.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaMagic;
@@ -17,14 +17,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import javax.annotation.Nullable;
 
 /**
  * The Spirit Skiff (design §8): a light hull carried by a bound wisp, the reward for chapter 3.
@@ -33,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * sends any earlier Skiff of the same owner away, so a Skiff is never lost. Breaking it releases
  * the wisp and drops nothing.
  */
-public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
+public final class SpiritSkiff extends Boat implements GeoEntity {
     /** Extra pull the wisp adds each tick on water while the rower presses forward (a boat adds 0.04). */
     public static final float WISP_PULL = 0.02F;
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("misc.idle");
@@ -43,7 +45,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     private boolean forward;
 
     public SpiritSkiff(EntityType<? extends SpiritSkiff> type, Level level) {
-        super(type, level, () -> AgarthaEntities.SPIRIT_SKIFF_ITEM.get());
+        super(type, level);
     }
 
     public @Nullable UUID owner() {
@@ -55,8 +57,8 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     }
 
     @Override
-    protected double rideHeight(EntityDimensions dimensions) {
-        return dimensions.height() / 3.0F;
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+        return new Vec3(0.0, dimensions.height() / 3.0F, 0.0);
     }
 
     @Override
@@ -68,7 +70,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     @Override
     public void tick() {
         // The rower's client moves the Skiff; the wisp's pull is part of that motion.
-        if (level().isClientSide() && isLocalInstanceAuthoritative() && forward && isVehicle() && isInWater()) {
+        if (level().isClientSide() && isControlledByLocalInstance() && forward && isVehicle() && isInWater()) {
             setDeltaMovement(getDeltaMovement().add(
                     Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * WISP_PULL, 0.0, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * WISP_PULL));
         }
@@ -85,10 +87,13 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
 
     /** Broken: the wisp flies off and nothing drops. The binding calls a new Skiff. */
     @Override
-    protected void destroy(ServerLevel level, DamageSource source) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (isInvulnerableTo(source)) return false;
+        if (!(level() instanceof ServerLevel level)) return false;
         level.sendParticles(AgarthaMagic.SPELL_LIGHT.get(), getX(), getY() + 0.5, getZ(), 24, 0.6, 0.3, 0.6, 0.04);
         level.playSound(null, blockPosition(), SoundEvents.ALLAY_DEATH, SoundSource.NEUTRAL, 0.7F, 1.2F);
-        kill(level);
+        kill();
+        return true;
     }
 
     /** Whether its owner, online, has called a newer Skiff since (this one was in an unloaded chunk). */
@@ -106,14 +111,16 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
+        super.addAdditionalSaveData(tag);
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
+        super.readAdditionalSaveData(tag);
         Optional<UUID> saved = input.read("owner", UUIDUtil.CODEC);
         owner = saved.orElse(null);
     }
@@ -122,7 +129,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SpiritSkiff>("float", 0, test -> test.setAndContinue(FLOAT)));
+        controllers.add(new AnimationController<SpiritSkiff>(this, "float", 0, test -> test.setAndContinue(FLOAT)));
     }
 
     @Override

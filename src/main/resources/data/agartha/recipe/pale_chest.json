@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:pale_planks"
+    "#": {
+      "item": "agartha:pale_planks"
+    }
   },
   "pattern": [
     "###",

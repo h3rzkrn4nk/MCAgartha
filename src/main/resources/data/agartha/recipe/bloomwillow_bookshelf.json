@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "agartha:bloomwillow_planks",
-    "X": "minecraft:book"
+    "#": {
+      "item": "agartha:bloomwillow_planks"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
   },
   "pattern": [
     "###",

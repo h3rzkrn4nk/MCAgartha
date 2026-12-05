@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:brinewood_planks"
+    "#": {
+      "item": "agartha:brinewood_planks"
+    }
   },
   "pattern": [
     "###",

@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
@@ -38,7 +38,7 @@ final class BiomeTestData {
 
     /** One climate entry of the dimension's biome source: [min, max] per axis, plus offset. */
     record Entry(int index, String biome, float[][] ranges, float offset) {
-        String path() { return Identifier.parse(biome).getPath(); }
+        String path() { return ResourceLocation.parse(biome).getPath(); }
         float min(int axis) { return ranges[axis][0]; }
         float max(int axis) { return ranges[axis][1]; }
     }
@@ -69,7 +69,7 @@ final class BiomeTestData {
 
     /** A data file named by a namespaced id: {@code kind} is e.g. "worldgen/biome". Null if missing. */
     static JsonObject resolve(String kind, String id) {
-        Identifier identifier = Identifier.parse(id);
+        ResourceLocation identifier = ResourceLocation.parse(id);
         if (identifier.getNamespace().equals("minecraft")) {
             Path override = RESOURCES.resolve("data/minecraft/" + kind + "/" + identifier.getPath() + ".json");
             return Files.exists(override) ? read(override) : vanilla(kind + "/" + identifier.getPath() + ".json");
@@ -105,7 +105,7 @@ final class BiomeTestData {
 
     static synchronized Holder<Biome> holder(String id) {
         return HOLDERS.computeIfAbsent(id, key -> Holder.Reference.createStandAlone(OWNER,
-                ResourceKey.create(Registries.BIOME, Identifier.parse(key))));
+                ResourceKey.create(Registries.BIOME, ResourceLocation.parse(key))));
     }
 
     static Climate.ParameterList<Holder<Biome>> parameterList() {
@@ -122,7 +122,7 @@ final class BiomeTestData {
     }
 
     static String path(Holder<Biome> biome) {
-        return biome.unwrapKey().orElseThrow().identifier().getPath();
+        return biome.unwrapKey().orElseThrow().location().getPath();
     }
 
     static String select(double t, double h, double c, double e, double d, double w) {

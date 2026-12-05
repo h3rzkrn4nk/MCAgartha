@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:amber_laced_spiritwood_log"
+    "#": {
+      "item": "agartha:amber_laced_spiritwood_log"
+    }
   },
   "pattern": [
     "##",

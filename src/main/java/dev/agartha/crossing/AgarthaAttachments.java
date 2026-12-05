@@ -25,7 +25,7 @@ public final class AgarthaAttachments {
     public static final java.util.function.Supplier<AttachmentType<String>> ACTIVE_SKIFF =
             ATTACHMENTS.register("active_skiff", () ->
                     AttachmentType.builder(() -> "")
-                            .serialize(com.mojang.serialization.Codec.STRING.fieldOf("skiff"), s -> !s.isEmpty())
+                            .serialize(com.mojang.serialization.Codec.STRING, s -> !s.isEmpty())
                             .copyOnDeath().build());
 
     private AgarthaAttachments() {

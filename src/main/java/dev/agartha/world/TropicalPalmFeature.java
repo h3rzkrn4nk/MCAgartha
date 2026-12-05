@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
@@ -21,15 +21,15 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
     private final String saplingFamily;
     private static final ResourceKey<Biome> TROPICS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "tropics")
+            ResourceLocation.fromNamespaceAndPath("agartha", "tropics")
     );
     private static final ResourceKey<Biome> TROPICS_BEACH = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "tropics_beach")
+            ResourceLocation.fromNamespaceAndPath("agartha", "tropics_beach")
     );
     private static final ResourceKey<Biome> TROPICS_CLIFFS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "tropics_cliffs")
+            ResourceLocation.fromNamespaceAndPath("agartha", "tropics_cliffs")
     );
     private static final int[][] FROND_DIRECTIONS = {
             {1, 0}, {1, 1}, {0, 1}, {-1, 1},
@@ -89,7 +89,7 @@ public final class TropicalPalmFeature extends Feature<NoneFeatureConfiguration>
             default -> inland ? 8 + random.nextInt(8) : 5 + random.nextInt(6);
         };
         if (big) height += height / 2;
-        if (groundY + height + 3 >= level.getMaxY()) return false;
+        if (groundY + height + 3 >= level.getMaxBuildHeight()) return false;
         int[] lean = FROND_DIRECTIONS[random.nextInt(4) * 2];   // cardinal only, so logs stay face-connected
         java.util.List<BlockPos> trunk = new java.util.ArrayList<>();
         java.util.List<BlockPos> tops = new java.util.ArrayList<>();

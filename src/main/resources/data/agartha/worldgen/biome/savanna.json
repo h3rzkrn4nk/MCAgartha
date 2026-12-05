@@ -1,17 +1,18 @@
 {
-  "attributes": {
-    "minecraft:gameplay/snow_golem_melts": true,
-    "minecraft:visual/sky_color": "#6eb1ff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
   "downfall": 0.0,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": 4159204,
+    "sky_color": 7254527,
+    "fog_color": 7045501,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -75,9 +76,8 @@
       "minecraft:patch_grass_savanna",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_pumpkin"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -137,6 +137,12 @@
         "maxCount": 3,
         "minCount": 2,
         "weight": 10
+      },
+      {
+        "type": "minecraft:zombie_horse",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 5
       }
     ],
     "misc": [],
@@ -155,12 +161,6 @@
       },
       {
         "type": "minecraft:zombie_villager",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:zombie_horse",
         "maxCount": 1,
         "minCount": 1,
         "weight": 5

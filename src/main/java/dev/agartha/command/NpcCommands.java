@@ -11,12 +11,12 @@ import dev.agartha.vril.VrilField;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 
 /**
  * {@code /agartha npc ...}: debug placement of Vael NPCs. {@code place <profile>} puts one at
@@ -25,7 +25,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 final class NpcCommands {
     private static final SuggestionProvider<CommandSourceStack> PROFILES = (context, builder) ->
             SharedSuggestionProvider.suggestResource(context.getSource().registryAccess()
-                    .lookupOrThrow(NpcRegistries.PROFILE).keySet(), builder);
+                    .registryOrThrow(NpcRegistries.PROFILE).keySet(), builder);
 
     private NpcCommands() {
     }
@@ -33,23 +33,23 @@ final class NpcCommands {
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         return Commands.literal("npc")
                 .then(Commands.literal("place")
-                        .then(Commands.argument("profile", IdentifierArgument.id()).suggests(PROFILES)
-                                .executes(c -> place(c.getSource(), IdentifierArgument.getId(c, "profile")))))
+                        .then(Commands.argument("profile", ResourceLocationArgument.id()).suggests(PROFILES)
+                                .executes(c -> place(c.getSource(), ResourceLocationArgument.getId(c, "profile")))))
                 .then(Commands.literal("ilsa").executes(c -> ilsa(c.getSource())));
     }
 
-    private static int place(CommandSourceStack source, Identifier profile) throws CommandSyntaxException {
+    private static int place(CommandSourceStack source, ResourceLocation profile) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (NpcRegistries.profile(level, profile).isEmpty()) {
             source.sendFailure(Component.translatable("commands.agartha.npc.unknown", profile.toString()));
             return 0;
         }
-        VaelNpc npc = AgarthaEntities.VAEL_NPC.get().create(level, EntitySpawnReason.COMMAND);
+        VaelNpc npc = AgarthaEntities.VAEL_NPC.get().create(level);
         if (npc == null) return 0;
         npc.setProfile(profile);
-        npc.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180F, 0F);
-        npc.setHomeTo(player.blockPosition(), VaelNpc.HOME_RADIUS);
+        npc.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot() + 180F, 0F);
+        npc.restrictTo(player.blockPosition(), VaelNpc.HOME_RADIUS);
         level.addFreshEntity(npc);
         source.sendSuccess(() -> Component.translatable("commands.agartha.npc.placed", profile.toString()), true);
         return 1;
@@ -61,7 +61,7 @@ final class NpcCommands {
             source.sendFailure(Component.translatable("commands.agartha.npc.ilsa.not_agartha"));
             return 0;
         }
-        KeeperCamp.moveIlsa(player.level(), player.blockPosition());
+        KeeperCamp.moveIlsa(player.serverLevel(), player.blockPosition());
         source.sendSuccess(() -> Component.translatable("commands.agartha.npc.ilsa"), true);
         return 1;
     }

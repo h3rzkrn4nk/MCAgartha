@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "agartha:vril_crystal",
-    "P": "agartha:spiritwood_planks"
+    "C": {
+      "item": "agartha:vril_crystal"
+    },
+    "P": {
+      "item": "agartha:spiritwood_planks"
+    }
   },
   "pattern": [
     "PCP",

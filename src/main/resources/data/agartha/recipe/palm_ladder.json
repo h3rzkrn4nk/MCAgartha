@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick",
-    "P": "agartha:palm_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "agartha:palm_planks"
+    }
   },
   "pattern": [
     "# #",

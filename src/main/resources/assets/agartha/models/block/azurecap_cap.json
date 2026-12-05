@@ -40,8 +40,10 @@
           "cullface": "north"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "parent": "minecraft:block/template_single_face",

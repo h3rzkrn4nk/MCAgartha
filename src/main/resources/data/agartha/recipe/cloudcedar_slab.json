@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:cloudcedar_planks"
+    "#": {
+      "item": "agartha:cloudcedar_planks"
+    }
   },
   "pattern": [
     "###"

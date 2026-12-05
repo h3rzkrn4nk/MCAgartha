@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:frostpine_planks"
+    "#": {
+      "item": "agartha:frostpine_planks"
+    }
   },
   "pattern": [
     "###"

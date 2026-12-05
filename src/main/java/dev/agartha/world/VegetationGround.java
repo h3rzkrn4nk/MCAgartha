@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 public final class VegetationGround {
     /** Logs, leaves, caps and stems of Agartha's own trees and mushrooms (incl. bone/froglight mushrooms). */
     public static final TagKey<Block> CUSTOM_TREE_BLOCKS = TagKey.create(Registries.BLOCK,
-            Identifier.fromNamespaceAndPath("agartha", "custom_tree_blocks"));
+            ResourceLocation.fromNamespaceAndPath("agartha", "custom_tree_blocks"));
     private static final int VEGETAL = GenerationStep.Decoration.VEGETAL_DECORATION.ordinal();
     /** Decoration step currently running on this thread (-1 outside applyBiomeDecoration). */
     private static final ThreadLocal<int[]> STEP = ThreadLocal.withInitial(() -> new int[]{-1});
@@ -62,7 +62,7 @@ public final class VegetationGround {
         @Override protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos origin) {
             var level = context.getLevel();
             var p = new BlockPos.MutableBlockPos();
-            int top = Math.min(origin.getY() + height, level.getMaxY());
+            int top = Math.min(origin.getY() + height, level.getMaxBuildHeight());
             for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++)
                 for (int y = origin.getY() + 1; y <= top; y++)
                     if (isCanopy(level.getBlockState(p.set(origin.getX() + x, y, origin.getZ() + z)))) return false;

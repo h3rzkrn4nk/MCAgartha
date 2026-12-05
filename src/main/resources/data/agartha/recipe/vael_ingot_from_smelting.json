@@ -3,7 +3,9 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 1.0,
-  "ingredient": "agartha:raw_vael",
+  "ingredient": {
+    "item": "agartha:raw_vael"
+  },
   "result": {
     "id": "agartha:vael_ingot"
   },

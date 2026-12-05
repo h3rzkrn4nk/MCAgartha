@@ -1,6 +1,7 @@
 package dev.agartha.client.vril;
 
 import dev.agartha.Agartha;
+import dev.agartha.client.gui.GuiTextures;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.network.PrepareSpellPayload;
 import dev.agartha.vril.Glyph;
@@ -12,18 +13,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+import com.mojang.math.Axis;
+import org.lwjgl.glfw.GLFW;
+import javax.annotation.Nullable;
 
 /**
  * The glyph wheel (design §15.6: "a hold-to-draw glyph wheel"). Hold the key and click glyphs
@@ -37,29 +37,29 @@ import org.jspecify.annotations.Nullable;
  * ({@link WayshrineScreen}).
  */
 final class GlyphWheelScreen extends Screen {
-    private static final Identifier RING = tex("ring");
-    private static final Identifier HUB = tex("hub");
-    private static final Identifier WEDGE = tex("wedge_highlight");
-    private static final Identifier SLOT = tex("slot_normal");
-    private static final Identifier SLOT_HOVER = tex("slot_hover");
-    private static final Identifier SLOT_LOCKED = tex("slot_locked");
+    private static final ResourceLocation RING = tex("ring");
+    private static final ResourceLocation HUB = tex("hub");
+    private static final ResourceLocation WEDGE = tex("wedge_highlight");
+    private static final ResourceLocation SLOT = tex("slot_normal");
+    private static final ResourceLocation SLOT_HOVER = tex("slot_hover");
+    private static final ResourceLocation SLOT_LOCKED = tex("slot_locked");
     private static final int TEXTURE = 256;
     private static final int SEGMENTS = 12;
     /** Ring geometry in texture pixels: inner hole and outer edge radii. */
     private static final float INNER = 66F;
     private static final float OUTER = 124F;
     private static final int SLOT_SIZE = 26;
-    private static final Identifier SLOT_ROW = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_normal");
-    private static final Identifier SLOT_ROW_HOVER = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_hover");
-    private static final Identifier SLOT_ROW_EMPTY = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_disabled");
+    private static final ResourceLocation SLOT_ROW = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_normal");
+    private static final ResourceLocation SLOT_ROW_HOVER = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_hover");
+    private static final ResourceLocation SLOT_ROW_EMPTY = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "dialogue/choice_disabled");
     private static final int ROW_WIDTH = 78, ROW_HEIGHT = 18, ROW_GAP = 3, ROW_ICON = 12;
     private static final int INK = 0xFF3B2A18, INK_MUTED = 0xFF7A725F;
     /** A press shorter than this many ticks opens the wheel in tap mode. */
     private static final int TAP_TICKS = 6;
 
-    private record Option(Identifier id, Glyph glyph, boolean binds, int segment) {}
+    private record Option(ResourceLocation id, Glyph glyph, boolean binds, int segment) {}
 
-    private final List<Identifier> drawn = new ArrayList<>();
+    private final List<ResourceLocation> drawn = new ArrayList<>();
     private List<Option> options = List.of();
     private int heldTicks;
     private boolean tapMode;
@@ -68,8 +68,8 @@ final class GlyphWheelScreen extends Screen {
         super(Component.translatable("screen.agartha.glyph_wheel"));
     }
 
-    private static Identifier tex(String name) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/glyph_wheel/" + name + ".png");
+    private static ResourceLocation tex(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/gui/glyph_wheel/" + name + ".png");
     }
 
     @Override
@@ -82,14 +82,9 @@ final class GlyphWheelScreen extends Screen {
         return false;
     }
 
-    @Override
-    public boolean isInGameUi() {
-        return true;
-    }
-
     private Optional<Registry<Glyph>> registry() {
         return minecraft.level == null ? Optional.empty()
-                : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
+                : minecraft.level.registryAccess().registry(VrilRegistries.GLYPH);
     }
 
     private VrilData data() {
@@ -109,8 +104,8 @@ final class GlyphWheelScreen extends Screen {
                 : drawn.size() == 1 ? Glyph.Kind.EFFECT : Glyph.Kind.MODIFIER;
         List<Option> found = new ArrayList<>();
         if (drawn.size() < SpellGrammar.MAX_LENGTH) {
-            for (Holder.Reference<Glyph> holder : registry.get().listElements().toList()) {
-                Identifier id = holder.key().identifier();
+            for (Holder.Reference<Glyph> holder : registry.get().holders().toList()) {
+                ResourceLocation id = holder.key().location();
                 Glyph g = holder.value();
                 if (g.kind() != kind || !data.glyphs().contains(id) || drawn.contains(id)) continue;
                 boolean binds = kind != Glyph.Kind.EFFECT || g.forms().isEmpty() || g.forms().contains(drawn.get(0));
@@ -159,25 +154,25 @@ final class GlyphWheelScreen extends Screen {
     // ---- Input ----
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int slot = slotAt(event.x(), event.y());
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int slot = slotAt(mouseX, mouseY);
         if (slot >= 0) {
-            if (event.button() == 0) bindSlot(slot);
+            if (button == 0) bindSlot(slot);
             return true;
         }
-        if (event.button() == 1) {
+        if (button == 1) {
             if (!drawn.isEmpty()) {
                 drawn.remove(drawn.size() - 1);
                 rebuild();
             }
             return true;
         }
-        if (event.button() != 0) return false;
-        if (overHub(event.x(), event.y())) {
+        if (button != 0) return false;
+        if (overHub(mouseX, mouseY)) {
             confirm();
             return true;
         }
-        Option o = hovered(event.x(), event.y());
+        Option o = hovered(mouseX, mouseY);
         if (o != null && o.binds()) {
             drawn.add(o.id());
             rebuild();
@@ -186,26 +181,26 @@ final class GlyphWheelScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int digit = event.getDigit();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        int digit = keyCode == GLFW.GLFW_KEY_0 ? 10 : keyCode - GLFW.GLFW_KEY_1 + 1;
         if (digit >= 1 && digit <= VrilData.SPELL_SLOTS) {
             bindSlot(digit - 1);
             return true;
         }
-        if (VrilClient.GLYPH_WHEEL.matches(event) && tapMode) {
+        if (VrilClient.GLYPH_WHEEL.matches(keyCode, scanCode) && tapMode) {
             confirm();
             return true;
         }
-        if (event.isConfirmation()) {
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) {
             confirm();
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean keyReleased(KeyEvent event) {
-        if (VrilClient.GLYPH_WHEEL.matches(event) && !tapMode) {
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        if (VrilClient.GLYPH_WHEEL.matches(keyCode, scanCode) && !tapMode) {
             if (heldTicks < TAP_TICKS && drawn.isEmpty()) {
                 tapMode = true;
             } else {
@@ -213,16 +208,16 @@ final class GlyphWheelScreen extends Screen {
             }
             return true;
         }
-        return super.keyReleased(event);
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
     // ---- Saved spells ----
 
     /** Binds the spell saved in {@code slot} and closes the wheel. */
     private void bindSlot(int slot) {
-        List<Identifier> saved = data().slot(slot);
+        List<ResourceLocation> saved = data().slot(slot);
         if (saved.size() < 2) return;
-        ClientPacketDistributor.sendToServer(new PrepareSpellPayload(List.copyOf(saved)));
+        PacketDistributor.sendToServer(new PrepareSpellPayload(List.copyOf(saved)));
         onClose();
     }
 
@@ -246,74 +241,73 @@ final class GlyphWheelScreen extends Screen {
         return -1;
     }
 
-    private void drawSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawSlots(GuiGraphics graphics, int mouseX, int mouseY) {
         Optional<Registry<Glyph>> registry = registry();
         VrilData data = data();
         int x = slotsX(), y = slotsY();
         int hovered = slotAt(mouseX, mouseY);
-        graphics.centeredText(font, Component.translatable("screen.agartha.glyph_wheel.slots"), x + ROW_WIDTH / 2,
+        graphics.drawCenteredString(font, Component.translatable("screen.agartha.glyph_wheel.slots"), x + ROW_WIDTH / 2,
                 y - 12, 0xFFF3E7C4);
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
-            List<Identifier> saved = data.slot(i);
+            List<ResourceLocation> saved = data.slot(i);
             int ry = y + i * (ROW_HEIGHT + ROW_GAP);
-            Identifier frame = saved.isEmpty() ? SLOT_ROW_EMPTY : i == hovered ? SLOT_ROW_HOVER : SLOT_ROW;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, x, ry, ROW_WIDTH, ROW_HEIGHT);
-            graphics.text(font, String.valueOf(i + 1), x + 6, ry + 5, saved.isEmpty() ? INK_MUTED : INK, false);
+            ResourceLocation frame = saved.isEmpty() ? SLOT_ROW_EMPTY : i == hovered ? SLOT_ROW_HOVER : SLOT_ROW;
+            graphics.blitSprite(frame, x, ry, ROW_WIDTH, ROW_HEIGHT);
+            graphics.drawString(font, String.valueOf(i + 1), x + 6, ry + 5, saved.isEmpty() ? INK_MUTED : INK, false);
             if (saved.isEmpty()) {
-                graphics.text(font, Component.translatable("screen.agartha.glyph_wheel.slot_empty"), x + 18, ry + 5,
+                graphics.drawString(font, Component.translatable("screen.agartha.glyph_wheel.slot_empty"), x + 18, ry + 5,
                         INK_MUTED, false);
                 continue;
             }
             int ix = x + 17;
-            for (Identifier id : saved) {
-                Glyph g = registry.map(r -> r.getValue(id)).orElse(null);
+            for (ResourceLocation id : saved) {
+                Glyph g = registry.map(r -> r.get(id)).orElse(null);
                 if (g != null) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, g.icon(), ix, ry + 3, ROW_ICON, ROW_ICON,
-                            data.glyphs().contains(id) ? 1F : 0.35F);
+                    blitSpriteAlpha(graphics, g.icon(), ix, ry + 3, ROW_ICON, ROW_ICON,
+                        data.glyphs().contains(id) ? 1F : 0.35F);
                 }
                 ix += ROW_ICON + 2;
             }
         }
-        graphics.centeredText(font, Component.translatable("screen.agartha.glyph_wheel.slots_hint"), width / 2,
+        graphics.drawCenteredString(font, Component.translatable("screen.agartha.glyph_wheel.slots_hint"), width / 2,
                 height - 14, 0xFF9FB0AC);
         if (hovered >= 0) {
             List<Component> lines = new ArrayList<>();
-            List<Identifier> saved = data.slot(hovered);
+            List<ResourceLocation> saved = data.slot(hovered);
             String key = String.valueOf(hovered + 1);
             if (!saved.isEmpty()) {
                 lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
                 lines.add(Component.translatable("screen.agartha.glyph_wheel.slot.bind", key).withStyle(ChatFormatting.GRAY));
             }
             lines.add(Component.translatable("screen.agartha.glyph_wheel.slot.save_away").withStyle(ChatFormatting.DARK_GRAY));
-            graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 
     /** Sends a complete spell to the server; an incomplete one is dropped. */
     private void confirm() {
-        if (drawn.size() >= 2) ClientPacketDistributor.sendToServer(new PrepareSpellPayload(List.copyOf(drawn)));
+        if (drawn.size() >= 2) PacketDistributor.sendToServer(new PrepareSpellPayload(List.copyOf(drawn)));
         onClose();
     }
 
     // ---- Drawing ----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         int size = size();
         float k = scale();
         int cx = width / 2, cy = height / 2;
         int x0 = cx - size / 2, y0 = cy - size / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, RING, x0, y0, 0, 0, size, size, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
+        GuiTextures.blit(graphics, RING, x0, y0, size, size, TEXTURE, TEXTURE);
 
         Option hover = hovered(mouseX, mouseY);
         if (hover != null) {
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(cx, cy);
-            graphics.pose().rotate((float) Math.toRadians(hover.segment() * (360.0 / SEGMENTS)));
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WEDGE, -size / 2, -size / 2, 0, 0, size, size,
-                    TEXTURE, TEXTURE, TEXTURE, TEXTURE);
-            graphics.pose().popMatrix();
+            graphics.pose().pushPose();
+            graphics.pose().translate(cx, cy, 0.0F);
+            graphics.pose().mulPose(Axis.ZP.rotation((float) Math.toRadians(hover.segment() * (360.0 / SEGMENTS))));
+            GuiTextures.blit(graphics, WEDGE, -size / 2, -size / 2, size, size, TEXTURE, TEXTURE);
+            graphics.pose().popPose();
         }
 
         float slotRadius = (INNER + OUTER) / 2F * k;
@@ -321,39 +315,39 @@ final class GlyphWheelScreen extends Screen {
             double angle = Math.toRadians(o.segment() * (360.0 / SEGMENTS) - 90.0);
             int sx = cx + (int) Math.round(Math.cos(angle) * slotRadius) - SLOT_SIZE / 2;
             int sy = cy + (int) Math.round(Math.sin(angle) * slotRadius) - SLOT_SIZE / 2;
-            Identifier frame = !o.binds() ? SLOT_LOCKED : o == hover ? SLOT_HOVER : SLOT;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, frame, sx, sy, 0, 0, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, o.glyph().icon(), sx + 5, sy + 5, 16, 16,
+            ResourceLocation frame = !o.binds() ? SLOT_LOCKED : o == hover ? SLOT_HOVER : SLOT;
+            GuiTextures.blit(graphics, frame, sx, sy, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
+            blitSpriteAlpha(graphics, o.glyph().icon(), sx + 5, sy + 5, 16, 16,
                     o.binds() ? 1F : 0.35F);
         }
 
         int hub = Math.round(INNER * 2F * k * 0.95F);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, HUB, cx - hub / 2, cy - hub / 2, 0, 0, hub, hub, 64, 64, 64, 64);
+        GuiTextures.blit(graphics, HUB, cx - hub / 2, cy - hub / 2, hub, hub, 64, 64);
         drawSequence(graphics, cx, cy);
 
-        graphics.centeredText(font, stepLabel(), cx, y0 - 14, 0xFFF3E7C4);
+        graphics.drawCenteredString(font, stepLabel(), cx, y0 - 14, 0xFFF3E7C4);
         if (drawn.size() >= 2) {
-            graphics.centeredText(font, Spells.spellName(drawn), cx, y0 + size + 4, 0xFFFFE7A8);
-            graphics.centeredText(font, costLabel(),
+            graphics.drawCenteredString(font, Spells.spellName(drawn), cx, y0 + size + 4, 0xFFFFE7A8);
+            graphics.drawCenteredString(font, costLabel(),
                     cx, y0 + size + 15, 0xFFB9D2DB);
         }
         if (options.isEmpty() && drawn.isEmpty()) {
-            graphics.centeredText(font, Component.translatable("screen.agartha.glyph_wheel.none"), cx, cy + hub / 2 + 6,
+            graphics.drawCenteredString(font, Component.translatable("screen.agartha.glyph_wheel.none"), cx, cy + hub / 2 + 6,
                     0xFFB2C7C1);
         }
-        if (hover != null) graphics.setTooltipForNextFrame(font, tooltip(hover), Optional.empty(), mouseX, mouseY);
+        if (hover != null) graphics.renderComponentTooltip(font, tooltip(hover), mouseX, mouseY);
         drawSlots(graphics, mouseX, mouseY);
     }
 
-    private void drawSequence(GuiGraphicsExtractor graphics, int cx, int cy) {
+    private void drawSequence(GuiGraphics graphics, int cx, int cy) {
         Optional<Registry<Glyph>> registry = registry();
         if (registry.isEmpty() || drawn.isEmpty()) return;
         int icon = 12, gap = 2;
         int total = drawn.size() * icon + (drawn.size() - 1) * gap;
         int x = cx - total / 2;
-        for (Identifier id : drawn) {
-            Glyph g = registry.get().getValue(id);
-            if (g != null) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, g.icon(), x, cy - icon / 2, icon, icon);
+        for (ResourceLocation id : drawn) {
+            Glyph g = registry.get().get(id);
+            if (g != null) graphics.blitSprite(g.icon(), x, cy - icon / 2, icon, icon);
             x += icon + gap;
         }
     }
@@ -371,8 +365,8 @@ final class GlyphWheelScreen extends Screen {
         Optional<Registry<Glyph>> registry = registry();
         List<Glyph> spell = new ArrayList<>();
         if (registry.isEmpty()) return spell;
-        for (Identifier id : drawn) {
-            Glyph g = registry.get().getValue(id);
+        for (ResourceLocation id : drawn) {
+            Glyph g = registry.get().get(id);
             if (g != null) spell.add(g);
         }
         return spell;
@@ -397,5 +391,12 @@ final class GlyphWheelScreen extends Screen {
             lines.add(Component.translatable("screen.agartha.glyph_wheel.does_not_bind").withStyle(ChatFormatting.RED));
         }
         return lines;
+    }
+
+    private static void blitSpriteAlpha(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width,
+            int height, float alpha) {
+        graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
+        graphics.blitSprite(sprite, x, y, width, height);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

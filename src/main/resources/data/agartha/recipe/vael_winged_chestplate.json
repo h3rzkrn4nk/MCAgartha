@@ -1,8 +1,12 @@
 {
-  "type": "minecraft:crafting_transmute",
+  "type": "agartha:crafting_transmute",
   "category": "equipment",
-  "input": "agartha:vael_chestplate",
-  "material": "minecraft:elytra",
+  "input": {
+    "item": "agartha:vael_chestplate"
+  },
+  "material": {
+    "item": "minecraft:elytra"
+  },
   "result": {
     "id": "agartha:vael_winged_chestplate"
   }

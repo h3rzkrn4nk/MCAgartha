@@ -45,7 +45,7 @@ public final class FloraValidation {
                 for(int y=0;y<6;y++)straight&=l.getBlockState(origin.above(y)).is(AgarthaFlora.block("cragpine_log"));
                 row.addProperty("straight_centered_trunk",straight);
             }
-            row.addProperty("biome",l.getBiome(origin).unwrapKey().orElseThrow().identifier().toString());
+            row.addProperty("biome",l.getBiome(origin).unwrapKey().orElseThrow().location().toString());
             String[] extras={"cone","tumbleweed","thorns","mist_moss","coral_fruit","crust","shelf","stalagwood","catkin","fallen_leaf","seedpod","boulder_moss","blossom_vine","shard","shelf","ribs"};
             String extra=family+"_"+extras[i];var extraBlock=AgarthaFlora.block(extra);var extraState=extraBlock.defaultBlockState();
             BlockPos ep=origin.offset(-6,0,-6);

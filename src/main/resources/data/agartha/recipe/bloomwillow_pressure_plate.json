@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_pressure_plate",
   "key": {
-    "#": "agartha:bloomwillow_planks"
+    "#": {
+      "item": "agartha:bloomwillow_planks"
+    }
   },
   "pattern": [
     "##"

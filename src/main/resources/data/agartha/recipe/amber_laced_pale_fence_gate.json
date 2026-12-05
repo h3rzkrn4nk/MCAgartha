@@ -3,8 +3,12 @@
   "category": "redstone",
   "group": "wooden_fence_gate",
   "key": {
-    "#": "minecraft:stick",
-    "W": "agartha:amber_laced_pale_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "agartha:amber_laced_pale_planks"
+    }
   },
   "pattern": [
     "#W#",

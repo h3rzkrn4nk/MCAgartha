@@ -3,7 +3,7 @@ package dev.agartha.validation;
 import dev.agartha.Agartha;
 import dev.agartha.world.WorldgenProfiler;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -17,7 +17,7 @@ public final class WorldgenBenchmark {
         try {
             GuardedCaveDensityVerification.verify();
             var level = server.getLevel(ResourceKey.create(Registries.DIMENSION,
-                    Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
+                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
             if (level == null) throw new IllegalStateException("Agartha dimension unavailable");
             BenchmarkWorkload.run(server, level, () -> WorldgenProfiler.start(86400),
                     WorldgenProfiler::stop, () -> WorldgenProfiler.jsonSnapshot().toString());

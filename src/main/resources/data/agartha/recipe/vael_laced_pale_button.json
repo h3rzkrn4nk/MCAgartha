@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:vael_laced_pale_planks"
+    {
+      "item": "agartha:vael_laced_pale_planks"
+    }
   ],
   "result": {
     "id": "agartha:vael_laced_pale_button"

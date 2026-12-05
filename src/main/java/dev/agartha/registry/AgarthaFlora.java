@@ -1,5 +1,6 @@
 package dev.agartha.registry;
 
+import com.mojang.serialization.MapCodec;
 import dev.agartha.vril.DeadVaelRootsBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,7 +10,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -104,11 +106,11 @@ public final class AgarthaFlora {
             add(name,CarpetBlock::new,Blocks.MOSS_CARPET,name.equals("cliff_glow_lichen") ? 3 : 0);
         add("pale_moss_block",Block::new,Blocks.MOSS_BLOCK,0);
         add("mire_roots",MangroveRootsBlock::new,Blocks.MANGROVE_ROOTS,0);
-        add("mire_water_lily",LilyPadBlock::new,Blocks.LILY_PAD,0);
+        add("mire_water_lily",WaterlilyBlock::new,Blocks.LILY_PAD,0);
         add("pearlcap_cap",HugeMushroomBlock::new,Blocks.BROWN_MUSHROOM_BLOCK,0);
         add("pearlcap_stem",HugeMushroomBlock::new,Blocks.MUSHROOM_STEM,0);
         add("pearlescent_froglight_cap",RotatedPillarBlock::new,Blocks.PEARLESCENT_FROGLIGHT,12);
-        add("fallen_petals",FlowerBedBlock::new,Blocks.PINK_PETALS,0);
+        add("fallen_petals",PinkPetalsBlock::new,Blocks.PINK_PETALS,0);
         add("tall_tropical_grass",DoublePlantBlock::new,Blocks.TALL_GRASS,0);
         add("coconut_cluster",HangingCluster::new,Blocks.HANGING_ROOTS,0);
         add("vael_laced_dead_vael_roots",DeadVaelRootsBlock::new,Blocks.SHORT_GRASS,2);
@@ -120,7 +122,7 @@ public final class AgarthaFlora {
     }
 
     public static SaplingBlock sapling(String feature, BlockBehaviour.Properties properties) {
-        var key = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha",feature));
+        var key = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("agartha",feature));
         var grower = new TreeGrower("agartha:"+feature, Optional.empty(),Optional.of(key),Optional.empty());
         // A laced sapling plants where its base family's sapling does.
         String base = feature.replaceFirst("_tree$","").replaceFirst("^(vael|amber)_laced_","");
@@ -165,17 +167,22 @@ public final class AgarthaFlora {
         add(family + "_sapling", p -> sapling(family + "_tree", p), sapling == Blocks.MANGROVE_PROPAGULE ? Blocks.OAK_SAPLING : sapling, 0);
     }
 
+    /** A vanilla block to copy properties from. Pale oak (1.21.4) is not in 1.21.1: its
+     *  laced blocks copy dark oak, whose strength and sounds pale oak shares. Throws rather
+     *  than copying air for any other missing block. */
     private static Block vanillaBlock(String name) {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
+        String present = name.replace("pale_oak", "dark_oak");
+        var id = ResourceLocation.withDefaultNamespace(present);
+        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id)) {
+            throw new IllegalStateException("No vanilla block " + id + " to copy for a laced variant");
+        }
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id);
     }
     private static void add(String name, Function<BlockBehaviour.Properties, ? extends Block> factory, Block template, int light) {
         var existing = AgarthaBlocks.BLOCKS.getEntries().stream().filter(e -> e.getId().getPath().equals(name)).findFirst();
         if (existing.isPresent()) { BLOCKS.put(name, () -> existing.get().get()); return; }
         var holder = AgarthaBlocks.BLOCKS.registerBlock(name, factory,
-                () -> BlockBehaviour.Properties.ofFullCopy(template).lightLevel(s -> light)
-                        .overrideDescription("block.agartha."+name)
-                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
-                                Identifier.fromNamespaceAndPath("agartha","blocks/"+name)))));
+            () -> BlockBehaviour.Properties.ofFullCopy(template).lightLevel(s -> light));
         BLOCKS.put(name, holder::get);
         if (name.equals("mire_water_lily")) {
             AgarthaBlocks.ITEMS.registerItem(name,p -> new net.minecraft.world.item.PlaceOnWaterBlockItem(holder.get(),p));
@@ -192,17 +199,11 @@ public final class AgarthaFlora {
         WoodType type=WoodType.register(new WoodType("agartha:"+family,BlockSetType.OAK));
         WOOD_TYPES.put(family,type);
         var standing=AgarthaBlocks.BLOCKS.registerBlock(family+"_sign",p -> new StandingSignBlock(type,p),
-                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SIGN)
-                        .overrideDescription("block.agartha."+family+"_sign")
-                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
-                                Identifier.fromNamespaceAndPath("agartha","blocks/"+family+"_sign")))));
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SIGN));
         var wall=AgarthaBlocks.BLOCKS.registerBlock(family+"_wall_sign",p -> new WallSignBlock(type,p),
-                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_SIGN)
-                        .overrideDescription("block.agartha."+family+"_sign")
-                        .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
-                                Identifier.fromNamespaceAndPath("agartha","blocks/"+family+"_wall_sign")))));
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_SIGN));
         BLOCKS.put(family+"_sign",standing::get); BLOCKS.put(family+"_wall_sign",wall::get);
-        AgarthaBlocks.ITEMS.registerItem(family+"_sign",p -> new net.minecraft.world.item.SignItem(standing.get(),wall.get(),p.stacksTo(16)));
+        AgarthaBlocks.ITEMS.registerItem(family+"_sign",p -> new net.minecraft.world.item.SignItem(p.stacksTo(16),standing.get(),wall.get()));
     }
     public static void addEntityBlocks(net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) {
         event.modify(net.minecraft.world.level.block.entity.BlockEntityType.BARREL,
@@ -231,21 +232,27 @@ public final class AgarthaFlora {
         }
     }
     private static final class HangingPlant extends BushBlock {
+        private static final MapCodec<HangingPlant> CODEC = simpleCodec(HangingPlant::new);
         HangingPlant(BlockBehaviour.Properties p){super(p);}
+        @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
             var above=l.getBlockState(p.above());
             return above.is(net.minecraft.tags.BlockTags.LEAVES) || above.is(net.minecraft.tags.BlockTags.LOGS) || above.getBlock() instanceof HangingPlant;
         }
     }
     private static final class ShelfFungus extends BushBlock {
+        private static final MapCodec<ShelfFungus> CODEC = simpleCodec(ShelfFungus::new);
         ShelfFungus(BlockBehaviour.Properties p){super(p);}
+        @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
             for(Direction d:Direction.Plane.HORIZONTAL)if(l.getBlockState(p.relative(d)).getBlock() instanceof HugeMushroomBlock)return true;
             return false;
         }
     }
     private static final class SurfaceFungus extends BushBlock {
+        private static final MapCodec<SurfaceFungus> CODEC = simpleCodec(SurfaceFungus::new);
         SurfaceFungus(BlockBehaviour.Properties p) { super(p); }
+        @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
             return state.isFaceSturdy(level,pos,Direction.UP);
         }
@@ -257,7 +264,9 @@ public final class AgarthaFlora {
         }
     }
     private static final class HangingCluster extends BushBlock {
+        private static final MapCodec<HangingCluster> CODEC = simpleCodec(HangingCluster::new);
         HangingCluster(BlockBehaviour.Properties p) { super(p); }
+        @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
             return level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.LEAVES);
         }
@@ -266,11 +275,21 @@ public final class AgarthaFlora {
     public static final class SingleChest extends ChestBlock implements FloraFireBlocks.FireValues {
         public final String family;
         SingleChest(String family,BlockBehaviour.Properties properties) {
-            super(() -> net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
-                    net.minecraft.sounds.SoundEvents.CHEST_OPEN,net.minecraft.sounds.SoundEvents.CHEST_CLOSE,properties);
+            super(properties, () -> net.minecraft.world.level.block.entity.BlockEntityType.CHEST);
             this.family=family;
         }
-        @Override public boolean chestCanConnectTo(BlockState state) { return false; }
+
+        @Override
+        public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+            BlockState state = super.getStateForPlacement(context);
+            return state == null ? null : state.setValue(TYPE, ChestType.SINGLE);
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
+                net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+            return state.setValue(TYPE, ChestType.SINGLE);
+        }
     }
     private AgarthaFlora() {}
 }

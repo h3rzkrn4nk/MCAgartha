@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:amber_laced_spiritwood_logs"
+    {
+      "tag": "agartha:amber_laced_spiritwood_logs"
+    }
   ],
   "result": {
     "count": 4,

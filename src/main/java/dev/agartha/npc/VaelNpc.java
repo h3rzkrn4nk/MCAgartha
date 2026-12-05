@@ -1,17 +1,17 @@
 package dev.agartha.npc;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.agartha.Agartha;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,8 +27,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
 
 /**
  * A Vael NPC (design §11, §15.7): a person defined by an {@link NpcProfile} (name, skin,
@@ -40,14 +40,14 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(VaelNpc.class, EntityDataSerializers.STRING);
     /** How far a Vael NPC strays from where it was placed. */
     public static final int HOME_RADIUS = 5;
-    public static final Identifier DEFAULT_TEXTURE =
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/entity/npc/keeper.png");
+    public static final ResourceLocation DEFAULT_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/entity/npc/keeper.png");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation INTERACT = RawAnimation.begin().thenPlay("misc.interact");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-    private Identifier profile = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "keeper");
+    private ResourceLocation profile = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "keeper");
     /** Game time until which the NPC stands still, facing whoever it talks to. */
     private long talkingUntil;
 
@@ -70,12 +70,12 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
         builder.define(TEXTURE, DEFAULT_TEXTURE.toString());
     }
 
-    public Identifier profile() {
+    public ResourceLocation profile() {
         return profile;
     }
 
     /** Becomes {@code id}: takes its name and skin (server side). */
-    public void setProfile(Identifier id) {
+    public void setProfile(ResourceLocation id) {
         this.profile = id;
         applyProfile();
     }
@@ -90,8 +90,8 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
     }
 
     /** The skin to draw (client side). */
-    public Identifier texture() {
-        Identifier id = Identifier.tryParse(entityData.get(TEXTURE));
+    public ResourceLocation texture() {
+        ResourceLocation id = ResourceLocation.tryParse(entityData.get(TEXTURE));
         return id == null ? DEFAULT_TEXTURE : id;
     }
 
@@ -121,7 +121,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
         talkingUntil = level().getGameTime() + 200;
         triggerAnim("interact", "greet");
         Dialogues.open(serverPlayer, this);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -135,7 +135,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
 
     /** Only the void and commands remove a Vael NPC. */
     @Override
-    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+    public boolean isInvulnerableTo(DamageSource source) {
         return !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
@@ -155,15 +155,17 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
+        super.addAdditionalSaveData(tag);
         output.putString("profile", profile.toString());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
-        Identifier saved = Identifier.tryParse(input.getStringOr("profile", ""));
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
+        super.readAdditionalSaveData(tag);
+        ResourceLocation saved = ResourceLocation.tryParse(input.getStringOr("profile", ""));
         if (saved != null) profile = saved;
         applyProfile();
     }
@@ -172,9 +174,9 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<VaelNpc>("move", 4,
+        controllers.add(new AnimationController<VaelNpc>(this, "move", 4,
                 test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
-        controllers.add(new AnimationController<VaelNpc>("interact", 2, test -> PlayState.STOP)
+        controllers.add(new AnimationController<VaelNpc>(this, "interact", 2, test -> PlayState.STOP)
                 .triggerableAnim("greet", INTERACT));
     }
 

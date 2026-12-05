@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:great_tree_planks",
-    "S": "agartha:great_tree_slab"
+    "P": {
+      "item": "agartha:great_tree_planks"
+    },
+    "S": {
+      "item": "agartha:great_tree_slab"
+    }
   },
   "pattern": [
     "PSP",

@@ -26,7 +26,7 @@ public final class CrustglassFloorFeature extends Feature<NoneFeatureConfigurati
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         int minX = context.origin().getX() & ~15, minZ = context.origin().getZ() & ~15;
-        int floor = level.getMinY();
+        int floor = level.getMinBuildHeight();
         BlockState crustglass = AgarthaBlocks.CRUSTGLASS.get().defaultBlockState();
         var pos = new BlockPos.MutableBlockPos();
         boolean changed = false;

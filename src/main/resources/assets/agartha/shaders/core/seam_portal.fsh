@@ -1,23 +1,30 @@
-#version 330
+#version 150
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:fog.glsl>
+#moj_import <fog.glsl>
 
-// Day and night panoramas of the far side's sky (vanilla title-screen face layout).
-uniform samplerCube Sampler0;
-uniform samplerCube Sampler1;
+// Day and night panoramas of the far side's sky (vanilla title-screen face layout). Bound
+// by SeamPortalRenderer itself: ShaderInstance only binds 2D textures.
+uniform samplerCube PanoramaDay;
+uniform samplerCube PanoramaNight;
 // The block atlas: the far shaft's walls.
-uniform sampler2D Sampler2;
+uniform sampler2D BlockAtlas;
 // The lightmap, as for terrain.
-uniform sampler2D Sampler3;
+uniform sampler2D Lightmap;
 
 in vec3 viewRay;
 flat in vec2 shaftCentre;
 flat in vec2 shaftRadii;
 
+uniform vec4 ColorModulator;
+uniform mat4 ShaftParams;
+uniform float FogStart;
+uniform float FogEnd;
+uniform vec4 FogColor;
+uniform int FogShape;
+
 out vec4 fragColor;
 
-// TextureMat carries the far shaft (SeamPortalRenderer.shaftParameters):
+// ShaftParams carries the far shaft (SeamPortalRenderer.shaftParameters):
 // [0] = (depth in layers, view height, -, light 0), [1] = wall sprite (u0, v0, u1, v1),
 // [2] = (shaft layers shown, layers they fade over, sky spread, -), [3] = light 1-4. The light is SeamLight's: the near shaft's light at these
 // heights above the seam, block * 16 + sky, three 8-bit samples to a float.
@@ -28,7 +35,7 @@ const float LIGHT_LAYERS[LIGHT_SAMPLES] = float[LIGHT_SAMPLES](
 
 int lightSample(int index) {
     int word = index / 3;
-    float bits = word == 0 ? TextureMat[0].w : TextureMat[3][word - 1];
+    float bits = word == 0 ? ShaftParams[0].w : ShaftParams[3][word - 1];
     return (int(bits) >> (8 * (index - 3 * word))) & 255;
 }
 
@@ -44,7 +51,7 @@ vec3 farLight(float layer) {
     int a = lightSample(lower);
     int b = lightSample(upper);
     vec2 levels = mix(vec2(a >> 4, a & 15), vec2(b >> 4, b & 15), t);
-    return texture(Sampler3, clamp(levels / 16.0 + 0.5 / 16.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;
+    return texture(Lightmap, clamp(levels / 16.0 + 0.5 / 16.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;
 }
 
 const int HIT_SKY = 0;
@@ -63,12 +70,12 @@ float exitDistance(float p, float d, float w) {
 // direction's horizontal part is spread by the sky spread, so a window seen from high above
 // shows a broad piece of the sky rather than the few degrees straight overhead.
 vec3 farSky(vec3 farSide) {
-    float spread = TextureMat[2].z;
+    float spread = ShaftParams[2].z;
     vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));
     // Vanilla's cubemap layout (CubeMapTexture face order, rows flipped) wants (x, -y, -z).
     vec3 lookup = vec3(lensed.x, -lensed.y, -lensed.z);
-    vec3 day = texture(Sampler0, lookup).rgb;
-    vec3 night = texture(Sampler1, lookup).rgb;
+    vec3 day = texture(PanoramaDay, lookup).rgb;
+    vec3 night = texture(PanoramaNight, lookup).rgb;
     // ColorModulator: rgb tints (the far side's light), alpha is the night panorama's share.
     return mix(day, night, ColorModulator.a) * ColorModulator.rgb;
 }
@@ -85,14 +92,14 @@ void main() {
     // far return pad, and depth below it is height above that.
     float rise = -dir.y;
     vec2 start = viewRay.xz - shaftCentre;
-    float depthLayers = TextureMat[0].x;
-    float viewHeight = TextureMat[0].y;
+    float depthLayers = ShaftParams[0].x;
+    float viewHeight = ShaftParams[0].y;
     float bottomRadius = shaftRadii.x;
     float topRadius = shaftRadii.y;
     // Only the shaft's lowest layers are drawn, fading into the sky above them, so that
     // the walls do not close the view of the sky down to a speck.
-    float shownLayers = TextureMat[2].x;
-    float fadeLayers = TextureMat[2].y;
+    float shownLayers = ShaftParams[2].x;
+    float fadeLayers = ShaftParams[2].y;
 
     int hit = HIT_SKY;
     float hitDistance = 0.0;
@@ -146,10 +153,10 @@ void main() {
         // The sky is not terrain: fog it as the opening itself.
         distanceAlong = 0.0;
     } else {
-        vec4 sprite = TextureMat[1];
+        vec4 sprite = ShaftParams[1];
         vec2 size = sprite.zw - sprite.xy;
         vec2 uv = sprite.xy + fract(coord) * size;
-        vec3 texel = textureGrad(Sampler2, uv, gradX * size, gradY * size).rgb;
+        vec3 texel = textureGrad(BlockAtlas, uv, gradX * size, gradY * size).rgb;
         // Vanilla's directional face shading: down faces 0.5, x faces 0.6, z faces 0.8.
         float shade = hit == HIT_WALL_X ? 0.6 : hit == HIT_WALL_Z ? 0.8 : 0.5;
         vec3 wallColor = texel * shade * farLight(height);
@@ -160,6 +167,5 @@ void main() {
     }
     // Fog by the whole path: camera to seam, then up the far shaft from the pad.
     vec3 travelled = viewRay + dir * distanceAlong;
-    fragColor = apply_fog(color, fog_spherical_distance(travelled), fog_cylindrical_distance(travelled),
-            FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    fragColor = linear_fog(color, fog_distance(travelled, FogShape), FogStart, FogEnd, FogColor);
 }

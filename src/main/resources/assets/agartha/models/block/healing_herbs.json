@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cross","textures":{"cross":"agartha:block/healing_herbs"}}
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/healing_herbs"
+  },
+  "render_type": "minecraft:cutout"
+}

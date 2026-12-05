@@ -3,7 +3,7 @@ package dev.agartha.vril;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Spell grammar (design §6 "Casting"): exactly one Form, then one Effect that binds with it,
@@ -27,7 +27,7 @@ public final class SpellGrammar {
     }
 
     /** A glyph id with its data, or null data if the id is not registered. */
-    public record Entry(Identifier id, Glyph glyph) {}
+    public record Entry(ResourceLocation id, Glyph glyph) {}
 
     private SpellGrammar() {
     }
@@ -38,7 +38,7 @@ public final class SpellGrammar {
      * @param sequence the glyphs in casting order, with their data (null if unregistered)
      * @param known the glyph ids the caster has learned
      */
-    public static Problem check(List<Entry> sequence, Set<Identifier> known) {
+    public static Problem check(List<Entry> sequence, Set<ResourceLocation> known) {
         if (sequence.size() < 2) return Problem.TOO_SHORT;
         if (sequence.size() > MAX_LENGTH) return Problem.TOO_LONG;
         for (Entry e : sequence) {
@@ -48,12 +48,12 @@ public final class SpellGrammar {
         if (sequence.get(0).glyph().kind() != Glyph.Kind.FORM) return Problem.FORM_FIRST;
         Entry effect = sequence.get(1);
         if (effect.glyph().kind() != Glyph.Kind.EFFECT) return Problem.EFFECT_SECOND;
-        Set<Identifier> modifiers = new HashSet<>();
+        Set<ResourceLocation> modifiers = new HashSet<>();
         for (Entry e : sequence.subList(2, sequence.size())) {
             if (e.glyph().kind() != Glyph.Kind.MODIFIER) return Problem.MODIFIERS_LAST;
             if (!modifiers.add(e.id())) return Problem.DUPLICATE_MODIFIER;
         }
-        List<Identifier> forms = effect.glyph().forms();
+        List<ResourceLocation> forms = effect.glyph().forms();
         if (!forms.isEmpty() && !forms.contains(sequence.get(0).id())) return Problem.DOES_NOT_BIND;
         return Problem.NONE;
     }

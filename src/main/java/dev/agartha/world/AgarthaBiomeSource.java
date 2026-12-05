@@ -102,7 +102,7 @@ public final class AgarthaBiomeSource extends BiomeSource {
     }
 
     private static String path(Pair<Climate.ParameterPoint, Holder<Biome>> entry) {
-        return entry.getSecond().unwrapKey().orElseThrow().identifier().getPath();
+        return entry.getSecond().unwrapKey().orElseThrow().location().getPath();
     }
 
     private static double[] box(Pair<Climate.ParameterPoint, Holder<Biome>> entry) {
@@ -179,7 +179,7 @@ public final class AgarthaBiomeSource extends BiomeSource {
         Holder<Biome> selected = inland.findValue(point);
         // Multi-noise ranges are targets, so an extreme biome can otherwise win far
         // outside its own climate (e.g. Volcano in a temperate coastal transition).
-        String path = selected.unwrapKey().orElseThrow().identifier().getPath();
+        String path = selected.unwrapKey().orElseThrow().location().getPath();
         if (path.equals("volcano")
                 && (point.temperature() < Climate.quantizeCoord(.64F)
                 || point.humidity() > Climate.quantizeCoord(.25F)

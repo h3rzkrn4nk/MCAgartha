@@ -1,11 +1,11 @@
 package dev.agartha.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.vril.Spells;
@@ -23,7 +23,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -36,7 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * The Vril Steed (design §8): a stag of Vril called with {@code Self · Steed} (Wayfarer tier 2).
@@ -75,10 +74,10 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     public static void summon(ServerLevel level, ServerPlayer player) {
         dismissAll(level, player);
         if (player.isPassenger()) player.stopRiding();
-        VrilSteed steed = AgarthaEntities.VRIL_STEED.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        VrilSteed steed = AgarthaEntities.VRIL_STEED.get().create(level);
         if (steed == null) return;
         steed.owner = player.getUUID();
-        steed.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
+        steed.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
         steed.yHeadRot = steed.yBodyRot = player.getYRot();
         if (!level.addFreshEntity(steed)) return;
         player.startRiding(steed);
@@ -174,7 +173,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         if (!(level() instanceof ServerLevel level) || isRemoved()) return;
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), getX(), getY() + 0.8, getZ(), 30, 0.5, 0.6, 0.5, 0.05);
         level.playSound(null, blockPosition(), SoundEvents.ALLAY_DEATH, SoundSource.NEUTRAL, 0.8F, 0.6F);
-        if (exhausted != null) exhausted.sendOverlayMessage(Component.translatable("message.agartha.steed.faded"));
+        if (exhausted != null) exhausted.displayClientMessage(Component.translatable("message.agartha.steed.faded"), true);
         ejectPassengers();
         discard();
     }
@@ -204,7 +203,8 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        passenger.absSnapRotationTo(getViewYRot(0.0F), getViewXRot(0.0F));
+        passenger.setYRot(getViewYRot(0.0F));
+        passenger.setXRot(getViewXRot(0.0F));
     }
 
     @Override
@@ -213,7 +213,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         Vec2 rotation = new Vec2(controller.getXRot() * 0.5F, controller.getYRot());
         setRot(rotation.y, rotation.x);
         yRotO = yBodyRot = yHeadRot = getYRot();
-        if (isLocalInstanceAuthoritative() && onGround()) {
+        if (isControlledByLocalInstance() && onGround()) {
             if (playerJumpPendingScale > 0.0F && !jumping) executeRidersJump(playerJumpPendingScale, riddenInput);
             playerJumpPendingScale = 0.0F;
         }
@@ -236,7 +236,6 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         Vec3 movement = getDeltaMovement();
         setDeltaMovement(movement.x, getJumpPower(amount), movement.z);
         jumping = true;
-        needsSync = true;
         net.neoforged.neoforge.common.CommonHooks.onLivingJump(this);
         if (input.z > 0.0) {
             float sin = Mth.sin(getYRot() * Mth.DEG_TO_RAD);
@@ -247,7 +246,8 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
 
     @Override
     public void onPlayerJump(int jumpAmount) {
-        playerJumpPendingScale = getPlayerJumpPendingScale(Math.max(0, jumpAmount));
+        int charge = Math.max(0, jumpAmount);
+        playerJumpPendingScale = charge >= 90 ? 1.0F : 0.4F + 0.4F * charge / 90.0F;
     }
 
     @Override
@@ -265,7 +265,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     }
 
     @Override
-    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float damageModifier, DamageSource damageSource) {
         return false;
     }
 
@@ -289,9 +289,9 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<VrilSteed>("move", 4, test -> {
+        controllers.add(new AnimationController<VrilSteed>(this, "move", 4, test -> {
             if (!test.isMoving()) return test.setAndContinue(IDLE);
-            return test.setAndContinue(test.animatable().isVehicle() ? RUN : WALK);
+            return test.setAndContinue(test.getAnimatable().isVehicle() ? RUN : WALK);
         }));
     }
 

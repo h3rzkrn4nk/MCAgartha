@@ -11,7 +11,7 @@ import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.AgarthaWorldgenFeatures;
 import dev.agartha.world.WorldgenProfiler;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,7 +35,7 @@ public class Agartha {
     public static final String MOD_ID = "agartha";
     public static final Logger LOGGER = LoggerFactory.getLogger("Agartha");
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
-        Registries.DIMENSION, Identifier.fromNamespaceAndPath(MOD_ID, "agartha"));
+        Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(MOD_ID, "agartha"));
 
     public Agartha(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, AgarthaConfig.SERVER_SPEC);
@@ -44,6 +44,8 @@ public class Agartha {
         AgarthaBlocks.BLOCKS.register(modBus);
         AgarthaBlocks.ITEMS.register(modBus);
         AgarthaItems.ITEMS.register(modBus);
+        AgarthaItems.registerMaterials(modBus);
+        dev.agartha.recipe.AgarthaRecipes.register(modBus);
         dev.agartha.registry.AgarthaMagic.register(modBus);
         dev.agartha.quest.QuestEvents.register(modBus);
         dev.agartha.registry.AgarthaEntities.register(modBus);
@@ -68,6 +70,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
+        NeoForge.EVENT_BUS.addListener(Agartha::onSleep);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
         dev.agartha.effect.HealingWater.register();
@@ -86,7 +89,7 @@ public class Agartha {
                 pendingTasks += levelPending;
                 loadedChunks += levelLoaded;
                 WorldgenProfiler.recordLevelSnapshot(
-                    level.dimension().identifier().toString(), levelPending, levelLoaded);
+                    level.dimension().location().toString(), levelPending, levelLoaded);
             }
             int serverMainPending = event.getServer().getPendingTasksCount();
             WorldgenProfiler.onServerTickPost(pendingTasks, loadedChunks, serverMainPending);
@@ -94,16 +97,29 @@ public class Agartha {
         AgarthaCrossing.register(modBus);
     }
 
+    /**
+     * Beds in Agartha set the spawn point but never let a player sleep (26.1: bed_rule
+     * can_set_spawn always, can_sleep never). Vanilla has already set the spawn point by the
+     * time this fires, so only the sleep itself is refused, with vanilla's "no_sleep" message.
+     */
+    private static void onSleep(net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent event) {
+        if (!event.getLevel().dimension().equals(AGARTHA_LEVEL)) return;
+        var problem = event.getProblem();
+        if (problem == null || problem == net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_SAFE) {
+            event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
+        }
+    }
+
     private static void onMonsterSpawn(FinalizeSpawnEvent event) {
         EntityType<?> type = event.getEntity().getType();
         if (type.getCategory() != MobCategory.MONSTER
                 || !event.getLevel().getLevel().dimension().equals(AGARTHA_LEVEL)
-                || !EntityType.getKey(type).getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+                || !EntityType.getKey(type).getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
             return;
         }
 
         switch (event.getSpawnType()) {
-            case COMMAND, SPAWN_ITEM_USE, DISPENSER, LOAD, DIMENSION_TRAVEL -> { }
+            case COMMAND, SPAWN_EGG, DISPENSER -> { }
             default -> event.setSpawnCancelled(true);
         }
     }

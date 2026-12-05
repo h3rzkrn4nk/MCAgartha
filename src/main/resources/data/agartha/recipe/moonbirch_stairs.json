@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:moonbirch_planks"
+    "#": {
+      "item": "agartha:moonbirch_planks"
+    }
   },
   "pattern": [
     "#  ",

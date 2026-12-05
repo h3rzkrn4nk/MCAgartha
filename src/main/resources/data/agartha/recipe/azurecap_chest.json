@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:azurecap_planks"
+    "#": {
+      "item": "agartha:azurecap_planks"
+    }
   },
   "pattern": [
     "###",

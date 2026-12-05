@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:cloudcedar_planks",
-    "S": "agartha:cloudcedar_slab"
+    "P": {
+      "item": "agartha:cloudcedar_planks"
+    },
+    "S": {
+      "item": "agartha:cloudcedar_slab"
+    }
   },
   "pattern": [
     "PSP",

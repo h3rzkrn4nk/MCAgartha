@@ -4,7 +4,7 @@ import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +19,7 @@ public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration>
     private static final int DREAMING_DEEP_MAX_Y = 92;
     private static final ResourceKey<Biome> DREAMING_DEEP = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "dreaming_deep")
+            ResourceLocation.fromNamespaceAndPath("agartha", "dreaming_deep")
     );
 
     public DreamingDeepFeature(com.mojang.serialization.Codec<NoneFeatureConfiguration> codec) {
@@ -52,8 +52,8 @@ public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration>
             BlockPos origin,
             net.minecraft.util.RandomSource random
     ) {
-        int lowerBound = Math.max(level.getMinY() + 1, DREAMING_DEEP_MIN_Y);
-        int upperBound = Math.min(level.getMaxY() - 2, DREAMING_DEEP_MAX_Y + 1);
+        int lowerBound = Math.max(level.getMinBuildHeight() + 1, DREAMING_DEEP_MIN_Y);
+        int upperBound = Math.min(level.getMaxBuildHeight() - 2, DREAMING_DEEP_MAX_Y + 1);
         for (int attempt = 0; attempt < 20; attempt++) {
             int x = origin.getX() + random.nextInt(11) - 5;
             int z = origin.getZ() + random.nextInt(11) - 5;

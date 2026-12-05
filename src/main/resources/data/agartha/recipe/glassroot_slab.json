@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:glassroot_planks"
+    "#": {
+      "item": "agartha:glassroot_planks"
+    }
   },
   "pattern": [
     "###"

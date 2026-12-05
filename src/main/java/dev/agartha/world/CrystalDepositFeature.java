@@ -3,7 +3,7 @@ package dev.agartha.world;
 import java.util.LinkedHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -27,7 +27,7 @@ public final class CrystalDepositFeature extends Feature<NoneFeatureConfiguratio
         int cz=Math.clamp(o.getZ()&15,reach,15-reach)+(o.getZ()&~15);
         int top=level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,cx,cz)-1;
         if(top<125)return false;
-        var crystal=Identifier.fromNamespaceAndPath("agartha","crystal_highlands");
+        var crystal=ResourceLocation.fromNamespaceAndPath("agartha","crystal_highlands");
         if(!level.getBiome(new BlockPos(cx,top,cz)).is(crystal))return false;
         var writes=new LinkedHashMap<BlockPos,BlockState>();
         int cores=0;

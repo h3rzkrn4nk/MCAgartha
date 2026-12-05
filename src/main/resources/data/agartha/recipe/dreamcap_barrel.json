@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:dreamcap_planks",
-    "S": "agartha:dreamcap_slab"
+    "P": {
+      "item": "agartha:dreamcap_planks"
+    },
+    "S": {
+      "item": "agartha:dreamcap_slab"
+    }
   },
   "pattern": [
     "PSP",

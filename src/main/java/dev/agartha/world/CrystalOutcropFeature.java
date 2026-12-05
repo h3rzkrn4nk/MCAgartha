@@ -19,7 +19,7 @@ public final class CrystalOutcropFeature extends Feature<NoneFeatureConfiguratio
         int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
         BlockPos base = new BlockPos(x, y, z);
         int height = 1+context.random().nextInt(3);
-        if (y < 140 || y+height >= level.getMaxY()) return false;
+        if (y < 140 || y+height >= level.getMaxBuildHeight()) return false;
         if (!level.getBlockState(base.below()).isFaceSturdy(level,base.below(),Direction.UP)) return false;
         for (int dy=0; dy<=height; dy++) if (!level.getBlockState(base.above(dy)).isAir()) return false;
         level.setBlock(base, Blocks.CALCITE.defaultBlockState(), 2);

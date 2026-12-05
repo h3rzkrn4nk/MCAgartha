@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.resources.ResourceLocation;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import dev.agartha.compat.ValueIOSerializable;
 
 /**
  * A player's Vril state (design §15.6): Vril, attunement, awakened Paths, corruption, known
@@ -28,13 +28,13 @@ public final class VrilData implements ValueIOSerializable {
     private int hollowTier;
     private int wayfarerTier;
     private float corruption;
-    private final Set<Identifier> glyphs = new LinkedHashSet<>();
-    private final List<Identifier> prepared = new ArrayList<>();
+    private final Set<ResourceLocation> glyphs = new LinkedHashSet<>();
+    private final List<ResourceLocation> prepared = new ArrayList<>();
     /** Saved spells, {@link #SPELL_SLOTS} of them; an empty list is an empty slot. */
-    private final List<List<Identifier>> slots = emptySlots();
+    private final List<List<ResourceLocation>> slots = emptySlots();
     /** Game time each Effect glyph is ready again. Only Effects have cooldowns, so spells with
      *  different Effects can be cast back to back. Not saved (cooldowns are seconds long). */
-    private final java.util.Map<Identifier, Long> cooldowns = new java.util.HashMap<>();
+    private final java.util.Map<ResourceLocation, Long> cooldowns = new java.util.HashMap<>();
     private final Set<Long> visitedNodes = new LinkedHashSet<>();
     private long lastMeditationAttunement = Long.MIN_VALUE / 2;
     private long meditationReadyAt;
@@ -181,11 +181,11 @@ public final class VrilData implements ValueIOSerializable {
 
     // ---- Glyphs and the prepared spell ----
 
-    public Set<Identifier> glyphs() {
+    public Set<ResourceLocation> glyphs() {
         return Collections.unmodifiableSet(glyphs);
     }
 
-    public boolean learn(Identifier glyph) {
+    public boolean learn(ResourceLocation glyph) {
         return glyphs.add(glyph);
     }
 
@@ -194,21 +194,21 @@ public final class VrilData implements ValueIOSerializable {
         prepared.clear();
     }
 
-    public List<Identifier> prepared() {
+    public List<ResourceLocation> prepared() {
         return Collections.unmodifiableList(prepared);
     }
 
-    public void prepare(List<Identifier> spell) {
+    public void prepare(List<ResourceLocation> spell) {
         prepared.clear();
         prepared.addAll(spell);
     }
 
     /** Game time the Effect {@code effect} is ready again; 0 if it never cooled down. */
-    public long cooldownUntil(Identifier effect) {
+    public long cooldownUntil(ResourceLocation effect) {
         return cooldowns.getOrDefault(effect, 0L);
     }
 
-    public void setCooldownUntil(Identifier effect, long gameTime) {
+    public void setCooldownUntil(ResourceLocation effect, long gameTime) {
         cooldowns.put(effect, gameTime);
     }
 
@@ -237,7 +237,7 @@ public final class VrilData implements ValueIOSerializable {
 
     /** Records a Kindling of the Wayshrine at {@code pos} in {@code dimension}; returns whether
      *  this player had not kindled that shrine before. */
-    public boolean recordKindledShrine(net.minecraft.resources.Identifier dimension, long pos) {
+    public boolean recordKindledShrine(net.minecraft.resources.ResourceLocation dimension, long pos) {
         return kindledShrines.add(dimension + "@" + pos);
     }
 
@@ -324,18 +324,18 @@ public final class VrilData implements ValueIOSerializable {
     /** How many spells the glyph wheel can save (keys 1 to 5). */
     public static final int SPELL_SLOTS = 5;
 
-    private static List<List<Identifier>> emptySlots() {
-        List<List<Identifier>> list = new ArrayList<>(SPELL_SLOTS);
+    private static List<List<ResourceLocation>> emptySlots() {
+        List<List<ResourceLocation>> list = new ArrayList<>(SPELL_SLOTS);
         for (int i = 0; i < SPELL_SLOTS; i++) list.add(List.of());
         return list;
     }
 
     /** The spell saved in {@code slot} (0-based); empty when none. */
-    public List<Identifier> slot(int slot) {
+    public List<ResourceLocation> slot(int slot) {
         return slot >= 0 && slot < SPELL_SLOTS ? slots.get(slot) : List.of();
     }
 
-    public void setSlot(int slot, List<Identifier> glyphs) {
+    public void setSlot(int slot, List<ResourceLocation> glyphs) {
         if (slot >= 0 && slot < SPELL_SLOTS) slots.set(slot, List.copyOf(glyphs));
     }
 
@@ -350,9 +350,9 @@ public final class VrilData implements ValueIOSerializable {
         output.putInt("hollow_tier", hollowTier);
         output.putInt("wayfarer_tier", wayfarerTier);
         output.putFloat("corruption", corruption);
-        ValueOutput.TypedOutputList<Identifier> glyphList = output.list("glyphs", Identifier.CODEC);
+        ValueOutput.TypedOutputList<ResourceLocation> glyphList = output.list("glyphs", ResourceLocation.CODEC);
         glyphs.forEach(glyphList::add);
-        ValueOutput.TypedOutputList<Identifier> preparedList = output.list("prepared", Identifier.CODEC);
+        ValueOutput.TypedOutputList<ResourceLocation> preparedList = output.list("prepared", ResourceLocation.CODEC);
         prepared.forEach(preparedList::add);
         ValueOutput.TypedOutputList<Long> nodeList = output.list("visited_nodes", Codec.LONG);
         visitedNodes.forEach(nodeList::add);
@@ -362,7 +362,7 @@ public final class VrilData implements ValueIOSerializable {
         ValueOutput.TypedOutputList<String> shrineList = output.list("kindled_shrines", Codec.STRING);
         kindledShrines.forEach(shrineList::add);
         output.putInt("widenings", widenings);
-        ValueOutput.TypedOutputList<List<Identifier>> slotList = output.list("spell_slots", Identifier.CODEC.listOf());
+        ValueOutput.TypedOutputList<List<ResourceLocation>> slotList = output.list("spell_slots", ResourceLocation.CODEC.listOf());
         slots.forEach(slotList::add);
     }
 
@@ -379,9 +379,9 @@ public final class VrilData implements ValueIOSerializable {
         widenings = Math.max(0, input.getIntOr("widenings", 0));
         vril = Math.clamp(input.getFloatOr("vril", VrilBalance.BASE_MAX_VRIL), 0F, maxVril());
         glyphs.clear();
-        input.listOrEmpty("glyphs", Identifier.CODEC).stream().forEach(glyphs::add);
+        input.listOrEmpty("glyphs", ResourceLocation.CODEC).stream().forEach(glyphs::add);
         prepared.clear();
-        input.listOrEmpty("prepared", Identifier.CODEC).stream().forEach(prepared::add);
+        input.listOrEmpty("prepared", ResourceLocation.CODEC).stream().forEach(prepared::add);
         cooldowns.clear();
         visitedNodes.clear();
         input.listOrEmpty("visited_nodes", Codec.LONG).stream().forEach(visitedNodes::add);
@@ -390,7 +390,7 @@ public final class VrilData implements ValueIOSerializable {
         kindlings = Math.max(0, input.getIntOr("kindlings", 0));
         kindledShrines.clear();
         input.listOrEmpty("kindled_shrines", Codec.STRING).stream().forEach(kindledShrines::add);
-        List<List<Identifier>> saved = input.listOrEmpty("spell_slots", Identifier.CODEC.listOf()).stream().toList();
+        List<List<ResourceLocation>> saved = input.listOrEmpty("spell_slots", ResourceLocation.CODEC.listOf()).stream().toList();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, i < saved.size() ? List.copyOf(saved.get(i)) : List.of());
         stopMeditation();
     }
@@ -409,20 +409,20 @@ public final class VrilData implements ValueIOSerializable {
         buf.writeVarInt(d.wayfarerTier);
         buf.writeFloat(d.corruption);
         buf.writeVarInt(d.glyphs.size());
-        d.glyphs.forEach(buf::writeIdentifier);
+        d.glyphs.forEach(buf::writeResourceLocation);
         buf.writeVarInt(d.prepared.size());
-        d.prepared.forEach(buf::writeIdentifier);
+        d.prepared.forEach(buf::writeResourceLocation);
         buf.writeVarInt(d.cooldowns.size());
         d.cooldowns.forEach((id, until) -> {
-            buf.writeIdentifier(id);
+            buf.writeResourceLocation(id);
             buf.writeLong(until);
         });
         buf.writeVarInt(d.kindlings);
         buf.writeVarInt(d.widenings);
         buf.writeVarInt(d.visitedNodes.size());
-        for (List<Identifier> slot : d.slots) {
+        for (List<ResourceLocation> slot : d.slots) {
             buf.writeVarInt(slot.size());
-            slot.forEach(buf::writeIdentifier);
+            slot.forEach(buf::writeResourceLocation);
         }
     }
 
@@ -436,20 +436,20 @@ public final class VrilData implements ValueIOSerializable {
         d.wayfarerTier = buf.readVarInt();
         d.corruption = buf.readFloat();
         int glyphCount = buf.readVarInt();
-        for (int i = 0; i < glyphCount; i++) d.glyphs.add(buf.readIdentifier());
+        for (int i = 0; i < glyphCount; i++) d.glyphs.add(buf.readResourceLocation());
         int preparedCount = buf.readVarInt();
-        for (int i = 0; i < preparedCount; i++) d.prepared.add(buf.readIdentifier());
+        for (int i = 0; i < preparedCount; i++) d.prepared.add(buf.readResourceLocation());
         int cooldownCount = buf.readVarInt();
         if (cooldownCount > 64) throw new IllegalArgumentException("Too many cooldowns: " + cooldownCount);
-        for (int i = 0; i < cooldownCount; i++) d.cooldowns.put(buf.readIdentifier(), buf.readLong());
+        for (int i = 0; i < cooldownCount; i++) d.cooldowns.put(buf.readResourceLocation(), buf.readLong());
         d.kindlings = buf.readVarInt();
         d.widenings = Math.max(0, buf.readVarInt());
         d.syncedNodeCount = buf.readVarInt();
         for (int i = 0; i < SPELL_SLOTS; i++) {
             int size = buf.readVarInt();
             if (size > SpellGrammar.MAX_LENGTH) throw new IllegalArgumentException("Saved spell too long: " + size);
-            List<Identifier> slot = new ArrayList<>(size);
-            for (int j = 0; j < size; j++) slot.add(buf.readIdentifier());
+            List<ResourceLocation> slot = new ArrayList<>(size);
+            for (int j = 0; j < size; j++) slot.add(buf.readResourceLocation());
             d.slots.set(i, List.copyOf(slot));
         }
         return d;

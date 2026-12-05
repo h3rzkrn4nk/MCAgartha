@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -26,7 +26,7 @@ public final class Dialogues {
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 
-    private record Session(int npcId, Identifier dialogue, String node, List<Integer> shown) {
+    private record Session(int npcId, ResourceLocation dialogue, String node, List<Integer> shown) {
     }
 
     private Dialogues() {
@@ -39,11 +39,11 @@ public final class Dialogues {
 
     /** Starts a conversation with {@code npc} at the first opening whose conditions hold. */
     public static void open(ServerPlayer player, VaelNpc npc) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         Optional<NpcProfile> profile = NpcRegistries.profile(level, npc.profile());
         Optional<Dialogue> dialogue = profile.flatMap(p -> NpcRegistries.dialogue(level, p.dialogue()));
         if (profile.isEmpty() || dialogue.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.dialogue.silent"));
+            player.displayClientMessage(Component.translatable("message.agartha.dialogue.silent"), true);
             return;
         }
         for (Dialogue.Opening opening : dialogue.get().openings()) {
@@ -52,11 +52,11 @@ public final class Dialogues {
                 return;
             }
         }
-        player.sendOverlayMessage(Component.translatable("message.agartha.dialogue.silent"));
+        player.displayClientMessage(Component.translatable("message.agartha.dialogue.silent"), true);
     }
 
     private static void show(ServerPlayer player, VaelNpc npc, NpcProfile profile, Dialogue dialogue,
-            Identifier dialogueId, String nodeId) {
+            ResourceLocation dialogueId, String nodeId) {
         Dialogue.Node node = dialogue.nodes().get(nodeId);
         if (node == null) {
             close(player);
@@ -85,7 +85,7 @@ public final class Dialogues {
             SESSIONS.remove(player.getUUID());
             return;
         }
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (!(level.getEntity(session.npcId) instanceof VaelNpc npc) || !npc.isAlive()
                 || npc.distanceToSqr(player) > TALK_RANGE * TALK_RANGE || index >= session.shown.size()) {
             close(player);

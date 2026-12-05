@@ -1,26 +1,25 @@
 package dev.agartha.client.entity;
 
-import com.geckolib.animatable.GeoAnimatable;
-import com.geckolib.constant.dataticket.DataTicket;
-import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
-import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import software.bernie.geckolib.util.Color;
 import dev.agartha.Agartha;
 import dev.agartha.npc.VaelNpc;
 import dev.agartha.registry.AgarthaEntities;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Renderers for the phase 5 creatures and mounts. All are GeckoLib models under
- * {@code geckolib/models/entity/} (see {@code dev/generators/generate_phase5_placeholders.py});
+ * {@code geo/entity/} (see {@code dev/generators/generate_phase5_placeholders.py});
  * the Vril Steed is the spirit deer model with its own texture, scaled up to carry a rider.
  */
 public final class AgarthaEntityRenderers {
@@ -50,77 +49,71 @@ public final class AgarthaEntityRenderers {
                 null, 0.9375F, 0.5F));
     }
 
-    /** A Vael NPC wears the skin its profile names (synced on the entity). */
-    private static final DataTicket<Identifier> NPC_TEXTURE = DataTicket.create("agartha_npc_texture", Identifier.class);
-
     private static final class NpcModel extends DefaultedEntityGeoModel<VaelNpc> {
         NpcModel() {
             super(id("npc/humanoid"));
         }
 
         @Override
-        public void addAdditionalStateData(VaelNpc npc, Object relatedObject, GeoRenderState renderState) {
-            super.addAdditionalStateData(npc, relatedObject, renderState);
-            renderState.addGeckolibData(NPC_TEXTURE, npc.texture());
-        }
-
-        @Override
-        public Identifier getTextureResource(GeoRenderState renderState) {
-            return renderState.getOrDefaultGeckolibData(NPC_TEXTURE, VaelNpc.DEFAULT_TEXTURE);
+        public ResourceLocation getTextureResource(VaelNpc npc) {
+            ResourceLocation texture = npc.texture();
+            return texture == null ? VaelNpc.DEFAULT_TEXTURE : texture;
         }
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path);
     }
 
     /** A GeckoLib model with an optional full-bright {@code _glow} layer and a scale. */
-    static final class Renderer<T extends Entity & GeoAnimatable, R extends EntityRenderState & GeoRenderState>
-            extends GeoEntityRenderer<T, R> {
-        Renderer(EntityRendererProvider.Context context, DefaultedEntityGeoModel<T> model, @Nullable Identifier glow,
+    static final class Renderer<T extends Entity & GeoAnimatable> extends GeoEntityRenderer<T> {
+        Renderer(EntityRendererProvider.Context context, DefaultedEntityGeoModel<T> model, @Nullable ResourceLocation glow,
                 float scale, float shadow) {
             super(context, model);
-            if (glow != null) withRenderLayer(new TextureLayerGeoLayer<>(this, glow, RenderTypes::eyes));
+            if (glow != null) addRenderLayer(new GeoRenderLayer<T>(this) {
+                @Override
+                public void render(com.mojang.blaze3d.vertex.PoseStack pose, T entity,
+                        software.bernie.geckolib.cache.object.BakedGeoModel baked, RenderType type,
+                        MultiBufferSource buffers, com.mojang.blaze3d.vertex.VertexConsumer buffer,
+                        float partialTick, int light, int overlay) {
+                    RenderType emissive = RenderType.eyes(glow);
+                    getRenderer().reRender(baked, pose, buffers, entity, emissive, buffers.getBuffer(emissive),
+                            partialTick, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay,
+                            getRenderColor(entity, partialTick, light).argbInt());
+                }
+            });
             if (scale != 1.0F) withScale(scale);
             this.shadowRadius = shadow * scale;
         }
 
+        /** Keep the non-living Skiff model aligned with its interpolated boat heading. */
+        @Override
+        protected void applyRotations(T entity, com.mojang.blaze3d.vertex.PoseStack pose,
+                float ageInTicks, float bodyYaw, float partialTick, float nativeScale) {
+            // GeckoLib 4 supplies body yaw only for LivingEntity. Boats carry their
+            // heading on Entity, so use that heading for the Skiff's visible hull.
+            if (entity instanceof dev.agartha.entity.SpiritSkiff) {
+                bodyYaw = net.minecraft.util.Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+            }
+            super.applyRotations(entity, pose, ageInTicks, bodyYaw, partialTick, nativeScale);
+        }
+
         /** A spirit deer passing through blocks while it leads is drawn see-through. */
-        private static final DataTicket<Boolean> PHASING = DataTicket.create("agartha_phasing", Boolean.class);
-
         @Override
-        public void captureDefaultRenderState(T entity, Void relatedObject, R renderState, float partialTick) {
-            super.captureDefaultRenderState(entity, relatedObject, renderState, partialTick);
-            renderState.addGeckolibData(PHASING, entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing());
-        }
-
-        @Override
-        public net.minecraft.client.renderer.rendertype.RenderType getRenderType(R renderState, Identifier texture) {
-            if (renderState.getOrDefaultGeckolibData(PHASING, false)) {
-                return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture);
-            }
-            return super.getRenderType(renderState, texture);
-        }
-
-        @Override
-        public int getRenderColor(T entity, Void relatedObject, float partialTick) {
-            int color = super.getRenderColor(entity, relatedObject, partialTick);
+        public RenderType getRenderType(T entity, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
             if (entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing()) {
-                return (color & 0x00FFFFFF) | 0x70000000;
+                return RenderType.entityTranslucent(texture);
             }
-            return color;
+            return super.getRenderType(entity, texture, bufferSource, partialTick);
         }
 
-        /**
-         * GeckoLib turns a non-living entity (the Skiff) by its yaw of the last tick, so it turns
-         * in 20 steps a second; interpolate between ticks like the vanilla boat renderer.
-         */
         @Override
-        protected float calculateYRot(T entity, float headYaw, float partialTick) {
-            if (!(entity instanceof net.minecraft.world.entity.LivingEntity) && entity.getVehicle() == null) {
-                return entity.getYRot(partialTick);
+        public Color getRenderColor(T entity, float partialTick, int packedLight) {
+            if (entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing()) {
+                return Color.ofRGBA(255, 255, 255, 112);
             }
-            return super.calculateYRot(entity, headYaw, partialTick);
+            return super.getRenderColor(entity, partialTick, packedLight);
         }
+
     }
 }

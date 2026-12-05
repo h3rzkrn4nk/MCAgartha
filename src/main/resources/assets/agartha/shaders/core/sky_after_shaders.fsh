@@ -1,12 +1,14 @@
-#version 330
-
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:globals.glsl>
+#version 150
 
 uniform sampler2D Sampler0;
 uniform sampler2D DhDepth;
 uniform sampler2D VoxyOpaqueDepth;
 uniform sampler2D VoxyTranslucentDepth;
+
+uniform vec4 ColorModulator;
+uniform vec2 ScreenSize;
+// 1 when a LOD renderer's depth is bound to the depth samplers.
+uniform int UseLods;
 
 in vec2 texCoord0;
 in vec4 vertexColor;
@@ -20,9 +22,11 @@ bool hasTerrain(sampler2D depth, vec2 uv) {
 }
 
 void main() {
-    vec2 uv = gl_FragCoord.xy / ScreenSize;
-    if (hasTerrain(DhDepth, uv) || hasTerrain(VoxyOpaqueDepth, uv) || hasTerrain(VoxyTranslucentDepth, uv)) {
-        discard;
+    if (UseLods != 0) {
+        vec2 uv = gl_FragCoord.xy / ScreenSize;
+        if (hasTerrain(DhDepth, uv) || hasTerrain(VoxyOpaqueDepth, uv) || hasTerrain(VoxyTranslucentDepth, uv)) {
+            discard;
+        }
     }
 
     vec4 color = texture(Sampler0, texCoord0) * vertexColor;

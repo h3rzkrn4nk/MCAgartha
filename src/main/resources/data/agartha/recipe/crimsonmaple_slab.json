@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:crimsonmaple_planks"
+    "#": {
+      "item": "agartha:crimsonmaple_planks"
+    }
   },
   "pattern": [
     "###"

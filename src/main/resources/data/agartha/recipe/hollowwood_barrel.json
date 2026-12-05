@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:hollowwood_planks",
-    "S": "agartha:hollowwood_slab"
+    "P": {
+      "item": "agartha:hollowwood_planks"
+    },
+    "S": {
+      "item": "agartha:hollowwood_slab"
+    }
   },
   "pattern": [
     "PSP",

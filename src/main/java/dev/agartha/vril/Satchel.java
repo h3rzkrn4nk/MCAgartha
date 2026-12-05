@@ -35,7 +35,7 @@ public final class Satchel {
         int slots = VrilBalance.satchelSlots(data.tier(VrilPath.WAYFARER));
         if (slots <= 0) return; // the cast already checked the tier; nothing to open
         if (!open(data)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.satchel.closed"));
+            player.displayClientMessage(Component.translatable("message.agartha.satchel.closed"), true);
             return;
         }
         int rows = slots / 9;

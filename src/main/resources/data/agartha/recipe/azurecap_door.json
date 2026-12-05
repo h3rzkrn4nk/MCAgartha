@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "agartha:azurecap_planks"
+    "#": {
+      "item": "agartha:azurecap_planks"
+    }
   },
   "pattern": [
     "##",

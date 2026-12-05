@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:moonbirch_planks"
+    {
+      "item": "agartha:moonbirch_planks"
+    }
   ],
   "result": {
     "id": "agartha:moonbirch_button"

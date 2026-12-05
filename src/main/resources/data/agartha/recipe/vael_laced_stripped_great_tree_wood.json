@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:vael_laced_stripped_great_tree_log"
+    "#": {
+      "item": "agartha:vael_laced_stripped_great_tree_log"
+    }
   },
   "pattern": [
     "##",

@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** Enchanted Vael gear shows its glowing laced look, in the inventory and worn. */
@@ -44,8 +44,8 @@ class VaelGearLookTest {
     @Test void wornTexturesHaveEnchantedTwins() {
         for (String texture : List.of("entity/equipment/humanoid/vael_robes", "entity/equipment/humanoid_leggings/vael_robes",
                 "entity/equipment/wings/vael_wings")) {
-            Identifier plain = Identifier.fromNamespaceAndPath("agartha", "textures/" + texture + ".png");
-            Identifier enchanted = VaelGearLook.enchantedTexture(true, plain);
+            ResourceLocation plain = ResourceLocation.fromNamespaceAndPath("agartha", "textures/" + texture + ".png");
+            ResourceLocation enchanted = VaelGearLook.enchantedTexture(true, plain);
             assertEquals("textures/" + texture + "_enchanted.png", enchanted.getPath());
             assertTrue(Files.exists(ASSETS.resolve(enchanted.getPath())), enchanted.toString());
             assertTrue(Files.exists(ASSETS.resolve(plain.getPath())), plain.toString());
@@ -53,8 +53,8 @@ class VaelGearLookTest {
             assertNull(VaelGearLook.enchantedTexture(true, enchanted), "never doubled");
         }
         // Other textures (trims, other mods) are left alone.
-        assertNull(VaelGearLook.enchantedTexture(true, Identifier.withDefaultNamespace("textures/entity/equipment/humanoid/iron.png")));
-        assertNull(VaelGearLook.enchantedTexture(true, Identifier.fromNamespaceAndPath("agartha", "textures/entity/equipment/humanoid/sun_forged.png")));
+        assertNull(VaelGearLook.enchantedTexture(true, ResourceLocation.withDefaultNamespace("textures/entity/equipment/humanoid/iron.png")));
+        assertNull(VaelGearLook.enchantedTexture(true, ResourceLocation.fromNamespaceAndPath("agartha", "textures/entity/equipment/humanoid/sun_forged.png")));
     }
 
     @Test void wingedChestplateWearsRobesAndWings() throws IOException {

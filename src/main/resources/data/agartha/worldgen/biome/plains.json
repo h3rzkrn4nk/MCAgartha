@@ -1,16 +1,18 @@
 {
-  "attributes": {
-    "minecraft:visual/sky_color": "#78a7ff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
   "downfall": 0.4,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": 4159204,
+    "sky_color": 7907327,
+    "fog_color": 7045501,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -67,16 +69,14 @@
     [
       "minecraft:glow_lichen",
       "minecraft:patch_tall_grass_2",
-      "minecraft:patch_bush",
       "agartha:filler_plains_goldenash_trees",
       "agartha:vanilla_tree_background_plains",
       "minecraft:flower_plains",
       "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_pumpkin"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -130,6 +130,12 @@
         "maxCount": 3,
         "minCount": 1,
         "weight": 1
+      },
+      {
+        "type": "minecraft:zombie_horse",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 5
       }
     ],
     "misc": [],
@@ -148,12 +154,6 @@
       },
       {
         "type": "minecraft:zombie_villager",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:zombie_horse",
         "maxCount": 1,
         "minCount": 1,
         "weight": 5

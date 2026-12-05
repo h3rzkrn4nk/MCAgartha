@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:dreamcap_planks"
+    "#": {
+      "item": "agartha:dreamcap_planks"
+    }
   },
   "pattern": [
     "###",

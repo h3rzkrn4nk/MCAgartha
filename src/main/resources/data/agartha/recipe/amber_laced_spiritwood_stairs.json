@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:amber_laced_spiritwood_planks"
+    "#": {
+      "item": "agartha:amber_laced_spiritwood_planks"
+    }
   },
   "pattern": [
     "#  ",

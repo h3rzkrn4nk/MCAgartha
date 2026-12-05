@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:stripped_glassroot_log"
+    "#": {
+      "item": "agartha:stripped_glassroot_log"
+    }
   },
   "pattern": [
     "##",

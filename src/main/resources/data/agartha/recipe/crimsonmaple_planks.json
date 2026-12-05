@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:crimsonmaple_logs"
+    {
+      "tag": "agartha:crimsonmaple_logs"
+    }
   ],
   "result": {
     "count": 4,

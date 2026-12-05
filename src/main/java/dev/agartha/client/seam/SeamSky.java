@@ -1,44 +1,20 @@
 package dev.agartha.client.seam;
 
 import dev.agartha.client.sky.AgarthaDayCycle;
-import java.util.Optional;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.EasingType;
-import net.minecraft.util.KeyframeTrack;
-import net.minecraft.util.KeyframeTrackSampler;
-import net.minecraft.world.attribute.LerpFunction;
+import dev.agartha.world.AgarthaTimeline;
+import net.minecraft.util.Mth;
 import org.joml.Vector4f;
 
 /**
  * How the sky beyond a seam looks at a given time of day. Both dimensions run on the
  * overworld clock, so the far side's day and night follow from the viewer's clock alone.
  *
- * <p>The curves rebuild the two timelines' tracks with vanilla's own keyframe sampler and
- * easing. SeamSkyTest decodes the real timeline files and checks that they still agree.
+ * <p>The overworld side uses vanilla 1.21.1's sky brightness (ClientLevel.getSkyColor's
+ * multiplier on DimensionType.timeOfDay); the Agartha side uses the sky light that
+ * LevelSkyDarkenMixin sets from {@link AgarthaTimeline}, as the Agartha sky renderer reads it.
  */
 public final class SeamSky {
     static final int PERIOD_TICKS = 24_000;
-
-    /** Vanilla data/minecraft/timeline/day.json, visual/sky_color: white by day, black at night. */
-    static final KeyframeTrack<Integer> OVERWORLD_SKY_COLOR = new KeyframeTrack.Builder<Integer>()
-            .addKeyframe(133, 0xFFFFFFFF)
-            .addKeyframe(11_867, 0xFFFFFFFF)
-            .addKeyframe(13_670, 0xFF000000)
-            .addKeyframe(22_330, 0xFF000000)
-            .build();
-    /** data/agartha/timeline/day_dusk.json, gameplay/sky_light_level (a multiplier of 15). */
-    static final KeyframeTrack<Float> AGARTHA_SKY_LIGHT = new KeyframeTrack.Builder<Float>()
-            .addKeyframe(0, 1.0F)
-            .addKeyframe(10_000, 1.0F)
-            .addKeyframe(16_000, 0.2F)
-            .addKeyframe(19_000, 0.0F)
-            .setEasing(EasingType.cubicBezier(0.42F, 0.0F, 0.58F, 1.0F))
-            .build();
-
-    private static final KeyframeTrackSampler<Integer> OVERWORLD_SKY_COLOR_SAMPLER =
-            OVERWORLD_SKY_COLOR.bakeSampler(Optional.of(PERIOD_TICKS), LerpFunction.ofColor());
-    private static final KeyframeTrackSampler<Float> AGARTHA_SKY_LIGHT_SAMPLER =
-            AGARTHA_SKY_LIGHT.bakeSampler(Optional.of(PERIOD_TICKS), LerpFunction.ofFloat());
 
     private SeamSky() {
     }
@@ -46,14 +22,17 @@ public final class SeamSky {
     /** Overworld night, 0 by day to 1 at night: one minus vanilla's sky colour multiplier,
      *  so the seam turns dark exactly when the overworld sky does. */
     public static float overworldNight(long ticks) {
-        return 1.0F - ARGB.red(OVERWORLD_SKY_COLOR_SAMPLER.sample(ticks)) / 255.0F;
+        // DimensionType.timeOfDay for a dimension without fixed time (the overworld).
+        double day = Mth.frac(ticks / 24_000.0 - 0.25);
+        float celestial = (float) (day * 2.0 + (0.5 - Math.cos(day * Math.PI) / 2.0)) / 3.0F;
+        float brightness = Mth.clamp(Mth.cos(celestial * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
+        return 1.0F - brightness;
     }
 
-    /** The Agartha sky renderer's light level (0.30 to 1) at this time: the timeline's sky
-     *  light, turned into sky darkness as Level.updateSkyBrightness does. */
+    /** The Agartha sky renderer's light level (0.30 to 1) at this time: one minus the sky
+     *  darkness over 11, as AgarthaSkyboxRenderer turns Level.getSkyDarken into light. */
     public static float agarthaLight(long ticks) {
-        float skyLight = 15.0F * AGARTHA_SKY_LIGHT_SAMPLER.sample(ticks);
-        int skyDarken = (int) (15.0F - skyLight);
+        int skyDarken = AgarthaTimeline.skyDarken(ticks, 0.0F, 0.0F);
         return Math.max(0.30F, 1.0F - Math.clamp(skyDarken / 11.0F, 0.0F, 1.0F));
     }
 
@@ -73,4 +52,5 @@ public final class SeamSky {
     public static Vector4f overworld(long ticks, Vector4f out) {
         return out.set(1.0F, 1.0F, 1.0F, overworldNight(ticks));
     }
+
 }

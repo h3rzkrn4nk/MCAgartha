@@ -3,22 +3,19 @@
   "temperature": 0.65,
   "downfall": 0.25,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#7da6ab",
-    "minecraft:visual/fog_color": "#b7ba9e",
-    "minecraft:visual/water_fog_color": "#4c7880",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.meadow"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#5c9d9b",
-    "foliage_color": "#9da965",
-    "grass_color": "#b4b96c"
+    "water_color": 6069659,
+    "foliage_color": 10332517,
+    "grass_color": 11843948,
+    "sky_color": 8234667,
+    "fog_color": 12040862,
+    "water_fog_color": 5011584,
+    "music": {
+      "sound": "minecraft:music.overworld.meadow",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,10 +28,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [
@@ -59,10 +58,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_bush",
       "minecraft:patch_grass_plain",
       "minecraft:flower_default",
-      "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_sugar_cane",
       "agartha:flora_galewood_trees",
       "agartha:flora_goldenash_trees"

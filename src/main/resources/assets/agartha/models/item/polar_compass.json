@@ -1,0 +1,107 @@
+{
+  "parent": "agartha:item/polar_compass_00",
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:angle": 0.0
+      },
+      "model": "agartha:item/polar_compass_00"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.03125
+      },
+      "model": "agartha:item/polar_compass_01"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.09375
+      },
+      "model": "agartha:item/polar_compass_02"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.15625
+      },
+      "model": "agartha:item/polar_compass_03"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.21875
+      },
+      "model": "agartha:item/polar_compass_04"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.28125
+      },
+      "model": "agartha:item/polar_compass_05"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.34375
+      },
+      "model": "agartha:item/polar_compass_06"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.40625
+      },
+      "model": "agartha:item/polar_compass_07"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.46875
+      },
+      "model": "agartha:item/polar_compass_08"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.53125
+      },
+      "model": "agartha:item/polar_compass_09"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.59375
+      },
+      "model": "agartha:item/polar_compass_10"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.65625
+      },
+      "model": "agartha:item/polar_compass_11"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.71875
+      },
+      "model": "agartha:item/polar_compass_12"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.78125
+      },
+      "model": "agartha:item/polar_compass_13"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.84375
+      },
+      "model": "agartha:item/polar_compass_14"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.90625
+      },
+      "model": "agartha:item/polar_compass_15"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.96875
+      },
+      "model": "agartha:item/polar_compass_00"
+    }
+  ]
+}

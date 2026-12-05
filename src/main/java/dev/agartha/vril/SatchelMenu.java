@@ -36,7 +36,15 @@ public final class SatchelMenu extends AbstractContainerMenu {
                 addSlot(new SatchelSlot(satchel, x + y * 9, 8 + x * 18, 18 + y * 18));
             }
         }
-        addStandardInventorySlots(inventory, 8, 18 + rows * 18 + 13);
+        int invTop = 18 + rows * 18 + 13;
+        for (int y = 0; y < 3; y++) {
+            for (int x = 0; x < 9; x++) {
+                addSlot(new net.minecraft.world.inventory.Slot(inventory, x + y * 9 + 9, 8 + x * 18, invTop + y * 18));
+            }
+        }
+        for (int x = 0; x < 9; x++) {
+            addSlot(new net.minecraft.world.inventory.Slot(inventory, x, 8 + x * 18, invTop + 58));
+        }
     }
 
     public int rows() {

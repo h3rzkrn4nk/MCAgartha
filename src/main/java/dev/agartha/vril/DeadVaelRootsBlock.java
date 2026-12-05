@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -8,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -24,11 +24,17 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * crumble away (no drop).
  */
 public final class DeadVaelRootsBlock extends BushBlock {
+    public static final MapCodec<DeadVaelRootsBlock> CODEC = simpleCodec(DeadVaelRootsBlock::new);
     public static final IntegerProperty TAINT = IntegerProperty.create("taint", 1, VrilBalance.ROOT_TAINT);
 
     public DeadVaelRootsBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(TAINT, VrilBalance.ROOT_TAINT));
+    }
+
+    @Override
+    protected MapCodec<DeadVaelRootsBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -42,9 +48,8 @@ public final class DeadVaelRootsBlock extends BushBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
-            InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-        if (!isPrecise || !(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
         if (player.isSpectator() || player.getAbilities().instabuild) return;
         // The scheduled tick expires the cooldown shared by players touching this root.
         if (serverLevel.getBlockTicks().hasScheduledTick(pos, this)) return;

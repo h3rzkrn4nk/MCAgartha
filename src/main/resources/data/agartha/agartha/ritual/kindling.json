@@ -1,5 +1,12 @@
 {
-  "offering": ["minecraft:diamond", "agartha:raw_vael"],
+  "offering": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "agartha:raw_vael"
+    }
+  ],
   "candles": 4,
   "crystals": 1,
   "vril_cost": 30,

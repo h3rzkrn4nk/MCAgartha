@@ -19,7 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public final class SeedValidator {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
         Registries.DIMENSION,
-        Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+        ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
     private static final Set<String> SIGNATURE_PATHS = Set.of(
         "water", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
@@ -66,8 +66,7 @@ public final class SeedValidator {
         "birch_log", "birch_leaves",
         "cherry_log", "cherry_leaves",
         "jungle_log", "jungle_leaves",
-        "mangrove_log", "mangrove_leaves",
-        "pale_oak_log", "pale_oak_leaves"
+        "mangrove_log", "mangrove_leaves"
     );
 
     private SeedValidator() {
@@ -96,7 +95,7 @@ public final class SeedValidator {
 
         long start = System.nanoTime();
         JsonObject report = new JsonObject();
-        report.addProperty("seed", server.getWorldGenSettings().options().seed());
+        report.addProperty("seed", server.getWorldData().worldGenOptions().seed());
         report.addProperty("generated_at", Instant.now().toString());
         report.addProperty("dimension", "agartha:agartha");
         report.addProperty("radius_chunks", radius);
@@ -111,14 +110,19 @@ public final class SeedValidator {
         }
         report.add("biomes", biomesJson);
         if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
-        else report.add("climate",ClimateValidation.run(level));
+        else {
+            report.add("climate", ClimateValidation.run(level));
+            if (Boolean.getBoolean("agartha.validate.shrines")) {
+                report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
+            }
+        }
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
-        if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
+        if(!Boolean.getBoolean("agartha.validate.skip_flora") && !spec.equalsIgnoreCase("climate") && server.getWorldData().worldGenOptions().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
         report.addProperty("elapsed_ms", (System.nanoTime() - start) / 1_000_000L);
         report.add("feature_placements",FeatureEvidence.snapshot());
 
@@ -146,9 +150,9 @@ public final class SeedValidator {
         JsonObject out = new JsonObject();
         ResourceKey<Biome> biomeKey = ResourceKey.create(
             Registries.BIOME,
-            path.contains(":") ? Identifier.parse(path) : Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path)
+            path.contains(":") ? ResourceLocation.parse(path) : ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path)
         );
-        BlockPos origin = new BlockPos(0, level.getMinY() + level.getHeight() / 2, 0);
+        BlockPos origin = new BlockPos(0, level.getMinBuildHeight() + level.getHeight() / 2, 0);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(
             holder -> holder.is(biomeKey),
             origin,
@@ -176,7 +180,7 @@ public final class SeedValidator {
         if(path.equals("volcano")||path.equals("volcanic_beach")||path.equals("volcanic_cliffs")){
             // Centre the survey on the nearest cone (volcanic coasts host calderas too) so the landmark itself is measured.
             var noise=level.getChunkSource().randomState().getOrCreateNoise(ResourceKey.create(Registries.NOISE,
-                    Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"volcano_jitter")));
+                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID,"volcano_jitter")));
             var cones=dev.agartha.world.VolcanoConeDensity.forNoise(noise);
             JsonArray coneList=new JsonArray();
             if(cones!=null){
@@ -201,8 +205,8 @@ public final class SeedValidator {
                             var chunk=level.getChunk(x>>4,z>>4);
                             int y=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15);
                             JsonArray step=new JsonArray();step.add((int)Math.round(d));step.add(y);
-                            step.add(level.getBlockState(new BlockPos(x,y,z)).getBlock().builtInRegistryHolder().key().identifier().getPath());
-                            step.add(Math.round(cones.channelDepth(volcanoCone,x+.5,z+.5)*10)/10.0);step.add(x);step.add(z);step.add(level.getBiome(new BlockPos(x,y,z)).unwrapKey().orElseThrow().identifier().getPath());
+                            step.add(level.getBlockState(new BlockPos(x,y,z)).getBlock().builtInRegistryHolder().key().location().getPath());
+                            step.add(Math.round(cones.channelDepth(volcanoCone,x+.5,z+.5)*10)/10.0);step.add(x);step.add(z);step.add(level.getBiome(new BlockPos(x,y,z)).unwrapKey().orElseThrow().location().getPath());
                             flowPath.add(step);
                         }
                         flows.add(flowPath);
@@ -236,8 +240,8 @@ public final class SeedValidator {
         int maxBx = (maxCx + 1) << 4;
         int minBz = minCz << 4;
         int maxBz = (maxCz + 1) << 4;
-        int minY = level.getMinY();
-        int maxY = level.getMaxY();
+        int minY = level.getMinBuildHeight();
+        int maxY = level.getMaxBuildHeight();
 
         int eligibleChunks=0;
         for (int cx = minCx; cx <= maxCx; cx++) {
@@ -263,16 +267,16 @@ public final class SeedValidator {
                     if (state.isAir()) {
                         continue;
                     }
-                    Identifier id = state.getBlock().builtInRegistryHolder().key().identifier();
+                    ResourceLocation id = state.getBlock().builtInRegistryHolder().key().location();
                     if(id.getPath().equals("cloudcedar_mist_moss")){BlockPos here=new BlockPos(bx,y,bz);
                         var under=level.getBlockState(here.below());
-                        mossBelow.merge(under.isAir()?"air":under.getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+                        mossBelow.merge(under.isAir()?"air":under.getBlock().builtInRegistryHolder().key().location().getPath(),1,Integer::sum);
                         if(!level.getBlockState(here.above()).is(state.getBlock())){int len=0;while(level.getBlockState(here.below(len)).is(state.getBlock()))len++;
                             int gap=0;while(gap<40&&level.getBlockState(here.below(len+gap)).isAir())gap++;mossChains.merge("len"+len+(gap==0?" touching":gap<=2?" gap1-2":" hanging"),1,Integer::sum);}}
-                    if(state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock){
+                    if(state.getBlock() instanceof net.minecraft.world.level.block.BushBlock){
                         BlockPos here=new BlockPos(bx,y,bz);
-                        if(!state.canSurvive(level,here))unsupported.merge(id.getPath()+" under "+level.getBlockState(here.above()).getBlock().builtInRegistryHolder().key().identifier().getPath()
-                                +" on "+level.getBlockState(here.below()).getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+                        if(!state.canSurvive(level,here))unsupported.merge(id.getPath()+" under "+level.getBlockState(here.above()).getBlock().builtInRegistryHolder().key().location().getPath()
+                                +" on "+level.getBlockState(here.below()).getBlock().builtInRegistryHolder().key().location().getPath(),1,Integer::sum);
                     }
                     if(state.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE)&&!state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
                             &&state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE)>=7)decaying.merge(id.getPath(),1,Integer::sum);
@@ -292,7 +296,7 @@ public final class SeedValidator {
             for (int bz = minBz; bz < maxBz; bz += 8) {
                 int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
                 Holder<Biome> biome = level.getBiome(new BlockPos(bx, sy, bz));
-                String biomeId = biome.unwrapKey().map(ResourceKey::identifier).map(Identifier::toString).orElse("?");
+                String biomeId = biome.unwrapKey().map(ResourceKey::location).map(ResourceLocation::toString).orElse("?");
                 coverage.merge(biomeId, 1, Integer::sum);
             }
         }
@@ -315,7 +319,7 @@ public final class SeedValidator {
             JsonObject mc=new JsonObject();mossChains.forEach(mc::addProperty);out.add("mist_moss_chains",mc);}
         Map<String,Integer> items=new java.util.TreeMap<>();
         for(var item:level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(minBx,minY,minBz,maxBx,maxY,maxBz)))
-            items.merge(item.getItem().getItem().builtInRegistryHolder().key().identifier().getPath(),item.getItem().getCount(),Integer::sum);
+            items.merge(item.getItem().getItem().builtInRegistryHolder().key().location().getPath(),item.getItem().getCount(),Integer::sum);
         JsonObject itemsJson=new JsonObject();items.forEach(itemsJson::addProperty);out.add("dropped_items",itemsJson);
         JsonObject canopy=new JsonObject();canopy.addProperty("target_columns",targetColumns);
         canopy.addProperty("agartha_leaves",nativeCanopy);canopy.addProperty("vanilla_leaves",vanillaCanopy);
@@ -354,26 +358,26 @@ public final class SeedValidator {
             int top=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bx,bz);
             BlockPos ground=new BlockPos(bx,top-1,bz);
             if(!level.getBiome(ground).is(biomeKey))continue;
-            surface.merge(level.getBlockState(ground).getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+            surface.merge(level.getBlockState(ground).getBlock().builtInRegistryHolder().key().location().getPath(),1,Integer::sum);
             var above=level.getBlockState(ground.above());
-            if(!above.isAir())surface.merge("+"+above.getBlock().builtInRegistryHolder().key().identifier().getPath(),1,Integer::sum);
+            if(!above.isAir())surface.merge("+"+above.getBlock().builtInRegistryHolder().key().location().getPath(),1,Integer::sum);
         }
         JsonObject surfaceJson=new JsonObject();surface.forEach(surfaceJson::addProperty);
         out.add("surface_blocks",surfaceJson);
         JsonArray sections=new JsonArray();
-        boolean coastalCliff=biomeKey.identifier().getPath().endsWith("cliffs")
-                || biomeKey.identifier().getPath().equals("cliffs");
+        boolean coastalCliff=biomeKey.location().getPath().endsWith("cliffs")
+                || biomeKey.location().getPath().equals("cliffs");
         int sectionMin=coastalCliff?minBx-128:minBx;
         int sectionMax=coastalCliff?maxBx+128:maxBx;
         for(int bx=sectionMin;bx<sectionMax;bx+=8){
             JsonObject column=new JsonObject();column.addProperty("x",bx);column.addProperty("z",cz0);
             int surfaceY=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bx,cz0);
             column.addProperty("biome",level.getBiome(new BlockPos(bx,surfaceY,cz0)).unwrapKey()
-                    .map(ResourceKey::identifier).map(Identifier::toString).orElse("?"));
+                    .map(ResourceKey::location).map(ResourceLocation::toString).orElse("?"));
             JsonArray intervals=new JsonArray();int startY=-1;
             for(int y=minY;y<=Math.min(maxY-1,300);y++){
                 var state=level.getBlockState(new BlockPos(bx,y,cz0));
-                boolean terrain=state.isSolidRender()&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
+                boolean terrain=state.isSolidRender(level,new BlockPos(bx,y,cz0))&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
                 if(terrain && startY<0)startY=y;
                 if(!terrain && startY>=0){JsonArray interval=new JsonArray();interval.add(startY);interval.add(y-1);intervals.add(interval);startY=-1;}
             }
@@ -388,11 +392,11 @@ public final class SeedValidator {
                 JsonObject column=new JsonObject();column.addProperty("x",cx0);column.addProperty("z",bz);
                 int surfaceY=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,cx0,bz);
                 column.addProperty("biome",level.getBiome(new BlockPos(cx0,surfaceY,bz)).unwrapKey()
-                        .map(ResourceKey::identifier).map(Identifier::toString).orElse("?"));
+                        .map(ResourceKey::location).map(ResourceLocation::toString).orElse("?"));
                 JsonArray intervals=new JsonArray();int startY=-1;
                 for(int y=minY;y<=Math.min(maxY-1,300);y++){
                     var state=level.getBlockState(new BlockPos(cx0,y,bz));
-                    boolean terrain=state.isSolidRender()&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
+                    boolean terrain=state.isSolidRender(level,new BlockPos(cx0,y,bz))&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
                     if(terrain && startY<0)startY=y;
                     if(!terrain && startY>=0){JsonArray interval=new JsonArray();interval.add(startY);interval.add(y-1);intervals.add(interval);startY=-1;}
                 }
@@ -405,7 +409,7 @@ public final class SeedValidator {
             int[][] dirs={{1,0},{-1,0},{0,1},{0,-1}};int bestStep=Integer.MAX_VALUE;int[] bestDir=null;
             for(int[] dir:dirs)for(int step=8;step<=768;step+=8){
                 BlockPos q=new BlockPos(center.getX()+dir[0]*step,140,center.getZ()+dir[1]*step);
-                if(oceans.contains(climateBiome(level,q).unwrapKey().orElseThrow().identifier().getPath())){
+                if(oceans.contains(climateBiome(level,q).unwrapKey().orElseThrow().location().getPath())){
                     if(step<bestStep){bestStep=step;bestDir=dir;}break;}
             }
             if(bestDir!=null){
@@ -417,7 +421,7 @@ public final class SeedValidator {
                     JsonArray intervals=new JsonArray();int startY=-1;
                     for(int y=minY;y<=Math.min(maxY-1,300);y++){
                         var state=level.getBlockState(new BlockPos(x,y,z));
-                        boolean terrain=state.isSolidRender()&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
+                        boolean terrain=state.isSolidRender(level,new BlockPos(x,y,z))&&!state.is(net.minecraft.tags.BlockTags.LOGS)&&!state.is(net.minecraft.tags.BlockTags.LEAVES);
                         if(terrain && startY<0)startY=y;
                         if(!terrain && startY>=0){JsonArray interval=new JsonArray();interval.add(startY);interval.add(y-1);intervals.add(interval);startY=-1;}
                     }
@@ -427,7 +431,7 @@ public final class SeedValidator {
                     // up to the sea surface) should be water at a coast: count dry blocks.
                     int dry=0;
                     for(int y=104;y>minY;y--){var st=level.getBlockState(new BlockPos(x,y,z));
-                        if(st.isSolidRender())break; if(st.isAir())dry++;}
+                        if(st.isSolidRender(level,new BlockPos(x,y,z)))break; if(st.isAir())dry++;}
                     column.addProperty("dry_below_sea",dry);face.add(column);
                 }
                 out.add("face_section",face);
@@ -439,9 +443,9 @@ public final class SeedValidator {
     private static List<String> allBiomePaths(RegistryAccess registryAccess) {
         List<String> paths = new ArrayList<>();
         registryAccess.lookupOrThrow(Registries.BIOME).listElementIds()
-            .map(ResourceKey::identifier)
+            .map(ResourceKey::location)
             .filter(id -> id.getNamespace().equals(Agartha.MOD_ID))
-            .map(Identifier::getPath)
+            .map(ResourceLocation::getPath)
             .sorted()
             .forEach(paths::add);
         return paths;
@@ -458,7 +462,7 @@ public final class SeedValidator {
         for(int r=0;r<8;r++)for(int cx=-r;cx<=r;cx++)for(int cz=-r;cz<=r;cz++){
             if(Math.max(Math.abs(cx),Math.abs(cz))!=r)continue;
             var n=lines.node(cx,cz);
-            String b=climateBiome(level,BlockPos.containing(n.x(),140,n.z())).unwrapKey().orElseThrow().identifier().getPath();
+            String b=climateBiome(level,BlockPos.containing(n.x(),140,n.z())).unwrapKey().orElseThrow().location().getPath();
             if(forests.contains(b)){node=n;out.addProperty("biome",b);break search;}
         }
         if(node==null){out.addProperty("found",false);return out;}
@@ -472,10 +476,10 @@ public final class SeedValidator {
             var state=level.getBlockState(new BlockPos(x,y,z));
             int i=lines.strength(x+.5,z+.5)>=dev.agartha.world.LeylineGrowth.NEAR?0:1;
             stats[i][0]++;
-            String id=state.getBlock().builtInRegistryHolder().key().identifier().getPath();
+            String id=state.getBlock().builtInRegistryHolder().key().location().getPath();
             if(state.is(net.minecraft.tags.BlockTags.LEAVES)||state.is(net.minecraft.tags.BlockTags.LOGS)){
                 stats[i][3]++; if(id.contains("laced"))stats[i][4]++; else if(i==0)unlacedOnLine.merge(id,1,Integer::sum);
-            }else if(state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock){
+            }else if(state.getBlock() instanceof net.minecraft.world.level.block.BushBlock){
                 stats[i][1]++; if(state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock)stats[i][2]++;
             }
         }
@@ -486,13 +490,13 @@ public final class SeedValidator {
         {double[] far=lines.farthestPoint(node.x(),node.z(),dev.agartha.world.Leylines.CELL);
          JsonObject o=new JsonObject();int fx=(int)far[0],fz=(int)far[1],cols=0,trees=0,laced=0;
          o.addProperty("x",fx);o.addProperty("z",fz);o.addProperty("line_distance",(int)far[2]);
-         o.addProperty("biome",climateBiome(level,new BlockPos(fx,140,fz)).unwrapKey().orElseThrow().identifier().getPath());
+         o.addProperty("biome",climateBiome(level,new BlockPos(fx,140,fz)).unwrapKey().orElseThrow().location().getPath());
          for(int x=fx-64;x<fx+64;x++)for(int z=fz-64;z<fz+64;z++){
              var chunk=level.getChunk(x>>4,z>>4);
              var state=level.getBlockState(new BlockPos(x,chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15),z));
              cols++;
              if(state.is(net.minecraft.tags.BlockTags.LEAVES)||state.is(net.minecraft.tags.BlockTags.LOGS)){
-                 trees++;if(state.getBlock().builtInRegistryHolder().key().identifier().getPath().contains("laced"))laced++;}
+                 trees++;if(state.getBlock().builtInRegistryHolder().key().location().getPath().contains("laced"))laced++;}
          }
          o.addProperty("columns",cols);o.addProperty("tree_tops",trees);o.addProperty("laced_tree_tops",laced);
          out.add("far_from_lines",o);}
@@ -509,11 +513,11 @@ public final class SeedValidator {
                 if(st.is(crystal)&&dn>3){
                     var below=level.getBlockState(new BlockPos(x,y-1,z));
                     if(!below.is(crystal)){
-                        String id=below.getBlock().builtInRegistryHolder().key().identifier().getPath();
+                        String id=below.getBlock().builtInRegistryHolder().key().location().getPath();
                         crystalGround.merge(id,1,Integer::sum);
-                        if(!below.isSolidRender()&&odd.size()<6){
+                        if(!below.isSolidRender(level,new BlockPos(x,y-1,z))&&odd.size()<6){
                             StringBuilder col=new StringBuilder(x+","+y+","+z+":");
-                            for(int dy=-3;dy<=2;dy++)col.append(' ').append(level.getBlockState(new BlockPos(x,y+dy,z)).getBlock().builtInRegistryHolder().key().identifier().getPath());
+                            for(int dy=-3;dy<=2;dy++)col.append(' ').append(level.getBlockState(new BlockPos(x,y+dy,z)).getBlock().builtInRegistryHolder().key().location().getPath());
                             odd.add(col.toString());
                         }
                     }
@@ -525,14 +529,14 @@ public final class SeedValidator {
         // The well rim: every rim slot should hold a sun inlay; no inlays elsewhere.
         {int nx=(int)Math.floor(node.x()),nz=(int)Math.floor(node.z());
          int ny=level.getChunk(nx>>4,nz>>4).getHeight(Heightmap.Types.WORLD_SURFACE,nx&15,nz&15);
-         while(ny>level.getMinY()&&!level.getBlockState(new BlockPos(nx,ny,nz)).is(crystal))ny--;
+         while(ny>level.getMinBuildHeight()&&!level.getBlockState(new BlockPos(nx,ny,nz)).is(crystal))ny--;
          while(level.getBlockState(new BlockPos(nx,ny-1,nz)).is(crystal))ny--;
          var inlay=dev.agartha.registry.AgarthaBlocks.SUN_INLAY.get();
          JsonArray rim=new JsonArray();int rimInlays=0,stray=0;
          for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){int d2=dx*dx+dz*dz;if(d2<4||d2>5)continue;
              StringBuilder col=new StringBuilder(dx+","+dz+":");
              for(int dy=-2;dy<=1;dy++){var st=level.getBlockState(new BlockPos(nx+dx,ny+dy,nz+dz));if(dy==-1&&st.is(inlay))rimInlays++;
-                 col.append(' ').append(st.getBlock().builtInRegistryHolder().key().identifier().getPath());}
+                 col.append(' ').append(st.getBlock().builtInRegistryHolder().key().location().getPath());}
              rim.add(col.toString());}
          for(int x=nx-half;x<nx+half;x++)for(int z=nz-half;z<nz+half;z++){if(Math.abs(x-nx)<=2&&Math.abs(z-nz)<=2)continue;
              int top=level.getChunk(x>>4,z>>4).getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15);

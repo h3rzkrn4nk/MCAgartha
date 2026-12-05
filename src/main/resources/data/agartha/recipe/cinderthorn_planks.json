@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:cinderthorn_logs"
+    {
+      "tag": "agartha:cinderthorn_logs"
+    }
   ],
   "result": {
     "count": 4,

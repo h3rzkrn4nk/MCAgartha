@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:great_tree_log"
+    "#": {
+      "item": "agartha:great_tree_log"
+    }
   },
   "pattern": [
     "##",

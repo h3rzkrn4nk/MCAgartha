@@ -65,17 +65,17 @@ public final class WayshrineBlock extends Block {
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
         // A dormant shrine that has used every Kindling (kindled to the end before this block
         // existed) cracks into an Exhausted Wayshrine when used.
-        if (!state.getValue(LIT) && Wayshrines.exhaust(serverPlayer.level(), pos, rolled(level, pos))) {
+        if (!state.getValue(LIT) && Wayshrines.exhaust(serverPlayer.serverLevel(), pos, rolled(level, pos))) {
             serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                     "message.agartha.wayshrine.exhausted_now"));
-            return InteractionResult.SUCCESS_SERVER;
+            return InteractionResult.SUCCESS;
         }
         // Crouching at a lit shrine meditates at once; otherwise the shrine's dialog opens.
         if (state.getValue(LIT) && player.isShiftKeyDown()) {
             VrilEvents.startMeditation(serverPlayer, pos, false);
-            return InteractionResult.SUCCESS_SERVER;
+            return InteractionResult.SUCCESS;
         }
         Wayshrines.sendStatus(serverPlayer, pos, true);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 }

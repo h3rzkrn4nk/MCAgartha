@@ -3,23 +3,20 @@
   "temperature": 0.15,
   "downfall": 1.0,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#2c2733",
-    "minecraft:visual/fog_color": "#6b596f",
-    "minecraft:visual/water_fog_color": "#292437",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.swamp"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#453b57",
-    "foliage_color": "#514959",
-    "grass_color": "#696174",
-    "grass_color_modifier": "dark_forest"
+    "water_color": 4537175,
+    "foliage_color": 5327193,
+    "grass_color": 6906228,
+    "grass_color_modifier": "dark_forest",
+    "sky_color": 2893619,
+    "fog_color": 7035247,
+    "water_fog_color": 2696247,
+    "music": {
+      "sound": "minecraft:music.overworld.swamp",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [
@@ -70,10 +67,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [
@@ -104,7 +103,6 @@
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "agartha:swamp_waterlilies",
-      "agartha:swamp_firefly_bushes",
       "agartha:swamp_dead_vael_roots",
       "agartha:swamp_healing_herbs",
       "agartha:flora_mire_mushroom",

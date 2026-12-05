@@ -14,10 +14,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Lantern Glow (design §6): a floating Vril light that follows its caster, or hangs where a
@@ -137,7 +137,7 @@ public final class VrilLight extends Entity {
     }
 
     @Override
-    public void onRemoval(RemovalReason reason) {
+    public void remove(RemovalReason reason) {
         if (!level().isClientSide() && reason.shouldDestroy()) {
             clearLight();
             // A following light that ends early (its owner left the dimension) takes its glow along.
@@ -146,11 +146,11 @@ public final class VrilLight extends Entity {
                 if (player != null) player.removeEffect(AgarthaMagic.LANTERN_GLOW);
             }
         }
-        super.onRemoval(reason);
+        super.remove(reason);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurt(DamageSource source, float damage) {
         return false;
     }
 
@@ -160,14 +160,16 @@ public final class VrilLight extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
         output.putInt("ticks_left", ticksLeft);
         output.storeNullable("light_pos", BlockPos.CODEC, lightPos);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
         ticksLeft = input.getIntOr("ticks_left", 0);
         lightPos = input.read("light_pos", BlockPos.CODEC).orElse(null);

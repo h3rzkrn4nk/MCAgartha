@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_trapdoor",
   "key": {
-    "#": "agartha:spiritwood_planks"
+    "#": {
+      "item": "agartha:spiritwood_planks"
+    }
   },
   "pattern": [
     "###",

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:azurecap_log"
+    "#": {
+      "item": "agartha:azurecap_log"
+    }
   },
   "pattern": [
     "##",

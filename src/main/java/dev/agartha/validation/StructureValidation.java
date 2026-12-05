@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.RandomizableContainer;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Headless check of the phase 5 content (enabled with {@code agartha.validate.structures}): from
@@ -45,7 +45,7 @@ final class StructureValidation {
     private static JsonObject check(ServerLevel level, BlockPos hub, String name, boolean shrine) {
         JsonObject out = new JsonObject();
         JsonArray problems = new JsonArray();
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name));
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name));
         Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key).orElse(null);
         if (holder == null) {
             problems.add("structure not registered");

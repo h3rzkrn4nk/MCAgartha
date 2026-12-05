@@ -1,7 +1,4 @@
-#version 330
-
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+#version 150
 
 // Seam tile top faces, relative to their chunk's corner; ModelOffset moves them
 // camera-relative, so the position is also the ray from the camera.
@@ -11,6 +8,10 @@ in vec3 Position;
 // green, 0-255 / 255).
 in vec2 UV0;
 in vec4 Color;
+
+uniform mat4 ModelViewMat;
+uniform mat4 ProjMat;
+uniform vec3 ModelOffset;
 
 out vec3 viewRay;
 flat out vec2 shaftCentre;

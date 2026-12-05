@@ -24,15 +24,16 @@ public final class BenchmarkWorkload {
         report.put("schema", "agartha-worldgen-benchmark-v2");
         report.put("startup_wall_ms", ManagementFactory.getRuntimeMXBean().getUptime());
         report.put("jvm_arguments", ManagementFactory.getRuntimeMXBean().getInputArguments().toString());
-        Object settings = server.getClass().getMethod("getWorldGenSettings").invoke(server);
-        Object options = settings.getClass().getMethod("options").invoke(settings);
-        report.put("actual_seed", options.getClass().getMethod("seed").invoke(options));
-        report.put("dimension", level.getClass().getMethod("dimension").invoke(level).toString());
+        // Mojang names, mapped to the obfuscated ones in the vanilla server (BenchmarkReflection).
+        Object worldData = BenchmarkReflection.call(server, "getWorldData");
+        Object options = BenchmarkReflection.call(worldData, "worldGenOptions");
+        report.put("actual_seed", BenchmarkReflection.call(options, "seed"));
+        report.put("dimension", BenchmarkReflection.call(level, "dimension").toString());
         ClassLoader loader = server.getClass().getClassLoader();
-        Class<?> statusClass = Class.forName("net.minecraft.world.level.chunk.status.ChunkStatus", true, loader);
-        Object full = statusClass.getField("FULL").get(null);
-        Object source = level.getClass().getMethod("getChunkSource").invoke(level);
-        Method getChunk = source.getClass().getMethod("getChunk", int.class, int.class, statusClass, boolean.class);
+        Class<?> statusClass = BenchmarkReflection.type("net.minecraft.world.level.chunk.status.ChunkStatus", loader);
+        Object full = BenchmarkReflection.field(statusClass, "FULL").get(null);
+        Object source = BenchmarkReflection.call(level, "getChunkSource");
+        Method getChunk = BenchmarkReflection.method(source.getClass(), "getChunk", int.class, int.class, statusClass, boolean.class);
         int radius = Integer.getInteger("agartha.benchmark.radius", 16);
         if (radius < 0 || radius > 16) throw new IllegalArgumentException("benchmark radius must be 0..16");
         int requested = (2 * radius + 1) * (2 * radius + 1);
@@ -115,7 +116,7 @@ public final class BenchmarkWorkload {
         report.put("p95_chunk_ms", times.isEmpty() ? 0 : times.get((int) Math.ceil(times.size() * .95) - 1) / 1e6);
         report.put("chunks_per_second", times.size() * 1000.0 / wall);
         String fields = report.entrySet().stream().map(e -> quote(e.getKey()) + ":" +
-                (e.getValue() instanceof Number ? e.getValue() : quote(e.getValue().toString())))
+            (e.getValue() instanceof Number ? e.getValue() : quote(e.getValue().toString())))
                 .collect(java.util.stream.Collectors.joining(",\n"));
         Path output = Path.of(System.getProperty("agartha.benchmark.out"));
         Files.createDirectories(output.toAbsolutePath().getParent());

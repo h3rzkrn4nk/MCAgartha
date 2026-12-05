@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -21,7 +23,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * The Offering Bowl (design §7 signature item): the focus block of a ritual (§15.6). Place one
@@ -61,21 +63,29 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl) {
+            bowl.dropOffering(pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (stack.is(AgarthaMagic.VRIL_FOCUS)) {
             if (player instanceof ServerPlayer serverPlayer && bowl.tryBegin(serverPlayer)) {
-                stack.hurtAndBreak(VrilBalance.STAFF_RITUAL_WEAR, serverPlayer, hand);
+                stack.hurtAndBreak(VrilBalance.STAFF_RITUAL_WEAR, serverPlayer, LivingEntity.getSlotForHand(hand));
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         // Full or busy: let the held item act normally rather than fall through to taking the offering.
-        if (!bowl.offering().isEmpty() || bowl.running()) return InteractionResult.PASS;
+        if (!bowl.offering().isEmpty() || bowl.running()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide()) {
             bowl.setOffering(stack.consumeAndReturn(1, player));
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
     /** A left click knocks the offering out of the bowl (not while a ritual runs on it). */

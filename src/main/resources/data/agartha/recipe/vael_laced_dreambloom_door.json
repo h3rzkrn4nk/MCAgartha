@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "agartha:vael_laced_dreambloom_planks"
+    "#": {
+      "item": "agartha:vael_laced_dreambloom_planks"
+    }
   },
   "pattern": [
     "##",

@@ -3,22 +3,19 @@
   "temperature": 0.7,
   "downfall": 0.5,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#625080",
-    "minecraft:visual/fog_color": "#b7a0d4",
-    "minecraft:visual/water_fog_color": "#735991",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.cherry_grove"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#a984c7",
-    "foliage_color": "#9279aa",
-    "grass_color": "#a691c1"
+    "water_color": 11109575,
+    "foliage_color": 9599402,
+    "grass_color": 10916289,
+    "sky_color": 6443136,
+    "fog_color": 12034260,
+    "water_fog_color": 7559569,
+    "music": {
+      "sound": "minecraft:music.overworld.cherry_grove",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,10 +28,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:dreaming_vaults",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:dreaming_vaults",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [],

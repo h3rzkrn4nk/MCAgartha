@@ -13,13 +13,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.LodestoneTracker;
-import net.minecraft.world.item.component.TooltipDisplay;
-import org.jspecify.annotations.Nullable;
 
 /** Points to the nearest Polar Maw in the holder's dimension, and spins when none is within
  *  {@link PolarMawLocator#SEARCH_RADIUS_CHUNKS} chunks. The server stores the target as an
@@ -29,27 +26,30 @@ public class PolarCompassItem extends Item {
     private static final int UPDATE_INTERVAL_TICKS = 10;
     /** A finished search is reused until the holder moves this far (blocks). */
     private static final int RESEARCH_DISTANCE = 48;
+    private static final int REFRESH_INTERVAL_TICKS = 100;
     private static final Map<Entity, Search> SEARCHES = new WeakHashMap<>();
 
-    private record Search(ServerLevel level, BlockPos from, Optional<BlockPos> maw, boolean done) {}
+    private record Search(ServerLevel level, BlockPos from, Optional<BlockPos> maw, boolean done, long refreshedAt) {}
 
     public PolarCompassItem(Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level world, Entity owner, int slotId, boolean selected) {
+        if (!(world instanceof ServerLevel level)) return;
         if ((level.getGameTime() + owner.getId()) % UPDATE_INTERVAL_TICKS != 0) return;
         Search search = SEARCHES.get(owner);
         BlockPos here = owner.blockPosition();
         boolean stale = search == null || search.level() != level
-                || (search.done() && search.from().distSqr(here) > (double) RESEARCH_DISTANCE * RESEARCH_DISTANCE);
+                || (search.done() && (search.from().distSqr(here) > (double) RESEARCH_DISTANCE * RESEARCH_DISTANCE
+                        || level.getGameTime() - search.refreshedAt() >= REFRESH_INTERVAL_TICKS));
         if (stale || !search.done()) {
             BlockPos from = stale ? here : search.from();
             PolarMawLocator.Result result = PolarMawLocator.nearest(level, from);
             // Keep pointing at the previous answer until the new search has settled.
             Optional<BlockPos> maw = result.done() || search == null || search.level() != level ? result.maw() : search.maw();
-            search = new Search(level, from, maw, result.done());
+            search = new Search(level, from, maw, result.done(), level.getGameTime());
             SEARCHES.put(owner, search);
         }
         LodestoneTracker target = new LodestoneTracker(search.maw().map(pos -> GlobalPos.of(level.dimension(), pos)), false);
@@ -59,8 +59,9 @@ public class PolarCompassItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> builder, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<Component> lines,
+                                TooltipFlag flag) {
+        Consumer<Component> builder = lines::add;
         builder.accept(Component.translatable("item.agartha.polar_compass.desc").withStyle(ChatFormatting.GRAY));
         LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
         if (tracker != null && tracker.target().isEmpty()) {

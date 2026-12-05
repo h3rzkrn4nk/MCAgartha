@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import org.junit.jupiter.api.Test;
 
@@ -112,7 +112,7 @@ class FeatureOrderTest {
 
     /** Biome ids in a biome tag, following nested tags; vanilla tags come from the jar. */
     static Set<String> tagMembers(String tag) {
-        Identifier id = Identifier.parse(tag);
+        ResourceLocation id = ResourceLocation.parse(tag);
         Path local = BiomeTestData.RESOURCES.resolve("data/" + id.getNamespace() + "/tags/worldgen/biome/" + id.getPath() + ".json");
         JsonObject json = Files.exists(local) ? BiomeTestData.read(local)
                 : id.getNamespace().equals("minecraft") ? BiomeTestData.vanilla("tags/worldgen/biome/" + id.getPath() + ".json") : null;

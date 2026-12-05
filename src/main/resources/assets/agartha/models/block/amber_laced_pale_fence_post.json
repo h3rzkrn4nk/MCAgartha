@@ -151,8 +151,10 @@
         }
       },
       "__comment": "Center post",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "parent": "minecraft:block/fence_post",

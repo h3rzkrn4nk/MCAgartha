@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:hollowwood_planks"
+    {
+      "item": "agartha:hollowwood_planks"
+    }
   ],
   "result": {
     "id": "agartha:hollowwood_button"

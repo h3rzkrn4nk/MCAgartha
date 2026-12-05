@@ -23,7 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -78,7 +78,7 @@ class ContentPrototypeDataTest {
                 if (reports) {
                     found = true;
                     assertTrue(choice.actions().stream().anyMatch(a -> a instanceof DialogueAction.GiveItem g
-                            && g.item().item().is(Identifier.fromNamespaceAndPath("agartha", "spirit_skiff"))));
+                            && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(g.item().getItem()).equals(ResourceLocation.fromNamespaceAndPath("agartha", "spirit_skiff"))));
                 }
             }
         }
@@ -122,7 +122,7 @@ class ContentPrototypeDataTest {
         }
         for (String e : fired) if (!referenced.contains(e)) problems.add("no advancement listens for " + e);
         // The journal lists only advancements that exist.
-        for (Identifier id : concat(Journal.CHAPTER, Journal.DISCOVERIES)) {
+        for (ResourceLocation id : concat(Journal.CHAPTER, Journal.DISCOVERIES)) {
             if (!Files.exists(DATA.resolve("advancement/" + id.getPath() + ".json"))) problems.add("journal: " + id);
         }
         // Dialogue conditions name advancements that exist.
@@ -138,8 +138,8 @@ class ContentPrototypeDataTest {
         assertEquals(List.of(), problems);
     }
 
-    private static List<Identifier> concat(List<Identifier> a, List<Identifier> b) {
-        List<Identifier> out = new ArrayList<>(a);
+    private static List<ResourceLocation> concat(List<ResourceLocation> a, List<ResourceLocation> b) {
+        List<ResourceLocation> out = new ArrayList<>(a);
         out.addAll(b);
         return out;
     }
@@ -150,19 +150,19 @@ class ContentPrototypeDataTest {
 
     /** Block names (with properties, as "name[k=v,...]") at each position of a template. */
     private static List<String> blocks(CompoundTag template) {
-        var palette = template.getListOrEmpty("palette");
+        var palette = template.getList("palette", Tag.TAG_COMPOUND);
         List<String> out = new ArrayList<>();
-        for (Tag t : template.getListOrEmpty("blocks")) {
+        for (Tag t : template.getList("blocks", Tag.TAG_COMPOUND)) {
             CompoundTag block = (CompoundTag) t;
-            CompoundTag state = palette.getCompoundOrEmpty(block.getIntOr("state", -1));
-            out.add(state.getStringOr("Name", "") + state.getCompoundOrEmpty("Properties"));
+            CompoundTag state = palette.getCompound(block.getInt("state"));
+            out.add(state.getString("Name") + state.getCompound("Properties"));
         }
         return out;
     }
 
     @Test void wayshrineSiteHoldsADormantShrineAndItsKindlingCircle() throws IOException {
         CompoundTag site = template("vael_wayshrine_site");
-        assertEquals(4790, site.getIntOr("DataVersion", 0), "templates are saved for Minecraft 26.1.2");
+        assertEquals(4790, site.getInt("DataVersion"), "templates are saved for Minecraft 26.1.2");
         List<String> blocks = blocks(site);
         assertEquals(1, blocks.stream().filter(b -> b.startsWith("agartha:wayshrine{")).count());
         assertTrue(blocks.stream().anyMatch(b -> b.startsWith("agartha:wayshrine{") && b.contains("limit:\"0\"")
@@ -175,7 +175,7 @@ class ContentPrototypeDataTest {
 
     @Test void outpostHasACacheWithItsRecord() throws IOException {
         CompoundTag outpost = template("abandoned_vael_outpost");
-        assertEquals(4790, outpost.getIntOr("DataVersion", 0));
+        assertEquals(4790, outpost.getInt("DataVersion"));
         assertCacheLoot(outpost, "abandoned_vael_outpost");
         String loot = Files.readString(DATA.resolve("loot_table/chests/abandoned_vael_outpost.json"));
         assertTrue(loot.contains("minecraft:written_book"), "a readable record");
@@ -208,7 +208,7 @@ class ContentPrototypeDataTest {
     @Test void everyJournalEntryHasPageText() throws IOException {
         JsonObject lang = json(RESOURCES.resolve("assets/agartha/lang/en_us.json")).getAsJsonObject();
         List<String> missing = new ArrayList<>();
-        for (Identifier id : concat(Journal.CHAPTER, Journal.DISCOVERIES)) {
+        for (ResourceLocation id : concat(Journal.CHAPTER, Journal.DISCOVERIES)) {
             if (!lang.has(Journal.detailKey(id))) missing.add(Journal.detailKey(id));
         }
         for (String key : List.of("screen.agartha.journal.page", "screen.agartha.journal.state.done",
@@ -225,9 +225,9 @@ class ContentPrototypeDataTest {
 
     private static void assertCacheLoot(CompoundTag template, String name) {
         boolean found = false;
-        for (Tag t : template.getListOrEmpty("blocks")) {
-            CompoundTag nbt = ((CompoundTag) t).getCompoundOrEmpty("nbt");
-            String table = nbt.getStringOr("LootTable", "");
+        for (Tag t : template.getList("blocks", Tag.TAG_COMPOUND)) {
+            CompoundTag nbt = ((CompoundTag) t).getCompound("nbt");
+            String table = nbt.getString("LootTable");
             if (table.isEmpty()) continue;
             found = true;
             assertEquals("agartha:chests/" + name, table);
@@ -238,8 +238,8 @@ class ContentPrototypeDataTest {
 
     @Test void entityModelsExist() {
         for (String id : List.of("creature/spirit_deer", "creature/hollowed", "npc/humanoid", "vehicle/spirit_skiff")) {
-            assertTrue(Files.exists(RESOURCES.resolve("assets/agartha/geckolib/models/entity/" + id + ".json")), id);
-            assertTrue(Files.exists(RESOURCES.resolve("assets/agartha/geckolib/animations/entity/" + id + ".json")), id);
+            assertTrue(Files.exists(RESOURCES.resolve("assets/agartha/geo/entity/" + id + ".geo.json")), id);
+            assertTrue(Files.exists(RESOURCES.resolve("assets/agartha/animations/entity/" + id + ".animation.json")), id);
         }
         for (String tex : List.of("creature/spirit_deer", "creature/hollowed", "creature/vril_steed", "vehicle/spirit_skiff")) {
             assertTrue(Files.exists(RESOURCES.resolve("assets/agartha/textures/entity/" + tex + ".png")), tex);

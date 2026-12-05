@@ -51,7 +51,7 @@ public final class VrilEvents {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT)) {
-            event.setUseBlock(net.minecraft.util.TriState.TRUE);
+            event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         }
     }
 
@@ -61,7 +61,7 @@ public final class VrilEvents {
         if (data.meditating()) tickMeditation(player, data);
         if (player.tickCount % INTERVAL != 0) return;
 
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         boolean changed = false;
         if (data.vril() < data.maxVril()) {
             changed = regenerate(player, level, data);
@@ -178,12 +178,12 @@ public final class VrilEvents {
         if (data.meditating()) return;
         if (now < data.meditationReadyAt()) {
             long seconds = (data.meditationReadyAt() - now + 19) / 20;
-            if (!seated) player.sendOverlayMessage(Component.translatable("message.agartha.meditation.rested", seconds));
+            if (!seated) player.displayClientMessage(Component.translatable("message.agartha.meditation.rested", seconds), true);
             return;
         }
         data.startMeditation(shrine.asLong(), seated);
         player.level().playSound(null, shrine, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.8F);
-        if (!seated) player.sendOverlayMessage(Component.translatable("message.agartha.meditation.begin"));
+        if (!seated) player.displayClientMessage(Component.translatable("message.agartha.meditation.begin"), true);
     }
 
     /** Ends a dialog meditation at {@code shrine} early (the dialog closed). */
@@ -195,7 +195,7 @@ public final class VrilEvents {
     }
 
     private static void tickMeditation(ServerPlayer player, VrilData data) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockPos shrine = BlockPos.of(data.meditationShrine());
         BlockState state = level.getBlockState(shrine);
         boolean lit = state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT);
@@ -204,7 +204,7 @@ public final class VrilEvents {
         if (!lit || (!seated && !player.isShiftKeyDown())
                 || player.distanceToSqr(shrine.getCenter()) > reach * reach) {
             data.stopMeditation();
-            player.sendOverlayMessage(Component.translatable("message.agartha.meditation.broken"));
+            player.displayClientMessage(Component.translatable("message.agartha.meditation.broken"), true);
             if (seated) Wayshrines.sendStatus(player, shrine, false);
             return;
         }

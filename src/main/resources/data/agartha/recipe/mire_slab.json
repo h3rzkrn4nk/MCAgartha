@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:mire_planks"
+    "#": {
+      "item": "agartha:mire_planks"
+    }
   },
   "pattern": [
     "###"

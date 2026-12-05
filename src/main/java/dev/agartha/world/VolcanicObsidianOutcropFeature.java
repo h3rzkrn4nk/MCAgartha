@@ -41,7 +41,7 @@ public final class VolcanicObsidianOutcropFeature extends Feature<NoneFeatureCon
             int x=cx+dx,z=cz+dz;
             // Solid ground, ignoring ash flowers and grass tufts; unsuitable columns are skipped.
             var p=new BlockPos(x,level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)-1,z);
-            String biome=level.getBiome(p).unwrapKey().map(k->k.identifier().getPath()).orElse("");
+            String biome=level.getBiome(p).unwrapKey().map(k->k.location().getPath()).orElse("");
             if(!BIOMES.contains(biome)||Math.abs(p.getY()-centerY)>Math.max(2,(int)d))continue;
             BlockState s=level.getBlockState(p);
             if(!(s.is(Blocks.BLACKSTONE)||s.is(Blocks.BASALT)||s.is(Blocks.SMOOTH_BASALT)||s.is(Blocks.TUFF)

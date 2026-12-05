@@ -3,7 +3,7 @@ package dev.agartha.effect;
 import dev.agartha.Agartha;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *  as long as they stay in, and a few seconds after. Biomes in {@code #agartha:toxic_water}. */
 public final class ToxicWater {
     public static final TagKey<Biome> TOXIC_WATER = TagKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "toxic_water"));
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "toxic_water"));
     /** Poison applied per dose: long enough to linger after leaving the water. */
     static final int DURATION = 100;
     /** A fresh dose once the running one has fallen below this many ticks. */

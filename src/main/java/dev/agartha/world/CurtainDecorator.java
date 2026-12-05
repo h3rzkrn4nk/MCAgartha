@@ -41,7 +41,7 @@ public final class CurtainDecorator extends TreeDecorator {
             length=Math.min(length,air-CLEARANCE);
             for(int y=0;y<length;y++){
                 BlockPos pos=start.below(y);
-                c.setBlock(pos,provider.getState(c.level(),c.random(),pos));
+                c.setBlock(pos,provider.getState(c.random(),pos));
             }
         }
     }

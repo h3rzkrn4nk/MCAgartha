@@ -36,8 +36,8 @@ public abstract class ChunkGenerationTaskProfilerMixin {
         Runnable end = () -> {
             WorldgenProfiler.recordChunkTaskStatus(
                 ((ChunkGenerationTask)(Object)this).targetStatus.getName(),
-                ((ChunkGenerationTask)(Object)this).getCenter().getPos().x(),
-                ((ChunkGenerationTask)(Object)this).getCenter().getPos().z(),
+                ((ChunkGenerationTask)(Object)this).getCenter().getPos().x,
+                ((ChunkGenerationTask)(Object)this).getCenter().getPos().z,
                 System.nanoTime() - started,
                 true
             );
@@ -50,8 +50,8 @@ public abstract class ChunkGenerationTaskProfilerMixin {
                 if (error != null) {
                     WorldgenProfiler.recordChunkTaskStatus(
                         ((ChunkGenerationTask)(Object)this).targetStatus.getName(),
-                        ((ChunkGenerationTask)(Object)this).getCenter().getPos().x(),
-                        ((ChunkGenerationTask)(Object)this).getCenter().getPos().z(),
+                        ((ChunkGenerationTask)(Object)this).getCenter().getPos().x,
+                        ((ChunkGenerationTask)(Object)this).getCenter().getPos().z,
                         System.nanoTime() - started,
                         false
                     );

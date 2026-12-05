@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "agartha:azurecap_planks",
-    "X": "minecraft:book"
+    "#": {
+      "item": "agartha:azurecap_planks"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
   },
   "pattern": [
     "###",

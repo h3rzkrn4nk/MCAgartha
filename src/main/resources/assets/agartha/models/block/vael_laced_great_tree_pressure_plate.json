@@ -202,8 +202,10 @@
           "texture": "#emissive_east"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "render_type": "minecraft:cutout_mipped"

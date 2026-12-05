@@ -1,51 +1,23 @@
 {
-  "has_fixed_time": false,
+  "ultrawarm": false,
+  "natural": true,
+  "piglin_safe": false,
+  "respawn_anchor_works": false,
+  "bed_works": true,
+  "has_raids": true,
   "has_skylight": true,
   "has_ceiling": false,
-  "has_ender_dragon_fight": false,
   "coordinate_scale": 1.0,
+  "ambient_light": 0.25,
+  "logical_height": 384,
   "min_y": 0,
   "height": 384,
-  "logical_height": 384,
   "infiniburn": "#minecraft:infiniburn_overworld",
-  "ambient_light": 0.25,
-  "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": {
     "type": "minecraft:uniform",
     "min_inclusive": 0,
     "max_inclusive": 7
   },
-  "skybox": "overworld",
-  "cardinal_light": "default",
-  "attributes": {
-    "minecraft:visual/sky_color": "#14243f",
-    "minecraft:visual/fog_color": "#6b817d",
-    "minecraft:visual/cloud_color": "#00000000",
-    "minecraft:visual/cloud_height": 256.0,
-    "neoforge:custom_skybox": "agartha:radiant",
-    "minecraft:gameplay/bed_rule": {
-      "can_set_spawn": "always",
-      "can_sleep": "never",
-      "error_message": {
-        "translate": "block.minecraft.bed.no_sleep"
-      }
-    },
-    "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:audio/background_music": {
-      "creative": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.creative"
-      },
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.game"
-      }
-    }
-  },
-  "default_clock": "minecraft:overworld",
-  "timelines": [
-    "agartha:day_dusk"
-  ]
+  "monster_spawn_block_light_limit": 0,
+  "effects": "agartha:radiant"
 }

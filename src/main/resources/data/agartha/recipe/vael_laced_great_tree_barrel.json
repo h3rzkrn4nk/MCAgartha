@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:vael_laced_great_tree_planks",
-    "S": "agartha:vael_laced_great_tree_slab"
+    "P": {
+      "item": "agartha:vael_laced_great_tree_planks"
+    },
+    "S": {
+      "item": "agartha:vael_laced_great_tree_slab"
+    }
   },
   "pattern": [
     "PSP",

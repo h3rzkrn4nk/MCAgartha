@@ -8,7 +8,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -38,7 +38,7 @@ public final class DuskwoodFoliagePlacer extends BlobFoliagePlacer {
     }
 
     @Override
-    protected void placeLeavesRow(WorldGenLevel level, FoliageSetter setter, RandomSource random,
+    protected void placeLeavesRow(LevelSimulatedReader level, FoliageSetter setter, RandomSource random,
             TreeConfiguration config, BlockPos origin, int radius, int y, boolean doubleTrunk) {
         if (!(level instanceof WorldGenRegion region)) {
             super.placeLeavesRow(level, setter, random, config, origin, radius, y, doubleTrunk);
@@ -54,14 +54,15 @@ public final class DuskwoodFoliagePlacer extends BlobFoliagePlacer {
                 pos.setWithOffset(origin, dx, y, dz);
                 int cx = pos.getX() >> 4;
                 int cz = pos.getZ() >> 4;
-                if (chunk == null || chunk.getPos().x() != cx || chunk.getPos().z() != cz) {
+                if (chunk == null || chunk.getPos().x != cx || chunk.getPos().z != cz) {
                     chunk = region.getChunk(cx, cz);
                 }
                 BlockState previous = chunk.getBlockState(pos);
-                if (previous.getValueOrElse(BlockStateProperties.PERSISTENT, false)
+                if ((previous.hasProperty(BlockStateProperties.PERSISTENT)
+                    && previous.getValue(BlockStateProperties.PERSISTENT))
                         || !(previous.isAir() || previous.is(BlockTags.REPLACEABLE_BY_TREES))) continue;
 
-                BlockState leaf = config.foliageProvider.getState(level, random, pos);
+                BlockState leaf = config.foliageProvider.getState(random, pos);
                 if (leaf.hasProperty(BlockStateProperties.WATERLOGGED)) {
                     leaf = leaf.setValue(BlockStateProperties.WATERLOGGED,
                             previous.getFluidState().isSourceOfType(Fluids.WATER));

@@ -1,5 +1,15 @@
 {
-  "feature": "minecraft:large_fern",
+  "feature": {
+    "type": "minecraft:simple_block",
+    "config": {
+      "to_place": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "minecraft:large_fern"
+        }
+      }
+    }
+  },
   "placement": [
     {
       "type": "minecraft:count",
@@ -22,16 +32,102 @@
     {
       "type": "minecraft:random_offset",
       "xz_spread": {
-        "type": "minecraft:trapezoid",
-        "min": -7,
-        "max": 7,
-        "plateau": 0
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -7,
+            "weight": 1
+          },
+          {
+            "data": -6,
+            "weight": 2
+          },
+          {
+            "data": -5,
+            "weight": 3
+          },
+          {
+            "data": -4,
+            "weight": 4
+          },
+          {
+            "data": -3,
+            "weight": 5
+          },
+          {
+            "data": -2,
+            "weight": 6
+          },
+          {
+            "data": -1,
+            "weight": 7
+          },
+          {
+            "data": 0,
+            "weight": 8
+          },
+          {
+            "data": 1,
+            "weight": 7
+          },
+          {
+            "data": 2,
+            "weight": 6
+          },
+          {
+            "data": 3,
+            "weight": 5
+          },
+          {
+            "data": 4,
+            "weight": 4
+          },
+          {
+            "data": 5,
+            "weight": 3
+          },
+          {
+            "data": 6,
+            "weight": 2
+          },
+          {
+            "data": 7,
+            "weight": 1
+          }
+        ]
       },
       "y_spread": {
-        "type": "minecraft:trapezoid",
-        "min": -3,
-        "max": 3,
-        "plateau": 0
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -3,
+            "weight": 1
+          },
+          {
+            "data": -2,
+            "weight": 2
+          },
+          {
+            "data": -1,
+            "weight": 3
+          },
+          {
+            "data": 0,
+            "weight": 4
+          },
+          {
+            "data": 1,
+            "weight": 3
+          },
+          {
+            "data": 2,
+            "weight": 2
+          },
+          {
+            "data": 3,
+            "weight": 1
+          }
+        ]
       }
     },
     {

@@ -1,7 +1,5 @@
 package dev.agartha.npc;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.agartha.Agartha;
 import dev.agartha.crossing.AgarthaCrossing;
 import dev.agartha.registry.AgarthaEntities;
@@ -10,19 +8,19 @@ import dev.agartha.world.PolarMawFeature;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Elder Ilsa's place in the world (chapter 2, "The Turning"): on the surface beside the hub Maw
@@ -31,18 +29,15 @@ import org.jspecify.annotations.Nullable;
  * returns when her spot is loaded.
  */
 public final class KeeperCamp extends SavedData {
-    public static final Identifier ILSA = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "elder_ilsa");
+    public static final ResourceLocation ILSA = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "elder_ilsa");
     /** How far from the hub Maw's centre Ilsa stands: just past the opening's rim. */
     private static final int RING_MIN = PolarMawFeature.LARGE_OPENING_RADIUS + 4;
     private static final int RING_MAX = PolarMawFeature.LARGE_OPENING_RADIUS + 14;
     /** How often (ticks) the Agartha level checks that Ilsa is there. */
     private static final int CHECK_INTERVAL = 200;
 
-    private static final Codec<KeeperCamp> CODEC = RecordCodecBuilder.create(i -> i.group(
-            BlockPos.CODEC.optionalFieldOf("ilsa_home").forGetter(c -> Optional.ofNullable(c.ilsaHome))
-    ).apply(i, home -> new KeeperCamp(home.orElse(null))));
-    private static final SavedDataType<KeeperCamp> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "keeper_camp"), KeeperCamp::new, CODEC);
+        private static final SavedData.Factory<KeeperCamp> FACTORY = new SavedData.Factory<>(
+            KeeperCamp::new, KeeperCamp::load);
 
     private @Nullable BlockPos ilsaHome;
 
@@ -52,6 +47,16 @@ public final class KeeperCamp extends SavedData {
 
     private KeeperCamp(@Nullable BlockPos ilsaHome) {
         this.ilsaHome = ilsaHome;
+    }
+
+    private static KeeperCamp load(CompoundTag tag, HolderLookup.Provider registries) {
+        return new KeeperCamp(tag.contains("ilsa_home") ? BlockPos.of(tag.getLong("ilsa_home")) : null);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        if (ilsaHome != null) tag.putLong("ilsa_home", ilsaHome.asLong());
+        return tag;
     }
 
     public static void register() {
@@ -64,7 +69,7 @@ public final class KeeperCamp extends SavedData {
     }
 
     public static KeeperCamp get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return level.getDataStorage().computeIfAbsent(FACTORY, "agartha_keeper_camp");
     }
 
     public @Nullable BlockPos ilsaHome() {
@@ -84,7 +89,7 @@ public final class KeeperCamp extends SavedData {
             return;
         }
         BlockPos home = camp.ilsaHome;
-        if (!level.areEntitiesLoaded(ChunkPos.pack(home)) || !level.isPositionEntityTicking(home)) return;
+        if (!level.areEntitiesLoaded(new ChunkPos(home).toLong()) || !level.isPositionEntityTicking(home)) return;
         boolean present = !level.getEntitiesOfClass(VaelNpc.class, new net.minecraft.world.phys.AABB(home).inflate(48.0),
                 npc -> ILSA.equals(npc.profile())).isEmpty();
         if (!present) spawnIlsa(level, home);
@@ -120,11 +125,11 @@ public final class KeeperCamp extends SavedData {
     }
 
     private static void spawnIlsa(ServerLevel level, BlockPos home) {
-        VaelNpc npc = AgarthaEntities.VAEL_NPC.get().create(level, EntitySpawnReason.EVENT);
+        VaelNpc npc = AgarthaEntities.VAEL_NPC.get().create(level);
         if (npc == null) return;
         npc.setProfile(ILSA);
-        npc.snapTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
-        npc.setHomeTo(home, VaelNpc.HOME_RADIUS);
+        npc.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
+        npc.restrictTo(home, VaelNpc.HOME_RADIUS);
         level.addFreshEntity(npc);
     }
 
@@ -141,7 +146,7 @@ public final class KeeperCamp extends SavedData {
                 level.getChunkSource().getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 // Well above the Maw's return platform, so never down the shaft.
-                if (y <= level.getMinY() + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET + 20 || y >= level.getMaxY() - 3 || !level(level, x, z, y)) continue;
+                if (y <= level.getMinBuildHeight() + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET + 20 || y >= level.getMaxBuildHeight() - 3 || !level(level, x, z, y)) continue;
                 BlockPos feet = new BlockPos(x, y, z);
                 BlockPos floor = feet.below();
                 if (level.isEmptyBlock(feet) && level.isEmptyBlock(feet.above())

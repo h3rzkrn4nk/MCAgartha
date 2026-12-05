@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:azurecap_planks",
-    "S": "agartha:azurecap_slab"
+    "P": {
+      "item": "agartha:azurecap_planks"
+    },
+    "S": {
+      "item": "agartha:azurecap_slab"
+    }
   },
   "pattern": [
     "PSP",

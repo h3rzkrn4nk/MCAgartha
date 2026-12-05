@@ -3,7 +3,7 @@ package dev.agartha.world;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -70,17 +70,17 @@ public final class LacedVariants {
 
     static ResourceKey<ConfiguredFeature<?, ?>> vanillaTree(ResourceKey<ConfiguredFeature<?, ?>> selected, String biome,
             RandomSource random, boolean big, double chance) {
-        Identifier id = selected.identifier();
+        ResourceLocation id = selected.location();
         if (!id.getNamespace().equals("minecraft") || !VANILLA_SHAPES.containsKey(id.getPath())) return selected;
         // A big tree takes the larger shape, laced or not (the vanilla big shapes exist too).
         String path = big ? LEYLINE_SHAPES.getOrDefault(id.getPath(), id.getPath()) : id.getPath();
         String colour = colour(biome, random, chance);
         if (colour != null) return key(colour + "_laced_" + path);
         return path.equals(id.getPath()) ? selected
-                : ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace(path));
+                : ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace(path));
     }
 
     private static ResourceKey<ConfiguredFeature<?, ?>> key(String path) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha", path));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("agartha", path));
     }
 }

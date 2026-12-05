@@ -3,22 +3,19 @@
   "temperature": 1.1,
   "downfall": 0.9,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#357d63",
-    "minecraft:visual/fog_color": "#8bb99c",
-    "minecraft:visual/water_fog_color": "#28756c",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.jungle"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#35a99c",
-    "foliage_color": "#398b43",
-    "grass_color": "#75a94b"
+    "water_color": 3516828,
+    "foliage_color": 3771203,
+    "grass_color": 7711051,
+    "sky_color": 3505507,
+    "fog_color": 9157020,
+    "water_fog_color": 2651500,
+    "music": {
+      "sound": "minecraft:music.overworld.jungle",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,10 +28,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [
@@ -67,7 +66,6 @@
       "minecraft:glow_lichen",
       "minecraft:patch_tall_grass_2",
       "minecraft:patch_large_fern",
-      "minecraft:patch_bush",
       "minecraft:bamboo_light",
       "minecraft:flower_warm",
       "minecraft:flower_default",
@@ -82,8 +80,7 @@
       "agartha:deepwheat",
       "agartha:healing_herbs",
       "agartha:verdant_large_fern",
-      "agartha:verdant_tall_grass",
-      "agartha:verdant_bush"
+      "agartha:verdant_tall_grass"
     ],
     []
   ]

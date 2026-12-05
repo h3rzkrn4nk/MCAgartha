@@ -3,7 +3,7 @@ package dev.agartha.vril;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 
 /**
@@ -39,10 +39,10 @@ public record Glyph(
         float magnitudeMultiplier,
         float corruption,
         int cooldown,
-        List<Identifier> forms,
+        List<ResourceLocation> forms,
         float minField,
         Source learnedFrom,
-        Identifier icon
+        ResourceLocation icon
 ) {
     public static final Codec<Glyph> CODEC = RecordCodecBuilder.create(i -> i.group(
             Kind.CODEC.fieldOf("kind").forGetter(Glyph::kind),
@@ -54,10 +54,10 @@ public record Glyph(
             Codec.floatRange(0, 10).optionalFieldOf("magnitude_multiplier", 1F).forGetter(Glyph::magnitudeMultiplier),
             Codec.floatRange(0, 1).optionalFieldOf("corruption", 0F).forGetter(Glyph::corruption),
             Codec.intRange(0, 72000).optionalFieldOf("cooldown", 0).forGetter(Glyph::cooldown),
-            Identifier.CODEC.listOf().optionalFieldOf("forms", List.of()).forGetter(Glyph::forms),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("forms", List.of()).forGetter(Glyph::forms),
             Codec.floatRange(0, 1).optionalFieldOf("min_field", 0F).forGetter(Glyph::minField),
             Source.CODEC.fieldOf("learned_from").forGetter(Glyph::learnedFrom),
-            Identifier.CODEC.fieldOf("icon").forGetter(Glyph::icon)
+            ResourceLocation.CODEC.fieldOf("icon").forGetter(Glyph::icon)
     ).apply(i, Glyph::new));
 
     /** How a caster learns a glyph. */

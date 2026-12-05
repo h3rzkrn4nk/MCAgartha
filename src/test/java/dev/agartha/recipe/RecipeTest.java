@@ -19,7 +19,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -154,8 +154,8 @@ class RecipeTest {
         return symbol == ' ' ? "_" : key.get(symbol);
     }
 
-    @Test void recipeNamesAreTheirOwnIdentifiers() {
-        List<String> invalid = recipes().keySet().stream().filter(n -> !Identifier.isValidPath(n)).toList();
+    @Test void recipeNamesAreTheirOwnResourceLocations() {
+        List<String> invalid = recipes().keySet().stream().filter(n -> !ResourceLocation.isValidPath(n)).toList();
         assertEquals(List.of(), invalid);
     }
 
@@ -166,7 +166,7 @@ class RecipeTest {
                 "_button", "_pressure_plate", "_wall");
         List<String> missing = BuiltInRegistries.ITEM.keySet().stream()
                 .filter(id -> id.getNamespace().equals("agartha"))
-                .map(Identifier::toString)
+                .map(ResourceLocation::toString)
                 .filter(id -> suffixes.stream().anyMatch(id::endsWith))
                 .filter(id -> !crafted.contains(id)).sorted().toList();
         assertEquals(List.of(), missing);
@@ -176,7 +176,7 @@ class RecipeTest {
     @Test void everyLogWithAWoodBlockHasTheBarkRecipe() {
         Set<String> crafted = recipes().values().stream().map(RecipeTestData::resultId).collect(Collectors.toSet());
         Set<String> items = BuiltInRegistries.ITEM.keySet().stream().filter(id -> id.getNamespace().equals("agartha"))
-                .map(Identifier::toString).collect(Collectors.toSet());
+                .map(ResourceLocation::toString).collect(Collectors.toSet());
         List<String> missing = items.stream().filter(id -> id.endsWith("_log"))
                 .map(id -> id.substring(0, id.length() - 4) + "_wood")
                 .filter(items::contains).filter(wood -> !crafted.contains(wood)).sorted().toList();
@@ -202,7 +202,7 @@ class RecipeTest {
         Map<String, Long> counts = new HashMap<>();
         for (JsonElement row : recipe.getAsJsonArray("pattern"))
             for (char c : row.getAsString().toCharArray())
-                if (c != ' ') counts.merge(recipe.getAsJsonObject("key").get(String.valueOf(c)).getAsString(), 1L, Long::sum);
+                if (c != ' ') counts.merge(recipe.getAsJsonObject("key").getAsJsonObject(String.valueOf(c)).get("item").getAsString(), 1L, Long::sum);
         assertEquals(Map.of("minecraft:compass", 1L, "minecraft:packed_ice", 4L, "minecraft:snowball", 4L), counts);
     }
 }

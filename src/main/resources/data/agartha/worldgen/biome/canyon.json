@@ -3,22 +3,19 @@
   "temperature": 1.4,
   "downfall": 0.1,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#8b4835",
-    "minecraft:visual/fog_color": "#c56e43",
-    "minecraft:visual/water_fog_color": "#5d352f",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.badlands"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#935745",
-    "foliage_color": "#a65f3e",
-    "grass_color": "#c47749"
+    "water_color": 9656133,
+    "foliage_color": 10903358,
+    "grass_color": 12875593,
+    "sky_color": 9127989,
+    "fog_color": 12938819,
+    "water_fog_color": 6108463,
+    "music": {
+      "sound": "minecraft:music.overworld.badlands",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,11 +28,13 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [
@@ -61,7 +60,6 @@
     [
       "minecraft:glow_lichen",
       "minecraft:patch_grass_badlands",
-      "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_dead_bush_badlands",
       "agartha:ash_flowers",
       "agartha:ember_surface_vents",

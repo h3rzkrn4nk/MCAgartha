@@ -1,21 +1,11 @@
 package dev.agartha.client.sky;
 
-import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.agartha.Agartha;
 import dev.agartha.client.CrossingAnimation;
@@ -23,33 +13,46 @@ import dev.agartha.client.biome.AgarthaBiomeVisuals;
 import dev.agartha.client.compat.IrisSkyDepth;
 import dev.agartha.client.compat.IrisSkyPipelines;
 import dev.agartha.config.AgarthaConfig;
+import dev.agartha.world.AgarthaTimeline;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-import net.minecraft.client.GraphicsPreset;
+import net.minecraft.client.Camera;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.client.renderer.state.level.SkyRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FogType;
-import net.neoforged.neoforge.client.CustomSkyboxRenderer;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
 
-public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
+/**
+ * Agartha's sky: the far shore dome, star field, cloud rivers, floating islands and the
+ * Black Sun with its corona, under a fog veil. One instance per sky {@link State}, registered
+ * as the dimension's special effects (dimension_type "effects": "agartha:radiant", ...).
+ *
+ * <p>On 1.21.1 the sky's day cycle comes from {@link AgarthaTimeline}: the star field's angle
+ * and brightness, the fog colour multiplier and the lightmap's warm dusk tint, which 26.1 read
+ * from the day_dusk timeline. The sky light level itself is set by LevelSkyDarkenMixin.
+ *
+ * <p>Under an Iris shader pack the sky is drawn after the pack has composited the frame
+ * (IrisSkyCompositeMixin), only where the scene's depth is still clear, because pack
+ * deferred/composite programs may paint the whole sky without sampling what was drawn here.
+ */
+public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
     private static final int LONGITUDE_SEGMENTS = 64;
     private static final int LATITUDE_SEGMENTS = 32;
     private static final int CORONA_FRAMES = 32;
     private static final int ISLAND_COUNT = 8;
-    private static final int DOME_INDEX_COUNT = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS * 6;
     private static final float SKY_RADIUS = 512.0F;
     private static final float SUN_DISTANCE = 480.0F;
     private static final float SUN_DISC_WIDTH = 154.0F;
@@ -61,46 +64,34 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static final float SHORE_BASE_DIP = (float) Math.toRadians(1.5);
     /** Largest downward shift of the shore dome, as a fraction of its radius. */
     private static final float SHORE_MAX_DROP = 0.7F;
-    private static final Vector3f ZERO = new Vector3f();
-    private static final Matrix4f IDENTITY = new Matrix4f();
-    private static final Map<String, Identifier> TEXTURE_IDS = new HashMap<>();
+    private static final Map<String, ResourceLocation> TEXTURE_IDS = new HashMap<>();
 
-    private static final RenderPipeline ADDITIVE_SKY_PIPELINE = RenderPipelines.END_SKY.toBuilder()
-        .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/sky_additive"))
-        .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-        .build();
-    private static final RenderPipeline CLOUD_SKY_PIPELINE = RenderPipelines.END_SKY.toBuilder()
-        .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/sky_clouds"))
-        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .build();
-
-    private static final SkyPipelines VANILLA = new SkyPipelines(RenderPipelines.END_SKY, CLOUD_SKY_PIPELINE, ADDITIVE_SKY_PIPELINE);
-    private static final SkyPipelines AFTER_SHADERS = afterShadersPipelines(false);
-    private static final SkyPipelines AFTER_SHADERS_WITH_LODS = afterShadersPipelines(true);
+    /** position_tex_color without vanilla's 0.1 alpha cutoff (shaders/core/sky). */
+    private static ShaderInstance skyShader;
+    /** The same, drawn at the far plane against a depth test of EQUAL, with optional LOD
+     *  depth masks (shaders/core/sky_after_shaders). */
+    private static ShaderInstance afterShadersShader;
     private static PendingSky pendingSky;
 
-    private static GpuBuffer domeBuffer;
+    private static VertexBuffer domeBuffer;
     /** The shore dome with vertex alpha fading out toward the zenith, and the cap drawn
      *  under it. The shore texture is a flat painted map: on a sphere its top rows converge
      *  to one point and swirl, and they are painted as a brown band. The cap instead maps a
      *  plain patch of mid-latitude terrain flat across the zenith, at the shore's own scale,
      *  so the sky overhead (and around the Black Sun) shows land rather than a brown smudge. */
-    private static GpuBuffer shoreDomeBuffer;
-    private static GpuBuffer shoreCapBuffer;
+    private static VertexBuffer shoreDomeBuffer;
+    private static VertexBuffer shoreCapBuffer;
     /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above eye
      *  level, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the far
      *  shore's horizon while the sky overhead stays clear. */
-    private static GpuBuffer veilBuffer;
+    private static VertexBuffer veilBuffer;
     private static final float VEIL_SOLID_TO = (float) Math.toRadians(6.0), VEIL_CLEAR_FROM = (float) Math.toRadians(24.0);
-    private static GpuBuffer sunQuadBuffer;
-    private static GpuBuffer coronaFramesBuffer;
-    private static GpuBuffer islandBuffer;
-    private static GpuBuffer quadIndexBuffer;
-    private static VertexFormat.IndexType quadIndexType;
+    private static VertexBuffer sunQuadBuffer;
+    private static VertexBuffer[] coronaFrameBuffers;
+    private static VertexBuffer islandBuffer;
 
     private final State state;
     private final Matrix4f transform = new Matrix4f();
-    private final Vector4f color = new Vector4f();
     private final Quaternionf sunRotation = new Quaternionf()
         .rotationZ((float) Math.toRadians(-SUN_TILT_DEGREES))
         .rotateX(-(float) Math.PI / 2.0F);
@@ -110,39 +101,82 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private float shoreDrop;
 
     public AgarthaSkyboxRenderer(State state) {
+        // No vanilla clouds (26.1: cloud_color fully clear); the overworld sky stands in when
+        // the custom sky is switched off.
+        super(Float.NaN, true, SkyType.NORMAL, false, false);
         this.state = state;
     }
 
-    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(ADDITIVE_SKY_PIPELINE);
-        event.registerPipeline(CLOUD_SKY_PIPELINE);
-        AFTER_SHADERS.register(event);
-        AFTER_SHADERS_WITH_LODS.register(event);
-    }
-
-    private static SkyPipelines afterShadersPipelines(boolean lods) {
-        return new SkyPipelines(
-            afterShadersPipeline(RenderPipelines.END_SKY, "sky", lods),
-            afterShadersPipeline(CLOUD_SKY_PIPELINE, "sky_clouds", lods),
-            afterShadersPipeline(ADDITIVE_SKY_PIPELINE, "sky_additive", lods)
-        );
-    }
-
-    private static RenderPipeline afterShadersPipeline(RenderPipeline base, String name, boolean lods) {
-        Identifier shader = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/sky_after_shaders");
-        var builder = base.toBuilder()
-            .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/" + name + (lods ? "_after_shaders_lod" : "_after_shaders")))
-            .withVertexShader(shader)
-            .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false));
-        if (lods) {
-            builder.withFragmentShader(shader)
-                .withUniform("Globals", UniformType.UNIFORM_BUFFER)
-                .withSampler("DhDepth")
-                .withSampler("VoxyOpaqueDepth")
-                .withSampler("VoxyTranslucentDepth");
+    public static void registerEffects(RegisterDimensionSpecialEffectsEvent event) {
+        for (State state : State.values()) {
+            String name = state.name().toLowerCase(java.util.Locale.ROOT);
+            event.register(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name), new AgarthaSkyboxRenderer(state));
         }
-        return builder.build();
     }
+
+    /** A shader that fails to load leaves its field null: the vanilla sky stands in. */
+    public static void registerShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "sky"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                shader -> skyShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "sky_after_shaders"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                shader -> afterShadersShader = shader);
+        } catch (IOException e) {
+            Agartha.LOGGER.error("Could not load Agartha's sky shaders; the vanilla sky stands in", e);
+        }
+    }
+
+    // ------------------------------------------------------------------ dimension effects
+
+    /** The dimension's fog colour times the timeline's fog_color track (white by day, dusky
+     *  violet at dusk, near black at night), as 26.1's visual/fog_color did. */
+    @Override
+    public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return fogColor;
+        float[] tint = AgarthaTimeline.fogColor(level.getDayTime());
+        return fogColor.multiply(tint[0], tint[1], tint[2]);
+    }
+
+    @Override
+    public boolean isFoggyAt(int x, int z) {
+        return false;
+    }
+
+    /** The timeline's warm sky light (visual/sky_light_color) on the sky-lit part of the
+     *  lightmap; block light keeps its colour. */
+    @Override
+    public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker,
+                                     float skyLight, int pixelX, int pixelY, Vector3f colors) {
+        float[] tint = AgarthaTimeline.skyLightColor(level.getDayTime());
+        float sky = pixelY / 15.0F;
+        float block = pixelX / 15.0F;
+        float share = sky <= 0.0F ? 0.0F : sky / (sky + block);
+        colors.mul(1.0F + (tint[0] - 1.0F) * share, 1.0F + (tint[1] - 1.0F) * share, 1.0F + (tint[2] - 1.0F) * share);
+    }
+
+    @Override
+    public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera,
+                             Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
+        if (!AgarthaConfig.customSkybox() || skyShader == null) {
+            return false;
+        }
+        setupFog.run();
+        Frame frame = new Frame(camera.getPosition(), camera.getBlockPosition(), new Matrix4f(modelViewMatrix),
+            new Matrix4f(projectionMatrix), level.getGameTime(), level.getDayTime());
+        if (IrisSkyPipelines.shaderPackInUse()) {
+            if (camera.getFluidInCamera() == FogType.NONE && afterShadersShader != null) {
+                pendingSky = new PendingSky(this, frame);
+            }
+        } else {
+            drawSky(frame, skyShader, null);
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ after shaders
 
     public static void clearPendingSky() {
         pendingSky = null;
@@ -151,70 +185,37 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     public static void renderAfterShaders(Object irisPipeline) {
         PendingSky pending = pendingSky;
         clearPendingSky();
-        if (pending == null) {
+        if (pending == null || afterShadersShader == null) {
             return;
         }
-        GpuBufferSlice projection = RenderSystem.getProjectionMatrixBuffer();
-        ProjectionType projectionType = RenderSystem.getProjectionType();
-        try (IrisSkyDepth depth = IrisSkyDepth.open(irisPipeline)) {
-            RenderSystem.setProjectionMatrix(pending.projection, pending.projectionType);
-            pending.renderer.drawSky(pending.camera, pending.modelView, pending.gameTime, pending.starAngle,
-                pending.starBrightness, depth.hasLods() ? AFTER_SHADERS_WITH_LODS : AFTER_SHADERS, depth);
+        IrisSkyDepth depth = IrisSkyDepth.open(irisPipeline);
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        afterShadersShader.safeGetUniform("UseLods").set(depth.hasLods() ? 1 : 0);
+        depth.bind(afterShadersShader);
+        RenderSystem.depthFunc(GL11.GL_EQUAL);
+        try {
+            pending.renderer.drawSky(pending.frame, afterShadersShader, depth);
         } finally {
-            RenderSystem.setProjectionMatrix(projection, projectionType);
+            RenderSystem.depthFunc(GL11.GL_LEQUAL);
         }
     }
 
-    private record SkyPipelines(RenderPipeline sky, RenderPipeline clouds, RenderPipeline additive) {
-        void register(RegisterRenderPipelinesEvent event) {
-            event.registerPipeline(sky);
-            event.registerPipeline(clouds);
-            event.registerPipeline(additive);
-        }
+    /** What one frame's sky needs, captured when the level asks for it. */
+    private record Frame(Vec3 cameraPos, BlockPos cameraBlock, Matrix4f modelView, Matrix4f projection,
+                         long gameTime, long dayTime) {
     }
 
-    private record PendingSky(
-        AgarthaSkyboxRenderer renderer,
-        CameraRenderState camera,
-        Matrix4fc modelView,
-        long gameTime,
-        float starAngle,
-        float starBrightness,
-        GpuBufferSlice projection,
-        ProjectionType projectionType
-    ) {}
+    private record PendingSky(AgarthaSkyboxRenderer renderer, Frame frame) {
+    }
 
-    @Override
-    public boolean renderSky(
-        LevelRenderState levelRenderState,
-        SkyRenderState skyRenderState,
-        Matrix4fc modelViewMatrix,
-        Runnable setupFog
-    ) {
+    // ------------------------------------------------------------------ drawing
+
+    private enum Blend { SKY, CLOUDS, ADDITIVE }
+
+    private void drawSky(Frame frame, ShaderInstance shader, IrisSkyDepth depth) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !AgarthaConfig.customSkybox()) {
-            return false;
-        }
-
-        setupFog.run();
-        CameraRenderState camera = levelRenderState.cameraRenderState;
-        if (IrisSkyPipelines.shaderPackInUse()) {
-            if (camera.fogType == FogType.NONE) {
-                pendingSky = new PendingSky(this, camera, modelViewMatrix, levelRenderState.gameTime,
-                    skyRenderState.starAngle, skyRenderState.starBrightness, RenderSystem.getProjectionMatrixBuffer(),
-                    RenderSystem.getProjectionType());
-            }
-        } else {
-            drawSky(camera, modelViewMatrix, levelRenderState.gameTime, skyRenderState.starAngle,
-                skyRenderState.starBrightness, VANILLA, null);
-        }
-        return true;
-    }
-
-    private void drawSky(CameraRenderState camera, Matrix4fc modelViewMatrix, long gameTime, float starAngle,
-                         float starBrightness, SkyPipelines pipelines, IrisSkyDepth depth) {
-        Minecraft minecraft = Minecraft.getInstance();
-        long timeOfDay = Math.floorMod(minecraft.level.getOverworldClockTime(), 24_000L);
+        Matrix4fc modelViewMatrix = frame.modelView;
+        long timeOfDay = Math.floorMod(frame.dayTime, 24_000L);
         float vanillaDarkness = Math.clamp(minecraft.level.getSkyDarken() / 11.0F, 0.0F, 1.0F);
         float lightLevel = Math.max(0.30F, 1.0F - vanillaDarkness);
         float nightProgress = nightProgress(timeOfDay);
@@ -222,17 +223,15 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         cycleRed = lightLevel + 0.04F * warmth;
         cycleGreen = lightLevel - 0.02F * warmth;
         cycleBlue = lightLevel - 0.08F * warmth;
+        float starAngle = AgarthaTimeline.starAngle(frame.dayTime);
+        float starBrightness = AgarthaTimeline.starBrightness(frame.dayTime);
         float starAlpha = Math.max(state.starAlpha, Math.max(nightProgress, starBrightness));
         float clampedStarAlpha = Math.clamp(Math.max(state.starAlpha, nightProgress), 0.0F, 1.0F);
         float starryShoreAlpha = clampedStarAlpha * clampedStarAlpha * (3.0F - 2.0F * clampedStarAlpha);
         ensureBuffers();
-        ensureIndexBuffer();
-        shoreDrop = shoreDrop(minecraft, camera);
+        shoreDrop = shoreDrop(minecraft, frame.cameraPos);
 
-        AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(
-            minecraft.level,
-            camera.blockPos
-        );
+        AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(minecraft.level, frame.cameraBlock);
         boolean mawInterior = CrossingAnimation.isInMawInterior();
         float atmosphere = mawInterior
             ? 0.0F
@@ -249,201 +248,130 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         float fogRed = fogTint(1.0F, visuals.fog(), 16, atmosphere);
         float fogGreen = fogTint(1.0F, visuals.fog(), 8, atmosphere);
         float fogBlue = fogTint(1.0F, visuals.fog(), 0, atmosphere);
-        AbstractTexture atmosphereTexture = texture("sky_fog");
-        GpuBufferSlice atmosphereTransform = shoreTransform(
-            modelViewMatrix,
-            SKY_RADIUS - 0.5F,
-            0.0F,
-            fogColorRed,
-            fogColorGreen,
-            fogColorBlue,
-            atmosphereOpacity
-        );
         // Hazy biomes' fog veils the low sky as it does terrain: a fog-coloured band from below
         // the horizon to a little above eye level.
         float occlusion = SkyFogOcclusion.amount(visuals, mawInterior);
-        AbstractTexture occlusionTexture = occlusion > 0.004F ? texture("sky_occlusion") : null;
-        GpuBufferSlice occlusionTransform = occlusionTexture != null
-            ? fogVeilTransform(modelViewMatrix, SKY_RADIUS - 9.0F, occlusion)
-            : null;
-        boolean lowDetail = minecraft.options.graphicsPreset().get() == GraphicsPreset.FAST;
-        GpuBufferSlice farSkyTransform;
-        GpuBufferSlice starryShoreTransform = null;
-        GpuBufferSlice fallbackCloudTransform = null;
-        GpuBufferSlice fallbackSunTransform = null;
-        AbstractTexture farSkyTexture;
-        AbstractTexture starryShoreTexture = null;
-        AbstractTexture fallbackCloudTexture = null;
-        AbstractTexture fallbackSunTexture = null;
-        if (lowDetail) {
-            farSkyTexture = texture(state.shoreTexture + "_low");
-            farSkyTransform = shoreTransform(modelViewMatrix, SKY_RADIUS, 0.0F, shoreRed, shoreGreen, shoreBlue, 1.0F);
-            if (!state.shoreTexture.equals("far_shore_starry") && starryShoreAlpha > 0.0F) {
-                starryShoreTexture = texture("far_shore_starry_low");
-                starryShoreTransform = shoreTransform(
-                    modelViewMatrix, SKY_RADIUS - 1.0F, 0.0F,
-                    shoreRed, shoreGreen, shoreBlue, starryShoreAlpha
-                );
-            }
-            fallbackCloudTexture = texture("cloud_river_1");
-            fallbackCloudTransform = domeTransform(
-                modelViewMatrix,
-                SKY_RADIUS - 3.0F,
-                0.0F,
-                fogRed,
-                fogGreen,
-                fogBlue,
-                0.68F
-            );
-            if (state.sunVisible) {
-                fallbackSunTexture = texture("fallback_sun");
-                fallbackSunTransform = sunTransform(modelViewMatrix, SUN_DISTANCE, SUN_DISC_WIDTH * 1.55F, 1.0F, 1.0F, 1.0F, 1.0F);
-            }
-            var target = minecraft.getMainRenderTarget();
-            try (RenderPass pass = createRenderPass(target, "Agartha low-detail sky")) {
-                if (depth != null) depth.bind(pass);
-                drawShore(pass, pipelines, farSkyTexture, farSkyTransform, true);
-                if (starryShoreTexture != null) {
-                    drawShore(pass, pipelines, starryShoreTexture, starryShoreTransform, false);
+        boolean lowDetail = minecraft.options.graphicsMode().get() == GraphicsStatus.FAST;
+
+        beginSky();
+        try {
+            if (lowDetail) {
+                drawShore(shader, frame, state.shoreTexture + "_low", SKY_RADIUS, shoreRed, shoreGreen, shoreBlue, 1.0F, true);
+                if (!state.shoreTexture.equals("far_shore_starry") && starryShoreAlpha > 0.0F) {
+                    drawShore(shader, frame, "far_shore_starry_low", SKY_RADIUS - 1.0F,
+                        shoreRed, shoreGreen, shoreBlue, starryShoreAlpha, false);
                 }
-                pass.setPipeline(pipelines.clouds);
-                RenderSystem.bindDefaultUniforms(pass);
                 if (!mawInterior) {
-                    draw(pass, fallbackCloudTexture, domeBuffer, 0, DOME_INDEX_COUNT, fallbackCloudTransform);
+                    domeTransform(modelViewMatrix, SKY_RADIUS - 3.0F, 0.0F);
+                    draw(shader, frame, Blend.CLOUDS, "cloud_river_1", domeBuffer, fogRed, fogGreen, fogBlue, 0.68F, true);
                 }
                 if (state.sunVisible) {
-                    pass.setPipeline(pipelines.sky);
-                    RenderSystem.bindDefaultUniforms(pass);
-                    draw(pass, fallbackSunTexture, sunQuadBuffer, 0, 6, fallbackSunTransform);
+                    sunTransform(modelViewMatrix, SUN_DISTANCE, SUN_DISC_WIDTH * 1.55F);
+                    draw(shader, frame, Blend.SKY, "fallback_sun", sunQuadBuffer, 1.0F, 1.0F, 1.0F, 1.0F, true);
                 }
-                pass.setPipeline(pipelines.clouds);
-                RenderSystem.bindDefaultUniforms(pass);
-                if (!mawInterior) {
-                    draw(pass, atmosphereTexture, domeBuffer, 0, DOME_INDEX_COUNT, atmosphereTransform);
-                }
-                if (occlusionTexture != null) {
-                    draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);
-                }
+                drawHaze(shader, frame, mawInterior, fogColorRed, fogColorGreen, fogColorBlue, atmosphereOpacity, occlusion);
+                return;
             }
-            return;
-        }
 
-        AbstractTexture shoreTexture = texture(state.shoreTexture);
-        if (!state.shoreTexture.equals("far_shore_starry") && starryShoreAlpha > 0.0F) {
-            starryShoreTexture = texture("far_shore_starry");
-            starryShoreTransform = shoreTransform(
-                modelViewMatrix, SKY_RADIUS - 1.0F, 0.0F,
-                shoreRed, shoreGreen, shoreBlue, starryShoreAlpha
-            );
-        }
-        AbstractTexture starsTexture = starAlpha > 0.0F ? texture("stars") : null;
-        AbstractTexture cloud1Texture = texture("cloud_river_1");
-        AbstractTexture cloud2Texture = texture("cloud_river_2");
-        AbstractTexture cloud3Texture = texture("cloud_river_3");
-        AbstractTexture islandsTexture = texture("floating_islands");
-        AbstractTexture sunTexture = state.sunVisible ? texture("black_sun_disc") : null;
-        AbstractTexture coronaTexture = state.sunVisible && state.coronaTexture != null ? texture(state.coronaTexture) : null;
-        AbstractTexture glowTexture = coronaTexture != null && state.glowStrength > 0.0F ? texture("sun_glow") : null;
-
-        GpuBufferSlice shoreTransform = shoreTransform(modelViewMatrix, SKY_RADIUS, 0.0F, shoreRed, shoreGreen, shoreBlue, 1.0F);
-        GpuBufferSlice starsTransform = starAlpha > 0.0F
-            ? domeTransform(modelViewMatrix, SKY_RADIUS - 1.0F, starAngle, state.red, state.green, state.blue, starAlpha)
-            : null;
-        GpuBufferSlice cloud1Transform = domeTransform(
-            modelViewMatrix, SKY_RADIUS - 3.0F, 0.0F,
-            fogTint(1.0F, visuals.fog(), 16, atmosphere),
-            fogTint(1.0F, visuals.fog(), 8, atmosphere),
-            fogTint(1.0F, visuals.fog(), 0, atmosphere),
-            0.68F
-        );
-        GpuBufferSlice cloud2Transform = domeTransform(
-            modelViewMatrix, SKY_RADIUS - 5.0F, 0.0F,
-            fogTint(1.0F, visuals.fog(), 16, atmosphere),
-            fogTint(1.0F, visuals.fog(), 8, atmosphere),
-            fogTint(1.0F, visuals.fog(), 0, atmosphere),
-            0.48F
-        );
-        GpuBufferSlice cloud3Transform = domeTransform(
-            modelViewMatrix, SKY_RADIUS - 7.0F, 0.0F,
-            fogTint(1.0F, visuals.fog(), 16, atmosphere),
-            fogTint(1.0F, visuals.fog(), 8, atmosphere),
-            fogTint(1.0F, visuals.fog(), 0, atmosphere),
-            0.36F
-        );
-
-        transform.set(modelViewMatrix);
-        GpuBufferSlice islandsTransform = writeTransform(1.0F, 1.0F, 1.0F, 0.88F);
-        GpuBufferSlice sunTransform = state.sunVisible
-            ? sunTransform(modelViewMatrix, SUN_DISTANCE, SUN_DISC_WIDTH, state.red, state.green, state.blue, 1.0F)
-            : null;
-        int coronaFrame = state.coronaFrameTicks > 0 ? (int) (gameTime / state.coronaFrameTicks) % CORONA_FRAMES : 0;
-        GpuBufferSlice coronaTransform = coronaTexture != null
-            ? sunTransform(
-                modelViewMatrix,
-                SUN_DISTANCE - 1.0F,
-                SUN_DISC_WIDTH * state.coronaScale,
-                state.red,
-                state.green,
-                state.blue,
-                state.coronaStrength
-            )
-            : null;
-        GpuBufferSlice glowTransform = glowTexture != null
-            ? sunTransform(
-                modelViewMatrix,
-                SUN_DISTANCE - 2.0F,
-                SUN_DISC_WIDTH * 4.0F,
-                state.red,
-                state.green,
-                state.blue,
-                state.glowStrength
-            )
-            : null;
-
-        var target = minecraft.getMainRenderTarget();
-        try (RenderPass pass = createRenderPass(target, "Agartha sky")) {
-            if (depth != null) depth.bind(pass);
-            drawShore(pass, pipelines, shoreTexture, shoreTransform, true);
-            if (starryShoreTexture != null) {
-                drawShore(pass, pipelines, starryShoreTexture, starryShoreTransform, false);
+            drawShore(shader, frame, state.shoreTexture, SKY_RADIUS, shoreRed, shoreGreen, shoreBlue, 1.0F, true);
+            if (!state.shoreTexture.equals("far_shore_starry") && starryShoreAlpha > 0.0F) {
+                drawShore(shader, frame, "far_shore_starry", SKY_RADIUS - 1.0F,
+                    shoreRed, shoreGreen, shoreBlue, starryShoreAlpha, false);
             }
-            pass.setPipeline(pipelines.sky);
-            RenderSystem.bindDefaultUniforms(pass);
-            if (starsTexture != null) {
-                draw(pass, starsTexture, domeBuffer, 0, DOME_INDEX_COUNT, starsTransform);
+            if (starAlpha > 0.0F) {
+                domeTransform(modelViewMatrix, SKY_RADIUS - 1.0F, starAngle);
+                draw(shader, frame, Blend.SKY, "stars", domeBuffer, state.red, state.green, state.blue, starAlpha, true);
             }
-            pass.setPipeline(pipelines.clouds);
-            RenderSystem.bindDefaultUniforms(pass);
             if (!mawInterior) {
-                draw(pass, cloud1Texture, domeBuffer, 0, DOME_INDEX_COUNT, cloud1Transform);
-                draw(pass, cloud2Texture, domeBuffer, 0, DOME_INDEX_COUNT, cloud2Transform);
-                draw(pass, cloud3Texture, domeBuffer, 0, DOME_INDEX_COUNT, cloud3Transform);
-            }
-
-            pass.setPipeline(pipelines.sky);
-            RenderSystem.bindDefaultUniforms(pass);
-            drawIslands(pass, islandsTexture, islandsTransform);
-            if (sunTexture != null) {
-                draw(pass, sunTexture, sunQuadBuffer, 0, 6, sunTransform);
-            }
-
-            if (coronaTexture != null) {
-                pass.setPipeline(pipelines.additive);
-                RenderSystem.bindDefaultUniforms(pass);
-                draw(pass, coronaTexture, coronaFramesBuffer, coronaFrame * 4, 6, coronaTransform);
-                if (glowTexture != null) {
-                    draw(pass, glowTexture, sunQuadBuffer, 0, 6, glowTransform);
+                float[] alphas = {0.68F, 0.48F, 0.36F};
+                for (int layer = 0; layer < 3; layer++) {
+                    domeTransform(modelViewMatrix, SKY_RADIUS - 3.0F - 2.0F * layer, 0.0F);
+                    draw(shader, frame, Blend.CLOUDS, "cloud_river_" + (layer + 1), domeBuffer,
+                        fogRed, fogGreen, fogBlue, alphas[layer], true);
                 }
             }
-            pass.setPipeline(pipelines.clouds);
-            RenderSystem.bindDefaultUniforms(pass);
-            if (!mawInterior) {
-                draw(pass, atmosphereTexture, domeBuffer, 0, DOME_INDEX_COUNT, atmosphereTransform);
+
+            transform.set(modelViewMatrix);
+            draw(shader, frame, Blend.SKY, "floating_islands", islandBuffer, 1.0F, 1.0F, 1.0F, 0.88F, true);
+            if (state.sunVisible) {
+                sunTransform(modelViewMatrix, SUN_DISTANCE, SUN_DISC_WIDTH);
+                draw(shader, frame, Blend.SKY, "black_sun_disc", sunQuadBuffer, state.red, state.green, state.blue, 1.0F, true);
+                if (state.coronaTexture != null) {
+                    int coronaFrame = state.coronaFrameTicks > 0
+                        ? (int) (frame.gameTime / state.coronaFrameTicks) % CORONA_FRAMES : 0;
+                    sunTransform(modelViewMatrix, SUN_DISTANCE - 1.0F, SUN_DISC_WIDTH * state.coronaScale);
+                    draw(shader, frame, Blend.ADDITIVE, state.coronaTexture, coronaFrameBuffers[coronaFrame],
+                        state.red, state.green, state.blue, state.coronaStrength, true);
+                    if (state.glowStrength > 0.0F) {
+                        sunTransform(modelViewMatrix, SUN_DISTANCE - 2.0F, SUN_DISC_WIDTH * 4.0F);
+                        draw(shader, frame, Blend.ADDITIVE, "sun_glow", sunQuadBuffer,
+                            state.red, state.green, state.blue, state.glowStrength, true);
+                    }
+                }
             }
-            if (occlusionTexture != null) {
-                draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);
-            }
+            drawHaze(shader, frame, mawInterior, fogColorRed, fogColorGreen, fogColorBlue, atmosphereOpacity, occlusion);
+        } finally {
+            endSky();
         }
+    }
+
+    /** The horizon haze over everything, then the fog veil. */
+    private void drawHaze(ShaderInstance shader, Frame frame, boolean mawInterior, float red, float green, float blue,
+                          float atmosphereOpacity, float occlusion) {
+        if (!mawInterior) {
+            shoreTransform(frame.modelView, SKY_RADIUS - 0.5F, 0.0F);
+            draw(shader, frame, Blend.CLOUDS, "sky_fog", domeBuffer, red, green, blue, atmosphereOpacity, true);
+        }
+        if (occlusion > 0.004F) {
+            // The fog veil: this frame's fog colour as is (it already follows the day cycle).
+            transform.set(frame.modelView).scale(SKY_RADIUS - 9.0F);
+            draw(shader, frame, Blend.CLOUDS, "sky_occlusion", veilBuffer,
+                SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), occlusion, false);
+        }
+    }
+
+    /** Solid top-colour cap, then the shore fading in away from the zenith. {@code opaque}
+     *  is false for overlays (starry shore). */
+    private void drawShore(ShaderInstance shader, Frame frame, String texture, float radius,
+                           float red, float green, float blue, float alpha, boolean opaque) {
+        shoreTransform(frame.modelView, radius, 0.0F);
+        draw(shader, frame, opaque ? Blend.SKY : Blend.CLOUDS, texture, shoreCapBuffer, red, green, blue, alpha, true);
+        draw(shader, frame, Blend.CLOUDS, texture, shoreDomeBuffer, red, green, blue, alpha, true);
+    }
+
+    private static void beginSky() {
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+    }
+
+    private static void endSky() {
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        VertexBuffer.unbind();
+    }
+
+    /** Draws {@code buffer} with this renderer's {@link #transform}; {@code cycled} colours
+     *  follow the day cycle's light. */
+    private void draw(ShaderInstance shader, Frame frame, Blend blend, String texture, VertexBuffer buffer,
+                      float red, float green, float blue, float alpha, boolean cycled) {
+        switch (blend) {
+            case ADDITIVE -> RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            default -> RenderSystem.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        }
+        if (cycled) {
+            RenderSystem.setShaderColor(red * cycleRed, green * cycleGreen, blue * cycleBlue, alpha);
+        } else {
+            RenderSystem.setShaderColor(red, green, blue, alpha);
+        }
+        RenderSystem.setShaderTexture(0, textureId(texture));
+        buffer.bind();
+        buffer.drawWithShader(transform, frame.projection, shader);
     }
 
     private static float fogTint(float base, int fogColor, int shift, float strength) {
@@ -465,37 +393,19 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         return timeOfDay >= 19_000L ? (450.0F - 180.0F * night) % 360.0F : 90.0F + 180.0F * night;
     }
 
-    private GpuBufferSlice domeTransform(
-        Matrix4fc modelViewMatrix,
-        float radius,
-        float rotation,
-        float red,
-        float green,
-        float blue,
-        float alpha
-    ) {
+    private void domeTransform(Matrix4fc modelViewMatrix, float radius, float rotation) {
         transform.set(modelViewMatrix).rotateY(rotation).scale(radius);
-        return writeTransform(red, green, blue, alpha);
     }
 
     /** A dome transform for the far shore and its horizon haze, shifted down by this
      *  frame's {@link #shoreDrop} so the painted horizon sits where real terrain ends. */
-    private GpuBufferSlice shoreTransform(
-        Matrix4fc modelViewMatrix,
-        float radius,
-        float rotation,
-        float red,
-        float green,
-        float blue,
-        float alpha
-    ) {
+    private void shoreTransform(Matrix4fc modelViewMatrix, float radius, float rotation) {
         // Only directions matter for the sky, so shrink the lowered sphere to keep its far
         // side within the original radius (inside the far clip plane); the dip is unchanged.
         float drop = shoreDrop / SKY_RADIUS;
         float scaled = radius / (1.0F + drop);
         transform.set(modelViewMatrix).translate(0.0F, -scaled * drop, 0.0F)
             .rotateY(rotation).scale(scaled);
-        return writeTransform(red, green, blue, alpha);
     }
 
     /** How far to lower the shore dome. Seen from altitude, rendered terrain ends below eye
@@ -503,102 +413,25 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
      *  dome keeps its painted horizon at eye level, so from high up the far shore floated
      *  above the real terrain's edge. Lowering the dome by R*tan(dip) puts its horizon
      *  ring at that same dip angle; a small base dip keeps the seam hidden on the ground. */
-    private static float shoreDrop(Minecraft minecraft, CameraRenderState camera) {
-        double altitude = Math.max(0.0, camera.pos.y - minecraft.level.getSeaLevel());
+    private static float shoreDrop(Minecraft minecraft, Vec3 camera) {
+        double altitude = Math.max(0.0, camera.y - minecraft.level.getSeaLevel());
         double horizon = Math.max(64.0, minecraft.options.getEffectiveRenderDistance() * 16.0);
         double dip = SHORE_BASE_DIP + Math.atan(altitude / horizon);
         return (float) Math.min(SKY_RADIUS * Math.tan(dip), SKY_RADIUS * SHORE_MAX_DROP);
     }
 
-    private GpuBufferSlice sunTransform(
-        Matrix4fc modelViewMatrix,
-        float distance,
-        float width,
-        float red,
-        float green,
-        float blue,
-        float alpha
-    ) {
+    private void sunTransform(Matrix4fc modelViewMatrix, float distance, float width) {
         transform.set(modelViewMatrix)
             .translate(sunDirection.x * distance, sunDirection.y * distance, sunDirection.z * distance)
             .rotate(sunRotation)
             .scale(width, width, 1.0F);
-        return writeTransform(red, green, blue, alpha);
     }
 
-    /** The fog veil: this frame's fog colour as is (it already follows the day cycle). */
-    private GpuBufferSlice fogVeilTransform(Matrix4fc modelViewMatrix, float radius, float alpha) {
-        transform.set(modelViewMatrix).scale(radius);
-        color.set(SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), alpha);
-        return RenderSystem.getDynamicUniforms().writeTransform(transform, color, ZERO, IDENTITY);
-    }
-
-    private GpuBufferSlice writeTransform(float red, float green, float blue, float alpha) {
-        color.set(red * cycleRed, green * cycleGreen, blue * cycleBlue, alpha);
-        return RenderSystem.getDynamicUniforms().writeTransform(transform, color, ZERO, IDENTITY);
-    }
-
-    private void drawIslands(RenderPass pass, AbstractTexture texture, GpuBufferSlice dynamicTransforms) {
-        pass.setUniform("DynamicTransforms", dynamicTransforms);
-        pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-        pass.setVertexBuffer(0, islandBuffer);
-        pass.setIndexBuffer(quadIndexBuffer, quadIndexType);
-        for (int island = 0; island < ISLAND_COUNT; island++) {
-            pass.drawIndexed(island * 4, 0, 6, 1);
-        }
-    }
-
-    /** Solid top-colour cap, then the shore fading in away from the zenith. Leaves the
-     *  translucent pipeline bound. {@code opaque} is false for overlays (starry shore). */
-    private void drawShore(RenderPass pass, SkyPipelines pipelines, AbstractTexture texture, GpuBufferSlice transform, boolean opaque) {
-        pass.setPipeline(opaque ? pipelines.sky : pipelines.clouds);
-        RenderSystem.bindDefaultUniforms(pass);
-        draw(pass, texture, shoreCapBuffer, 0, DOME_INDEX_COUNT, transform);
-        pass.setPipeline(pipelines.clouds);
-        RenderSystem.bindDefaultUniforms(pass);
-        draw(pass, texture, shoreDomeBuffer, 0, DOME_INDEX_COUNT, transform);
-    }
-
-    private void draw(
-        RenderPass pass,
-        AbstractTexture texture,
-        GpuBuffer vertexBuffer,
-        int baseVertex,
-        int indexCount,
-        GpuBufferSlice dynamicTransforms
-    ) {
-        pass.setUniform("DynamicTransforms", dynamicTransforms);
-        pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-        pass.setVertexBuffer(0, vertexBuffer);
-        pass.setIndexBuffer(quadIndexBuffer, quadIndexType);
-        pass.drawIndexed(baseVertex, 0, indexCount, 1);
-    }
-
-    private static RenderPass createRenderPass(RenderTarget target, String name) {
-        return RenderSystem.getDevice()
-            .createCommandEncoder()
-            .createRenderPass(
-                () -> name,
-                target.getColorTextureView(),
-                OptionalInt.empty(),
-                target.getDepthTextureView(),
-                OptionalDouble.empty()
-            );
-    }
-
-    private AbstractTexture texture(String name) {
-        Identifier id = TEXTURE_IDS.computeIfAbsent(
+    private static ResourceLocation textureId(String name) {
+        return TEXTURE_IDS.computeIfAbsent(
             name,
-            textureName -> Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/" + textureName + ".png")
+            textureName -> ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/" + textureName + ".png")
         );
-        return Minecraft.getInstance().getTextureManager().getTexture(id);
-    }
-
-    private static void ensureIndexBuffer() {
-        // Other renderers can grow the shared index buffer and close its previous allocation.
-        var quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        quadIndexBuffer = quadIndices.getBuffer(DOME_INDEX_COUNT);
-        quadIndexType = quadIndices.type();
     }
 
     private static void ensureBuffers() {
@@ -611,13 +444,13 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         shoreCapBuffer = buildShoreDome(true);
         veilBuffer = buildVeil();
         sunQuadBuffer = buildSunQuad();
-        coronaFramesBuffer = buildCoronaFrames();
+        coronaFrameBuffers = buildCoronaFrames();
         islandBuffer = buildIslands();
     }
 
-    private static GpuBuffer buildDome() {
+    private static VertexBuffer buildDome() {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < LATITUDE_SEGMENTS; latitude++) {
                 float v0 = latitude / (float) LATITUDE_SEGMENTS;
@@ -631,16 +464,16 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                     addSphereVertex(builder, u0, v1, u0, v1);
                 }
             }
-            return upload("Agartha sky dome", builder);
+            return upload(builder);
         }
     }
 
     /** Polar angle (as dome v, 0 = zenith) where the shore starts fading in, and where it is opaque. */
     private static final float SHORE_FADE_START = 14.0F / 180.0F, SHORE_FADE_END = 34.0F / 180.0F;
 
-    private static GpuBuffer buildShoreDome(boolean cap) {
+    private static VertexBuffer buildShoreDome(boolean cap) {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < LATITUDE_SEGMENTS; latitude++) {
                 float v0 = latitude / (float) LATITUDE_SEGMENTS;
@@ -661,7 +494,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                     }
                 }
             }
-            return upload(cap ? "Agartha shore cap" : "Agartha shore dome", builder);
+            return upload(builder);
         }
     }
 
@@ -682,10 +515,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         addSphereVertex(builder, u, v, CAP_U + x / TWO_PI, CAP_V + z / (float) Math.PI, -1);
     }
 
-    private static GpuBuffer buildVeil() {
+    private static VertexBuffer buildVeil() {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
         int rows = LATITUDE_SEGMENTS;
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < rows; latitude++) {
                 float v0 = latitude / (float) rows;
@@ -699,7 +532,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                     addSphereVertex(builder, u0, v1, 0.5F, 0.5F, veilAlpha(v1));
                 }
             }
-            return upload("Agartha fog veil", builder);
+            return upload(builder);
         }
     }
 
@@ -732,24 +565,27 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         ).setUv(textureU, textureV).setColor(color);
     }
 
-    private static GpuBuffer buildSunQuad() {
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+    private static VertexBuffer buildSunQuad() {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             addQuad(builder, 0.0F, 0.0F, 1.0F, 1.0F);
-            return upload("Agartha sun quad", builder);
+            return upload(builder);
         }
     }
 
-    private static GpuBuffer buildCoronaFrames() {
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(CORONA_FRAMES * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (int frame = 0; frame < CORONA_FRAMES; frame++) {
+    /** One quad per frame of the 8 x 4 corona sheet: 1.21.1 vertex buffers draw whole. */
+    private static VertexBuffer[] buildCoronaFrames() {
+        VertexBuffer[] frames = new VertexBuffer[CORONA_FRAMES];
+        for (int frame = 0; frame < CORONA_FRAMES; frame++) {
+            try (ByteBufferBuilder bytes = new ByteBufferBuilder(4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+                BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 int column = frame % 8;
                 int row = frame / 8;
                 addQuad(builder, column / 8.0F, row / 4.0F, (column + 1) / 8.0F, (row + 1) / 4.0F);
+                frames[frame] = upload(builder);
             }
-            return upload("Agartha corona frames", builder);
         }
+        return frames;
     }
 
     private static void addQuad(BufferBuilder builder, float u0, float v0, float u1, float v1) {
@@ -759,12 +595,12 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         builder.addVertex(0.5F, -0.5F, 0.0F).setUv(u1, v1).setColor(-1);
     }
 
-    private static GpuBuffer buildIslands() {
+    private static VertexBuffer buildIslands() {
         float[] headings = {0.14F, 0.32F, 0.47F, 0.63F, 0.78F, 0.91F, 0.25F, 0.72F};
         float[] elevations = {0.19F, 0.33F, 0.24F, 0.40F, 0.16F, 0.29F, 0.37F, 0.21F};
         float[] widths = {70.0F, 52.0F, 66.0F, 58.0F, 74.0F, 60.0F, 54.0F, 68.0F};
         float[] heights = {34.0F, 29.0F, 38.0F, 30.0F, 32.0F, 35.0F, 28.0F, 33.0F};
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(ISLAND_COUNT * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(ISLAND_COUNT * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int island = 0; island < ISLAND_COUNT; island++) {
                 float heading = headings[island] * TWO_PI;
@@ -793,7 +629,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                 addIslandVertex(builder, centerX + rightX * halfWidth + upX * halfHeight, centerY + upY * halfHeight, centerZ + rightZ * halfWidth + upZ * halfHeight, u1, v0);
                 addIslandVertex(builder, centerX + rightX * halfWidth - upX * halfHeight, centerY - upY * halfHeight, centerZ + rightZ * halfWidth - upZ * halfHeight, u1, v1);
             }
-            return upload("Agartha floating islands", builder);
+            return upload(builder);
         }
     }
 
@@ -801,10 +637,12 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         builder.addVertex(x, y, z).setUv(u, v).setColor(-1);
     }
 
-    private static GpuBuffer upload(String name, BufferBuilder builder) {
-        try (MeshData mesh = builder.buildOrThrow()) {
-            return RenderSystem.getDevice().createBuffer(() -> name, 32, mesh.vertexBuffer());
-        }
+    private static VertexBuffer upload(BufferBuilder builder) {
+        VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+        buffer.bind();
+        buffer.upload(builder.buildOrThrow());
+        VertexBuffer.unbind();
+        return buffer;
     }
 
     public enum State {

@@ -8,7 +8,7 @@ import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class BiomeAtmosphere {
-    private static final Identifier AGARTHA_DIMENSION = Identifier.fromNamespaceAndPath("agartha", "agartha");
+    private static final ResourceLocation AGARTHA_DIMENSION = ResourceLocation.fromNamespaceAndPath("agartha", "agartha");
 
     private BiomeAtmosphere() {
     }
@@ -26,50 +26,50 @@ public final class BiomeAtmosphere {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(
                 AgarthaParticles.MOTE.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         moteColor(level, x, y, z), 0xE7E1D2, -0.003F, 60, 0.12F, 0.12F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.LIGHT_SHAFT.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, Math.max(0.025, yd), zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, Math.max(0.025, yd), zd, sprites, level.random,
                         0xF3DFA8, 0xFFF3CF, -0.005F, 42, 0.38F, 0.28F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.ASH.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         ashColor(level, x, y, z), 0x66544A, 0.001F, 72, 0.10F, 0.12F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.EMBER.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         0xFF9A42, 0x6C3525, -0.005F, 28, 0.10F, 0.12F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.VRIL_RAIN.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         0xD4FFF1, 0x63D8C6, 0.0F, 22, 0.18F, 0.04F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.LEYLINE_SPARK.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> !AgarthaConfig.leylineSparks() ? null : new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> !AgarthaConfig.leylineSparks() ? null : new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         0xE6C8FF, 0x7FE0D2, -0.004F, 34, 0.08F, 0.06F
                 )
         );
         event.registerSpriteSet(
                 AgarthaParticles.VRIL_SPLASH.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
-                        level, x, y, z, xd, yd, zd, sprites, random,
+                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
+                    level, x, y, z, xd, yd, zd, sprites, level.random,
                         0xB9F7EE, 0x4CAFA9, 0.0F, 8, 0.14F, 0.04F
                 )
         );
@@ -81,7 +81,7 @@ public final class BiomeAtmosphere {
         if (minecraft.player != player
                 || !(minecraft.level instanceof ClientLevel level)
                 || CrossingAnimation.isInMawInterior()
-                || !level.dimension().identifier().equals(AGARTHA_DIMENSION)
+                || !level.dimension().location().equals(AGARTHA_DIMENSION)
                 || !AgarthaConfig.atmosphereParticles()
                 || LeylineClearing.amount() > 0.5F) {
             return;

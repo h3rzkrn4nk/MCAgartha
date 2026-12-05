@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:bonewood_planks"
+    "#": {
+      "item": "agartha:bonewood_planks"
+    }
   },
   "pattern": [
     "#  ",

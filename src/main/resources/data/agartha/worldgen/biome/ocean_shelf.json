@@ -3,15 +3,13 @@
   "temperature": 0.65,
   "downfall": 0.75,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#3e8c9a",
-    "minecraft:visual/fog_color": "#86c4c3",
-    "minecraft:visual/water_fog_color": "#246574"
-  },
   "effects": {
-    "water_color": "#267e88",
-    "foliage_color": "#60a28d",
-    "grass_color": "#73b79a"
+    "water_color": 2522760,
+    "foliage_color": 6333069,
+    "grass_color": 7583642,
+    "sky_color": 4099226,
+    "fog_color": 8832195,
+    "water_fog_color": 2385268
   },
   "spawners": {
     "ambient": [],
@@ -24,7 +22,9 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [],
+  "carvers": {
+    "air": []
+  },
   "features": [
     [],
     [

@@ -1,10 +1,10 @@
 package dev.agartha.client;
 
 import dev.agartha.registry.AgarthaFlora;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.world.level.FoliageColor;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 /**
@@ -21,14 +21,30 @@ public final class LacedLeafTints {
     private LacedLeafTints() {
     }
 
-    public static void register(RegisterColorHandlersEvent.BlockTintSources event) {
+    public static void register(RegisterColorHandlersEvent.Block event) {
         for (String[] variant : AgarthaFlora.LACED_VARIANTS) {
             String base = variant[1];
             var leaves = AgarthaFlora.block(variant[0] + "_laced_" + base + "_leaves");
             if (FOLIAGE.contains(base)) {
-                event.register(List.of(BlockTintSources.foliage()), leaves);
+                event.register((state, level, pos, tint) -> level != null && pos != null
+                        ? BiomeColors.getAverageFoliageColor(level, pos) : FoliageColor.getDefaultColor(), leaves);
             } else if (CONSTANT.containsKey(base)) {
-                event.register(List.of(BlockTintSources.constant(CONSTANT.get(base))), leaves);
+                int color = CONSTANT.get(base);
+                event.register((state, level, pos, tint) -> color, leaves);
+            }
+        }
+    }
+
+    /** Leaf items carry the same tint in the inventory: the default foliage colour or the fixed one. */
+    public static void registerItems(RegisterColorHandlersEvent.Item event) {
+        for (String[] variant : AgarthaFlora.LACED_VARIANTS) {
+            String base = variant[1];
+            var leaves = AgarthaFlora.block(variant[0] + "_laced_" + base + "_leaves");
+            if (FOLIAGE.contains(base)) {
+                event.register((stack, tint) -> tint == 0 ? FoliageColor.getDefaultColor() : -1, leaves);
+            } else if (CONSTANT.containsKey(base)) {
+                int color = CONSTANT.get(base);
+                event.register((stack, tint) -> tint == 0 ? color : -1, leaves);
             }
         }
     }

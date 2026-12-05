@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:dreambloom_logs"
+    {
+      "tag": "agartha:dreambloom_logs"
+    }
   ],
   "result": {
     "count": 4,

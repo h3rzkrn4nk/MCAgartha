@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,20 +26,20 @@ public final class HollowboneShardItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.success(stack);
         VrilData data = Spells.data(serverPlayer);
         data.setVril(data.vril() + VrilBalance.HOLLOWBONE_VRIL);
         if (!player.getAbilities().instabuild) {
             data.addCorruption(VrilBalance.HOLLOWBONE_CORRUPTION);
             stack.shrink(1);
         }
-        player.getCooldowns().addCooldown(stack, COOLDOWN);
+        player.getCooldowns().addCooldown(this, COOLDOWN);
         serverPlayer.level().playSound(null, player.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK,
                 SoundSource.PLAYERS, 0.5F, 1.6F);
-        serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.hollowbone.used"));
+        serverPlayer.displayClientMessage(Component.translatable("message.agartha.hollowbone.used"), true);
         Spells.sync(serverPlayer);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResultHolder.success(stack);
     }
 }

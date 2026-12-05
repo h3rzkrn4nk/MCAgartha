@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cross","textures":{"cross":"agartha:block/glow_fungi"}}
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/glow_fungi"
+  },
+  "render_type": "minecraft:cutout"
+}

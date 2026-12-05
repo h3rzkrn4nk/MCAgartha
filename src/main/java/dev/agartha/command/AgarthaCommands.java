@@ -33,11 +33,10 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
@@ -51,7 +50,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class AgarthaCommands {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
     private static final List<String> MAW_TARGETS = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("polar_maw"),
@@ -92,17 +91,17 @@ public final class AgarthaCommands {
 
     private static List<String> findTargets(RegistryAccess registryAccess) {
         Stream<String> biomes = registryAccess.lookupOrThrow(Registries.BIOME).listElementIds()
-                .map(ResourceKey::identifier)
+            .map(ResourceKey::location)
                 .filter(identifier -> identifier.getNamespace().equals(Agartha.MOD_ID))
-                .map(Identifier::getPath)
+                .map(ResourceLocation::getPath)
                 .sorted();
         return Stream.concat(Stream.concat(biomes, MAW_TARGETS.stream()), LEYLINE_TARGETS.stream()).toList();
     }
 
     private static boolean isAgarthaBiome(ServerLevel level, String name) {
         return level.registryAccess().lookupOrThrow(Registries.BIOME).listElementIds()
-                .anyMatch(key -> key.identifier().getNamespace().equals(Agartha.MOD_ID)
-                        && key.identifier().getPath().equals(name));
+                .anyMatch(key -> key.location().getNamespace().equals(Agartha.MOD_ID)
+                        && key.location().getPath().equals(name));
     }
 
     private static Component mawTypeName(MawType type) {
@@ -113,7 +112,7 @@ public final class AgarthaCommands {
     private static PolarMawLocation findNearestPolarMaw(CommandSourceStack source, MawType requestedType) {
         ServerPlayer player = source.getPlayer();
         ServerLevel level = player != null && player.level().dimension().equals(AGARTHA_LEVEL)
-                ? player.level()
+            ? player.serverLevel()
                 : source.getServer().overworld();
         BlockPos origin = player != null && player.level() == level
                 ? player.blockPosition()
@@ -152,7 +151,7 @@ public final class AgarthaCommands {
                         if (distanceSquared >= nearestDistanceSquared) {
                             continue;
                         }
-                        int rimRadius = polarMawRimRadius(level, x, z, level.getMinY());
+                        int rimRadius = polarMawRimRadius(level, x, z, level.getMinBuildHeight());
                         if (rimRadius == 0) {
                             continue;
                         }
@@ -161,7 +160,7 @@ public final class AgarthaCommands {
                             continue;
                         }
                         nearestDistanceSquared = distanceSquared;
-                        nearest = new PolarMawLocation(level, new BlockPos(x, level.getMinY(), z), type);
+                        nearest = new PolarMawLocation(level, new BlockPos(x, level.getMinBuildHeight(), z), type);
                     }
                 }
             }
@@ -186,7 +185,7 @@ public final class AgarthaCommands {
                 z,
                 new int[]{3, 6, PolarMawFeature.LARGE_OPENING_RADIUS + 1}
         );
-        if (radius == 0 && level.dimension().equals(Level.OVERWORLD) && level.getMinY() < 0) {
+        if (radius == 0 && level.dimension().equals(Level.OVERWORLD) && level.getMinBuildHeight() < 0) {
             return completeMawRimRadius(level, x, 0, z, new int[]{3, 6});
         }
         return radius;
@@ -224,7 +223,7 @@ public final class AgarthaCommands {
 
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("agartha")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("tp")
                         .executes(context -> teleportToSurface(context.getSource()))
                         .then(Commands.argument("biome", StringArgumentType.word())
@@ -384,7 +383,6 @@ public final class AgarthaCommands {
         Set<Integer> distinctHeights = new HashSet<>();
         Map<String, int[]> perBiome = new LinkedHashMap<>();
         Map<String, double[]> perBiomeProfile = new LinkedHashMap<>();
-        DensityFunction surfaceProfile = level.getChunkSource().randomState().router().preliminarySurfaceLevel();
         double minProfile = Double.POSITIVE_INFINITY;
         double maxProfile = Double.NEGATIVE_INFINITY;
         Climate.Sampler climateSampler = createClimateSampler(level);
@@ -415,7 +413,7 @@ public final class AgarthaCommands {
                 stats[0]++;
                 stats[1] = Math.min(stats[1], surfaceY);
                 stats[2] = Math.max(stats[2], surfaceY);
-                double profileY = surfaceProfile.compute(new DensityFunction.SinglePointContext(x, 0, z));
+                double profileY = surfaceY;
                 minProfile = Math.min(minProfile, profileY);
                 maxProfile = Math.max(maxProfile, profileY);
                 double[] profile = perBiomeProfile.computeIfAbsent(biomeName,
@@ -593,7 +591,7 @@ public final class AgarthaCommands {
         if (player != null) {
             CrossingAttachment data = player.getData(AgarthaAttachments.CROSSING);
             int session = data.beginSession();
-            BlockPos spawn = new BlockPos(0, level.getMinY(), 0);
+            BlockPos spawn = new BlockPos(0, level.getMinBuildHeight(), 0);
             PacketDistributor.sendToPlayer(player, CrossingStartedPayload.prepare(
                     session, WARMUP_REGION_CHUNKS, spawn.getX() >> 4, spawn.getZ() >> 4));
             WorldgenWarmup.warmRegion(level, spawn, WARMUP_RADIUS, "spawn_region",
@@ -607,7 +605,7 @@ public final class AgarthaCommands {
                     PacketDistributor.sendToPlayer(player, CrossingStartedPayload.arrive(
                             session, CrossingStartedPayload.PHASE_STANDARD, 0, false, false, false, false, ""));
                     int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                    int y = AgarthaSpawnHeight.safeSpawnY(surfaceY, level.getMaxY());
+                    int y = AgarthaSpawnHeight.safeSpawnY(surfaceY, level.getMaxBuildHeight());
                     teleport(source, level, 0.5, y, 0.5);
                 }));
         }
@@ -647,7 +645,7 @@ public final class AgarthaCommands {
             source.sendFailure(Component.literal("No player is available for teleport."));
             return 0;
         }
-        if (!player.teleportTo(level, x, y, z, Set.of(), player.getYRot(), player.getXRot(), false)) {
+        if (!player.teleportTo(level, x, y, z, Set.of(), player.getYRot(), player.getXRot())) {
             source.sendFailure(Component.translatable("commands.agartha.teleport.failed"));
             return 0;
         }
@@ -684,7 +682,7 @@ public final class AgarthaCommands {
             return 1;
         }
         var chunk = level.getChunk(x >> 4, z >> 4);
-        int y = Math.min(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1, level.getMaxY() - 2);
+        int y = Math.min(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1, level.getMaxBuildHeight() - 2);
         return teleport(source, level, x + 0.5, y, z + 0.5,
                 Component.translatable("commands.agartha.leyline.far.teleport.success", x, y, z, lineDistance));
     }
@@ -716,7 +714,7 @@ public final class AgarthaCommands {
         var chunk = level.getChunk(landX >> 4, z >> 4);
         int surface = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, landX & 15, z & 15);
         // The chunk reports its top block: land on top of it.
-        int y = Math.min(surface + 1, level.getMaxY() - 2);
+        int y = Math.min(surface + 1, level.getMaxBuildHeight() - 2);
         return teleport(source, level, landX + 0.5, y, z + 0.5,
                 Component.translatable("commands.agartha.leyline.teleport.success", Component.translatable(kind), landX, y, z));
     }
@@ -769,7 +767,7 @@ public final class AgarthaCommands {
 
         ResourceKey<Biome> biomeKey = ResourceKey.create(
                 Registries.BIOME,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, biomeName)
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, biomeName)
         );
         Pair<BlockPos, Holder<Biome>> found = findBiomePosition(level, biomeKey, source.getPlayer());
         if (found == null) {
@@ -817,7 +815,7 @@ public final class AgarthaCommands {
                     position.getX(),
                     position.getZ()
             );
-            int landingY = Math.min(surfaceY + 2, level.getMaxY() - 2);
+            int landingY = Math.min(surfaceY + 2, level.getMaxBuildHeight() - 2);
             return teleport(
                     source,
                     level,
@@ -854,7 +852,7 @@ public final class AgarthaCommands {
 
         ResourceKey<Biome> biomeKey = ResourceKey.create(
                 Registries.BIOME,
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, biomeName)
+                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, biomeName)
         );
         Pair<BlockPos, Holder<Biome>> found = findBiomePosition(level, biomeKey, source.getPlayer());
         if (found == null) {
@@ -902,7 +900,7 @@ public final class AgarthaCommands {
             int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ());
             landing = new BlockPos(
                     target.getX(),
-                    AgarthaSpawnHeight.safeSpawnY(surfaceY, level.getMaxY()),
+                    AgarthaSpawnHeight.safeSpawnY(surfaceY, level.getMaxBuildHeight()),
                     target.getZ()
             );
         }
@@ -933,7 +931,7 @@ public final class AgarthaCommands {
     ) {
         BlockPos origin = player != null && player.level() == level
                 ? player.blockPosition()
-                : new BlockPos(0, level.getMinY() + level.getHeight() / 2, 0);
+                : new BlockPos(0, level.getMinBuildHeight() + level.getHeight() / 2, 0);
         return level.findClosestBiome3d(
                 holder -> holder.is(biomeKey),
                 origin,
@@ -964,7 +962,7 @@ public final class AgarthaCommands {
     }
 
     private static boolean isSafeBiomeLanding(ServerLevel level, ResourceKey<Biome> biomeKey, BlockPos pos) {
-        if (pos.getY() <= level.getMinY() || pos.getY() >= level.getMaxY() - 1
+        if (pos.getY() <= level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() - 1
                 || !level.getBiome(pos).is(biomeKey)
                 || !level.isEmptyBlock(pos)
                 || !level.isEmptyBlock(pos.above())) {

@@ -599,8 +599,10 @@
           "texture": "#emissive_east"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Right-hand post",
@@ -671,8 +673,10 @@
           "cullface": "east"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Inner vertical post of left-hand gate door",
@@ -742,8 +746,10 @@
           "texture": "#emissive_east"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Inner vertical post of right-hand gate door",
@@ -813,8 +819,10 @@
           "texture": "#emissive_east"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Lower horizontal bar of left-hand gate door",
@@ -866,8 +874,10 @@
           "texture": "#emissive_south"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Upper horizontal bar of left-hand gate door",
@@ -919,8 +929,10 @@
           "texture": "#emissive_south"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Lower horizontal bar of right-hand gate door",
@@ -972,8 +984,10 @@
           "texture": "#emissive_south"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "__comment": "Upper horizontal bar of right-hand gate door",
@@ -1025,8 +1039,10 @@
           "texture": "#emissive_south"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "render_type": "minecraft:cutout_mipped"

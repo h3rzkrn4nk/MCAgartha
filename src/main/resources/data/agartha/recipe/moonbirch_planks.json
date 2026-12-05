@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:moonbirch_logs"
+    {
+      "tag": "agartha:moonbirch_logs"
+    }
   ],
   "result": {
     "count": 4,

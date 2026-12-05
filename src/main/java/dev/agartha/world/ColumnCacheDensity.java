@@ -56,8 +56,8 @@ public final class ColumnCacheDensity implements DensityFunction {
         if (!PROFILE) return;
         StringBuilder out = new StringBuilder("name\tmisses\texclusive_ms\n");
         COSTS.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[1].sum(), a.getValue()[1].sum()))
-                .forEach(e -> out.append(e.getKey()).append('\t').append(e.getValue()[0].sum()).append('\t')
-                        .append(e.getValue()[1].sum() / 1_000_000L).append('\n'));
+            .forEach(e -> out.append(e.getKey()).append('\t').append(e.getValue()[0].sum()).append('\t')
+                .append(e.getValue()[1].sum() / 1_000_000L).append('\n'));
         try { java.nio.file.Files.writeString(java.nio.file.Path.of(PROFILE_OUT), out); } catch (java.io.IOException ignored) { }
     }
 

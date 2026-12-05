@@ -1,3 +1,5 @@
 .gradle/
 build/
 .vscode/
+releases/
+.DS_Store

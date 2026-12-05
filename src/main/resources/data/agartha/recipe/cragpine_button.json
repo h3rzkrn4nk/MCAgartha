@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:cragpine_planks"
+    {
+      "item": "agartha:cragpine_planks"
+    }
   ],
   "result": {
     "id": "agartha:cragpine_button"

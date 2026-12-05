@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -36,7 +36,7 @@ public record WayshrineActionPayload(BlockPos pos, int action, int path) impleme
     }
 
     public static final Type<WayshrineActionPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_action"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_action"));
 
     public static final StreamCodec<FriendlyByteBuf, WayshrineActionPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {

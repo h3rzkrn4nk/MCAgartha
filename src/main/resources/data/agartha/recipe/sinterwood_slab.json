@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:sinterwood_planks"
+    "#": {
+      "item": "agartha:sinterwood_planks"
+    }
   },
   "pattern": [
     "###"

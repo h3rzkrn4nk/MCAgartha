@@ -24,8 +24,8 @@ public final class ExhaustedWayshrineBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.exhausted"));
-            return InteractionResult.SUCCESS_SERVER;
+            serverPlayer.displayClientMessage(Component.translatable("message.agartha.wayshrine.exhausted"), true);
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.SUCCESS;
     }

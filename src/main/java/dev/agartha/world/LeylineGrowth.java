@@ -5,7 +5,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -47,7 +47,7 @@ public final class LeylineGrowth {
     private static final int NOISE_GRID = 96;
     private static final double NOISE_AMPLITUDE = 0.25;
     private static final ResourceKey<net.minecraft.world.level.biome.Biome> VERDANT_CANOPY = ResourceKey.create(
-            Registries.BIOME, Identifier.fromNamespaceAndPath("agartha", "verdant_canopy"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath("agartha", "verdant_canopy"));
     private static final class ChunkInfluence {
         long seed;
         int chunkX = Integer.MIN_VALUE, chunkZ;
@@ -87,9 +87,9 @@ public final class LeylineGrowth {
 
     /** The larger leyline shape of a configured tree, when one exists. */
     public static ResourceKey<ConfiguredFeature<?, ?>> large(WorldGenLevel level, ResourceKey<ConfiguredFeature<?, ?>> key) {
-        Identifier id = key.identifier();
+        ResourceLocation id = key.location();
         var large = ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_large"));
+                ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_large"));
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(large).isPresent() ? large : key;
     }
 
@@ -112,7 +112,7 @@ public final class LeylineGrowth {
     }
 
     private static String path(Holder<ConfiguredFeature<?, ?>> feature) {
-        return feature.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+        return feature.unwrapKey().map(k -> k.location().getPath()).orElse("");
     }
 
     /**

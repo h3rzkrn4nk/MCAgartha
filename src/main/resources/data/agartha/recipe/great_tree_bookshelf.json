@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "agartha:great_tree_planks",
-    "X": "minecraft:book"
+    "#": {
+      "item": "agartha:great_tree_planks"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
   },
   "pattern": [
     "###",

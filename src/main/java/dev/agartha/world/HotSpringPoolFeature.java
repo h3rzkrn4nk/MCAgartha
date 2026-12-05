@@ -1,7 +1,7 @@
 package dev.agartha.world;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -63,7 +63,7 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
         var pos = new BlockPos.MutableBlockPos();
         for (int y = fromY; y <= toY; y++) {
             BlockState state = level.getBlockState(pos.set(x, y, z));
-            if (state.isAir() || !state.getFluidState().isEmpty() || state.isSolidRender()) continue;
+            if (state.isAir() || !state.getFluidState().isEmpty() || state.isSolidRender(level, pos)) continue;
             // Mushrooms fail their light check before lighting exists: judge them by their footing.
             boolean stands = state.getBlock() instanceof net.minecraft.world.level.block.MushroomBlock
                     ? level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
@@ -150,7 +150,7 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
                 if (Math.abs(y - (main.top() - 1)) > 6) continue;
                 if (!level.getFluidState(pos.set(x, y, z)).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER)) continue;
                 if (!level.getFluidState(pos.set(x, y - 1, z)).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER)) continue;
-                if (!level.getBiome(pos.set(x, y, z)).is(Identifier.fromNamespaceAndPath("agartha", "hot_springs"))) continue;
+                if (!level.getBiome(pos.set(x, y, z)).is(ResourceLocation.fromNamespaceAndPath("agartha", "hot_springs"))) continue;
                 best = new BlockPos(x, y, z);
                 bestY = y;
                 bestDist = dist;
@@ -254,7 +254,7 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
             }
             for (int y = wy - 4; y < wy - 1; y++) {
                 pos.set(c.getX(), y, c.getZ());
-                if (!level.getBlockState(pos).isSolidRender()) level.setBlock(pos, palette.fill(), 2);
+                if (!level.getBlockState(pos).isSolidRender(level, pos)) level.setBlock(pos, palette.fill(), 2);
             }
             minX = Math.min(minX, c.getX()); maxX = Math.max(maxX, c.getX());
             minZ = Math.min(minZ, c.getZ()); maxZ = Math.max(maxZ, c.getZ());
@@ -282,11 +282,11 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
     private Pool placeAt(FeaturePlaceContext<NoneFeatureConfiguration> context, BlockPos origin, boolean satellite, int maxTop) {
         var level = context.level();
         var random = context.random();
-        if (!level.getBiome(origin).is(Identifier.fromNamespaceAndPath("agartha", "hot_springs"))) return null;
+        if (!level.getBiome(origin).is(ResourceLocation.fromNamespaceAndPath("agartha", "hot_springs"))) return null;
         int cx = origin.getX(), cz = origin.getZ();
         var surfaceMap=surfaceMap(level);
         int top = level.getHeight(surfaceMap, cx, cz) - 1;
-        if (top <= 106 || top >= level.getMaxY() - 3) return null;
+        if (top <= 106 || top >= level.getMaxBuildHeight() - 3) return null;
         if (top > maxTop) return null;
         boolean basin = !satellite && random.nextInt(4) == 0;
         HotSpringShape shape = satellite ? HotSpringShape.create(random, false, 0, 6.0)

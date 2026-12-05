@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:dreambloom_planks"
+    "#": {
+      "item": "agartha:dreambloom_planks"
+    }
   },
   "pattern": [
     "#  ",

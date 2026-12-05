@@ -13,7 +13,7 @@ import java.util.Optional;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -58,9 +58,9 @@ public sealed interface DialogueCondition {
         return true;
     }
 
-    record AdvancementDone(Identifier id, boolean invert) implements DialogueCondition {
+    record AdvancementDone(ResourceLocation id, boolean invert) implements DialogueCondition {
         static final MapCodec<AdvancementDone> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Identifier.CODEC.fieldOf("id").forGetter(AdvancementDone::id),
+                ResourceLocation.CODEC.fieldOf("id").forGetter(AdvancementDone::id),
                 Codec.BOOL.optionalFieldOf("invert", false).forGetter(AdvancementDone::invert)
         ).apply(i, AdvancementDone::new));
 

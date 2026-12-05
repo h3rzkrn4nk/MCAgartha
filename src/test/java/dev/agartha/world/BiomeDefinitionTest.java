@@ -109,10 +109,13 @@ class BiomeDefinitionTest {
 
     @ParameterizedTest @MethodSource("biomes")
     void everyCarverExists(String name) {
-        JsonElement carvers = biome(name).get("carvers");
+        // 1.21.1 keys carvers by carving step (air, liquid); each holds an id, a tag or a list.
         List<String> ids = new ArrayList<>();
-        if (carvers.isJsonArray()) carvers.getAsJsonArray().forEach(c -> ids.add(c.getAsString()));
-        else ids.add(carvers.getAsString());
+        for (var step : biome(name).getAsJsonObject("carvers").entrySet()) {
+            JsonElement carvers = step.getValue();
+            if (carvers.isJsonArray()) carvers.getAsJsonArray().forEach(c -> ids.add(c.getAsString()));
+            else ids.add(carvers.getAsString());
+        }
         List<String> missing = ids.stream().filter(id -> !id.startsWith("#"))
                 .filter(id -> BiomeTestData.resolve("worldgen/configured_carver", id) == null).toList();
         assertEquals(List.of(), missing, name);

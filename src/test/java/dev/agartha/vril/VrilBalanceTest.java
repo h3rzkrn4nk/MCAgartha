@@ -9,7 +9,7 @@ import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class VrilBalanceTest {
@@ -149,8 +149,8 @@ class VrilBalanceTest {
         d.setWidenings(7);
         d.setVril(1000F);
         d.setCorruption(0.3F);
-        Identifier self = Identifier.fromNamespaceAndPath("agartha", "self");
-        Identifier light = Identifier.fromNamespaceAndPath("agartha", "light");
+        ResourceLocation self = ResourceLocation.fromNamespaceAndPath("agartha", "self");
+        ResourceLocation light = ResourceLocation.fromNamespaceAndPath("agartha", "light");
         d.learn(self);
         d.learn(light);
         d.prepare(List.of(self, light));
@@ -207,19 +207,17 @@ class VrilBalanceTest {
         assertEquals(0, buf.readableBytes());
         assertEquals(2, synced.tier(VrilPath.WAYFARER));
 
-        Identifier agartha = Identifier.fromNamespaceAndPath("agartha", "agartha");
+        ResourceLocation agartha = ResourceLocation.fromNamespaceAndPath("agartha", "agartha");
         assertTrue(d.recordKindledShrine(agartha, 42L));
         assertFalse(d.recordKindledShrine(agartha, 42L), "the same shrine counts once");
         assertTrue(d.recordKindledShrine(agartha, 43L));
-        assertTrue(d.recordKindledShrine(Identifier.withDefaultNamespace("overworld"), 42L));
+        assertTrue(d.recordKindledShrine(ResourceLocation.withDefaultNamespace("overworld"), 42L));
         assertEquals(3, d.kindledShrineCount());
 
-        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
-                net.minecraft.util.ProblemReporter.DISCARDING);
-        d.serialize(output);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        d.serialize(new dev.agartha.compat.ValueOutput(tag, RegistryAccess.EMPTY));
         VrilData saved = new VrilData();
-        saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
-                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        saved.deserialize(new dev.agartha.compat.ValueInput(tag, RegistryAccess.EMPTY));
         assertEquals(2, saved.tier(VrilPath.WAYFARER));
         assertEquals(3, saved.kindledShrineCount());
 

@@ -1,5 +1,6 @@
 package dev.agartha.registry;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -22,7 +23,7 @@ public final class FloraFireBlocks {
     }
     public static class Wood extends Block implements FireValues { public Wood(Properties p) { super(p); } }
     public static class Pillar extends RotatedPillarBlock implements FireValues { public Pillar(Properties p) { super(p); } }
-    public static class Leaves extends TintedParticleLeavesBlock implements FireValues { public Leaves(Properties p) { super(.1F,p); } }
+    public static class Leaves extends LeavesBlock implements FireValues { public Leaves(Properties p) { super(p); } }
     public static class Slab extends SlabBlock implements FireValues { Slab(Properties p) { super(p); } }
     public static class Stairs extends StairBlock implements FireValues { Stairs(BlockState s,Properties p) { super(s,p); } }
     public static class Fence extends FenceBlock implements FireValues { Fence(Properties p) { super(p); } }
@@ -34,7 +35,10 @@ public final class FloraFireBlocks {
     public static class Ladder extends LadderBlock implements FireValues { Ladder(Properties p) { super(p); } }
     public static class Barrel extends BarrelBlock implements FireValues { Barrel(Properties p) { super(p); } }
     public static class Plant extends BushBlock implements FireValues {
+        private static final MapCodec<Plant> CODEC = simpleCodec(Plant::new);
+
         Plant(Properties p) { super(p); }
+        @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override public int getFlammability(BlockState state,BlockGetter level,BlockPos pos,Direction face) { return 100; }
         @Override public int getFireSpreadSpeed(BlockState state,BlockGetter level,BlockPos pos,Direction face) { return 60; }
     }

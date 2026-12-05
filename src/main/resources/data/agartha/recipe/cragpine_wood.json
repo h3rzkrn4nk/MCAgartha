@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:cragpine_log"
+    "#": {
+      "item": "agartha:cragpine_log"
+    }
   },
   "pattern": [
     "##",

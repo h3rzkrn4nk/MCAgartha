@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:bloomwillow_logs"
+    {
+      "tag": "agartha:bloomwillow_logs"
+    }
   ],
   "result": {
     "count": 4,

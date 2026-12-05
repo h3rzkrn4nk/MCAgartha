@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:goldenash_planks"
+    "#": {
+      "item": "agartha:goldenash_planks"
+    }
   },
   "pattern": [
     "###"

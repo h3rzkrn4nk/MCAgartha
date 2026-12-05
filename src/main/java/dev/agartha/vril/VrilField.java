@@ -5,7 +5,7 @@ import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.world.Leylines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  */
 public final class VrilField {
     public static final ResourceKey<Level> AGARTHA = ResourceKey.create(
-            Registries.DIMENSION, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
 
     private VrilField() {
     }

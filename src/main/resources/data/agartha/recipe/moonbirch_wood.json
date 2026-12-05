@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:moonbirch_log"
+    "#": {
+      "item": "agartha:moonbirch_log"
+    }
   },
   "pattern": [
     "##",

@@ -55,11 +55,11 @@ class SeamLightTest {
         int[] layers = Arrays.stream(match.group(1).split(",")).mapToInt(v -> (int) Float.parseFloat(v.trim())).toArray();
         assertArrayEquals(SeamLight.LAYERS, layers);
         assertTrue(fragment.contains("const int LIGHT_SAMPLES = " + SeamLight.LAYERS.length + ";"));
-        assertTrue(fragment.contains("float bits = word == 0 ? TextureMat[0].w : TextureMat[3][word - 1];"));
+        assertTrue(fragment.contains("float bits = word == 0 ? ShaftParams[0].w : ShaftParams[3][word - 1];"));
         assertTrue(fragment.contains("return (int(bits) >> (8 * (index - 3 * word))) & 255;"));
         assertTrue(fragment.contains("vec2 levels = mix(vec2(a >> 4, a & 15), vec2(b >> 4, b & 15), t);"));
         assertEquals(3 * SeamLight.PACKED, SeamLight.LAYERS.length, "every float holds three samples");
-        assertEquals(5, SeamLight.PACKED, "TextureMat has room for five: [0].w and [3]");
+        assertEquals(5, SeamLight.PACKED, "ShaftParams has room for five: [0].w and [3]");
     }
 
     @Test void layersCoverTheFarShaft() {

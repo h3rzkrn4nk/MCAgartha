@@ -132,7 +132,7 @@ final class VrilCommands {
     /** Where the nearest leyline node (stone ring, Vril well and Wayshrine) is, for playtesting. */
     private static int nearestNode(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (!level.dimension().equals(VrilField.AGARTHA)) {
             source.sendFailure(Component.translatable("commands.agartha.vril.node.not_agartha"));
             return 0;
@@ -163,7 +163,7 @@ final class VrilCommands {
         int count = 0;
         for (Holder.Reference<Glyph> holder : player.level().registryAccess()
                 .lookupOrThrow(VrilRegistries.GLYPH).listElements().toList()) {
-            if (d.learn(holder.key().identifier())) count++;
+            if (d.learn(holder.key().location())) count++;
         }
         Spells.sync(player);
         int learned = count;

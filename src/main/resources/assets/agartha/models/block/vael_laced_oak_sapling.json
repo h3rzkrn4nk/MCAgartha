@@ -136,7 +136,9 @@
           "texture": "#emissive_south"
         }
       },
-      "light_emission": 15
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -180,7 +182,9 @@
           "texture": "#emissive_east"
         }
       },
-      "light_emission": 15
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "render_type": "minecraft:cutout_mipped",

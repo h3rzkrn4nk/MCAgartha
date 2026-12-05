@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:amber_laced_pale_planks",
-    "S": "agartha:amber_laced_pale_slab"
+    "P": {
+      "item": "agartha:amber_laced_pale_planks"
+    },
+    "S": {
+      "item": "agartha:amber_laced_pale_slab"
+    }
   },
   "pattern": [
     "PSP",

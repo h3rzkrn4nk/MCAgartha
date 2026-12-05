@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick",
-    "P": "agartha:crimsonmaple_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "agartha:crimsonmaple_planks"
+    }
   },
   "pattern": [
     "# #",

@@ -2,11 +2,14 @@ package dev.agartha.item;
 
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilBalance;
+import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -20,13 +23,25 @@ public final class VrilFocusItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
+        return repairCandidate.is(AgarthaMagic.REPAIRS_SPIRITWOOD_STAFF);
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 15;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            if (!Spells.cast(serverPlayer)) return InteractionResult.FAIL;
+            if (!Spells.cast(serverPlayer)) return InteractionResultHolder.fail(stack);
             // Each cast wears the focus; it breaks at the end of its durability.
-            serverPlayer.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, hand);
-            return InteractionResult.SUCCESS_SERVER;
+            EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+            stack.hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, slot);
+            return InteractionResultHolder.success(stack);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(stack);
     }
 }

@@ -14,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LevelRenderer.class)
 public abstract class SeamPortalLevelEndMixin {
+    /** A sky deferred for a shader pack belongs to one frame only. */
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void agartha$clearPendingSky(CallbackInfo ci) {
+        dev.agartha.client.sky.AgarthaSkyboxRenderer.clearPendingSky();
+    }
+
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void agartha$drawSeamPortalAfterShaders(CallbackInfo ci) {
         SeamPortalRenderer.renderAfterLevel();

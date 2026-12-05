@@ -3,7 +3,7 @@ package dev.agartha.world;
 import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,39 +19,39 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
     private static final int ICY_SEA_LEVEL = 105;
     private static final ResourceKey<Biome> SUNLIT_SHALLOWS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "sunlit_shallows")
+            ResourceLocation.fromNamespaceAndPath("agartha", "sunlit_shallows")
     );
     private static final ResourceKey<Biome> REEFSTRAND = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "reefstrand")
+            ResourceLocation.fromNamespaceAndPath("agartha", "reefstrand")
     );
     private static final ResourceKey<Biome> DEEP_OCEAN = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "deep_ocean")
+            ResourceLocation.fromNamespaceAndPath("agartha", "deep_ocean")
     );
     private static final ResourceKey<Biome> WARM_OCEAN = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "warm_ocean")
+            ResourceLocation.fromNamespaceAndPath("agartha", "warm_ocean")
     );
     private static final ResourceKey<Biome> KELP_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "kelp_forest")
+            ResourceLocation.fromNamespaceAndPath("agartha", "kelp_forest")
     );
     private static final ResourceKey<Biome> OCEAN_SHELF = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "ocean_shelf")
+            ResourceLocation.fromNamespaceAndPath("agartha", "ocean_shelf")
     );
     private static final ResourceKey<Biome> CORAL_REEF = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "coral_reef")
+            ResourceLocation.fromNamespaceAndPath("agartha", "coral_reef")
     );
     private static final ResourceKey<Biome> ICY_SEAS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "icy_seas")
+            ResourceLocation.fromNamespaceAndPath("agartha", "icy_seas")
     );
     private static final ResourceKey<Biome> STONY_SHORE = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "stony_shore")
+            ResourceLocation.fromNamespaceAndPath("agartha", "stony_shore")
     );
 
     /** Coastal land biomes whose sea side lies below sea level: cliff feet are dug to
@@ -74,7 +74,7 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
 
         for (int x = chunkMinX; x < chunkMinX + 16; x++) {
             for (int z = chunkMinZ; z < chunkMinZ + 16; z++) {
-                BlockPos biomePos = new BlockPos(x, Math.min(DEEP_OCEAN_SEA_LEVEL, level.getMaxY() - 1), z);
+                BlockPos biomePos = new BlockPos(x, Math.min(DEEP_OCEAN_SEA_LEVEL, level.getMaxBuildHeight() - 1), z);
                 var biome = level.getBiome(biomePos);
                 int seaLevel;
                 if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF)) {
@@ -90,11 +90,11 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
                     // scans under the cliff overhang lip, which roofs the foot; elsewhere only
                     // columns open to the sky are filled. Caves need 15 blocks of cover, so open
                     // air at sea level is surface air.
-                    boolean coastLand = biome.unwrapKey().map(k -> k.identifier().getNamespace().equals("agartha")
-                            && COAST_LAND.contains(k.identifier().getPath())).orElse(false);
+                    boolean coastLand = biome.unwrapKey().map(k -> k.location().getNamespace().equals("agartha")
+                            && COAST_LAND.contains(k.location().getPath())).orElse(false);
                     if (!coastLand && level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) > SHALLOW_SEA_LEVEL - 1) continue;
                     BlockPos.MutableBlockPos scan = new BlockPos.MutableBlockPos(x, SHALLOW_SEA_LEVEL - 1, z);
-                    while (scan.getY() > level.getMinY() + 1 && level.isEmptyBlock(scan)) {
+                    while (scan.getY() > level.getMinBuildHeight() + 1 && level.isEmptyBlock(scan)) {
                         level.setBlock(scan, Blocks.WATER.defaultBlockState(), 2);
                         filled = true;
                         scan.move(0, -1, 0);
@@ -103,14 +103,14 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
                 }
 
                 int oceanFloorY = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-                if (oceanFloorY <= level.getMinY() + 1 || oceanFloorY > seaLevel) {
+                if (oceanFloorY <= level.getMinBuildHeight() + 1 || oceanFloorY > seaLevel) {
                     continue;
                 }
 
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, oceanFloorY, z);
                 if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF)) {
                     var seabed = AgarthaBlocks.VAEL_STONE.get().defaultBlockState();
-                    for (int y = level.getMinY() + 1; y < oceanFloorY; y++) {
+                    for (int y = level.getMinBuildHeight() + 1; y < oceanFloorY; y++) {
                         pos.setY(y);
                         if (level.isEmptyBlock(pos) || !level.getFluidState(pos).isEmpty()) {
                             level.setBlock(pos, seabed, 2);
@@ -128,7 +128,7 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
                 }
             }
         }
-        WorldgenFluids.activate(level, chunkMinX, level.getMinY()+1, chunkMinZ,
+        WorldgenFluids.activate(level, chunkMinX, level.getMinBuildHeight()+1, chunkMinZ,
                 chunkMinX+15, SHALLOW_SEA_LEVEL-1, chunkMinZ+15);
         return filled;
     }

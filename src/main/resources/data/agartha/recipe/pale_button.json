@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:pale_planks"
+    {
+      "item": "agartha:pale_planks"
+    }
   ],
   "result": {
     "id": "agartha:pale_button"

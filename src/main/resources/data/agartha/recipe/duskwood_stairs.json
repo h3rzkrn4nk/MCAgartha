@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:duskwood_planks"
+    "#": {
+      "item": "agartha:duskwood_planks"
+    }
   },
   "pattern": [
     "#  ",

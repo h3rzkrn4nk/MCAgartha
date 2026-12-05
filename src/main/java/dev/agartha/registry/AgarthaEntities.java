@@ -42,31 +42,30 @@ public final class AgarthaEntities {
             "spirit_deer",
             id -> EntityType.Builder.<SpiritDeer>of(SpiritDeer::new, MobCategory.CREATURE)
                     .sized(0.9F, 1.4F).eyeHeight(1.25F).clientTrackingRange(10)
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<Hollowed>> HOLLOWED = ENTITIES.register(
             "hollowed",
             id -> EntityType.Builder.<Hollowed>of(Hollowed::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .build(id.toString()));
     /** Never saved: the player saves the vehicle they ride, and a steed must not outlive its spell. */
     public static final DeferredHolder<EntityType<?>, EntityType<VrilSteed>> VRIL_STEED = ENTITIES.register(
             "vril_steed",
             id -> EntityType.Builder.<VrilSteed>of(VrilSteed::new, MobCategory.MISC)
                     .sized(1.2F, 1.6F).eyeHeight(1.45F).clientTrackingRange(10).noSummon()
-                    .noLootTable()
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<SpiritSkiff>> SPIRIT_SKIFF = ENTITIES.register(
             "spirit_skiff",
             id -> EntityType.Builder.<SpiritSkiff>of(SpiritSkiff::new, MobCategory.MISC)
-                    .sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10).noLootTable()
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10)
+                    .build(id.toString()));
 
     /** Vael NPCs (Elder Ilsa and later guides); who they are comes from their profile. */
     public static final DeferredHolder<EntityType<?>, EntityType<VaelNpc>> VAEL_NPC = ENTITIES.register(
             "vael_npc",
             id -> EntityType.Builder.<VaelNpc>of(VaelNpc::new, MobCategory.MISC)
-                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable()
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
+                    .build(id.toString()));
 
     // ---- Sounds (sounds.json points them at vanilla sounds for now) ----
 
@@ -86,9 +85,9 @@ public final class AgarthaEntities {
     // ---- Items ----
 
     public static final DeferredItem<SpawnEggItem> SPIRIT_DEER_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
-            "spirit_deer_spawn_egg", properties -> new SpawnEggItem(properties.spawnEgg(SPIRIT_DEER.get())));
+            "spirit_deer_spawn_egg", properties -> new SpawnEggItem(SPIRIT_DEER.get(), 0xA6C8B3, 0xE2D9BC, properties));
     public static final DeferredItem<SpawnEggItem> HOLLOWED_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
-            "hollowed_spawn_egg", properties -> new SpawnEggItem(properties.spawnEgg(HOLLOWED.get())));
+            "hollowed_spawn_egg", properties -> new SpawnEggItem(HOLLOWED.get(), 0x46364F, 0xC3A6D8, properties));
     /** Soft pale hide from spirit deer. */
     public static final DeferredItem<Item> SPIRIT_HIDE = AgarthaItems.ITEMS.registerSimpleItem("spirit_hide");
     /** Ilsa's reward for chapter 3: calls the owner's Spirit Skiff onto water. Never used up. */

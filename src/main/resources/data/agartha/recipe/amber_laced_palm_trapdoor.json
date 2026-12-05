@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_trapdoor",
   "key": {
-    "#": "agartha:amber_laced_palm_planks"
+    "#": {
+      "item": "agartha:amber_laced_palm_planks"
+    }
   },
   "pattern": [
     "###",

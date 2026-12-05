@@ -9,30 +9,33 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
-import net.minecraft.client.renderer.texture.CubeMapTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import org.joml.Vector3d;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
 
 /**
- * The seam panoramas, end to end: the face PNGs are loaded by vanilla's CubeMapTexture (its
- * face order and row flip), sampled the way the GPU samples a cubemap (OpenGL's face
+ * The seam panoramas, end to end: the face PNGs are loaded by SeamCubeMap.readFaces (the
+ * face order and row flip of the GL upload), sampled the way the GPU samples a cubemap (OpenGL's face
  * selection rules), along the direction the portal shader looks up for a view ray. What
  * that shows is checked against things the panorama generator did not produce: continuity
  * across the cube's edges, the far shore texture itself, and where the suns are.
@@ -74,16 +77,14 @@ class SeamPanoramaTest {
     private static Cube loadCube(String name) {
         var pack = new PathPackResources(
                 new PackLocationInfo("agartha_test", Component.literal("Agartha"), PackSource.BUILT_IN, Optional.empty()), RESOURCES);
-        try (var manager = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(pack));
-             TextureContents contents = new CubeMapTexture(
-                     Identifier.fromNamespaceAndPath("agartha", "textures/environment/seam/" + name)).loadContents(manager)) {
-            var image = contents.image();
-            int size = image.getWidth();
-            assertEquals(size * 6, image.getHeight(), name + ": six square faces");
+        try (var manager = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(pack))) {
+            SeamCubeMap.Faces faces = SeamCubeMap.readFaces(manager,
+                    ResourceLocation.fromNamespaceAndPath("agartha", "textures/environment/seam/" + name));
+            int size = faces.size();
             int[][] layers = new int[6][size * size];
+            // As ARGB, for the colour checks below.
             for (int layer = 0; layer < 6; layer++)
-                for (int t = 0; t < size; t++)
-                    for (int s = 0; s < size; s++) layers[layer][t * size + s] = image.getPixel(s, layer * size + t);
+                for (int i = 0; i < size * size; i++) layers[layer][i] = FastColor.ABGR32.fromArgb32(faces.layers()[layer][i]);
             return new Cube(size, layers);
         } catch (IOException e) {
             throw new AssertionError("Could not load seam panorama " + name, e);
@@ -104,7 +105,7 @@ class SeamPanoramaTest {
     }
 
     static double luma(int argb) {
-        return 0.2126 * ARGB.red(argb) + 0.7152 * ARGB.green(argb) + 0.0722 * ARGB.blue(argb);
+        return 0.2126 * FastColor.ARGB32.red(argb) + 0.7152 * FastColor.ARGB32.green(argb) + 0.0722 * FastColor.ARGB32.blue(argb);
     }
 
     static Vector3d direction(double azimuthDegrees, double elevationDegrees) {
@@ -118,33 +119,38 @@ class SeamPanoramaTest {
         assertTrue(fragment.contains("vec3 dir = normalize(viewRay);"), "view direction");
         assertTrue(fragment.contains("vec3 farSide = vec3(dir.x, -dir.y, dir.z);"), "seam flip");
         assertTrue(fragment.contains("vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));"), "sky lens");
-        assertTrue(fragment.contains("float spread = TextureMat[2].z;"), "sky spread from the renderer");
+        assertTrue(fragment.contains("float spread = ShaftParams[2].z;"), "sky spread from the renderer");
         assertTrue(fragment.contains("vec3 lookup = vec3(lensed.x, -lensed.y, -lensed.z);"), "cubemap layout");
-        assertTrue(fragment.contains("uniform samplerCube Sampler0;") && fragment.contains("uniform samplerCube Sampler1;"));
-        assertTrue(fragment.contains("texture(Sampler0, lookup)") && fragment.contains("texture(Sampler1, lookup)"));
+        assertTrue(fragment.contains("uniform samplerCube PanoramaDay;") && fragment.contains("uniform samplerCube PanoramaNight;"));
+        assertTrue(fragment.contains("texture(PanoramaDay, lookup)") && fragment.contains("texture(PanoramaNight, lookup)"));
         assertTrue(fragment.contains("if (viewRay.y >= 0.0)"), "one-sided like the painted tile");
     }
 
-    /** The shaders only use names the vanilla includes they import declare. */
-    @Test void shadersUseOnlyDeclaredVanillaUniforms() throws IOException {
-        StringBuilder includes = new StringBuilder();
-        for (String include : List.of("dynamictransforms", "projection", "fog")) {
-            try (var in = Thread.currentThread().getContextClassLoader().getResourceAsStream("assets/minecraft/shaders/include/" + include + ".glsl")) {
-                assertTrue(in != null, "vanilla include " + include);
-                includes.append(new String(in.readAllBytes()));
+    /** Every uniform the shaders declare is set up in seam_portal.json (1.21.1 only binds
+     *  uniforms the program JSON lists), and the fog functions come from vanilla's include. */
+    @Test void shadersUseOnlyDeclaredUniforms() throws IOException {
+        try (var in = Thread.currentThread().getContextClassLoader().getResourceAsStream("assets/minecraft/shaders/include/fog.glsl")) {
+            assertTrue(in != null, "vanilla include fog");
+            String fog = new String(in.readAllBytes());
+            for (String function : List.of("linear_fog", "fog_distance")) assertTrue(fog.contains(function), function);
+        }
+        JsonObject program = JsonParser.parseString(Files.readString(SHADERS.resolve("seam_portal.json"))).getAsJsonObject();
+        Set<String> uniforms = new HashSet<>();
+        program.getAsJsonArray("uniforms").forEach(u -> uniforms.add(u.getAsJsonObject().get("name").getAsString()));
+        Set<String> samplers = new HashSet<>();
+        program.getAsJsonArray("samplers").forEach(u -> samplers.add(u.getAsJsonObject().get("name").getAsString()));
+        for (String stage : List.of("seam_portal.vsh", "seam_portal.fsh")) {
+            String source = Files.readString(SHADERS.resolve(stage));
+            var declared = Pattern.compile("^uniform (\\w+) (\\w+);", Pattern.MULTILINE).matcher(source);
+            while (declared.find()) {
+                String type = declared.group(1), name = declared.group(2);
+                // The cubemaps are bound by SeamPortalRenderer itself (1.21.1 binds listed samplers as 2D).
+                if (type.equals("samplerCube")) assertTrue(source.contains("texture(" + name), name + " is sampled");
+                else if (type.startsWith("sampler")) assertTrue(samplers.contains(name), stage + ": sampler " + name + " is listed");
+                else assertTrue(uniforms.contains(name), stage + ": uniform " + name + " is listed");
             }
         }
-        for (String name : List.of("ModelViewMat", "ColorModulator", "ModelOffset", "TextureMat", "ProjMat", "FogColor",
-                "FogEnvironmentalStart", "FogEnvironmentalEnd", "FogRenderDistanceStart", "FogRenderDistanceEnd",
-                "apply_fog", "fog_spherical_distance", "fog_cylindrical_distance")) {
-            assertTrue(includes.toString().contains(name), name + " is declared by the imported vanilla includes");
-        }
-        String vertex = Files.readString(SHADERS.resolve("seam_portal.vsh"));
-        for (String imported : List.of("dynamictransforms", "projection"))
-            assertTrue(vertex.contains("#moj_import <minecraft:" + imported + ".glsl>"), imported);
-        String fragment = Files.readString(SHADERS.resolve("seam_portal.fsh"));
-        for (String imported : List.of("dynamictransforms", "fog"))
-            assertTrue(fragment.contains("#moj_import <minecraft:" + imported + ".glsl>"), imported);
+        assertTrue(Files.readString(SHADERS.resolve("seam_portal.fsh")).contains("#moj_import <fog.glsl>"));
     }
 
     @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night", "overworld_day", "overworld_night"})
@@ -202,7 +208,7 @@ class SeamPanoramaTest {
     }
 
     private static double colourDistance(int a, int b) {
-        return Math.abs(ARGB.red(a) - ARGB.red(b)) + Math.abs(ARGB.green(a) - ARGB.green(b)) + Math.abs(ARGB.blue(a) - ARGB.blue(b));
+        return Math.abs(FastColor.ARGB32.red(a) - FastColor.ARGB32.red(b)) + Math.abs(FastColor.ARGB32.green(a) - FastColor.ARGB32.green(b)) + Math.abs(FastColor.ARGB32.blue(a) - FastColor.ARGB32.blue(b));
     }
 
     /** The shader's sky lookup with its wide-angle lens, for a camera-to-seam ray. */

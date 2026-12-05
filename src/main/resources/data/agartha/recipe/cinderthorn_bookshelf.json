@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "agartha:cinderthorn_planks",
-    "X": "minecraft:book"
+    "#": {
+      "item": "agartha:cinderthorn_planks"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
   },
   "pattern": [
     "###",

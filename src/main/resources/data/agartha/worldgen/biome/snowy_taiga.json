@@ -1,16 +1,18 @@
 {
-  "attributes": {
-    "minecraft:visual/sky_color": "#839eff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
   "downfall": 0.4,
   "effects": {
-    "water_color": "#3d57d6"
+    "water_color": 4020182,
+    "sky_color": 8625919,
+    "fog_color": 7045501,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -73,9 +75,8 @@
       "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water",
+      "minecraft:patch_pumpkin",
       "minecraft:patch_berry_rare"
     ],
     [

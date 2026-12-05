@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:duskwood_planks",
-    "S": "agartha:duskwood_slab"
+    "P": {
+      "item": "agartha:duskwood_planks"
+    },
+    "S": {
+      "item": "agartha:duskwood_slab"
+    }
   },
   "pattern": [
     "PSP",

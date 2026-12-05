@@ -14,7 +14,7 @@ import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Server-side Vril casting (design §6, §15.6). The client only sends glyph ids
@@ -56,50 +56,50 @@ public final class Spells {
     }
 
     private static Optional<Registry<Glyph>> glyphs(ServerLevel level) {
-        return level.registryAccess().lookup(VrilRegistries.GLYPH);
+        return level.registryAccess().registry(VrilRegistries.GLYPH);
     }
 
-    private static List<SpellGrammar.Entry> resolve(Registry<Glyph> registry, List<Identifier> ids) {
+    private static List<SpellGrammar.Entry> resolve(Registry<Glyph> registry, List<ResourceLocation> ids) {
         List<SpellGrammar.Entry> entries = new ArrayList<>(ids.size());
-        for (Identifier id : ids) entries.add(new SpellGrammar.Entry(id, registry.getValue(id)));
+        for (ResourceLocation id : ids) entries.add(new SpellGrammar.Entry(id, registry.get(id)));
         return entries;
     }
 
     /** Whether Java implements this form/effect pair. */
-    static boolean implemented(Identifier form, Identifier effect) {
+    static boolean implemented(ResourceLocation form, ResourceLocation effect) {
         return FORMS.contains(form.getPath()) && EFFECTS.contains(effect.getPath());
     }
 
     // ---- Preparing ----
 
     /** Stores a drawn spell as the player's prepared spell, after validating it. */
-    public static void prepare(ServerPlayer player, List<Identifier> ids) {
+    public static void prepare(ServerPlayer player, List<ResourceLocation> ids) {
         if (!valid(player, ids)) return;
         data(player).prepare(ids);
         sync(player);
-        player.sendOverlayMessage(Component.translatable("message.agartha.spell.prepared", spellName(ids)));
+        player.displayClientMessage(Component.translatable("message.agartha.spell.prepared", spellName(ids)), true);
     }
 
     /** Saves a spell to one of the glyph wheel's slots (0-based); an empty spell clears the slot. Only
      *  within {@link VrilBalance#SHRINE_SAVE_RADIUS} of a kindled Wayshrine. */
-    public static void saveSlot(ServerPlayer player, int slot, List<Identifier> ids) {
+    public static void saveSlot(ServerPlayer player, int slot, List<ResourceLocation> ids) {
         if (slot < 0 || slot >= VrilData.SPELL_SLOTS) return;
         // Spells are inscribed (or wiped) only at a kindled Wayshrine; binding a saved one works anywhere.
-        if (!VrilField.nearKindledShrine(player.level(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.save_needs_shrine"));
+        if (!VrilField.nearKindledShrine(player.serverLevel(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
+            player.displayClientMessage(Component.translatable("message.agartha.spell.save_needs_shrine"), true);
             return;
         }
         if (!ids.isEmpty() && !valid(player, ids)) return;
         data(player).setSlot(slot, ids);
         sync(player);
-        player.sendOverlayMessage(ids.isEmpty()
+        player.displayClientMessage(ids.isEmpty()
                 ? Component.translatable("message.agartha.spell.slot_cleared", slot + 1)
-                : Component.translatable("message.agartha.spell.saved", slot + 1, spellName(ids)));
+                : Component.translatable("message.agartha.spell.saved", slot + 1, spellName(ids)), true);
     }
 
     /** Whether {@code ids} is a spell the player can bind; if not, tells them why. */
-    private static boolean valid(ServerPlayer player, List<Identifier> ids) {
-        Optional<Registry<Glyph>> registry = glyphs(player.level());
+    private static boolean valid(ServerPlayer player, List<ResourceLocation> ids) {
+        Optional<Registry<Glyph>> registry = glyphs(player.serverLevel());
         if (registry.isEmpty()) return false;
         List<SpellGrammar.Entry> entries = resolve(registry.get(), ids);
         SpellGrammar.Problem problem = SpellGrammar.check(entries, data(player).glyphs());
@@ -107,15 +107,15 @@ public final class Spells {
             problem = SpellGrammar.Problem.DOES_NOT_BIND;
         }
         if (problem != SpellGrammar.Problem.NONE) {
-            player.sendOverlayMessage(Component.translatable(
-                    "message.agartha.spell.invalid." + problem.name().toLowerCase(java.util.Locale.ROOT)));
+            player.displayClientMessage(Component.translatable(
+                    "message.agartha.spell.invalid." + problem.name().toLowerCase(java.util.Locale.ROOT)), true);
             return false;
         }
         return true;
     }
 
     /** "Self · Light · Power": the spell's glyph names. */
-    public static Component spellName(List<Identifier> ids) {
+    public static Component spellName(List<ResourceLocation> ids) {
         Component name = Component.empty();
         for (int i = 0; i < ids.size(); i++) {
             if (i > 0) name = name.copy().append(" · ");
@@ -124,7 +124,7 @@ public final class Spells {
         return name;
     }
 
-    public static String glyphKey(Identifier id) {
+    public static String glyphKey(ResourceLocation id) {
         return "glyph." + id.getNamespace() + "." + id.getPath();
     }
 
@@ -134,8 +134,8 @@ public final class Spells {
     public static boolean cast(ServerPlayer player) {
         VrilData data = data(player);
         if (data.prepared().isEmpty()) {
-            player.sendOverlayMessage(Component.translatable(data.awakened(VrilPath.NONE)
-                    ? "message.agartha.spell.none_prepared" : "message.agartha.spell.unawakened"));
+            player.displayClientMessage(Component.translatable(data.awakened(VrilPath.NONE)
+                    ? "message.agartha.spell.none_prepared" : "message.agartha.spell.unawakened"), true);
             return false;
         }
         return cast(player, data.prepared());
@@ -149,30 +149,30 @@ public final class Spells {
         if (slot < 0 || slot >= VrilData.SPELL_SLOTS) return false;
         VrilData data = data(player);
         if (!data.awakened(VrilPath.NONE)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.unawakened"));
+            player.displayClientMessage(Component.translatable("message.agartha.spell.unawakened"), true);
             return false;
         }
         net.minecraft.world.InteractionHand hand = player.getMainHandItem().is(AgarthaMagic.VRIL_FOCUS)
                 ? net.minecraft.world.InteractionHand.MAIN_HAND
                 : player.getOffhandItem().is(AgarthaMagic.VRIL_FOCUS) ? net.minecraft.world.InteractionHand.OFF_HAND : null;
         if (hand == null) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.needs_focus"));
+            player.displayClientMessage(Component.translatable("message.agartha.spell.needs_focus"), true);
             return false;
         }
-        List<Identifier> ids = data.slot(slot);
+        List<ResourceLocation> ids = data.slot(slot);
         if (ids.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.slot_empty", slot + 1));
+            player.displayClientMessage(Component.translatable("message.agartha.spell.slot_empty", slot + 1), true);
             return false;
         }
         if (!cast(player, ids)) return false;
         player.swing(hand, true);
-        player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, hand);
+        player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, LivingEntity.getSlotForHand(hand));
         return true;
     }
 
     /** Casts {@code ids} (a spell the player knows) with a focus. Returns whether it went off. */
-    private static boolean cast(ServerPlayer player, List<Identifier> ids) {
-        ServerLevel level = player.level();
+    private static boolean cast(ServerPlayer player, List<ResourceLocation> ids) {
+        ServerLevel level = player.serverLevel();
         VrilData data = data(player);
         long now = level.getGameTime();
         // Casting Steed while a steed is out only sends it away: no Vril, no cooldown.
@@ -186,13 +186,13 @@ public final class Spells {
         List<SpellGrammar.Entry> entries = resolve(registry.get(), ids);
         SpellGrammar.Problem problem = SpellGrammar.check(entries, data.glyphs());
         if (problem != SpellGrammar.Problem.NONE || !implemented(ids.get(0), ids.get(1))) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.unbound"));
+            player.displayClientMessage(Component.translatable("message.agartha.spell.unbound"), true);
             return false;
         }
         List<Glyph> spell = entries.stream().map(SpellGrammar.Entry::glyph).toList();
         for (Glyph g : spell) {
             if (g.path() != VrilPath.NONE && data.tier(g.path()) < g.tier()) {
-                player.sendOverlayMessage(Component.translatable("message.agartha.spell.tier_locked"));
+                player.displayClientMessage(Component.translatable("message.agartha.spell.tier_locked"), true);
                 return false;
             }
         }
@@ -210,12 +210,12 @@ public final class Spells {
                 level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS,
                         1.0F, 0.7F);
                 if (paid.damage() > 0F) {
-                    player.hurtServer(level, level.damageSources().magic(), paid.damage());
-                    player.sendOverlayMessage(Component.translatable("message.agartha.spell.overdraw_damage",
-                            Math.round(overdraw)));
+                    player.hurt(level.damageSources().magic(), paid.damage());
+                    player.displayClientMessage(Component.translatable("message.agartha.spell.overdraw_damage",
+                            Math.round(overdraw)), true);
                 } else {
-                    player.sendOverlayMessage(Component.translatable("message.agartha.spell.overdraw",
-                            Math.round(overdraw)));
+                    player.displayClientMessage(Component.translatable("message.agartha.spell.overdraw",
+                            Math.round(overdraw)), true);
                 }
             }
         }
@@ -285,12 +285,12 @@ public final class Spells {
             case "heal" -> { if (target != null) heal(target, magnitude); }
             case "ward" -> { if (target != null) ward(target, seconds(magnitude)); }
             case "shadow" -> {
-                if (target != null) target.hurtServer(level, level.damageSources().indirectMagic(bolt, owner), magnitude);
+                if (target != null) target.hurt(level.damageSources().indirectMagic(bolt, owner), magnitude);
             }
             case "drain" -> {
                 if (target != null) {
                     float before = target.getHealth();
-                    target.hurtServer(level, level.damageSources().indirectMagic(bolt, owner), magnitude);
+                    target.hurt(level.damageSources().indirectMagic(bolt, owner), magnitude);
                     float dealt = Math.max(0F, before - target.getHealth());
                     if (owner != null && dealt > 0F) owner.heal(dealt);
                 }
@@ -352,17 +352,17 @@ public final class Spells {
 
     /** Teaches every glyph the player now qualifies for and reports the new ones. */
     public static void grantUnlocked(ServerPlayer player) {
-        Optional<Registry<Glyph>> registry = glyphs(player.level());
+        Optional<Registry<Glyph>> registry = glyphs(player.serverLevel());
         if (registry.isEmpty()) return;
         VrilData data = data(player);
-        for (Holder.Reference<Glyph> holder : registry.get().listElements().toList()) {
+        for (Holder.Reference<Glyph> holder : registry.get().holders().toList()) {
             Glyph g = holder.value();
             boolean qualifies = switch (g.learnedFrom()) {
                 case AWAKENING -> data.awakened(VrilPath.NONE);
                 case SHRINE -> false; // taught one at a time at a kindled Wayshrine (learnAtShrine)
                 case LEYLINE_NODE -> data.visitedNodeCount() > 0 && data.awakened(VrilPath.NONE);
             };
-            Identifier id = holder.key().identifier();
+            ResourceLocation id = holder.key().location();
             if (qualifies && data.learn(id)) {
                 player.sendSystemMessage(Component.translatable("message.agartha.glyph.learned",
                         Component.translatable(glyphKey(id))));
@@ -388,7 +388,7 @@ public final class Spells {
         if (amount <= 0) return;
         VrilData data = data(player);
         data.addAttunement(amount);
-        player.sendOverlayMessage(Component.translatable("message.agartha.attunement.gained", amount, data.attunement()));
+        player.displayClientMessage(Component.translatable("message.agartha.attunement.gained", amount, data.attunement()), true);
         grantUnlocked(player);
     }
 
@@ -397,7 +397,7 @@ public final class Spells {
     static void onKindling(ServerPlayer player, int attunement, ServerLevel level, net.minecraft.core.BlockPos shrine) {
         VrilData data = data(player);
         data.recordKindling();
-        boolean newShrine = data.recordKindledShrine(level.dimension().identifier(), shrine.asLong());
+        boolean newShrine = data.recordKindledShrine(level.dimension().location(), shrine.asLong());
         player.sendSystemMessage(Component.translatable("message.agartha.ritual.kindled"));
         // Chapter 3 asks for different Wayshrines: say whether this one counted, until it is done.
         int needed = dev.agartha.quest.Journal.SHRINES_FOR_THREE_FLAMES;
@@ -421,7 +421,7 @@ public final class Spells {
         int attunement = VrilBalance.tierUpAttunement(next), levels = VrilBalance.tierUpLevels(next);
         boolean free = player.getAbilities().instabuild;
         if (!free && (data.availableAttunement() < attunement || player.experienceLevel < levels)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.path.tier.cannot_afford"));
+            player.displayClientMessage(Component.translatable("message.agartha.path.tier.cannot_afford"), true);
             return false;
         }
         if (!free) {
@@ -444,7 +444,7 @@ public final class Spells {
         if (!data.awakened(VrilPath.NONE)) return false;
         boolean free = player.getAbilities().instabuild;
         if (!free && !data.spendAttunement(cost)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.vril.widen.cannot_afford", cost));
+            player.displayClientMessage(Component.translatable("message.agartha.vril.widen.cannot_afford", cost), true);
             return false;
         }
         data.setWidenings(data.widenings() + 1);
@@ -456,21 +456,21 @@ public final class Spells {
     }
 
     /** The glyphs a Wayshrine could teach this player: unlearned shrine glyphs of their awakened Paths. */
-    public static List<Identifier> shrineGlyphs(Registry<Glyph> registry, VrilData data) {
+    public static List<ResourceLocation> shrineGlyphs(Registry<Glyph> registry, VrilData data) {
         return shrineGlyphs(asMap(registry), data);
     }
 
-    private static Map<Identifier, Glyph> asMap(Registry<Glyph> registry) {
-        Map<Identifier, Glyph> map = new java.util.HashMap<>();
-        registry.listElements().forEach(h -> map.put(h.key().identifier(), h.value()));
+    private static Map<ResourceLocation, Glyph> asMap(Registry<Glyph> registry) {
+        Map<ResourceLocation, Glyph> map = new java.util.HashMap<>();
+        registry.holders().forEach(h -> map.put(h.key().location(), h.value()));
         return map;
     }
 
-    public static List<Identifier> shrineGlyphs(Map<Identifier, Glyph> glyphs, VrilData data) {
-        List<Identifier> pool = new java.util.ArrayList<>();
-        for (Map.Entry<Identifier, Glyph> holder : glyphs.entrySet()) {
+    public static List<ResourceLocation> shrineGlyphs(Map<ResourceLocation, Glyph> glyphs, VrilData data) {
+        List<ResourceLocation> pool = new java.util.ArrayList<>();
+        for (Map.Entry<ResourceLocation, Glyph> holder : glyphs.entrySet()) {
             Glyph g = holder.getValue();
-            Identifier id = holder.getKey();
+            ResourceLocation id = holder.getKey();
             // Pathless shrine glyphs (the Forms) are open to anyone with a Path awakened.
             if (g.learnedFrom() == Glyph.Source.SHRINE && data.awakened(g.path())
                     && !data.glyphs().contains(id)) {
@@ -487,21 +487,21 @@ public final class Spells {
      * an Effect castable now that binds with a Form they know. After that, any of
      * {@link #shrineGlyphs}.
      */
-    public static List<Identifier> lessonPool(Registry<Glyph> registry, VrilData data) {
+    public static List<ResourceLocation> lessonPool(Registry<Glyph> registry, VrilData data) {
         return lessonPool(asMap(registry), data);
     }
 
-    public static List<Identifier> lessonPool(Map<Identifier, Glyph> glyphs, VrilData data) {
-        List<Identifier> pool = shrineGlyphs(glyphs, data);
-        java.util.function.Function<Identifier, Glyph> glyph = glyphs::get;
+    public static List<ResourceLocation> lessonPool(Map<ResourceLocation, Glyph> glyphs, VrilData data) {
+        List<ResourceLocation> pool = shrineGlyphs(glyphs, data);
+        java.util.function.Function<ResourceLocation, Glyph> glyph = glyphs::get;
         // Effects of the player's Paths castable at their tiers now, known or not.
-        List<Map.Entry<Identifier, Glyph>> castable = glyphs.entrySet().stream()
+        List<Map.Entry<ResourceLocation, Glyph>> castable = glyphs.entrySet().stream()
                 .filter(e -> e.getValue().kind() == Glyph.Kind.EFFECT && data.awakened(e.getValue().path())
                         && data.tier(e.getValue().path()) >= e.getValue().tier())
                 .toList();
-        List<Identifier> knownForms = data.glyphs().stream()
+        List<ResourceLocation> knownForms = data.glyphs().stream()
                 .filter(id -> glyph.apply(id) != null && glyph.apply(id).kind() == Glyph.Kind.FORM).toList();
-        List<Identifier> step;
+        List<ResourceLocation> step;
         if (knownForms.isEmpty()) {
             step = pool.stream().filter(id -> glyph.apply(id).kind() == Glyph.Kind.FORM
                     && castable.stream().anyMatch(e -> binds(e.getValue(), id))).toList();
@@ -515,7 +515,7 @@ public final class Spells {
         return step.isEmpty() ? pool : step;
     }
 
-    private static boolean binds(Glyph effect, Identifier form) {
+    private static boolean binds(Glyph effect, ResourceLocation form) {
         return effect.forms().isEmpty() || effect.forms().contains(form);
     }
 
@@ -525,20 +525,20 @@ public final class Spells {
      * pool a kindled Wayshrine teaches from, free of attunement. Unreadable before any Path is
      * awake. Returns the glyph learned, or null (and says why).
      */
-    public static @Nullable Identifier learnFromScroll(ServerPlayer player) {
-        Optional<Registry<Glyph>> registry = glyphs(player.level());
+    public static @Nullable ResourceLocation learnFromScroll(ServerPlayer player) {
+        Optional<Registry<Glyph>> registry = glyphs(player.serverLevel());
         if (registry.isEmpty()) return null;
         VrilData data = data(player);
         if (!data.awakened(VrilPath.NONE)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.unreadable"));
+            player.displayClientMessage(Component.translatable("message.agartha.glyph_scroll.unreadable"), true);
             return null;
         }
-        List<Identifier> pool = lessonPool(registry.get(), data);
+        List<ResourceLocation> pool = lessonPool(registry.get(), data);
         if (pool.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.nothing"));
+            player.displayClientMessage(Component.translatable("message.agartha.glyph_scroll.nothing"), true);
             return null;
         }
-        Identifier id = pool.get(player.getRandom().nextInt(pool.size()));
+        ResourceLocation id = pool.get(player.getRandom().nextInt(pool.size()));
         data.learn(id);
         player.sendSystemMessage(Component.translatable("message.agartha.glyph.learned",
                 Component.translatable(glyphKey(id))));
@@ -546,21 +546,21 @@ public final class Spells {
         return id;
     }
 
-    public static @Nullable Identifier learnAtShrine(ServerPlayer player) {
-        Optional<Registry<Glyph>> registry = glyphs(player.level());
+    public static @Nullable ResourceLocation learnAtShrine(ServerPlayer player) {
+        Optional<Registry<Glyph>> registry = glyphs(player.serverLevel());
         if (registry.isEmpty()) return null;
         VrilData data = data(player);
-        List<Identifier> pool = lessonPool(registry.get(), data);
+        List<ResourceLocation> pool = lessonPool(registry.get(), data);
         if (pool.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.nothing_to_learn"));
+            player.displayClientMessage(Component.translatable("message.agartha.wayshrine.nothing_to_learn"), true);
             return null;
         }
         if (!player.getAbilities().instabuild && !data.spendAttunement(VrilBalance.LESSON_ATTUNEMENT)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.lesson.cannot_afford",
-                    VrilBalance.LESSON_ATTUNEMENT));
+            player.displayClientMessage(Component.translatable("message.agartha.wayshrine.lesson.cannot_afford",
+                    VrilBalance.LESSON_ATTUNEMENT), true);
             return null;
         }
-        Identifier id = pool.get(player.getRandom().nextInt(pool.size()));
+        ResourceLocation id = pool.get(player.getRandom().nextInt(pool.size()));
         data.learn(id);
         player.sendSystemMessage(Component.translatable("message.agartha.glyph.learned",
                 Component.translatable(glyphKey(id))));

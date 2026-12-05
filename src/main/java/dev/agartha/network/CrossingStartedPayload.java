@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Server-to-client payload that drives the crossing lifecycle.
@@ -57,7 +57,7 @@ public record CrossingStartedPayload(
     public static final int PHASE_MAW_ARRIVAL = 3;
 
     public static final Type<CrossingStartedPayload> TYPE = new Type<>(
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "crossing_started")
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "crossing_started")
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CrossingStartedPayload> STREAM_CODEC =

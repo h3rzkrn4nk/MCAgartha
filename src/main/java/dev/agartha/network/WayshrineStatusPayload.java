@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Server-to-client: a Wayshrine as its dialog shows it (see {@code dev.agartha.vril.Wayshrines}).
@@ -34,7 +34,7 @@ public record WayshrineStatusPayload(
         int crystals,
         int crystalsNeeded,
         float vrilCost,
-        List<Identifier> offeringItems,
+        List<ResourceLocation> offeringItems,
         boolean needsField,
         boolean fieldOk,
         int meditationCooldown,
@@ -42,7 +42,7 @@ public record WayshrineStatusPayload(
         int kindlingsLeft
 ) implements CustomPacketPayload {
     public static final Type<WayshrineStatusPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_status"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_status"));
 
     public static final StreamCodec<FriendlyByteBuf, WayshrineStatusPayload> STREAM_CODEC =
             StreamCodec.of(WayshrineStatusPayload::encode, WayshrineStatusPayload::decode);
@@ -64,7 +64,7 @@ public record WayshrineStatusPayload(
         buf.writeVarInt(p.crystalsNeeded);
         buf.writeFloat(p.vrilCost);
         buf.writeVarInt(p.offeringItems.size());
-        p.offeringItems.forEach(buf::writeIdentifier);
+        p.offeringItems.forEach(buf::writeResourceLocation);
         buf.writeVarInt(p.meditationCooldown);
         buf.writeVarInt(p.meditationTicks + 1);
         buf.writeVarInt(p.kindlingsLeft);
@@ -78,8 +78,8 @@ public record WayshrineStatusPayload(
         int crystals = buf.readVarInt(), crystalsNeeded = buf.readVarInt();
         float vrilCost = buf.readFloat();
         int offeringCount = Math.min(buf.readVarInt(), 8);
-        List<Identifier> offeringItems = new java.util.ArrayList<>(offeringCount);
-        for (int i = 0; i < offeringCount; i++) offeringItems.add(buf.readIdentifier());
+        List<ResourceLocation> offeringItems = new java.util.ArrayList<>(offeringCount);
+        for (int i = 0; i < offeringCount; i++) offeringItems.add(buf.readResourceLocation());
         int cooldown = buf.readVarInt();
         int meditationTicks = buf.readVarInt() - 1;
         int kindlingsLeft = Math.min(buf.readVarInt(), 64);

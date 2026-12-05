@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:spiritwood_logs"
+    {
+      "tag": "agartha:spiritwood_logs"
+    }
   ],
   "result": {
     "count": 4,

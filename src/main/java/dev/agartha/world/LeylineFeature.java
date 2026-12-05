@@ -70,9 +70,9 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     private static BlockPos surface(WorldGenLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
         BlockPos top = new BlockPos(x, y, z);
-        if (y <= level.getMinY() + 1 || y >= level.getMaxY() - 8) return null;
+        if (y <= level.getMinBuildHeight() + 1 || y >= level.getMaxBuildHeight() - 8) return null;
         BlockState below = level.getBlockState(top.below());
-        if (!below.getFluidState().isEmpty() || !below.isSolidRender()) return null;
+        if (!below.getFluidState().isEmpty() || !below.isSolidRender(level, top.below())) return null;
         return level.getBlockState(top).isAir() ? top : null;
     }
 
@@ -83,7 +83,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             // On water or an odd top block: build the well and shrine on a raised footing at
             // the surface instead, so every node still gets its shrine.
             int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, cx, cz);
-            if (y <= level.getMinY() + 1 || y >= level.getMaxY() - 8) return false;
+            if (y <= level.getMinBuildHeight() + 1 || y >= level.getMaxBuildHeight() - 8) return false;
             centre = new BlockPos(cx, y, cz);
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
                 if (dx * dx + dz * dz <= 5) foundation(level, centre.offset(dx, -1, dz), Blocks.CALCITE.defaultBlockState());
@@ -110,7 +110,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             BlockPos p = floor.offset(dx, 0, dz);
             for (int y = 1; y <= 4; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
             if (d2 >= 4) {
-                for (int y = 1; y <= 3 && !level.getBlockState(p.below(y)).isSolidRender(); y++)
+                for (int y = 1; y <= 3 && !level.getBlockState(p.below(y)).isSolidRender(level, p.below(y)); y++)
                     level.setBlock(p.below(y), Blocks.DIRT.defaultBlockState(), 2);
                 level.setBlock(p, AgarthaBlocks.SUN_INLAY.get().defaultBlockState(), 2);
             } else if (d2 > 0) {
@@ -148,9 +148,9 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
      *  blocks deep, so what stands on it has solid ground. Solid blocks are kept. */
     private static void foundation(WorldGenLevel level, BlockPos pos, BlockState fill) {
         BlockPos.MutableBlockPos p = pos.mutable();
-        for (int i = 0; i < 24 && p.getY() > level.getMinY(); i++, p.move(0, -1, 0)) {
+        for (int i = 0; i < 24 && p.getY() > level.getMinBuildHeight(); i++, p.move(0, -1, 0)) {
             BlockState state = level.getBlockState(p);
-            if (state.isSolidRender() && state.getFluidState().isEmpty()) return;
+            if (state.isSolidRender(level, p) && state.getFluidState().isEmpty()) return;
             level.setBlock(p, fill, 2);
         }
     }
@@ -168,8 +168,8 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         if (sx < x0 || sx >= x0 + 16 || nz < z0 || nz >= z0 + 16) return false;
         BlockState crystal = AgarthaBlocks.VRIL_CRYSTAL.get().defaultBlockState();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(nx, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, nx, nz), nz);
-        while (p.getY() > level.getMinY() && !level.getBlockState(p).is(crystal.getBlock())) p.move(0, -1, 0);
-        if (p.getY() <= level.getMinY()) return false; // no well here: the ring never generated
+        while (p.getY() > level.getMinBuildHeight() && !level.getBlockState(p).is(crystal.getBlock())) p.move(0, -1, 0);
+        if (p.getY() <= level.getMinBuildHeight()) return false; // no well here: the ring never generated
         while (level.getBlockState(p.below()).is(crystal.getBlock())) p.move(0, -1, 0);
         BlockPos pos = new BlockPos(sx, p.getY(), nz);
         boolean changed = false;

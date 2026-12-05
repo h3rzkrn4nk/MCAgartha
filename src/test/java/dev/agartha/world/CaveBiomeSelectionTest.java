@@ -124,7 +124,7 @@ class CaveBiomeSelectionTest {
         for (String cave : AgarthaBiomeSource.CAVES) {
             assertTrue(BiomeTestData.entries().stream().anyMatch(e -> e.path().equals(cave)), cave);
             JsonObject biome = BiomeTestData.resolve("worldgen/biome", "agartha:" + cave);
-            assertTrue(biome.getAsJsonArray("carvers").size() > 0, cave + " lists no carver");
+            assertTrue(biome.getAsJsonObject("carvers").getAsJsonArray("air").size() > 0, cave + " lists no carver");
         }
     }
 

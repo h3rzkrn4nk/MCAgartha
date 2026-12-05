@@ -1,5 +1,6 @@
 package dev.agartha.mixin;
 
+import dev.agartha.world.ChunkStageTimings;
 import dev.agartha.world.WorldgenProfiler;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,7 +21,7 @@ public abstract class ChunkMapProfilerMixin {
         dev.agartha.Agartha.LOGGER.info("[AgarthaWorldgen] mixin injected ChunkMapProfilerMixin");
     }
 
-    private static final ConcurrentHashMap<ChunkStageKey, StageTiming> AGARTHA_STAGE_STARTS =
+    private static final ConcurrentHashMap<ChunkStageTimings.Key, ChunkStageTimings.Started> AGARTHA_STAGE_STARTS =
         new ConcurrentHashMap<>();
 
     @Inject(method = "applyStep(Lnet/minecraft/server/level/GenerationChunkHolder;Lnet/minecraft/world/level/chunk/status/ChunkStep;Lnet/minecraft/util/StaticCache2D;)Ljava/util/concurrent/CompletableFuture;", at = @At("HEAD"))
@@ -32,8 +33,8 @@ public abstract class ChunkMapProfilerMixin {
     ) {
         if (WorldgenProfiler.isEnabled()) {
             AGARTHA_STAGE_STARTS.put(
-                new ChunkStageKey(holder.getPos().x(), holder.getPos().z(), step.targetStatus().getName()),
-                new StageTiming(System.nanoTime())
+                new ChunkStageTimings.Key(holder.getPos().x, holder.getPos().z, step.targetStatus().getName()),
+                new ChunkStageTimings.Started(System.nanoTime())
             );
         }
     }
@@ -49,12 +50,12 @@ public abstract class ChunkMapProfilerMixin {
             return;
         }
 
-        ChunkStageKey key = new ChunkStageKey(
-            holder.getPos().x(),
-            holder.getPos().z(),
+        ChunkStageTimings.Key key = new ChunkStageTimings.Key(
+            holder.getPos().x,
+            holder.getPos().z,
             step.targetStatus().getName()
         );
-        StageTiming started = AGARTHA_STAGE_STARTS.remove(key);
+        ChunkStageTimings.Started started = AGARTHA_STAGE_STARTS.remove(key);
         if (started == null) {
             return;
         }
@@ -64,7 +65,7 @@ public abstract class ChunkMapProfilerMixin {
         if (future == null) {
             return;
         }
-        String stageName = key.stage.substring(key.stage.lastIndexOf(':') + 1);
+        String stageName = key.stage().substring(key.stage().lastIndexOf(':') + 1);
         int directRadius = step.directDependencies().getRadius();
         int accumulatedRadius = step.accumulatedDependencies().getRadius();
         future.whenComplete((result, error) -> {
@@ -73,8 +74,8 @@ public abstract class ChunkMapProfilerMixin {
             if (isRequestedStage(stageName)) {
                 WorldgenProfiler.recordChunkStageParts(
                     stageName,
-                    key.chunkX,
-                    key.chunkZ,
+                    key.chunkX(),
+                    key.chunkZ(),
                     directElapsed,
                     waitElapsed,
                     wallElapsed,
@@ -84,7 +85,7 @@ public abstract class ChunkMapProfilerMixin {
                 );
             } else {
                 WorldgenProfiler.recordChunkStage(
-                    stageName, key.chunkX, key.chunkZ, wallElapsed, error == null);
+                    stageName, key.chunkX(), key.chunkZ(), wallElapsed, error == null);
             }
         });
     }
@@ -97,6 +98,4 @@ public abstract class ChunkMapProfilerMixin {
         };
     }
 
-    private record ChunkStageKey(int chunkX, int chunkZ, String stage) {}
-    private record StageTiming(long startedNanos) {}
 }

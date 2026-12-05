@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_sign",
   "key": {
-    "#": "agartha:cinderthorn_planks",
-    "X": "minecraft:stick"
+    "#": {
+      "item": "agartha:cinderthorn_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "###",

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:cloudcedar_log"
+    "#": {
+      "item": "agartha:cloudcedar_log"
+    }
   },
   "pattern": [
     "##",

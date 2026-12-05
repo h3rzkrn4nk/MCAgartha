@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:cloudcedar_logs"
+    {
+      "tag": "agartha:cloudcedar_logs"
+    }
   ],
   "result": {
     "count": 4,

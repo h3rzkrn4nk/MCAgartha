@@ -15,17 +15,17 @@ public final class WorldgenFluids {
             int maxX, int maxY, int maxZ) {
         var pos = new BlockPos.MutableBlockPos();
         var neighbor = new BlockPos.MutableBlockPos();
-        int bottom = Math.max(minY, level.getMinY());
-        int top = Math.min(maxY, level.getMaxY() - 1);
+        int bottom = Math.max(minY, level.getMinBuildHeight());
+        int top = Math.min(maxY, level.getMaxBuildHeight() - 1);
         if (bottom > top) return;
         ChunkAccess chunk = null;
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
-            if (chunk == null || chunk.getPos().x() != (x >> 4) || chunk.getPos().z() != (z >> 4)) {
+            if (chunk == null || chunk.getPos().x != (x >> 4) || chunk.getPos().z != (z >> 4)) {
                 chunk = level.getChunk(x >> 4, z >> 4);
             }
             for (int first = bottom; first <= top; first = (first | 15) + 1) {
                 var section = chunk.getSection(chunk.getSectionIndex(first));
-                if (!section.hasFluid()) continue;
+                if (section.hasOnlyAir()) continue;
                 int last = Math.min(first | 15, top);
                 for (int y = first; y <= last; y++) {
                     var fluid = section.getFluidState(x & 15, y & 15, z & 15);
@@ -33,7 +33,7 @@ public final class WorldgenFluids {
                     pos.set(x, y, z);
                     for (Direction direction : OUTLETS) {
                         neighbor.setWithOffset(pos, direction);
-                        if (neighbor.getY() < level.getMinY()) continue;
+                        if (neighbor.getY() < level.getMinBuildHeight()) continue;
                         var target = level.getBlockState(neighbor);
                         if (target.getFluidState().isEmpty() && target.canBeReplaced()) {
                             BlockPos source = pos.immutable();

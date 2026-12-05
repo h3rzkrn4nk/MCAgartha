@@ -3,7 +3,7 @@ package dev.agartha.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -30,13 +30,13 @@ public final class HabitatTreeFeature extends Feature<HabitatTreeFeature.Config>
         if(java.util.Set.of("azurecap","dreamcap","hollowwood").contains(family) && p.getY()>90)return false;
         if(!level.getFluidState(p.below()).isEmpty() || !level.isEmptyBlock(p))return false;
         if(!level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP))return false;
-        String biome=level.getBiome(p).unwrapKey().map(k->k.identifier().getPath()).orElse("");
+        String biome=level.getBiome(p).unwrapKey().map(k->k.location().getPath()).orElse("");
         if(family.equals("cinderthorn") && biome.equals("ember_basin") && p.getY()<125)return false;
         if(family.equals("glassroot") && biome.equals("volcano") && p.getY()>155)return false;
         // Windward edge population is limited to climate transitions to Woodland Edge.
         if(family.equals("goldenash") && biome.equals("windward_steppe")){
             boolean edge=false;
-            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL) if(level.getBiome(p.relative(d,8)).is(Identifier.fromNamespaceAndPath("agartha","woodland_edge")))edge=true;
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL) if(level.getBiome(p.relative(d,8)).is(ResourceLocation.fromNamespaceAndPath("agartha","woodland_edge")))edge=true;
             if(!edge)return false;
         }
         if(family.equals("cragpine") || family.equals("brinewood") || family.equals("sinterwood")){
@@ -48,7 +48,7 @@ public final class HabitatTreeFeature extends Feature<HabitatTreeFeature.Config>
         }
         var key=c.config().feature();
         if(family.equals("frostpine") && java.util.Set.of("snowy_beach","snowy_cliffs","frostspire_ranges","auroral_den","snowy_taiga","grove").contains(biome))
-            key=ResourceKey.create(Registries.CONFIGURED_FEATURE,Identifier.fromNamespaceAndPath("agartha","frostpine_snowy_tree"));
+            key=ResourceKey.create(Registries.CONFIGURED_FEATURE,ResourceLocation.fromNamespaceAndPath("agartha","frostpine_snowy_tree"));
         // Natural trees of the laced families become Violet or Amber laced, and grow in their
         // larger shape, more often the nearer a leyline; on and near one, always.
         key=LacedVariants.habitatTree(family,biome,c.random(),key,LeylineGrowth.lacedChance(level,p));

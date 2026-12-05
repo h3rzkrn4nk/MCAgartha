@@ -8,18 +8,19 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.TransmuteRecipe;
 import org.junit.jupiter.api.Test;
 
-/** A Vael chestplate and an elytra make the winged Vael chestplate. A transmute recipe copies
+/** A Vael chestplate and an elytra make the winged Vael chestplate. A transmute recipe
+ *  (Agartha's own on 1.21.1, which has none; 26.1's minecraft:crafting_transmute) copies
  *  the chestplate's whole component patch onto the result, so its enchantments, damage, name
  *  and trim carry over (the elytra's are dropped). */
 class VaelWingedChestplateRecipeTest {
     @Test void transmutesTheChestplateWithAnElytra() {
         JsonObject recipe = RecipeTestData.recipes().get("vael_winged_chestplate");
-        assertEquals("minecraft:crafting_transmute", recipe.get("type").getAsString());
-        assertEquals("agartha:vael_chestplate", recipe.get("input").getAsString(), "the chestplate is the copied input");
-        assertEquals("minecraft:elytra", recipe.get("material").getAsString());
+        assertEquals("agartha:crafting_transmute", recipe.get("type").getAsString());
+        assertEquals("agartha:vael_chestplate", recipe.getAsJsonObject("input").get("item").getAsString(),
+                "the chestplate is the copied input");
+        assertEquals("minecraft:elytra", recipe.getAsJsonObject("material").get("item").getAsString());
         assertEquals("agartha:vael_winged_chestplate", RecipeTestData.resultId(recipe));
         assertEquals(List.of("agartha:vael_chestplate", "minecraft:elytra"), RecipeTestData.ingredients(recipe));
         Recipe<?> decoded = Recipe.CODEC.parse(RecipeTestData.ops(), recipe).getOrThrow();

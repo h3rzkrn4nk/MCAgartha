@@ -1,34 +1,7 @@
 {
   "type": "minecraft:tree",
   "config": {
-    "below_trunk_provider": {
-      "type": "minecraft:rule_based_state_provider",
-      "rules": [
-        {
-          "if_true": {
-            "type": "minecraft:not",
-            "predicate": {
-              "type": "minecraft:matching_block_tag",
-              "tag": "minecraft:cannot_replace_below_tree_trunk"
-            }
-          },
-          "then": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "minecraft:dirt"
-            }
-          }
-        }
-      ]
-    },
-    "decorators": [
-      {
-        "type": "minecraft:pale_moss",
-        "ground_probability": 0.8,
-        "leaves_probability": 0.15,
-        "trunk_probability": 0.4
-      }
-    ],
+    "decorators": [],
     "foliage_placer": {
       "type": "minecraft:dark_oak_foliage_placer",
       "offset": 0,
@@ -39,7 +12,7 @@
       "entries": [
         {
           "data": {
-            "Name": "minecraft:pale_oak_leaves",
+            "Name": "agartha:pale_leaves",
             "Properties": {
               "distance": "7",
               "persistent": "false",
@@ -81,7 +54,7 @@
       "entries": [
         {
           "data": {
-            "Name": "minecraft:pale_oak_log",
+            "Name": "agartha:pale_log",
             "Properties": {
               "axis": "y"
             }
@@ -98,6 +71,13 @@
           "weight": 75
         }
       ]
-    }
+    },
+    "dirt_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dirt"
+      }
+    },
+    "force_dirt": false
   }
 }

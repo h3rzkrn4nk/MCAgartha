@@ -4,7 +4,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -28,7 +28,7 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
     private static final Set<String> VIOLET = Set.of("spiritwood","great_tree","pale","dreambloom","duskwood");
     private static final Set<String> AMBER = Set.of("spiritwood","great_tree","pale","duskwood","dreambloom");
     private static final TagKey<Block> MARKERS = TagKey.create(Registries.BLOCK,
-            Identifier.fromNamespaceAndPath("agartha","leyline_markers"));
+            ResourceLocation.fromNamespaceAndPath("agartha","leyline_markers"));
     private final String family;
     public LacedTreeFeature(String family) { super(NoneFeatureConfiguration.CODEC); this.family=family; }
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
@@ -38,14 +38,14 @@ public final class LacedTreeFeature extends Feature<NoneFeatureConfiguration> {
         var at=level.getBlockState(origin);
         if (!level.getFluidState(origin.below()).isEmpty() || !at.getFluidState().isEmpty()
                 || !(at.isAir() || at.canBeReplaced())) return false;
-        String biome=level.getBiome(origin).unwrapKey().orElseThrow().identifier().getPath();
+        String biome=level.getBiome(origin).unwrapKey().orElseThrow().location().getPath();
         // Laced and larger more often the nearer a leyline; on and near one, always.
         boolean leyline=LeylineGrowth.near(level, origin);
         String selected=select(family, biome, context.random(), () -> nearMarker(level, origin), leyline,
                 LeylineGrowth.lacedChance(level, origin));
         boolean big=LeylineGrowth.big(level, origin, context.random());
         var key=ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                Identifier.fromNamespaceAndPath("agartha",selected+"_tree"));
+                ResourceLocation.fromNamespaceAndPath("agartha",selected+"_tree"));
         if (big) key=LeylineGrowth.large(level, key);
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(key).value()
                 .place(level,context.chunkGenerator(),context.random(),origin);

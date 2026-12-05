@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:brinewood_planks"
+    {
+      "item": "agartha:brinewood_planks"
+    }
   ],
   "result": {
     "id": "agartha:brinewood_button"

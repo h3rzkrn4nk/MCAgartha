@@ -86,7 +86,7 @@ public final class VrilEffects {
         }
 
         @Override
-        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        public boolean applyEffectTick(LivingEntity entity, int amplifier) {
             if (entity.getHealth() < entity.getMaxHealth()) entity.heal(1.0F);
             return true;
         }

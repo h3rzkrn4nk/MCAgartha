@@ -80,7 +80,7 @@ public final class ShaderBiomeFog {
         if (level == null || !AgarthaConfig.biomeFog() || !AgarthaConfig.shaderBiomeFog()) return null;
         var camera = minecraft.gameRenderer.getMainCamera();
         if (camera.getFluidInCamera() != FogType.NONE) return null;
-        AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(level, camera.blockPosition());
+        AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(level, camera.getBlockPosition());
         return visuals != null && FOGGY.contains(visuals.id()) ? visuals : null;
     }
 }

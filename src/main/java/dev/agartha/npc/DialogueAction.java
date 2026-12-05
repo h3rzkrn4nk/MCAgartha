@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
@@ -62,9 +61,9 @@ public sealed interface DialogueAction {
         }
     }
 
-    record GiveItem(ItemStackTemplate item) implements DialogueAction {
+    record GiveItem(ItemStack item) implements DialogueAction {
         static final MapCodec<GiveItem> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                ItemStackTemplate.CODEC.fieldOf("item").forGetter(GiveItem::item)
+                ItemStack.CODEC.fieldOf("item").forGetter(GiveItem::item)
         ).apply(i, GiveItem::new));
 
         @Override
@@ -74,7 +73,7 @@ public sealed interface DialogueAction {
 
         @Override
         public void run(ServerPlayer player) {
-            ItemStack stack = item.create();
+            ItemStack stack = item.copy();
             player.sendSystemMessage(Component.translatable("message.agartha.dialogue.received", stack.getCount(),
                     stack.getDisplayName()));
             player.getInventory().placeItemBackInInventory(stack);
@@ -94,7 +93,7 @@ public sealed interface DialogueAction {
 
         @Override
         public void run(ServerPlayer player) {
-            ServerLevel level = player.level();
+            ServerLevel level = player.serverLevel();
             BlockPos found = level.findNearestMapStructure(structures, player.blockPosition(), radius, false);
             if (found == null) {
                 player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points.none"));

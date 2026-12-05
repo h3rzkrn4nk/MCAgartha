@@ -3,22 +3,19 @@
   "temperature": 0.15,
   "downfall": 0.65,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#90b7cf",
-    "minecraft:visual/fog_color": "#cad8d2",
-    "minecraft:visual/water_fog_color": "#5f9eb8",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.meadow"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#62a8bf",
-    "foliage_color": "#80a67c",
-    "grass_color": "#94b784"
+    "water_color": 6465727,
+    "foliage_color": 8431228,
+    "grass_color": 9746308,
+    "sky_color": 9484239,
+    "fog_color": 13293778,
+    "water_fog_color": 6266552,
+    "music": {
+      "sound": "minecraft:music.overworld.meadow",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -44,10 +41,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [],
@@ -71,7 +70,7 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_meadow",
+      "minecraft:patch_grass_plain",
       "minecraft:flower_meadow",
       "agartha:healing_herbs",
       "agartha:flora_frost_moss",

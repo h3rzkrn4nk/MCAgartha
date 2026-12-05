@@ -4,7 +4,7 @@ import dev.agartha.Agartha;
 import dev.agartha.world.WorldgenProfiler;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
-import net.minecraft.client.renderer.chunk.RenderSectionRegion;
+import net.minecraft.client.renderer.chunk.RenderChunkRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.core.SectionPos;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,10 +20,10 @@ public abstract class SectionCompilerProfilerMixin {
 
     private final ThreadLocal<Long> agartha$compileStart = new ThreadLocal<>();
 
-    @Inject(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", at = @At("HEAD"))
+    @Inject(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", at = @At("HEAD"))
     private void agartha$startCompile(
         SectionPos sectionPos,
-        RenderSectionRegion region,
+        RenderChunkRegion region,
         VertexSorting sorting,
         SectionBufferBuilderPack buffers,
         CallbackInfoReturnable<SectionCompiler.Results> cir
@@ -31,10 +31,10 @@ public abstract class SectionCompilerProfilerMixin {
         if (WorldgenProfiler.isEnabled()) agartha$compileStart.set(System.nanoTime());
     }
 
-    @Inject(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", at = @At("RETURN"))
+    @Inject(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", at = @At("RETURN"))
     private void agartha$finishCompile(
         SectionPos sectionPos,
-        RenderSectionRegion region,
+        RenderChunkRegion region,
         VertexSorting sorting,
         SectionBufferBuilderPack buffers,
         CallbackInfoReturnable<SectionCompiler.Results> cir

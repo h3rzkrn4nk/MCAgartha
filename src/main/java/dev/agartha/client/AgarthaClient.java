@@ -7,15 +7,14 @@ import dev.agartha.config.AgarthaConfig;
 import dev.agartha.world.WorldgenProfiler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -31,19 +30,20 @@ public class AgarthaClient {
     public AgarthaClient(IEventBus modBus, ModContainer container) {
         WorldgenScreenshotCapture.register();
         ItemRenderCheck.register();
+        CrossingCameraCheck.register();
+        dev.agartha.client.vril.GlyphWheelRenderCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         // Mods menu → Agartha → Config: NeoForge's settings screen for the client and server configs.
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
                 net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
-        modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
-        modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
+        modBus.addListener(AgarthaSkyboxRenderer::registerShaders);
+        modBus.addListener(AgarthaSkyboxRenderer::registerEffects);
+        modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerShaders);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
-        modBus.addListener(this::registerSkyboxes);
         modBus.addListener(CrossingParticleProvider::register);
         modBus.addListener(LacedLeafTints::register);
-        modBus.addListener(VaelGearLook::register);
+        modBus.addListener(LacedLeafTints::registerItems);
         modBus.addListener(BiomeAtmosphere::registerParticles);
-        modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
@@ -51,8 +51,13 @@ public class AgarthaClient {
                 event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
                         AgarthaChestRenderer::new));
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
-                event -> event.enqueueWork(() -> dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
-                        .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
+                event -> event.enqueueWork(() -> {
+                    dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
+                            .forEach(net.minecraft.client.renderer.Sheets::addWoodType);
+                    AgarthaItemProperties.register();
+                }));
+        modBus.addListener(AgarthaChestItemRenderer::register);
+        modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers.class, VaelWingsLayer::addLayers);
         NeoForge.EVENT_BUS.addListener(this::adjustBiomeFog);
         NeoForge.EVENT_BUS.addListener(this::colorBiomeFog);
         dev.agartha.client.sky.SkyFogOcclusion.register();
@@ -69,7 +74,7 @@ public class AgarthaClient {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.levelRenderer == null || minecraft.level == null) return;
             var dispatcher = minecraft.levelRenderer.getSectionRenderDispatcher();
-            int queue = dispatcher == null ? 0 : dispatcher.getCompileQueueSize();
+            int queue = dispatcher == null ? 0 : dispatcher.getToBatchCount();
             int freeBuffers = dispatcher == null ? -1 : dispatcher.getFreeBufferCount();
             // Minecraft already returns a percentage, not a 0..1 fraction.
             int gpuTenths = (int) Math.round(minecraft.getGpuUtilization() * 10.0);
@@ -78,9 +83,8 @@ public class AgarthaClient {
         });
     }
 
-    private void registerIconResourceCheck(AddClientReloadListenersEvent event) {
-        event.addListener(
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "creative_tab_icon_check"),
+    private void registerIconResourceCheck(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(
                 new SimplePreparableReloadListener<Void>() {
                     @Override
                     protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
@@ -90,12 +94,11 @@ public class AgarthaClient {
                     @Override
                     protected void apply(Void ignored, ResourceManager resourceManager, ProfilerFiller profiler) {
                         String[] required = {
-                                "items/agartha_icon.json",
                                 "models/item/agartha_icon.json",
                                 "textures/item/agartha_icon.png"
                         };
                         for (String path : required) {
-                            Identifier id = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, path);
+                            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, path);
                             if (resourceManager.getResourceStack(id).isEmpty()) {
                                 Agartha.LOGGER.error("Missing Agartha creative-tab icon resource: {}", id);
                             }
@@ -108,20 +111,22 @@ public class AgarthaClient {
         return AgarthaBiomeVisuals.forBiomeId(biomeId);
     }
 
-    private void registerSkyboxes(RegisterCustomEnvironmentEffectRendererEvent event) {
-        for (AgarthaSkyboxRenderer.State state : AgarthaSkyboxRenderer.State.values()) {
-            String name = state.name().toLowerCase(java.util.Locale.ROOT);
-            event.registerSkyboxRenderer(
-                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name),
-                new AgarthaSkyboxRenderer(state)
-            );
-        }
-    }
 
     private static final boolean DISTANT_HORIZONS =
             net.neoforged.fml.ModList.get().isLoaded("distanthorizons");
 
     private void adjustBiomeFog(ViewportEvent.RenderFog event) {
+        float near = event.getNearPlaneDistance();
+        float far = event.getFarPlaneDistance();
+        applyBiomeFog(event);
+        // 1.21.1 ignores plane overrides unless RenderFog is cancelled; 26.1 applies
+        // the modified fog data directly. Keep vanilla handling when nothing changed.
+        if (event.getNearPlaneDistance() != near || event.getFarPlaneDistance() != far) {
+            event.setCanceled(true);
+        }
+    }
+
+    private void applyBiomeFog(ViewportEvent.RenderFog event) {
         boolean crossing = AgarthaConfig.crossingEffects();
         if (crossing && CrossingAnimation.isInMawInterior()) {
             float fogStart = (Minecraft.getInstance().options.renderDistance().get() + 1) * 16.0F;
@@ -139,7 +144,7 @@ public class AgarthaClient {
             }
             return;
         }
-        if (event.getType() != FogType.ATMOSPHERIC) {
+        if (event.getType() != FogType.NONE) {
             return;
         }
         if (crossing && CrossingAnimation.isActive()) {
@@ -246,9 +251,7 @@ public class AgarthaClient {
             return;
         }
 
-        // Includes native biome blending and the dimension's day/dusk timeline.
-        setFogColor(event, event.getCamera().attributeProbe().getValue(
-                net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR, (float)event.getPartialTick()));
+        setFogColor(event, visuals.fog());
     }
 
     private static void setFogColor(ViewportEvent.ComputeFogColor event, int color) {
@@ -259,10 +262,10 @@ public class AgarthaClient {
 
     private AgarthaBiomeVisuals visualsAt(ViewportEvent event) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !Agartha.MOD_ID.equals(level.dimension().identifier().getNamespace())) {
+        if (level == null || !Agartha.MOD_ID.equals(level.dimension().location().getNamespace())) {
             return null;
         }
 
-        return AgarthaBiomeVisuals.forPosition(level, event.getCamera().blockPosition());
+        return AgarthaBiomeVisuals.forPosition(level, event.getCamera().getBlockPosition());
     }
 }

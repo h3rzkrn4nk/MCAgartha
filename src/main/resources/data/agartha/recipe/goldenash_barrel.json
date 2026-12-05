@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:goldenash_planks",
-    "S": "agartha:goldenash_slab"
+    "P": {
+      "item": "agartha:goldenash_planks"
+    },
+    "S": {
+      "item": "agartha:goldenash_slab"
+    }
   },
   "pattern": [
     "PSP",

@@ -1,5 +1,6 @@
 package dev.agartha.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.agartha.Agartha;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.network.CrossingStartedPayload;
@@ -8,26 +9,23 @@ import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.PolarMawFeature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
-import net.minecraft.client.multiplayer.LevelLoadTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.server.level.progress.StoringChunkProgressListener;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.progress.ChunkLoadStatusView;
-import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
-import net.minecraft.world.entity.player.Input;
+import net.minecraft.Util;
+import net.minecraft.client.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,45 +35,12 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.lwjgl.glfw.GLFW;
 
 public final class CrossingAnimation {
-    private static final class WarmupChunkStatusView implements ChunkLoadStatusView {
-        private final int radius;
-        private ChunkPos center = ChunkPos.ZERO;
-        private final java.util.Set<Long> completed = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-        private WarmupChunkStatusView(int radius, int centerChunkX, int centerChunkZ) {
-            this.radius = radius;
-            this.center = new ChunkPos(centerChunkX, centerChunkZ);
-        }
-
-        private void setCompleted(java.util.List<Long> chunks) {
-            completed.clear();
-            completed.addAll(chunks);
-        }
-
-        @Override
-        public void moveTo(ResourceKey<Level> dimension, ChunkPos chunkPos) {
-            center = chunkPos;
-        }
-
-        @Override
-        public ChunkStatus get(int chunkX, int chunkZ) {
-            long packed = ((long) chunkX << 32) | (chunkZ & 0xffffffffL);
-            return completed.contains(packed) ? ChunkStatus.FULL : ChunkStatus.EMPTY;
-        }
-
-        @Override
-        public int radius() {
-            return radius;
-        }
-    }
-
-    private static final Identifier MIST_TEXTURE =
-            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/threshold_mist.png");
+    private static final ResourceLocation MIST_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/threshold_mist.png");
     private static final int TEXTURE_SIZE = 1024;
     private static final int MAW_FALL_DECELERATION_TICKS = 24;
     private static final float MAW_LOOK_UP_PITCH = -90.0F;
@@ -89,9 +54,11 @@ public final class CrossingAnimation {
     private static int activeSession;
     private static boolean arrived;
     private static float originalCameraPitch;
+    private static boolean arrivalPending;
     private static LevelLoadingScreen loadingScreen;
-    private static LevelLoadTracker levelLoadTracker;
-    private static WarmupChunkStatusView warmupStatusView;
+    private static StoringChunkProgressListener warmupProgress;
+    private static int warmupCenterChunkX;
+    private static int warmupCenterChunkZ;
     private static String targetDimension = "";
     private static float initialFallSpeed;
     private static boolean clientGravityCaptured;
@@ -108,12 +75,8 @@ public final class CrossingAnimation {
     private CrossingAnimation() {
     }
 
-    public static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-        event.register(CrossingStartedPayload.TYPE, (payload, context) -> onPayload(payload));
-        event.register(dev.agartha.network.LeylineStatePayload.TYPE, (payload, context) -> LeylineClearing.onPayload(payload));
-    }
-
     public static void onPayload(CrossingStartedPayload payload) {
+        CrossingCameraCheck.record(payload);
         switch (payload.lifecycle()) {
             case CrossingStartedPayload.LIFECYCLE_START -> onStart(payload);
             case CrossingStartedPayload.LIFECYCLE_PREPARE -> onPrepare(payload);
@@ -136,6 +99,7 @@ public final class CrossingAnimation {
         }
         activeSession = payload.session();
         arrived = false;
+        arrivalPending = false;
         boolean captureCameraPitch = payload.mawCrossing()
                 && (!mawCrossing || payload.phase() == CrossingStartedPayload.PHASE_MAW_DESCENT);
         if (captureCameraPitch && Minecraft.getInstance().player != null) {
@@ -166,16 +130,13 @@ public final class CrossingAnimation {
         if (loadingScreen != null) {
             return;
         }
-        warmupStatusView = new WarmupChunkStatusView(
-                2, payload.centerChunkX(), payload.centerChunkZ());
-        levelLoadTracker = new LevelLoadTracker(LevelLoadTracker.LEVEL_LOAD_CLOSE_DELAY_MS);
-        levelLoadTracker.setServerChunkStatusView(warmupStatusView);
-        levelLoadTracker.updateFocus(
-                focusDimension(payload),
-                new ChunkPos(payload.centerChunkX(), payload.centerChunkZ())
-        );
-        levelLoadTracker.start(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, Math.max(1, payload.totalChunks()));
-        loadingScreen = new LevelLoadingScreen(levelLoadTracker, LevelLoadingScreen.Reason.OTHER);
+        warmupCenterChunkX = payload.centerChunkX();
+        warmupCenterChunkZ = payload.centerChunkZ();
+        warmupProgress = StoringChunkProgressListener.create(5);
+        warmupProgress.updateSpawnPos(new ChunkPos(warmupCenterChunkX, warmupCenterChunkZ));
+        warmupProgress.start();
+        updateWarmupProgress(payload.completedChunks());
+        loadingScreen = new LevelLoadingScreen(warmupProgress);
         Minecraft.getInstance().setScreen(loadingScreen);
     }
 
@@ -183,13 +144,7 @@ public final class CrossingAnimation {
         if (payload.session() != activeSession || loadingScreen == null) {
             return;
         }
-        int total = Math.max(1, payload.totalChunks());
-        int completed = Math.clamp(payload.completedChunks().size(), 0, total);
-        if (warmupStatusView != null) {
-            warmupStatusView.setCompleted(payload.completedChunks());
-        }
-        levelLoadTracker.update(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, completed, total);
-        loadingScreen.update(levelLoadTracker, LevelLoadingScreen.Reason.OTHER);
+        updateWarmupProgress(payload.completedChunks());
     }
 
     private static void onArrive(CrossingStartedPayload payload) {
@@ -201,6 +156,9 @@ public final class CrossingAnimation {
         if (payload.mawCrossing()) {
             activeSession = payload.session();
             arrived = false;
+            // 1.21.1 can keep ReceivingLevelScreen open longer than the entire
+            // arrival phase. Start its clock only once the destination is visible.
+            arrivalPending = true;
             startedAt = Util.getMillis();
             durationTicks = Math.max(1, payload.durationTicks());
             mawCrossing = true;
@@ -223,6 +181,7 @@ public final class CrossingAnimation {
 
     private static void stopAnimation() {
         arrived = true;
+        arrivalPending = false;
         startedAt = 0L;
         particlesStopped = true;
         particleLevel = null;
@@ -262,23 +221,39 @@ public final class CrossingAnimation {
                 stopAnimation();
             }
         }
+        if (arrivalPending && !(minecraft.screen instanceof ReceivingLevelScreen)
+                && minecraft.level.dimension().location().toString().equals(targetDimension)) {
+            arrivalPending = false;
+            startedAt = Util.getMillis();
+        }
     }
 
     private static void closeLoadingScreen() {
-        if (levelLoadTracker != null) {
-            levelLoadTracker.finish(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS);
-        }
+        if (warmupProgress != null) warmupProgress.stop();
         Minecraft minecraft = Minecraft.getInstance();
         if (loadingScreen != null && minecraft.screen == loadingScreen) {
             minecraft.setScreen(null);
         }
         loadingScreen = null;
-        levelLoadTracker = null;
-        warmupStatusView = null;
+        warmupProgress = null;
+    }
+
+    private static void updateWarmupProgress(java.util.List<Long> completedChunks) {
+        if (warmupProgress == null) return;
+        java.util.Set<Long> completed = java.util.Set.copyOf(completedChunks);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int chunkX = warmupCenterChunkX + dx;
+                int chunkZ = warmupCenterChunkZ + dz;
+                long key = ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
+                warmupProgress.onStatusChange(new ChunkPos(chunkX, chunkZ),
+                        completed.contains(key) ? ChunkStatus.FULL : ChunkStatus.EMPTY);
+            }
+        }
     }
 
     private static ResourceKey<Level> focusDimension(CrossingStartedPayload payload) {
-        Identifier identifier = Identifier.tryParse(payload.targetDimension().isEmpty()
+        ResourceLocation identifier = ResourceLocation.tryParse(payload.targetDimension().isEmpty()
                 ? targetDimension : payload.targetDimension());
         if (identifier != null) {
             return ResourceKey.create(Registries.DIMENSION, identifier);
@@ -301,6 +276,7 @@ public final class CrossingAnimation {
     }
 
     public static float progress() {
+        if (arrivalPending) return 0.0F;
         if (startedAt <= 0L || durationTicks <= 0) {
             return 1.0F;
         }
@@ -325,34 +301,44 @@ public final class CrossingAnimation {
         }
         Minecraft minecraft = Minecraft.getInstance();
         float motionScale = minecraft.options.screenEffectScale().get().floatValue();
-        GuiGraphicsExtractor graphics = event.getGuiGraphics();
+        GuiGraphics graphics = event.getGuiGraphics();
         float progress = progress();
         if (motionScale > 0.0F) {
             float alpha = Math.min(0.68F, fogStrength() * 0.68F) * motionScale;
             if (firstCrossing && progress > 0.2F && progress < 0.75F) {
                 alpha = Math.max(alpha, 0.24F * motionScale);
             }
-            graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
-                    MIST_TEXTURE,
-                    0,
-                    0,
-                    0.0F,
-                    0.0F,
-                    graphics.guiWidth(),
-                    graphics.guiHeight(),
-                    TEXTURE_SIZE,
-                    TEXTURE_SIZE,
-                    ARGB.white(alpha)
-            );
+            graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
+            // 1.21.1's plain texture blit does not enable alpha blending. Without
+            // it the mist covers the rotating world even when alpha is zero.
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            try {
+                graphics.blit(
+                        MIST_TEXTURE,
+                        0,
+                        0,
+                        graphics.guiWidth(),
+                        graphics.guiHeight(),
+                        0.0F,
+                        0.0F,
+                        graphics.guiWidth(),
+                        graphics.guiHeight(),
+                        TEXTURE_SIZE,
+                        TEXTURE_SIZE
+                );
+            } finally {
+                graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.disableBlend();
+            }
         }
         if ((!firstCrossing || returning) && motionScale > 0.0F) {
-            graphics.centeredText(
+            graphics.drawCenteredString(
                     minecraft.font,
                     Component.translatable("agartha.crossing.skip"),
                     graphics.guiWidth() / 2,
                     graphics.guiHeight() - 42,
-                    ARGB.white(0.9F * motionScale)
+                    white(0.9F * motionScale)
             );
         }
         float barrierStrength = flipBarrierStrength();
@@ -361,11 +347,11 @@ public final class CrossingAnimation {
         }
     }
 
-    private static void renderFlipBarrier(GuiGraphicsExtractor graphics, float strength) {
+    private static void renderFlipBarrier(GuiGraphics graphics, float strength) {
         float opacity = strength * 0.56F;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        graphics.fill(0, 0, width, height, ARGB.colorFromFloat(opacity, 0.025F, 0.035F, 0.08F));
+        graphics.fill(0, 0, width, height, color(opacity, 0.025F, 0.035F, 0.08F));
     }
 
     private static float flipBarrierStrength() {
@@ -405,17 +391,9 @@ public final class CrossingAnimation {
 
         player.setNoGravity(true);
 
-        var clientInput = event.getInput();
-        Input input = clientInput.keyPresses;
-        clientInput.keyPresses = new Input(
-                input.forward(),
-                input.backward(),
-                input.left(),
-                input.right(),
-                false,
-                false,
-                input.sprint()
-        );
+        Input input = event.getInput();
+        input.jumping = false;
+        input.shiftKeyDown = false;
 
         Vec3 velocity = player.getDeltaMovement();
         if (phase == CrossingStartedPayload.PHASE_MAW_DESCENT) {
@@ -501,7 +479,16 @@ public final class CrossingAnimation {
         int red = (int) (((cool >> 16) & 0xFF) * (1.0F - warmth) + ((warm >> 16) & 0xFF) * warmth);
         int green = (int) (((cool >> 8) & 0xFF) * (1.0F - warmth) + ((warm >> 8) & 0xFF) * warmth);
         int blue = (int) ((cool & 0xFF) * (1.0F - warmth) + (warm & 0xFF) * warmth);
-        return ARGB.color(red, green, blue);
+        return 0xFF000000 | red << 16 | green << 8 | blue;
+    }
+
+    private static int white(float alpha) {
+        return Math.round(alpha * 255.0F) << 24 | 0x00FFFFFF;
+    }
+
+    private static int color(float alpha, float red, float green, float blue) {
+        return Math.round(alpha * 255.0F) << 24 | Math.round(red * 255.0F) << 16
+                | Math.round(green * 255.0F) << 8 | Math.round(blue * 255.0F);
     }
 
     public static float mawFogStrength() {
@@ -510,15 +497,15 @@ public final class CrossingAnimation {
         Player player = minecraft.player;
         if (level == null || player == null
                 || (!level.dimension().equals(Level.OVERWORLD)
-                        && !level.dimension().identifier().equals(
-                                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+                        && !level.dimension().location().equals(
+                                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
                         ))
-                || player.getY() < level.getMinY()
-                || player.getY() > level.getMinY() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
+                || player.getY() < level.getMinBuildHeight()
+                || player.getY() > level.getMinBuildHeight() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
                 || !isNearSeamOpening(level, player.blockPosition())) {
             return 0.0F;
         }
-        float depth = (float) (player.getY() - level.getMinY())
+        float depth = (float) (player.getY() - level.getMinBuildHeight())
                 / PolarMawFeature.MAW_FOG_HEIGHT_OFFSET;
         float platformFade = 1.0F - smoothstep(
                 PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET - 6.0F,
@@ -534,16 +521,16 @@ public final class CrossingAnimation {
         Player player = minecraft.player;
         if (level == null || player == null
                 || (!level.dimension().equals(Level.OVERWORLD)
-                        && !level.dimension().identifier().equals(
-                                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+                        && !level.dimension().location().equals(
+                                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
                         ))
-                || player.getY() < level.getMinY()
+                || player.getY() < level.getMinBuildHeight()
                 || !isNearSeamOpening(level, player.blockPosition())) {
             return false;
         }
         MawTop mawTop = nearbyMawTop(level, player);
         double mawCeiling = mawTop == null
-                ? level.getMinY() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
+                ? level.getMinBuildHeight() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
                 : mawTop.surfaceY() + 32.0;
         return player.getY() <= mawCeiling;
     }
@@ -561,8 +548,8 @@ public final class CrossingAnimation {
         Player player = minecraft.player;
         if (level == null || player == null
                 || (!level.dimension().equals(Level.OVERWORLD)
-                        && !level.dimension().identifier().equals(
-                                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+                        && !level.dimension().location().equals(
+                                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
                         ))) {
             return 0.0F;
         }
@@ -699,7 +686,7 @@ public final class CrossingAnimation {
                         }
 
                         int markerTop = level.getHeight(Heightmap.Types.WORLD_SURFACE, markerX, markerZ);
-                        for (int y = Math.max(level.getMinY(), markerTop - 8); y < markerTop; y++) {
+                        for (int y = Math.max(level.getMinBuildHeight(), markerTop - 8); y < markerTop; y++) {
                             BlockPos markerPos = new BlockPos(markerX, y, markerZ);
                             var state = level.getBlockState(markerPos);
                             if (!state.is(AgarthaBlocks.MAW_STANDING_STONE)
@@ -747,11 +734,11 @@ public final class CrossingAnimation {
 
     private static void spawnMawMist(ClientLevel level, Player player) {
         if ((!level.dimension().equals(Level.OVERWORLD)
-                        && !level.dimension().identifier().equals(
-                                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
+                        && !level.dimension().location().equals(
+                                ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
                         ))
-                || player.getY() < level.getMinY()
-                || player.getY() > level.getMinY() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
+                || player.getY() < level.getMinBuildHeight()
+                || player.getY() > level.getMinBuildHeight() + PolarMawFeature.MAW_FOG_HEIGHT_OFFSET
                 || player.tickCount % 2 != 0
                 || !isNearSeamOpening(level, player.blockPosition())) {
             return;
@@ -763,7 +750,7 @@ public final class CrossingAnimation {
             level.addParticle(
                     ParticleTypes.CLOUD,
                     player.getX() + Math.cos(angle) * radius,
-                    level.getMinY() + 0.1 + player.getRandom().nextDouble()
+                    level.getMinBuildHeight() + 0.1 + player.getRandom().nextDouble()
                             * (PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET - 0.3),
                     player.getZ() + Math.sin(angle) * radius,
                     Math.cos(angle) * 0.004,
@@ -779,7 +766,7 @@ public final class CrossingAnimation {
             for (int dz = -searchRadius; dz <= searchRadius; dz++) {
                 BlockPos pos = new BlockPos(
                         center.getX() + dx,
-                        level.getMinY(),
+                        level.getMinBuildHeight(),
                         center.getZ() + dz
                 );
                 if (!level.hasChunkAt(pos)) {

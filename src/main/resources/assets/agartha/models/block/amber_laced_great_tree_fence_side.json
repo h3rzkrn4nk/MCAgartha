@@ -191,8 +191,10 @@
         }
       },
       "__comment": "top bar",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     },
     {
       "from": [
@@ -254,8 +256,10 @@
         }
       },
       "__comment": "lower bar",
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15
+      }
     }
   ],
   "parent": "minecraft:block/fence_side",

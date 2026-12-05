@@ -4,7 +4,7 @@ import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -35,7 +35,7 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
             new IslandProfile(16, 24, 12, 22, 18, 35, 6.0, 3);
     private static final ResourceKey<Biome> DREAMING_EXPANSE = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "dreaming_expanse")
+            ResourceLocation.fromNamespaceAndPath("agartha", "dreaming_expanse")
     );
 
     public DreamingExpanseFeature(com.mojang.serialization.Codec<NoneFeatureConfiguration> codec) {
@@ -58,8 +58,8 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
         int undersideDepth = randomBetween(context.random(), profile.minUnderside(), profile.maxUnderside());
         int centerY = groundY + undersideDepth
                 + randomBetween(context.random(), profile.minCenterOffset(), profile.maxCenterOffset());
-        if (centerY + (int) Math.ceil(profile.topRelief()) + 2 >= level.getMaxY()
-                || centerY - undersideDepth <= level.getMinY() + 1) {
+        if (centerY + (int) Math.ceil(profile.topRelief()) + 2 >= level.getMaxBuildHeight()
+                || centerY - undersideDepth <= level.getMinBuildHeight() + 1) {
             return false;
         }
 

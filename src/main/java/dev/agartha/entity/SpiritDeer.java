@@ -1,11 +1,11 @@
 package dev.agartha.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.agartha.Agartha;
 import dev.agartha.quest.QuestEvents;
 import dev.agartha.registry.AgarthaEntities;
@@ -27,14 +27,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -52,10 +52,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Spirit deer (design §10, Creature Roster): shy, rare Mistwood wildlife that flees from combat
@@ -67,10 +67,10 @@ import org.jspecify.annotations.Nullable;
 public final class SpiritDeer extends PathfinderMob implements GeoEntity {
     /** Structures a deer may lead to. */
     public static final TagKey<Structure> LEADS_TO =
-            TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "spirit_deer_leads_to"));
+            TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "spirit_deer_leads_to"));
     /** What a deer eats from a player's hand: {@code #agartha:spirit_deer_food}. */
     public static final TagKey<Item> FOOD =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "spirit_deer_food"));
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "spirit_deer_food"));
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("move.run");
@@ -122,12 +122,12 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
      * Natural spawns: on solid ground in daylight-bright places, rarely ({@link #SPAWN_CHANCE}),
      * and away from other deer ({@link #SPAWN_SPACING}). Spawn eggs and commands always work.
      */
-    public static boolean checkSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason,
+    public static boolean checkSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, MobSpawnType reason,
             BlockPos pos, RandomSource random) {
         if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)) return false;
-        if (EntitySpawnReason.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
         if (level.getRawBrightness(pos, 0) <= 8) return false;
-        if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) return true;
+        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) return true;
         if (random.nextInt(SPAWN_CHANCE) != 0) return false;
         return level.getEntitiesOfClass(SpiritDeer.class, new net.minecraft.world.phys.AABB(pos).inflate(SPAWN_SPACING)).isEmpty();
     }
@@ -187,18 +187,18 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
             // Only for an empty hand or something food-like: other items (name tags…) keep working.
             boolean offered = stack.isEmpty() || stack.is(FOOD) || stack.has(net.minecraft.core.component.DataComponents.FOOD)
                     || BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(
-                            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "deepwheat_seeds"));
+                            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "deepwheat_seeds"));
             if (hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive() || !offered) {
                 return super.mobInteract(player, hand);
             }
             if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(Component.translatable(isHostileTo(player)
-                        ? "message.agartha.spirit_deer.shies" : "message.agartha.spirit_deer.sniffs"));
+                serverPlayer.displayClientMessage(Component.translatable(isHostileTo(player)
+                        ? "message.agartha.spirit_deer.shies" : "message.agartha.spirit_deer.sniffs"), true);
             }
             return InteractionResult.SUCCESS;
         }
         if (level() instanceof ServerLevel level) {
-            usePlayerItem(player, hand, stack);
+            stack.consume(1, player);
             // Every feeding looks afresh from where the deer stands now (it may have wandered).
             siteSearched = false;
             trusted = player.getUUID();
@@ -228,7 +228,7 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
 
     /** Deer land softly; a leading deer floats and never falls. */
     @Override
-    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float damageModifier, DamageSource damageSource) {
         return false;
     }
 
@@ -253,15 +253,17 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
+        super.addAdditionalSaveData(tag);
         output.storeNullable("trusted", UUIDUtil.CODEC, trusted);
         output.putLong("trusted_until", trustedUntil);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
+        super.readAdditionalSaveData(tag);
         trusted = input.read("trusted", UUIDUtil.CODEC).orElse(null);
         trustedUntil = input.getLongOr("trusted_until", 0L);
         // A deer saved mid-lead (floating, perhaps inside a block) lands when loaded.
@@ -441,9 +443,9 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SpiritDeer>("move", 4, test -> {
+        controllers.add(new AnimationController<SpiritDeer>(this, "move", 4, test -> {
             if (!test.isMoving()) return test.setAndContinue(IDLE);
-            return test.setAndContinue(test.animatable().getDeltaMovement().horizontalDistanceSqr() > 0.02 ? RUN : WALK);
+            return test.setAndContinue(test.getAnimatable().getDeltaMovement().horizontalDistanceSqr() > 0.02 ? RUN : WALK);
         }));
     }
 

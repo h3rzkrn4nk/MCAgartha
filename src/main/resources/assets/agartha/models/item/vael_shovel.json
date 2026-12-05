@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "agartha:item/vael_shovel"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "agartha:enchanted": 1
+      },
+      "model": "agartha:item/vael_shovel_enchanted"
+    }
+  ]
 }

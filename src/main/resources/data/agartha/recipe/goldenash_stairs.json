@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:goldenash_planks"
+    "#": {
+      "item": "agartha:goldenash_planks"
+    }
   },
   "pattern": [
     "#  ",

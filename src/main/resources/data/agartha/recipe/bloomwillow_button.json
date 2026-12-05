@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:bloomwillow_planks"
+    {
+      "item": "agartha:bloomwillow_planks"
+    }
   ],
   "result": {
     "id": "agartha:bloomwillow_button"

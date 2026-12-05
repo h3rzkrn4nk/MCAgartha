@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:glassroot_planks"
+    "#": {
+      "item": "agartha:glassroot_planks"
+    }
   },
   "pattern": [
     "###",

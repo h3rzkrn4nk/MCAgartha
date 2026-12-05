@@ -53,7 +53,7 @@ public final class PolarMawLocator {
 
     private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> AGARTHA =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
 
     /** Per-level cache. {@code hub} holds Agartha's crossing hub Maw once located. */
     private record LevelCache(Map<Long, Byte> states, Set<Long> pending,
@@ -69,7 +69,7 @@ public final class PolarMawLocator {
 
     /** The rate set by the dimension's {@code polar_maw_chunk} filter (1 chunk in this many). */
     public static int chance(ServerLevel level) {
-        return CHANCES.getOrDefault(level.dimension().identifier().toString(), DEFAULT_CHANCE);
+        return CHANCES.getOrDefault(level.dimension().location().toString(), DEFAULT_CHANCE);
     }
 
     public static boolean isMawChunk(long seed, int chunkX, int chunkZ, int chance) {
@@ -140,7 +140,10 @@ public final class PolarMawLocator {
                 if (!candidate) {
                     boolean previous = false;
                     for (int previousRate : previousRates) previous |= isMawChunk(seed, chunkX, chunkZ, previousRate);
-                    if (!previous) continue;
+                    // Existing Maws (including /place feature and older placement rules)
+                    // need not pass any of today's seed hashes. Recognize their markers
+                    // in already loaded chunks without generating terrain.
+                    if (!previous && !knownOrLoadedMaw(level, cache, chunkX, chunkZ)) continue;
                 }
                 int x = (chunkX << 4) + 8, z = (chunkZ << 4) + 8;
                 long ddx = x - from.getX(), ddz = z - from.getZ(), distance = ddx * ddx + ddz * ddz;
@@ -157,10 +160,25 @@ public final class PolarMawLocator {
         return new Result(Optional.ofNullable(best), nearestUnknown >= bestDistance);
     }
 
+    private static boolean knownOrLoadedMaw(ServerLevel level, LevelCache cache, int chunkX, int chunkZ) {
+        long key = ChunkPos.asLong(chunkX, chunkZ);
+        if (cache.states().getOrDefault(key, UNKNOWN) == MAW) return true;
+        var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+        if (chunk == null) return false;
+        int x = (chunkX << 4) + 8, z = (chunkZ << 4) + 8;
+        // The seam centre is unambiguous. Large Maws place their marker pillars
+        // in neighbouring chunks, where a single pillar can resemble another Maw.
+        if (PolarMawFeature.mawViewCentreRadius(chunk.getBlockState(new BlockPos(x, level.getMinBuildHeight(), z))) == 0
+                || !areaLoaded(level, x, z)
+                || !PolarMawFeature.hasGeneratedMaw(level, x, z)) return false;
+        cache.states().put(key, MAW);
+        return true;
+    }
+
     /** Cached state of a candidate, confirming it if its area has loaded and queueing a
      *  background prediction if it is unknown. */
     private static byte lookup(ServerLevel level, LevelCache cache, int chunkX, int chunkZ, int x, int z, boolean candidate) {
-        long key = ChunkPos.pack(chunkX, chunkZ);
+        long key = ChunkPos.asLong(chunkX, chunkZ);
         byte state = cache.states().getOrDefault(key, UNKNOWN);
         if (state == MAW || state == NONE) return state;
         if (areaLoaded(level, x, z)) {

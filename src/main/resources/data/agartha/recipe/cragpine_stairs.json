@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:cragpine_planks"
+    "#": {
+      "item": "agartha:cragpine_planks"
+    }
   },
   "pattern": [
     "#  ",

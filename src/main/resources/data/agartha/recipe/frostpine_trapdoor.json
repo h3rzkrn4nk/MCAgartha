@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_trapdoor",
   "key": {
-    "#": "agartha:frostpine_planks"
+    "#": {
+      "item": "agartha:frostpine_planks"
+    }
   },
   "pattern": [
     "###",

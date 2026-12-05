@@ -3,7 +3,7 @@ package dev.agartha.world;
 import dev.agartha.Agartha;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -18,7 +18,7 @@ public final class EmberSurfaceVentFeature extends Feature<NoneFeatureConfigurat
     private static final int SEA_LEVEL = 105;
     private static final TagKey<Biome> VOLCANIC_TAG = TagKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "volcanic")
+            ResourceLocation.fromNamespaceAndPath("agartha", "volcanic")
     );
 
     public EmberSurfaceVentFeature(com.mojang.serialization.Codec<NoneFeatureConfiguration> codec) {

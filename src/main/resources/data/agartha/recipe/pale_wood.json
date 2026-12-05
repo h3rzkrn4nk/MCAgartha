@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "agartha:pale_log"
+    "#": {
+      "item": "agartha:pale_log"
+    }
   },
   "pattern": [
     "##",

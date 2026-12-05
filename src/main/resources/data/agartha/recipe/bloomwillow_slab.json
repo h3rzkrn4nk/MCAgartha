@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:bloomwillow_planks"
+    "#": {
+      "item": "agartha:bloomwillow_planks"
+    }
   },
   "pattern": [
     "###"

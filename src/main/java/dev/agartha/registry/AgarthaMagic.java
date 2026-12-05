@@ -16,7 +16,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
@@ -60,7 +60,7 @@ public final class AgarthaMagic {
 
     /** Items that act as a Vril focus (cast spells, begin rituals). */
     public static final TagKey<Item> VRIL_FOCUS =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_focus"));
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vril_focus"));
 
     // ---- Blocks ----
 
@@ -86,19 +86,18 @@ public final class AgarthaMagic {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OfferingBowlBlockEntity>> OFFERING_BOWL_ENTITY =
             BLOCK_ENTITIES.register("offering_bowl",
-                    () -> new BlockEntityType<>(OfferingBowlBlockEntity::new, OFFERING_BOWL.get()));
+                    () -> BlockEntityType.Builder.of(OfferingBowlBlockEntity::new, OFFERING_BOWL.get()).build(null));
 
     // ---- Items ----
 
     /** Items that repair a Spiritwood Staff in an anvil: Vril crystal. */
     public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> REPAIRS_SPIRITWOOD_STAFF =
             net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(dev.agartha.Agartha.MOD_ID, "repairs/spiritwood_staff"));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.agartha.Agartha.MOD_ID, "repairs/spiritwood_staff"));
 
     public static final DeferredItem<VrilFocusItem> SPIRITWOOD_STAFF = AgarthaItems.ITEMS.registerItem(
             "spiritwood_staff",
-            properties -> new VrilFocusItem(properties.durability(VrilBalance.STAFF_DURABILITY)
-                    .repairable(REPAIRS_SPIRITWOOD_STAFF).enchantable(15)));
+            properties -> new VrilFocusItem(properties.durability(VrilBalance.STAFF_DURABILITY)));
     public static final DeferredItem<HollowboneShardItem> HOLLOWBONE_SHARD = AgarthaItems.ITEMS.registerItem(
             "hollowbone_shard",
             properties -> new HollowboneShardItem(properties.rarity(Rarity.UNCOMMON)));
@@ -109,12 +108,12 @@ public final class AgarthaMagic {
             "spell_bolt",
             id -> EntityType.Builder.<SpellBolt>of(SpellBolt::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<VrilLight>> VRIL_LIGHT = ENTITIES.register(
             "vril_light",
             id -> EntityType.Builder.<VrilLight>of(VrilLight::new, MobCategory.MISC)
                     .sized(0.3F, 0.3F).clientTrackingRange(8).updateInterval(2).fireImmune()
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                    .build(id.toString()));
 
     // ---- Effects and sounds ----
 

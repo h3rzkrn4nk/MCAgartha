@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:vael_laced_spiritwood_planks"
+    "#": {
+      "item": "agartha:vael_laced_spiritwood_planks"
+    }
   },
   "pattern": [
     "###"

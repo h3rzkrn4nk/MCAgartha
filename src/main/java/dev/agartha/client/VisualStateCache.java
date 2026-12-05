@@ -1,7 +1,7 @@
 package dev.agartha.client;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 /**
@@ -21,7 +21,7 @@ public final class VisualStateCache {
 
     private static final int CELL = 8;
 
-    private Identifier dimension;
+    private ResourceLocation dimension;
     private int cellX;
     private int cellY;
     private int cellZ;
@@ -31,7 +31,7 @@ public final class VisualStateCache {
     }
 
     public String biomeIdAt(Level level, BlockPos pos) {
-        Identifier dim = level.dimension().identifier();
+        ResourceLocation dim = level.dimension().location();
         int cx = Math.floorDiv(pos.getX(), CELL);
         int cy = Math.floorDiv(pos.getY(), CELL);
         int cz = Math.floorDiv(pos.getZ(), CELL);
@@ -40,7 +40,7 @@ public final class VisualStateCache {
         }
         String id = level.getBiome(pos)
                 .unwrapKey()
-                .map(key -> key.identifier().getPath())
+                .map(key -> key.location().getPath())
                 .orElse("");
         this.dimension = dim;
         this.cellX = cx;

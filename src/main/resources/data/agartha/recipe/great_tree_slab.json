@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "agartha:great_tree_planks"
+    "#": {
+      "item": "agartha:great_tree_planks"
+    }
   },
   "pattern": [
     "###"

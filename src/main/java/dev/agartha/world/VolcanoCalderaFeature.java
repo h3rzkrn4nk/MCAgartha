@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
  */
 public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<NormalNoise.NoiseParameters> JITTER = ResourceKey.create(
-            Registries.NOISE, Identifier.fromNamespaceAndPath("agartha", "volcano_jitter"));
+            Registries.NOISE, ResourceLocation.fromNamespaceAndPath("agartha", "volcano_jitter"));
     /** Channel depth that gets lava; shallower parts of the channel become levees. */
     private static final double LAVA_DEPTH = 1.2, LEVEE_DEPTH = 0.35;
 
@@ -162,7 +162,7 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
             }
         }
         int lavaY = seal;
-        if (lavaY <= centerTop || lavaY >= level.getMaxY() - 2) return false;
+        if (lavaY <= centerTop || lavaY >= level.getMaxBuildHeight() - 2) return false;
         Agartha.LOGGER.debug("[AgarthaDebug] volcano crater at ({}, {}) floor={} lava={} breaches={}",
                 centerX, centerZ, centerTop, lavaY, cone.breaches().length);
 

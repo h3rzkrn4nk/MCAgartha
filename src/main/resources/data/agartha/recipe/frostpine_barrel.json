@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "agartha:frostpine_planks",
-    "S": "agartha:frostpine_slab"
+    "P": {
+      "item": "agartha:frostpine_planks"
+    },
+    "S": {
+      "item": "agartha:frostpine_slab"
+    }
   },
   "pattern": [
     "PSP",

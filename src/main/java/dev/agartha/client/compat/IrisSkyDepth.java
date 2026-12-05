@@ -1,27 +1,22 @@
 package dev.agartha.client.compat;
 
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import dev.agartha.Agartha;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
 import org.lwjgl.opengl.GL11C;
 
-/** Borrows the separate LOD depth buffers that an Iris pack can use during compositing. */
-public final class IrisSkyDepth implements AutoCloseable {
-    private static final IrisSkyDepth EMPTY = new IrisSkyDepth(null, null, null);
+/** Borrows the separate LOD depth buffers that an Iris pack can use during compositing. The
+ *  LOD renderers own the textures; this only passes their GL ids to the sky shader. */
+public final class IrisSkyDepth {
+    private static final IrisSkyDepth EMPTY = new IrisSkyDepth(0, 0, 0);
 
-    private final GpuTextureView dh;
-    private final GpuTextureView voxyOpaque;
-    private final GpuTextureView voxyTranslucent;
+    private final int dh;
+    private final int voxyOpaque;
+    private final int voxyTranslucent;
 
-    private IrisSkyDepth(GpuTextureView dh, GpuTextureView voxyOpaque, GpuTextureView voxyTranslucent) {
+    private IrisSkyDepth(int dh, int voxyOpaque, int voxyTranslucent) {
         this.dh = dh;
         this.voxyOpaque = voxyOpaque;
         this.voxyTranslucent = voxyTranslucent;
@@ -47,50 +42,28 @@ public final class IrisSkyDepth implements AutoCloseable {
                 }
             }
         }
-        if (dhDepth <= 0 && voxyOpaqueDepth <= 0 && voxyTranslucentDepth <= 0) {
-            return EMPTY;
-        }
-
-        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        return new IrisSkyDepth(view(dhDepth, target), view(voxyOpaqueDepth, target), view(voxyTranslucentDepth, target));
+        int sceneDepth = Minecraft.getInstance().getMainRenderTarget().getDepthTextureId();
+        IrisSkyDepth depth = new IrisSkyDepth(usable(dhDepth, sceneDepth), usable(voxyOpaqueDepth, sceneDepth),
+            usable(voxyTranslucentDepth, sceneDepth));
+        return depth.hasLods() ? depth : EMPTY;
     }
 
     public boolean hasLods() {
-        return dh != null || voxyOpaque != null || voxyTranslucent != null;
+        return dh > 0 || voxyOpaque > 0 || voxyTranslucent > 0;
     }
 
-    public void bind(RenderPass pass) {
+    public void bind(ShaderInstance shader) {
         if (!hasLods()) return;
         // An absent renderer can share a populated slot because the masks are ORed.
-        GpuTextureView fallback = dh != null ? dh : (voxyOpaque != null ? voxyOpaque : voxyTranslucent);
-        var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        pass.bindTexture("DhDepth", dh == null ? fallback : dh, sampler);
-        pass.bindTexture("VoxyOpaqueDepth", voxyOpaque == null ? fallback : voxyOpaque, sampler);
-        pass.bindTexture("VoxyTranslucentDepth", voxyTranslucent == null ? fallback : voxyTranslucent, sampler);
+        int fallback = dh > 0 ? dh : (voxyOpaque > 0 ? voxyOpaque : voxyTranslucent);
+        shader.setSampler("DhDepth", dh > 0 ? dh : fallback);
+        shader.setSampler("VoxyOpaqueDepth", voxyOpaque > 0 ? voxyOpaque : fallback);
+        shader.setSampler("VoxyTranslucentDepth", voxyTranslucent > 0 ? voxyTranslucent : fallback);
     }
 
-    @Override
-    public void close() {
-        if (dh != null) dh.close();
-        if (voxyOpaque != null) voxyOpaque.close();
-        if (voxyTranslucent != null) voxyTranslucent.close();
-    }
-
-    private static GpuTextureView view(int id, RenderTarget target) {
-        if (id <= 0 || !GL11C.glIsTexture(id)) return null;
-        if (target.getDepthTexture() instanceof GlTexture sceneDepth && sceneDepth.glId() == id) return null;
-        return RenderSystem.getDevice().createTextureView(new BorrowedDepth(id, target));
-    }
-
-    private static final class BorrowedDepth extends GlTexture {
-        BorrowedDepth(int id, RenderTarget target) {
-            super(USAGE_TEXTURE_BINDING, "Iris LOD depth", TextureFormat.DEPTH32, target.width, target.height, 1, 1, id);
-        }
-
-        @Override
-        public void close() {
-            // The LOD renderer owns the underlying texture.
-        }
+    /** A LOD depth texture id, or 0 when there is none or it is the scene's own depth. */
+    private static int usable(int id, int sceneDepth) {
+        return id > 0 && id != sceneDepth && GL11C.glIsTexture(id) ? id : 0;
     }
 
     private record DhDepth(Method enabled, Method compat, Method depth) {

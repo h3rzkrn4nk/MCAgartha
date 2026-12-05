@@ -24,7 +24,7 @@ final class CaveCensus {
             int total = 0, bandButOcean = 0;
             for (int x = -radius; x <= radius; x += 64) for (int z = -radius; z <= radius; z += 64) {
                 Climate.TargetPoint p = sampler.sample(x >> 2, y >> 2, z >> 2);
-                String biome = source.getNoiseBiome(x >> 2, y >> 2, z >> 2, sampler).unwrapKey().orElseThrow().identifier().getPath();
+                String biome = source.getNoiseBiome(x >> 2, y >> 2, z >> 2, sampler).unwrapKey().orElseThrow().location().getPath();
                 if (biome.equals("understory") || biome.equals("dreaming_deep") || biome.equals("azure_caverns"))
                     counts.merge(biome, 1, Integer::sum);
                 if (p.depth() <= maxD && p.weirdness() <= maxW && p.continentalness() < minC) bandButOcean++;

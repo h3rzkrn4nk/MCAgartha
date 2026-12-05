@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'src/main/resources/data/agartha'
-JAR = ROOT / 'build/moddev/artifacts/minecraft-patched-26.1.2.129.jar'
+JAR = ROOT / 'build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar'  # Minecraft 1.21.1's data
 NON_OVERWORLD = {'nether_wastes', 'soul_sand_valley', 'crimson_forest', 'warped_forest', 'basalt_deltas',
                  'the_end', 'end_highlands', 'end_midlands', 'small_end_islands', 'end_barrens', 'the_void'}
 

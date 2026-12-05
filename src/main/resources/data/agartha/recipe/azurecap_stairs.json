@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "agartha:azurecap_planks"
+    "#": {
+      "item": "agartha:azurecap_planks"
+    }
   },
   "pattern": [
     "#  ",

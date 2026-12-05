@@ -1,23 +1,24 @@
 {
-  "attributes": {
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.sparse_jungle"
-      }
-    },
-    "minecraft:visual/sky_color": "#77a8ff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
   "downfall": 0.8,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": 4159204,
+    "sky_color": 7842047,
+    "fog_color": 7045501,
+    "music": {
+      "sound": "minecraft:music.overworld.sparse_jungle",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    },
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -79,9 +80,8 @@
       "minecraft:patch_grass_jungle",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water",
+      "minecraft:patch_pumpkin",
       "minecraft:vines",
       "minecraft:patch_melon_sparse"
     ],

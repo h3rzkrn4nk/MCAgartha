@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#agartha:great_tree_logs"
+    {
+      "tag": "agartha:great_tree_logs"
+    }
   ],
   "result": {
     "count": 4,

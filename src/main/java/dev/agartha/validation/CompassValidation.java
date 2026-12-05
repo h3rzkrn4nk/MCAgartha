@@ -22,7 +22,7 @@ final class CompassValidation {
     static JsonObject run(MinecraftServer server) {
         JsonObject out = run(server.overworld(), 12);
         ServerLevel agartha = server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha", "agartha")));
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "agartha")));
         if (agartha != null) out.add("agartha", run(agartha, 6));
         return out;
     }
@@ -86,7 +86,7 @@ final class CompassValidation {
             out.addProperty("cold_land_site_acceptance", cold == 0 ? 0 : coldSites / (double) cold);
             out.addProperty("cold_land_maws_per_million_chunks", cold == 0 ? 0 : 1e6 * coldSites / (double) cold / chance);
         }
-        if (level.dimension().identifier().getPath().equals("agartha")) {
+        if (level.dimension().location().getPath().equals("agartha")) {
             // Agartha Maws only form in Frostspire Ranges: density where a player meets them.
             var generator = level.getChunkSource().getGenerator();
             var sampler = level.getChunkSource().randomState().sampler();
@@ -110,7 +110,7 @@ final class CompassValidation {
         JsonArray protrusions = new JsonArray();
         JsonArray misses = new JsonArray();
         BlockPos generationOrigin = origin;
-        if (level.dimension().identifier().getPath().equals("agartha")) {
+        if (level.dimension().location().getPath().equals("agartha")) {
             var frostspire = level.findClosestBiome3d(biome -> biome.is(PolarMawFeature.FROSTSPIRE),
                     origin.atY(130), 24_000, 64, 32);
             if (frostspire != null) generationOrigin = frostspire.getFirst();

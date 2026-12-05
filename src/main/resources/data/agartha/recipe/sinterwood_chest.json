@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "agartha:sinterwood_planks"
+    "#": {
+      "item": "agartha:sinterwood_planks"
+    }
   },
   "pattern": [
     "###",

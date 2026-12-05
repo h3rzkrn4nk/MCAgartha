@@ -1,47 +1,34 @@
 package dev.agartha.client.seam;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.agartha.Agartha;
 import dev.agartha.client.compat.IrisSkyPipelines;
 import dev.agartha.client.compat.SodiumSections;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.world.PolarMawFeature;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.CubeMapTexture;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -51,14 +38,17 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
 
 /**
  * Polar Maw seams as windows up the far side's Maw.
@@ -96,27 +86,19 @@ import org.joml.Vector4f;
  * section is not on screen.
  */
 public final class SeamPortalRenderer {
-    private static final Identifier AGARTHA_DAY = texture("agartha_day");
-    private static final Identifier AGARTHA_NIGHT = texture("agartha_night");
-    private static final Identifier OVERWORLD_DAY = texture("overworld_day");
-    private static final Identifier OVERWORLD_NIGHT = texture("overworld_night");
-    private static final Identifier[] PANORAMAS = {AGARTHA_DAY, AGARTHA_NIGHT, OVERWORLD_DAY, OVERWORLD_NIGHT};
+    private static final ResourceLocation AGARTHA_DAY = texture("agartha_day");
+    private static final ResourceLocation AGARTHA_NIGHT = texture("agartha_night");
+    private static final ResourceLocation OVERWORLD_DAY = texture("overworld_day");
+    private static final ResourceLocation OVERWORLD_NIGHT = texture("overworld_night");
+    private static final ResourceLocation[] PANORAMAS = {AGARTHA_DAY, AGARTHA_NIGHT, OVERWORLD_DAY, OVERWORLD_NIGHT};
+    private static final ResourceLocation BLOCK_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
 
-    /** Opaque, depth-tested, with vanilla's decal bias (as for block-breaking overlays) so the
-     *  quad wins over the coplanar painted face at any distance. No culling: the shader
-     *  discards fragments seen from below the seam plane instead. */
-    static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/seam_portal"))
-            .withVertexShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/seam_portal"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/seam_portal"))
-            .withSampler("Sampler0")
-            .withSampler("Sampler1")
-            .withSampler("Sampler2")
-            .withSampler("Sampler3")
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-            .withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
-            .build();
+    /** shaders/core/seam_portal. Drawn opaque and depth-tested, with vanilla's decal bias (as
+     *  for block-breaking overlays) so the quad wins over the coplanar painted face at any
+     *  distance. No culling: the shader discards fragments seen from below the seam plane. */
+    private static ShaderInstance shader;
+    /** Texture units for the panorama cubemaps, past the shader's two listed samplers. */
+    private static final int DAY_UNIT = 4, NIGHT_UNIT = 5;
 
     /** Chunks indexed around the camera. A seam is seen down a deep shaft, so only from close
      *  above it; beyond this the painting shows. */
@@ -139,7 +121,7 @@ public final class SeamPortalRenderer {
      *  3 degrees either side of straight up; spread, about 19, enough to show the Black Sun
      *  (18 degrees from overhead) and the far shore around it. */
     static final float SKY_SPREAD = 6.0F;
-    private static final Identifier WALL_SPRITE = Identifier.withDefaultNamespace("block/packed_ice");
+    private static final ResourceLocation WALL_SPRITE = ResourceLocation.withDefaultNamespace("block/packed_ice");
 
     /** Where the near light is read: two blocks east of the centre column, inside every
      *  shaft (radius 2 or more) and beside the 3 x 3 return pad rather than over it. */
@@ -149,8 +131,8 @@ public final class SeamPortalRenderer {
     private static ClientLevel indexedLevel;
     private static long indexedCenter = Long.MIN_VALUE;
     private static int ticksSinceScan;
-    /** null until loaded; set when the panoramas are registered and valid. */
-    private static AbstractTexture[] panoramas;
+    /** null until loaded; set when the panoramas are loaded and valid. */
+    private static SeamCubeMap[] panoramas;
     private static boolean panoramasFailed;
     /** Set when drawing failed (a driver that rejects the shader, say): the painting stays. */
     private static boolean renderFailed;
@@ -161,53 +143,59 @@ public final class SeamPortalRenderer {
     private SeamPortalRenderer() {
     }
 
-    private static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/seam/" + name);
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/seam/" + name);
     }
 
-    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(PIPELINE);
+    public static void registerShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "seam_portal"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                    loaded -> shader = loaded);
+        } catch (IOException e) {
+            Agartha.LOGGER.error("Could not load the seam portal shader; Maw seams keep their painted view", e);
+        }
     }
 
-    /** Loads the panoramas at the end of the first resource load, so the first seam on screen
-     *  does not stall a frame. Once registered, the texture manager reloads them with every
-     *  later resource reload. */
-    public static void registerReloadListener(AddClientReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "seam_panoramas"),
-                new SimplePreparableReloadListener<Void>() {
-                    @Override
-                    protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-                        return null;
-                    }
+    /** Loads the panoramas with every resource load, so the first seam on screen does not
+     *  stall a frame and resource packs can replace them. */
+    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new SimplePreparableReloadListener<Void>() {
+            @Override
+            protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+                return null;
+            }
 
-                    @Override
-                    protected void apply(Void ignored, ResourceManager resourceManager, ProfilerFiller profiler) {
-                        if (panoramas == null && !panoramasFailed) loadPanoramas(Minecraft.getInstance().getTextureManager());
-                    }
-                });
+            @Override
+            protected void apply(Void ignored, ResourceManager resourceManager, ProfilerFiller profiler) {
+                loadPanoramas(resourceManager);
+            }
+        });
     }
 
-    private static void loadPanoramas(TextureManager textures) {
-        AbstractTexture[] loaded = new AbstractTexture[PANORAMAS.length];
+    private static void loadPanoramas(ResourceManager resources) {
+        if (panoramas != null) {
+            for (SeamCubeMap panorama : panoramas) panorama.close();
+            panoramas = null;
+        }
+        SeamCubeMap[] loaded = new SeamCubeMap[PANORAMAS.length];
         try {
             for (int i = 0; i < PANORAMAS.length; i++) {
-                textures.registerAndLoad(PANORAMAS[i], new CubeMapTexture(PANORAMAS[i]));
-                loaded[i] = textures.getTexture(PANORAMAS[i]);
-                var gpu = loaded[i].getTexture();
-                // A missing face loads as the 16x16 missing texture, which is no cube.
-                if (gpu == null || gpu.getWidth(0) != gpu.getHeight(0) || gpu.getWidth(0) < 16) {
-                    throw new IllegalStateException("Seam panorama " + PANORAMAS[i] + " is not a square cubemap");
-                }
+                loaded[i] = SeamCubeMap.load(resources, PANORAMAS[i]);
             }
             panoramas = loaded;
-        } catch (RuntimeException e) {
+            panoramasFailed = false;
+        } catch (IOException | RuntimeException e) {
+            for (SeamCubeMap panorama : loaded) {
+                if (panorama != null) panorama.close();
+            }
             panoramasFailed = true;
             Agartha.LOGGER.error("Could not load the seam panoramas; Maw seams keep their painted view", e);
         }
     }
 
     private static boolean active() {
-        return AgarthaConfig.seamPortal() && panoramas != null && !renderFailed;
+        return AgarthaConfig.seamPortal() && panoramas != null && shader != null && !renderFailed;
     }
 
     // ------------------------------------------------------------------ index
@@ -227,7 +215,7 @@ public final class SeamPortalRenderer {
         if (camera == null) return;
         int centerX = SectionPos.blockToSectionCoord(camera.getBlockX());
         int centerZ = SectionPos.blockToSectionCoord(camera.getBlockZ());
-        long center = ChunkPos.pack(centerX, centerZ);
+        long center = ChunkPos.asLong(centerX, centerZ);
         if (center == indexedCenter && ++ticksSinceScan < RESCAN_TICKS) return;
         indexedCenter = center;
         ticksSinceScan = 0;
@@ -235,7 +223,7 @@ public final class SeamPortalRenderer {
     }
 
     private static void rescan(ClientLevel level, int centerX, int centerZ) {
-        int minY = level.getMinY();
+        int minY = level.getMinBuildHeight();
         Set<Long> kept = new HashSet<>();
         Map<SeamTiles.Shaft, float[]> lights = new HashMap<>();
         for (int x = centerX - SCAN_RADIUS_CHUNKS; x <= centerX + SCAN_RADIUS_CHUNKS; x++) {
@@ -244,7 +232,7 @@ public final class SeamPortalRenderer {
                 if (chunk == null) continue;
                 SeamTiles tiles = SeamTiles.scan(chunk, minY);
                 if (tiles.isEmpty()) continue;
-                long key = ChunkPos.pack(x, z);
+                long key = ChunkPos.asLong(x, z);
                 kept.add(key);
                 Map<SeamTiles.Shaft, Integer> tops = new HashMap<>();
                 for (var kind : List.of(tiles.agartha(), tiles.overworld())) {
@@ -301,7 +289,7 @@ public final class SeamPortalRenderer {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < samples.length; i++) {
             pos.set(shaft.centreX() + LIGHT_PROBE_OFFSET, minY + SeamLight.LAYERS[i], shaft.centreZ());
-            samples[i] = level.hasChunkAt(pos) && level.isInsideBuildHeight(pos.getY())
+            samples[i] = level.hasChunkAt(pos) && !level.isOutsideBuildHeight(pos.getY())
                     ? SeamLight.sample(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos))
                     : SeamLight.sample(0, 15);
         }
@@ -317,7 +305,8 @@ public final class SeamPortalRenderer {
 
     // ------------------------------------------------------------------ drawing
 
-    public static void render(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+    public static void render(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) return;
         pending = null;
         if (CHUNKS.isEmpty() || !active()) return;
         try {
@@ -335,24 +324,28 @@ public final class SeamPortalRenderer {
 
     /**
      * Under a shader pack: draws the window prepared this frame, once the level is rendered
-     * and the pack has composited it. The projection and fog are this frame's level ones,
-     * as they were when the window was prepared.
+     * and the pack has composited it. The matrices and fog are this frame's level ones, as
+     * they were when the window was prepared.
      */
     public static void renderAfterLevel() {
         Prepared prepared = pending;
         pending = null;
-        if (prepared == null || renderFailed) return;
-        GpuBufferSlice fog = RenderSystem.getShaderFog();
-        RenderSystem.backupProjectionMatrix();
+        if (prepared == null || renderFailed || shader == null) return;
+        float fogStart = RenderSystem.getShaderFogStart();
+        float fogEnd = RenderSystem.getShaderFogEnd();
+        float[] fogColor = RenderSystem.getShaderFogColor().clone();
+        var fogShape = RenderSystem.getShaderFogShape();
         try {
-            RenderSystem.setProjectionMatrix(prepared.projection, prepared.projectionType);
-            if (prepared.fog != null) RenderSystem.setShaderFog(prepared.fog);
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+            prepared.fog.apply();
             draw(prepared);
         } catch (RuntimeException e) {
             fail(e);
         } finally {
-            RenderSystem.restoreProjectionMatrix();
-            if (fog != null) RenderSystem.setShaderFog(fog);
+            RenderSystem.setShaderFogStart(fogStart);
+            RenderSystem.setShaderFogEnd(fogEnd);
+            RenderSystem.setShaderFogColor(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
+            RenderSystem.setShaderFogShape(fogShape);
         }
     }
 
@@ -362,78 +355,109 @@ public final class SeamPortalRenderer {
         Agartha.LOGGER.error("Seam portals could not be drawn; Maw seams keep their painted view", e);
     }
 
-    /** One frame's window: its draws with their uniforms already written, and the level's
-     *  projection and fog to draw them with. */
-    private record Prepared(List<Draw> draws, int maxQuads, GpuBufferSlice projection,
-                            com.mojang.blaze3d.ProjectionType projectionType, GpuBufferSlice fog) {
+    /** One frame's window: its draws and the level's matrices and fog to draw them with. */
+    private record Prepared(List<Draw> draws, Matrix4f modelView, Matrix4f projection, Fog fog) {
     }
 
-    private static Prepared prepare(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+    /** The level's fog as it was among the terrain. */
+    private record Fog(float start, float end, float[] color, com.mojang.blaze3d.shaders.FogShape shape) {
+        static Fog capture() {
+            return new Fog(RenderSystem.getShaderFogStart(), RenderSystem.getShaderFogEnd(),
+                    RenderSystem.getShaderFogColor().clone(), RenderSystem.getShaderFogShape());
+        }
+
+        void apply() {
+            RenderSystem.setShaderFogStart(start);
+            RenderSystem.setShaderFogEnd(end);
+            RenderSystem.setShaderFogColor(color[0], color[1], color[2], color[3]);
+            RenderSystem.setShaderFogShape(shape);
+        }
+    }
+
+    private static Prepared prepare(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null || level != indexedLevel) return null;
-        int minY = level.getMinY();
-        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        int minY = level.getMinBuildHeight();
+        Vec3 camera = event.getCamera().getPosition();
         // From below the seam plane no tile faces the camera (the painted face is one-sided too).
         if (camera.y <= minY + SeamTiles.TOP) return null;
 
-        long ticks = level.getOverworldClockTime();
+        long ticks = level.getDayTime();
         Vector4f agarthaColor = SeamSky.agartha(ticks, new Vector4f());
         Vector4f overworldColor = SeamSky.overworld(ticks, new Vector4f());
-        TextureAtlas blocks = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+        TextureAtlas blocks = (TextureAtlas) minecraft.getTextureManager().getTexture(BLOCK_ATLAS);
         TextureAtlasSprite wall = blocks.getSprite(WALL_SPRITE);
         int sectionY = SectionPos.blockToSectionCoord(minY);
+        Frustum frustum = event.getFrustum();
 
-        // Everything that writes GPU memory happens before the pass opens: the command
-        // encoder refuses buffer writes while a render pass is open.
         List<Draw> draws = new ArrayList<>();
-        int maxQuads = 0;
         for (SeamChunk chunk : CHUNKS.values()) {
-            if (!sectionOnScreen(minecraft, chunk.chunkX, sectionY, chunk.chunkZ, minY)) continue;
+            if (!sectionOnScreen(minecraft, frustum, chunk.chunkX, sectionY, chunk.chunkZ, minY)) continue;
             Vector3f offset = new Vector3f(
                     (float) ((chunk.chunkX << 4) - camera.x),
                     (float) (minY - camera.y),
                     (float) ((chunk.chunkZ << 4) - camera.z));
             for (ShaftMesh mesh : chunk.meshes) {
-                Matrix4f shaft = shaftParameters(wall, mesh.light);
-                draws.add(new Draw(mesh, RenderSystem.getDynamicUniforms().writeTransform(
-                        event.getModelViewMatrix(), mesh.agartha ? agarthaColor : overworldColor, offset, shaft)));
-                maxQuads = Math.max(maxQuads, mesh.quads);
+                draws.add(new Draw(mesh, offset, mesh.agartha ? agarthaColor : overworldColor, shaftParameters(wall, mesh.light)));
             }
         }
         if (draws.isEmpty()) return null;
-        return new Prepared(draws, maxQuads, RenderSystem.getProjectionMatrixBuffer(), RenderSystem.getProjectionType(),
-                RenderSystem.getShaderFog());
+        return new Prepared(draws, new Matrix4f(event.getModelViewMatrix()), new Matrix4f(event.getProjectionMatrix()),
+                Fog.capture());
     }
 
     private static void draw(Prepared prepared) {
         Minecraft minecraft = Minecraft.getInstance();
-        TextureAtlas blocks = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-        var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer indexBuffer = indices.getBuffer(prepared.maxQuads * 6);
-        GpuSampler sampler = RenderSystem.getSamplerCache()
-                .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
-        GpuSampler lightmapSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        RenderTarget target = minecraft.getMainRenderTarget();
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "Agartha seam portal",
-                target.getColorTextureView(), OptionalInt.empty(),
-                target.getDepthTextureView(), OptionalDouble.empty())) {
-            pass.setPipeline(PIPELINE);
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setIndexBuffer(indexBuffer, indices.type());
-            pass.bindTexture("Sampler2", blocks.getTextureView(), blocks.getSampler());
-            pass.bindTexture("Sampler3", minecraft.gameRenderer.lightmap(), lightmapSampler);
+        int blocks = minecraft.getTextureManager().getTexture(BLOCK_ATLAS).getId();
+        minecraft.gameRenderer.lightTexture().turnOnLightLayer();
+        int lightmap = RenderSystem.getShaderTexture(2);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.enablePolygonOffset();
+        RenderSystem.polygonOffset(-1.0F, -10.0F);
+        try {
+            shader.setSampler("BlockAtlas", blocks);
+            shader.setSampler("Lightmap", lightmap);
             for (Draw draw : prepared.draws) {
-                AbstractTexture day = panoramas[draw.mesh.agartha ? 0 : 2];
-                AbstractTexture night = panoramas[draw.mesh.agartha ? 1 : 3];
-                pass.setUniform("DynamicTransforms", draw.transform);
-                pass.bindTexture("Sampler0", day.getTextureView(), sampler);
-                pass.bindTexture("Sampler1", night.getTextureView(), sampler);
-                pass.setVertexBuffer(0, draw.mesh.buffer);
-                pass.drawIndexed(0, 0, draw.mesh.quads * 6, 1);
+                int day = panoramas[draw.mesh.agartha ? 0 : 2].id();
+                int night = panoramas[draw.mesh.agartha ? 1 : 3].id();
+                RenderSystem.setShaderColor(draw.color.x, draw.color.y, draw.color.z, draw.color.w);
+                shader.safeGetUniform("ModelOffset").set(draw.offset.x, draw.offset.y, draw.offset.z);
+                shader.safeGetUniform("ShaftParams").set(draw.shaft);
+                shader.setDefaultUniforms(VertexFormat.Mode.QUADS, prepared.modelView, prepared.projection,
+                        minecraft.getWindow());
+                shader.apply();
+                bindPanorama(DAY_UNIT, day, "PanoramaDay");
+                bindPanorama(NIGHT_UNIT, night, "PanoramaNight");
+                draw.mesh.buffer.bind();
+                draw.mesh.buffer.draw();
+                bindPanorama(DAY_UNIT, 0, null);
+                bindPanorama(NIGHT_UNIT, 0, null);
+                shader.clear();
             }
+        } finally {
+            VertexBuffer.unbind();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.polygonOffset(0.0F, 0.0F);
+            RenderSystem.disablePolygonOffset();
+            RenderSystem.enableCull();
+            minecraft.gameRenderer.lightTexture().turnOffLightLayer();
         }
+    }
+
+    /** Binds a cubemap to a texture unit and points the shader's sampler at it; 1.21.1's
+     *  ShaderInstance binds its listed samplers as 2D textures only. */
+    private static void bindPanorama(int unit, int texture, String sampler) {
+        RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
+        GL11.glBindTexture(GL13.GL_TEXTURE_CUBE_MAP, texture);
+        if (sampler != null) {
+            Uniform.uploadInteger(Uniform.glGetUniformLocation(shader.getId(), sampler), unit);
+        }
+        RenderSystem.activeTexture(GL13.GL_TEXTURE0);
     }
 
     /**
@@ -452,13 +476,16 @@ public final class SeamPortalRenderer {
 
     /** Whether the terrain section holding a chunk's seam tiles is being drawn: the portal
      *  must not appear where the painted tiles (and the shaft around them) are not. */
-    private static boolean sectionOnScreen(Minecraft minecraft, int chunkX, int sectionY, int chunkZ, int minY) {
+    private static boolean sectionOnScreen(Minecraft minecraft, Frustum frustum, int chunkX, int sectionY, int chunkZ, int minY) {
         Boolean sodium = SodiumSections.sectionReady(chunkX, sectionY, chunkZ);
         if (sodium != null) return sodium;
-        return minecraft.levelRenderer.isSectionCompiledAndVisible(new BlockPos(chunkX << 4, minY, chunkZ << 4));
+        BlockPos corner = new BlockPos(chunkX << 4, minY, chunkZ << 4);
+        return minecraft.levelRenderer.isSectionCompiled(corner)
+                && frustum.isVisible(new AABB(corner.getX(), corner.getY(), corner.getZ(),
+                        corner.getX() + 16, corner.getY() + 16, corner.getZ() + 16));
     }
 
-    private record Draw(ShaftMesh mesh, GpuBufferSlice transform) {
+    private record Draw(ShaftMesh mesh, Vector3f offset, Vector4f color, Matrix4f shaft) {
     }
 
     /**
@@ -471,11 +498,11 @@ public final class SeamPortalRenderer {
     private static final class ShaftMesh {
         final SeamTiles.Shaft shaft;
         final boolean agartha;
-        final GpuBuffer buffer;
+        final VertexBuffer buffer;
         final int quads;
         float[] light = SeamLight.pack(new int[SeamLight.LAYERS.length]);
 
-        private ShaftMesh(SeamTiles.Shaft shaft, boolean agartha, GpuBuffer buffer, int quads) {
+        private ShaftMesh(SeamTiles.Shaft shaft, boolean agartha, VertexBuffer buffer, int quads) {
             this.shaft = shaft;
             this.agartha = agartha;
             this.buffer = buffer;
@@ -492,7 +519,7 @@ public final class SeamPortalRenderer {
             int top = bottom > PolarMawFeature.SMALL_OPENING_RADIUS
                     ? PolarMawFeature.SMALL_OPENING_RADIUS : shaft.viewRadius();
             topRadius = top;
-            try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(runs.size() * 4 * vertexSize)) {
+            try (ByteBufferBuilder bytes = new ByteBufferBuilder(runs.size() * 4 * vertexSize)) {
                 BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int[] run : runs) {
                     int x0 = run[0], z = run[1], x1 = run[2];
@@ -501,11 +528,11 @@ public final class SeamPortalRenderer {
                     builder.addVertex(x1, SeamTiles.TOP, z + 1).setUv(centreU, centreV).setColor(bottom, topRadius, 0, 255);
                     builder.addVertex(x1, SeamTiles.TOP, z).setUv(centreU, centreV).setColor(bottom, topRadius, 0, 255);
                 }
-                try (MeshData mesh = builder.buildOrThrow()) {
-                    GpuBuffer buffer = RenderSystem.getDevice()
-                            .createBuffer(() -> "Agartha seam portal tiles", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
-                    return new ShaftMesh(shaft, agartha, buffer, runs.size());
-                }
+                VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                buffer.bind();
+                buffer.upload(builder.buildOrThrow());
+                VertexBuffer.unbind();
+                return new ShaftMesh(shaft, agartha, buffer, runs.size());
             }
         }
     }

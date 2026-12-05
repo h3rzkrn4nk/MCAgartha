@@ -19,7 +19,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -70,7 +70,7 @@ final class RecipeTestData {
             case "minecraft:crafting_shapeless" -> collect(recipe.get("ingredients"), found);
             case "minecraft:smithing_transform" -> List.of("template", "base", "addition")
                     .forEach(part -> { if (recipe.has(part)) collect(recipe.get(part), found); });
-            case "minecraft:crafting_transmute" -> List.of("input", "material")
+            case "agartha:crafting_transmute" -> List.of("input", "material")
                     .forEach(part -> { if (recipe.has(part)) collect(recipe.get(part), found); });
             default -> { if (recipe.has("ingredient")) collect(recipe.get("ingredient"), found); }
         }
@@ -80,7 +80,13 @@ final class RecipeTestData {
     private static void collect(JsonElement element, List<String> into) {
         if (element.isJsonPrimitive()) into.add(element.getAsString());
         else if (element.isJsonArray()) element.getAsJsonArray().forEach(e -> collect(e, into));
-        else if (element.isJsonObject()) into.add("{object}" + element); // legacy form: fails decoding
+        else if (element.isJsonObject()) {
+            // 1.21.1 ingredients are objects naming an item or a tag (#tag, as 26.1 writes it).
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("item") && object.size() == 1) into.add(object.get("item").getAsString());
+            else if (object.has("tag") && object.size() == 1) into.add("#" + object.get("tag").getAsString());
+            else into.add("{object}" + element); // anything else is not an ingredient this mod writes
+        }
     }
 
     static String resultId(JsonObject recipe) {
@@ -94,12 +100,12 @@ final class RecipeTestData {
     }
 
     static Optional<Item> item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id));
     }
 
     /** Whether an item tag is defined: by this mod, by vanilla, or by NeoForge's common tags. */
     static boolean itemTagExists(String tag) {
-        Identifier id = Identifier.parse(tag.startsWith("#") ? tag.substring(1) : tag);
+        ResourceLocation id = ResourceLocation.parse(tag.startsWith("#") ? tag.substring(1) : tag);
         String path = "data/" + id.getNamespace() + "/tags/item/" + id.getPath() + ".json";
         return Files.exists(RESOURCES.resolve(path)) || RecipeTestData.class.getClassLoader().getResource(path) != null;
     }
@@ -109,10 +115,10 @@ final class RecipeTestData {
     static RegistryOps<JsonElement> ops() {
         HolderLookup.Provider base = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         HolderLookup.Provider lenient = new HolderLookup.Provider() {
-            @Override public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() { return base.listRegistryKeys(); }
+            @Override public Stream<ResourceKey<? extends Registry<?>>> listRegistries() { return base.listRegistries(); }
 
-            @Override public <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-                return base.<T>lookup(key).map(parent -> new HolderLookup.RegistryLookup.Delegate<T>() {
+            @Override public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+                return base.<T>lookup(key).<HolderLookup.RegistryLookup<T>>map(parent -> new HolderLookup.RegistryLookup.Delegate<T>() {
                     @Override public HolderLookup.RegistryLookup<T> parent() { return parent; }
                     @Override public Optional<HolderSet.Named<T>> get(TagKey<T> tag) {
                         return Optional.of(parent.get(tag).orElseGet(() -> HolderSet.emptyNamed(parent, tag)));

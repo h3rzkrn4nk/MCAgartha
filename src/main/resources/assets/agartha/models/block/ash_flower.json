@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cross","textures":{"cross":"agartha:block/ash_flower"}}
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/ash_flower"
+  },
+  "render_type": "minecraft:cutout"
+}

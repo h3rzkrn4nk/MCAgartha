@@ -3,67 +3,35 @@ package dev.agartha.client.seam;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
 import dev.agartha.client.sky.AgarthaDayCycle;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Optional;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.KeyframeTrackSampler;
-import net.minecraft.world.attribute.EnvironmentAttribute;
-import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.timeline.AttributeTrack;
+import dev.agartha.world.AgarthaTimeline;
+import java.util.OptionalLong;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.Test;
 
-/** The seam's day and night follow the real timelines: vanilla's overworld day and
- *  Agartha's dusk timeline, decoded from their JSON and sampled with vanilla's own code. */
+/** The seam's day and night follow the two skies: vanilla 1.21.1's overworld sky
+ *  brightness and Agartha's dusk timeline (AgarthaTimelineTest checks that against the JSON). */
 class SeamSkyTest {
-    private static final Path RESOURCES = Path.of(System.getProperty("agartha.resources"));
-
-    private static JsonElement track(JsonElement timeline, String attribute) {
-        return timeline.getAsJsonObject().getAsJsonObject("tracks").get(attribute);
-    }
-
-    private static <V> KeyframeTrackSampler<?> sampler(JsonElement timeline, String name, EnvironmentAttribute<V> attribute) {
-        AttributeTrack<V, ?> track = AttributeTrack.createCodec(attribute)
-                .parse(JsonOps.INSTANCE, track(timeline, name)).getOrThrow();
-        assertEquals(24_000, timeline.getAsJsonObject().get("period_ticks").getAsInt(), name + " period");
-        return bake(track, attribute);
-    }
-
-    private static <V, A> KeyframeTrackSampler<A> bake(AttributeTrack<V, A> track, EnvironmentAttribute<V> attribute) {
-        return track.argumentTrack().bakeSampler(Optional.of(24_000), track.modifier().argumentKeyframeLerp(attribute));
-    }
-
-    private static JsonElement overworldDay() throws IOException {
-        try (var in = EnvironmentAttributes.class.getResourceAsStream("/data/minecraft/timeline/day.json")) {
-            assertTrue(in != null, "vanilla day timeline on the classpath");
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-        }
-    }
-
-    private static JsonElement agarthaDusk() throws IOException {
-        return JsonParser.parseString(Files.readString(RESOURCES.resolve("data/agartha/timeline/day_dusk.json")));
-    }
-
-    @Test void overworldNightFollowsVanillaSkyColour() throws IOException {
-        KeyframeTrackSampler<?> sampler = sampler(overworldDay(), "minecraft:visual/sky_color", EnvironmentAttributes.SKY_COLOR);
+    @Test void overworldNightFollowsVanillaSkyColour() {
+        // The overworld dimension type: no fixed time.
+        DimensionType overworld = new DimensionType(OptionalLong.empty(), true, false, false, true, 1.0, true, false,
+                -64, 384, 384, BlockTags.INFINIBURN_OVERWORLD, BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F,
+                new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0));
         for (int tick = 0; tick < 24_000; tick++) {
-            float expected = 1.0F - ARGB.red((Integer) sampler.sample(tick)) / 255.0F;
+            float angle = overworld.timeOfDay(tick);
+            float expected = 1.0F - Mth.clamp(Mth.cos(angle * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             assertEquals(expected, SeamSky.overworldNight(tick), 1.0e-6F, "tick " + tick);
         }
     }
 
-    @Test void agarthaLightFollowsTheDuskTimeline() throws IOException {
-        KeyframeTrackSampler<?> sampler = sampler(agarthaDusk(), "minecraft:gameplay/sky_light_level", EnvironmentAttributes.SKY_LIGHT_LEVEL);
+    @Test void agarthaLightFollowsTheDuskTimeline() {
         for (int tick = 0; tick < 24_000; tick++) {
-            float skyLight = 15.0F * (Float) sampler.sample(tick);
+            float skyLight = 15.0F * AgarthaTimeline.skyLightLevel(tick);
             int darken = (int) (15.0F - skyLight);
             float expected = Math.max(0.30F, 1.0F - Math.clamp(darken / 11.0F, 0.0F, 1.0F));
             assertEquals(expected, SeamSky.agarthaLight(tick), 1.0e-6F, "tick " + tick);
@@ -88,8 +56,7 @@ class SeamSkyTest {
         assertEquals(SeamSky.overworldNight(13_000), SeamSky.overworldNight(13_000 + 24_000L * 3));
     }
 
-    /** No pops: sunset and sunrise blend over many ticks, a tick at a time. The overworld
-     *  sky colour is an 8-bit colour, so it moves in steps of at most 1/255. */
+    /** No pops: sunset and sunrise blend over many ticks, a tick at a time. */
     @Test void changesSmoothly() {
         Vector4f a = new Vector4f(), b = new Vector4f();
         for (int tick = 0; tick < 24_000; tick++) {

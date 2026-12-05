@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "agartha:azurecap_planks"
+    {
+      "item": "agartha:azurecap_planks"
+    }
   ],
   "result": {
     "id": "agartha:azurecap_button"

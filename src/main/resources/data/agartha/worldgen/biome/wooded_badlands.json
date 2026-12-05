@@ -1,27 +1,27 @@
 {
-  "attributes": {
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.badlands"
-      }
-    },
-    "minecraft:gameplay/snow_golem_melts": true,
-    "minecraft:visual/sky_color": "#6eb1ff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon",
+      "agartha:azure_caverns"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon",
-    "agartha:azure_caverns"
-  ],
   "creature_spawn_probability": 0.04,
   "downfall": 0.0,
   "effects": {
-    "foliage_color": "#9e814d",
-    "grass_color": "#90814d",
-    "water_color": "#3f76e4"
+    "foliage_color": 10387789,
+    "grass_color": 9470285,
+    "water_color": 4159204,
+    "sky_color": 7254527,
+    "fog_color": 7045501,
+    "music": {
+      "sound": "minecraft:music.overworld.badlands",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    },
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -82,14 +82,12 @@
       "agartha:filler_wooded_badlands_bonewood_trees",
       "agartha:vanilla_tree_background_wooded_badlands",
       "minecraft:patch_grass_badlands",
-      "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_dead_bush_badlands",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane_badlands",
       "minecraft:patch_pumpkin",
-      "minecraft:patch_cactus_decorated",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_cactus_decorated"
     ],
     [
       "minecraft:freeze_top_layer"

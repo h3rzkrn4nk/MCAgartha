@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
@@ -61,7 +61,7 @@ class LacedVariantsTest {
             JsonObject blocks = variant.getValue().getAsJsonObject().getAsJsonObject("blocks");
             for (String kind : KINDS) {
                 String n = blocks.get(kind).getAsString();
-                Identifier id = Identifier.fromNamespaceAndPath("agartha", n);
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("agartha", n);
                 if (!BuiltInRegistries.BLOCK.containsKey(id)) problems.add("block " + n);
                 if (!BuiltInRegistries.ITEM.containsKey(id)) problems.add("item " + n);
                 for (Path p : List.of(ASSETS.resolve("blockstates/" + n + ".json"), ASSETS.resolve("items/" + n + ".json"),
@@ -89,7 +89,8 @@ class LacedVariantsTest {
                 boolean glows = false;
                 for (JsonElement e : model.getAsJsonArray("elements")) {
                     JsonObject element = e.getAsJsonObject();
-                    if (element.has("light_emission") && element.get("light_emission").getAsInt() == 15) glows = true;
+                    if (element.has("neoforge_data") && element.getAsJsonObject("neoforge_data").has("block_light")
+                            && element.getAsJsonObject("neoforge_data").get("block_light").getAsInt() == 15) glows = true;
                 }
                 if (!glows) problems.add(n + " has no emissive layer");
                 for (Map.Entry<String, JsonElement> t : model.getAsJsonObject("textures").entrySet()) {
@@ -136,7 +137,7 @@ class LacedVariantsTest {
     @Test void everyLacedBlockDropsItselfWithSilkTouch() throws IOException {
         List<String> problems = new ArrayList<>();
         int checked = 0;
-        for (Identifier id : BuiltInRegistries.BLOCK.keySet()) {
+        for (ResourceLocation id : BuiltInRegistries.BLOCK.keySet()) {
             String n = id.getPath();
             if (!id.getNamespace().equals("agartha") || !n.contains("_laced_") || n.startsWith("potted_")) continue;
             checked++;
@@ -214,24 +215,24 @@ class LacedVariantsTest {
         RandomSource random = RandomSource.create(4);
         Set<String> seen = new HashSet<>();
         for (String shape : LacedVariants.VANILLA_SHAPES.keySet()) {
-            var plain = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace(shape));
+            var plain = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace(shape));
             for (int i = 0; i < 200; i++) {
                 var chosen = LacedVariants.vanillaTree(plain, "forest", random);
                 if (chosen != plain) {
-                    seen.add(chosen.identifier().getPath());
-                    assertTrue(Files.exists(DATA.resolve("worldgen/configured_feature/" + chosen.identifier().getPath() + ".json")), chosen.toString());
+                    seen.add(chosen.location().getPath());
+                    assertTrue(Files.exists(DATA.resolve("worldgen/configured_feature/" + chosen.location().getPath() + ".json")), chosen.toString());
                 }
             }
         }
         assertEquals(LacedVariants.VANILLA_SHAPES.size() * 2, seen.size(), "every shape in both colours: " + seen);
-        var other = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace("azalea_tree"));
+        var other = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace("azalea_tree"));
         for (int i = 0; i < 50; i++) assertEquals(other, LacedVariants.vanillaTree(other, "forest", random));
-        var mire = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha", "glassroot_tree"));
+        var mire = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("agartha", "glassroot_tree"));
         for (int i = 0; i < 50; i++) assertEquals(mire, LacedVariants.habitatTree("glassroot", "volcano", random, mire));
         for (String family : LacedVariants.FAMILIES) {
-            var plain = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath("agartha", family + "_tree"));
+            var plain = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("agartha", family + "_tree"));
             Set<String> got = new HashSet<>();
-            for (int i = 0; i < 400; i++) got.add(LacedVariants.habitatTree(family, "forest", random, plain).identifier().getPath());
+            for (int i = 0; i < 400; i++) got.add(LacedVariants.habitatTree(family, "forest", random, plain).location().getPath());
             assertEquals(Set.of(family + "_tree", "vael_laced_" + family + "_tree", "amber_laced_" + family + "_tree"), got, family);
         }
     }

@@ -4,7 +4,9 @@
   "cookingtime": 200,
   "experience": 1.0,
   "group": "vael_ingot",
-  "ingredient": "#agartha:vael_ores",
+  "ingredient": {
+    "tag": "agartha:vael_ores"
+  },
   "result": {
     "id": "agartha:vael_ingot"
   }

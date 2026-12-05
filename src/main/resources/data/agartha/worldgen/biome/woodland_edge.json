@@ -3,22 +3,19 @@
   "temperature": 0.18,
   "downfall": 0.8,
   "temperature_modifier": "none",
-  "attributes": {
-    "minecraft:visual/sky_color": "#609c66",
-    "minecraft:visual/fog_color": "#a6bf88",
-    "minecraft:visual/water_fog_color": "#38695b",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.forest"
-      }
-    }
-  },
   "effects": {
-    "water_color": "#437f73",
-    "foliage_color": "#68a35b",
-    "grass_color": "#8eb562"
+    "water_color": 4423539,
+    "foliage_color": 6857563,
+    "grass_color": 9352546,
+    "sky_color": 6331494,
+    "fog_color": 10928008,
+    "water_fog_color": 3696987,
+    "music": {
+      "sound": "minecraft:music.overworld.forest",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
   },
   "spawners": {
     "ambient": [],
@@ -31,10 +28,12 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": [
-    "agartha:surface_caves",
-    "agartha:azure_caverns"
-  ],
+  "carvers": {
+    "air": [
+      "agartha:surface_caves",
+      "agartha:azure_caverns"
+    ]
+  },
   "features": [
     [],
     [
@@ -59,7 +58,6 @@
     ],
     [
       "minecraft:patch_large_fern",
-      "minecraft:patch_bush",
       "minecraft:flower_default",
       "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",

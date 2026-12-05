@@ -2,7 +2,7 @@ package dev.agartha.world;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class LowlandWaterFeature extends Feature<NoneFeatureConfiguration> {
     private static final int WATERLINE = 105; // first air block; vanilla water occupies Y <= 104
     private static final TagKey<Biome> COMPATIBLE = TagKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath("agartha", "has_surface_water"));
+            ResourceLocation.fromNamespaceAndPath("agartha", "has_surface_water"));
 
     public LowlandWaterFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -35,9 +35,9 @@ public final class LowlandWaterFeature extends Feature<NoneFeatureConfiguration>
                 if (floor < WATERLINE - 6 || floor >= WATERLINE) continue;
                 pos.setY(floor - 1);
                 if (!level.getBlockState(pos).isFaceSturdy(level,pos,net.minecraft.core.Direction.UP)) continue;
-                boolean wetland = level.getBiome(pos).is(Identifier.fromNamespaceAndPath("agartha", "sadistic_swamp"));
+                boolean wetland = level.getBiome(pos).is(ResourceLocation.fromNamespaceAndPath("agartha", "sadistic_swamp"));
                 // Seal the river bed; the density roof guard keeps cave chambers below it.
-                boolean sandy = level.getBiome(pos).is(Identifier.fromNamespaceAndPath("agartha", "tropics"));
+                boolean sandy = level.getBiome(pos).is(ResourceLocation.fromNamespaceAndPath("agartha", "tropics"));
                 level.setBlock(pos, wetland ? Blocks.MUD.defaultBlockState()
                         : sandy ? Blocks.SAND.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 2);
                 for (int y = floor; y < WATERLINE; y++) {

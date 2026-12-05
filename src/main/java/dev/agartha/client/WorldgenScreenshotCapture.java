@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.CloudStatus;
@@ -16,16 +15,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -41,7 +41,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Opt-in client driver for tools/sample_screenshots.py. */
 final class WorldgenScreenshotCapture {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
-            Registries.DIMENSION, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
     private final Path job;
     private final long seed;
     private final long settleNanos;
@@ -106,8 +106,8 @@ final class WorldgenScreenshotCapture {
             client.options.hideGui = true;
             client.options.pauseOnLostFocus = false;
             client.options.cloudStatus().set(CloudStatus.OFF);
-            var settings = new LevelSettings("Agartha Screenshot Survey", GameType.SPECTATOR,
-                    LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT);
+                var settings = new LevelSettings("Agartha Screenshot Survey", GameType.SPECTATOR, false,
+                    Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             client.createWorldOpenFlows().createFreshLevel("survey", settings, new WorldOptions(seed, true, false),
                     WorldPresets::createNormalWorldDimensions, client.screen);
             return;
@@ -143,14 +143,12 @@ final class WorldgenScreenshotCapture {
                         Agartha.LOGGER.info("No nearby {} for screenshot seed {}", next.biome(), seed);
                         continue;
                     }
-                    var clock = level.dimensionType().defaultClock().orElseThrow();
-                    server.clockManager().setPaused(clock, true);
-                    server.clockManager().setTotalTicks(clock, next.time());
+                    server.overworld().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+                    // Other dimensions use DerivedLevelData: setDayTime there is a no-op.
+                    server.overworld().setDayTime(next.time());
                     level.resetWeatherCycle();
-                    if (!player.teleportTo(level, position.getX() + 0.5, position.getY(), position.getZ() + 0.5,
-                            Set.of(), next.yaw(), next.pitch(), true)) {
-                        throw new IllegalStateException("Could not teleport to " + next.biome());
-                    }
+                    player.teleportTo(level, position.getX() + 0.5, position.getY(), position.getZ() + 0.5,
+                            next.yaw(), next.pitch());
                     Agartha.LOGGER.info("Preparing screenshot {} at {} (clock {})", next.name(), position, next.time());
                     client.execute(() -> {
                         camera = position;
@@ -173,7 +171,7 @@ final class WorldgenScreenshotCapture {
 
     private static BlockPos position(ServerLevel level, Shot shot) {
         if (shot.isMaw()) return mawSeamView(level, shot);
-        var key = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, shot.biome()));
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, shot.biome()));
         var origin = new BlockPos(shot.x(), 192, shot.z());
         var biomeSource = level.getChunkSource().getGenerator().getBiomeSource();
         var sampler = level.getChunkSource().randomState().sampler();
@@ -206,11 +204,11 @@ final class WorldgenScreenshotCapture {
         if (site != null) candidates.add(site);
         for (BlockPos centre : candidates) {
             level.getChunk(centre.getX() >> 4, centre.getZ() >> 4); // generates the Maw
-            BlockPos seam = new BlockPos(centre.getX(), level.getMinY(), centre.getZ());
+            BlockPos seam = new BlockPos(centre.getX(), level.getMinBuildHeight(), centre.getZ());
             if (level.getBlockState(seam).getBlock() instanceof dev.agartha.registry.MawSkyViewBlock) {
                 return seam.above(shot.elevation());
             }
-            Agartha.LOGGER.info("No seam at Maw candidate {} in {}", centre, level.dimension().identifier());
+            Agartha.LOGGER.info("No seam at Maw candidate {} in {}", centre, level.dimension().location());
         }
         return null;
     }
@@ -250,18 +248,14 @@ final class WorldgenScreenshotCapture {
         if (now - readySince < settleNanos) return;
         saving = true;
         Path destination = job.resolve(shot.name() + ".png");
-        Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
-            try (image) {
-                image.writeToFile(destination);
-            } catch (IOException e) {
-                throw new IllegalStateException("Could not save " + destination, e);
-            }
-            Agartha.LOGGER.info("Captured {}", destination.getFileName());
-            client.execute(() -> {
-                shot = null;
-                saving = false;
-            });
-        });
+        try (var image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+            image.writeToFile(destination);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not save " + destination, e);
+        }
+        Agartha.LOGGER.info("Captured {}", destination.getFileName());
+        shot = null;
+        saving = false;
     }
 
     private boolean terrainReady(Minecraft client) {
@@ -277,13 +271,7 @@ final class WorldgenScreenshotCapture {
             }
         }
         if (client.levelRenderer.countRenderedSections() == 0) return false;
-        if (sodium) return client.levelRenderer.hasRenderedAllSections();
-        // Vanilla's global queue also contains translucency resort jobs. Those can
-        // keep running after the visible terrain meshes have already been built.
-        for (var section : client.levelRenderer.getVisibleSections()) {
-            if (section.hasAllNeighbors() && section.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return false;
-        }
-        return true;
+        return client.levelRenderer.hasRenderedAllSections();
     }
 
     private boolean distantTerrainReady(long now) {

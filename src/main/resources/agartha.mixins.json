@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "dev.agartha.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
     "ChunkMapProfilerMixin",
@@ -12,10 +12,11 @@
     "ChunkGeneratorStructureStateMixin",
     "ChunkGeneratorDecorationStepMixin",
     "ConfiguredFeatureVegetationMixin",
-    "PlacedFeatureLeylineMixin"
+    "PlacedFeatureLeylineMixin",
+    "LevelSkyDarkenMixin"
   ],
   "client": [
-    "client.DebugEntryLightMixin",
+    "client.DebugScreenLightMixin",
     "client.IrisCelestialUniformsMixin",
     "client.IrisDistantHorizonsDefinesMixin",
     "client.IrisBiomeFogColorMixin",
@@ -23,7 +24,7 @@
     "client.IrisNightFogMixin",
     "client.IrisOreMaterialsMixin",
     "client.IrisSkyCompositeMixin",
-    "client.CustomSkyboxWithoutVanillaSkyMixin",
+    "client.ClientLevelSkyDarkenMixin",
     "client.ClientChunkCacheProfilerMixin",
     "client.SectionCompilerProfilerMixin",
     "client.SeamPortalLevelEndMixin"
