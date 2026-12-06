@@ -38,6 +38,9 @@ public final class GuardianFight {
     /** Telegraph looks; each attack reads differently. */
     private enum Style { ASTRAL, SENTINEL, REFLECTION, WATER, COLLAPSE }
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
+    /** After the intro the Guardian holds still this long before its first attack (3 s). */
+    static final int START_GRACE=60;
+    private int graceTicks=START_GRACE;
     private final UUID owner;
     private final BlockPos origin;
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(),
@@ -116,6 +119,38 @@ public final class GuardianFight {
         return limitPhaseDamage(phase, guardian.getHealth(), amount);
     }
 
+    private int lastDeflect=-100;
+
+    /** A hit while guarded: sparks where it landed, a shell flash around the Guardian and a dull clang. */
+    public void deflected(net.minecraft.world.damagesource.DamageSource source) {
+        if(level==null || guardian==null || age-lastDeflect<4) return;
+        lastDeflect=age;
+        net.minecraft.world.phys.Vec3 from=source.getSourcePosition();
+        double gx=guardian.getX(),gy=guardian.getY()+1.4,gz=guardian.getZ();
+        double hx=gx,hz=gz;
+        if(from!=null) {
+            double dx=from.x-gx,dz=from.z-gz,len=Math.max(.01,Math.hypot(dx,dz));
+            hx=gx+dx/len*1.1; hz=gz+dz/len*1.1;
+        }
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,hx,gy,hz,18,.15,.35,.15,.25);
+        for(int i=0;i<16;i++) {
+            double a=i*Math.PI/8;
+            level.sendParticles(ParticleTypes.END_ROD,gx+Math.cos(a)*1.3,gy+(i%2)*.8-.2,gz+Math.sin(a)*1.3,1,0,0,0,0);
+        }
+        level.playSound(null,hx,gy,hz,net.minecraft.sounds.SoundEvents.ANVIL_LAND,net.minecraft.sounds.SoundSource.HOSTILE,.5F,1.8F);
+    }
+
+    /** A hit that hurt: a burst from the core, damage hearts scaled to the damage, and a crack. */
+    public void wounded(float amount) {
+        if(level==null || guardian==null) return;
+        double x=guardian.getX(),y=guardian.getY()+1.6,z=guardian.getZ();
+        level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,x,y,z,Math.clamp(Math.round(amount/2),2,12),.4,.4,.4,.2);
+        level.sendParticles(ParticleTypes.CRIT,x,y,z,24,.4,.5,.4,.4);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,x,y,z,10,.3,.3,.3,.08);
+        level.playSound(null,x,y,z,net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE,net.minecraft.sounds.SoundSource.HOSTILE,1.6F,.8F);
+        level.playSound(null,x,y,z,net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,net.minecraft.sounds.SoundSource.PLAYERS,1F,.9F);
+    }
+
     public String phase() { return phase; }
     /** Texture phase 1–4, sent to the owner's client in the dream state. */
     public int visualPhase() { return visualPhase(phase,age); }
@@ -154,7 +189,8 @@ public final class GuardianFight {
         mob.setCustomNameVisible(false);
         mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(MAX_HEALTH);
         mob.setHealth(phaseHealth(phase));
-        mob.setInvulnerable(FINAL.equals(phase)||dodgeGated(phase));
+        // Never flagged invulnerable: guarded hits must reach the damage event so they can be deflected visibly.
+        mob.setInvulnerable(false);
         if (!level.addFreshEntity(mob)) return false;
         guardian = mob;
         guardianId = mob.getUUID();
@@ -198,11 +234,20 @@ public final class GuardianFight {
             return outcome = "guardian_lost";
         }
         if (guardian.isRemoved()) return outcome = "guardian_lost";
+        // The Guardian never burns: not from the floor fire, fire-aspect blades or flame arrows.
+        if(guardian.getRemainingFireTicks()>0 || guardian.isOnFire()) guardian.clearFire();
+        if(graceTicks>0) {
+            // A short calm after the intro: the Guardian only turns to watch, the floor timer does not run.
+            graceTicks--;
+            face(player.getX(),player.getZ());
+            syncAppearance();
+            bar.setProgress(Math.max(0, Math.min(1, guardian.getHealth() / guardian.getMaxHealth())));
+            return outcome;
+        }
         age++;
         if(FINAL.equals(phase)) holdCenter(player);
         else if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player,25);
         if(!platforms.isEmpty() && ++platformAge>=PLATFORM_LIFETIME) clearPlatforms();
-        if(age%20==0 && DreamEncounterManager.visualEffectsEnabled(player)) floorFog(player);
         syncAppearance();
         updateVulnerability(player);
         bar.setProgress(Math.max(0, Math.min(1, guardian.getHealth() / guardian.getMaxHealth())));
@@ -215,17 +260,19 @@ public final class GuardianFight {
 
     private void updateVulnerability(ServerPlayer player) {
         if(!dodgeGated(phase) || vulnerabilityTicks<=0) return;
+        // An exposed core glows in the Guardian's chest for the whole window.
+        if(vulnerabilityTicks%3==0)
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,guardian.getX(),guardian.getY()+1.7,guardian.getZ(),5,.25,.3,.25,.02);
         vulnerabilityTicks--;
         if(vulnerabilityTicks==0 && !exposureHit) {
             vulnerabilityTicks=40;
-            player.sendSystemMessage(Component.literal("The core remains exposed — land one strike!"),true);
             return;
         }
         if(vulnerabilityTicks==0) {
             phaseDodges=0;
             rollDodgeRequirement();
-            guardian.setInvulnerable(true);
-            player.sendSystemMessage(Component.literal("The Guardian recovers its guard!"),true);
+            sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,1.6F,1.4F);
+            level.sendParticles(ParticleTypes.END_ROD,guardian.getX(),guardian.getY()+1.4,guardian.getZ(),40,.9,1.2,.9,.08);
         }
     }
 
@@ -237,9 +284,9 @@ public final class GuardianFight {
         vulnerabilityTicks=PHASE_EXPOSURE_TICKS;
         exposureHit=false;
         guardian.setDeltaMovement(0,0,0);
-        guardian.setInvulnerable(false);
+        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE,2F,.5F);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,guardian.getX(),guardian.getY()+1.6,guardian.getZ(),40,.5,.6,.5,.12);
         if(ASTRAL.equals(phase)) makeVulnerabilityPlatform();
-        player.sendSystemMessage(Component.literal("The Guardian staggers! Strike while its core is exposed!"),true);
     }
 
     private void repelPlayer(ServerPlayer player) {
@@ -266,19 +313,17 @@ public final class GuardianFight {
         if(overdue && age%40==0) {
             player.hurtServer(level,level.damageSources().magic(),4.5F*DAMAGE_SCALE);
             if(level==null || player.level()!=level) return;
-            player.sendSystemMessage(Component.literal("The astral floor burns — reach a glass platform!"),true);
         }
         // Halfway to the burn, embers appear all over the floor; then the whole floor ignites.
         if(!overdue && ticksWithoutPlatform>PLATFORM_GRACE/2 && age%3==0
                 && DreamEncounterManager.visualEffectsEnabled(player)) floorEmbers();
+        if(needsRescuePlatform(floorBurning,vulnerabilityTicks,nearestPlatform(player))) addPlatformsNear(player);
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         int cycle = age % ASTRAL_CYCLE;
         if (cycle == 1) {
             if(platforms.isEmpty()) makePlatforms(player);
             currentCount=1+level.getRandom().nextInt(3);
             placeCurrents(player.getX(),player.getZ(),currentCount,level.getRandom(),currents);
-            player.sendSystemMessage(Component.literal(currentCount==1 ? "Astral current gathers beneath you — move away!"
-                    : currentCount+" astral currents gather — leave every circle!"), true);
             cast(player.getX(),player.getZ());
         }
         if (cycle > 0 && cycle <= ASTRAL_TELEGRAPH)
@@ -296,7 +341,6 @@ public final class GuardianFight {
             }
             if(!hit) {
                 dodges++;
-                player.sendSystemMessage(Component.literal("Current avoided: " + (phaseDodges+1) + "/"+requiredDodges), true);
                 countDodge(player);
             }
         }
@@ -309,12 +353,9 @@ public final class GuardianFight {
     private void forms(ServerPlayer player) {
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         int form = (age / 180) % 3, cycle = age % FORMS_CYCLE;
-        String name = form == 0 ? "Sentinel" : form == 1 ? "Reflection" : "Collapsing water";
-        if (age % 180 == 1) player.sendSystemMessage(Component.literal("Guardian form: " + name), true);
         Style style = form == 0 ? Style.SENTINEL : form == 1 ? Style.REFLECTION : Style.WATER;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
-            player.sendSystemMessage(Component.literal(name + (form == 0 ? " winds up — keep your distance!" : form == 1 ? " aims at your position — move!" : " gathers water — leave the ring!")), true);
             cast(markedX, markedZ);
         }
         if (cycle > 0 && cycle <= FORMS_TELEGRAPH)
@@ -338,7 +379,6 @@ public final class GuardianFight {
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
-            player.sendSystemMessage(Component.literal("The threshold contracts — dodge, then strike the exposed core!"), true);
             cast(markedX, markedZ);
         }
         if (cycle > 0 && cycle <= TELEGRAPH) telegraph(Style.COLLAPSE, markedX, markedZ, 4, cycle, TELEGRAPH);
@@ -364,12 +404,6 @@ public final class GuardianFight {
 
     static boolean platformOverdue(int ticks) { return ticks>PLATFORM_GRACE; }
 
-    private void floorFog(ServerPlayer player) {
-        // Keep the dense layer at ankle height so attack telegraphs stay readable.
-        level.sendParticles(ParticleTypes.CLOUD,player.getX(),origin.getY()-.35,player.getZ(),
-            24,10,.22,10,.002);
-    }
-
     private void floorEmbers() {
         for(int i=0;i<12;i++) {
             double angle=level.getRandom().nextDouble()*Math.PI*2;
@@ -386,6 +420,8 @@ public final class GuardianFight {
             if(x*x+z*z>FLOOR_FIRE_RADIUS*FLOOR_FIRE_RADIUS) continue;
             BlockPos pos=origin.offset(x,1,z);
             if(!level.isEmptyBlock(pos)) continue;
+            // Keep a ring of floor free of flames around the Guardian's feet.
+            if(guardian!=null && Math.hypot(pos.getX()+.5-guardian.getX(),pos.getZ()+.5-guardian.getZ())<2.5) continue;
             level.setBlock(pos,fire,DreamArena.SCRIPTED_FLAGS);
             floorFire.add(pos);
         }
@@ -422,8 +458,26 @@ public final class GuardianFight {
 
     private void makePlatforms(ServerPlayer player) {
         clearPlatforms();
+        addPlatformsNear(player);
+    }
+
+    /** Distance from the player to the nearest platform block, or infinity without platforms. */
+    private double nearestPlatform(ServerPlayer player) {
+        double best=Double.POSITIVE_INFINITY;
+        for(BlockPos pos:platforms) best=Math.min(best,Math.hypot(pos.getX()+.5-player.getX(),pos.getZ()+.5-player.getZ()));
+        return best;
+    }
+
+    /** While the core is exposed on a burning floor, the player still needs a platform within reach. */
+    static boolean needsRescuePlatform(boolean floorBurning,int vulnerabilityTicks,double nearestPlatform) {
+        return floorBurning && vulnerabilityTicks>0 && nearestPlatform>RESCUE_PLATFORM_REACH;
+    }
+    static final double RESCUE_PLATFORM_REACH=8;
+
+    /** Adds two 3×3 glass platforms 4–8 blocks from the player, keeping any existing ones. */
+    private void addPlatformsNear(ServerPlayer player) {
         platformAge=0;
-        // Three nearby choices remain reachable even after a current carries the player outward.
+        // Nearby choices remain reachable even after a current carries the player outward. remain reachable even after a current carries the player outward.
         for(int attempt=0,placed=0;attempt<12 && placed<2;attempt++) {
             double angle=level.getRandom().nextDouble()*Math.PI*2;
             double distance=4+level.getRandom().nextDouble()*4;
@@ -634,9 +688,6 @@ public final class GuardianFight {
     private void announce(ServerPlayer player) {
         bar.setName(Component.literal("Guardian of the Threshold — " + phase.replace('_', ' ')));
         bar.setProgress(phaseHealth(phase) / MAX_HEALTH);
-        player.sendSystemMessage(Component.literal("Guardian phase: " + phase.replace('_', ' ')
-                + " — evade "+minimumDodges(phase)+"–"+maximumDodges(phase)+" attacks to expose its core."
-                + (ASTRAL.equals(phase) ? " Visit glass platforms to resist the floor and currents." : "")));
     }
 
     public void cleanup(ServerLevel level) {

@@ -614,6 +614,7 @@ public final class DreamTrials implements AutoCloseable {
         p.setSprinting(false);
         ensureActors(p);
         p.setAirSupply(p.getMaxAirSupply());
+        if(waterSunk(y)) return "You sank out of the dream's ocean.";
         if(waterOutside(x,y,z)) return "You drifted beyond the silver current.";
         if(touchingWaterPocket(x,y,z)) return "The hollow pocket swallowed your breath.";
         if(waterPortalGoal(waterPhase,x,y,z)) return "success";
@@ -625,17 +626,19 @@ public final class DreamTrials implements AutoCloseable {
         double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed);
         if(waterPhase==1) {
             descentTicks++;
-            if(y<=-25 && descentTicks>=80) waterPhase=2;
+            // No hidden depth requirement: the shallow routes must reach an open portal too.
+            if(descentTicks>=80) waterPhase=2;
         } else if(waterPhase==2 && z>=WATER_RELEASE_Z && y<=-2) waterPhase=3;
         double drift=waterPhase==1 ? -WATER_DESCENT_PULL : waterVerticalHold(y)*.3;
         p.setDeltaMovement(waterSwimVelocity(p.getDeltaMovement(),input,p.getYRot(),p.getXRot(),lateral,drift));
         p.hurtMarked=true;
-        if(waterPhase==3) {
-            if(visualEffects && ticks%5==0 && z>WATER_GOAL_Z-18)
-                p.level().sendParticles(ParticleTypes.REVERSE_PORTAL,origin.getX()+.5,origin.getY()+DreamArena.WATER_PORTAL_Y,
-                        origin.getZ()+WATER_GOAL_Z,8,1.2,2.2,.3,.01);
-            if(waterPortalGoal(waterPhase,x,y,z)) return "success";
+        // The aperture always swirls when you are near, and brightens once it will take you.
+        if(ticks%4==0 && z>WATER_GOAL_Z-48) {
+            double px=origin.getX()+.5,py=origin.getY()+DreamArena.WATER_PORTAL_Y+.5,pz=origin.getZ()+WATER_GOAL_Z+.5;
+            p.level().sendParticles(ParticleTypes.REVERSE_PORTAL,px,py,pz,waterPhase==3 ? 16 : 8,1.1,2.3,.3,.02);
+            if(waterPhase==3) p.level().sendParticles(ParticleTypes.END_ROD,px,py,pz,4,1.1,2.3,.2,.01);
         }
+        if(waterPhase==3 && waterPortalGoal(waterPhase,x,y,z)) return "success";
         if(ticks%45==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_SWIM,.9F,.6F);
         if(ticks%100==0) sound(p.level(),p.blockPosition(),SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS,1.1F,.7F);
         if(waterPhase==1 && ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_DROWN,.6F,.8F);
@@ -648,13 +651,13 @@ public final class DreamTrials implements AutoCloseable {
                         for(int point=0;point<8;point++) {
                             double angle=point*Math.PI/4;
                             p.level().sendParticles(ParticleTypes.BUBBLE,
-                                    origin.getX()+pocket[0]+.5+Math.cos(angle)*(DreamArena.WATER_POCKET_RADIUS+.1),
+                                    origin.getX()+pocket[0]+.5+Math.cos(angle)*(pocket[3]+.1),
                                     origin.getY()+pocket[1]+.5,
-                                    origin.getZ()+pocket[2]+.5+Math.sin(angle)*(DreamArena.WATER_POCKET_RADIUS+.1),4,.04,.04,.04,.01);
+                                    origin.getZ()+pocket[2]+.5+Math.sin(angle)*(pocket[3]+.1),4,.04,.04,.04,.01);
                         }
                         for(int side:new int[]{-1,1})
                             p.level().sendParticles(ParticleTypes.BUBBLE,origin.getX()+pocket[0]+.5,
-                                    origin.getY()+pocket[1]+.5+side*(DreamArena.WATER_POCKET_RADIUS+.1),origin.getZ()+pocket[2]+.5,4,.04,.04,.04,.01);
+                                    origin.getY()+pocket[1]+.5+side*(pocket[3]+.1),origin.getZ()+pocket[2]+.5,4,.04,.04,.04,.01);
                     }
                 }
                 p.level().sendParticles(ParticleTypes.BUBBLE,p.getX()+Math.signum(lateral)*2,p.getY(),p.getZ(),8,1,1,2,.04);
@@ -668,11 +671,13 @@ public final class DreamTrials implements AutoCloseable {
     }
     static boolean waterOutside(double x,double y,double z) {
         return Math.abs(x)>DreamArena.WATER_HALF_WIDTH-.5 || z< -11.5
-            || z>DreamArena.WATER_END_Z-.5 || y<DreamArena.WATER_BOTTOM_Y+.5;
+            || z>DreamArena.WATER_END_Z-.5;
     }
+    /** The ocean has no floor: past its bottom you fall out, and a few blocks below that the dream ends. */
+    static boolean waterSunk(double y) { return y<DreamArena.WATER_BOTTOM_Y-3; }
     static boolean waterSurfaceFailure(double y,boolean dived) { return dived && y>=0; }
     /** Outer reach of a pocket's barrier shell from the pocket's block center, plus a small margin. */
-    static final double WATER_POCKET_CONTACT=DreamArena.WATER_POCKET_RADIUS+.75;
+    static final double WATER_POCKET_CONTACT_MARGIN=.75;
     /**
      * The swimmer's whole body (feet at y, 1.8 tall, .6 wide) against the pocket's outer surface, so
      * touching a bubble from any side, including standing on top of it, ends the trial at once.
@@ -681,7 +686,7 @@ public final class DreamTrials implements AutoCloseable {
         for(int[] pocket:DreamArena.WATER_POCKETS) {
             double cy=pocket[1]+.5;
             double nx=Math.clamp(pocket[0],x-.3,x+.3),ny=Math.clamp(cy,y,y+1.8),nz=Math.clamp(pocket[2],z-.3,z+.3);
-            if(square(nx-pocket[0])+square(ny-cy)+square(nz-pocket[2])<=square(WATER_POCKET_CONTACT)) return true;
+            if(square(nx-pocket[0])+square(ny-cy)+square(nz-pocket[2])<=square(pocket[3]+WATER_POCKET_CONTACT_MARGIN)) return true;
         }
         return false;
     }

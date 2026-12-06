@@ -8,7 +8,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
 
 - [ ] `./gradlew build` passes with Java 25, all tests green.
 - [ ] Headless dream validation passes: `python3 tools/validate_seed.py 12345 dreams --label snapshot` reports `passed: true`.
-- [ ] Note the water arena build time from that report (`water_build_intro_clear_ms`, about 2.7 s at 1.0.3.1). A large jump means the pocket layout regressed.
+- [ ] Note the water arena build time from that report (`water_build_intro_clear_ms`, about 4.5 s at 1.0.3.2). A large jump means the pocket layout regressed.
 - [ ] The packaged jar loads in a clean NeoForge 26.1.2.129 instance with only GeckoLib 5.5.2 installed.
 
 ## 2. Trials (one run each, normal effects on)
@@ -27,10 +27,16 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] touching a bubble ends the attempt at once
   - [ ] there are no figures below you
   - [ ] the current is noticeable but always beatable
+  - [ ] bubbles come in different sizes, and their tops look clean, without stepped water faces
+  - [ ] each path starts at its own point and crosses another at most twice
+  - [ ] the portal is visible from a distance and opens when reached by any of the three portal paths
+  - [ ] sinking out of the bottom of the ocean ends the attempt
 - [ ] Each trial's failure messages read correctly and return you safely home.
 
 ## 3. Guardian fight
 
+- [ ] The arena has no pillars. After the intro there are about 3 seconds before the first attack.
+- [ ] The Guardian never catches fire: not from the burning floor, a fire-aspect blade or flame arrows.
 - [ ] Boss bar shows the Guardian textures, with **no** text under or behind it (also with Jade installed).
 - [ ] **Astral phase:**
   - [ ] 1–3 currents per volley, each telegraphed (outer ring, growing inner ring, rising blue flames)
@@ -39,6 +45,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] the burning floor has no smoke and clears when you reach a platform
 - [ ] **Forms phase:** Sentinel, Reflection and Collapsing water each have their own wind-up and release effects, and the Guardian swings its arm when casting.
 - [ ] **Collapsing threshold:** the Guardian stays in the center and turns toward you. The safe ring shrinks; outside it you burn and are pulled inward, never pushed out.
+- [ ] Hit feedback: a hit while guarded shows sparks, a light shell and a clang and does no damage. A hit while the core is exposed (blue flames in its chest) flashes red with damage hearts and a crack. Spell projectiles behave the same way.
 - [ ] Defeat says "You were unable to overcome the threshold." and returns you alive.
 - [ ] Victory gives exactly one Astral Core and opens the faction choice. Reconnecting does not give a second Core.
 - [ ] Rough balance: a player in iron gear with food can win in a few attempts (see the [TODO](../planning/TODO.md)).

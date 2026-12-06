@@ -449,9 +449,16 @@ public final class DreamEncounterManager {
         for(var entry:SESSIONS.entrySet()) {
             Session s=entry.getValue();
             if(s.fight!=null && s.fight.owns(e.getEntity())) {
+                // Burning never hurts the Guardian (fire aspect, flame arrows, the floor fire).
+                if(e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+                    e.setCanceled(true); e.getEntity().clearFire(); return;
+                }
                 Entity attacker=e.getSource().getEntity();
-                if(attacker==null || !attacker.getUUID().equals(entry.getKey())) e.setCanceled(true);
-                else e.setAmount(s.fight.limitedDamage(e.getEntity(),e.getAmount()));
+                if(attacker==null || !attacker.getUUID().equals(entry.getKey())) { e.setCanceled(true); return; }
+                float amount=s.fight.limitedDamage(e.getEntity(),e.getAmount());
+                // Guarded hits are refused visibly; real hits get a clear impact and the red flash.
+                if(amount<=0) { e.setCanceled(true); s.fight.deflected(e.getSource()); }
+                else { e.setAmount(amount); s.fight.wounded(amount); }
                 return;
             }
         }

@@ -81,7 +81,7 @@ public final class DreamPrototypeValidation {
                             .is(FluidTags.WATER))
                         throw new IllegalStateException("Water route markers obstruct the portal aperture");
                     for(int[] pocket:DreamArena.WATER_POCKETS) {
-                        int edge=pocket[0]+DreamArena.WATER_POCKET_RADIUS;
+                        int edge=pocket[0]+pocket[3];
                         // Merged bubbles share one hollow, so an edge may open into a neighbour instead of a shell.
                         boolean sealed=level.getBlockState(o.offset(edge,pocket[1],pocket[2])).is(Blocks.BARRIER)
                                 || DreamArena.waterPocketAir(edge,pocket[1],pocket[2]);
@@ -89,8 +89,9 @@ public final class DreamPrototypeValidation {
                             throw new IllegalStateException("Water air pocket is flooded or not sealed");
                     }
                     if(!level.getBlockState(o.offset(0,DreamArena.WATER_PORTAL_Y-4,DreamArena.WATER_PORTAL_Z))
-                            .is(Blocks.OBSIDIAN))
-                        throw new IllegalStateException("Water submerged portal frame is missing");
+                            .is(Blocks.CRYING_OBSIDIAN)
+                            || !level.getBlockState(o.offset(7,DreamArena.WATER_PORTAL_Y,DreamArena.WATER_PORTAL_Z)).is(Blocks.SEA_LANTERN))
+                        throw new IllegalStateException("Water submerged portal frame or its lantern halo is missing");
                 }
                 if(!stage.equals("guardian")) {
                     try(DreamTrials trials=new DreamTrials(stage,o)) {
@@ -111,8 +112,8 @@ public final class DreamPrototypeValidation {
                     if(!level.getBlockState(o.offset(DreamArena.GUARDIAN_RADIUS-1,3,0)).is(Blocks.BARRIER))
                         throw new IllegalStateException("Guardian arena perimeter is not built");
                     for(int[] anchor:new int[][]{{0,15},{-13,-8},{13,-8}})
-                        if(!level.getBlockState(o.offset(anchor[0],4,anchor[1])).is(Blocks.POLISHED_DEEPSLATE))
-                            throw new IllegalStateException("Guardian pillars must not contain lights");
+                        if(!level.getBlockState(o.offset(anchor[0],2,anchor[1])).isAir())
+                            throw new IllegalStateException("Guardian arena must have no pillars");
                 }
                 DreamArena.clear(level,slot,stage);
                 if(!level.getBlockState(o).isAir()) throw new IllegalStateException(stage+" cleanup left spawn floor");

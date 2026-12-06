@@ -3,11 +3,11 @@
 This repository uses audience-specific changelogs:
 
 - [CHANGELOG_p.md](CHANGELOG_p.md): private history, including every private, development, snapshot and release entry.
-- [CHANGELOG_d.md](CHANGELOG_d.md): public GitHub development history, including `d`, `s`, `prs` and stable `r` entries that may be visible on GitHub.
+- [CHANGELOG_d.md](CHANGELOG_d.md): public GitHub development history, including `d`, `s`, `prs` and stable `r` entries that have source visible on GitHub.
 - [CHANGELOG_r.md](CHANGELOG_r.md): public release history for Modrinth/CurseForge, including stable releases (`r`) and public pre-release snapshots (`prs`).
 
 
-Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `beta`, and `full`; channels are `p` for private builds, `d` for public GitHub development builds, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
+Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `beta`, and `full`; channels are `p` for private builds, `d` for public GitHub development builds, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots. Higher number always means newer version, independent of stage and channel.
 
 - Alpha private build: `1.x.y.z-alpha-p`
 - Alpha public GitHub development: `1.x.y.z-alpha-d`
@@ -22,26 +22,13 @@ Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `b
 - Full general snapshot: `3.x.y.z-full-s`
 - Each subsequent major release counting up: `4.x.y.z-full-d`
 
-Increment the fourth build index for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
+Fourth build index gets incremented for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
 
-## Versioning change — 2026-12-06
+## [1.0.3.2-alpha-p] - 2026-12-06
 
-The version convention changed with development build `1.0.0.1-alpha-d` on 2026-12-06. Historical 0.2 Alpha development builds remain named exactly as they were published; they are not retroactively renamed.
-
-The old-to-new translation for future Alpha development is:
-
-- Old `Alpha 0.2.3.x` becomes `1.0.y.z-alpha-p/d/prs/r/s`, preserving the private build index as `z`; for example, old `0.2.3.1` becomes `1.0.0.1-alpha-d`.
-- Old `Alpha 0.2.4.x` becomes `1.1.y.z-alpha-p/d/prs/r/s`.
-- Old `Alpha 0.2.N.x` maps to `1.(N-3).y.z-alpha-p/d/prs/r/s`.
-- Public release repositories may publish `1.0.0.0-alpha-r`, distribute `1.0.2.3-alpha-prs` as a pre-release test build, or publish a general `1.0.2.3-alpha-s` snapshot when private builds skip patch numbers.
-
-A pre-release snapshot (`prs`) is a public Modrinth/CurseForge/GitHub build published before the first official stable release of a major or minor version. A general snapshot (`s`) records a public-repository artifact built from a specific private development state and freezes or publishes that artifact as a general-purpose snapshot. Neither implies that every private patch build receives a public release. Its four-part number may skip private patch indexes or select a public milestone name; the private repository retains the exact source/build correspondence. Snapshot artifacts should include the private source commit or build identifier in release notes or jar metadata.
-
-General milestone progression then follows:
-
-- Alpha development/pre-release/stable/snapshot: `1.x.y.z-alpha-d/prs/r/s`
-- Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
-- Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
+- Water: the ocean is wider (240 blocks) and deeper (44), with no floor: sinking out of the bottom ends the attempt. The four paths start at their own points around half depth, keep to their own lanes and cross each other at most twice, always well apart in depth. Air bubbles come in sizes from radius 4 to 8 and hold water in their shells, so their surfaces render cleanly. The portal is now clearly visible (crying-obsidian frame, sea-lantern halo, a swirl whenever you are near) and opens for every portal path; the hidden depth requirement is gone. Building the water arena now takes about 4.5 s during the loading blackout.
+- Guardian: all hint texts removed. Hits now clearly show whether they hurt: guarded hits spark and clang, while hits on the exposed core (blue flames in its chest) flash red with damage hearts. While the core is exposed on a burning floor, platforms still spawn near you. The fight opens with a 3-second calm, the arena has no pillars, no particles float under the floor, and the Guardian can no longer be set on fire.
+- The return-platform pad at a Seam ring no longer drops itself when broken, since it is rebuilt; a rim block you placed yourself still drops.
 
 ## [1.0.3.1-alpha-p] - 2026-12-06
 
@@ -109,6 +96,23 @@ General milestone progression then follows:
 - Fixed a Fire-trial client crash caused by looking up the flame atlas using its texture path instead of its registered atlas ID.
 - The entire dry Fire path now burns with vanilla fire. Shallow lava pits have dry stepped exits and do not fail the trial. Fire/lava health damage and the vanilla player-burning animation are disabled; hurt sounds remain.
 - **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.** See [prototype notes](docs/releases/Guardian%20Prototype%20Notes.md) and [playtest](docs/testing/agartha-guardian-prototype-playtest.md).
+
+## Versioning change — 2026-12-06
+
+The version convention changed with development build `1.0.0.1-alpha-d` on 2026-12-06. Historical 0.2 Alpha development builds remain named exactly as they were published; they are not retroactively renamed.
+
+The old-to-new translation for future Alpha development is:
+
+- `Alpha 0.2.3.x` (which would have been the next release) becomes `1.0.y.z-alpha-p/d/prs/r/s`, preserving the private build index as `z`; for example, old `0.2.3.1` becomes `1.0.0.1-alpha-d`.
+- Public release repositories may publish `1.0.0.0-alpha-r`, distribute `1.0.2.3-alpha-prs` as a pre-release test build, or publish a general `1.0.2.3-alpha-s` snapshot, skipping private builds patch numbers.
+
+A pre-release snapshot (`prs`) is a public Modrinth/CurseForge/GitHub build published before the first official stable release of a major or minor version. A general snapshot (`s`) records a public-repository artifact built from a specific private development state and freezes or publishes that artifact as a general-purpose snapshot. Neither implies that every private patch build receives a public release. Its four-part number may skip private patch indexes or select a public milestone name; the private repository retains the exact source/build correspondence for each version, the public github repository only for development builds, (pre-release) snapshots, and release builds. Snapshot artifacts should include the private source commit or build identifier in release notes or jar metadata.
+
+General milestone progression then follows:
+
+- Alpha development/pre-release/stable/snapshot: `1.x.y.z-alpha-d/prs/r/s`
+- Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
+- Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
 ## [alpha-0.2.2-dev] - 2026-12-05
 

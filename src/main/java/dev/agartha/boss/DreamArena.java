@@ -19,13 +19,27 @@ public final class DreamArena {
     public static final int[][] FIRE_PITS={{-1,28,3},{1,57,3},{-1,94,3},{1,123,3}};
     public static final int FIRE_PIT_WIDTH=2;
     public static final int[][] AIR = airRoute();
-    public static final int WATER_BOTTOM_Y=-32, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
-    public static final int WATER_HALF_WIDTH=96, WATER_END_Z=304;
-    public static final int WATER_POCKET_RADIUS=6;
-    /** Pockets ring each route at this distance, so the routes run through tubes of air bubbles. */
-    static final double WATER_POCKET_RING_RADIUS=10.5, WATER_POCKET_ROUTE_CLEARANCE=9.6, WATER_POCKET_SPACING=8;
+    public static final int WATER_BOTTOM_Y=-44, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
+    public static final int WATER_HALF_WIDTH=120, WATER_END_Z=304;
+    /** Typical pocket radius; generated pockets range from MIN to MAX. Each pocket is {x,y,z,radius}. */
+    public static final int WATER_POCKET_RADIUS=6, WATER_POCKET_MIN_RADIUS=4, WATER_POCKET_MAX_RADIUS=8;
+    /**
+     * A pocket of radius r rings its route at r+{@link #WATER_POCKET_RING_GAP} and must stay at least
+     * r+{@link #WATER_POCKET_ROUTE_GAP} from every route, so routes run through open tubes of bubbles.
+     */
+    static final double WATER_POCKET_RING_GAP=4.5, WATER_POCKET_ROUTE_GAP=3.6, WATER_POCKET_SPACING=8;
+    /** Each route keeps to its own lane and depth band, so routes only cross once or twice. */
+    static final int[] WATER_ROUTE_LANES={-72,-24,24,72}, WATER_ROUTE_DEPTHS={-14,-32,-14,-32};
+    static final int WATER_ROUTE_WANDER=36, WATER_ROUTE_DEPTH_WANDER=6, WATER_ROUTE_MAX_CROSSINGS=2;
+    /** Where two routes cross they must be at least this far apart in depth. */
+    static final int WATER_ROUTE_CROSSING_DEPTH=14;
     static final int WATER_POCKET_RING_POINTS=8;
     public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=12;
+    /**
+     * Each route has its own start, spread across the ocean ahead of the spawn around half depth
+     * (y=-16), so the four paths are told apart from the first lantern. The last route is the decoy.
+     */
+    public static final int[][] WATER_ROUTE_STARTS={{-24,-12,18},{-8,-19,22},{8,-13,16},{24,-20,20}};
     public static final int GUARDIAN_RADIUS=32;
     public static final int[][] WATER_POCKETS=waterPockets();
     /**
@@ -36,6 +50,11 @@ public final class DreamArena {
      */
     private static int[][] waterPockets() {
         int[][][] routes=waterRoutes(12345);
+        // Clearance also covers the dive from the spawn platform to where each route begins.
+        int[][][] clear=java.util.Arrays.copyOf(routes,routes.length+WATER_ROUTE_STARTS.length);
+        for(int i=0;i<WATER_ROUTE_STARTS.length;i++)
+            clear[routes.length+i]=new int[][]{{0,-1,0},WATER_ROUTE_STARTS[i].clone()};
+        java.util.Random sizes=new java.util.Random(0x504F434BL);
         java.util.ArrayList<int[]> pockets=new java.util.ArrayList<>();
         for(int[][] route:routes) for(int segment=1;segment<route.length;segment++) {
             int[] from=route[segment-1],to=route[segment];
@@ -51,19 +70,21 @@ public final class DreamArena {
                 double t=step/(double)steps;
                 double cx=from[0]+dx*t,cy=from[1]+dy*t,cz=from[2]+dz*t;
                 for(int k=0;k<WATER_POCKET_RING_POINTS;k++) {
+                    int r=WATER_POCKET_MIN_RADIUS+sizes.nextInt(WATER_POCKET_MAX_RADIUS-WATER_POCKET_MIN_RADIUS+1);
+                    double ring=r+WATER_POCKET_RING_GAP;
                     double angle=(k+(step%2)*.5)*2*Math.PI/WATER_POCKET_RING_POINTS;
-                    double cos=Math.cos(angle)*WATER_POCKET_RING_RADIUS,sin=Math.sin(angle)*WATER_POCKET_RING_RADIUS;
+                    double cos=Math.cos(angle)*ring,sin=Math.sin(angle)*ring;
                     int px=(int)Math.round(cx+cos*nx+sin*bx);
                     int py=(int)Math.round(cy+sin*by);
                     int pz=(int)Math.round(cz+cos*nz+sin*bz);
-                    if(py<-25 || py>-7) continue;
-                    if(Math.abs(px)>WATER_HALF_WIDTH-8 || pz<-3 || pz>WATER_END_Z-8) continue;
-                    if(Math.sqrt(sq(px)+sq(py)+sq(pz))<12) continue; // spawn and sinking start
-                    if(Math.sqrt(sq(px)+sq(py-WATER_PORTAL_Y)+sq(pz-WATER_PORTAL_Z))<10) continue;
-                    if(waterRouteDistance(routes,px,py,pz)<WATER_POCKET_ROUTE_CLEARANCE) continue;
+                    if(py-r<WATER_BOTTOM_Y+2 || py+r>-2) continue;
+                    if(Math.abs(px)+r>WATER_HALF_WIDTH-2 || pz-r<-10 || pz+r>WATER_END_Z-2) continue;
+                    if(Math.sqrt(sq(px)+sq(py)+sq(pz))<r+6) continue; // spawn and sinking start
+                    if(Math.sqrt(sq(px)+sq(py-WATER_PORTAL_Y)+sq(pz-WATER_PORTAL_Z))<r+10) continue; // portal halo
+                    if(waterRouteDistance(clear,px,py,pz)<r+WATER_POCKET_ROUTE_GAP) continue;
                     boolean apart=true;
-                    for(int[] q:pockets) if(sq(px-q[0])+sq(py-q[1])+sq(pz-q[2])<7*7) { apart=false; break; }
-                    if(apart) pockets.add(new int[]{px,py,pz});
+                    for(int[] q:pockets) if(sq(px-q[0])+sq(py-q[1])+sq(pz-q[2])<sq(Math.max(r,q[3])+1)) { apart=false; break; }
+                    if(apart) pockets.add(new int[]{px,py,pz,r});
                 }
             }
         }
@@ -71,7 +92,7 @@ public final class DreamArena {
     }
     /** True inside the air of any pocket (pockets may merge). */
     public static boolean waterPocketAir(int x,int y,int z) {
-        for(int[] q:WATER_POCKETS) if(waterPocketInterior(x-q[0],y-q[1],z-q[2])) return true;
+        for(int[] q:WATER_POCKETS) if(waterPocketInterior(x-q[0],y-q[1],z-q[2],q[3])) return true;
         return false;
     }
     private static double sq(double v) { return v*v; }
@@ -146,30 +167,41 @@ public final class DreamArena {
                 fill(level,o,WATER_HALF_WIDTH,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH,0,WATER_END_Z,Blocks.BARRIER);
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH-1,0,-12,Blocks.BARRIER);
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,WATER_END_Z,WATER_HALF_WIDTH-1,0,WATER_END_Z,Blocks.BARRIER);
-                fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH-1,WATER_BOTTOM_Y,WATER_END_Z-1,Blocks.BARRIER);
+                // No floor: a swimmer who goes too deep sinks out of the ocean into the void (and fails).
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y+1,-11,WATER_HALF_WIDTH-1,0,WATER_END_Z-1,Blocks.WATER);
                 // Merged pockets: every shell first, then every interior, so touching bubbles share one hollow.
                 var shells=new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
                 var interiors=new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
-                for(int[] pocket:WATER_POCKETS)
-                    for(int dx=-WATER_POCKET_RADIUS;dx<=WATER_POCKET_RADIUS;dx++)
-                        for(int dy=-WATER_POCKET_RADIUS;dy<=WATER_POCKET_RADIUS;dy++)
-                            for(int dz=-WATER_POCKET_RADIUS;dz<=WATER_POCKET_RADIUS;dz++) {
-                                long at=BlockPos.asLong(pocket[0]+dx,pocket[1]+dy,pocket[2]+dz);
-                                if(waterPocketInterior(dx,dy,dz)) interiors.add(at);
-                                else if(waterPocketShell(dx,dy,dz)) shells.add(at);
-                            }
+                for(int[] pocket:WATER_POCKETS) {
+                    int r=pocket[3];
+                    for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++) for(int dz=-r;dz<=r;dz++) {
+                        long at=BlockPos.asLong(pocket[0]+dx,pocket[1]+dy,pocket[2]+dz);
+                        if(waterPocketInterior(dx,dy,dz,r)) interiors.add(at);
+                        else if(waterPocketShell(dx,dy,dz,r)) shells.add(at);
+                    }
+                }
                 shells.removeAll(interiors);
-                for(long at:shells) block(level,o,BlockPos.getX(at),BlockPos.getY(at),BlockPos.getZ(at),Blocks.BARRIER);
+                // The shell holds water, so the ocean meets the air directly: the bubble's own surface is
+                // what renders, not stepped water faces against invisible barrier blocks.
+                var shell=Blocks.BARRIER.defaultBlockState().setValue(net.minecraft.world.level.block.BarrierBlock.WATERLOGGED,true);
+                for(long at:shells) level.setBlock(o.offset(BlockPos.getX(at),BlockPos.getY(at),BlockPos.getZ(at)),shell,SCRIPTED_FLAGS);
                 for(long at:interiors) block(level,o,BlockPos.getX(at),BlockPos.getY(at),BlockPos.getZ(at),Blocks.AIR);
                         waterPathMarkers(level,o,waterRoutes(12345));
+                // A glowing frame with a lantern halo, so the portal reads from a distance in dark water.
                 for(int x=-2;x<=2;x++) {
-                    block(level,o,x,WATER_PORTAL_Y-4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
-                    block(level,o,x,WATER_PORTAL_Y+4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                    block(level,o,x,WATER_PORTAL_Y-4,WATER_PORTAL_Z,Blocks.CRYING_OBSIDIAN);
+                    block(level,o,x,WATER_PORTAL_Y+4,WATER_PORTAL_Z,Blocks.CRYING_OBSIDIAN);
                 }
                 for(int y=WATER_PORTAL_Y-3;y<=WATER_PORTAL_Y+3;y++) {
-                    block(level,o,-2,y,WATER_PORTAL_Z,Blocks.OBSIDIAN);
-                    block(level,o,2,y,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                    block(level,o,-2,y,WATER_PORTAL_Z,Blocks.CRYING_OBSIDIAN);
+                    block(level,o,2,y,WATER_PORTAL_Z,Blocks.CRYING_OBSIDIAN);
+                }
+                for(int[] corner:new int[][]{{-2,-4},{2,-4},{-2,4},{2,4}})
+                    block(level,o,corner[0],WATER_PORTAL_Y+corner[1],WATER_PORTAL_Z,Blocks.SEA_LANTERN);
+                for(int i=0;i<12;i++) {
+                    double a=i*Math.PI/6;
+                    block(level,o,(int)Math.round(Math.cos(a)*7),WATER_PORTAL_Y+(int)Math.round(Math.sin(a)*7),
+                            WATER_PORTAL_Z,Blocks.SEA_LANTERN);
                 }
                 fill(level,o,-2,0,-2,2,0,2,Blocks.SMOOTH_QUARTZ);
             }
@@ -177,11 +209,6 @@ public final class DreamArena {
                 for(int x=-GUARDIAN_RADIUS;x<=GUARDIAN_RADIUS;x++) for(int z=-GUARDIAN_RADIUS;z<=GUARDIAN_RADIUS;z++) {
                     if(x*x+z*z<=GUARDIAN_RADIUS*GUARDIAN_RADIUS) block(level,o,x,0,z,Blocks.BARRIER);
                     if(guardianRim(x,z)) fill(level,o,x,1,z,x,5,z,Blocks.BARRIER);
-                }
-                for(int[] anchor : new int[][]{{0,15},{-13,-8},{13,-8}}) {
-                    int x=anchor[0], z=anchor[1];
-                    fill(level,o,x-1,1,z-1,x+1,3,z+1,Blocks.QUARTZ_PILLAR);
-                    block(level,o,x,4,z,Blocks.POLISHED_DEEPSLATE);
                 }
             }
             default -> throw new IllegalStateException(stage);
@@ -319,13 +346,14 @@ public final class DreamArena {
         return FIRE_PATH_START_HALF_WIDTH-narrowing;
     }
 
-    public static boolean waterPocketInterior(int dx,int dy,int dz) {
-        return dx*dx+dy*dy+dz*dz<=(WATER_POCKET_RADIUS-1)*(WATER_POCKET_RADIUS-1);
+    public static boolean waterPocketInterior(int dx,int dy,int dz) { return waterPocketInterior(dx,dy,dz,WATER_POCKET_RADIUS); }
+    public static boolean waterPocketShell(int dx,int dy,int dz) { return waterPocketShell(dx,dy,dz,WATER_POCKET_RADIUS); }
+    public static boolean waterPocketInterior(int dx,int dy,int dz,int radius) {
+        return dx*dx+dy*dy+dz*dz<=(radius-1)*(radius-1);
     }
-
-    public static boolean waterPocketShell(int dx,int dy,int dz) {
+    public static boolean waterPocketShell(int dx,int dy,int dz,int radius) {
         int distanceSquared=dx*dx+dy*dy+dz*dz;
-        return !waterPocketInterior(dx,dy,dz) && distanceSquared<=WATER_POCKET_RADIUS*WATER_POCKET_RADIUS;
+        return !waterPocketInterior(dx,dy,dz,radius) && distanceSquared<=radius*radius;
     }
     static boolean guardianRim(int x,int z) {
         int distanceSquared=x*x+z*z;
@@ -333,39 +361,90 @@ public final class DreamArena {
         return distanceSquared<=GUARDIAN_RADIUS*GUARDIAN_RADIUS && distanceSquared>=inner*inner;
     }
 
+    /**
+     * Four routes from their own starts. Each wanders within its lane and depth band; candidate layouts
+     * are drawn until every route crosses others at most {@link #WATER_ROUTE_MAX_CROSSINGS} times, ideally
+     * at least once, always at a clear depth difference. Three routes converge on the portal.
+     */
     static int[][][] waterRoutes(long seed) {
+        int[][][] best=null; double bestScore=Double.MAX_VALUE;
+        for(int attempt=0;attempt<400;attempt++) {
+            int[][][] candidate=waterRouteCandidate(seed+attempt*0x632BE59BD9B4E019L);
+            double score=waterRouteCrossingPenalty(candidate);
+            if(score<bestScore) { best=candidate; bestScore=score; }
+            if(score==0) break;
+        }
+        return best;
+    }
+
+    private static int[][][] waterRouteCandidate(long seed) {
         int[][][] routes=new int[WATER_ROUTE_COUNT][][];
         for(int route=0;route<routes.length;route++) {
             java.util.Random random=new java.util.Random(seed+route*0x9E3779B97F4A7C15L);
             boolean reachesPortal=route<routes.length-1;
             int endZ=reachesPortal ? WATER_PORTAL_Z : 176+random.nextInt(57);
+            int lane=WATER_ROUTE_LANES[route],depth=WATER_ROUTE_DEPTHS[route];
             java.util.ArrayList<int[]> points=new java.util.ArrayList<>();
-            int x=0,y=-2,z=8;
+            int[] start=WATER_ROUTE_STARTS[route%WATER_ROUTE_STARTS.length];
+            int x=start[0],y=start[1],z=start[2],wanderX=0,wanderY=0;
             points.add(new int[]{x,y,z});
             while(z<endZ) {
                 int nextZ=Math.min(endZ,z+12+random.nextInt(10));
-                int[] next=null;
-                for(int attempt=0;attempt<32 && next==null;attempt++) {
-                    int remaining=endZ-nextZ;
-                    int nextX=remaining<36 ? approach(x,0,12)+random.nextInt(-4,5)
-                            : Math.clamp(x+random.nextInt(-25,26),-82,82);
-                    int nextY=remaining<36 ? approach(y,WATER_PORTAL_Y,7)+random.nextInt(-3,4)
-                            : Math.clamp(y+random.nextInt(-8,9),-27,-3);
-                    if(nextZ==endZ && reachesPortal) { nextX=0;nextY=WATER_PORTAL_Y; }
-                    int[] candidate={nextX,nextY,nextZ};
-                    if(waterRouteSegmentClear(x,y,z,candidate)) next=candidate;
+                int remaining=endZ-nextZ,nextX,nextY;
+                if(reachesPortal && remaining<72) {
+                    nextX=approach(x,0,30)+(remaining>0 ? random.nextInt(-3,4) : 0);
+                    nextY=approach(y,WATER_PORTAL_Y,9)+(remaining>0 ? random.nextInt(-2,3) : 0);
+                } else {
+                    wanderX=Math.clamp(wanderX+random.nextInt(-14,15),-WATER_ROUTE_WANDER,WATER_ROUTE_WANDER);
+                    wanderY=Math.clamp(wanderY+random.nextInt(-4,5),-WATER_ROUTE_DEPTH_WANDER,WATER_ROUTE_DEPTH_WANDER);
+                    nextX=approach(x,lane+wanderX,22);
+                    nextY=approach(y,depth+wanderY,7);
                 }
-                if(next==null) {
-                    next=new int[]{0, reachesPortal && nextZ==endZ ? WATER_PORTAL_Y : -18,nextZ};
-                    if(!waterRouteSegmentClear(x,y,z,next))
-                        throw new IllegalStateException("Could not route a Water path around the air pockets");
-                }
+                if(nextZ==endZ && reachesPortal) { nextX=0;nextY=WATER_PORTAL_Y; }
+                nextX=Math.clamp(nextX,-(WATER_HALF_WIDTH-16),WATER_HALF_WIDTH-16);
+                nextY=Math.clamp(nextY,WATER_BOTTOM_Y+4,-4);
+                int[] next={nextX,nextY,nextZ};
+                if(!waterRouteSegmentClear(x,y,z,next)) throw new IllegalStateException("Invalid Water route segment");
                 points.add(next);
                 x=next[0];y=next[1];z=next[2];
             }
             routes[route]=points.toArray(int[][]::new);
         }
         return routes;
+    }
+
+    /** Routes join for the portal approach; crossings there are expected and not counted. */
+    static final int WATER_ROUTE_CONVERGENCE_Z=WATER_PORTAL_Z-72;
+
+    /**
+     * Crossings of route i with the others, seen from above, outside the shared start fan and the
+     * portal approach. {@code depths} (optional) receives the depth difference at each crossing.
+     */
+    static int[] waterRouteCrossings(int[][][] routes,java.util.List<Double> depths) {
+        int[] counts=new int[routes.length];
+        for(int a=0;a<routes.length;a++) for(int b=a+1;b<routes.length;b++)
+            for(int i=2;i<routes[a].length;i++) for(int j=2;j<routes[b].length;j++) {
+                int[] p=routes[a][i-1],q=routes[a][i],r=routes[b][j-1],t=routes[b][j];
+                if(Math.min(p[2],r[2])>=WATER_ROUTE_CONVERGENCE_Z) continue;
+                double d=(q[0]-p[0])*(double)(t[2]-r[2])-(q[2]-p[2])*(double)(t[0]-r[0]);
+                if(d==0) continue;
+                double u=((r[0]-p[0])*(double)(t[2]-r[2])-(r[2]-p[2])*(double)(t[0]-r[0]))/d;
+                double v=((r[0]-p[0])*(double)(q[2]-p[2])-(r[2]-p[2])*(double)(q[0]-p[0]))/d;
+                if(u<0 || u>1 || v<0 || v>1) continue;
+                if(p[2]+(q[2]-p[2])*u>=WATER_ROUTE_CONVERGENCE_Z) continue;
+                counts[a]++; counts[b]++;
+                if(depths!=null) depths.add(Math.abs(p[1]+(q[1]-p[1])*u-(r[1]+(t[1]-r[1])*v)));
+            }
+        return counts;
+    }
+
+    private static double waterRouteCrossingPenalty(int[][][] routes) {
+        java.util.List<Double> depths=new java.util.ArrayList<>();
+        double penalty=0;
+        for(int count:waterRouteCrossings(routes,depths))
+            penalty+=count>WATER_ROUTE_MAX_CROSSINGS ? 4*(count-WATER_ROUTE_MAX_CROSSINGS) : count==0 ? .5 : 0;
+        for(double depth:depths) if(depth<WATER_ROUTE_CROSSING_DEPTH) penalty+=3;
+        return penalty;
     }
 
     private static int approach(int value,int target,int maximumStep) {

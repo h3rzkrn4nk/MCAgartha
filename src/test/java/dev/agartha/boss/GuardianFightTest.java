@@ -121,4 +121,16 @@ class GuardianFightTest {
             assertTrue(Math.hypot(b[0],b[1])<=DreamArena.GUARDIAN_RADIUS-1);
         }
     }
+
+    @Test void exposedCoreOnABurningFloorStillSpawnsPlatformsNearThePlayer() {
+        assertTrue(GuardianFight.needsRescuePlatform(true,50,Double.POSITIVE_INFINITY));
+        assertTrue(GuardianFight.needsRescuePlatform(true,50,20),"only the far platform beside the Guardian");
+        assertFalse(GuardianFight.needsRescuePlatform(true,50,3),"a platform is already within reach");
+        assertFalse(GuardianFight.needsRescuePlatform(false,50,20),"floor not burning");
+        assertFalse(GuardianFight.needsRescuePlatform(true,0,20),"not vulnerable: the attack cycle spawns platforms");
+    }
+
+    @Test void theFightOpensWithAShortCalm() {
+        assertTrue(GuardianFight.START_GRACE>=40 && GuardianFight.START_GRACE<=80,"short: 2-4 seconds");
+    }
 }

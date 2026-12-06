@@ -41,7 +41,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
         if(state instanceof State guardianState) {
             guardianState.guardianPhase=guardianPhase(entity);
             if(guardianState.guardianPhase>0) {
-                guardianState.hasRedOverlay=false;
+                // The red flash stays: the server only lets a hit through while the core is exposed.
                 state.walkAnimationSpeed=0;
                 state.walkAnimationPos=0;
                 // The arm swing stays: the server plays it when the Guardian casts and strikes.

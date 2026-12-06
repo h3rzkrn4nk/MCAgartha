@@ -81,10 +81,16 @@ class DreamArenaTest {
     @Test void waterPocketsAreLargeSpheresDistributedAcrossDepthAndDistance() {
         assertTrue(DreamArena.WATER_POCKETS.length>=120,"pockets: "+DreamArena.WATER_POCKETS.length);
         assertEquals(6,DreamArena.WATER_POCKET_RADIUS);
+        var radii=new java.util.HashSet<Integer>();
+        for(int[] pocket:DreamArena.WATER_POCKETS) {
+            assertTrue(pocket[3]>=DreamArena.WATER_POCKET_MIN_RADIUS && pocket[3]<=DreamArena.WATER_POCKET_MAX_RADIUS);
+            radii.add(pocket[3]);
+        }
+        assertTrue(radii.size()>=4,"bubbles come in different sizes: "+radii);
         var heights=new java.util.HashSet<Integer>();
         var depths=new java.util.HashSet<Integer>();
         for(int[] pocket:DreamArena.WATER_POCKETS) {
-            assertEquals(3,pocket.length);
+            assertEquals(4,pocket.length);
             heights.add(pocket[1]);
             depths.add(pocket[2]);
         }
@@ -99,11 +105,11 @@ class DreamArenaTest {
         assertFalse(DreamArena.waterPocketShell(4,1,0));
         for(int i=0;i<DreamArena.WATER_POCKETS.length;i++) {
             int[] p=DreamArena.WATER_POCKETS[i];
-            assertTrue(p[1]-4>DreamArena.WATER_BOTTOM_Y && p[1]+4<0,
+            assertTrue(p[1]-p[3]>DreamArena.WATER_BOTTOM_Y && p[1]+p[3]<0,
                     "pocket outside water depth: "+java.util.Arrays.toString(p));
             for(int j=0;j<i;j++) {
                 int[] q=DreamArena.WATER_POCKETS[j];
-                assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>=7,
+                assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>=Math.max(p[3],q[3])+1,
                         "pockets nearly coincide: "+java.util.Arrays.toString(p)+" / "+java.util.Arrays.toString(q));
             }
         }
@@ -274,11 +280,14 @@ class DreamArenaTest {
     }
 
     @Test void waterOuterWallContactIsToleratedButTheAbyssAndEscapeFail() {
-        for(double x:new double[]{-95.2,0,95.2})
-            for(double z:new double[]{-11.2,0,303.2}) assertFalse(DreamTrials.waterOutside(x,-31.4,z));
+        for(double x:new double[]{-119.2,0,119.2})
+            for(double z:new double[]{-11.2,0,303.2}) assertFalse(DreamTrials.waterOutside(x,-43.4,z));
         assertFalse(DreamTrials.waterOutside(0,0,DreamArena.WATER_PORTAL_Z));
-        assertTrue(DreamTrials.waterOutside(96,0,0));
-        assertTrue(DreamTrials.waterOutside(0,-31.6,0));
+        assertTrue(DreamTrials.waterOutside(120,0,0));
+        assertFalse(DreamTrials.waterOutside(0,-43.6,0),"below the water is the sink check, not the walls");
+        assertFalse(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y+1));
+        assertFalse(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y-2));
+        assertTrue(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y-3.5));
         assertTrue(DreamTrials.waterOutside(0,0,304.6));
     }
 
@@ -286,7 +295,7 @@ class DreamArenaTest {
         assertFalse(DreamTrials.waterSurfaceFailure(.5,false));
         assertFalse(DreamTrials.waterSurfaceFailure(-.1,true));
         assertTrue(DreamTrials.waterSurfaceFailure(0,true));
-        assertEquals(-31.5,DreamArena.WATER_BOTTOM_Y+.5);
+        assertEquals(-43.5,DreamArena.WATER_BOTTOM_Y+.5);
     }
 
     @Test void waterPassesOnlyThroughTheSubmergedPortalAfterRelease() {
@@ -302,12 +311,13 @@ class DreamArenaTest {
     @Test void waterPocketContactIncludesShellBeforeCollisionAndCenterLaneStaysOpen() {
         for(int[] pocket:DreamArena.WATER_POCKETS) {
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1],pocket[2]));
-            if(!DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+4.4,pocket[2]));
+            int r=pocket[3];
+            if(!DreamTrials.touchingWaterPocket(pocket[0]+r-1.6,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r-1.6,pocket[2]));
             // Touching the outer face of the shell counts at once: beside it, resting on top, or head below.
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+6.5+.3,pocket[1],pocket[2]),"side contact");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+7,pocket[2]),"standing on top");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-6-1.8,pocket[2]),"head touching below");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+r+.5+.3,pocket[1],pocket[2]),"side contact");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r+1,pocket[2]),"standing on top");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-r-1.8,pocket[2]),"head touching below");
         }
         int[][][] routes=DreamArena.waterRoutes(12345);
         int bounded=0,samples=0;
@@ -333,6 +343,31 @@ class DreamArenaTest {
             }
         }
         assertTrue(bounded>samples*.75,"paths should be encased by pockets: "+bounded+"/"+samples);
+    }
+
+    @Test void waterRoutesHaveDistinctStartsAroundMidDepthAndEveryDiveIsClear() {
+        int[][][] routes=DreamArena.waterRoutes(12345);
+        var starts=new java.util.HashSet<java.util.List<Integer>>();
+        for(int i=0;i<routes.length;i++) {
+            int[] s=routes[i][0];
+            assertArrayEquals(DreamArena.WATER_ROUTE_STARTS[i],s);
+            assertTrue(starts.add(java.util.List.of(s[0],s[1],s[2])),"two routes share a start");
+            assertTrue(s[1]<=-10 && s[1]>=-22,"around half depth");
+            assertTrue(s[2]>8,"ahead of the spawn");
+            for(int[] other:DreamArena.WATER_ROUTE_STARTS) if(other!=DreamArena.WATER_ROUTE_STARTS[i])
+                assertTrue(Math.hypot(s[0]-other[0],s[2]-other[2])>=12,"starts are clearly apart");
+            for(int step=0;step<=40;step++) {
+                double t=step/40.0;
+                assertFalse(DreamTrials.touchingWaterPocket(s[0]*t,-1+(s[1]+1)*t,s[2]*t),"dive to route "+i+" blocked at t="+t);
+            }
+        }
+    }
+
+    @Test void waterRoutesCrossEachOtherOnlyOnceOrTwiceAndAtDifferentDepths() {
+        var depths=new java.util.ArrayList<Double>();
+        int[] crossings=DreamArena.waterRouteCrossings(DreamArena.waterRoutes(12345),depths);
+        for(int count:crossings) assertTrue(count<=DreamArena.WATER_ROUTE_MAX_CROSSINGS,"crossings "+java.util.Arrays.toString(crossings));
+        for(double depth:depths) assertTrue(depth>=DreamArena.WATER_ROUTE_CROSSING_DEPTH,"crossing too shallow: "+depth);
     }
 
     @Test void waterHasFourWindingVisiblePathsAndMostReachThePortal() {
