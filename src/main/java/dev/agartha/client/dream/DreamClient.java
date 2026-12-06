@@ -86,6 +86,13 @@ public final class DreamClient {
         var level = Minecraft.getInstance().level;
         return level != null && level.dimension().identifier().equals(ASTRAL);
     }
+    /** Water in the astral dimension only exists in the water dream, where it is drawn as full cubes. */
+    public static boolean flatDreamWater() { return inAstral(); }
+    /** The Guardian fight's world light: sky and ambient light almost off, block light dimmed. */
+    public static boolean darkGuardianWorld() {
+        return snapshot != null && inAstral() && token(snapshot.stage()).equals("guardian")
+                && !token(snapshot.state()).equals("result");
+    }
     static boolean trialIntro() {
         return snapshot != null && token(snapshot.state()).equals("intro")
                 && !token(snapshot.stage()).equals("guardian") && inAstral();
@@ -214,7 +221,8 @@ public final class DreamClient {
             if (!entryBlackout) reset();
         } else if (snapshot != null) {
             boolean astral = mc.level.dimension().identifier().equals(ASTRAL);
-            if (astral && (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen
+            // The Guardian fight lets you swap gear and eat; the trials keep the inventory closed.
+            if (astral && !token(snapshot.stage()).equals("guardian") && (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen
                     || mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
                 mc.setScreen(null);
             if (astral) dreamLevelSeen = true;
@@ -322,6 +330,12 @@ public final class DreamClient {
         boolean water=active() && inAstral() && token(snapshot.stage()).equals("water");
         if (!inAstral() || event.getEntity() != Minecraft.getInstance().player) return;
         var input = event.getInput().keyPresses;
+        if (water && token(snapshot.state()).equals("intro")) {
+            // The water intro holds the player in place: no swimming until it ends.
+            event.getInput().keyPresses = Input.EMPTY;
+            stopMirrorSprint();
+            return;
+        }
         boolean sprintAllowed = active() && !token(snapshot.stage()).equals("mirror") && !water;
         event.getInput().keyPresses = new Input(input.forward(), input.backward(), input.left(), input.right(),
             input.jump(), water && input.shift(), sprintAllowed && input.sprint());

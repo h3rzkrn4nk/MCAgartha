@@ -624,7 +624,12 @@ public final class GuardianFight {
                     level.sendParticles(ParticleTypes.ENCHANTED_HIT,sx+(x-sx)*t,sy+(y+.4-sy)*t,sz+(z-sz)*t,1,0,0,0,0);
                 }
             }
-            case WATER -> level.sendParticles(ParticleTypes.FALLING_WATER,x,y+5,z,amount*3,radius*.5,.3,radius*.5,0);
+            case WATER -> {
+                // A heavy curtain of water gathers over the whole circle, thickening as it nears.
+                level.sendParticles(ParticleTypes.FALLING_WATER,x,y+5,z,amount*12,radius*.5,1.2,radius*.5,0);
+                level.sendParticles(ParticleTypes.DRIPPING_WATER,x,y+7,z,amount*4,radius*.5,.4,radius*.5,0);
+                level.sendParticles(ParticleTypes.SPLASH,x,y+.1,z,amount*3,radius*.45,.05,radius*.45,.1);
+            }
             case COLLAPSE -> level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y,z,amount*2,radius*.45,.1,radius*.45,.04);
         }
     }
@@ -651,8 +656,9 @@ public final class GuardianFight {
                 sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,1.3F);
             }
             case WATER -> {
-                level.sendParticles(ParticleTypes.SPLASH,x,y+.2,z,120,radius*.5,.3,radius*.5,.4);
-                level.sendParticles(ParticleTypes.FALLING_WATER,x,y+3,z,60,radius*.5,1.5,radius*.5,0);
+                level.sendParticles(ParticleTypes.SPLASH,x,y+.2,z,220,radius*.5,.3,radius*.5,.4);
+                level.sendParticles(ParticleTypes.FALLING_WATER,x,y+3,z,260,radius*.5,2.5,radius*.5,0);
+                level.sendParticles(ParticleTypes.BUBBLE_POP,x,y+.4,z,60,radius*.5,.3,radius*.5,.05);
                 sound(x,z,net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED,1.8F,.7F);
             }
             case COLLAPSE -> {

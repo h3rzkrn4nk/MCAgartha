@@ -314,10 +314,14 @@ class DreamArenaTest {
             int r=pocket[3];
             if(!DreamTrials.touchingWaterPocket(pocket[0]+r-1.6,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r-1.6,pocket[2]));
-            // Touching the outer face of the shell counts at once: beside it, resting on top, or head below.
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+r+.5+.3,pocket[1],pocket[2]),"side contact");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r+1,pocket[2]),"standing on top");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-r-1.8,pocket[2]),"head touching below");
+            // Contact starts where the visible air begins: beside it, at the top voxel, or head below.
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+r-.3,pocket[1],pocket[2]),"side contact");
+            boolean alone=true;
+            for(int[] other:DreamArena.WATER_POCKETS) if(other!=pocket
+                    && Math.hypot(Math.hypot(other[0]-pocket[0]-r,other[1]-pocket[1]),other[2]-pocket[2])<other[3]+2.5) alone=false;
+            if(alone) assertFalse(DreamTrials.touchingWaterPocket(pocket[0]+r+.2,pocket[1],pocket[2]),"no contact a block early");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r,pocket[2]),"entering the top");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-r-.8,pocket[2]),"head touching below");
         }
         int[][][] routes=DreamArena.waterRoutes(12345);
         int bounded=0,samples=0;

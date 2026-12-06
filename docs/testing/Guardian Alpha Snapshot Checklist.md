@@ -8,7 +8,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
 
 - [ ] `./gradlew build` passes with Java 25, all tests green.
 - [ ] Headless dream validation passes: `python3 tools/validate_seed.py 12345 dreams --label snapshot` reports `passed: true`.
-- [ ] Note the water arena build time from that report (`water_build_intro_clear_ms`, about 4.5 s at 1.0.3.2). A large jump means the pocket layout regressed.
+- [ ] Note the water arena build time from that report (`water_build_intro_clear_ms`, about 4.4 s at 1.0.3.3). A large jump means the pocket layout regressed.
 - [ ] The packaged jar loads in a clean NeoForge 26.1.2.129 instance with only GeckoLib 5.5.2 installed.
 
 ## 2. Trials (one run each, normal effects on)
@@ -22,12 +22,13 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] the meadow path is grass and the volcano climb is obsidian
   - [ ] leaving the path on the volcano says "You strayed from the path."
 - [ ] **Water:**
-  - [ ] W, A, S, D, jump and sneak all swim at about the same speed
+  - [ ] W, A, S, D, jump and sneak do nothing during the intro, then all swim at about the same speed
   - [ ] bubbles wrap each lantern path like a tube
-  - [ ] touching a bubble ends the attempt at once
+  - [ ] touching a bubble ends the attempt at once, but only when you visibly reach its air, not a block before
+  - [ ] the lantern paths are lit sparsely (about one lantern in four is kept)
   - [ ] there are no figures below you
   - [ ] the current is noticeable but always beatable
-  - [ ] bubbles come in different sizes, and their tops look clean, without stepped water faces
+  - [ ] bubbles come in different sizes, and their tops and floors look clean, without stepped or sloped water faces
   - [ ] each path starts at its own point and crosses another at most twice
   - [ ] the portal is visible from a distance and opens when reached by any of the three portal paths
   - [ ] sinking out of the bottom of the ocean ends the attempt
@@ -36,6 +37,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
 ## 3. Guardian fight
 
 - [ ] The arena has no pillars. After the intro there are about 3 seconds before the first attack.
+- [ ] The arena is very dark; the Guardian's eyes and core glow in every phase. The inventory opens (E) during the fight.
 - [ ] The Guardian never catches fire: not from the burning floor, a fire-aspect blade or flame arrows.
 - [ ] Boss bar shows the Guardian textures, with **no** text under or behind it (also with Jade installed).
 - [ ] **Astral phase:**
@@ -43,7 +45,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] there is always a way out of the circles
   - [ ] the vulnerability platform appears beside the Guardian, not under it
   - [ ] the burning floor has no smoke and clears when you reach a platform
-- [ ] **Forms phase:** Sentinel, Reflection and Collapsing water each have their own wind-up and release effects, and the Guardian swings its arm when casting.
+- [ ] **Forms phase:** Sentinel, Reflection and Collapsing water (a heavy curtain of falling water) each have their own wind-up and release effects, and the Guardian swings its arm when casting.
 - [ ] **Collapsing threshold:** the Guardian stays in the center and turns toward you. The safe ring shrinks; outside it you burn and are pulled inward, never pushed out.
 - [ ] Hit feedback: a hit while guarded shows sparks, a light shell and a clang and does no damage. A hit while the core is exposed (blue flames in its chest) flashes red with damage hearts and a crack. Spell projectiles behave the same way.
 - [ ] Defeat says "You were unable to overcome the threshold." and returns you alive.

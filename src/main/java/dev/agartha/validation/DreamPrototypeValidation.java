@@ -73,17 +73,17 @@ public final class DreamPrototypeValidation {
                     if(!level.getBlockState(o.offset(0,DreamArena.WATER_BOTTOM_Y-1,0)).isAir())
                         throw new IllegalStateException("Water ocean must not have a floor");
                     int waylights=0;
-                    for(int x=-20;x<=20;x++) for(int y=-28;y<=-2;y++)
-                        for(int z=8;z<=DreamArena.WATER_PORTAL_Z;z++)
-                            if(level.getBlockState(o.offset(x,y,z)).is(Blocks.SEA_LANTERN)) waylights++;
-                    if(waylights<20) throw new IllegalStateException("Water generated paths are not visibly marked");
+                    for(int[][] route:DreamArena.waterRoutes(12345)) for(int[] point:route)
+                        for(BlockPos near:BlockPos.betweenClosed(o.offset(point[0]-6,point[1]-6,point[2]-6),o.offset(point[0]+6,point[1]+6,point[2]+6)))
+                            if(level.getBlockState(near).is(Blocks.SEA_LANTERN)) waylights++;
+                    if(waylights<12) throw new IllegalStateException("Water generated paths are not visibly marked");
                     if(!level.getFluidState(o.offset(0,DreamArena.WATER_PORTAL_Y,DreamArena.WATER_PORTAL_Z))
                             .is(FluidTags.WATER))
                         throw new IllegalStateException("Water route markers obstruct the portal aperture");
                     for(int[] pocket:DreamArena.WATER_POCKETS) {
                         int edge=pocket[0]+pocket[3];
-                        // Merged bubbles share one hollow, so an edge may open into a neighbour instead of a shell.
-                        boolean sealed=level.getBlockState(o.offset(edge,pocket[1],pocket[2])).is(Blocks.BARRIER)
+                        // Water closes each pocket; merged bubbles may open into a neighbour instead.
+                        boolean sealed=level.getFluidState(o.offset(edge,pocket[1],pocket[2])).is(FluidTags.WATER)
                                 || DreamArena.waterPocketAir(edge,pocket[1],pocket[2]);
                         if(!level.getBlockState(o.offset(pocket[0],pocket[1],pocket[2])).isAir() || !sealed)
                             throw new IllegalStateException("Water air pocket is flooded or not sealed");

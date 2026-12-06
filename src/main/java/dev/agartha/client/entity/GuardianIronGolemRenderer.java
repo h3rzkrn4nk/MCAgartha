@@ -95,8 +95,8 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
                 IronGolemRenderState state, float yRot, float xRot) {
-                if(!(state instanceof State guardianState) || guardianState.guardianPhase==0 || state.isInvisible
-                    || !dev.agartha.client.dream.DreamClient.visualEffectsEnabled()) return;
+            // Part of the Guardian's look, not a cosmetic effect: drawn even with dream effects off.
+            if(!(state instanceof State guardianState) || guardianState.guardianPhase==0 || state.isInvisible) return;
             collector.order(1).submitModel(getParentModel(),state,poseStack,
                     RenderTypes.eyes(texture(guardianState.guardianPhase,true)),0xF000F0,
                     LivingEntityRenderer.getOverlayCoords(state,0F),-1,null,state.outlineColor,null);

@@ -34,7 +34,7 @@ public final class DreamArena {
     /** Where two routes cross they must be at least this far apart in depth. */
     static final int WATER_ROUTE_CROSSING_DEPTH=14;
     static final int WATER_POCKET_RING_POINTS=8;
-    public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=12;
+    public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=12, WATER_ROUTE_MARKER_KEEP=4;
     /**
      * Each route has its own start, spread across the ocean ahead of the spawn around half depth
      * (y=-16), so the four paths are told apart from the first lantern. The last route is the decoy.
@@ -170,21 +170,16 @@ public final class DreamArena {
                 // No floor: a swimmer who goes too deep sinks out of the ocean into the void (and fails).
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y+1,-11,WATER_HALF_WIDTH-1,0,WATER_END_Z-1,Blocks.WATER);
                 // Merged pockets: every shell first, then every interior, so touching bubbles share one hollow.
-                var shells=new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
                 var interiors=new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
                 for(int[] pocket:WATER_POCKETS) {
                     int r=pocket[3];
                     for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++) for(int dz=-r;dz<=r;dz++) {
                         long at=BlockPos.asLong(pocket[0]+dx,pocket[1]+dy,pocket[2]+dz);
                         if(waterPocketInterior(dx,dy,dz,r)) interiors.add(at);
-                        else if(waterPocketShell(dx,dy,dz,r)) shells.add(at);
                     }
                 }
-                shells.removeAll(interiors);
-                // The shell holds water, so the ocean meets the air directly: the bubble's own surface is
-                // what renders, not stepped water faces against invisible barrier blocks.
-                var shell=Blocks.BARRIER.defaultBlockState().setValue(net.minecraft.world.level.block.BarrierBlock.WATERLOGGED,true);
-                for(long at:shells) level.setBlock(o.offset(BlockPos.getX(at),BlockPos.getY(at),BlockPos.getZ(at)),shell,SCRIPTED_FLAGS);
+                // No shell: the air sits directly in the water, so what you see is what you touch. Water is
+                // placed without fluid ticks (SCRIPTED_FLAGS), so it never flows into the pockets.
                 for(long at:interiors) block(level,o,BlockPos.getX(at),BlockPos.getY(at),BlockPos.getZ(at),Blocks.AIR);
                         waterPathMarkers(level,o,waterRoutes(12345));
                 // A glowing frame with a lantern halo, so the portal reads from a distance in dark water.
@@ -366,7 +361,7 @@ public final class DreamArena {
      * are drawn until every route crosses others at most {@link #WATER_ROUTE_MAX_CROSSINGS} times, ideally
      * at least once, always at a clear depth difference. Three routes converge on the portal.
      */
-    static int[][][] waterRoutes(long seed) {
+    public static int[][][] waterRoutes(long seed) {
         int[][][] best=null; double bestScore=Double.MAX_VALUE;
         for(int attempt=0;attempt<400;attempt++) {
             int[][][] candidate=waterRouteCandidate(seed+attempt*0x632BE59BD9B4E019L);
@@ -464,15 +459,20 @@ public final class DreamArena {
 
     private static void waterPathMarkers(ServerLevel level,BlockPos origin,int[][][] routes) {
         java.util.HashSet<BlockPos> markers=new java.util.HashSet<>();
-        for(int[][] route:routes) for(int segment=1;segment<route.length;segment++) {
-            int[] from=route[segment-1],to=route[segment];
-            double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
-            double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
-            int steps=Math.max(1,(int)Math.ceil(length/WATER_ROUTE_MARKER_SPACING));
-            for(int step=0;step<=steps;step++) {
-                double t=step/(double)steps;
-                markers.add(origin.offset((int)Math.round(from[0]+dx*t),
-                        (int)Math.round(from[1]+dy*t),(int)Math.round(from[2]+dz*t)));
+        for(int[][] route:routes) {
+            int index=0;
+            for(int segment=1;segment<route.length;segment++) {
+                int[] from=route[segment-1],to=route[segment];
+                double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+                double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                int steps=Math.max(1,(int)Math.ceil(length/WATER_ROUTE_MARKER_SPACING));
+                for(int step=segment==1?0:1;step<=steps;step++,index++) {
+                    // Only every WATER_ROUTE_MARKER_KEEP-th waylight is lit; the route stays readable but dim.
+                    if(index%WATER_ROUTE_MARKER_KEEP!=0) continue;
+                    double t=step/(double)steps;
+                    markers.add(origin.offset((int)Math.round(from[0]+dx*t),
+                            (int)Math.round(from[1]+dy*t),(int)Math.round(from[2]+dz*t)));
+                }
             }
         }
         for(BlockPos marker:markers) if(Math.abs(marker.getX()-(origin.getX()))>1

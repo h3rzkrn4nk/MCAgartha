@@ -24,6 +24,11 @@ Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `b
 
 Fourth build index gets incremented for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
 
+## [1.0.3.3-alpha-p] - 2026-12-06
+
+- Guardian: the fight takes place in near darkness (sky and ambient light almost off, brightness setting ignored), so fire and the Guardian's glowing eyes and core stand out. The Guardian's emissive textures are drawn in every phase, even with dream effects off. The collapsing-water attack rains much more heavily, both while it gathers and when it lands. You can open your inventory during the fight.
+- Water: bubble surfaces are flat and flush; water in the dream dimension renders as full blocks instead of stepped, sloped faces. Touching a bubble now counts only once you reach its visible air, not a block before. Movement is locked during the intro, and the paths keep only every fourth lantern.
+
 ## [1.0.3.2-alpha-p] - 2026-12-06
 
 - Water: the ocean is wider (240 blocks) and deeper (44), with no floor: sinking out of the bottom ends the attempt. The four paths start at their own points around half depth, keep to their own lanes and cross each other at most twice, always well apart in depth. Air bubbles come in sizes from radius 4 to 8 and hold water in their shells, so their surfaces render cleanly. The portal is now clearly visible (crying-obsidian frame, sea-lantern halo, a swirl whenever you are near) and opens for every portal path; the hidden depth requirement is gone. Building the water arena now takes about 4.5 s during the loading blackout.

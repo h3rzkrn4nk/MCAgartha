@@ -677,7 +677,11 @@ public final class DreamTrials implements AutoCloseable {
     static boolean waterSunk(double y) { return y<DreamArena.WATER_BOTTOM_Y-3; }
     static boolean waterSurfaceFailure(double y,boolean dived) { return dived && y>=0; }
     /** Outer reach of a pocket's barrier shell from the pocket's block center, plus a small margin. */
-    static final double WATER_POCKET_CONTACT_MARGIN=.75;
+    /**
+     * The visible air ends half a block inside the pocket radius (its outermost air voxels reach r-0.5);
+     * contact counts just as the body meets that edge.
+     */
+    static final double WATER_POCKET_CONTACT_MARGIN=-.4;
     /**
      * The swimmer's whole body (feet at y, 1.8 tall, .6 wide) against the pocket's outer surface, so
      * touching a bubble from any side, including standing on top of it, ends the trial at once.
