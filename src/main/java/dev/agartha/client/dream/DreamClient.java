@@ -89,7 +89,10 @@ public final class DreamClient {
     /** Water in the astral dimension only exists in the water dream, where it is drawn as full cubes. */
     public static boolean flatDreamWater() { return inAstral(); }
     /** The Guardian fight's world light: sky and ambient light almost off, block light dimmed. */
-    public static boolean darkGuardianWorld() {
+    /** Cached each client tick: particles and the lightmap ask for it many times per frame. */
+    private static volatile boolean darkGuardianWorld;
+    public static boolean darkGuardianWorld() { return darkGuardianWorld; }
+    private static boolean computeDarkGuardianWorld() {
         return snapshot != null && inAstral() && token(snapshot.stage()).equals("guardian")
                 && !token(snapshot.state()).equals("result");
     }
@@ -211,6 +214,7 @@ public final class DreamClient {
     }
 
     private static void tick(ClientTickEvent.Post event) {
+        darkGuardianWorld = computeDarkGuardianWorld();
         Minecraft mc = Minecraft.getInstance();
         boolean connected = mc.getConnection() != null || (entryBlackout && entryConnection != null
                 && entryConnection.getConnection().isConnected());
@@ -257,6 +261,7 @@ public final class DreamClient {
         return sound.getNamespace().equals("minecraft") && sound.getPath().startsWith("entity.iron_golem.");
     }
 
+    static final Component GUARDIAN_BAR_TITLE=Component.literal("Guardian of the Threshold");
     private static void guardianBossBar(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress event) {
         if(!active() || !inAstral() || !token(snapshot.stage()).equals("guardian")
                 || !event.getBossEvent().getName().getString().startsWith("Guardian of the Threshold")) return;
@@ -268,6 +273,8 @@ public final class DreamClient {
         int width=net.minecraft.util.Mth.lerpDiscrete(event.getBossEvent().getProgress(),0,182);
         if(width>0) graphics.blitSprite(pipeline,Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"boss_bar/guardian_progress"),
                 182,5,0,0,x,y,width,5);
+        // Cancelling skips vanilla's title too, so draw it above the bar as vanilla does.
+        graphics.centeredText(Minecraft.getInstance().font,GUARDIAN_BAR_TITLE,x+91,y-9,0xFFFFFFFF);
         event.setCanceled(true);
     }
 
@@ -349,6 +356,12 @@ public final class DreamClient {
     }
 
     private static void fog(ViewportEvent.RenderFog event) {
+        if (darkGuardianWorld() && (event.getType() == FogType.ATMOSPHERIC || event.getType() == FogType.WATER)) {
+            // The darkness comes from the light, not the fog: the Guardian stays visible across the whole arena.
+            event.setNearPlaneDistance(GUARDIAN_FOG_START);
+            event.setFarPlaneDistance(GUARDIAN_FOG_END);
+            return;
+        }
         if (!active() || !inAstral() || !visualEffectsEnabled()) return;
         String stage = token(snapshot.stage());
         if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
@@ -365,17 +378,20 @@ public final class DreamClient {
         }
     }
 
+    /** The arena is 64 blocks across, so its far side stays clear of the black fog. */
+    static final float GUARDIAN_FOG_START=40F, GUARDIAN_FOG_END=80F;
     static float mirrorFogRange(int phase) { return switch(Math.clamp(phase,0,2)) {case 0->48F;case 1->17F;default->10F;}; }
 
     private static void fogColor(ViewportEvent.ComputeFogColor event) {
+        if (darkGuardianWorld()) {
+            // Pure black, also with dream effects off: the sky is not drawn, so the background is this fog color.
+            event.setRed(0F);event.setGreen(0F);event.setBlue(0F);
+            return;
+        }
         if (!active() || !inAstral() || !visualEffectsEnabled()) return;
         String stage = token(snapshot.stage());
         if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
             && !stage.equals("guardian")) return;
-        if(stage.equals("guardian")) {
-            event.setRed(.035F);event.setGreen(.025F);event.setBlue(.055F);
-            return;
-        }
         if (stage.equals("fire")) {
             event.setRed(0.16F);
             event.setGreen(0.09F);

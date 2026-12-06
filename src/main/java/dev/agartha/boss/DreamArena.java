@@ -20,7 +20,7 @@ public final class DreamArena {
     public static final int FIRE_PIT_WIDTH=2;
     public static final int[][] AIR = airRoute();
     public static final int WATER_BOTTOM_Y=-44, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
-    public static final int WATER_HALF_WIDTH=120, WATER_END_Z=304;
+    public static final int WATER_HALF_WIDTH=120, WATER_END_Z=WATER_PORTAL_Z+8;
     /** Typical pocket radius; generated pockets range from MIN to MAX. Each pocket is {x,y,z,radius}. */
     public static final int WATER_POCKET_RADIUS=6, WATER_POCKET_MIN_RADIUS=4, WATER_POCKET_MAX_RADIUS=8;
     /**
@@ -41,6 +41,8 @@ public final class DreamArena {
      */
     public static final int[][] WATER_ROUTE_STARTS={{-24,-12,18},{-8,-19,22},{8,-13,16},{24,-20,20}};
     public static final int GUARDIAN_RADIUS=32;
+    /** The four route polylines plus the dives from the spawn platform to each route's start. */
+    static final int[][][] WATER_CLEARANCE=waterClearance();
     public static final int[][] WATER_POCKETS=waterPockets();
     /**
      * Air pockets encase all four routes: every {@link #WATER_POCKET_SPACING} blocks a ring of pockets
@@ -49,11 +51,8 @@ public final class DreamArena {
      * closes the tube.
      */
     private static int[][] waterPockets() {
-        int[][][] routes=waterRoutes(12345);
-        // Clearance also covers the dive from the spawn platform to where each route begins.
-        int[][][] clear=java.util.Arrays.copyOf(routes,routes.length+WATER_ROUTE_STARTS.length);
-        for(int i=0;i<WATER_ROUTE_STARTS.length;i++)
-            clear[routes.length+i]=new int[][]{{0,-1,0},WATER_ROUTE_STARTS[i].clone()};
+        int[][][] clear=WATER_CLEARANCE;
+        int[][][] routes=java.util.Arrays.copyOf(clear,WATER_ROUTE_COUNT);
         java.util.Random sizes=new java.util.Random(0x504F434BL);
         java.util.ArrayList<int[]> pockets=new java.util.ArrayList<>();
         for(int[][] route:routes) for(int segment=1;segment<route.length;segment++) {
@@ -80,7 +79,7 @@ public final class DreamArena {
                     if(py-r<WATER_BOTTOM_Y+2 || py+r>-2) continue;
                     if(Math.abs(px)+r>WATER_HALF_WIDTH-2 || pz-r<-10 || pz+r>WATER_END_Z-2) continue;
                     if(Math.sqrt(sq(px)+sq(py)+sq(pz))<r+6) continue; // spawn and sinking start
-                    if(Math.sqrt(sq(px)+sq(py-WATER_PORTAL_Y)+sq(pz-WATER_PORTAL_Z))<r+10) continue; // portal halo
+                    if(Math.sqrt(sq(px)+sq(py-WATER_PORTAL_Y)+sq(pz-WATER_PORTAL_Z))<r+8) continue; // just outside the portal halo
                     if(waterRouteDistance(clear,px,py,pz)<r+WATER_POCKET_ROUTE_GAP) continue;
                     boolean apart=true;
                     for(int[] q:pockets) if(sq(px-q[0])+sq(py-q[1])+sq(pz-q[2])<sq(Math.max(r,q[3])+1)) { apart=false; break; }
@@ -89,6 +88,31 @@ public final class DreamArena {
             }
         }
         return pockets.toArray(int[][]::new);
+    }
+    private static int[][][] waterClearance() {
+        int[][][] routes=waterRoutes(12345);
+        // Clearance also covers the dive from the spawn platform to where each route begins.
+        int[][][] clear=java.util.Arrays.copyOf(routes,routes.length+WATER_ROUTE_STARTS.length);
+        for(int i=0;i<WATER_ROUTE_STARTS.length;i++)
+            clear[routes.length+i]=new int[][]{{0,-1,0},WATER_ROUTE_STARTS[i].clone()};
+        return clear;
+    }
+    /** Least distance from a point to the lantern paths, including the opening dives. */
+    public static double waterPathDistance(double x,double y,double z) {
+        return waterRouteDistance(WATER_CLEARANCE,x,y,z);
+    }
+    /** The closest point on any lantern path (including the opening dives) to the given point. */
+    public static double[] waterNearestPathPoint(double x,double y,double z) {
+        double best=Double.MAX_VALUE; double[] point={0,-1,0};
+        for(int[][] route:WATER_CLEARANCE) for(int i=1;i<route.length;i++) {
+            int[] a=route[i-1],b=route[i];
+            double ex=b[0]-a[0],ey=b[1]-a[1],ez=b[2]-a[2];
+            double lengthSquared=ex*ex+ey*ey+ez*ez;
+            double t=lengthSquared==0 ? 0 : Math.clamp(((x-a[0])*ex+(y-a[1])*ey+(z-a[2])*ez)/lengthSquared,0,1);
+            double px=a[0]+ex*t,py=a[1]+ey*t,pz=a[2]+ez*t,d=sq(x-px)+sq(y-py)+sq(z-pz);
+            if(d<best) { best=d; point=new double[]{px,py,pz}; }
+        }
+        return point;
     }
     /** True inside the air of any pocket (pockets may merge). */
     public static boolean waterPocketAir(int x,int y,int z) {

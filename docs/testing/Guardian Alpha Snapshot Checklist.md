@@ -32,12 +32,16 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] each path starts at its own point and crosses another at most twice
   - [ ] the portal is visible from a distance and opens when reached by any of the three portal paths
   - [ ] sinking out of the bottom of the ocean ends the attempt
+  - [ ] drifting past a path's bubble wall plays a rising chime and shows a silver trail back to the path before the attempt ends
+  - [ ] slipping between bubbles or swimming over or under a path says "You strayed from the silver path."; the start area and the small chamber around the portal are free to swim in
+  - [ ] the ocean ends just behind the portal, with no large empty area past the paths
 - [ ] Each trial's failure messages read correctly and return you safely home.
+- [ ] While the dream offer is open, the arena is readied in the background: after a long read of the offer, accepting enters almost at once. Declining or letting the offer expire leaves no forced chunks behind.
 
 ## 3. Guardian fight
 
 - [ ] The arena has no pillars. After the intro there are about 3 seconds before the first attack.
-- [ ] The arena is very dark; the Guardian's eyes and core glow in every phase. The inventory opens (E) during the fight.
+- [ ] The arena is very dark and the sky is completely black; a glow surrounds the Guardian and lights the floor near it; the Guardian itself is fully lit and stays visible from across the arena, and its eyes and core glow brightly in every phase. Platforms glow softly. All attack particles, including the falling water, stay bright and readable. The inventory opens (E) during the fight.
 - [ ] The Guardian never catches fire: not from the burning floor, a fire-aspect blade or flame arrows.
 - [ ] Boss bar shows the Guardian textures, with **no** text under or behind it (also with Jade installed).
 - [ ] **Astral phase:**
@@ -45,7 +49,7 @@ Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|
   - [ ] there is always a way out of the circles
   - [ ] the vulnerability platform appears beside the Guardian, not under it
   - [ ] the burning floor has no smoke and clears when you reach a platform
-- [ ] **Forms phase:** Sentinel, Reflection and Collapsing water (a heavy curtain of falling water) each have their own wind-up and release effects, and the Guardian swings its arm when casting.
+- [ ] **Forms phase:** Sentinel, Reflection and Collapsing water (a heavy curtain of falling water, with a longer wind-up and wider gaps than the other forms) each have their own wind-up and release effects, and the Guardian swings its arm when casting.
 - [ ] **Collapsing threshold:** the Guardian stays in the center and turns toward you. The safe ring shrinks; outside it you burn and are pulled inward, never pushed out.
 - [ ] Hit feedback: a hit while guarded shows sparks, a light shell and a clang and does no damage. A hit while the core is exposed (blue flames in its chest) flashes red with damage hearts and a crack. Spell projectiles behave the same way.
 - [ ] Defeat says "You were unable to overcome the threshold." and returns you alive.

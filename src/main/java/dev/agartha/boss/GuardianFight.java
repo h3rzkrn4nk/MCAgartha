@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,8 @@ public final class GuardianFight {
     static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
     /** The astral current channels a little longer than the other attacks. */
     static final int ASTRAL_TELEGRAPH=25;
+    /** Collapsing water (rain) winds up longer and repeats less often than the other forms. */
+    static final int WATER_FORM_CYCLE=60, WATER_FORM_TELEGRAPH=26;
     /** Radius of one astral current, and how far extra currents sit from the first. */
     static final double ASTRAL_RADIUS=3.0, ASTRAL_EXTRA_MIN=5.0, ASTRAL_EXTRA_MAX=7.0;
     /** Telegraph looks; each attack reads differently. */
@@ -236,6 +239,7 @@ public final class GuardianFight {
         if (guardian.isRemoved()) return outcome = "guardian_lost";
         // The Guardian never burns: not from the floor fire, fire-aspect blades or flame arrows.
         if(guardian.getRemainingFireTicks()>0 || guardian.isOnFire()) guardian.clearFire();
+        glow(runTicks);
         if(graceTicks>0) {
             // A short calm after the intro: the Guardian only turns to watch, the floor timer does not run.
             graceTicks--;
@@ -352,15 +356,18 @@ public final class GuardianFight {
 
     private void forms(ServerPlayer player) {
         if(attacksPaused(phase,vulnerabilityTicks)) return;
-        int form = (age / 180) % 3, cycle = age % FORMS_CYCLE;
+        int form = (age / 180) % 3;
+        int cycleLength = form == 2 ? WATER_FORM_CYCLE : FORMS_CYCLE;
+        int telegraph = form == 2 ? WATER_FORM_TELEGRAPH : FORMS_TELEGRAPH;
+        int cycle = age % cycleLength;
         Style style = form == 0 ? Style.SENTINEL : form == 1 ? Style.REFLECTION : Style.WATER;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
             cast(markedX, markedZ);
         }
-        if (cycle > 0 && cycle <= FORMS_TELEGRAPH)
-            telegraph(style, form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3, cycle, FORMS_TELEGRAPH);
-        if (cycle == FORMS_TELEGRAPH) {
+        if (cycle > 0 && cycle <= telegraph)
+            telegraph(style, form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3, cycle, telegraph);
+        if (cycle == telegraph) {
             formsSeen |= 1 << form;
             double x = form == 0 ? guardian.getX() : markedX, z = form == 0 ? guardian.getZ() : markedZ;
             release(style, x, z, form == 2 ? 4 : 3);
@@ -454,6 +461,7 @@ public final class GuardianFight {
             BlockPos pos=origin.offset(centerX+x,1,centerZ+z);
             if(freeCell(pos)) { level.setBlockAndUpdate(pos,Blocks.GLASS.defaultBlockState()); platforms.add(pos); }
         }
+        lightPlatform(origin.offset(centerX,1,centerZ));
     }
 
     private void makePlatforms(ServerPlayer player) {
@@ -477,7 +485,7 @@ public final class GuardianFight {
     /** Adds two 3×3 glass platforms 4–8 blocks from the player, keeping any existing ones. */
     private void addPlatformsNear(ServerPlayer player) {
         platformAge=0;
-        // Nearby choices remain reachable even after a current carries the player outward. remain reachable even after a current carries the player outward.
+        // Nearby choices remain reachable even after a current carries the player outward.
         for(int attempt=0,placed=0;attempt<12 && placed<2;attempt++) {
             double angle=level.getRandom().nextDouble()*Math.PI*2;
             double distance=4+level.getRandom().nextDouble()*4;
@@ -493,6 +501,7 @@ public final class GuardianFight {
                     platforms.add(pos);
                 }
             }
+            lightPlatform(origin.offset(centerX,1,centerZ));
         }
     }
 
@@ -516,6 +525,24 @@ public final class GuardianFight {
             if (level.getBlockState(pos).is(Blocks.GLASS)) level.removeBlock(pos, false);
         }
         platforms.clear();
+        if (level != null) for (BlockPos pos : platformLights) {
+            if (level.getBlockState(pos).is(Blocks.LIGHT)) level.removeBlock(pos, false);
+        }
+        platformLights.clear();
+    }
+
+    /** Light level of the soft glow above each platform, so it can be found in the dark arena. */
+    static final int PLATFORM_LIGHT=6;
+    private final List<BlockPos> platformLights=new ArrayList<>();
+
+    /** An invisible light just above the platform's center makes the glass and its edge glow slightly. */
+    private void lightPlatform(BlockPos center) {
+        if(!level.getBlockState(center).is(Blocks.GLASS)) return;
+        BlockPos above=center.above();
+        if(!level.getBlockState(above).isAir()) return;
+        level.setBlock(above,Blocks.LIGHT.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LightBlock.LEVEL,PLATFORM_LIGHT),Block.UPDATE_ALL);
+        platformLights.add(above);
     }
 
     private void strike(ServerPlayer player, float damage, double x, double z) {
@@ -696,7 +723,35 @@ public final class GuardianFight {
         bar.setProgress(phaseHealth(phase) / MAX_HEALTH);
     }
 
+    /** Light level of the faint glow that follows the Guardian through the dark arena. */
+    static final int GLOW_LIGHT=10;
+    private BlockPos glowPos;
+
+    /**
+     * A faint glow around the Guardian: an invisible light block at its chest lights it and the
+     * floor around it, and a few soft motes drift off it.
+     */
+    private void glow(int runTicks) {
+        BlockPos at=guardian.blockPosition().above(2);
+        if(!at.equals(glowPos)) {
+            removeGlow();
+            if(level.getBlockState(at).isAir()) {
+                level.setBlock(at,Blocks.LIGHT.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL,GLOW_LIGHT),Block.UPDATE_ALL);
+                glowPos=at;
+            }
+        }
+        if(runTicks%4==0) level.sendParticles(ParticleTypes.END_ROD,guardian.getX(),guardian.getY()+1.4,guardian.getZ(),
+                1,.9,1.1,.9,.004);
+    }
+    private void removeGlow() {
+        if(glowPos!=null && level.getBlockState(glowPos).is(Blocks.LIGHT))
+            level.setBlock(glowPos,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+        glowPos=null;
+    }
+
     public void cleanup(ServerLevel level) {
+        if(this.level!=null) removeGlow();
         bar.removeAllPlayers();
         extinguishFloor();
         clearPlatforms();

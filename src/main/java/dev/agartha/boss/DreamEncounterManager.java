@@ -51,6 +51,8 @@ public final class DreamEncounterManager {
         final boolean debug;
         String state="sleeping", phase="";
         int ticks, slot=-1, chunkIndex;
+        /** The arena is already built in its slot (staged while the offer was open). */
+        boolean built;
         boolean visualEffects=true;
         String originDimension="";
         net.minecraft.world.phys.Vec3 anchor;
@@ -107,7 +109,7 @@ public final class DreamEncounterManager {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e->{
             if(e.getEntity() instanceof ServerPlayer p) {
                 if(progress(p).active()||inDream(p)) recover(p);
-                else returnDroppedItems(p);
+                else { releaseStaleChunks(p); returnDroppedItems(p); }
             }
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
@@ -231,7 +233,11 @@ public final class DreamEncounterManager {
                         offer(p,s);
                     }
                 }
-                case "offer" -> { if(s.ticks>DreamBalance.OFFER_LIMIT) decline(p,s); }
+                case "offer" -> {
+                    if(s.ticks>DreamBalance.OFFER_LIMIT) decline(p,s);
+                    // Ready the dream while the player reads the offer; accepting then only has to enter it.
+                    else if(s.slot>=0 && !s.built) stageArena(p,s);
+                }
                 case "preparing" -> prepare(p,s);
                 case "intro" -> {
                     hold(p,s);
@@ -275,6 +281,15 @@ public final class DreamEncounterManager {
         if(s.anchor==null) { s.anchor=p.position();s.originDimension=p.level().dimension().identifier().toString(); }
         s.state="offer"; s.ticks=0;
         send(p,s,offerText(s));
+        reserveSlot(p,s);
+    }
+    /** Claims a free arena slot for this offer, or leaves it to be claimed on acceptance. */
+    private static void reserveSlot(ServerPlayer p,Session s) {
+        if(s.slot>=0 || SESSIONS.values().stream().filter(a->a.slot>=0).count()>=DreamBalance.MAX_SESSIONS) return;
+        int slot=0;
+        while(true) { final int candidate=slot; if(SESSIONS.values().stream().noneMatch(a->a.slot==candidate)) break; slot++; }
+        s.slot=slot; s.chunkIndex=0; s.built=false;
+        releaseStaleChunks(p);
     }
     private static String offerText(Session s) {
         return s.stage.equals("guardian")?"Face your fears, or wake up?":
@@ -305,19 +320,17 @@ public final class DreamEncounterManager {
             p.sendSystemMessage(Component.literal("You no longer meet the dream's entry requirements. Recover your Vril/attunement and try another night."));
             decline(p,s);return;
         }
-        if(SESSIONS.values().stream().filter(a->a.slot>=0).count()>=DreamBalance.MAX_SESSIONS) {
+        reserveSlot(p,s);
+        if(s.slot<0) {
             p.sendSystemMessage(Component.literal("The dream is full. Try another night.")); decline(p,s); return;
         }
-        int slot=0;
-        while(true) { final int candidate=slot; if(SESSIONS.values().stream().noneMatch(a->a.slot==candidate)) break; slot++; }
-        s.slot=slot;
+        int slot=s.slot;
         DreamProgress d=progress(p);
         d.session=s.id.toString(); d.originDimension=s.originDimension;
         d.x=s.anchor.x; d.y=s.anchor.y; d.z=s.anchor.z; d.yaw=p.getYRot(); d.pitch=p.getXRot();
         d.health=p.getHealth(); d.food=p.getFoodData().getFoodLevel(); d.saturation=p.getFoodData().getSaturationLevel();
         d.air=p.getAirSupply(); d.flying=p.getAbilities().flying; d.mayfly=p.getAbilities().mayfly; d.noGravity=p.isNoGravity();
         d.slot=slot; d.arenaStage=s.stage; d.outcome="";
-        d.forcedChunks.clear();
         s.state="preparing"; s.ticks=0; send(p,s,"Preparing the Astral Realm…");
     }
     static String acceptRejectionState(String currentState) { return "offer".equals(currentState)?"offer":"closed"; }
@@ -334,10 +347,14 @@ public final class DreamEncounterManager {
         if(active!=null && Set.of("preparing","intro","running","result").contains(active.state))
             send(p,active,active.state.equals("result")?"The dream has already ended.":"The dream is already in progress.");
     }
-    private static void prepare(ServerPlayer p,Session s) {
-        freezeSurvival(p);
+    /**
+     * Loads one arena chunk per tick, then builds the arena once all are loaded. Returns true once
+     * the arena stands. Runs during the offer and, if the player accepts sooner, during preparing.
+     */
+    private static boolean stageArena(ServerPlayer p,Session s) {
+        if(s.built) return true;
         ServerLevel level=p.level().getServer().getLevel(ASTRAL);
-        if(level==null) { finish(p,false,"Astral dimension unavailable.",true); return; }
+        if(level==null) return false;
         BlockPos o=DreamArena.origin(s.slot);
         // Spread synchronous chunk acquisition across ticks; never build into unloaded chunks.
         int[] chunks=arenaChunks(o,s.stage);
@@ -349,13 +366,22 @@ public final class DreamEncounterManager {
             if(!level.getForceLoadedChunks().contains(key)) {
                 level.setChunkForced(cx,cz,true); progress(p).forcedChunks.add(key);
             }
-            level.getChunk(cx,cz); s.chunkIndex++; return;
+            level.getChunk(cx,cz); s.chunkIndex++; return false;
         }
         // A crash can leave a previous occupant's boss in a reused cell. Slots are exclusive here.
         level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                 AABB.encapsulatingFullBlocks(o.offset(-100,-40,-100),o.offset(100,59,100)),
                 mob->mob.entityTags().contains("agartha_dream_guardian")).forEach(Entity::discard);
         DreamArena.build(level,s.slot,s.stage);
+        s.built=true;
+        return true;
+    }
+    private static void prepare(ServerPlayer p,Session s) {
+        freezeSurvival(p);
+        ServerLevel level=p.level().getServer().getLevel(ASTRAL);
+        if(level==null) { finish(p,false,"Astral dimension unavailable.",true); return; }
+        BlockPos o=DreamArena.origin(s.slot);
+        if(!stageArena(p,s)) return;
         if(!p.teleportTo(level,o.getX()+.5,o.getY()+1,o.getZ()+.5,Set.of(),s.stage.equals("guardian")?0:180,0,true)) {
             finish(p,false,"Could not enter the dream.",true); return;
         }
@@ -505,8 +531,8 @@ public final class DreamEncounterManager {
         ServerLevel level=p.level().getServer().getLevel(ASTRAL);
         if(level!=null && s.slot>=0) {
             if(s.fight!=null) { s.fight.cleanup(level); s.fight=null; }
-            DreamArena.clear(level,s.slot,s.stage);
-            BlockPos o=DreamArena.origin(s.slot);
+            // An offer that never finished staging has nothing built to clear.
+            if(s.built) DreamArena.clear(level,s.slot,s.stage);
             releaseChunks(level,progress(p));
         }
     }
@@ -577,12 +603,25 @@ public final class DreamEncounterManager {
         return new int[]{(origin.getX()+bounds[0])>>4,(origin.getZ()+bounds[2])>>4,
                 (origin.getX()+bounds[3])>>4,(origin.getZ()+bounds[5])>>4};
     }
+    /** Chunks still recorded from a dream or offer cut short by a crash, outside any dream. */
+    private static void releaseStaleChunks(ServerPlayer p) {
+        DreamProgress d=progress(p);
+        if(d.active() || d.forcedChunks.isEmpty()) return;
+        ServerLevel astral=p.level().getServer().getLevel(ASTRAL);
+        if(astral!=null) releaseChunks(astral,d); else d.forcedChunks.clear();
+    }
     private static void releaseChunks(ServerLevel level,DreamProgress progress) {
         for(long key:progress.forcedChunks)
             level.setChunkForced(net.minecraft.world.level.ChunkPos.getX(key),net.minecraft.world.level.ChunkPos.getZ(key),false);
         progress.forcedChunks.clear();
     }
-    private static void decline(ServerPlayer p,Session s) { close(p,s); }
+    private static void decline(ServerPlayer p,Session s) {
+        // An offer that was turned down or expired gives back the arena it was readying.
+        if(s.slot>=0 && s.state.equals("offer")) {
+            cleanup(p,s); s.slot=-1; s.built=false;
+        }
+        close(p,s);
+    }
     private static void close(ServerPlayer p,Session s) {
         SESSIONS.remove(p.getUUID()); snapshot(p,s.id,"closed",s.stage,"",0,s.debug);
     }

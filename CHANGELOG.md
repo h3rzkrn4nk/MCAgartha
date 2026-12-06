@@ -24,6 +24,13 @@ Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `b
 
 Fourth build index gets incremented for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
 
+## [1.0.4.0-alpha-p] - 2026-12-06
+
+- Dreams: the arena is built in the background while the dream offer is open, so accepting enters almost at once. Declining or letting the offer expire releases everything it had readied, and chunks left over from an interrupted offer are released on the next login.
+- Water: you can no longer swim around the paths. Slipping between bubbles or swimming over or under a path ends the attempt with "You strayed from the silver path."; only the start area and a small chamber around the portal are open water. Before that, once you drift past a path's bubble wall, a chime that rises and quickens and a silver trail back to the path warn you. The ocean now ends just behind the portal.
+- Guardian: the sky is pitch black, and black fog starts 40 blocks out, so the whole arena stays visible. "Guardian of the Threshold" is shown above the boss bar. The Guardian is brightly lit, its eyes and core glow, and it carries a soft glow that lights the floor around it. Platforms glow softly. Every particle is drawn at full brightness, so the attacks and the falling water stay readable. The rain attack winds up longer (1.3 s) and comes less often (every 3 s).
+- Feature lock: the behavior of the dream trials and the Guardian fight in this build is locked in for the upcoming public pre-release snapshot (`-alpha-prs`). Only playtesting, small balancing changes, fixes and benchmarking remain before it.
+
 ## [1.0.3.3-alpha-p] - 2026-12-06
 
 - Guardian: the fight takes place in near darkness (sky and ambient light almost off, brightness setting ignored), so fire and the Guardian's glowing eyes and core stand out. The Guardian's emissive textures are drawn in every phase, even with dream effects off. The collapsing-water attack rains much more heavily, both while it gathers and when it lands. You can open your inventory during the fight.

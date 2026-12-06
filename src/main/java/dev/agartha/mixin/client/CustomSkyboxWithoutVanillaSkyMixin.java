@@ -35,5 +35,9 @@ public abstract class CustomSkyboxWithoutVanillaSkyMixin {
             && levelRenderState.skyRenderState.skybox == DimensionType.Skybox.NONE) {
             levelRenderState.skyRenderState.skybox = DimensionType.Skybox.OVERWORLD;
         }
+        // The Guardian fight has no sky at all: the cleared background is its black fog.
+        if (dev.agartha.client.dream.DreamClient.darkGuardianWorld()) {
+            levelRenderState.skyRenderState.skybox = DimensionType.Skybox.NONE;
+        }
     }
 }

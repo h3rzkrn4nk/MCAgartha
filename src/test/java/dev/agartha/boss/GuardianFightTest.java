@@ -42,6 +42,9 @@ class GuardianFightTest {
         assertEquals(146,GuardianFight.phaseHealth("collapsing_threshold"));
         assertTrue(GuardianFight.TELEGRAPH>=20 && GuardianFight.ASTRAL_CYCLE<90 && GuardianFight.FORMS_CYCLE<60,
                 "the Guardian casts faster but still telegraphs for at least a second");
+        assertTrue(GuardianFight.WATER_FORM_TELEGRAPH>GuardianFight.FORMS_TELEGRAPH
+                && GuardianFight.WATER_FORM_CYCLE>GuardianFight.FORMS_CYCLE && 180%GuardianFight.WATER_FORM_CYCLE==0,
+                "the rain winds up longer, leaves a wider gap and fits the 180-tick form window");
         assertEquals(32,GuardianFight.collapseSafeRadius(0),.0001);
         assertEquals(8,GuardianFight.collapseSafeRadius(100000),.0001);
     }

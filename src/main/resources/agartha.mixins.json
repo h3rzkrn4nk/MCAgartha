@@ -28,7 +28,8 @@
     "client.SectionCompilerProfilerMixin",
     "client.SeamPortalLevelEndMixin",
     "client.WaterDreamFluidHeightMixin",
-    "client.GuardianDarkLightmapMixin"
+    "client.GuardianDarkLightmapMixin",
+    "client.GuardianBrightParticlesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

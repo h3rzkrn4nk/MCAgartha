@@ -58,7 +58,7 @@ public final class DreamTrials implements AutoCloseable {
     private int nextMirrorFootstep, mirrorFootstepsRemaining;
     private int mirrorResetPhase=-1, mirrorResetsRemaining, nextMirrorResetTick;
     private boolean summit, launched, introFinished, fireIgnited, visualEffects=true;
-    private boolean waterSurfaceFailArmed;
+    private boolean waterSurfaceFailArmed, waterStrayWarned;
     private double retreatDistance;
     private int extinguishedFireThrough=-3;
     private int fireIntroIgnitedTo=DreamArena.FIRE_SUMMIT_Z+1;
@@ -617,6 +617,9 @@ public final class DreamTrials implements AutoCloseable {
         if(waterSunk(y)) return "You sank out of the dream's ocean.";
         if(waterOutside(x,y,z)) return "You drifted beyond the silver current.";
         if(touchingWaterPocket(x,y,z)) return "The hollow pocket swallowed your breath.";
+        double offPath=waterOffPath(x,y,z);
+        if(offPath>WATER_PATH_REACH) return "You strayed from the silver path.";
+        warnStraying(p,ticks,x,y,z,offPath);
         if(waterPortalGoal(waterPhase,x,y,z)) return "success";
         if(y<=-2) waterSurfaceFailArmed=true;
         if(waterSurfaceFailure(y,waterSurfaceFailArmed)) return "You reached the surface before the submerged portal.";
@@ -672,6 +675,62 @@ public final class DreamTrials implements AutoCloseable {
     static boolean waterOutside(double x,double y,double z) {
         return Math.abs(x)>DreamArena.WATER_HALF_WIDTH-.5 || z< -11.5
             || z>DreamArena.WATER_END_Z-.5;
+    }
+    /**
+     * The bubbles wall each path in about 4 blocks from its center line. Slipping through a gap
+     * between them, or swimming over or under the tube, puts you past this reach and ends the
+     * attempt. The start area under the platform and the open water around the portal are exempt.
+     */
+    static final double WATER_PATH_REACH=7, WATER_PATH_WARNING=4.5, WATER_PORTAL_CHAMBER=11;
+    /** Distance from the body's center to the nearest path, or 0 in the free start area and portal chamber. */
+    static double waterOffPath(double x,double y,double z) {
+        // The start area under the platform, where you pick one of the four path openings. Distance
+        // grows smoothly from its edge, so leaving it also passes through the warning first.
+        double sx=Math.max(0,Math.abs(x)-30),sy=Math.max(0,-24-y),sz=Math.max(0,z-24);
+        double start=Math.sqrt(sx*sx+sy*sy+sz*sz);
+        // Only the small chamber around the portal halo is open water.
+        double py=y-DreamArena.WATER_PORTAL_Y,pz=z-DreamArena.WATER_PORTAL_Z;
+        double portal=Math.max(0,Math.sqrt(x*x+py*py+pz*pz)-WATER_PORTAL_CHAMBER);
+        // The body's center, so a player resting at the path's edge is measured fairly.
+        return Math.min(Math.min(start,portal),DreamArena.waterPathDistance(x,y+.9,z));
+    }
+    static boolean waterStrayed(double x,double y,double z) { return waterOffPath(x,y,z)>WATER_PATH_REACH; }
+    /** 0 on the path, rising to 1 at the point where straying ends the attempt. */
+    static double waterStrayWarning(double offPath) {
+        return Math.clamp((offPath-WATER_PATH_WARNING)/(WATER_PATH_REACH-WATER_PATH_WARNING),0,1);
+    }
+    /** A sound only this player hears, at their position. */
+    private static void privateSound(ServerPlayer p,SoundEvent sound,float volume,float pitch) {
+        if(p.connection==null) return;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                net.minecraft.sounds.SoundSource.HOSTILE,p.getX(),p.getY(),p.getZ(),volume,pitch,p.getRandom().nextLong()));
+    }
+    /**
+     * Past the tube wall: a chime that quickens and rises in pitch as you near the limit, and a
+     * silver trail pointing back to the nearest path. Not cosmetic, so shown with effects off too.
+     */
+    private void warnStraying(ServerPlayer p,int ticks,double x,double y,double z,double offPath) {
+        double warning=waterStrayWarning(offPath);
+        if(warning<=0) { waterStrayWarned=false; return; }
+        if(!waterStrayWarned) {
+            waterStrayWarned=true;
+            privateSound(p,SoundEvents.BEACON_DEACTIVATE,.9F,1.4F);
+        }
+        int interval=warning>.6 ? 6 : 12;
+        if(ticks%interval==0)
+            privateSound(p,SoundEvents.AMETHYST_BLOCK_RESONATE,1F,(float)(.8+warning*.9));
+        if(ticks%3==0) {
+            double[] back=DreamArena.waterNearestPathPoint(x,y+.9,z);
+            double dx=back[0]-x,dy=back[1]-(y+.9),dz=back[2]-z,length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            if(length<.01) return;
+            for(int i=1;i<=5;i++) {
+                double t=i*.8/length;
+                if(t>1) break;
+                p.level().sendParticles(p,ParticleTypes.END_ROD,true,true,
+                        origin.getX()+.5+x+dx*t,origin.getY()+y+.9+dy*t,origin.getZ()+.5+z+dz*t,1,.03,.03,.03,0);
+            }
+        }
     }
     /** The ocean has no floor: past its bottom you fall out, and a few blocks below that the dream ends. */
     static boolean waterSunk(double y) { return y<DreamArena.WATER_BOTTOM_Y-3; }

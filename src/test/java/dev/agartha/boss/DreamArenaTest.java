@@ -281,14 +281,14 @@ class DreamArenaTest {
 
     @Test void waterOuterWallContactIsToleratedButTheAbyssAndEscapeFail() {
         for(double x:new double[]{-119.2,0,119.2})
-            for(double z:new double[]{-11.2,0,303.2}) assertFalse(DreamTrials.waterOutside(x,-43.4,z));
+            for(double z:new double[]{-11.2,0,DreamArena.WATER_END_Z-.8}) assertFalse(DreamTrials.waterOutside(x,-43.4,z));
         assertFalse(DreamTrials.waterOutside(0,0,DreamArena.WATER_PORTAL_Z));
         assertTrue(DreamTrials.waterOutside(120,0,0));
         assertFalse(DreamTrials.waterOutside(0,-43.6,0),"below the water is the sink check, not the walls");
         assertFalse(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y+1));
         assertFalse(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y-2));
         assertTrue(DreamTrials.waterSunk(DreamArena.WATER_BOTTOM_Y-3.5));
-        assertTrue(DreamTrials.waterOutside(0,0,304.6));
+        assertTrue(DreamTrials.waterOutside(0,0,DreamArena.WATER_END_Z+.6));
     }
 
     @Test void waterFailsAtSurfaceOnlyAfterDiving() {
@@ -306,6 +306,75 @@ class DreamArenaTest {
         assertFalse(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y+4,DreamTrials.WATER_GOAL_Z));
         assertFalse(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z+2));
         assertTrue(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
+    }
+
+    @Test void strayingWarnsBeforeItFails() {
+        assertEquals(0,DreamTrials.waterStrayWarning(0),1e-9);
+        assertEquals(0,DreamTrials.waterStrayWarning(DreamTrials.WATER_PATH_WARNING),1e-9);
+        assertTrue(DreamTrials.waterStrayWarning(6)>0 && DreamTrials.waterStrayWarning(6)<1);
+        assertEquals(1,DreamTrials.waterStrayWarning(DreamTrials.WATER_PATH_REACH),1e-9);
+        // The tube wall sits about 4 blocks out, so the warning only starts once you are past it.
+        assertTrue(DreamTrials.WATER_PATH_WARNING>4 && DreamTrials.WATER_PATH_WARNING<DreamTrials.WATER_PATH_REACH);
+        int[] a=DreamArena.WATER_CLEARANCE[0][3],b=DreamArena.WATER_CLEARANCE[0][4];
+        double[] back=DreamArena.waterNearestPathPoint((a[0]+b[0])/2.0,(a[1]+b[1])/2.0+5,(a[2]+b[2])/2.0);
+        assertTrue(DreamArena.waterPathDistance(back[0],back[1],back[2])<1e-6,"the trail points at a path");
+    }
+
+    @Test void everyWayOffThePathPassesTheWarningFirst() {
+        java.util.List<double[]> starts=new java.util.ArrayList<>();
+        for(int[][] route:DreamArena.WATER_CLEARANCE) for(int i=1;i<route.length;i++)
+            for(int step=0;step<4;step++) {
+                double t=step/4.0;
+                int[] a=route[i-1],b=route[i];
+                starts.add(new double[]{a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-.9,a[2]+(b[2]-a[2])*t});
+            }
+        // Leaving the free start area and the portal chamber too.
+        starts.add(new double[]{0,-10,10}); starts.add(new double[]{0,DreamArena.WATER_PORTAL_Y,DreamArena.WATER_PORTAL_Z-4});
+        int escapes=0;
+        for(double[] start:starts) for(int k=0;k<14;k++) {
+            double a=k*Math.PI/7,b=(k%3-1)*.6;
+            double dx=Math.cos(a)*Math.cos(b),dy=Math.sin(b),dz=Math.sin(a)*Math.cos(b);
+            boolean warned=false;
+            for(double d=0;d<40;d+=.2) {
+                double x=start[0]+dx*d,y=start[1]+dy*d,z=start[2]+dz*d;
+                if(DreamTrials.waterOutside(x,y,z) || DreamTrials.waterSunk(y) || y>=0
+                        || DreamTrials.touchingWaterPocket(x,y,z)) break;
+                double off=DreamTrials.waterOffPath(x,y,z);
+                if(off>DreamTrials.WATER_PATH_REACH) {
+                    escapes++;
+                    if(!warned) fail("strayed without warning from "+java.util.Arrays.toString(start)+" towards "+dx+","+dy+","+dz);
+                    break;
+                }
+                if(DreamTrials.waterStrayWarning(off)>0) warned=true;
+            }
+        }
+        assertTrue(escapes>0,"some swims away from the paths do stray");
+    }
+
+    @Test void waterPathsCannotBeBypassed() {
+        // Swimming the lantern paths, the opening dives and around the spawn and portal is allowed.
+        for(int[][] route:DreamArena.WATER_CLEARANCE) for(int i=1;i<route.length;i++) {
+            int[] a=route[i-1],b=route[i];
+            for(int step=0;step<=10;step++) {
+                double t=step/10.0;
+                double x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t-.9,z=a[2]+(b[2]-a[2])*t;
+                assertFalse(DreamTrials.waterStrayed(x,y,z),"on path at "+x+","+y+","+z);
+                assertFalse(DreamTrials.waterStrayed(x+3,y,z),"inside the tube at "+x+","+y+","+z);
+            }
+        }
+        for(int y=1;y>=-22;y--) assertFalse(DreamTrials.waterStrayed(0,y,0),"spawn dive at y="+y);
+        assertFalse(DreamTrials.waterStrayed(0,DreamArena.WATER_PORTAL_Y,DreamArena.WATER_PORTAL_Z-12));
+        // Open water between the paths, above the tubes and far below them all end the attempt.
+        assertTrue(DreamTrials.waterStrayed(0,-24,150));
+        assertTrue(DreamTrials.waterStrayed(-110,-20,120));
+        assertTrue(DreamTrials.waterStrayed(110,-20,120));
+        int strayed=0,samples=0;
+        for(int[][] route:java.util.Arrays.copyOf(DreamArena.WATER_CLEARANCE,DreamArena.WATER_ROUTE_COUNT))
+            for(int i=2;i<route.length-1;i++) {
+                samples++;
+                if(DreamTrials.waterStrayed(route[i][0],route[i][1]+12,route[i][2])) strayed++;
+            }
+        assertTrue(strayed>samples*.9,"swimming 12 blocks above a path is off the path: "+strayed+"/"+samples);
     }
 
     @Test void waterPocketContactIncludesShellBeforeCollisionAndCenterLaneStaysOpen() {

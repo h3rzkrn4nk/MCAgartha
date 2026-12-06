@@ -55,6 +55,13 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
         }
     }
 
+    /** The Guardian is lit as if glowing from within, so it stays bright in the dark arena. */
+    @Override
+    protected int getBlockLightLevel(IronGolem entity,net.minecraft.core.BlockPos pos) {
+        if(guardianPhase(entity)>0) return 13;
+        return super.getBlockLightLevel(entity,pos);
+    }
+
     @Override
     protected boolean shouldShowName(IronGolem entity,double distanceToCameraSq) {
         if(guardianPhase(entity)>0) return false;
@@ -97,9 +104,11 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 IronGolemRenderState state, float yRot, float xRot) {
             // Part of the Guardian's look, not a cosmetic effect: drawn even with dream effects off.
             if(!(state instanceof State guardianState) || guardianState.guardianPhase==0 || state.isInvisible) return;
-            collector.order(1).submitModel(getParentModel(),state,poseStack,
-                    RenderTypes.eyes(texture(guardianState.guardianPhase,true)),0xF000F0,
-                    LivingEntityRenderer.getOverlayCoords(state,0F),-1,null,state.outlineColor,null);
+            // Drawn twice: the additive layer then glows clearly brighter than the lit body.
+            for(int pass=1;pass<=2;pass++)
+                collector.order(pass).submitModel(getParentModel(),state,poseStack,
+                        RenderTypes.eyes(texture(guardianState.guardianPhase,true)),0xF000F0,
+                        LivingEntityRenderer.getOverlayCoords(state,0F),-1,null,state.outlineColor,null);
         }
     }
 }
