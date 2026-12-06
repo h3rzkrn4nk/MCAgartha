@@ -1,8 +1,285 @@
 # Changelog
 
-All notable changes to Agartha: The Hollow Realm are listed here.
-Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) until 1.0;
-jar names include the Minecraft version.
+This repository uses audience-specific changelogs:
+
+- [CHANGELOG_p.md](CHANGELOG_p.md): private history, including every private, development, snapshot and release entry.
+- [CHANGELOG_d.md](CHANGELOG_d.md): public GitHub development history, including `d`, `s`, `prs` and stable `r` entries that may be visible on GitHub.
+- [CHANGELOG_r.md](CHANGELOG_r.md): public release history for Modrinth/CurseForge, including stable releases (`r`) and public pre-release snapshots (`prs`).
+
+
+Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `beta`, and `full`; channels are `p` for private builds, `d` for public GitHub development builds, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
+
+- Alpha private build: `1.x.y.z-alpha-p`
+- Alpha public GitHub development: `1.x.y.z-alpha-d`
+- Public Alpha stable release: `1.x.y.z-alpha-r`
+- Public Alpha pre-release snapshot: `1.0.2.3-alpha-prs`
+- Public Alpha general snapshot: `1.0.2.3-alpha-s`
+- Beta development: `2.x.y.z-beta-d`
+- Beta release: `2.x.y.z-beta-r`
+- Beta general snapshot: `2.x.y.z-beta-s`
+- Full development: `3.x.y.z-full-d`
+- First Full release: `3.x.y.z-full-r`
+- Full general snapshot: `3.x.y.z-full-s`
+- Each subsequent major release counting up: `4.x.y.z-full-d`
+
+Increment the fourth build index for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
+
+## Versioning change — 2026-12-06
+
+The version convention changed with development build `1.0.0.1-alpha-d` on 2026-12-06. Historical 0.2 Alpha development builds remain named exactly as they were published; they are not retroactively renamed.
+
+The old-to-new translation for future Alpha development is:
+
+- Old `Alpha 0.2.3.x` becomes `1.0.y.z-alpha-p/d/prs/r/s`, preserving the private build index as `z`; for example, old `0.2.3.1` becomes `1.0.0.1-alpha-d`.
+- Old `Alpha 0.2.4.x` becomes `1.1.y.z-alpha-p/d/prs/r/s`.
+- Old `Alpha 0.2.N.x` maps to `1.(N-3).y.z-alpha-p/d/prs/r/s`.
+- Public release repositories may publish `1.0.0.0-alpha-r`, distribute `1.0.2.3-alpha-prs` as a pre-release test build, or publish a general `1.0.2.3-alpha-s` snapshot when private builds skip patch numbers.
+
+A pre-release snapshot (`prs`) is a public Modrinth/CurseForge/GitHub build published before the first official stable release of a major or minor version. A general snapshot (`s`) records a public-repository artifact built from a specific private development state and freezes or publishes that artifact as a general-purpose snapshot. Neither implies that every private patch build receives a public release. Its four-part number may skip private patch indexes or select a public milestone name; the private repository retains the exact source/build correspondence. Snapshot artifacts should include the private source commit or build identifier in release notes or jar metadata.
+
+General milestone progression then follows:
+
+- Alpha development/pre-release/stable/snapshot: `1.x.y.z-alpha-d/prs/r/s`
+- Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
+- Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
+
+## [1.0.2.4-alpha-p] - 2026-12-06
+
+- Private version bump from `1.0.2.3-alpha-p` to `1.0.2.4-alpha-p`.
+- Created exact tag `v1.0.2.3-alpha-p` and major/minor alias `v1.0` for the previous private build commit.
+- Updated release tooling, changelogs and documentation for the `p/d/prs/r/s` channel model and commit-at-bump discipline.
+
+## [1.0.2.3-alpha-p] - 2026-12-06
+
+- **Versioning note:** `1.0.2.3-alpha-p` is a guestimate: the private build had been receiving many changes without disciplined commits or version bumps. From now on, every new patch/build index will be committed to GitHub at the time it is bumped, so private, public GitHub, pre-release and stable version records can be traced consistently.
+- Sleep-triggered Guardian of the Threshold prototype: four prerequisite dream trials, a fixed-time Astral dimension, three boss phases, persistent progress, failure costs, safe returns, Astral Core entitlement and recoverable faction choice.
+- Ilsa prototype entry, journal Dream status, consent/result UI and operator `/agartha boss guardian` controls for stages, phases, chance and conditions.
+- Accepting a dream now blacks out the view immediately and keeps it covered until the Astral dimension is ready. Stale or rejected accepts receive an explicit reply so loading cannot stay black indefinitely; duplicate accepts do not cancel a valid encounter.
+- Air platforms phase independently at randomized intervals while remaining solid. Gusts, wind sounds and directional overlays grow stronger over time; transient platforms now warn briefly before disappearing faster.
+- Mirror now has three consecutive tests in one dream: the first crossing, a normal-versus-corrupted reflection choice, and a final crossing while the shadow disappears. Sprinting is disabled.
+- Fire has a narrower, 175-block path with a larger ocean directly left and an intact grassy forest right. The 180-tick intro gradually ignites the path while the player looks toward it; dense flame effects thin as fatigue slows the player. Removed soul lanterns and added burning/lava hurt feedback.
+- Water has a much larger ocean, a distant pulsing light, enforced depth limits, stronger shifting lateral currents and sparse sealed air pockets that must be avoided. The final ascent is the only permitted surface exit after the entry grace period.
+- Items tossed in any trial are saved with their components and returned on waking. Full-inventory remainders stay saved and return when space becomes available; temporary trial movement restrictions are cleared on exit.
+- Fixed a Fire-trial client crash caused by looking up the flame atlas using its texture path instead of its registered atlas ID.
+- The entire dry Fire path now burns with vanilla fire. Shallow lava pits have dry stepped exits and do not fail the trial. Fire/lava health damage and the vanilla player-burning animation are disabled; hurt sounds remain.
+- **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.** See [prototype notes](docs/releases/Guardian%20Prototype%20Notes.md) and [playtest](docs/testing/agartha-guardian-prototype-playtest.md).
+
+## [alpha-0.2.2-dev] - 2026-12-05
+
+**Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):
+chapter 3 "The Keepers", the first creatures, two structures, the Wayfarer Path and two mounts.
+It is still being playtested; use a fresh world. The magic guide
+([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)) covers the Wayfarer
+Path and Glyph Scrolls.
+
+### Added
+
+#### Questslice of Chapter 3: The Keepers
+
+- **Elder Ilsa**, the first Vael NPC, waits on level ground beside the hub Maw the first time
+  you arrive in Agartha (she comes back if she goes missing). Talking to her opens a dialog
+  with her portrait and numbered choices; she explains the chapter, points the way to the
+  nearest Wayshrine site, and answers questions about the Hollowed.
+- The chapter: meet Ilsa, craft the Spiritwood Staff, kindle a first Wayshrine, awaken a Path,
+  kindle three different shrines, and return to her for the **Spirit Skiff**. Progress is kept in
+  advancements (a new "The Keepers" tab, with hidden discoveries). After each Kindling a message
+  says how many different shrines count so far, or that this one was already kindled.
+- **Journal** (`J`): a book with tabs (The Keepers, Discoveries) like the Wayshrine dialog. The
+  left page lists the steps up to the current goal and your discoveries, a page at a time; click
+  any entry, finished ones too, to read its page on the right, with live progress for "Three
+  Flames".
+- NPCs and their dialogue are data (`data/agartha/agartha/npc/`, `dialogue/`) with conditions
+  and actions; the server checks every choice.
+
+#### Creatures
+
+- **Spirit deer**, rare and solitary, in the Mistwood and the Foggy Hills. Shy and quick: they
+  flee sprinting players and anyone who hurt them. Feed one Deepwheat or a Spirit Bloom from your
+  hand and it leads you to the nearest Vael Wayshrine site (up to about 512 blocks away),
+  floating fast over drops, cliffs and water on a trail of light while you keep up. Offer it
+  anything else and it tells you what it eats. Caught under an overhang, it turns
+  see-through and passes through the rock. They drop **Spirit Hide**, rarely a
+  spirit bloom.
+- **The Hollowed**, emptied Vael, in the dark of the Hollowbone biomes. They smell Vril from
+  32 blocks away and walk toward anyone carrying 10 or more. Each hit leaves 1% corruption.
+  They drop bones and sometimes a Hollowbone Shard.
+- Models and textures are placeholders; sounds are pitched vanilla sounds.
+
+#### Structures
+
+- **Vael Wayshrine site**, small and common on dry, level land away from leyline nodes: a dormant
+  Wayshrine with its bowl, four unlit candles and a charged crystal already set out, and a
+  Keeper's cache (Raw Vael, Deepwheat for a spirit deer, candles, often flint and steel and a Vril
+  crystal, sometimes a Glyph Scroll, and a note). Everything needed for a first Kindling.
+- **Abandoned Vael Outpost**, rarer and always off the leylines: a spiritwood lodge with a cold
+  stove, a cache, a duty roster and deepwheat seeds.
+- **Glyph Scroll**: teaches a glyph from your Paths for free, without a shrine lesson. Found in
+  site caches, and given once by Ilsa when you tell her you have awakened a Path.
+
+#### The Wayfarer Path
+
+- A third Path to awaken at a lit shrine, with its own tiers and lessons. All its glyphs are
+  Self only:
+  - **Dash** (tier 1, 8 Vril): a burst the way you look, on the ground or in the air.
+  - **Glide** (tier 1, 10 Vril): 20 seconds of slow drifting fall, no fall damage.
+  - **Satchel** (tier 1, 6 Vril): the Wayfarer's Satchel, your own pack of 9 slots (18 at tier 2),
+    kept on death.
+  - **Steed** (tier 2, 20 Vril): calls the **Vril Steed**, a fast stag of light only you ride.
+    After a jump or off a ledge it glides down gently. It drinks 0.4 Vril a second and fades
+    when you run dry or stray 48 blocks from it. Casting it again while it is out sends it away,
+    for free.
+
+#### Mounts
+
+- **Spirit Skiff**: Ilsa's reward for the chapter. The binding calls a glowing skiff onto water
+  for 5 Vril, with a wisp that helps it along. It finds room on the water a little way from
+  where you aim, so it can be called close to a shore. The binding is never used up; calling again sends
+  the old skiff away wherever it is, and Ilsa gives a new binding if you lose it.
+- **Vril Steed**: see the Wayfarer Path above.
+
+#### Commands and docs
+
+- `/agartha vril awaken` and `tier` accept `wayfarer`; `info` also counts the different shrines
+  you have kindled. `reset` forgets them too.
+- `/agartha npc ilsa` moves Elder Ilsa's home to where you stand; `/agartha npc place <profile>`
+  places a Vael NPC.
+- `tools/validate_seed.py --structures` finds, generates and checks both structures headless,
+  and places Ilsa.
+- The [content prototype playtest](docs/testing/agartha-content-prototype-playtest.md).
+
+### Known issues
+
+- A fed spirit deer occasionally doesn't lead to a Wayshrine site, without saying why (no "knows
+  of no shrine nearby" message). The cause isn't found yet.
+
+### Performance
+
+- **Benchmark pending:** the world-generation benchmark has not yet been rerun with the new
+  creatures and structures. Results will be added in a later development update.
+
+## [alpha-0.2.1-dev] - 2026-12-04
+
+**Pre-release: a development build published only on GitHub**, not on CurseForge or Modrinth.
+It is the first build of the `alpha` branch and includes everything from the unpublished
+0.2.0-alpha. It brings the Vril magic prototype (roadmap phase 4), which is still being
+playtested: numbers will change, and worlds from this build may not carry over. Use a fresh
+world. The full player guide is [docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md).
+
+### Added
+
+#### Wayshrines and the Kindling
+
+- Every **leyline node** now has a dormant **Wayshrine**, standing level with the Vril well on a
+  small cleared terrace (a calcite platform over water). No vegetation grows within 6 blocks of
+  it. Checked headless on 98 nodes over two seeds: all present, none covered.
+- The **Kindling** ritual wakes a shrine: set an **Offering Bowl** on it, put a **Diamond or a
+  Raw Vael** in the bowl, light 4 candles within 3 blocks (the well's Vril crystal spire counts as
+  the circle's crystal), and use the Spiritwood Staff on the bowl. It costs 30 Vril and takes
+  5 seconds; stay within 16 blocks. Runes spiral in and a chime rises each second. The shrine
+  wakes with a pillar of light, rings of runes and a fountain of sparks, visible from afar, and
+  gives +10 attunement. A broken ritual burns the offering in a cloud of smoke.
+- The bowl shows the offering lying in it. Right-click with an empty hand takes it back;
+  left-click knocks it out.
+- **Each Wayshrine bears 1 to 5 Kindlings, ever**, rolled at random per shrine on first use. The
+  dialog shows how many are left. Mining and replacing a shrine keeps its limit and count.
+- **Exhausted Wayshrine** (new block and item): a shrine that goes dormant with no Kindlings left
+  cracks into one. It answers nothing and drops as itself.
+- Wayshrines drop only when mined with a diamond or netherite pickaxe.
+
+#### The Wayshrine dialog
+
+- Using a Wayshrine opens a parchment dialog that doesn't pause the game. A dormant shrine shows
+  a live Kindling checklist (bowl, offering, candles, crystal, Vril) and the ritual's progress.
+- A lit shrine has six tabs:
+  - **Rest**: meditate, or extinguish the flame (asks twice).
+  - **Paths**: awaken the Keeper or the Hollow, with how-to text.
+  - **Level up**: buy Path tier 2 (30 attunement and 10 experience levels), or **widen your
+    well** for +10 maximum Vril (10 attunement, rising by 5 each time; the shrine goes dormant).
+  - **Learn a glyph**: a random lesson for 10 attunement; the shrine goes dormant after.
+  - **Inscribe spells**: save the bound spell into one of 5 slots.
+  - **Progress**: attunement, Vril, Path tiers, every glyph known or still to find, shrines
+    kindled, nodes found, and a hint for the next step.
+- On short screens the header shrinks and the text scrolls; long labels wrap.
+
+#### Paths, attunement and glyphs
+
+- **Paths**: Keeper (light, healing, protection) and Hollow (shadow and drain, which corrupt),
+  awakened at a lit shrine. One player can follow both.
+- **Attunement** comes from Kindling (+10) and meditation (+1 a day). It is spent on lessons,
+  tiers and widenings; every point ever gained also adds 0.1 maximum Vril, so spending never
+  lowers it. The UI shows the attunement you have to spend.
+- **Eight glyphs**: Self and Projectile (Forms); Light, Heal and Ward (Keeper); Shadow and Drain
+  (Hollow, projectile only); Power (strength ×1.75 for ×1.6 the Vril on a leyline or near a lit
+  shrine, ×2.4 elsewhere). You start with none. All are shrine lessons; the first two give a
+  Form, then an Effect that binds with it, so two Kindlings give a first spell.
+
+#### Casting
+
+- **Spiritwood Staff** (a Vril crystal on two Spiritwood logs) casts the bound spell. It has
+  250 durability (1 per cast, 5 per ritual), repairs with Vril crystal, and takes Unbreaking and
+  Mending.
+- **Glyph wheel** (`C`): hold, pick Form → Effect → up to two Modifiers, release. Tap `C` to keep
+  it open. `1`–`5` binds a saved spell.
+- **Quick cast** keys (Controls → Agartha: Vril, unbound by default) cast saved spells 1–5 with a
+  staff in either hand.
+- **Cooldowns belong to the Effect**: spells with different Effects can be cast back to back.
+- **Casting short of Vril** still works: the missing Vril becomes corruption (0.4% per point),
+  and at the corruption cap it is paid in health (0.2 damage per point).
+- The HUD shows the Vril and corruption meters above the hunger bar and the bound spell beside
+  the hotbar, with a cooldown sweep and a low-Vril warning. **Ward**, **Lantern Glow** and
+  **Mending** show in the inventory with their time left.
+
+#### Vril and its sources
+
+- **Maximum Vril** starts at **50** and has no cap. Each earned attunement point adds **0.1**
+  and each widening adds **10**.
+- **Regeneration depends on difficulty.** Peaceful to Normal: 0.5/s anywhere, +0.9/s within
+  24 blocks of a lit Wayshrine, +1.5/s within 4 blocks of a charged Vril crystal. **Hard**: only
+  near a lit Wayshrine or a charged crystal. Leylines don't speed it up.
+- **Vril crystals run dry**: 4 charges, one lost per 25 Vril drawn; a spent crystal goes dark and
+  never refills. Mining it keeps the charge.
+- **Meditation** at a lit Wayshrine (from the dialog, or crouch-use with anything in hand):
+  3 seconds of spiralling runes and light, then Vril refills and corruption drops 25 points;
+  2-minute cooldown.
+
+#### Corruption
+
+- **Stage one, Touched (25%)**: a breathing purple veil at the screen edges and faint whispers
+  (both can be turned off in the client config). Corruption is capped just below 50% for now.
+- Sources: Hollow spells, casts that leave you below 10% Vril, casting short of Vril,
+  **Hollowbone Shards** (+40 Vril, +10% corruption; a 4% drop from Dead Vael Roots in the
+  Understory, Ominous Woods and Sadistic Swamp) and **standing in Dead Vael Roots** (+1% every
+  2 seconds; the roots crumble after 8).
+
+#### Commands and docs
+
+- `/agartha vril` debug commands: `info`, `fill`, `attunement`, `awaken`, `tier`,
+  `corruption`, `learn_all`, `reset`, `node`.
+- The magic system guide ([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)), and
+  planned designs for the Wayfarer's Satchel (a backpack spell) and Restore (an instant heal) in
+  the design document.
+
+### Changed
+
+- Leylines stand out more clearly from the land beside them. Just past a line's edge,
+  vegetation drops to half density, gets no extra placements, and only some trees are laced
+  (30%) or large (20%). On the line nothing changed. Further out it still thins with distance.
+  Applies to newly generated chunks.
+
+### Fixed
+
+- Agartha's stone mines like vanilla stone. Agartha stone and cobble, Vael stone (plain, cracked,
+  mossy, carved), Sun inlay, Hollowed and Floating stone, Maw standing stones and the seam ring
+  rim need a pickaxe to drop anything and are slow by hand; several of them were also missing
+  from the pickaxe tag, so a pickaxe didn't speed them up.
+- The view through a Polar Maw's seam no longer shows a brown haze around the Black Sun.
+
+### Performance
+
+- The two-pass headless world generation benchmark across three seeds passed the performance gate.
+  Agartha generated **43.01 chunks/s**, or **95.4%** of vanilla Minecraft 26.1.2's **45.06 chunks/s**.
+  The highest Agartha generation-stage p95 was **15.25 ms** (noise), below the **20 ms** limit.
+  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-021-development-build)
 
 ## [0.1.3.0-pre-alpha] - 2026-12-04
 
@@ -149,7 +426,7 @@ which was never released on its own, together with everything since.
 
 ### Performance
 
-- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
 - Caching climate noise by column reduced median biome-generation time per run from **4.93 to 2.93 seconds**. Skipping dry sections during fluid activation and distant leyline checks helped reduce feature time from **5.64 to 4.41 seconds**.
 - Large Duskwood crowns reuse chunk and block-state reads during foliage placement. The profiler showed no measurable speedup for Duskwood itself.
 
@@ -230,7 +507,7 @@ changes: chunks that already exist are not regenerated.
   fastest, is still the weak spot. The slowest generation stage (noise) peaks at 17.47 ms
   at the 95th percentile, under the 20 ms limit. The rougher seabeds and the new trees and
   pools cost about 5% more noise time and 9% more feature time than 0.1.1.
-  [Benchmark history](docs/Benchmark%20History.md)
+  [Benchmark history](docs/testing/Benchmark%20History.md)
 
 ## [0.1.1-pre-alpha] - 2026-12-03
 
@@ -304,7 +581,7 @@ generated chunks, and existing chunks are not regenerated.
   Agartha generates **37.95 chunks/s**, **85.5%** of vanilla's 44.41 chunks/s, just above
   the 85% release gate. Per seed the ratio is 0.95, 0.83 and 0.87. Seed 24680, where
   vanilla is fastest, is the weak spot. The slowest generation stage (noise) stays at
-  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/Benchmark%20History.md)
+  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/testing/Benchmark%20History.md)
 
 ## [0.1.0-pre-alpha] - 2026-12-03
 
@@ -374,7 +651,7 @@ are not in yet (see the roadmap in the README).
 
 In the full headless benchmark, Agartha generated chunks at 94.3% of vanilla's
 median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds. Details are in
-[the benchmark history](docs/Benchmark%20History.md).
+[the benchmark history](docs/testing/Benchmark%20History.md).
 
 ### Compatibility
 

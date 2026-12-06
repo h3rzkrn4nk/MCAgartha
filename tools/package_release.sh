@@ -53,6 +53,7 @@ cp -a \
     "$ROOT/tools/feature_order.py" \
     "$ROOT/tools/sample_screenshots.py" \
     "$ROOT/tools/compress_screenshots.py" \
+    "$ROOT/tools/tag_version.sh" \
     "$DESTINATION/tools/"
 mkdir -p "$DESTINATION/dev/generators"
 cp -a \
