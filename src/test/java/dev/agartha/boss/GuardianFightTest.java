@@ -81,4 +81,44 @@ class GuardianFightTest {
         assertEquals(-.10,GuardianFight.astralCurrentPush(220),.000001);
         assertEquals(.85F,GuardianFight.DAMAGE_SCALE,.00001);
     }
+
+    @Test void astralCurrentsChannelSlightlyLongerAndComeOneToThreeAtATime() {
+        assertTrue(GuardianFight.ASTRAL_TELEGRAPH>GuardianFight.TELEGRAPH && GuardianFight.ASTRAL_TELEGRAPH<=GuardianFight.TELEGRAPH+4,
+                "only slightly longer");
+        assertTrue(GuardianFight.ASTRAL_CYCLE>=75,"more spaced out");
+        var random=net.minecraft.util.RandomSource.create(7);
+        for(int trial=0;trial<500;trial++) {
+            int count=1+trial%3;
+            double[][] out=new double[3][2];
+            GuardianFight.placeCurrents(0,0,count,random,out);
+            assertEquals(0,out[0][0],1e-9); assertEquals(0,out[0][1],1e-9);
+            for(int i=1;i<count;i++) {
+                double d=Math.hypot(out[i][0],out[i][1]);
+                assertTrue(d>=GuardianFight.ASTRAL_EXTRA_MIN-1e-9 && d<=GuardianFight.ASTRAL_EXTRA_MAX+1e-9);
+            }
+            // There is always a reachable spot, within 6 blocks, outside every circle.
+            boolean escape=false;
+            for(int a=0;a<72 && !escape;a++) {
+                double x=Math.cos(a*Math.PI/36)*4.5,z=Math.sin(a*Math.PI/36)*4.5;
+                boolean clear=true;
+                for(int i=0;i<count;i++) clear&=Math.hypot(x-out[i][0],z-out[i][1])>=GuardianFight.ASTRAL_RADIUS+.3;
+                escape=clear;
+            }
+            assertTrue(escape,"no escape from "+count+" currents");
+        }
+    }
+
+    @Test void vulnerabilityPlatformSitsBesideTheGuardianNotOnIt() {
+        double[] beside=GuardianFight.besideGuardian(0,8,0,0);
+        assertEquals(3,Math.hypot(beside[0]-0,beside[1]-8),1e-9);
+        assertTrue(beside[1]<8,"toward the player");
+        // Rounded to blocks, the 3x3 platform never covers the Guardian's footprint (half-width .7).
+        for(double gx=-20;gx<=20;gx+=3.7) for(double gz=-20;gz<=20;gz+=4.1) {
+            double[] b=GuardianFight.besideGuardian(gx,gz,gx+5,gz-2);
+            long cx=Math.round(b[0]),cz=Math.round(b[1]);
+            boolean overlapX=Math.abs(cx-gx)<1.5+.7, overlapZ=Math.abs(cz-gz)<1.5+.7;
+            assertFalse(overlapX && overlapZ,"platform covers the guardian at "+gx+","+gz);
+            assertTrue(Math.hypot(b[0],b[1])<=DreamArena.GUARDIAN_RADIUS-1);
+        }
+    }
 }

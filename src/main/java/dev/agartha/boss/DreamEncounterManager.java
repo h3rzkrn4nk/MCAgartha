@@ -101,7 +101,7 @@ public final class DreamEncounterManager {
         });
         NeoForge.EVENT_BUS.addListener(LivingDeathEvent.class, e->{
             if(e.getEntity() instanceof ServerPlayer p && inDream(p)) {
-                e.setCanceled(true); p.setHealth(1); finish(p,false,"The Guardian overcame you.",false);
+                e.setCanceled(true); p.setHealth(1); finish(p,false,"You were unable to overcome the threshold.",false);
             }
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e->{

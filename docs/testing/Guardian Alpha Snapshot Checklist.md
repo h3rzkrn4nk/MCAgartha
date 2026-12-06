@@ -1,0 +1,64 @@
+# Guardian boss fight: Alpha snapshot checklist
+
+Use this list before publishing the Guardian boss fight (the four dream trials plus the fight) as a public Alpha development build (`-alpha-d`) or pre-release snapshot (`-alpha-prs`). Every box must be ticked on the exact commit you publish. Record the results in the [validation test record](agartha-validation-test-record.md). For step-by-step test details, see the [Guardian prototype playtest](agartha-guardian-prototype-playtest.md).
+
+Debug commands used below: `/agartha boss guardian start <air|mirror|fire|water|guardian>`, `/agartha boss guardian phase <astral_trials|guardian_forms|collapsing_threshold>`, `/agartha boss guardian stop`, `/agartha boss guardian debug effects <on|off>`.
+
+## 1. Build gates
+
+- [ ] `./gradlew build` passes with Java 25, all tests green.
+- [ ] Headless dream validation passes: `python3 tools/validate_seed.py 12345 dreams --label snapshot` reports `passed: true`.
+- [ ] Note the water arena build time from that report (`water_build_intro_clear_ms`, about 2.7 s at 1.0.3.1). A large jump means the pocket layout regressed.
+- [ ] The packaged jar loads in a clean NeoForge 26.1.2.129 instance with only GeckoLib 5.5.2 installed.
+
+## 2. Trials (one run each, normal effects on)
+
+- [ ] **Air:** sprint works (key and double-tap W). Touched platforms turn red, then fall away after about 1.5 s of standing; untouched platforms and rest islands stay. Reaching the doorway passes.
+- [ ] **Mirror:** all three mirrors show your reflection with items in the correct hand. The second mirror's shadow is faint; the third mirror's shadow comes and goes behind your reflection. Wall and ceiling reflections drift, about 40% look corrupted, and only some copy your movement. The mirror frame looks correct.
+- [ ] **Fire:**
+  - [ ] the intro ignites the path from far to near
+  - [ ] the chasing wall uses normal fire
+  - [ ] the smoke is dense
+  - [ ] the meadow path is grass and the volcano climb is obsidian
+  - [ ] leaving the path on the volcano says "You strayed from the path."
+- [ ] **Water:**
+  - [ ] W, A, S, D, jump and sneak all swim at about the same speed
+  - [ ] bubbles wrap each lantern path like a tube
+  - [ ] touching a bubble ends the attempt at once
+  - [ ] there are no figures below you
+  - [ ] the current is noticeable but always beatable
+- [ ] Each trial's failure messages read correctly and return you safely home.
+
+## 3. Guardian fight
+
+- [ ] Boss bar shows the Guardian textures, with **no** text under or behind it (also with Jade installed).
+- [ ] **Astral phase:**
+  - [ ] 1–3 currents per volley, each telegraphed (outer ring, growing inner ring, rising blue flames)
+  - [ ] there is always a way out of the circles
+  - [ ] the vulnerability platform appears beside the Guardian, not under it
+  - [ ] the burning floor has no smoke and clears when you reach a platform
+- [ ] **Forms phase:** Sentinel, Reflection and Collapsing water each have their own wind-up and release effects, and the Guardian swings its arm when casting.
+- [ ] **Collapsing threshold:** the Guardian stays in the center and turns toward you. The safe ring shrinks; outside it you burn and are pulled inward, never pushed out.
+- [ ] Defeat says "You were unable to overcome the threshold." and returns you alive.
+- [ ] Victory gives exactly one Astral Core and opens the faction choice. Reconnecting does not give a second Core.
+- [ ] Rough balance: a player in iron gear with food can win in a few attempts (see the [TODO](../planning/TODO.md)).
+
+## 4. Survival path
+
+- [ ] A survival playthrough reaches the dreams through normal sleep: Ilsa's route, 140 current Vril and 30 available attunement. Cheats only for iron tools/armor and food.
+- [ ] Trial failure costs (Vril, attunement, corruption) are applied once. Guardian defeat applies none.
+- [ ] Completed trials stay completed after failures, deaths and reconnects.
+
+## 5. Compatibility and performance
+
+- [ ] No crash or missing textures after a resource reload (F3+T) in Fire and in the Guardian fight.
+- [ ] With `debug effects off`, cosmetic particles disappear but Fire warnings and Guardian attack rings stay visible.
+- [ ] Frame rate stays playable in Mirror (many reflections) and in the Guardian fight (attack particles).
+- [ ] Distant Horizons and a common shader pack: trials and fight still render and remain readable. Do this last, once everything above passes.
+
+## 6. Publishing
+
+- [ ] `gradle.properties`, README, Alpha Roadmap and release index show the snapshot version with the right channel (`d` or `prs`).
+- [ ] Changelog entry written. For `prs`, release notes exist in `docs/releases/`.
+- [ ] Known limitations listed: placeholder arenas and boss model, solo sessions only.
+- [ ] Exact tag created with `tools/tag_version.sh`. `p` builds stay private. Publish `d` to GitHub; publish `prs` to GitHub plus Modrinth/CurseForge, with the jar attached.

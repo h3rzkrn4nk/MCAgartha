@@ -103,8 +103,8 @@ class DreamArenaTest {
                     "pocket outside water depth: "+java.util.Arrays.toString(p));
             for(int j=0;j<i;j++) {
                 int[] q=DreamArena.WATER_POCKETS[j];
-                assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>8,
-                        "pocket shells overlap: "+java.util.Arrays.toString(p)+" / "+java.util.Arrays.toString(q));
+                assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>=7,
+                        "pockets nearly coincide: "+java.util.Arrays.toString(p)+" / "+java.util.Arrays.toString(q));
             }
         }
     }
@@ -304,6 +304,10 @@ class DreamArenaTest {
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1],pocket[2]));
             if(!DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+4.4,pocket[2]));
+            // Touching the outer face of the shell counts at once: beside it, resting on top, or head below.
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+6.5+.3,pocket[1],pocket[2]),"side contact");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+7,pocket[2]),"standing on top");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-6-1.8,pocket[2]),"head touching below");
         }
         int[][][] routes=DreamArena.waterRoutes(12345);
         int bounded=0,samples=0;
@@ -313,14 +317,22 @@ class DreamArenaTest {
                 double t=step/8.0;
                 double x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;
                 if(DreamTrials.touchingWaterPocket(x,y,z)) fail("a route is blocked at "+x+","+y+","+z);
-                samples++;
-                int near=0;
-                for(int[] pocket:DreamArena.WATER_POCKETS)
-                    if(Math.sqrt(Math.pow(x-pocket[0],2)+Math.pow(y-pocket[1],2)+Math.pow(z-pocket[2],2))<=15) near++;
-                if(near>=1) bounded++;
+                // Look outward in 8 directions around the route: a pocket wall, the surface or the floor closes each.
+                double dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],h=Math.hypot(dx,dz),len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                double nx=-dz/h,nz=dx/h,bx=dy*nz/len,by=(dz*nx-dx*nz)/len,bz=-dy*nx/len,bl=Math.sqrt(bx*bx+by*by+bz*bz);
+                for(int k=0;k<8;k++) {
+                    double c=Math.cos(k*Math.PI/4),sn=Math.sin(k*Math.PI/4);
+                    boolean closed=false;
+                    for(double r=4;r<=16 && !closed;r+=1) {
+                        double px=x+r*(c*nx+sn*bx/bl),py=y+r*sn*by/bl,pz=z+r*(c*nz+sn*bz/bl);
+                        closed=py>=0 || py<=DreamArena.WATER_BOTTOM_Y+1 || DreamTrials.touchingWaterPocket(px,py,pz);
+                    }
+                    samples++;
+                    if(closed) bounded++;
+                }
             }
         }
-        assertTrue(bounded>samples*.7,"paths should be bounded by pockets: "+bounded+"/"+samples);
+        assertTrue(bounded>samples*.75,"paths should be encased by pockets: "+bounded+"/"+samples);
     }
 
     @Test void waterHasFourWindingVisiblePathsAndMostReachThePortal() {
@@ -360,9 +372,11 @@ class DreamArenaTest {
         for(int tick=0;tick<3600;tick++) {
             double current=DreamTrials.waterCurrent(tick);
             minimum=Math.min(minimum,current);maximum=Math.max(maximum,current);
-            assertTrue(Math.abs(current)<=.005001);
+            assertTrue(Math.abs(current)<=DreamTrials.WATER_CURRENT_MAX+1e-6);
         }
-        assertTrue(minimum<-.003 && maximum>.003);
+        assertTrue(minimum<-.006 && maximum>.006);
+        // The strongest drift is well below swimming speed, so the current can always be countered.
+        assertTrue(DreamTrials.WATER_CURRENT_MAX<DreamTrials.WATER_SWIM_ACCEL/3);
         assertNotEquals(DreamTrials.waterCurrent(37,1),DreamTrials.waterCurrent(37,2));
     }
 
@@ -486,6 +500,12 @@ class DreamArenaTest {
     }
 
     @Test void volcanoStrayingHasItsOwnMessageZone() {
+        // The path turns to obsidian exactly where the climb begins, which is all on the volcano.
+        assertFalse(DreamArena.fireOnVolcanoSlope(DreamArena.FIRE_SUMMIT_Z-40));
+        assertTrue(DreamArena.fireOnVolcanoSlope(DreamArena.FIRE_SUMMIT_Z-39));
+        assertEquals(0,DreamArena.fireHeight(DreamArena.FIRE_SUMMIT_Z-40));
+        for(int z=DreamArena.FIRE_SUMMIT_Z-39;z<=DreamArena.FIRE_SUMMIT_Z;z++)
+            assertTrue(DreamTrials.onVolcano(DreamArena.fireCenterX(z),z));
         assertTrue(DreamTrials.onVolcano(4,DreamArena.FIRE_SUMMIT_Z));
         assertTrue(DreamTrials.onVolcano(-3,150));
         assertFalse(DreamTrials.onVolcano(3,60),"the meadow keeps its ocean and forest messages");

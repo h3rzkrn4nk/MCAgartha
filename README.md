@@ -15,7 +15,7 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current version: **1.0.3.0-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+Current version: **1.0.3.1-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -94,7 +94,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 - Minecraft 26.1.2 is the current target.
 - Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
-- Alpha private builds start at `1.0.3.0-alpha-p`;   public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
+- Alpha private builds start at `1.0.3.1-alpha-p`;   public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
 - Public pre-release snapshots use `-prs`, for example `1.0.2.3-alpha-prs`.
 - General-purpose snapshots use `-s`, for example `1.0.2.3-alpha-s`.
 - Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
@@ -112,7 +112,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 Run `tools/tag_version.sh` after a committed build bump. It creates:
 
-- An exact annotated build tag containing the entire version, such as `v1.0.3.0-alpha-p`.
+- An exact annotated build tag containing the entire version, such as `v1.0.3.1-alpha-p`.
 
 The exact tag is immutable and can point to only one commit. Optional `--push` pushes the exact tag to `origin`; use `--remote <name>` to select another remote.
 
@@ -246,7 +246,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-1.0.3.0-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-1.0.3.1-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 

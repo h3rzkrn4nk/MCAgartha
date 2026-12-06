@@ -43,6 +43,14 @@ General milestone progression then follows:
 - Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
 - Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
+## [1.0.3.1-alpha-p] - 2026-12-06
+
+- Water: air pockets now wrap each of the four paths like a tube (335 merged bubbles, about 0.16 s extra build time). Touching a bubble ends the attempt immediately, including resting on top of it. The figures below the swimmer are gone, and the current is twice as strong while staying counterable.
+- Fire: much denser smoke along the path; the path turns to obsidian where it climbs the volcano.
+- Guardian: astral currents channel slightly longer (25 ticks), come every 80 ticks and in volleys of 1–3. Every attack has its own wind-up and release effects, and the Guardian swings its arm when it casts. The vulnerability platform appears beside the Guardian instead of under it. In the collapsing threshold the Guardian stays in the arena center. No smoke under the floor, no "astral current reverses" notice, and the Dream HUD no longer draws a title behind the boss bar. Defeat now reads "You were unable to overcome the threshold."
+- Dream validation checks updated for the shorter Air platform lifetime and the Fire path's burning grid.
+- Added the Guardian Alpha snapshot checklist (`docs/testing/Guardian Alpha Snapshot Checklist.md`).
+
 ## [1.0.3.0-alpha-p] - 2026-12-06
 
 - Spells: Shadow deals 9 magic damage (was 6) and Drain 6 (was 4).

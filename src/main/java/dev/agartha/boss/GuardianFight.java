@@ -30,7 +30,13 @@ public final class GuardianFight {
     /** Each of the three phases holds this much health (+160% over the original 56). */
     static final float PHASE_HEALTH=146, MAX_HEALTH=PHASE_HEALTH*3;
     /** Attack cycle lengths and telegraph durations, in ticks. */
-    static final int ASTRAL_CYCLE=65, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
+    static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
+    /** The astral current channels a little longer than the other attacks. */
+    static final int ASTRAL_TELEGRAPH=25;
+    /** Radius of one astral current, and how far extra currents sit from the first. */
+    static final double ASTRAL_RADIUS=3.0, ASTRAL_EXTRA_MIN=5.0, ASTRAL_EXTRA_MAX=7.0;
+    /** Telegraph looks; each attack reads differently. */
+    private enum Style { ASTRAL, SENTINEL, REFLECTION, WATER, COLLAPSE }
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     private final UUID owner;
     private final BlockPos origin;
@@ -47,6 +53,8 @@ public final class GuardianFight {
     private int platformAge, ticksWithoutPlatform;
     private boolean exposureHit;
     private double markedX, markedZ;
+    private final double[][] currents=new double[3][2];
+    private int currentCount;
     private String outcome = "";
 
     public GuardianFight(ServerPlayer owner, BlockPos origin, String startingPhase) {
@@ -191,7 +199,8 @@ public final class GuardianFight {
         }
         if (guardian.isRemoved()) return outcome = "guardian_lost";
         age++;
-        if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player,FINAL.equals(phase) ? Math.max(4,collapseSafeRadius(age)-3) : 25);
+        if(FINAL.equals(phase)) holdCenter(player);
+        else if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player,25);
         if(!platforms.isEmpty() && ++platformAge>=PLATFORM_LIFETIME) clearPlatforms();
         if(age%20==0 && DreamEncounterManager.visualEffectsEnabled(player)) floorFog(player);
         syncAppearance();
@@ -266,21 +275,32 @@ public final class GuardianFight {
         int cycle = age % ASTRAL_CYCLE;
         if (cycle == 1) {
             if(platforms.isEmpty()) makePlatforms(player);
-            markedX = player.getX(); markedZ = player.getZ();
-            player.sendSystemMessage(Component.literal("Astral current gathers beneath you — move away!"), true);
+            currentCount=1+level.getRandom().nextInt(3);
+            placeCurrents(player.getX(),player.getZ(),currentCount,level.getRandom(),currents);
+            player.sendSystemMessage(Component.literal(currentCount==1 ? "Astral current gathers beneath you — move away!"
+                    : currentCount+" astral currents gather — leave every circle!"), true);
+            cast(player.getX(),player.getZ());
         }
-        if (cycle > 0 && cycle <= TELEGRAPH && cycle % 4 == 0) ring(markedX, markedZ, 3.0);
-        if (cycle == TELEGRAPH) {
-            double distance = Math.hypot(player.getX() - markedX, player.getZ() - markedZ);
-            if (distance < 3.0) strike(player, 6.0F, markedX, markedZ);
-            else {
+        if (cycle > 0 && cycle <= ASTRAL_TELEGRAPH)
+            for(int i=0;i<currentCount;i++)
+                telegraph(Style.ASTRAL,currents[i][0],currents[i][1],ASTRAL_RADIUS,cycle,ASTRAL_TELEGRAPH);
+        if (cycle == ASTRAL_TELEGRAPH) {
+            boolean hit=false;
+            for(int i=0;i<currentCount;i++) {
+                release(Style.ASTRAL,currents[i][0],currents[i][1],ASTRAL_RADIUS);
+                if(Math.hypot(player.getX()-currents[i][0],player.getZ()-currents[i][1])<ASTRAL_RADIUS && !hit) {
+                    hit=true;
+                    strike(player,6.0F,currents[i][0],currents[i][1]);
+                    if(level==null || player.level()!=level) return;
+                }
+            }
+            if(!hit) {
                 dodges++;
                 player.sendSystemMessage(Component.literal("Current avoided: " + (phaseDodges+1) + "/"+requiredDodges), true);
                 countDodge(player);
             }
         }
-        // Alternating currents are announced before they push; ordinary movement counters them.
-        if (cycle == 32) player.sendSystemMessage(Component.literal("The astral current reverses!"), true);
+        // Alternating currents push the unsupported player; ordinary movement counters them.
         if (cycle >= 40 && cycle < 60 && age % 4 == 0 && !supported) push(player,astralCurrentPush(age),0);
         String next = nextPhase(phase, guardian.getHealth(), dodges, formsSeen);
         if (!next.isEmpty()) phase(player, next);
@@ -291,14 +311,18 @@ public final class GuardianFight {
         int form = (age / 180) % 3, cycle = age % FORMS_CYCLE;
         String name = form == 0 ? "Sentinel" : form == 1 ? "Reflection" : "Collapsing water";
         if (age % 180 == 1) player.sendSystemMessage(Component.literal("Guardian form: " + name), true);
+        Style style = form == 0 ? Style.SENTINEL : form == 1 ? Style.REFLECTION : Style.WATER;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
             player.sendSystemMessage(Component.literal(name + (form == 0 ? " winds up — keep your distance!" : form == 1 ? " aims at your position — move!" : " gathers water — leave the ring!")), true);
+            cast(markedX, markedZ);
         }
-        if (cycle > 0 && cycle <= FORMS_TELEGRAPH && cycle % 4 == 0) ring(form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3);
+        if (cycle > 0 && cycle <= FORMS_TELEGRAPH)
+            telegraph(style, form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3, cycle, FORMS_TELEGRAPH);
         if (cycle == FORMS_TELEGRAPH) {
             formsSeen |= 1 << form;
             double x = form == 0 ? guardian.getX() : markedX, z = form == 0 ? guardian.getZ() : markedZ;
+            release(style, x, z, form == 2 ? 4 : 3);
             if (Math.hypot(player.getX() - x, player.getZ() - z) < (form == 2 ? 4 : 3))
                 strike(player, form == 0 ? 9 : 7.5F, x, z);
             else countDodge(player);
@@ -315,9 +339,11 @@ public final class GuardianFight {
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
             player.sendSystemMessage(Component.literal("The threshold contracts — dodge, then strike the exposed core!"), true);
+            cast(markedX, markedZ);
         }
-        if (cycle > 0 && cycle <= TELEGRAPH && cycle % 4 == 0) ring(markedX, markedZ, 4);
+        if (cycle > 0 && cycle <= TELEGRAPH) telegraph(Style.COLLAPSE, markedX, markedZ, 4, cycle, TELEGRAPH);
         if (cycle == TELEGRAPH) {
+            release(Style.COLLAPSE, markedX, markedZ, 4);
             if(Math.hypot(player.getX() - markedX, player.getZ() - markedZ) < 4) strike(player, 9, markedX, markedZ);
             else countDodge(player);
         }
@@ -342,8 +368,6 @@ public final class GuardianFight {
         // Keep the dense layer at ankle height so attack telegraphs stay readable.
         level.sendParticles(ParticleTypes.CLOUD,player.getX(),origin.getY()-.35,player.getZ(),
             24,10,.22,10,.002);
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,origin.getX()+.5,origin.getY()-.7,
-            origin.getZ()+.5,12,16,.12,16,.001);
     }
 
     private void floorEmbers() {
@@ -385,8 +409,11 @@ public final class GuardianFight {
     private void makeVulnerabilityPlatform() {
         clearPlatforms();
         platformAge=0;
-        double cx=guardian.getX()-origin.getX()-0.5,cz=guardian.getZ()-origin.getZ()-0.5;
-        int centerX=(int)Math.round(cx), centerZ=(int)Math.round(cz);
+        ServerPlayer player=level.getServer().getPlayerList().getPlayer(owner);
+        double gx=guardian.getX()-origin.getX()-0.5,gz=guardian.getZ()-origin.getZ()-0.5;
+        double[] beside=besideGuardian(gx,gz,player==null ? gx : player.getX()-origin.getX()-.5,
+                player==null ? gz-1 : player.getZ()-origin.getZ()-.5);
+        int centerX=(int)Math.round(beside[0]), centerZ=(int)Math.round(beside[1]);
         for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
             BlockPos pos=origin.offset(centerX+x,1,centerZ+z);
             if(freeCell(pos)) { level.setBlockAndUpdate(pos,Blocks.GLASS.defaultBlockState()); platforms.add(pos); }
@@ -457,9 +484,142 @@ public final class GuardianFight {
     private void zoneBurn(ServerPlayer player, double radius) {
         player.hurtServer(level, level.damageSources().magic(), 3 * DAMAGE_SCALE);
         if(player.level()!=level) return;
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + .3, player.getZ(), 14, .4, .5, .4, .02);
         double dx = player.getX() - (origin.getX() + .5), dz = player.getZ() - (origin.getZ() + .5);
         double len = Math.max(.1, radius);
         push(player, -dx / len * .3, -dz / len * .3);
+    }
+
+    /** 1–3 current centers: the first under the player, extras 5–7 blocks out on well-separated bearings. */
+    static void placeCurrents(double px,double pz,int count,net.minecraft.util.RandomSource random,double[][] out) {
+        out[0][0]=px; out[0][1]=pz;
+        double base=random.nextDouble()*Math.PI*2;
+        for(int i=1;i<count;i++) {
+            double angle=base+(i-1)*Math.toRadians(120+random.nextInt(61));
+            double distance=ASTRAL_EXTRA_MIN+random.nextDouble()*(ASTRAL_EXTRA_MAX-ASTRAL_EXTRA_MIN);
+            out[i][0]=px+Math.cos(angle)*distance;
+            out[i][1]=pz+Math.sin(angle)*distance;
+        }
+    }
+
+    /** Center of the 3×3 vulnerability platform: three blocks beside the guardian, toward the player. */
+    static double[] besideGuardian(double gx,double gz,double px,double pz) {
+        double dx=px-gx,dz=pz-gz,len=Math.hypot(dx,dz);
+        if(len<.01) { dx=0; dz=-1; len=1; }
+        double x=gx+dx/len*3,z=gz+dz/len*3;
+        // Keep it inside the floor; if the edge is in the way, use the opposite side.
+        if(Math.hypot(x,z)>DreamArena.GUARDIAN_RADIUS-4) { x=gx-dx/len*3; z=gz-dz/len*3; }
+        return new double[]{x,z};
+    }
+
+    /** In the collapsing threshold the Guardian stands at the center and turns to follow the player. */
+    private void holdCenter(ServerPlayer player) {
+        double cx=origin.getX()+.5,cz=origin.getZ()+.5;
+        if(Math.abs(guardian.getX()-cx)>.01 || Math.abs(guardian.getZ()-cz)>.01) {
+            guardian.setPos(cx,origin.getY()+1,cz);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,cx,origin.getY()+2,cz,24,.5,1,.5,.05);
+        }
+        face(player.getX(),player.getZ());
+    }
+
+    private void face(double x,double z) {
+        float yaw=facingYaw(x-guardian.getX(),z-guardian.getZ());
+        guardian.setYRot(yaw);guardian.setYHeadRot(yaw);guardian.setYBodyRot(yaw);
+    }
+
+    /** The Guardian turns to its target, swings, and a casting cue rises around it. */
+    private void cast(double x,double z) {
+        face(x,z);
+        level.broadcastEntityEvent(guardian,(byte)4);
+        level.sendParticles(ParticleTypes.ENCHANT,guardian.getX(),guardian.getY()+2.2,guardian.getZ(),30,.8,.6,.8,.6);
+        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.EVOKER_PREPARE_ATTACK,1.4F,.6F);
+    }
+
+    /**
+     * Shared telegraph: the outer ring marks the danger, an inner ring grows to it as the strike
+     * nears, and each attack adds its own cue.
+     */
+    private void telegraph(Style style,double x,double z,double radius,int tick,int length) {
+        double y=origin.getY()+1.1, progress=tick/(double)length;
+        if(tick%4==0) ring(x,z,radius);
+        if(tick%2==0) ring(x,z,Math.max(.4,radius*progress),switch(style) {
+            case ASTRAL -> ParticleTypes.ELECTRIC_SPARK;
+            case SENTINEL -> ParticleTypes.CRIT;
+            case REFLECTION -> ParticleTypes.ENCHANTED_HIT;
+            case WATER -> ParticleTypes.FALLING_WATER;
+            case COLLAPSE -> ParticleTypes.WITCH;
+        });
+        if(tick%3!=0) return;
+        int amount=2+(int)Math.round(progress*6);
+        switch(style) {
+            case ASTRAL -> level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,x,y,z,amount,radius*.4,.1,radius*.4,.02);
+            case SENTINEL -> {
+                // Sparks drawn inward to the winding Guardian.
+                for(int i=0;i<amount;i++) {
+                    double a=level.getRandom().nextDouble()*Math.PI*2;
+                    level.sendParticles(ParticleTypes.CRIT,x+Math.cos(a)*radius,y+.8,z+Math.sin(a)*radius,
+                            0,-Math.cos(a),0,-Math.sin(a),.35);
+                }
+            }
+            case REFLECTION -> {
+                // A beam from the Guardian to the target that thickens as the shot nears.
+                double sx=guardian.getX(),sy=guardian.getY()+2,sz=guardian.getZ();
+                int dots=(int)Math.ceil(Math.hypot(x-sx,z-sz)*1.5);
+                for(int i=0;i<=dots;i+=progress>.6 ? 1 : 2) {
+                    double t=i/(double)Math.max(1,dots);
+                    level.sendParticles(ParticleTypes.ENCHANTED_HIT,sx+(x-sx)*t,sy+(y+.4-sy)*t,sz+(z-sz)*t,1,0,0,0,0);
+                }
+            }
+            case WATER -> level.sendParticles(ParticleTypes.FALLING_WATER,x,y+5,z,amount*3,radius*.5,.3,radius*.5,0);
+            case COLLAPSE -> level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y,z,amount*2,radius*.45,.1,radius*.45,.04);
+        }
+    }
+
+    /** The moment of the strike, so a dodge or a hit is easy to read. */
+    private void release(Style style,double x,double z,double radius) {
+        double y=origin.getY()+1.1;
+        level.broadcastEntityEvent(guardian,(byte)4);
+        switch(style) {
+            case ASTRAL -> {
+                level.sendParticles(ParticleTypes.END_ROD,x,y+1.5,z,40,radius*.35,1.5,radius*.35,.05);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,x,y,z,30,radius*.5,.1,radius*.5,.3);
+                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,.7F);
+            }
+            case SENTINEL -> {
+                ring(x,z,radius,ParticleTypes.SWEEP_ATTACK);
+                level.sendParticles(ParticleTypes.EXPLOSION,x,y+.3,z,1,0,0,0,0);
+                level.sendParticles(ParticleTypes.CLOUD,x,y,z,30,radius*.5,.1,radius*.5,.15);
+                sound(x,z,net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK,2F,.5F);
+            }
+            case REFLECTION -> {
+                level.sendParticles(ParticleTypes.END_ROD,x,y+.5,z,30,.4,.8,.4,.12);
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT,x,y+.5,z,40,radius*.5,.4,radius*.5,.2);
+                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,1.3F);
+            }
+            case WATER -> {
+                level.sendParticles(ParticleTypes.SPLASH,x,y+.2,z,120,radius*.5,.3,radius*.5,.4);
+                level.sendParticles(ParticleTypes.FALLING_WATER,x,y+3,z,60,radius*.5,1.5,radius*.5,0);
+                sound(x,z,net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED,1.8F,.7F);
+            }
+            case COLLAPSE -> {
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.5,z,60,radius*.5,.6,radius*.5,.3);
+                level.sendParticles(ParticleTypes.END_ROD,x,y+1,z,24,radius*.3,1,radius*.3,.08);
+                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,.5F);
+            }
+        }
+    }
+
+    private void sound(double x,double z,net.minecraft.sounds.SoundEvent sound,float volume,float pitch) {
+        level.playSound(null,x,origin.getY()+1.5,z,sound,net.minecraft.sounds.SoundSource.HOSTILE,volume,pitch);
+    }
+
+    private void ring(double x, double z, double radius, net.minecraft.core.particles.SimpleParticleType particle) {
+        int points = Math.max(12, (int) Math.ceil(radius * 2.5));
+        for (int i = 0; i < points; i++) {
+            double a = i * Math.PI * 2 / points;
+            level.sendParticles(particle, x + Math.cos(a) * radius, origin.getY() + 1.1,
+                    z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+        }
     }
 
     private void ring(double x, double z, double radius) {

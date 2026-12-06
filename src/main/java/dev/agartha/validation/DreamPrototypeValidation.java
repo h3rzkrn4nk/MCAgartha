@@ -52,6 +52,10 @@ public final class DreamPrototypeValidation {
                     if(!level.getFluidState(o.offset(shore,0,0)).is(FluidTags.WATER)
                             || !level.getBlockState(o.offset(8,DreamArena.forestHeight(8,8),8)).is(Blocks.GRASS_BLOCK))
                         throw new IllegalStateException("Fire needs adjacent left ocean and intact grassy right forest");
+                    int climb=DreamArena.FIRE_SUMMIT_Z-10;
+                    if(!level.getBlockState(o.offset(DreamArena.fireCenterX(climb),DreamArena.fireHeight(climb),climb)).is(Blocks.OBSIDIAN)
+                            || !level.getBlockState(o.offset(DreamArena.fireCenterX(20),DreamArena.fireHeight(20),20)).is(Blocks.GRASS_BLOCK))
+                        throw new IllegalStateException("Fire path must be grass on the meadow and obsidian up the volcano");
                     int ground=DreamArena.forestHeight(8,8);
                     var trunk=level.getBlockState(o.offset(8,ground+1,8)).getBlock();
                     if(ground<=0 || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(trunk)
@@ -77,8 +81,11 @@ public final class DreamPrototypeValidation {
                             .is(FluidTags.WATER))
                         throw new IllegalStateException("Water route markers obstruct the portal aperture");
                     for(int[] pocket:DreamArena.WATER_POCKETS) {
-                        if(!level.getBlockState(o.offset(pocket[0],pocket[1],pocket[2])).isAir()
-                                || !level.getBlockState(o.offset(pocket[0]+DreamArena.WATER_POCKET_RADIUS,pocket[1],pocket[2])).is(Blocks.BARRIER))
+                        int edge=pocket[0]+DreamArena.WATER_POCKET_RADIUS;
+                        // Merged bubbles share one hollow, so an edge may open into a neighbour instead of a shell.
+                        boolean sealed=level.getBlockState(o.offset(edge,pocket[1],pocket[2])).is(Blocks.BARRIER)
+                                || DreamArena.waterPocketAir(edge,pocket[1],pocket[2]);
+                        if(!level.getBlockState(o.offset(pocket[0],pocket[1],pocket[2])).isAir() || !sealed)
                             throw new IllegalStateException("Water air pocket is flooded or not sealed");
                     }
                     if(!level.getBlockState(o.offset(0,DreamArena.WATER_PORTAL_Y-4,DreamArena.WATER_PORTAL_Z))

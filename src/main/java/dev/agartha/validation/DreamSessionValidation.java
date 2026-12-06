@@ -127,7 +127,8 @@ public final class DreamSessionValidation {
                             "untouched Air platforms retain collision during visual phasing");
                     dropper.setPos(platform.getX()+.5,platform.getY()+1,platform.getZ()+.5);
                     dropper.setOnGround(true);
-                    ticks(dropper,30);
+                    // Brief contact, well under the shortest platform lifetime (26 ticks).
+                    ticks(dropper,15);
                     dropper.setPos(origin.getX()+.5,origin.getY()+1,origin.getZ()+.5);
                     ticks(dropper,120);
                     check(!dropper.level().getBlockState(platform).getCollisionShape(dropper.level(),platform).isEmpty(),
@@ -159,10 +160,12 @@ public final class DreamSessionValidation {
                                                 for(int side=-dev.agartha.boss.DreamArena.firePathHalfWidth(z);
                                                                 side<=dev.agartha.boss.DreamArena.firePathHalfWidth(z);side++) {
                         int x=dev.agartha.boss.DreamArena.fireCenterX(z)+side;
-                        if(!dev.agartha.boss.DreamArena.firePitCell(x,z))
+                        // The path burns on a lattice: every third row, every other column from the left edge.
+                        boolean lattice=z%3==0 && (side+dev.agartha.boss.DreamArena.firePathHalfWidth(z))%2==0;
+                        if(lattice && !dev.agartha.boss.DreamArena.firePitCell(x,z))
                             check(dropper.level().getBlockState(origin.offset(x,
                                     dev.agartha.boss.DreamArena.fireHeight(z)+1,z)).is(dev.agartha.registry.AgarthaBlocks.DREAM_FIRE.get()),
-                                    "every dry Fire path column is burning");
+                                    "every dry Fire path lattice cell is burning");
                     }
                     for(var source:List.of(dropper.damageSources().inFire(),dropper.damageSources().onFire(),dropper.damageSources().lava())) {
                         var damage=new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(dropper,
@@ -187,7 +190,8 @@ public final class DreamSessionValidation {
                     check(DreamEncounterManager.inDream(dropper) && !dropper.isOnFire(),"pit contact neither fails nor leaves burning animation");
                     dropper.setPos(origin.getX()+center-pit[0]+.5,origin.getY()+floor+.5,origin.getZ()+pit[1]+.5); tick(dropper);
                     check(DreamEncounterManager.inDream(dropper),"pit half-step exit remains in the trial");
-                    int flameZ=20, flameX=dev.agartha.boss.DreamArena.fireCenterX(flameZ);
+                    // A cell on the burning lattice: a row divisible by three, at the path's left edge.
+                    int flameZ=21, flameX=dev.agartha.boss.DreamArena.fireCenterX(flameZ)-dev.agartha.boss.DreamArena.firePathHalfWidth(flameZ);
                     var flamePos=origin.offset(flameX,dev.agartha.boss.DreamArena.fireHeight(flameZ)+1,flameZ);
                     dropper.level().setBlock(flamePos,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
                     for(int retry=0;retry<11 && !dropper.level().getBlockState(flamePos)

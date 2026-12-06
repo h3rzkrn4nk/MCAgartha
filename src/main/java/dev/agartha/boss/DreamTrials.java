@@ -33,12 +33,11 @@ public final class DreamTrials implements AutoCloseable {
     public static final float WATER_DOWN_PITCH = 48;
     public static final int WATER_EXPOSURE_LIMIT = 90;
     /** Per-tick lateral push; with the 0.92 damping it drifts at most ~0.06 blocks/tick, below swim speed. */
-    static final double WATER_CURRENT_MAX = .005;
+    static final double WATER_CURRENT_MAX = .010;
     public static final int FIRE_SUMMIT_WAIT = 180;
     private final String stage;
     private final BlockPos origin;
     private int airAssembled=1, airTarget=3, nextAssembly, rearGateZ=-20;
-    private final ArmorStand[] deepShadows=new ArmorStand[3];
     static final int ROOM_WALL_REFLECTIONS=42, ROOM_ROOF_REFLECTIONS=30;
     private final ArmorStand[] roomReflections=new ArmorStand[ROOM_WALL_REFLECTIONS*2+ROOM_ROOF_REFLECTIONS];
     private int roomReflectionPhase=-1;
@@ -508,7 +507,11 @@ public final class DreamTrials implements AutoCloseable {
                 p.level().sendParticles(AgarthaParticles.DREAM_FIRE.get(),origin.getX()+cx+.5,origin.getY()+floor+1,
                         origin.getZ()+at+.5,(int)Math.round(density*1.6),spread,.9,.6,.1);
                 p.level().sendParticles(ParticleTypes.LARGE_SMOKE,origin.getX()+cx+.5,origin.getY()+floor+2,
-                        origin.getZ()+at+.5,Math.max(3,(int)Math.round(density*.75)),spread,1,1,.03);
+                        origin.getZ()+at+.5,Math.max(9,(int)Math.round(density*2.1)),spread,1.3,1.1,.03);
+                p.level().sendParticles(ParticleTypes.SMOKE,origin.getX()+cx+.5,origin.getY()+floor+1.5,
+                        origin.getZ()+at+.5,Math.max(6,density),spread,.8,1,.02);
+                if(ticks%4==0) p.level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,origin.getX()+cx+.5,
+                        origin.getY()+floor+2.5,origin.getZ()+at+.5,4,spread,.6,.8,.01);
             }
         }
         advanceFireWall(p.level(),(int)Math.floor(front));
@@ -637,15 +640,11 @@ public final class DreamTrials implements AutoCloseable {
         if(ticks%100==0) sound(p.level(),p.blockPosition(),SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS,1.1F,.7F);
         if(waterPhase==1 && ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_DROWN,.6F,.8F);
         if(ticks%6==0) {
-            double depth=4+8*(1-exposure/(double)WATER_EXPOSURE_LIMIT);
-            silhouette.setPos(p.getX()+Math.sin(ticks*.04)*3,Math.max(origin.getY()-39,p.getY()-depth),p.getZ()+6);
-            for(int i=0;i<deepShadows.length;i++)
-                deepShadows[i].setPos(p.getX()+(i-1)*3,Math.max(origin.getY()-39,p.getY()-depth-1),p.getZ()+5+i);
             if(visualEffects) {
                 p.level().sendParticles(ParticleTypes.SQUID_INK,p.getX(),p.getY()-1,p.getZ()+1,exposure/8,2,1,2,.01);
                 for(int[] pocket:DreamArena.WATER_POCKETS) {
                     double dx=x-pocket[0],dy=y-pocket[1],dz=z-pocket[2];
-                    if(dx*dx+dy*dy+dz*dz<18*18) {
+                    if(dx*dx+dy*dy+dz*dz<14*14 && ticks%12==0) {
                         for(int point=0;point<8;point++) {
                             double angle=point*Math.PI/4;
                             p.level().sendParticles(ParticleTypes.BUBBLE,
@@ -672,9 +671,18 @@ public final class DreamTrials implements AutoCloseable {
             || z>DreamArena.WATER_END_Z-.5 || y<DreamArena.WATER_BOTTOM_Y+.5;
     }
     static boolean waterSurfaceFailure(double y,boolean dived) { return dived && y>=0; }
+    /** Outer reach of a pocket's barrier shell from the pocket's block center, plus a small margin. */
+    static final double WATER_POCKET_CONTACT=DreamArena.WATER_POCKET_RADIUS+.75;
+    /**
+     * The swimmer's whole body (feet at y, 1.8 tall, .6 wide) against the pocket's outer surface, so
+     * touching a bubble from any side, including standing on top of it, ends the trial at once.
+     */
     static boolean touchingWaterPocket(double x,double y,double z) {
-        for(int[] pocket:DreamArena.WATER_POCKETS)
-            if(square(x-pocket[0])+square(y-pocket[1])+square(z-pocket[2])<=square(DreamArena.WATER_POCKET_RADIUS+.85)) return true;
+        for(int[] pocket:DreamArena.WATER_POCKETS) {
+            double cy=pocket[1]+.5;
+            double nx=Math.clamp(pocket[0],x-.3,x+.3),ny=Math.clamp(cy,y,y+1.8),nz=Math.clamp(pocket[2],z-.3,z+.3);
+            if(square(nx-pocket[0])+square(ny-cy)+square(nz-pocket[2])<=square(WATER_POCKET_CONTACT)) return true;
+        }
         return false;
     }
     private static double square(double value) { return value*value; }
@@ -722,11 +730,11 @@ public final class DreamTrials implements AutoCloseable {
         return pitch>WATER_DOWN_PITCH ? Math.min(WATER_EXPOSURE_LIMIT,current+1) : Math.max(0,current-2);
     }
     private void ensureActors(ServerPlayer p) {
-        if(silhouette==null) {
+        if(stage.equals("mirror") && silhouette==null) {
             silhouette=actor(p.level(),Items.NETHERITE_CHESTPLATE);
             silhouette.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.WITHER_SKELETON_SKULL));
-            identify(silhouette,p,stage.equals("mirror") ? MIRROR_SHADOW_PREFIX : "agartha_deep:",stage.equals("mirror") ? "" : "shadow");
-            if(stage.equals("mirror")) silhouette.addTag("agartha_dream_shadow");
+            identify(silhouette,p,MIRROR_SHADOW_PREFIX,"");
+            silhouette.addTag("agartha_dream_shadow");
         }
         if(stage.equals("mirror") && reflection==null) {
             reflection=actor(p.level(),Items.LEATHER_CHESTPLATE);
@@ -737,11 +745,6 @@ public final class DreamTrials implements AutoCloseable {
             ItemStack head=new ItemStack(Items.PLAYER_HEAD);
             head.set(DataComponents.PROFILE,ResolvableProfile.createResolved(p.getGameProfile()));
             reflection.setItemSlot(EquipmentSlot.HEAD,head);
-        }
-        if(stage.equals("water")) for(int i=0;i<deepShadows.length;i++) if(deepShadows[i]==null) {
-            deepShadows[i]=actor(p.level(),Items.NETHERITE_CHESTPLATE);
-            deepShadows[i].setItemSlot(EquipmentSlot.HEAD,new ItemStack(i%2==0 ? Items.WITHER_SKELETON_SKULL : Items.DRAGON_HEAD));
-            identify(deepShadows[i],p,"agartha_deep:",Integer.toString(i));
         }
     }
     private static void identify(ArmorStand actor,ServerPlayer owner,String prefix,String suffix) {
@@ -788,9 +791,5 @@ public final class DreamTrials implements AutoCloseable {
         clearRoomReflections();
         reflection=null;
         silhouette=null;
-        for(int i=0;i<deepShadows.length;i++) {
-            if(deepShadows[i]!=null) deepShadows[i].discard();
-            deepShadows[i]=null;
-        }
     }
 }

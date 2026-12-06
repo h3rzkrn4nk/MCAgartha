@@ -123,12 +123,13 @@ final class DreamHud {
             return;
         }
         String stage = DreamClient.token(state.stage());
+        // The Guardian's boss bar sits at the same height; it already names the fight.
+        if (stage.equals("guardian")) return;
         String label = switch (stage) {
             case "air" -> "Threshold Air";
             case "mirror" -> "Threshold Mirror";
             case "fire" -> "Threshold Fire";
-            case "water" -> "Threshold Water";
-            default -> "Threshold Guardian";
+            default -> "Threshold Water";
         };
         Component title = Component.literal(label);
         graphics.text(mc.font, title, (graphics.guiWidth() - mc.font.width(title)) / 2, 12, 0xFFE0D3AB, true);

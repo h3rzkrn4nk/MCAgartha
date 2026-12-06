@@ -44,7 +44,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 guardianState.hasRedOverlay=false;
                 state.walkAnimationSpeed=0;
                 state.walkAnimationPos=0;
-                state.attackTicksRemaining=0;
+                // The arm swing stays: the server plays it when the Guardian casts and strikes.
                 state.offerFlowerTick=0;
                 state.yRot=0;
                 state.xRot=0;
