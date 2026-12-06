@@ -3,7 +3,10 @@ set -euo pipefail
 
 usage() {
     echo "Usage: $0 <release-folder>" >&2
-    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, benchmark history)." >&2
+    echo "Packages the version from gradle.properties: major.minor.patch.index-stage-channel." >&2
+    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, benchmark history," >&2
+    echo "Channels: p=private, d=public GitHub development, prs=public pre-release test build, r=official stable, s=general snapshot." >&2
+    echo "magic system guide, and this version's release notes)." >&2
 }
 
 if [[ $# -ne 1 ]]; then
@@ -15,14 +18,49 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINATION="$1"
 MINECRAFT_VERSION="$(sed -n 's/^minecraft_version=//p' "$ROOT/gradle.properties")"
 MOD_VERSION="$(sed -n 's/^mod_version=//p' "$ROOT/gradle.properties")"
+RELEASE_NUMBER="$(sed -n 's/^release_number=//p' "$ROOT/gradle.properties")"
+RELEASE_STAGE="$(sed -n 's/^release_stage=//p' "$ROOT/gradle.properties")"
+RELEASE_CHANNEL="$(sed -n 's/^release_channel=//p' "$ROOT/gradle.properties")"
+
+if [[ -z "$MINECRAFT_VERSION" || -z "$MOD_VERSION" ]]; then
+    echo "Error: gradle.properties must define minecraft_version and mod_version." >&2
+    exit 1
+fi
+if [[ -z "$RELEASE_NUMBER" || -z "$RELEASE_STAGE" || -z "$RELEASE_CHANNEL" ]]; then
+    echo "Error: gradle.properties must define release_number, release_stage, and release_channel." >&2
+    exit 1
+fi
+if [[ ! "$RELEASE_NUMBER" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Error: Invalid release_number '$RELEASE_NUMBER'; expected major.minor.patch.index." >&2
+    exit 1
+fi
+case "$RELEASE_STAGE" in
+    alpha|beta|full) ;;
+    *)
+        echo "Error: Invalid release_stage '$RELEASE_STAGE'; expected alpha, beta, or full." >&2
+        exit 1
+        ;;
+esac
+case "$RELEASE_CHANNEL" in
+    p|d|prs|r|s) ;;
+    *)
+        echo "Error: Invalid release_channel '$RELEASE_CHANNEL'; expected p, d, prs, r, or s." >&2
+        exit 1
+        ;;
+esac
+
+JAR_VERSION="${RELEASE_NUMBER}-${RELEASE_STAGE}-${RELEASE_CHANNEL}"
+NOTES_VERSION="$RELEASE_NUMBER"
+NOTES_STAGE_VERSION="$JAR_VERSION"
+NOTES_PLAIN_VERSION="$(printf '%s' "$RELEASE_NUMBER" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+$/\1/')"
 
 mkdir -p "$DESTINATION"
 
 mapfile -t JARS < <(find "$ROOT/build/libs" -maxdepth 1 -type f \
-    -name "agartha-${MINECRAFT_VERSION}-${MOD_VERSION}.jar" -print 2>/dev/null | sort)
+    -name "agartha-${MINECRAFT_VERSION}-${JAR_VERSION}.jar" -print 2>/dev/null | sort)
 
 if [[ ${#JARS[@]} -eq 0 ]]; then
-    echo "Error: No Agartha $MINECRAFT_VERSION $MOD_VERSION mod JAR found in build/libs/." >&2
+    echo "Error: No Agartha $MINECRAFT_VERSION $JAR_VERSION mod JAR found in build/libs/." >&2
     echo "Run ./gradlew clean build first." >&2
     exit 1
 fi
@@ -35,8 +73,25 @@ if [[ ${#JARS[@]} -gt 1 ]]; then
 fi
 
 cp "$ROOT/README.md" "$DESTINATION/"
-mkdir -p "$DESTINATION/docs"
-cp "$ROOT/docs/Benchmark History.md" "$DESTINATION/docs/"
+# Documents keep their docs/ subfolders, so the README's and changelog's links still resolve.
+mkdir -p "$DESTINATION/docs/testing" "$DESTINATION/docs/general" "$DESTINATION/docs/magic" "$DESTINATION/docs/releases"
+cp "$ROOT/docs/testing/Benchmark History.md" "$DESTINATION/docs/testing/"
+cp "$ROOT/docs/magic/Vril Magic System.md" "$DESTINATION/docs/magic/"
+NOTES_FILE=""
+for candidate in \
+    "$ROOT/docs/releases/Release Notes $NOTES_STAGE_VERSION.md" \
+    "$ROOT/docs/releases/Release Notes $NOTES_VERSION.md" \
+    "$ROOT/docs/releases/Release Notes $NOTES_PLAIN_VERSION.md"; do
+    if [[ -f "$candidate" ]]; then
+        NOTES_FILE="$candidate"
+        break
+    fi
+done
+if [[ -n "$NOTES_FILE" ]]; then
+    cp "$NOTES_FILE" "$DESTINATION/docs/releases/"
+else
+    echo "Warning: no release notes found for $NOTES_STAGE_VERSION, $NOTES_VERSION, or $NOTES_PLAIN_VERSION." >&2
+fi
 
 mkdir -p "$DESTINATION/src"
 tar -C "$ROOT" --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' \
@@ -71,14 +126,45 @@ cp "$ROOT/build.gradle" "$ROOT/settings.gradle" "$ROOT/gradle.properties" \
     "$ROOT/gradlew" "$ROOT/gradlew.bat" "$DESTINATION/"
 cp -a "$ROOT/gradle/wrapper/." "$DESTINATION/gradle/wrapper/"
 
-for document in LICENSE LICENSE.txt COPYING NOTICE CHANGELOG.md CONTRIBUTING.md; do
+for document in LICENSE LICENSE.txt COPYING NOTICE CONTRIBUTING.md; do
     if [[ -f "$ROOT/$document" ]]; then
         cp "$ROOT/$document" "$DESTINATION/"
     fi
 done
 
+case "$RELEASE_CHANNEL" in
+    p)
+        for CHANGELOG_FILE in CHANGELOG_p.md CHANGELOG_d.md CHANGELOG_r.md; do
+            if [[ -f "$ROOT/$CHANGELOG_FILE" ]]; then cp "$ROOT/$CHANGELOG_FILE" "$DESTINATION/$CHANGELOG_FILE"; fi
+        done
+        ;;
+    d|s)
+        for CHANGELOG_FILE in CHANGELOG_d.md CHANGELOG_r.md; do
+            if [[ -f "$ROOT/$CHANGELOG_FILE" ]]; then cp "$ROOT/$CHANGELOG_FILE" "$DESTINATION/$CHANGELOG_FILE"; fi
+        done
+        ;;
+    prs|r)
+        for CHANGELOG_FILE in CHANGELOG_r.md CHANGELOG_d.md; do
+            if [[ -f "$ROOT/$CHANGELOG_FILE" ]]; then cp "$ROOT/$CHANGELOG_FILE" "$DESTINATION/$CHANGELOG_FILE"; fi
+        done
+        ;;
+esac
+
 JAR_NAME="$(basename "${JARS[0]}")"
 cp "${JARS[0]}" "$DESTINATION/$JAR_NAME"
 
 (cd "$DESTINATION" && sha256sum "$JAR_NAME" > "$JAR_NAME.sha256")
+JAR_SHA256="$(sha256sum "$DESTINATION/$JAR_NAME" | awk '{print $1}')"
+PRIVATE_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || printf 'unknown')"
+PRIVATE_BRANCH="$(git -C "$ROOT" branch --show-current 2>/dev/null || printf 'unknown')"
+{
+    printf 'version=%s\n' "$JAR_VERSION"
+    printf 'minecraft=%s\n' "$MINECRAFT_VERSION"
+    printf 'stage=%s\n' "$RELEASE_STAGE"
+    printf 'channel=%s\n' "$RELEASE_CHANNEL"
+    printf 'jar=%s\n' "$JAR_NAME"
+    printf 'jar_sha256=%s\n' "$JAR_SHA256"
+    printf 'private_commit=%s\n' "$PRIVATE_COMMIT"
+    printf 'private_branch=%s\n' "$PRIVATE_BRANCH"
+} > "$DESTINATION/release-manifest.txt"
 printf 'Packaged %s into %s\n' "$JAR_NAME" "$DESTINATION"

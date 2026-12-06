@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/spirit_skiff",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.guardian_route.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.guardian_route.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "guardian_route"
+      }
+    }
+  }
+}

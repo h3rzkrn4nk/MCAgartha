@@ -5,7 +5,7 @@ direction, so looking down through a seam shows the other dimension's sky. Write
 cubemaps of six 512x512 faces to assets/agartha/textures/environment/seam/:
 
   agartha_day, agartha_night     Agartha's sky as AgarthaSkyboxRenderer draws it in the
-                                 RADIANT state: far shore (or starry shore), cap, stars,
+                                 RADIANT state: far shore (or starry shore), terrain cap, stars,
                                  cloud rivers, floating islands, Black Sun, corona and glow.
                                  Unlit: the renderer's day/night light tint is applied at
                                  runtime, as the sky renderer applies it.
@@ -134,11 +134,21 @@ def sun_layer(d, distance, width):
     x, y, hit = quad_hit(d, SUN_DIRECTION * distance, SUN_RIGHT, SUN_UP, width / 2, width / 2)
     return (x + 1) / 2, (1 - y) / 2, hit
 
+# Zenith cap (AgarthaSkyboxRenderer.addCapVertex): a plain patch of mid-latitude terrain
+# mapped flat across the zenith at the shore's scale, instead of the shore texture's top
+# rows, which are painted as a brown band and would ring the Black Sun.
+CAP_U, CAP_V, CAP_MAX_RADIUS = 0.22, 0.69, 0.7
+
+def cap_uv(u, v):
+    radius = np.minimum(np.sin(v * np.pi), CAP_MAX_RADIUS)
+    longitude = u * 2 * np.pi
+    return (CAP_U + np.sin(longitude) * radius / (2 * np.pi),
+            CAP_V + np.cos(longitude) * radius / np.pi)
+
 def agartha(d, night, tex):
     u, v = dome_uv(d)
     shore = tex['far_shore_starry' if night else 'far_shore']
-    cap = shore[0, shore.shape[1] // 2, :3]
-    col = np.broadcast_to(cap, d.shape).copy()                 # solid cap
+    col = bilinear(shore, *cap_uv(u, v), wrap_u=True)[..., :3]  # terrain-patch cap
     s = bilinear(shore, u, v, wrap_u=True)
     col = over(col, s[..., :3], s[..., 3] * shore_fade(v))      # shore dome
     if night:

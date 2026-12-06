@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:wayshrine",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "agartha:wayshrine",
+              "properties": ["kindlings", "limit"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "agartha:wayshrine",
+                    "properties": { "kindlings": "0", "limit": "0" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

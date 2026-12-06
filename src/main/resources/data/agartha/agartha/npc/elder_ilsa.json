@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "npc.agartha.elder_ilsa"
+  },
+  "title": {
+    "translate": "npc.agartha.elder_ilsa.title"
+  },
+  "texture": "agartha:textures/entity/npc/elder_ilsa.png",
+  "dialogue": "agartha:elder_ilsa"
+}

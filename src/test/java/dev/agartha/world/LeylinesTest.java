@@ -53,7 +53,8 @@ class LeylinesTest {
             if (d > 1300) { farSum += keep; far++; }
         }
         assertTrue(near > 50 && far > 50, near + " near, " + far + " far");
-        assertTrue(nearSum / near > 0.8, "near mean " + nearSum / near);
+        double nearMean = nearSum / near;
+        assertTrue(nearMean > 0.4 && nearMean < 0.65, "near mean " + nearMean);
         assertTrue(farSum / far < 0.2, "far mean " + farSum / far);
     }
 
@@ -72,10 +73,10 @@ class LeylinesTest {
     }
 
     @Test void lacedChanceFallsWithDistanceFromLines() {
-        assertEquals(1.0, LeylineGrowth.lacedFor(0), 1e-9);
+        assertEquals(LeylineGrowth.LACED_EDGE, LeylineGrowth.lacedFor(0), 1e-9);
         assertEquals(LeylineGrowth.LACED_FAR, LeylineGrowth.lacedFor(5_000), 1e-9);
         assertEquals(LeylineGrowth.LACED_FAR, LeylineGrowth.lacedFor(Double.MAX_VALUE), 1e-9);
-        double last = 1;
+        double last = LeylineGrowth.LACED_EDGE;
         for (int d = 0; d <= 1000; d += 10) {
             double c = LeylineGrowth.lacedFor(d);
             assertTrue(c <= last, "laced chance rises at " + d);

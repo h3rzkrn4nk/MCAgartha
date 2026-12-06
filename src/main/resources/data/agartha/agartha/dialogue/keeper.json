@@ -1,0 +1,32 @@
+{
+  "openings": [
+    {
+      "node": "greeting"
+    }
+  ],
+  "nodes": {
+    "greeting": {
+      "text": {
+        "translate": "dialogue.agartha.keeper.greeting"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.keeper.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.keeper.farewell"
+          }
+        }
+      ]
+    }
+  }
+}

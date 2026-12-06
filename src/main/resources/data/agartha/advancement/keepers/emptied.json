@@ -1,0 +1,34 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:hollowbone_shard"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.emptied.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.emptied.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "agartha:hollowed"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

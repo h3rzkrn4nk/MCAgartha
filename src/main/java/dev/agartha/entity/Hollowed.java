@@ -1,0 +1,158 @@
+package dev.agartha.entity;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+import dev.agartha.registry.AgarthaEntities;
+import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilData;
+import dev.agartha.vril.VrilEvents;
+import java.util.EnumSet;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Hollowed (design §10): Vael emptied by the Hollowing. Hostile and drawn to Vril: one senses a
+ * player carrying Vril from {@link #SCENT_RANGE} blocks, further than it can see, and walks toward
+ * them. Each hit leaves {@link #HIT_CORRUPTION} corruption. Drops Hollowbone. Spawns in the dark
+ * of the Hollow biomes ({@code #agartha:hollowbone_biomes}: the Understory and the darkest woods
+ * and swamps).
+ */
+public final class Hollowed extends Monster implements GeoEntity {
+    /** How far a Hollowed senses a player's Vril, and the least Vril it notices. */
+    public static final double SCENT_RANGE = 32.0;
+    public static final float SCENT_MIN_VRIL = 10F;
+    /** Corruption one hit leaves on a player (stage one is 25%). */
+    public static final float HIT_CORRUPTION = 0.01F;
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack.swing");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    public Hollowed(EntityType<? extends Hollowed> type, Level level) {
+        super(type, level);
+        this.xpReward = 6;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 22.0)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.24)
+                .add(Attributes.FOLLOW_RANGE, SCENT_RANGE)
+                .add(Attributes.ARMOR, 2.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.addGoal(4, new VrilScentGoal());
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hit = super.doHurtTarget(level, target);
+        if (hit) {
+            triggerAnim("attack", "swing");
+            if (target instanceof ServerPlayer player && !player.getAbilities().instabuild) {
+                VrilData data = Spells.data(player);
+                data.addCorruption(HIT_CORRUPTION);
+                VrilEvents.updateCorruptionEffect(player, data);
+                Spells.sync(player);
+            }
+        }
+        return hit;
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return AgarthaEntities.HOLLOWED_AMBIENT.get();
+    }
+
+    @Override
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+        return AgarthaEntities.HOLLOWED_HURT.get();
+    }
+
+    @Override
+    protected @Nullable SoundEvent getDeathSound() {
+        return AgarthaEntities.HOLLOWED_DEATH.get();
+    }
+
+    /** With no target, walk toward the nearest player carrying enough Vril, seen or not. */
+    private final class VrilScentGoal extends Goal {
+        private @Nullable Player prey;
+
+        VrilScentGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (getTarget() != null || tickCount % 40 != 0 || !(level() instanceof ServerLevel level)) return false;
+            prey = level.getNearestPlayer(getX(), getY(), getZ(), SCENT_RANGE,
+                    entity -> entity instanceof Player player && !player.isSpectator() && !player.isCreative()
+                            && Spells.data(player).vril() >= SCENT_MIN_VRIL);
+            return prey != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return prey != null && prey.isAlive() && getTarget() == null && !getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (prey != null) getNavigation().moveTo(prey, 0.9);
+        }
+
+        @Override
+        public void stop() {
+            prey = null;
+        }
+    }
+
+    // ---- GeckoLib ----
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<Hollowed>("move", 4,
+                test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+        controllers.add(new AnimationController<Hollowed>("attack", 2, test -> com.geckolib.animation.object.PlayState.STOP)
+                .triggerableAnim("swing", ATTACK));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+}

@@ -1,0 +1,734 @@
+package dev.agartha.boss;
+
+import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.AgarthaParticles;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.Rotations;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Server-only trial state. The encounter manager owns deadlines, settlement and safe return. */
+public final class DreamTrials implements AutoCloseable {
+    public static final String MIRROR_REFLECTION_PREFIX = "agartha_reflection:";
+    public static final String MIRROR_SHADOW_PREFIX = "agartha_shadow:";
+    // Tuning units are server ticks (20/s), blocks, and degrees. Stable Air rests never expire.
+    public static final int MIRROR_TURN_TICKS = 4;
+    public static final int MIRROR_RETREAT_TICKS = 16;
+    public static final int MIRROR_RESET_MIN_TICKS=240, MIRROR_RESET_MAX_TICKS=480;
+    static final double MIRROR_RETREAT_DISTANCE = 1.1;
+    public static final float WATER_DOWN_PITCH = 48;
+    public static final int WATER_EXPOSURE_LIMIT = 90;
+    public static final int FIRE_SUMMIT_WAIT = 180;
+    private final String stage;
+    private final BlockPos origin;
+    private int airAssembled=1, airTarget=3, nextAssembly, rearGateZ=-20;
+    private final ArmorStand[] deepShadows=new ArmorStand[3];
+    private final ArmorStand[] roomReflections=new ArmorStand[72];
+    private ArmorStand reflection, silhouette;
+    private final int patternSeed=new java.util.Random().nextInt();
+    private final int[] airStandingTicks=new int[DreamArena.AIR.length];
+    private final int[] airVisualState=new int[DreamArena.AIR.length];
+    private int mirrorPhase, mirrorTicks;
+    private final int normalSide=(patternSeed&1)==0 ? -1 : 1;
+    public int mirrorPhase() { return mirrorPhase; }
+    public int normalSide() { return normalSide; }
+    public boolean shadowAbsent() { return mirrorPhase==2 && mirrorShadowAbsent(mirrorTicks,patternSeed); }
+    public static final int WATER_RELEASE_Z=264, WATER_GOAL_Z=DreamArena.WATER_PORTAL_Z;
+
+    private Vec3 previous;
+    private int checkpoint, turnTicks, retreatTicks, exposure, summitTicks;
+    private int waterPhase, descentTicks, summitWait;
+    private int nextMirrorFootstep, mirrorFootstepsRemaining;
+    private int mirrorResetPhase=-1, mirrorResetsRemaining, nextMirrorResetTick;
+    private boolean summit, launched, introFinished, fireIgnited, visualEffects=true;
+    private boolean waterSurfaceFailArmed;
+    private double retreatDistance;
+    private int extinguishedFireThrough=-3;
+    private String result = "";
+
+    public DreamTrials(String stage, BlockPos origin) {
+        if (!java.util.Set.of("air","mirror","fire","water","guardian").contains(stage))
+            throw new IllegalArgumentException("Unknown dream trial: " + stage);
+        this.stage=stage;
+        this.origin=origin.immutable();
+        java.util.Arrays.fill(airVisualState,-1);
+    }
+
+    public void setVisualEffects(boolean enabled) { visualEffects=enabled; }
+
+    /** Elapsed intro ticks: Air180, all other trials60. Manager owns camera orientation. */
+    public void intro(ServerLevel level, int ticks) { intro(level,ticks,null); }
+    public void intro(ServerLevel level, int ticks, ServerPlayer viewer) {
+        if(ticks%10==0) {
+            if(stage.equals("air")) {
+                int gate=-20-Math.min(8,ticks/15);
+                if(gate!=rearGateZ) DreamArena.fill(level,origin,-2,1,rearGateZ,2,5,rearGateZ,Blocks.AIR);
+                rearGateZ=gate;
+                DreamArena.doorway(level,origin,0,1,gate);
+                int seal=Math.min(5,Math.max(0,(ticks-40)/22));
+                if(seal>0) DreamArena.fill(level,origin,-1,1,gate,1,seal,gate,Blocks.TINTED_GLASS);
+                if(ticks>=120) {
+                    int edge=Math.min(-2,-32+(ticks-120)*3/5);
+                    DreamArena.fill(level,origin,-2,0,-32,2,0,edge,Blocks.AIR);
+                }
+                for(int i=2;i<=3;i++) if(ticks>=130+i*10 && airAssembled<i) {
+                    DreamArena.airPlatform(level,origin,i,airSafe(i,patternSeed) ? Blocks.SMOOTH_QUARTZ : Blocks.LIGHT_BLUE_STAINED_GLASS);
+                    airAssembled=i;
+                }
+                if(visualEffects) level.sendParticles(ParticleTypes.CLOUD,origin.getX()+.5,origin.getY()+2,origin.getZ()+gate,
+                    45,3,2,2,.08);
+                if(ticks%40==0) sound(level,origin,SoundEvents.BREEZE_WHIRL,1.7F,.55F);
+            } else {
+                if(stage.equals("fire")) {
+                    DreamArena.doorway(level,origin,0,1,-24);
+                    int fireFront=fireIntroFrontZ(ticks);
+                    if(fireIntroLookingAtPath(viewer,ticks)) {
+                        int ignite=fireIntroIgnitionFront(ticks);
+                        for(int at=0;at<=ignite;at++) {
+                            int cx=DreamArena.fireCenterX(at),floor=DreamArena.fireHeight(at);
+                            for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side++)
+                                if(!DreamArena.firePitCell(cx+side,at)) DreamArena.block(level,origin,cx+side,floor+1,at,AgarthaBlocks.DREAM_FIRE.get());
+                        }
+                    }
+                    for(int dx=-3;dx<=3;dx++) for(int height=1;height<=5;height++)
+                        level.sendParticles(AgarthaParticles.DREAM_FIRE.get(),origin.getX()+DreamArena.fireCenterX(fireFront)+dx+.5,
+                                origin.getY()+height,origin.getZ()+fireFront+.5,1,.08,.08,.08,.005);
+                } else {
+                    int height=Math.min(4,ticks/15);
+                    DreamArena.fill(level,origin,-1,1,-5,1,1+height,-5,
+                            stage.equals("water") ? Blocks.BLUE_STAINED_GLASS : Blocks.TINTED_GLASS);
+                    if(stage.equals("mirror"))
+                        DreamArena.mirrorPanel(level,origin,-4,3,0,Math.min(6,ticks/10),24,0);
+                    if(stage.equals("water") && ticks>=30) {
+                        if(ticks>=60) DreamArena.fill(level,origin,-2,0,-2,2,0,2,Blocks.WATER);
+                        DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-30)/6),-5,Blocks.BLUE_STAINED_GLASS);
+                        sound(level,origin,SoundEvents.AMBIENT_UNDERWATER_ENTER,1,.65F);
+                    }
+                }
+                if(visualEffects) level.sendParticles(ParticleTypes.REVERSE_PORTAL,origin.getX()+.5,origin.getY()+2,origin.getZ()-4.5,
+                    stage.equals("fire") || stage.equals("mirror") ? 8 : 25,2,2,.2,.04);
+            }
+        }
+        if(ticks>=DreamArena.introTicks(stage)) introFinished=true;
+    }
+    public void tickIntro(ServerLevel level,int ticks) { intro(level,ticks); }
+
+    /** Empty means running; terminal results remain latched until this runtime is discarded. */
+    public String tick(ServerPlayer p, int runTicks) {
+        if(!result.isEmpty()) return result;
+        if(!introFinished) { intro(p.level(),DreamArena.introTicks(stage)); introFinished=true; }
+        double x=p.getX()-origin.getX()-0.5, y=p.getY()-origin.getY(), z=p.getZ()-origin.getZ()-0.5;
+        double xLimit=stage.equals("water") ? DreamArena.WATER_HALF_WIDTH+2 : DreamArena.BOUNDS;
+        double zLimit=stage.equals("water") ? DreamArena.WATER_END_Z : DreamArena.BOUNDS;
+        if(Math.abs(x)>xLimit || Math.abs(z)>zLimit || y>55)
+            return finish("You left the dream arena.");
+        if(!stage.equals("water") && y < -29) return finish("You fell into the dream's depths.");
+        Vec3 now=p.position();
+        Vec3 movement=previous==null ? Vec3.ZERO : now.subtract(previous);
+        previous=now;
+        String outcome = switch(stage) {
+            case "air" -> air(p,runTicks,x,y,z);
+            case "mirror" -> mirror(p,x,y,z,movement);
+            case "fire" -> fire(p,runTicks,x,y,z,movement);
+            case "water" -> water(p,runTicks,x,y,z,movement);
+            default -> "";
+        };
+        return outcome.isEmpty() ? "" : finish(outcome);
+    }
+
+    private String air(ServerPlayer p,int tick,double x,double y,double z) {
+        if(y < -8) return "You fell between the platforms.";
+        for(int i=0;i<=airAssembled;i++) {
+            int[] a=DreamArena.AIR[i];
+            boolean landed=p.onGround() && Math.abs(x-a[0])<=1.5 && Math.abs(z-a[2])<=1.5
+                    && Math.abs(y-a[1]-1)<.3;
+            if(!landed) continue;
+            airStandingTicks[i]++;
+            if(i>checkpoint+1) return "You skipped part of the platform route.";
+            if(i==checkpoint+1) checkpoint=i;
+            if(airSafe(i,patternSeed) && airNextSafe(i,patternSeed)>airTarget) {
+                airTarget=airNextSafe(i,patternSeed);nextAssembly=tick+8;
+            }
+        }
+        if(airAssembled<airTarget && tick>=nextAssembly) {
+            airAssembled++;
+            int visualState=airVisualPhase(airAssembled,airStandingTicks[airAssembled],patternSeed,tick);
+            DreamArena.airPlatform(p.level(),origin,airAssembled,airMaterialForPhase(airAssembled,visualState,patternSeed));
+            airVisualState[airAssembled]=visualState;
+            int[] a=DreamArena.AIR[airAssembled];
+            if(visualEffects) p.level().sendParticles(ParticleTypes.END_ROD,origin.getX()+a[0]+.5,origin.getY()+a[1]+1,
+                    origin.getZ()+a[2]+.5,35,1,.3,1,.04);
+            nextAssembly=tick+10;
+            if(airAssembled==DreamArena.AIR.length-1)
+                DreamArena.doorway(p.level(),origin,0,DreamArena.AIR[airAssembled][1]+1,DreamArena.AIR[airAssembled][2]+1);
+        }
+        for(int i=1;i<=airAssembled;i++) if(!airSafe(i,patternSeed)) {
+            int visualState=airVisualPhase(i,airStandingTicks[i],patternSeed,tick);
+            if(visualState!=airVisualState[i]) {
+                DreamArena.airPlatform(p.level(),origin,i,airMaterialForPhase(i,visualState,patternSeed));
+                airVisualState[i]=visualState;
+            }
+        }
+        float wind=windStrength(tick);
+        if(tick%40==0) sound(p.level(),p.blockPosition(),SoundEvents.BREEZE_WHIRL,.7F+wind*1.6F,.8F-wind*.3F);
+        Vec3 lateralWind=airWindImpulse(tick,p.getLastClientInput(),p.getYRot(),p.onGround());
+        if(lateralWind!=Vec3.ZERO) push(p,lateralWind.x,0,lateralWind.z);
+        if(tick%65==0) sound(p.level(),p.blockPosition(),SoundEvents.BREEZE_IDLE_AIR,1.3F,.65F);
+        if(visualEffects && tick%5==0) p.level().sendParticles(ParticleTypes.CLOUD,p.getX()-3,p.getY()+.5,p.getZ(),
+                16,2,.5,3,.1);
+        // Only accumulated contact time can warn and collapse an intermediate platform.
+        int[] last=DreamArena.AIR[DreamArena.AIR.length-1];
+        return checkpoint==DreamArena.AIR.length-1 && z>=last[2]-.8 && y>last[1] && Math.abs(x)<1.6 ? "success" : "";
+    }
+    static float windStrength(int ticks) { return Math.min(1,Math.max(0,ticks/1800F)); }
+    static Vec3 airWindImpulse(int ticks,Input input,float yaw,boolean grounded) {
+        int strafe=(input.right()?1:0)-(input.left()?1:0);
+        if(strafe==0) return Vec3.ZERO;
+        int gust=Math.floorMod(ticks,160);
+        if(gust<30 || gust>=110) return Vec3.ZERO;
+        double magnitude=Math.sin(ticks/100.0)*windStrength(ticks)*(grounded?.002:.012)*strafe;
+        double radians=Math.toRadians(yaw);
+        return new Vec3(Math.cos(radians)*magnitude,0,Math.sin(radians)*magnitude);
+    }
+    static boolean airInvisible(int index,int ticks) { return airInvisible(index,ticks,0); }
+    static boolean airInvisible(int index,int ticks,int seed) {
+        return airPlatformPhase(index,ticks,seed)==2;
+    }
+    static int airPlatformPhase(int index,int ticks,int seed) {
+        if(airSafe(index,seed)) return 0;
+        int lifetime=airPlatformLifetime(index,seed);
+        return ticks>=lifetime ? 2 : ticks>=lifetime-airWarningTicks() ? 1 : 0;
+    }
+    static int airPlatformLifetime(int index,int seed) { return 42+Math.floorMod(index*7349+seed,13); }
+    static int airWarningTicks() { return 12; }
+    static int airNextSafe(int index,int seed) {
+        int next=index==0 ? 3 : index;
+        if(index>0) next+=2+Math.floorMod(seed+index*31,3);
+        return Math.min(next,DreamArena.AIR.length-1);
+    }
+    static boolean airSafe(int index,int seed) {
+        if(index==0 || index==DreamArena.AIR.length-1) return true;
+        int safe=3;
+        while(safe<index) safe=airNextSafe(safe,seed);
+        return safe==index;
+    }
+    static int airVisualPhase(int index,int standingTicks,int seed,int worldTicks) {
+        int physical=airPlatformPhase(index,standingTicks,seed);
+        if(physical!=0 || airSafe(index,seed)) return physical;
+        int interval=16+Math.floorMod(seed+index*17,23);
+        return Math.floorMod((worldTicks+index*71+seed)/interval,5)==0 ? 3 : 0;
+    }
+
+    static net.minecraft.world.level.block.Block airMaterial(int index,int ticks) {
+        return airMaterialForPhase(index,airPlatformPhase(index,ticks,0));
+    }
+    static net.minecraft.world.level.block.Block airMaterial(int index,int ticks,int seed) {
+        return airMaterialForPhase(index,airPlatformPhase(index,ticks,seed),seed);
+    }
+    static net.minecraft.world.level.block.Block airMaterialForPhase(int index,int visualState) {
+        return airMaterialForPhase(index,visualState,0);
+    }
+    static net.minecraft.world.level.block.Block airMaterialForPhase(int index,int visualState,int seed) {
+        if(airSafe(index,seed)) return Blocks.SMOOTH_QUARTZ;
+        return switch(visualState) {
+            case 0 -> Blocks.LIGHT_BLUE_STAINED_GLASS;
+            case 1 -> Blocks.RED_STAINED_GLASS;
+            case 3 -> Blocks.BARRIER;
+            default -> Blocks.AIR;
+        };
+    }
+
+    /** Creates and updates the current room's actors in intro as well as running. */
+    public void present(ServerPlayer p) {
+        if(!stage.equals("mirror") || !result.isEmpty()) return;
+        ensureActors(p);
+        double plane=mirrorPlane(mirrorPhase)+origin.getZ();
+        mirrorPose(reflection,p,plane,0,false);
+        updateRoomReflections(p);
+        boolean absent=mirrorPhase==0 || shadowAbsent();
+        silhouette.setInvisible(absent);
+        double time=p.tickCount*.07;
+        if(mirrorPhase==2)
+            silhouette.setPos(p.getX()+Math.sin(time)*1.1,p.getY()+Math.sin(time*.7)*.18,
+                p.getZ()-2+Math.cos(time*.55)*.65);
+        else silhouette.setPos(p.getX()+Math.sin(p.tickCount*.04)*.7,p.getY(),p.getZ()-2);
+        identify(silhouette,p,MIRROR_SHADOW_PREFIX,mirrorMetadata(plane,mirrorPhase==1 ? -normalSide*2.3 : 0,true));
+    }
+    private void mirrorPose(ArmorStand actor,ServerPlayer p,double plane,double offset,boolean corrupt) {
+        actor.setPos(mirrorDisplayX(origin.getX()+.5,p.getX(),offset),p.getY(),2*plane-p.getZ());
+        actor.setYRot(180-p.getYRot());actor.setYHeadRot(180-p.getYRot());
+        actor.setHeadPose(new Rotations(p.getXRot(),0,0));
+        float stride=(float)Math.sin((p.getZ()-origin.getZ())*2)*22;
+        actor.setLeftLegPose(new Rotations(stride,0,0));actor.setRightLegPose(new Rotations(-stride,0,0));
+        identify(actor,p,MIRROR_REFLECTION_PREFIX,mirrorMetadata(plane,offset,corrupt));
+    }
+    private void updateRoomReflections(ServerPlayer p) {
+        for(int i=0;i<roomReflections.length;i++) {
+            ArmorStand actor=roomReflections[i];
+            if(actor==null) {
+                actor=roomReflections[i]=actor(p.level(),Items.LEATHER_CHESTPLATE);
+                actor.addTag("agartha_dream_reflection");
+                ItemStack head=new ItemStack(Items.PLAYER_HEAD);
+                head.set(DataComponents.PROFILE,ResolvableProfile.createResolved(p.getGameProfile()));
+                actor.setItemSlot(EquipmentSlot.HEAD,head);
+            }
+            String surface;
+            double plane, actorX, actorY, actorZ;
+            double scale=.55+Math.floorMod(patternSeed+i*37,166)/100.0;
+            int slot=i%24;
+            double segmentStart=mirrorPhase==0 ? -6 : mirrorPlane(mirrorPhase-1);
+            double segmentEnd=mirrorPlane(mirrorPhase);
+            actorZ=Math.clamp(p.getZ()-origin.getZ()+(slot-12)*2.0,
+                    segmentStart+1,segmentEnd-1)+origin.getZ();
+            actor.setInvisible(actorZ<=origin.getZ()+segmentStart+1
+                    || actorZ>=origin.getZ()+segmentEnd-1);
+            if(i<48) {
+                boolean right=i>=24;
+                surface="x";
+                plane=origin.getX()+(right?6.0:-5.0);
+                actorX=plane;actorY=origin.getY()+1.4+Math.floorMod(patternSeed+i*19,43)/10.0;
+            } else {
+                surface="y";
+                plane=origin.getY()+7.0;
+                actorX=origin.getX()-4.2+Math.floorMod(patternSeed+i*11,84)/10.0;
+                actorY=plane;
+            }
+            actor.setPos(actorX,actorY,actorZ);
+            int motionSeed=patternSeed+i*137+1;
+            identify(actor,p,MIRROR_REFLECTION_PREFIX,mirrorSurfaceMetadata(surface,plane,scale,motionSeed));
+        }
+    }
+    private void clearRoomReflections() {
+        for(int i=0;i<roomReflections.length;i++) if(roomReflections[i]!=null) {
+            roomReflections[i].discard();
+            roomReflections[i]=null;
+        }
+    }
+    static double mirrorDisplayX(double center,double player,double offset) {
+        return offset==0 ? player : center+offset+Math.max(-.8,Math.min(.8,player-center));
+    }
+    static int mirrorParticleCount(int phase) { return switch(phase) {case 0->2;case 1->27;default->58;}; }
+    static int mirrorCorruptionParticleCount() { return 2; }
+    static int mirrorCorruptionInterval() { return 80; }
+    static int mirrorSoundInterval(int phase) { return switch(phase) {case 0->270;case 1->100;default->55;}; }
+    static float mirrorSoundVolume(int phase) { return phase==0 ? .14F : .35F+.35F*Math.clamp(phase,0,2); }
+    static int mirrorFootstepInterval(int seed,int tick) {
+        return 8+Math.floorMod(Integer.rotateLeft(seed^tick*0x45d9f3b,13),153);
+    }
+    private void mirrorFootstep(ServerPlayer p) {
+        double yaw=Math.toRadians(p.getYRot());
+        double forwardX=-Math.sin(yaw),forwardZ=Math.cos(yaw);
+        double side=(Math.floorMod(patternSeed+mirrorTicks*37,9)-4)*.27;
+        double x=p.getX()-forwardX*2.2-forwardZ*side;
+        double z=p.getZ()-forwardZ*2.2+forwardX*side;
+        int variation=Math.floorMod(patternSeed+mirrorTicks,2);
+        var step=switch(variation) {
+            case 0 -> SoundEvents.CALCITE_STEP;
+            case 1 -> SoundEvents.DEEPSLATE_TILES_STEP;
+            default -> SoundEvents.DEEPSLATE_TILES_STEP;
+        };
+        float volume=.18F+Math.floorMod(patternSeed+mirrorTicks*3,5)*.045F;
+        float pitch=.65F+Math.floorMod(patternSeed+mirrorTicks*7,6)*.12F;
+        p.level().playSound(null,x,p.getY(),z,step,SoundSource.AMBIENT,volume,pitch);
+    }
+    static String mirrorMetadata(double plane,double offset,boolean corrupt) {
+        return Double.toString(plane)+":"+Double.toString(offset)+":"+(corrupt?"1":"0");
+    }
+    static String mirrorSurfaceMetadata(String surface,double plane,double scale,int motionSeed) {
+        return Double.toString(plane)+":0:0:"+surface+":"+Double.toString(scale)+":"+motionSeed;
+    }
+    public static double mirrorPlane(int phase) {
+        return switch(phase) {case 0 -> 24.5;case 1 -> 64.5;case 2 -> 112.5;default -> throw new IllegalArgumentException("Mirror phase");};
+    }
+    static double mirrorPhaseStart(int phase) {
+        return phase==0 ? 0 : mirrorPlane(phase-1)+.5;
+    }
+    static int mirrorResetDelay(net.minecraft.util.RandomSource random) {
+        return MIRROR_RESET_MIN_TICKS+random.nextInt(MIRROR_RESET_MAX_TICKS-MIRROR_RESET_MIN_TICKS+1);
+    }
+    static boolean mirrorShadowAbsent(int ticks,int seed) { return Math.floorMod(ticks+Math.floorMod(seed,200),200)>=140; }
+    static boolean correctMirrorChoice(double x,int side) { return Math.abs(x-side*2.3)<=1.4; }
+    static String mirrorCrossing(int phase,double x,double z,int side,boolean absent) {
+        double crossing=mirrorPlane(phase)-1.5;
+        if(z>crossing+2) return "You skipped a mirror test.";
+        if(z<crossing) return "";
+        if(phase==1 && !correctMirrorChoice(x,side)) return "You entered the corrupted reflection.";
+        if(phase!=1 && Math.abs(x)>2.4) return "You avoided the mirror.";
+        return phase==2 ? absent ? "success" : "The shadow crossed with you." : "advance";
+    }
+    private String mirror(ServerPlayer p,double x,double y,double z,Vec3 movement) {
+        mirrorTicks++;
+        present(p);
+        if(mirrorResetPhase!=mirrorPhase) {
+            mirrorResetPhase=mirrorPhase;
+            mirrorResetsRemaining=p.level().getRandom().nextInt(3);
+            nextMirrorResetTick=mirrorTicks+mirrorResetDelay(p.level().getRandom());
+        }
+        if(mirrorResetsRemaining>0 && mirrorTicks>=nextMirrorResetTick) {
+            p.teleportTo(p.level(),p.getX(),p.getY(),origin.getZ()+mirrorPhaseStart(mirrorPhase)+.5,
+                    java.util.Set.of(),p.getYRot(),p.getXRot(),true);
+            p.setDeltaMovement(0,0,0);
+            p.resetFallDistance();
+            previous=p.position();
+            retreatTicks=0;
+            retreatDistance=0;
+            turnTicks=0;
+            mirrorResetsRemaining--;
+            nextMirrorResetTick=mirrorTicks+mirrorResetDelay(p.level().getRandom());
+            present(p);
+            return "";
+        }
+        if(movement.horizontalDistance()<.015 && (mirrorPhase!=2 || !shadowAbsent())) {
+            if(mirrorTicks>=nextMirrorFootstep) {
+                if(mirrorFootstepsRemaining==0) mirrorFootstepsRemaining=1+p.level().getRandom().nextInt(6);
+                mirrorFootstep(p);
+                mirrorFootstepsRemaining--;
+                nextMirrorFootstep=mirrorTicks+(mirrorFootstepsRemaining>0
+                        ? 5+p.level().getRandom().nextInt(10) : 40+mirrorFootstepInterval(patternSeed,mirrorTicks));
+            }
+        } else {
+            mirrorFootstepsRemaining=0;
+            nextMirrorFootstep=mirrorTicks+mirrorFootstepInterval(patternSeed,mirrorTicks);
+        }
+        turnTicks=mirrorFacing(p.getYRot()) ? Math.max(0,turnTicks-2) : turnTicks+1;
+        if(movement.z < -.015) {retreatTicks++;retreatDistance-=movement.z;}
+        else if(movement.z>.015) {retreatTicks=Math.max(0,retreatTicks-1);retreatDistance=Math.max(0,retreatDistance-movement.z);}
+        if(turnTicks>=MIRROR_TURN_TICKS) return "You looked away from the mirror.";
+        if(retreatTicks>=MIRROR_RETREAT_TICKS || retreatDistance>MIRROR_RETREAT_DISTANCE) return "You retreated from your reflection.";
+        if(Math.abs(x)>5.2 || z< -2 || y<.5 || y>5.5) return "You left the mirror corridor.";
+        double crossing=mirrorPlane(mirrorPhase)-1.5;
+        if(z>crossing+2) return "You skipped a mirror test.";
+        if(p.swinging && p.getLookAngle().z>.5 && z>crossing-4) return "You attacked your reflection.";
+        if(visualEffects) {
+            if(p.tickCount%3==0) p.level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                p.getX(),p.getY()+1,p.getZ()+2,mirrorParticleCount(mirrorPhase),4,1.3,4,.015);
+                if(mirrorPhase==1 && mirrorTicks%mirrorCorruptionInterval()==0) p.level().sendParticles(ParticleTypes.WITCH,
+                    origin.getX()+.5-normalSide*2.3,p.getY()+1,origin.getZ()+64,
+                    mirrorCorruptionParticleCount(),.2,.35,.08,.005);
+        }
+        int soundInterval=mirrorSoundInterval(mirrorPhase);
+        float soundVolume=mirrorSoundVolume(mirrorPhase);
+        if(mirrorTicks%soundInterval==0)
+            sound(p.level(),p.blockPosition(),SoundEvents.WARDEN_HEARTBEAT,soundVolume,.65F);
+        if(mirrorTicks%(soundInterval+37)==0)
+            sound(p.level(),p.blockPosition(),SoundEvents.WARDEN_NEARBY_CLOSER,soundVolume*.8F,.55F);
+        if(mirrorPhase>0 && mirrorTicks%(soundInterval*2)==0)
+            sound(p.level(),p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,soundVolume*.7F,.45F);
+        if(z>=crossing && mirrorFacing(p.getYRot())) {
+            String crossed=mirrorCrossing(mirrorPhase,x,z,normalSide,shadowAbsent());
+            if(!crossed.equals("advance")) return crossed;
+            int oldPlane=(int)Math.floor(mirrorPlane(mirrorPhase));
+            DreamArena.fill(p.level(),origin,-4,0,oldPlane,3,6,oldPlane,Blocks.AIR);
+            DreamArena.fill(p.level(),origin,-4,0,oldPlane,3,0,oldPlane,Blocks.BARRIER);
+            mirrorPhase++;
+            mirrorResetPhase=-1;
+            int next=(int)Math.floor(mirrorPlane(mirrorPhase));
+            if(mirrorPhase==1) {
+                DreamArena.mirrorPanel(p.level(),origin,-4,-1,0,6,next,-normalSide);
+                DreamArena.mirrorPanel(p.level(),origin,0,3,0,6,next,-normalSide);
+            } else DreamArena.mirrorPanel(p.level(),origin,-3,2,1,5,next,0);
+            sound(p.level(),p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,1,.65F);
+            present(p);
+        }
+        return "";
+    }
+    static int fireIntroFrontZ(int ticks) { return -32+Math.min(20,Math.max(0,ticks)/2); }
+    static int fireIntroIgnitionFront(int ticks) {
+        if(ticks<160) return 0;
+        return Math.min(20,(ticks-160)/2);
+    }
+    static boolean fireIntroLookingAtPath(ServerPlayer viewer,int ticks) {
+        return viewer==null || (ticks>=160 && viewer.getLookAngle().z>.35);
+    }
+    static boolean mirrorFacing(float yaw) { return Math.cos(Math.toRadians(yaw))>=Math.cos(Math.PI/4); }
+
+    private String fire(ServerPlayer p,int ticks,double x,double y,double z,Vec3 movement) {
+        if(!fireIgnited || ticks%10==0) {
+            for(int at=0;at<=DreamArena.FIRE_SUMMIT_Z;at++)
+                for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side++) {
+                    int column=DreamArena.fireCenterX(at)+side;
+                    if(at>extinguishedFireThrough && !DreamArena.firePitCell(column,at)
+                            && !p.level().getBlockState(origin.offset(column,DreamArena.fireHeight(at)+1,at))
+                                    .is(AgarthaBlocks.DREAM_FIRE.get()))
+                        DreamArena.block(p.level(),origin,column,DreamArena.fireHeight(at)+1,at,AgarthaBlocks.DREAM_FIRE.get());
+                }
+            fireIgnited=true;
+        }
+        int density=fireParticleCount(ticks,movement.horizontalDistance());
+        double front=fireFront(ticks);
+        extinguishFireBehind(p.level(),front);
+        if(visualEffects && ticks%3==0) for(int ahead=0;ahead<18;ahead+=3) {
+            int at=(int)Math.floor(z)+ahead;
+            if(at>=0 && at<=DreamArena.FIRE_SUMMIT_Z) {
+                int cx=DreamArena.fireCenterX(at), floor=DreamArena.fireHeight(at);
+                p.level().sendParticles(AgarthaParticles.DREAM_FIRE.get(),origin.getX()+cx+.5,origin.getY()+floor+1,
+                        origin.getZ()+at+.5,density,.7,.9,.6,.1);
+                p.level().sendParticles(ParticleTypes.LARGE_SMOKE,origin.getX()+cx+.5,origin.getY()+floor+2,
+                        origin.getZ()+at+.5,Math.max(2,density/2),1,1,1,.03);
+            }
+        }
+        if(ticks%3==0) for(int dx=-1;dx<=1;dx++)
+            p.level().sendParticles(AgarthaParticles.DREAM_FIRE.get(),
+                    origin.getX()+DreamArena.fireCenterX((int)front)+dx+.5,
+                    origin.getY()+DreamArena.fireHeight((int)front)+1,origin.getZ()+front,density,.3,1,.4,.13);
+        if(ticks%35==0) sound(p.level(),p.blockPosition(),SoundEvents.FIRE_AMBIENT,1.8F,.6F);
+        if(ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.LAVA_AMBIENT,1.3F,.7F);
+        if(ticks%(p.isInLava()?20:45)==0)
+            sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_ON_FIRE,.6F,.9F);
+        if(z<front) return "The advancing dream-fire caught you.";
+        int end=DreamArena.FIRE_SUMMIT_Z;
+        if(z<end+1) {
+            double cx=DreamArena.fireCenterX((int)Math.floor(z));
+            if(!onFireRoute(x,z)) return x<cx ? "The dark water pulled you beneath the surface."
+                    : "You sought refuge in the intact forest.";
+            if(z< -2 || (belowFirePass(y,z) && !inFirePit(x,z))) return "You abandoned the burning pass.";
+            if(y>DreamArena.fireHeight((int)Math.ceil(z))+3.5) return "You skipped the volcanic ascent.";
+            int reached=0;
+            for(int mark:new int[]{20,40,65,90,115,140,160,174}) if(z>=mark) reached++;
+            if(reached>checkpoint+1) return "You skipped the burning pass checkpoints.";
+            checkpoint=Math.max(checkpoint,reached);
+        }
+        if(checkpoint==8 && z>=end-2 && z<=end+.8 && y>=20.8 && p.onGround()) summit=true;
+        if(summit && !launched) {
+            summitWait++;
+            if(summitWait%8==0) p.level().sendParticles(AgarthaParticles.DREAM_FIRE.get(),
+                    origin.getX()+.5,origin.getY()+22,origin.getZ()+end+3,24,2,1,2,.06);
+            if(summitWait>FIRE_SUMMIT_WAIT) return "You refused the final jump.";
+            if(!p.onGround() && movement.y>.05 && z>end-2 && z<end+2 && y>21.1) {launched=true;summitTicks=ticks;}
+        }
+        if(z>=end+1) {
+            if(!launched || !insideFireThroat(x,z)) return "You missed the volcano's open throat.";
+            if(ticks%20==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_ON_FIRE,.7F,.6F);
+            if(fireDescentGoal(y,movement.y) && ticks>summitTicks+8) return "success";
+        }
+        return "";
+    }
+    private void extinguishFireBehind(ServerLevel level,double front) {
+        int through=Math.min(DreamArena.FIRE_SUMMIT_Z,(int)Math.floor(front)-1);
+        for(int at=Math.max(0,extinguishedFireThrough+1);at<=through;at++)
+            for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side++) {
+                int column=DreamArena.fireCenterX(at)+side;
+                if(!DreamArena.firePitCell(column,at))
+                    DreamArena.block(level,origin,column,DreamArena.fireHeight(at)+1,at,Blocks.AIR);
+            }
+        extinguishedFireThrough=Math.max(extinguishedFireThrough,through);
+    }
+    static boolean onFireRoute(double x,double z) {
+        int at=(int)Math.floor(z);
+        return Math.abs(x-DreamArena.fireCenterX(at))<=DreamArena.firePathHalfWidth(at)+.35;
+    }
+    static boolean inFirePit(double x,double z) {
+        return DreamArena.firePitCell((int)Math.floor(x+.5),(int)Math.floor(z+.5));
+    }
+    static boolean belowFirePass(double feetY,double z) { return feetY<DreamArena.fireHeight((int)Math.floor(z))-.1; }
+    static double fireFront(int ticks) { return -10+ticks*.085; }
+    static int fireParticleCount(int ticks,double movement) {
+        double time=1-.65*Math.min(1,Math.max(0,ticks/1800.0));
+        double effort=ticks<80 ? 1 : Math.max(.25,Math.min(1,movement/.14));
+        return Math.max(3,(int)Math.round(18*time*effort));
+    }
+    static boolean insideFireThroat(double x,double z) {
+        return x*x+(z-DreamArena.FIRE_CENTER_Z)*(z-DreamArena.FIRE_CENTER_Z)<=8.8*8.8;
+    }
+    static boolean fireDescentGoal(double y,double dy) {
+        return y<=DreamArena.FIRE_LAVA_Y+1.5 && dy<0;
+    }
+    static boolean hasTimeLimit(String stage) { return !stage.equals("mirror") && !stage.equals("water"); }
+
+    private String water(ServerPlayer p,int ticks,double x,double y,double z,Vec3 movement) {
+        p.setSprinting(false);
+        ensureActors(p);
+        p.setAirSupply(p.getMaxAirSupply());
+        if(waterOutside(x,y,z)) return "You drifted beyond the silver current.";
+        if(touchingWaterPocket(x,y,z)) return "The hollow pocket swallowed your breath.";
+        if(waterPortalGoal(waterPhase,x,y,z)) return "success";
+        if(y<=-2) waterSurfaceFailArmed=true;
+        if(waterSurfaceFailure(y,waterSurfaceFailArmed)) return "You reached the surface before the submerged portal.";
+        Input input=p.getLastClientInput();
+        exposure=nextExposure(exposure,p.getXRot());
+        boolean forward=swimmingForward(input,p.getLookAngle().z);
+        if(waterPhase==0 && z>=64) waterPhase=1;
+        double lateral=waterCurrent(ticks,patternSeed);
+        Vec3 v=p.getDeltaMovement();
+        double forwardVelocity=waterForwardVelocity(v.z,forward);
+        p.setDeltaMovement(Math.clamp(v.x*.92+lateral,-.22,.22),v.y,forwardVelocity);p.hurtMarked=true;
+        if(waterPhase==1) {
+            descentTicks++;
+            p.setDeltaMovement(p.getDeltaMovement().x,Math.max(-.13,v.y*.72-.045),forwardVelocity);p.hurtMarked=true;
+            if(y<=-25 && descentTicks>=80) waterPhase=2;
+        } else if(waterPhase==2) {
+            if(z>=WATER_RELEASE_Z && y<=-2) waterPhase=3;
+            else {
+                double lift=waterVerticalHold(y);
+                p.setDeltaMovement(p.getDeltaMovement().x,v.y*.7+lift*.3,forwardVelocity);p.hurtMarked=true;
+            }
+        }
+        if(waterPhase==3) {
+            p.setDeltaMovement(p.getDeltaMovement().x,v.y*.7+waterVerticalHold(y)*.3,forwardVelocity);p.hurtMarked=true;
+            if(visualEffects && ticks%5==0 && z>WATER_GOAL_Z-18)
+                p.level().sendParticles(ParticleTypes.REVERSE_PORTAL,origin.getX()+.5,origin.getY()+DreamArena.WATER_PORTAL_Y,
+                        origin.getZ()+WATER_GOAL_Z,8,1.2,2.2,.3,.01);
+            if(waterPortalGoal(waterPhase,x,y,z)) return "success";
+        }
+        if(ticks%45==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_SWIM,.9F,.6F);
+        if(ticks%100==0) sound(p.level(),p.blockPosition(),SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS,1.1F,.7F);
+        if(waterPhase==1 && ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_DROWN,.6F,.8F);
+        if(ticks%6==0) {
+            double depth=4+8*(1-exposure/(double)WATER_EXPOSURE_LIMIT);
+            silhouette.setPos(p.getX()+Math.sin(ticks*.04)*3,Math.max(origin.getY()-39,p.getY()-depth),p.getZ()+6);
+            for(int i=0;i<deepShadows.length;i++)
+                deepShadows[i].setPos(p.getX()+(i-1)*3,Math.max(origin.getY()-39,p.getY()-depth-1),p.getZ()+5+i);
+            if(visualEffects) {
+                p.level().sendParticles(ParticleTypes.SQUID_INK,p.getX(),p.getY()-1,p.getZ()+1,exposure/8,2,1,2,.01);
+                for(int[] pocket:DreamArena.WATER_POCKETS) {
+                    double dx=x-pocket[0],dy=y-pocket[1],dz=z-pocket[2];
+                    if(dx*dx+dy*dy+dz*dz<24*24) {
+                        for(int point=0;point<8;point++) {
+                            double angle=point*Math.PI/4;
+                            p.level().sendParticles(ParticleTypes.BUBBLE,
+                                    origin.getX()+pocket[0]+.5+Math.cos(angle)*(DreamArena.WATER_POCKET_RADIUS+.1),
+                                    origin.getY()+pocket[1]+.5,
+                                    origin.getZ()+pocket[2]+.5+Math.sin(angle)*(DreamArena.WATER_POCKET_RADIUS+.1),4,.04,.04,.04,.01);
+                        }
+                        for(int side:new int[]{-1,1})
+                            p.level().sendParticles(ParticleTypes.BUBBLE,origin.getX()+pocket[0]+.5,
+                                    origin.getY()+pocket[1]+.5+side*(DreamArena.WATER_POCKET_RADIUS+.1),origin.getZ()+pocket[2]+.5,4,.04,.04,.04,.01);
+                    }
+                }
+                p.level().sendParticles(ParticleTypes.BUBBLE,p.getX()+Math.signum(lateral)*2,p.getY(),p.getZ(),8,1,1,2,.04);
+            }
+        }
+        return "";
+    }
+    static boolean waterPortalGoal(int phase,double x,double y,double z) {
+        return phase==3 && Math.abs(x)<=1.4 && Math.abs(y-DreamArena.WATER_PORTAL_Y)<=3
+                && Math.abs(z-WATER_GOAL_Z)<=1.4;
+    }
+    static boolean waterOutside(double x,double y,double z) {
+        return Math.abs(x)>DreamArena.WATER_HALF_WIDTH-.5 || z< -11.5
+            || z>DreamArena.WATER_END_Z-.5 || y<DreamArena.WATER_BOTTOM_Y+.5;
+    }
+    static boolean waterSurfaceFailure(double y,boolean dived) { return dived && y>=0; }
+    static boolean touchingWaterPocket(double x,double y,double z) {
+        for(int[] pocket:DreamArena.WATER_POCKETS)
+            if(square(x-pocket[0])+square(y-pocket[1])+square(z-pocket[2])<=square(DreamArena.WATER_POCKET_RADIUS+.85)) return true;
+        return false;
+    }
+    private static double square(double value) { return value*value; }
+    static double waterCurrent(int ticks) { return waterCurrent(ticks,0); }
+    static double waterCurrent(int ticks,int seed) {
+        int step=Math.floorDiv(ticks,18);
+        double progress=Math.floorMod(ticks,18)/18.0;
+        progress=progress*progress*(3-2*progress);
+        double from=waterCurrentTarget(step,seed),to=waterCurrentTarget(step+1,seed);
+        return from+(to-from)*progress;
+    }
+    private static double waterCurrentTarget(int step,int seed) {
+        long value=(long)seed+step*0x9E3779B97F4A7C15L;
+        value=(value^(value>>>30))*0xBF58476D1CE4E5B9L;
+        value=(value^(value>>>27))*0x94D049BB133111EBL;
+        value^=value>>>31;
+        return (((value>>>11)*0x1.0p-53)*2-1)*.085;
+    }
+    static double waterVerticalHold(double y) {
+        return Math.clamp((DreamArena.WATER_PORTAL_Y-y)*.06,-.05,.05);
+    }
+    static double waterForwardVelocity(double current,boolean swimming) {
+        return swimming ? Math.min(.32,current+.045) : Math.clamp(current,-.32,.32);
+    }
+
+    static int nextExposure(int current,float pitch) {
+        return pitch>WATER_DOWN_PITCH ? Math.min(WATER_EXPOSURE_LIMIT,current+1) : Math.max(0,current-2);
+    }
+    static boolean swimmingForward(Input input,double lookZ) { return input.forward() && lookZ>0.25; }
+    static boolean upwardEffort(Input input,float pitch) {
+        return input.jump() || (input.forward() && pitch < -15);
+    }
+
+    private void ensureActors(ServerPlayer p) {
+        if(silhouette==null) {
+            silhouette=actor(p.level(),Items.NETHERITE_CHESTPLATE);
+            silhouette.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.WITHER_SKELETON_SKULL));
+            identify(silhouette,p,stage.equals("mirror") ? MIRROR_SHADOW_PREFIX : "agartha_deep:",stage.equals("mirror") ? "" : "shadow");
+            if(stage.equals("mirror")) silhouette.addTag("agartha_dream_shadow");
+        }
+        if(stage.equals("mirror") && reflection==null) {
+            reflection=actor(p.level(),Items.LEATHER_CHESTPLATE);
+            reflection.addTag("agartha_dream_reflection");
+            identify(reflection,p,MIRROR_REFLECTION_PREFIX,"");
+            for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET})
+                if(!p.getItemBySlot(slot).isEmpty()) reflection.setItemSlot(slot,p.getItemBySlot(slot).copy());
+            ItemStack head=new ItemStack(Items.PLAYER_HEAD);
+            head.set(DataComponents.PROFILE,ResolvableProfile.createResolved(p.getGameProfile()));
+            reflection.setItemSlot(EquipmentSlot.HEAD,head);
+        }
+        if(stage.equals("water")) for(int i=0;i<deepShadows.length;i++) if(deepShadows[i]==null) {
+            deepShadows[i]=actor(p.level(),Items.NETHERITE_CHESTPLATE);
+            deepShadows[i].setItemSlot(EquipmentSlot.HEAD,new ItemStack(i%2==0 ? Items.WITHER_SKELETON_SKULL : Items.DRAGON_HEAD));
+            identify(deepShadows[i],p,"agartha_deep:",Integer.toString(i));
+        }
+    }
+    private static void identify(ArmorStand actor,ServerPlayer owner,String prefix,String suffix) {
+        actor.setCustomName(Component.literal(prefix+owner.getUUID()+(suffix.isEmpty() ? "" : ":"+suffix)));
+        actor.setCustomNameVisible(false);
+        actor.addTag("agartha_dream_owner:"+owner.getUUID());
+    }
+    private ArmorStand actor(ServerLevel level,net.minecraft.world.item.Item chest) {
+        ArmorStand a=new ArmorStand(level,origin.getX()+0.5,origin.getY()+1,origin.getZ()+49) {
+            @Override public boolean shouldBeSaved() { return false; }
+        };
+        a.setNoGravity(true);
+        a.setInvulnerable(true);
+        a.getEntityData().set(ArmorStand.DATA_CLIENT_FLAGS,
+                (byte)(a.getEntityData().get(ArmorStand.DATA_CLIENT_FLAGS) | ArmorStand.CLIENT_FLAG_MARKER));
+        // Marker actors have no collisions, equipment interaction, damage, loot or combat target.
+        a.setNoBasePlate(true);
+        a.setShowArms(true);
+        a.addTag("agartha_dream_cosmetic");
+        a.setItemSlot(EquipmentSlot.CHEST,new ItemStack(chest));
+        a.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.NETHERITE_LEGGINGS));
+        level.addFreshEntity(a);
+        return a;
+    }
+    private static void sound(ServerLevel level,BlockPos pos,SoundEvent sound,float volume,float pitch) {
+        level.playSound(null,pos,sound,SoundSource.AMBIENT,volume,pitch);
+    }
+    private static void push(ServerPlayer p,double x,double y,double z) {
+        p.setDeltaMovement(p.getDeltaMovement().add(x,y,z));
+        p.hurtMarked=true;
+    }
+    /** Called by the manager only for attacks accepted during the running trial. */
+    public void attacked() {
+        if(!result.isEmpty()) return;
+        if(attackFails(stage)) finish("You attacked your reflection.");
+    }
+    static boolean attackFails(String stage) { return stage.equals("mirror"); }
+    public void cleanup(ServerLevel level) { close(); }
+    public float exposure() { return exposure/(float)WATER_EXPOSURE_LIMIT; }
+    private String finish(String outcome) { result=outcome; close(); return result; }
+    @Override public void close() {
+        if(reflection!=null) reflection.discard();
+        if(silhouette!=null) silhouette.discard();
+        clearRoomReflections();
+        reflection=null;
+        silhouette=null;
+        for(int i=0;i<deepShadows.length;i++) {
+            if(deepShadows[i]!=null) deepShadows[i].discard();
+            deepShadows[i]=null;
+        }
+    }
+}

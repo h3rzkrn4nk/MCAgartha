@@ -1,0 +1,382 @@
+package dev.agartha.boss;
+
+import net.minecraft.core.BlockPos;
+import dev.agartha.registry.AgarthaBlocks;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+
+/** Bounded, reusable greybox cells. All coordinates below are relative to the spawn floor. */
+public final class DreamArena {
+    public static final int BOUNDS = 248;
+    public static final int FIRE_CENTER_Z = 184, FIRE_CRATER_RADIUS = 8, FIRE_LAVA_Y = -7;
+    public static final int FIRE_SUMMIT_Z = 175, FIRE_SUMMIT_HEIGHT = 20;
+    public static final int FIRE_PATH_START_HALF_WIDTH=6, FIRE_PATH_TAPER_LENGTH=40;
+    /** Two-block side-lane pits; the middle lane always supplies a dry stepped exit. */
+    public static final int[][] FIRE_PITS={{-1,28,2},{1,57,2},{-1,94,2},{1,123,2}};
+    public static final int[][] AIR = airRoute();
+    public static final int WATER_BOTTOM_Y=-32, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
+    public static final int WATER_HALF_WIDTH=96, WATER_END_Z=304;
+    public static final int WATER_POCKET_RADIUS=6;
+    public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=6;
+    public static final int GUARDIAN_RADIUS=32;
+    public static final int[][] WATER_POCKETS=waterPockets();
+    private static int[][] waterPockets() {
+        int[][] pockets=new int[54][3];
+        int[] lanes={-78,-54,-30,30,54,78};
+        for(int i=0;i<pockets.length;i++) {
+            // Spread sealed hazards through the wider basin without closing the central route.
+            pockets[i]=new int[]{lanes[i%lanes.length],-7-(i*7)%19,14+(i/lanes.length)*31+(i%3)*2};
+        }
+        return pockets;
+    }
+    static final int SCRIPTED_FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE
+            |Block.UPDATE_SUPPRESS_DROPS|Block.UPDATE_SKIP_ON_PLACE;
+    /** Relative inclusive bounds; the manager derives acquisition and release from this same data. */
+    public static int[] bounds(String stage) {
+        return switch(stage) {
+            case "air" -> new int[]{-24,0,-40,24,16,154};
+            case "mirror" -> new int[]{-7,0,-8,7,7,230};
+            case "fire" -> new int[]{-96,-10,-24,96,32,232};
+            case "water" -> new int[]{-WATER_HALF_WIDTH-2,WATER_BOTTOM_Y-1,-12,WATER_HALF_WIDTH+2,6,WATER_END_Z};
+            case "guardian" -> new int[]{-34,-5,-34,34,30,34};
+            default -> throw new IllegalArgumentException("Unknown dream stage: "+stage);
+        };
+    }
+    private static int[][] airRoute() {
+        int[][] route=new int[31][3];
+        int[] sides={0,2,0,-2};
+        for(int i=0;i<route.length;i++) route[i]=new int[]{sides[i%4],i/6,i*5};
+        route[route.length-1][0]=0;
+        return route;
+    }
+    public static int introTicks(String stage) {
+        return stage.equals("air") || stage.equals("fire") ? 180 : 60;
+    }
+    private DreamArena() {}
+
+    public static BlockPos origin(int slot) {
+        if (slot < 0 || slot > 50000) throw new IllegalArgumentException("Invalid dream arena slot");
+        return new BlockPos(slot * 512, 80, 0);
+    }
+
+    public static void build(ServerLevel level, int slot, String stage) {
+        if (!java.util.Set.of("air", "mirror", "fire", "water", "guardian").contains(stage))
+            throw new IllegalArgumentException("Unknown dream stage: " + stage);
+        BlockPos o = origin(slot);
+        clear(level, slot, stage);
+        switch (stage) {
+            case "air" -> {
+                // The opening jump exists before transfer; subsequent segments assemble on demand.
+                airPlatform(level,o,0,Blocks.SMOOTH_QUARTZ);
+                airPlatform(level,o,1,Blocks.LIGHT_BLUE_STAINED_GLASS);
+                fill(level,o,-2,0,-32,2,0,-2,Blocks.SMOOTH_QUARTZ);
+                doorway(level,o,0,1,-20);
+            }
+            case "mirror" -> {
+                fill(level,o,-6,0,-6,6,0,120,Blocks.BARRIER);
+                fill(level,o,-6,1,-6,-6,6,120,AgarthaBlocks.MIRROR.get());
+                fill(level,o,6,1,-6,6,6,120,AgarthaBlocks.MIRROR.get());
+                fill(level,o,-6,7,-6,6,7,120,AgarthaBlocks.MIRROR.get());
+            }
+            case "fire" -> fire(level,o);
+            case "water" -> {
+                fill(level,o,-WATER_HALF_WIDTH,WATER_BOTTOM_Y,-12,-WATER_HALF_WIDTH,0,WATER_END_Z,Blocks.BARRIER);
+                fill(level,o,WATER_HALF_WIDTH,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH,0,WATER_END_Z,Blocks.BARRIER);
+                fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH-1,0,-12,Blocks.BARRIER);
+                fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,WATER_END_Z,WATER_HALF_WIDTH-1,0,WATER_END_Z,Blocks.BARRIER);
+                fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y+1,-11,WATER_HALF_WIDTH-1,0,WATER_END_Z-1,Blocks.WATER);
+                for(int[] pocket:WATER_POCKETS) {
+                    for(int dx=-WATER_POCKET_RADIUS;dx<=WATER_POCKET_RADIUS;dx++)
+                        for(int dy=-WATER_POCKET_RADIUS;dy<=WATER_POCKET_RADIUS;dy++)
+                            for(int dz=-WATER_POCKET_RADIUS;dz<=WATER_POCKET_RADIUS;dz++) {
+                                if(waterPocketInterior(dx,dy,dz)) block(level,o,pocket[0]+dx,pocket[1]+dy,pocket[2]+dz,Blocks.AIR);
+                                else if(waterPocketShell(dx,dy,dz)) block(level,o,pocket[0]+dx,pocket[1]+dy,pocket[2]+dz,Blocks.BARRIER);
+                            }
+                }
+                        waterPathMarkers(level,o,waterRoutes(level.getRandom().nextLong()));
+                for(int x=-2;x<=2;x++) {
+                    block(level,o,x,WATER_PORTAL_Y-4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                    block(level,o,x,WATER_PORTAL_Y+4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                }
+                for(int y=WATER_PORTAL_Y-3;y<=WATER_PORTAL_Y+3;y++) {
+                    block(level,o,-2,y,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                    block(level,o,2,y,WATER_PORTAL_Z,Blocks.OBSIDIAN);
+                }
+                fill(level,o,-2,0,-2,2,0,2,Blocks.SMOOTH_QUARTZ);
+            }
+            case "guardian" -> {
+                for(int x=-GUARDIAN_RADIUS;x<=GUARDIAN_RADIUS;x++) for(int z=-GUARDIAN_RADIUS;z<=GUARDIAN_RADIUS;z++) {
+                    if(x*x+z*z<=GUARDIAN_RADIUS*GUARDIAN_RADIUS) block(level,o,x,0,z,Blocks.BARRIER);
+                    if(guardianRim(x,z)) fill(level,o,x,1,z,x,5,z,Blocks.BARRIER);
+                }
+                for(int[] anchor : new int[][]{{0,15},{-13,-8},{13,-8}}) {
+                    int x=anchor[0], z=anchor[1];
+                    fill(level,o,x-1,1,z-1,x+1,3,z+1,Blocks.QUARTZ_PILLAR);
+                    block(level,o,x,4,z,Blocks.POLISHED_DEEPSLATE);
+                }
+            }
+            default -> throw new IllegalStateException(stage);
+        }
+        if (!stage.equals("water") && !stage.equals("guardian") && !stage.equals("mirror"))
+            fill(level,o,-2,0,-5,2,0,-2,Blocks.SMOOTH_QUARTZ);
+        if (!stage.equals("air") && !stage.equals("guardian")) doorway(level,o,0,1,stage.equals("fire")?-24:-5);
+    }
+
+    /** Clears only the selected stage's bounded envelope, skipping empty chunk sections.
+     * The manager retains its region tickets until this call returns. No adjacent cell is touched.
+     */
+    public static void clear(ServerLevel level, int slot, String stage) {
+        BlockPos o=origin(slot);
+        int[] b=bounds(stage);
+        int minX=o.getX()+b[0], maxX=o.getX()+b[3];
+        int minZ=o.getZ()+b[2], maxZ=o.getZ()+b[5];
+        int minY=o.getY()+b[1], maxY=o.getY()+b[4];
+        BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
+        for(int cx=Math.floorDiv(minX,16);cx<=Math.floorDiv(maxX,16);cx++)
+            for(int cz=Math.floorDiv(minZ,16);cz<=Math.floorDiv(maxZ,16);cz++) {
+                var chunk=level.getChunk(cx,cz);
+                for(int sy=Math.floorDiv(minY,16);sy<=Math.floorDiv(maxY,16);sy++) {
+                    if(chunk.getSection(chunk.getSectionIndex(sy*16)).hasOnlyAir()) continue;
+                    for(int y=Math.max(minY,sy*16);y<=Math.min(maxY,sy*16+15);y++)
+                        for(int x=Math.max(minX,cx*16);x<=Math.min(maxX,cx*16+15);x++)
+                            for(int z=Math.max(minZ,cz*16);z<=Math.min(maxZ,cz*16+15);z++) {
+                                pos.set(x,y,z);
+                                if(!chunk.getBlockState(pos).isAir()) level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
+                            }
+                }
+            }
+        level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,
+                AABB.encapsulatingFullBlocks(o.offset(-127,-55,-248),o.offset(127,59,248)),
+                entity -> entity.entityTags().contains("agartha_dream_cosmetic"))
+                .forEach(net.minecraft.world.entity.Entity::discard);
+    }
+
+    private static void fire(ServerLevel l, BlockPos o) {
+        // Clear grassland to the right, dark ocean to the left. Neither side contains fire.
+        fill(l,o,-1,-2,-24,96,-1,232,Blocks.DIRT);
+        fill(l,o,-1,0,-24,96,0,232,Blocks.GRASS_BLOCK);
+        fill(l,o,-96,-2,-24,-2,-2,232,Blocks.BLACK_CONCRETE);
+        fill(l,o,-96,-1,-24,-96,0,232,Blocks.BARRIER);
+        fill(l,o,-95,-1,-24,0,0,-24,Blocks.BARRIER);
+        fill(l,o,-95,-1,232,0,0,232,Blocks.BARRIER);
+            for(int z=-23;z<=231;z++) {
+            int shore=z<136 ? fireCenterX(z)-2 : -2;
+            // Source water directly touches the three-block route's left dirt face.
+            // Its floor and outer caps seal it; no barrier sits above or beside the route.
+            fill(l,o,-95,-1,z,shore,0,z,Blocks.WATER);
+        }
+        for(int x=4;x<=96;x++) for(int z=-24;z<=232;z++) {
+            if(x<=fireCenterX(z)+firePathHalfWidth(z)+1 || Math.hypot(x,z-FIRE_CENTER_Z)<49) continue;
+            int ground=forestHeight(x,z);
+            if(ground>0) fill(l,o,x,0,z,x,ground-1,z,Blocks.DIRT);
+            block(l,o,x,ground,z,Blocks.GRASS_BLOCK);
+        }
+        for(int z=-16;z<=224;z+=8) for(int x=8;x<=88;x+=8) {
+            if(Math.hypot(x,z-FIRE_CENTER_Z)<49) continue;
+            int ground=forestHeight(x,z), height=ground+4+l.getRandom().nextInt(3);
+            String[] families={"spiritwood","great_tree","pale","dreambloom","duskwood"};
+            String family=families[l.getRandom().nextInt(families.length)];
+            int lace=l.getRandom().nextInt(3);
+            if(lace>0) family=(lace==1?"vael_laced_":"amber_laced_")+family;
+            Block log=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha",family+"_log"));
+            Block foliage=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha",family+"_leaves"));
+            fill(l,o,x,ground+1,z,x,height,z,log);
+            for(BlockPos leaves:BlockPos.betweenClosed(o.offset(x-2,height-1,z-2),o.offset(x+2,height+1,z+2)))
+                l.setBlock(leaves,foliage.defaultBlockState().setValue(BlockStateProperties.PERSISTENT,true),SCRIPTED_FLAGS);
+        }
+        // Same concave flank/rib profile as VolcanoConeDensity, with a sealed bounded crater.
+        for(int x=-48;x<=48;x++) for(int z=FIRE_CENTER_Z-48;z<=FIRE_CENTER_Z+48;z++) {
+            double distance=Math.hypot(x,z-FIRE_CENTER_Z);
+            if(distance>48) continue;
+            fill(l,o,x,-8,z,x,calderaHeight(x,z),z,
+                    Math.floorMod(x+z,5)==0 ? Blocks.CALCITE : Blocks.AMETHYST_BLOCK);
+            if(distance<=FIRE_CRATER_RADIUS) {
+                fill(l,o,x,FIRE_LAVA_Y+1,z,x,32,z,Blocks.AIR);
+                block(l,o,x,FIRE_LAVA_Y,z,Blocks.LAVA);
+            }
+        }
+        for(int z=-2;z<=FIRE_SUMMIT_Z;z++) {
+            int y=fireHeight(z), cx=fireCenterX(z), half=firePathHalfWidth(z);
+            fill(l,o,cx-half,y-2,z,cx+half,y,z,Blocks.DIRT);
+            for(int x=cx-half;x<=cx+half;x++) block(l,o,x,y,z,z>136 ? Blocks.AMETHYST_BLOCK
+                    : Math.floorMod(x+z,5)==0 ? Blocks.COARSE_DIRT : Blocks.DIRT);
+            if(z>=4 && z%4==0) block(l,o,cx,y,z,Blocks.NETHERRACK);
+        }
+        for(int[] pit:FIRE_PITS) for(int z=pit[1];z<pit[1]+pit[2];z++) {
+            int y=fireHeight(z), cx=fireCenterX(z);
+            // Recess lava one block below the route and keep a half-step dry exit beside it.
+            block(l,o,cx+pit[0],y-2,z,Blocks.AMETHYST_BLOCK);
+            // Seal the outer edge even where the left ocean touches the pass.
+            block(l,o,cx+pit[0]*2,y,z,Blocks.AMETHYST_BLOCK);
+            block(l,o,cx+pit[0],y,z,Blocks.AIR);
+            block(l,o,cx+pit[0],y-1,z,Blocks.LAVA);
+            l.setBlock(o.offset(cx,y,z),Blocks.STONE_SLAB.defaultBlockState(),SCRIPTED_FLAGS);
+        }
+        // FIRE is placed only by the running controller, never during preparation/intro.
+    }
+
+    public static int forestHeight(int x,int z) {
+        double hills=3+2*Math.sin(x/12.0)+2*Math.cos(z/17.0)+Math.sin((x+z)/9.0);
+        return (int)Math.round(Math.max(0,hills)*Math.min(1,Math.max(0,(x-3)/12.0)));
+    }
+
+    public static boolean firePitCell(int x,int z) {
+        for(int[] pit:FIRE_PITS)
+            if(z>=pit[1] && z<pit[1]+pit[2] && x==fireCenterX(z)+pit[0]) return true;
+        return false;
+    }
+
+    public static int firePathHalfWidth(int z) {
+        if(z<=0) return FIRE_PATH_START_HALF_WIDTH;
+        if(z>=FIRE_PATH_TAPER_LENGTH) return 1;
+        int narrowing=(z*5+FIRE_PATH_TAPER_LENGTH-1)/FIRE_PATH_TAPER_LENGTH;
+        return FIRE_PATH_START_HALF_WIDTH-narrowing;
+    }
+
+    public static boolean waterPocketInterior(int dx,int dy,int dz) {
+        return dx*dx+dy*dy+dz*dz<=(WATER_POCKET_RADIUS-1)*(WATER_POCKET_RADIUS-1);
+    }
+
+    public static boolean waterPocketShell(int dx,int dy,int dz) {
+        int distanceSquared=dx*dx+dy*dy+dz*dz;
+        return !waterPocketInterior(dx,dy,dz) && distanceSquared<=WATER_POCKET_RADIUS*WATER_POCKET_RADIUS;
+    }
+    static boolean guardianRim(int x,int z) {
+        int distanceSquared=x*x+z*z;
+        int inner=GUARDIAN_RADIUS-2;
+        return distanceSquared<=GUARDIAN_RADIUS*GUARDIAN_RADIUS && distanceSquared>=inner*inner;
+    }
+
+    static int[][][] waterRoutes(long seed) {
+        int[][][] routes=new int[WATER_ROUTE_COUNT][][];
+        for(int route=0;route<routes.length;route++) {
+            java.util.Random random=new java.util.Random(seed+route*0x9E3779B97F4A7C15L);
+            boolean reachesPortal=route<routes.length-1;
+            int endZ=reachesPortal ? WATER_PORTAL_Z : 176+random.nextInt(57);
+            java.util.ArrayList<int[]> points=new java.util.ArrayList<>();
+            int x=0,y=-2,z=8;
+            points.add(new int[]{x,y,z});
+            while(z<endZ) {
+                int nextZ=Math.min(endZ,z+12+random.nextInt(10));
+                int[] next=null;
+                for(int attempt=0;attempt<32 && next==null;attempt++) {
+                    int remaining=endZ-nextZ;
+                    int nextX=remaining<36 ? approach(x,0,12)+random.nextInt(-4,5)
+                            : Math.clamp(x+random.nextInt(-13,14),-18,18);
+                    int nextY=remaining<36 ? approach(y,WATER_PORTAL_Y,7)+random.nextInt(-3,4)
+                            : Math.clamp(y+random.nextInt(-8,9),-27,-3);
+                    if(nextZ==endZ && reachesPortal) { nextX=0;nextY=WATER_PORTAL_Y; }
+                    int[] candidate={nextX,nextY,nextZ};
+                    if(waterRouteSegmentClear(x,y,z,candidate)) next=candidate;
+                }
+                if(next==null) {
+                    next=new int[]{0, reachesPortal && nextZ==endZ ? WATER_PORTAL_Y : -18,nextZ};
+                    if(!waterRouteSegmentClear(x,y,z,next))
+                        throw new IllegalStateException("Could not route a Water path around the air pockets");
+                }
+                points.add(next);
+                x=next[0];y=next[1];z=next[2];
+            }
+            routes[route]=points.toArray(int[][]::new);
+        }
+        return routes;
+    }
+
+    private static int approach(int value,int target,int maximumStep) {
+        return value<target ? Math.min(target,value+maximumStep) : Math.max(target,value-maximumStep);
+    }
+
+    static boolean waterRouteSegmentClear(int x,int y,int z,int[] end) {
+        double dx=end[0]-x,dy=end[1]-y,dz=end[2]-z;
+        int samples=(int)Math.ceil(Math.sqrt(dx*dx+dy*dy+dz*dz)/2.0);
+        for(int sample=0;sample<=samples;sample++) {
+            double t=samples==0 ? 0 : sample/(double)samples;
+            double px=x+dx*t,py=y+dy*t,pz=z+dz*t;
+            for(int[] pocket:WATER_POCKETS) {
+                double ox=px-pocket[0],oy=py-pocket[1],oz=pz-pocket[2];
+                double clearance=WATER_POCKET_RADIUS+2;
+                if(ox*ox+oy*oy+oz*oz<=clearance*clearance) return false;
+            }
+        }
+        return true;
+    }
+
+    private static void waterPathMarkers(ServerLevel level,BlockPos origin,int[][][] routes) {
+        java.util.HashSet<BlockPos> markers=new java.util.HashSet<>();
+        for(int[][] route:routes) for(int segment=1;segment<route.length;segment++) {
+            int[] from=route[segment-1],to=route[segment];
+            double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+            double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            int steps=Math.max(1,(int)Math.ceil(length/WATER_ROUTE_MARKER_SPACING));
+            for(int step=0;step<=steps;step++) {
+                double t=step/(double)steps;
+                markers.add(origin.offset((int)Math.round(from[0]+dx*t),
+                        (int)Math.round(from[1]+dy*t),(int)Math.round(from[2]+dz*t)));
+            }
+        }
+        for(BlockPos marker:markers) if(Math.abs(marker.getX()-(origin.getX()))>1
+                || Math.abs(marker.getY()-(origin.getY()+WATER_PORTAL_Y))>3
+                || Math.abs(marker.getZ()-(origin.getZ()+WATER_PORTAL_Z))>1) {
+            if(!level.getBlockState(marker).is(Blocks.WATER)) continue;
+            level.setBlock(marker,Blocks.SEA_LANTERN.defaultBlockState(),SCRIPTED_FLAGS);
+        }
+    }
+
+    /** The crater is hollow to its contained lava; the flank cannot write outside radius48. */
+    static int calderaHeight(int x,int z) {
+        double d=Math.hypot(x,z-FIRE_CENTER_Z);
+        if(d<=FIRE_CRATER_RADIUS) return -8;
+        if(d>=48) return 0;
+        double t=(48-d)/(48-FIRE_CRATER_RADIUS);
+        double rib=0.5+0.5*Math.sin(Math.atan2(z-FIRE_CENTER_Z,x)*7);
+        return (int)Math.floor(20*Math.pow(t,1.75)*(1-0.14*rib*rib*rib*Math.min(1,(d-8)/16)));
+    }
+    public static int fireHeight(int z) {
+        double t=Math.max(0,Math.min(1,(z-(FIRE_SUMMIT_Z-39))/39.0));
+        return (int)Math.floor(FIRE_SUMMIT_HEIGHT*Math.pow(t,1.75));
+    }
+    public static int fireCenterX(int z) { return z>=136 ? 0 : (int)Math.round(Math.sin(z/17.0)); }
+    static void airPlatform(ServerLevel l,BlockPos o,int index,Block material) {
+        int[] a=AIR[index];
+        fill(l,o,a[0]-1,a[1],a[2]-1,a[0]+1,a[1],a[2]+1,material);
+    }
+
+    static void doorway(ServerLevel l, BlockPos o, int x, int y, int z) {
+        fill(l,o,x-2,y,z,x-2,y+4,z,Blocks.QUARTZ_PILLAR);
+        fill(l,o,x+2,y,z,x+2,y+4,z,Blocks.QUARTZ_PILLAR);
+        fill(l,o,x-2,y+4,z,x+2,y+4,z,Blocks.QUARTZ_BLOCK);
+    }
+
+    /** Populate a panel with an automatically joined eight-tile perimeter. */
+    static void mirrorPanel(ServerLevel level,BlockPos origin,int minX,int maxX,int minY,int maxY,int z,int corruptedSide) {
+        for(int x=minX;x<=maxX;x++) for(int y=minY;y<=maxY;y++) {
+            BlockPos pos=origin.offset(x,y,z);
+            if(x==minX || x==maxX || y==minY || y==maxY) {
+                Block frame=y==minY ? x==minX ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_LEFT.get()
+                    : x==maxX ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_RIGHT.get()
+                    : AgarthaBlocks.MIRROR_FRAME_BOTTOM.get()
+                    : y==maxY ? x==minX ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_LEFT.get()
+                    : x==maxX ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_RIGHT.get()
+                    : AgarthaBlocks.MIRROR_FRAME_TOP.get()
+                    : x==minX ? AgarthaBlocks.MIRROR_FRAME_LEFT.get() : AgarthaBlocks.MIRROR_FRAME_RIGHT.get();
+                level.setBlock(pos,frame.defaultBlockState(),SCRIPTED_FLAGS);
+            } else {
+                Block tile=corruptedSide!=0 && Integer.signum(x)==corruptedSide
+                        ? AgarthaBlocks.MIRROR_CORRUPTED.get() : AgarthaBlocks.MIRROR.get();
+                block(level,origin,x,y,z,tile);
+            }
+        }
+    }
+    static void block(ServerLevel l, BlockPos o, int x,int y,int z,Block b) {
+        l.setBlock(o.offset(x,y,z),b.defaultBlockState(),SCRIPTED_FLAGS);
+    }
+    static void fill(ServerLevel l, BlockPos o,int x1,int y1,int z1,int x2,int y2,int z2,Block b) {
+        for(BlockPos p : BlockPos.betweenClosed(o.offset(x1,y1,z1),o.offset(x2,y2,z2)))
+            l.setBlock(p,b.defaultBlockState(),SCRIPTED_FLAGS);
+    }
+}

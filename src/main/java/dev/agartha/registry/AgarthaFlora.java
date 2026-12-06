@@ -1,5 +1,6 @@
 package dev.agartha.registry;
 
+import dev.agartha.vril.DeadVaelRootsBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -110,7 +111,7 @@ public final class AgarthaFlora {
         add("fallen_petals",FlowerBedBlock::new,Blocks.PINK_PETALS,0);
         add("tall_tropical_grass",DoublePlantBlock::new,Blocks.TALL_GRASS,0);
         add("coconut_cluster",HangingCluster::new,Blocks.HANGING_ROOTS,0);
-        add("vael_laced_dead_vael_roots",SurfaceFungus::new,Blocks.SHORT_GRASS,2);
+        add("vael_laced_dead_vael_roots",DeadVaelRootsBlock::new,Blocks.SHORT_GRASS,2);
         for (String name : new String[]{"great_tree_vines","glow_vine","pale_hanging_moss","mire_hanging_moss"})
             add(name,FloraFireBlocks.Vine::new,Blocks.VINE,name.equals("glow_vine") ? 5 : 0);
         for (String plant : new String[]{"amber_laced_duskwood_sapling","amber_laced_great_tree_sapling","amber_laced_pale_sapling","amber_laced_palm_sapling","amber_laced_spiritwood_sapling","ash_flower","aurora_bloom","dreambloom_sapling","dreamroot_flower","dusk_mushroom","duskwood_sapling","fern_glade_tuft","foggy_hill_heath","frostbell","great_tree_sapling","hot_spring_toadstool","mire_mushroom","mire_sapling","pale_sapling","palm_sapling","pearlcap_small","reef_bloom","shore_blossom_coral","shore_blossom_cream","spirit_bloom","vael_laced_dreambloom_sapling","vael_laced_duskwood_sapling","vael_laced_great_tree_sapling","vael_laced_pale_sapling","vael_laced_spiritwood_sapling","woodland_bell","woodland_daisy","woodland_star"}) {

@@ -238,3 +238,8 @@ jar = comp(L(lambda d: d.rectangle([3,6,12,14], fill=255), hx('#7FB6F0'), hx('#2
            L(lambda d: d.ellipse([6,8,9,11], fill=255), hx('#F2FBFF'), hx('#BFE3F5'), hx('#14243F')),
            L(lambda d: d.rectangle([7,9,8,10], fill=255), hx('#14243F'), hx('#14243F')))
 save(effect_icon(hx('#6A9FD8'), hx('#2A4F8A'), hx('#0E1E40'), jar), 'mob_effect/seekers_salve.png')
+# Spell effects shown in the inventory: Lantern Glow (self-cast Light) and Mending (Heal).
+light_sym = L(e_light, hx('#FFFBE6'), hx('#F2C75A'), hx('#5A3A0A'))
+save(effect_icon(hx('#E8C25A'), hx('#9A6A18'), hx('#3A2608'), light_sym), 'mob_effect/lantern_glow.png')
+heal_sym = L(e_heal, hx('#F2FFF4'), hx('#9FF0B4'), hx('#1E5A34'))
+save(effect_icon(hx('#6FCB8A'), hx('#2F7A4E'), hx('#123A24'), heal_sym), 'mob_effect/mending.png')

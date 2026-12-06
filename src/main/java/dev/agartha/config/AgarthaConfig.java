@@ -11,9 +11,14 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
+    public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
+    public static final ModConfigSpec.DoubleValue DREAM_CHANCE;
+    public static final ModConfigSpec.DoubleValue DREAM_VRIL_COST;
+    public static final ModConfigSpec.IntValue DREAM_ATTUNEMENT_COST;
+    public static final ModConfigSpec.DoubleValue DREAM_CORRUPTION_COST;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -39,6 +44,10 @@ public final class AgarthaConfig {
                         "instead of a flat painting.")
                 .translation("agartha.configuration.seam_portal")
                 .define("seam_portal", true);
+        CORRUPTION_EFFECTS = builder
+                .comment("Corruption cues while Touched: the screen-edge overlay and occasional whispers.")
+                .translation("agartha.configuration.corruption_effects")
+                .define("corruption_effects", true);
         SHADER_BIOME_FOG = builder
                 .comment("Under a shader pack, hazy biomes (Mistwood, Foggy Hills, the Dreaming biomes,",
                         "Azure Caverns) pass their fog to the pack. Needs biome_fog.")
@@ -57,6 +66,16 @@ public final class AgarthaConfig {
                 .comment("Allow operators to activate agartha:crossing_debug_trigger blocks.")
                 .translation("agartha.configuration.crossing_debug_block")
                 .define("crossing_debug_block", false);
+        serverBuilder.pop();
+        serverBuilder.push("guardian_prototype");
+        DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
+                .defineInRange("dream_chance", 0.25, 0.0, 1.0);
+        DREAM_VRIL_COST = serverBuilder.comment("Fraction of current Vril drained on trial failure.")
+                .defineInRange("failure_vril_fraction", 0.15, 0.0, 1.0);
+        DREAM_ATTUNEMENT_COST = serverBuilder.comment("Available attunement spent on trial failure; lifetime earned is preserved.")
+                .defineInRange("failure_attunement", 2, 0, 100);
+        DREAM_CORRUPTION_COST = serverBuilder.comment("Corruption fraction gained on trial failure, clamped to existing Vril rules.")
+                .defineInRange("failure_corruption", 0.02, 0.0, 1.0);
         serverBuilder.pop();
         SERVER_SPEC = serverBuilder.build();
     }
@@ -82,6 +101,10 @@ public final class AgarthaConfig {
 
     public static boolean seamPortal() {
         return SEAM_PORTAL.get();
+    }
+
+    public static boolean corruptionEffects() {
+        return CORRUPTION_EFFECTS.get();
     }
 
     public static boolean shaderBiomeFog() {

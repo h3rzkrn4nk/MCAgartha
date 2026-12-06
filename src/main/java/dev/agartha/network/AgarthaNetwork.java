@@ -10,6 +10,46 @@ public final class AgarthaNetwork {
         event.registrar("1").playToClient(
                 CrossingStartedPayload.TYPE,
                 CrossingStartedPayload.STREAM_CODEC
+        ).playToServer(
+                PrepareSpellPayload.TYPE,
+                PrepareSpellPayload.STREAM_CODEC,
+                PrepareSpellPayload::handle
+        ).playToServer(
+                QuickCastPayload.TYPE,
+                QuickCastPayload.STREAM_CODEC,
+                QuickCastPayload::handle
+        ).playToServer(
+                SaveSpellPayload.TYPE,
+                SaveSpellPayload.STREAM_CODEC,
+                SaveSpellPayload::handle
+        ).playToClient(
+                WayshrineStatusPayload.TYPE,
+                WayshrineStatusPayload.STREAM_CODEC
+        ).playToServer(
+                WayshrineActionPayload.TYPE,
+                WayshrineActionPayload.STREAM_CODEC,
+                WayshrineActionPayload::handle
+        ).playToClient(
+                DialoguePayload.TYPE,
+                DialoguePayload.STREAM_CODEC
+        ).playToServer(
+                DialogueChoicePayload.TYPE,
+                DialogueChoicePayload.STREAM_CODEC,
+                DialogueChoicePayload::handle
+        ).playToClient(
+                JournalPayload.TYPE,
+                JournalPayload.STREAM_CODEC
+        ).playToServer(
+                JournalRequestPayload.TYPE,
+                JournalRequestPayload.STREAM_CODEC,
+                JournalRequestPayload::handle
+        ).playToClient(
+                DreamStatePayload.TYPE,
+                DreamStatePayload.STREAM_CODEC
+        ).playToServer(
+                DreamChoicePayload.TYPE,
+                DreamChoicePayload.STREAM_CODEC,
+                DreamChoicePayload::handle
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
     }

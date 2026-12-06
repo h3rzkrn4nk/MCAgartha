@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "agartha:block/wayshrine"
+    },
+    "lit=true": {
+      "model": "agartha:block/wayshrine_lit"
+    }
+  }
+}

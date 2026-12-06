@@ -1,0 +1,12 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/vael_wayshrine_site",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:vael_wayshrine_site",
+  "footprint": 9,
+  "max_slope": 3,
+  "leylines": "avoid_nodes",
+  "leyline_margin": 4
+}

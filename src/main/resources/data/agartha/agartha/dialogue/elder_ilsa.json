@@ -1,0 +1,452 @@
+{
+  "openings": [
+    {
+      "when": [
+        {
+          "type": "advancement",
+          "id": "agartha:keepers/meet_ilsa",
+          "invert": true
+        }
+      ],
+      "node": "first_meeting"
+    },
+    {
+      "when": [
+        {
+          "type": "advancement",
+          "id": "agartha:keepers/three_flames"
+        },
+        {
+          "type": "advancement",
+          "id": "agartha:keepers/choose_path"
+        },
+        {
+          "type": "advancement",
+          "id": "agartha:keepers/spiritwood_staff"
+        },
+        {
+          "type": "advancement",
+          "id": "agartha:keepers/spirit_skiff",
+          "invert": true
+        }
+      ],
+      "node": "three_flames"
+    },
+    {
+      "node": "hub"
+    }
+  ],
+  "nodes": {
+    "first_meeting": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.first_meeting"
+      },
+      "actions": [
+        {
+          "type": "quest_event",
+          "event": "met_ilsa"
+        }
+      ],
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_happened"
+          },
+          "next": "dimming"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_help"
+          },
+          "next": "task"
+        }
+      ]
+    },
+    "dimming": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.dimming"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_help"
+          },
+          "next": "task"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
+          },
+          "next": "hollowed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "task": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.task",
+        "with": [
+          {
+            "keybind": "key.agartha.journal"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites"
+            }
+          ],
+          "next": "pointed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_staff"
+          },
+          "next": "staff"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "staff": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.staff"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites"
+            }
+          ],
+          "next": "pointed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "pointed": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.pointed"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "hollowed": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.hollowed"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_task"
+          },
+          "next": "task"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "hub": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.hub"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.guardian_prototype"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/spirit_skiff"
+            }
+          ],
+          "actions": [
+            {
+              "type": "dream_unlock"
+            }
+          ],
+          "next": "guardian_prototype"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.guardian_status"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/guardian_route"
+            }
+          ],
+          "actions": [
+            {
+              "type": "dream_status"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.report_path"
+          },
+          "when": [
+            {
+              "type": "path_awakened"
+            },
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/ilsa_lesson",
+              "invert": true
+            }
+          ],
+          "actions": [
+            {
+              "type": "give_item",
+              "item": {
+                "id": "agartha:glyph_scroll"
+              }
+            },
+            {
+              "type": "quest_event",
+              "event": "ilsa_lesson"
+            }
+          ],
+          "next": "lesson"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.report_flames"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/three_flames"
+            },
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/spirit_skiff",
+              "invert": true
+            }
+          ],
+          "next": "not_yet"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_path"
+          },
+          "when": [
+            {
+              "type": "path_awakened",
+              "invert": true
+            }
+          ],
+          "next": "path_help"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.lost_binding"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/spirit_skiff"
+            },
+            {
+              "type": "has_item",
+              "item": "agartha:spirit_skiff",
+              "invert": true
+            }
+          ],
+          "actions": [
+            {
+              "type": "give_item",
+              "item": {
+                "id": "agartha:spirit_skiff"
+              }
+            }
+          ],
+          "next": "binding_again"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_task"
+          },
+          "next": "task"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites"
+            }
+          ],
+          "next": "pointed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
+          },
+          "next": "hollowed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "lesson": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.lesson"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "path_help": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.path_help"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites"
+            }
+          ],
+          "next": "pointed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "three_flames": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.three_flames"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.accept_skiff"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/spirit_skiff",
+              "invert": true
+            }
+          ],
+          "actions": [
+            {
+              "type": "give_item",
+              "item": {
+                "id": "agartha:spirit_skiff"
+              }
+            },
+            {
+              "type": "quest_event",
+              "event": "skiff_received"
+            }
+          ],
+          "next": "skiff_given"
+        }
+      ]
+    },
+    "skiff_given": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.skiff_given"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "binding_again": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.binding_again"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "not_yet": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.not_yet"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_staff"
+          },
+          "next": "staff"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "guardian_prototype": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.guardian_prototype_explanation"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    }
+  }
+}

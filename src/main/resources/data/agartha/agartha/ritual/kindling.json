@@ -1,0 +1,9 @@
+{
+  "offering": ["minecraft:diamond", "agartha:raw_vael"],
+  "candles": 4,
+  "crystals": 1,
+  "vril_cost": 30,
+  "duration": 100,
+  "attunement": 10,
+  "result": "kindle_wayshrine"
+}

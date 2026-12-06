@@ -1,0 +1,36 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:offering_bowl"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.wayshrine_site.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.wayshrine_site.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "agartha:vael_wayshrine_site"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

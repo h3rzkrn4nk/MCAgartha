@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/meet_ilsa",
+  "display": {
+    "icon": {
+      "id": "agartha:spirit_hide"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.deers_path.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.deers_path.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "led": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "deer_led"
+      }
+    }
+  }
+}

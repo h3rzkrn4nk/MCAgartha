@@ -79,6 +79,10 @@ public final class SeedValidator {
             return;
         }
         MinecraftServer server = event.getServer();
+        if (spec.equals("dreams")) {
+            DreamPrototypeValidation.run(server);
+            return;
+        }
         ServerLevel level = server.getLevel(AGARTHA_LEVEL);
         if (level == null) {
             Agartha.LOGGER.error("[SeedValidator] agartha level not available; skipping validation");
@@ -90,7 +94,7 @@ public final class SeedValidator {
         int searchVRes = intProp("agartha.validate.search_vres", 32);
         boolean stop = Boolean.parseBoolean(System.getProperty("agartha.validate.stop", "true"));
 
-        List<String> biomes = (spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora")) ? List.of() : spec.equalsIgnoreCase("all")
+        List<String> biomes = (spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -110,10 +114,12 @@ public final class SeedValidator {
             biomesJson.add(path, validateBiome(level, path, radius, searchRadius, searchRes, searchVRes));
         }
         report.add("biomes", biomesJson);
-        report.add("climate",ClimateValidation.run(level));
+        if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
+        else report.add("climate",ClimateValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));

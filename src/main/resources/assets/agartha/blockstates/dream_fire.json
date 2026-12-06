@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        { "model": "agartha:block/dream_fire_floor0" },
+        { "model": "agartha:block/dream_fire_floor1" }
+      ]
+    }
+  ]
+}

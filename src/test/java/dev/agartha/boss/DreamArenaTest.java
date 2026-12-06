@@ -1,0 +1,515 @@
+package dev.agartha.boss;
+
+import static org.junit.jupiter.api.Assertions.*;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import org.junit.jupiter.api.Test;
+
+class DreamArenaTest {
+    @Test void cellsRemainDisjointAndSpawnAtTheContractHeight() {
+        for(int slot : new int[]{0,1,7,50000}) {
+            BlockPos o=DreamArena.origin(slot);
+            assertEquals(slot*512,o.getX());
+            assertEquals(80,o.getY());
+            assertEquals(0,o.getZ());
+            assertTrue(512>2*DreamArena.BOUNDS);
+        }
+        assertThrows(IllegalArgumentException.class,()->DreamArena.origin(-1));
+        assertThrows(IllegalArgumentException.class,()->DreamArena.origin(50001));
+    }
+
+    @Test void guardianArenaHasAnInvisiblePhysicalPerimeter() {
+        assertTrue(DreamArena.guardianRim(32,0));
+        assertTrue(DreamArena.guardianRim(0,-31));
+        assertFalse(DreamArena.guardianRim(28,0));
+        assertFalse(DreamArena.guardianRim(33,0));
+    }
+
+    @Test void everyAirJumpFitsAConservativeSprintJumpWithLandingMargin() {
+        for(int i=1;i<DreamArena.AIR.length;i++) {
+            int[] from=DreamArena.AIR[i-1], to=DreamArena.AIR[i];
+            int rise=to[1]-from[1];
+            assertTrue(rise>=0 && rise<=1,"segment "+i+" vertical step");
+            // Three-block-wide platforms: 0.2-block inset on each takeoff/landing edge.
+            // We deliberately exclude the player's collision-box overhang from the allowance.
+            double dx=Math.max(0,Math.abs(to[0]-from[0])-2.6);
+            double dz=Math.max(0,Math.abs(to[2]-from[2])-2.6);
+            double distance=Math.hypot(dx,dz);
+            double height=0, vy=0.42, horizontal=0, vx=0.28+0.2;
+            // Ordinary sprint movement plus vanilla sprint-jump launch impulse and air drag.
+            for(int t=0;t<20;t++) {
+                height+=vy;
+                horizontal+=vx;
+                vx=vx*0.91+0.026;
+                vy=(vy-0.08)*0.98;
+                if(vy<0 && height<=rise) break;
+            }
+            assertTrue(distance+0.4<horizontal,"segment "+i+": needs "+distance+", available "+horizontal);
+        }
+    }
+
+    @Test void fireAscentIsContinuousAndEndsAtTheSummit() {
+        assertEquals(0,DreamArena.fireHeight(0));
+        assertEquals(DreamArena.FIRE_SUMMIT_HEIGHT,DreamArena.fireHeight(DreamArena.FIRE_SUMMIT_Z));
+        for(int z=1;z<=DreamArena.FIRE_SUMMIT_Z;z++) {
+            int step=DreamArena.fireHeight(z)-DreamArena.fireHeight(z-1);
+            assertTrue(step>=0 && step<=1,"unclimbable step at "+z);
+        }
+    }
+
+    @Test void fireApproachStartsWideAndNarrowsToTheCurrentPathWidth() {
+        assertEquals(6,DreamArena.firePathHalfWidth(0));
+        int previous=DreamArena.firePathHalfWidth(0);
+        for(int z=1;z<=DreamArena.FIRE_PATH_TAPER_LENGTH;z++) {
+            int width=DreamArena.firePathHalfWidth(z);
+            assertTrue(width<=previous && width>=1,"path must narrow monotonically at z="+z);
+            previous=width;
+        }
+        assertEquals(1,DreamArena.firePathHalfWidth(DreamArena.FIRE_PATH_TAPER_LENGTH));
+        assertEquals(1,DreamArena.firePathHalfWidth(DreamArena.FIRE_SUMMIT_Z));
+    }
+
+    @Test void waterPocketsAreLargeSpheresDistributedAcrossDepthAndDistance() {
+        assertEquals(54,DreamArena.WATER_POCKETS.length);
+        assertEquals(6,DreamArena.WATER_POCKET_RADIUS);
+        var heights=new java.util.HashSet<Integer>();
+        var depths=new java.util.HashSet<Integer>();
+        for(int[] pocket:DreamArena.WATER_POCKETS) {
+            assertEquals(3,pocket.length);
+            heights.add(pocket[1]);
+            depths.add(pocket[2]);
+            assertTrue(Math.abs(pocket[0])>8,"pockets should not obstruct the center route");
+        }
+        assertTrue(heights.size()>=8);
+        assertTrue(depths.size()>=10);
+        assertTrue(DreamArena.waterPocketInterior(1,0,0));
+        assertTrue(DreamArena.waterPocketInterior(0,0,0));
+        assertTrue(DreamArena.waterPocketInterior(1,1,0));
+        assertTrue(DreamArena.waterPocketInterior(3,0,0));
+        assertTrue(DreamArena.waterPocketShell(6,0,0));
+        assertTrue(DreamArena.waterPocketShell(4,4,0));
+        assertFalse(DreamArena.waterPocketShell(4,1,0));
+        for(int i=0;i<DreamArena.WATER_POCKETS.length;i++) {
+            int[] p=DreamArena.WATER_POCKETS[i];
+            assertTrue(p[1]-4>DreamArena.WATER_BOTTOM_Y && p[1]+4<0);
+            for(int j=0;j<i;j++) {
+                int[] q=DreamArena.WATER_POCKETS[j];
+                assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>8,
+                        "pocket shells must never overwrite one another");
+            }
+        }
+    }
+
+    @Test void extendedAirRouteHasStableRestIslandsAndPhysicallyDisappearingPlatforms() {
+        assertTrue(DreamArena.AIR.length>=31);
+        assertTrue(DreamArena.AIR[DreamArena.AIR.length-1][2]>=150);
+        for(int i=0;i<DreamArena.AIR.length;i++) {
+            boolean visible=false,warning=false,invisible=false;
+            for(int tick=0;tick<800;tick+=5) {
+                int phase=DreamTrials.airPlatformPhase(i,tick,123);
+                var material=DreamTrials.airMaterial(i,tick,123);
+                boolean collidable=!material.defaultBlockState().getCollisionShape(
+                        net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO).isEmpty();
+                if(phase==2) {
+                    assertSame(net.minecraft.world.level.block.Blocks.AIR,material);
+                    assertFalse(collidable,"disappearing platforms must lose collision");
+                } else {
+                    assertTrue(collidable);
+                    visible|=phase==0;
+                    warning|=phase==1;
+                }
+                invisible|=phase==2;
+            }
+            assertTrue(visible);
+            if(DreamTrials.airSafe(i,123)) {
+                assertFalse(warning,"safe island never warns");
+                assertFalse(invisible,"safe island must stay solid");
+                assertSame(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ,DreamTrials.airMaterial(i,0,123));
+            } else {
+                assertTrue(warning,"intermediate platform warns in red before vanishing");
+                assertTrue(invisible,"intermediate platform physically disappears");
+            }
+        }
+        assertEquals(180,DreamArena.introTicks("air"));
+        assertEquals(180,DreamArena.introTicks("fire"));
+        for(String stage:new String[]{"mirror","water","guardian"}) assertEquals(60,DreamArena.introTicks(stage));
+    }
+
+    @Test void mirrorRejectsSidewaysGazeAndAllowsSmallForwardJitter() {
+        for(float yaw:new float[]{0,10,-10,40,-40,360}) assertTrue(DreamTrials.mirrorFacing(yaw));
+        for(float yaw:new float[]{50,-50,90,-90,180}) assertFalse(DreamTrials.mirrorFacing(yaw));
+        assertEquals(4,DreamTrials.MIRROR_TURN_TICKS);
+        assertEquals(16,DreamTrials.MIRROR_RETREAT_TICKS);
+        assertEquals(1.1,DreamTrials.MIRROR_RETREAT_DISTANCE);
+        assertEquals(240,DreamTrials.MIRROR_RESET_MIN_TICKS);
+        assertEquals(480,DreamTrials.MIRROR_RESET_MAX_TICKS);
+        var resetRandom=net.minecraft.util.RandomSource.create(123);
+        for(int i=0;i<100;i++) {
+            int delay=DreamTrials.mirrorResetDelay(resetRandom);
+            assertTrue(delay>=DreamTrials.MIRROR_RESET_MIN_TICKS && delay<=DreamTrials.MIRROR_RESET_MAX_TICKS);
+        }
+        assertEquals(.5+2.3,DreamTrials.mirrorDisplayX(.5,.5,2.3));
+        assertEquals("64.5:0:0:x:0.92:123",DreamTrials.mirrorSurfaceMetadata("x",64.5,.92,123));
+        assertEquals("9.5:0:0:y:1.08:456",DreamTrials.mirrorSurfaceMetadata("y",9.5,1.08,456));
+        assertTrue(DreamTrials.mirrorParticleCount(0)<DreamTrials.mirrorParticleCount(1));
+        assertTrue(DreamTrials.mirrorParticleCount(1)<DreamTrials.mirrorParticleCount(2));
+        assertEquals(80,DreamTrials.mirrorCorruptionInterval());
+        assertEquals(2,DreamTrials.mirrorCorruptionParticleCount());
+        assertEquals(0,DreamTrials.mirrorPhaseStart(0));
+        assertEquals(25,DreamTrials.mirrorPhaseStart(1));
+        assertEquals(65,DreamTrials.mirrorPhaseStart(2));
+        assertTrue(DreamTrials.mirrorSoundInterval(0)>DreamTrials.mirrorSoundInterval(1));
+        assertTrue(DreamTrials.mirrorSoundInterval(1)>DreamTrials.mirrorSoundInterval(2));
+        assertTrue(DreamTrials.mirrorSoundVolume(0)<DreamTrials.mirrorSoundVolume(1));
+        assertTrue(DreamTrials.mirrorSoundVolume(1)<DreamTrials.mirrorSoundVolume(2));
+        for(int tick=0;tick<200;tick++) {
+            int interval=DreamTrials.mirrorFootstepInterval(123,tick);
+            assertTrue(interval>=8 && interval<=160);
+        }
+    }
+
+    @Test void mirrorHasNoTrialTimeLimit() {
+        assertFalse(DreamTrials.hasTimeLimit("mirror"));
+        assertFalse(DreamTrials.hasTimeLimit("water"));
+        for(String stage:new String[]{"air","fire"}) assertTrue(DreamTrials.hasTimeLimit(stage));
+    }
+
+    @Test void waterForwardSwimmingGetsABoundedSpeedBoost() {
+        assertEquals(.145,DreamTrials.waterForwardVelocity(.1,true),.000001);
+        assertEquals(.32,DreamTrials.waterForwardVelocity(.32,true),.000001);
+        assertEquals(-.2,DreamTrials.waterForwardVelocity(-.2,false),.000001);
+        assertEquals(.32,DreamTrials.waterForwardVelocity(.5,false),.000001);
+        assertTrue(DreamTrials.waterVerticalHold(-25)>0);
+        assertEquals(0,DreamTrials.waterVerticalHold(DreamArena.WATER_PORTAL_Y),.000001);
+        assertTrue(DreamTrials.waterVerticalHold(-10)<0);
+    }
+
+    @Test void currentResourcePoliciesEnableSleepAndLowerHollowedRates() throws Exception {
+        Path resources=Path.of(System.getProperty("agartha.resources","src/main/resources"));
+        var dimension=JsonParser.parseString(Files.readString(resources.resolve("data/agartha/dimension_type/agartha.json")))
+                .getAsJsonObject().getAsJsonObject("attributes").getAsJsonObject("minecraft:gameplay/bed_rule");
+        assertEquals("when_dark",dimension.get("can_sleep").getAsString());
+
+        var surface=JsonParser.parseString(Files.readString(resources.resolve("data/agartha/neoforge/biome_modifier/hollowed_spawns.json")))
+                .getAsJsonObject().getAsJsonArray("spawners").get(0).getAsJsonObject();
+        var understory=JsonParser.parseString(Files.readString(resources.resolve("data/agartha/neoforge/biome_modifier/hollowed_understory_spawns.json")))
+                .getAsJsonObject().getAsJsonArray("spawners").get(0).getAsJsonObject();
+        assertEquals(45,surface.get("weight").getAsInt());
+        assertEquals(12,understory.get("weight").getAsInt());
+        assertTrue(understory.get("maxCount").getAsInt()<surface.get("maxCount").getAsInt()
+                || understory.get("weight").getAsInt()<surface.get("weight").getAsInt());
+    }
+
+    @Test void fireIntroFrontApproachesWhileTheCameraStillFacesIt() {
+        assertEquals(-32,DreamTrials.fireIntroFrontZ(0));
+        assertEquals(-22,DreamTrials.fireIntroFrontZ(20));
+        assertEquals(-12,DreamTrials.fireIntroFrontZ(40));
+        assertEquals(-12,DreamTrials.fireIntroFrontZ(60));
+        assertEquals(0,DreamTrials.fireIntroIgnitionFront(159));
+        assertEquals(10,DreamTrials.fireIntroIgnitionFront(180));
+        assertTrue(DreamTrials.fireIntroLookingAtPath(null,120));
+    }
+
+    @Test void airWindImpulseIsLateralAndBounded() {
+        boolean pushedLeft=false,pushedRight=false;
+        Input forwardOnly=new Input(true,false,false,false,false,false,false);
+        Input strafeRight=new Input(false,false,false,true,false,false,false);
+        for(int tick=0;tick<1800;tick++) {
+            var noStrafe=DreamTrials.airWindImpulse(tick,forwardOnly,0,false);
+            assertEquals(Vec3.ZERO,noStrafe,"W alone must not receive lateral wind");
+            var impulse=DreamTrials.airWindImpulse(tick,strafeRight,0,false);
+            assertTrue(impulse.horizontalDistance()<=.0120001);
+            assertEquals(0,impulse.z,1e-10,"at yaw zero, strafe remains on world X");
+            pushedLeft|=impulse.x<0;
+            pushedRight|=impulse.x>0;
+        }
+        assertTrue(pushedLeft && pushedRight);
+        var turned=DreamTrials.airWindImpulse(80,strafeRight,90,false);
+        assertTrue(Math.abs(turned.x)<1e-10);
+        assertNotEquals(0,turned.z);
+        assertEquals(Vec3.ZERO,DreamTrials.airWindImpulse(80,Input.EMPTY,0,false));
+    }
+
+    @Test void calderaHasADeepContainedThroatAndRequiresDescentNearLava() {
+        for(int x=-8;x<=8;x++) for(int z=DreamArena.FIRE_CENTER_Z-8;z<=DreamArena.FIRE_CENTER_Z+8;z++) {
+            double d=Math.hypot(x,z-DreamArena.FIRE_CENTER_Z);
+            if(d<=8) assertEquals(-8,DreamArena.calderaHeight(x,z));
+        }
+        for(int x=-10;x<=10;x++) for(int z=DreamArena.FIRE_CENTER_Z-10;z<=DreamArena.FIRE_CENTER_Z+10;z++) {
+            double d=Math.hypot(x,z-DreamArena.FIRE_CENTER_Z);
+            if(d>8 && d<10) assertTrue(DreamArena.calderaHeight(x,z)>DreamArena.FIRE_LAVA_Y+1);
+        }
+        assertTrue(DreamTrials.insideFireThroat(0,DreamArena.FIRE_CENTER_Z));
+        assertFalse(DreamTrials.insideFireThroat(10,DreamArena.FIRE_CENTER_Z));
+        assertFalse(DreamTrials.fireDescentGoal(8,-.5),"high above lava is not success");
+        assertFalse(DreamTrials.fireDescentGoal(-5.4,-.5));
+        assertTrue(DreamTrials.fireDescentGoal(-5.5,-.5));
+        assertFalse(DreamTrials.fireDescentGoal(-5.5,.1));
+    }
+
+    @Test void waterEffortRemainsValidDuringForcedNegativeVelocity() {
+        Input forwardAndJump=new Input(true,false,false,false,true,false,false);
+        assertTrue(DreamTrials.swimmingForward(forwardAndJump,1));
+        assertTrue(DreamTrials.upwardEffort(forwardAndJump,0));
+        Input forward=new Input(true,false,false,false,false,false,false);
+        assertTrue(DreamTrials.upwardEffort(forward,-25));
+        assertFalse(DreamTrials.upwardEffort(forward,0));
+        assertFalse(DreamTrials.swimmingForward(Input.EMPTY,1));
+        assertFalse(DreamTrials.swimmingForward(forward,-1));
+    }
+
+    @Test void waterOuterWallContactIsToleratedButTheAbyssAndEscapeFail() {
+        for(double x:new double[]{-95.2,0,95.2})
+            for(double z:new double[]{-11.2,0,303.2}) assertFalse(DreamTrials.waterOutside(x,-31.4,z));
+        assertFalse(DreamTrials.waterOutside(0,0,DreamArena.WATER_PORTAL_Z));
+        assertTrue(DreamTrials.waterOutside(96,0,0));
+        assertTrue(DreamTrials.waterOutside(0,-31.6,0));
+        assertTrue(DreamTrials.waterOutside(0,0,304.6));
+    }
+
+    @Test void waterFailsAtSurfaceOnlyAfterDiving() {
+        assertFalse(DreamTrials.waterSurfaceFailure(.5,false));
+        assertFalse(DreamTrials.waterSurfaceFailure(-.1,true));
+        assertTrue(DreamTrials.waterSurfaceFailure(0,true));
+        assertEquals(-31.5,DreamArena.WATER_BOTTOM_Y+.5);
+    }
+
+    @Test void waterPassesOnlyThroughTheSubmergedPortalAfterRelease() {
+        assertEquals(264,DreamTrials.WATER_RELEASE_Z);
+        assertEquals(292,DreamTrials.WATER_GOAL_Z);
+        assertFalse(DreamTrials.waterPortalGoal(2,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
+        assertFalse(DreamTrials.waterPortalGoal(3,2,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
+        assertFalse(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y+4,DreamTrials.WATER_GOAL_Z));
+        assertFalse(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z+2));
+        assertTrue(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
+    }
+
+    @Test void waterPocketContactIncludesShellBeforeCollisionAndCenterLaneStaysOpen() {
+        for(int[] pocket:DreamArena.WATER_POCKETS) {
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1],pocket[2]));
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2]));
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+4.4,pocket[2]));
+            assertFalse(DreamTrials.touchingWaterPocket(pocket[0]+7.1,pocket[1],pocket[2]));
+            assertFalse(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-7.1,pocket[2]));
+        }
+        for(int x=-8;x<=8;x++) for(int y=-40;y<=0;y++) for(int z=0;z<=292;z++)
+            assertFalse(DreamTrials.touchingWaterPocket(x,y,z));
+    }
+
+    @Test void waterHasFourWindingVisiblePathsAndMostReachThePortal() {
+        int[][][] routes=DreamArena.waterRoutes(12345);
+        assertEquals(4,routes.length);
+        int portalRoutes=0;
+        for(int[][] route:routes) {
+            assertTrue(route.length>=10);
+            boolean horizontalTurn=false,verticalTurn=false;
+            for(int i=1;i<route.length;i++) {
+                assertTrue(route[i][2]>route[i-1][2]);
+                horizontalTurn|=route[i][0]!=route[i-1][0];
+                verticalTurn|=route[i][1]!=route[i-1][1];
+                assertTrue(DreamArena.waterRouteSegmentClear(route[i-1][0],route[i-1][1],route[i-1][2],route[i]));
+            }
+            assertTrue(horizontalTurn && verticalTurn);
+            if(route[route.length-1][2]==DreamArena.WATER_PORTAL_Z) {
+                portalRoutes++;
+                assertEquals(0,route[route.length-1][0]);
+                assertEquals(DreamArena.WATER_PORTAL_Y,route[route.length-1][1]);
+            }
+        }
+        assertEquals(3,portalRoutes);
+        assertFalse(java.util.Arrays.deepEquals(routes,DreamArena.waterRoutes(54321)));
+        for(long seed=0;seed<64;seed++) {
+            int[][][] generated=DreamArena.waterRoutes(seed);
+            assertEquals(4,generated.length);
+            assertEquals(DreamArena.WATER_PORTAL_Z,generated[0][generated[0].length-1][2]);
+            assertEquals(DreamArena.WATER_PORTAL_Z,generated[1][generated[1].length-1][2]);
+            assertEquals(DreamArena.WATER_PORTAL_Z,generated[2][generated[2].length-1][2]);
+            assertTrue(generated[3][generated[3].length-1][2]<DreamArena.WATER_PORTAL_Z);
+        }
+    }
+
+    @Test void waterCurrentReversesAndRemainsCounterableWithoutBackwardDrag() {
+        double minimum=0,maximum=0;
+        for(int tick=0;tick<3600;tick++) {
+            double current=DreamTrials.waterCurrent(tick);
+            minimum=Math.min(minimum,current);maximum=Math.max(maximum,current);
+            assertTrue(Math.abs(current)<=.085001);
+        }
+        assertTrue(minimum<-.06 && maximum>.06);
+        assertNotEquals(DreamTrials.waterCurrent(37,1),DreamTrials.waterCurrent(37,2));
+    }
+
+    @Test void briefDownwardGlancesRecoverButSustainedGazeReachesFailureThreshold() {
+        int exposure=0;
+        for(int tick=0;tick<20;tick++) exposure=DreamTrials.nextExposure(exposure,60);
+        assertTrue(exposure<DreamTrials.WATER_EXPOSURE_LIMIT);
+        for(int tick=0;tick<10;tick++) exposure=DreamTrials.nextExposure(exposure,0);
+        assertEquals(0,exposure);
+        for(int tick=0;tick<150;tick++) exposure=DreamTrials.nextExposure(exposure,60);
+        assertEquals(DreamTrials.WATER_EXPOSURE_LIMIT,exposure);
+        assertEquals(0,DreamTrials.nextExposure(0,DreamTrials.WATER_DOWN_PITCH));
+    }
+
+    @Test void stageBoundsStayInsideTheirOwnCellAndContainLongCourses() {
+        assertEquals(248,DreamArena.BOUNDS);
+        for(String stage:new String[]{"air","mirror","fire","water","guardian"}) {
+            int[] b=DreamArena.bounds(stage);
+            assertEquals(6,b.length);
+            assertTrue(b[0]>-128 && b[3]<128);
+            assertTrue(b[2]>=-DreamArena.BOUNDS);
+            assertTrue(b[5]<= (stage.equals("water") ? DreamArena.WATER_END_Z : DreamArena.BOUNDS));
+            assertTrue(b[0]<=b[3] && b[1]<=b[4] && b[2]<=b[5]);
+            int prior=b[0];b[0]=10000;
+            assertEquals(prior,DreamArena.bounds(stage)[0],"bounds arrays must not mutate shared state");
+        }
+        assertEquals(232,DreamArena.bounds("fire")[5]);
+        assertEquals(230,DreamArena.bounds("mirror")[5]);
+        assertEquals(DreamArena.WATER_BOTTOM_Y-1,DreamArena.bounds("water")[1]);
+        assertEquals(DreamArena.WATER_END_Z,DreamArena.bounds("water")[5]);
+        assertThrows(IllegalArgumentException.class,()->DreamArena.bounds("unknown"));
+    }
+
+    @Test void airPlatformsWarnAfterContactAndNeverReappearOnTheirOwn() {
+        for(int platform=1;platform<9;platform++) {
+            if(DreamTrials.airSafe(platform,123)) continue;
+            assertEquals(0,DreamTrials.airPlatformPhase(platform,0,123));
+            int lifetime=DreamTrials.airPlatformLifetime(platform,123);
+            assertTrue(lifetime>=42 && lifetime<=54);
+            assertEquals(0,DreamTrials.airPlatformPhase(platform,lifetime-DreamTrials.airWarningTicks()-1,123));
+            int warning=0;
+            for(int contact=lifetime-DreamTrials.airWarningTicks();contact<lifetime;contact++) {
+                int phase=DreamTrials.airPlatformPhase(platform,contact,123);
+                if(phase==1) warning++;
+            }
+            assertEquals(12,warning);
+            for(int contact=100;contact<1000;contact++)
+                assertEquals(2,DreamTrials.airPlatformPhase(platform,contact,123));
+        }
+        assertEquals(0,DreamTrials.windStrength(0));
+        assertEquals(.5F,DreamTrials.windStrength(900));
+        assertEquals(1,DreamTrials.windStrength(1800));
+        assertEquals(1,DreamTrials.windStrength(3600));
+    }
+
+    @Test void airVisualPhasingKeepsCollisionUntilContactCollapseAndRestSpacingVaries() {
+        var gaps=new java.util.HashSet<Integer>();
+        int previous=0;
+        for(int i=1;i<DreamArena.AIR.length;i++) if(DreamTrials.airSafe(i,123)) {
+            gaps.add(i-previous);previous=i;
+        }
+        assertTrue(gaps.size()>1);
+        boolean hidden=false,visible=false;
+        for(int tick=0;tick<300;tick++) {
+            int phase=DreamTrials.airVisualPhase(1,0,123,tick);
+            var block=DreamTrials.airMaterialForPhase(1,phase,123);
+            assertFalse(block.defaultBlockState().getCollisionShape(
+                    net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO).isEmpty());
+            hidden|=block==net.minecraft.world.level.block.Blocks.BARRIER;
+            visible|=block==net.minecraft.world.level.block.Blocks.LIGHT_BLUE_STAINED_GLASS;
+        }
+        assertTrue(hidden && visible);
+        assertEquals(2,DreamTrials.airVisualPhase(1,200,123,300));
+    }
+
+    @Test void mirrorRoomsRequireThreeOrderedCrossingsWithNormalChoiceAndAbsentShadow() {
+        assertEquals("",DreamTrials.mirrorCrossing(0,0,22.8,1,false));
+        assertEquals("advance",DreamTrials.mirrorCrossing(0,0,23.2,1,false));
+        assertNotEquals("advance",DreamTrials.mirrorCrossing(0,0,63.2,1,false));
+        for(int normal:new int[]{-1,1}) {
+            assertEquals("advance",DreamTrials.mirrorCrossing(1,normal*2.3,63.2,normal,false));
+            assertNotEquals("advance",DreamTrials.mirrorCrossing(1,-normal*2.3,63.2,normal,false));
+            assertNotEquals("advance",DreamTrials.mirrorCrossing(1,0,63.2,normal,false));
+        }
+        assertEquals("",DreamTrials.mirrorCrossing(2,0,110,1,true));
+        assertNotEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,false));
+        assertEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,true));
+        assertNotEquals("success",DreamTrials.mirrorCrossing(2,4,111.2,1,true));
+        assertFalse(DreamTrials.mirrorShadowAbsent(139,0));
+        assertTrue(DreamTrials.mirrorShadowAbsent(140,0));
+        assertFalse(DreamTrials.mirrorShadowAbsent(200,0));
+    }
+
+    @Test void mirrorMetadataKeepsSharedPrefixesAndDualBodiesStayWithinPanes() {
+        assertEquals("agartha_reflection:",DreamTrials.MIRROR_REFLECTION_PREFIX);
+        assertEquals("agartha_shadow:",DreamTrials.MIRROR_SHADOW_PREFIX);
+        assertEquals("64.5:-2.3:1",DreamTrials.mirrorMetadata(64.5,-2.3,true));
+        assertEquals("112.5:0.0:0",DreamTrials.mirrorMetadata(112.5,0,false));
+        assertEquals(2.8,DreamTrials.mirrorDisplayX(.5,.5,2.3),.000001);
+        for(double offset:new double[]{-2.3,2.3}) for(double player:new double[]{-6,-2.3,0,2.3,6})
+            assertTrue(Math.abs(DreamTrials.mirrorDisplayX(.5,player+.5,offset)-(.5+offset))<=.800001);
+        assertEquals(4,DreamTrials.mirrorDisplayX(.5,4,0));
+    }
+
+    @Test void fireCourseTapersToThreeBlocksAndParticlesThinWithTimeAndLostMovement() {
+        assertEquals(175,DreamArena.FIRE_SUMMIT_Z);
+        assertEquals(184,DreamArena.FIRE_CENTER_Z);
+        for(int z=0;z<=DreamArena.FIRE_SUMMIT_Z;z++) {
+            int center=DreamArena.fireCenterX(z);
+            int half=DreamArena.firePathHalfWidth(z);
+            assertTrue(DreamTrials.onFireRoute(center-half-.3,z));
+            assertTrue(DreamTrials.onFireRoute(center+half+.3,z));
+            assertFalse(DreamTrials.onFireRoute(center-half-.4,z));
+            assertFalse(DreamTrials.onFireRoute(center+half+.4,z));
+        }
+        assertEquals(6,DreamArena.firePathHalfWidth(0));
+        assertEquals(1,DreamArena.firePathHalfWidth(40));
+        assertTrue(DreamTrials.fireParticleCount(0,0)>DreamTrials.fireParticleCount(1800,.14));
+        assertTrue(DreamTrials.fireParticleCount(900,.14)>DreamTrials.fireParticleCount(900,0));
+        assertTrue(DreamTrials.fireParticleCount(10000,0)>=3);
+    }
+
+    @Test void lavaPitsAreShallowRecoverableObstaclesNotFailureVolumes() {
+        assertTrue(DreamArena.FIRE_PITS.length>=4);
+        for(int[] pit:DreamArena.FIRE_PITS) {
+            assertEquals(2,pit[2],"each lava pool spans two path blocks");
+            for(int z=pit[1];z<pit[1]+pit[2];z++) {
+                int center=DreamArena.fireCenterX(z), floor=DreamArena.fireHeight(z);
+                assertTrue(DreamArena.firePitCell(center+pit[0],z));
+                assertFalse(DreamArena.firePitCell(center,z),"dry middle half-step remains available");
+                assertTrue(DreamTrials.onFireRoute(center+pit[0],z));
+                assertFalse(DreamTrials.belowFirePass(floor,z),"standing in shallow lava cannot fail the trial");
+                assertFalse(DreamTrials.belowFirePass(floor+.5,z),"half-step exit cannot fail the trial");
+            }
+        }
+    }
+
+    @Test void attackFailureIsLatchedAndCleanupIsRepeatable() {
+        DreamTrials trial=new DreamTrials("mirror",BlockPos.ZERO);
+        trial.attacked();
+        String failure=trial.tick(null,0); // A terminal result never accesses a player again.
+        assertFalse(failure.isEmpty());
+        assertNotEquals("success",failure);
+        trial.cleanup(null);
+        trial.attacked();
+        assertEquals(failure,trial.tick(null,1));
+        trial.close();
+        assertTrue(DreamTrials.attackFails("mirror"));
+        assertFalse(DreamTrials.attackFails("water"));
+    }
+
+    @Test void astralResourcesDecodeWithCurrentMinecraftCodecs() throws Exception {
+        Path data=Path.of(System.getProperty("agartha.resources","src/main/resources")).resolve("data/agartha");
+        var ops=RegistryOps.create(JsonOps.INSTANCE,VanillaRegistries.createLookup());
+        var typeJson=JsonParser.parseString(Files.readString(data.resolve("dimension_type/agartha_astral_real.json")));
+        var type=DimensionType.DIRECT_CODEC.parse(ops,typeJson).getOrThrow();
+        assertTrue(type.hasFixedTime());
+        assertFalse(type.hasEnderDragonFight());
+        assertEquals(0,type.timelines().size());
+        var dimension=JsonParser.parseString(Files.readString(data.resolve("dimension/agartha_astral_real.json"))).getAsJsonObject();
+        assertEquals("agartha:agartha_astral_real",dimension.get("type").getAsString());
+        var generator=dimension.getAsJsonObject("generator");
+        assertEquals("minecraft:flat",generator.get("type").getAsString());
+        var flat=FlatLevelGeneratorSettings.CODEC.parse(ops,generator.get("settings")).getOrThrow();
+        assertTrue(flat.getLayers().isEmpty());
+        assertTrue(flat.structureOverrides().orElseThrow().size()==0);
+    }
+}

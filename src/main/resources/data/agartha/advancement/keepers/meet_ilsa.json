@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:glyph_scroll"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.meet_ilsa.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.meet_ilsa.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "met_ilsa": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "met_ilsa"
+      }
+    }
+  }
+}

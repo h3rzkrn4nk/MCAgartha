@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "shape=0": {
+      "model": "agartha:block/mirror_frame_edge_bottom"
+    },
+    "shape=1": {
+      "model": "agartha:block/mirror_frame_edge_top"
+    },
+    "shape=2": {
+      "model": "agartha:block/mirror_frame_edge_left"
+    },
+    "shape=3": {
+      "model": "agartha:block/mirror_frame_edge_right"
+    },
+    "shape=4": {
+      "model": "agartha:block/mirror_frame_corner_bottom_left"
+    },
+    "shape=5": {
+      "model": "agartha:block/mirror_frame_corner_bottom_right"
+    },
+    "shape=6": {
+      "model": "agartha:block/mirror_frame_corner_top_left"
+    },
+    "shape=7": {
+      "model": "agartha:block/mirror_frame_corner_top_right"
+    }
+  }
+}

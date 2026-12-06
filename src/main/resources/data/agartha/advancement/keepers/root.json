@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "agartha:wayshrine"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.root.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "agartha:gui/quest_book/background_tile"
+  },
+  "criteria": {
+    "arrived": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "agartha:agartha"
+      }
+    }
+  }
+}
