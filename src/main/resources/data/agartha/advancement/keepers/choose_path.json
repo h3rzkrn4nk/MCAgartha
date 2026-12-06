@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:keepers/first_light",
+  "display": {
+    "icon": {
+      "id": "agartha:vril_crystal"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.choose_path.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.choose_path.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "awakened": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "path_awakened",
+        "value": {
+          "min": 1
+        }
+      }
+    }
+  }
+}

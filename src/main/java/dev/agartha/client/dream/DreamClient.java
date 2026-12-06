@@ -1,0 +1,366 @@
+package dev.agartha.client.dream;
+
+import dev.agartha.Agartha;
+import dev.agartha.client.quest.JournalScreen;
+import dev.agartha.network.DreamChoicePayload;
+import dev.agartha.network.DreamStatePayload;
+import java.util.Locale;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.entity.player.Input;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Client presentation only. All progression, consent and exposure rules remain on the server. */
+public final class DreamClient {
+    private static final UUID NO_SESSION = new UUID(0, 0);
+    private static final Identifier ASTRAL = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha_astral_real");
+    private static DreamStatePayload snapshot;
+    private static int elapsed;
+    private static boolean requestedStatus;
+    private static boolean dreamLevelSeen;
+    private static boolean entryBlackout;
+    private static ClientPacketListener entryConnection;
+
+    private DreamClient() {}
+
+    public static void register(IEventBus modBus) {
+        modBus.addListener(DreamClient::registerPayloads);
+        modBus.addListener(DreamClient::registerLayers);
+        modBus.addListener(DreamMirrorRenderer::register);
+        NeoForge.EVENT_BUS.addListener(DreamClient::tick);
+        NeoForge.EVENT_BUS.addListener(DreamClient::playSound);
+        NeoForge.EVENT_BUS.addListener(DreamClient::guardianBossBar);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.class,event->{
+            if(fireTrial() && event.getOverlayType()==net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.OverlayType.FIRE)
+                event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(DreamClient::journalAccess);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::fog);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::fogColor);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::camera);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::turn);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::screenBlackout);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::movement);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> reset());
+    }
+
+    private static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(DreamStatePayload.TYPE, (payload, context) -> receive(payload));
+    }
+
+    private static void registerLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dream_overlay"), DreamHud::overlay);
+        event.registerAbove(VanillaGuiLayers.HOTBAR,
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dream_status"), DreamHud::status);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dream_blackout"),
+                (graphics, delta) -> drawBlackout(graphics));
+    }
+
+    static String token(String text) { return text.toLowerCase(Locale.ROOT); }
+    static DreamStatePayload snapshot() { return snapshot; }
+    public static boolean visualEffectsEnabled() { return snapshot==null || snapshot.visualEffects(); }
+    static int stateTicks() { return snapshot == null ? 0 : Math.max(0, snapshot.ticks() + elapsed); }
+    static boolean inAstral() {
+        var level = Minecraft.getInstance().level;
+        return level != null && level.dimension().identifier().equals(ASTRAL);
+    }
+    static boolean trialIntro() {
+        return snapshot != null && token(snapshot.state()).equals("intro")
+                && !token(snapshot.stage()).equals("guardian") && inAstral();
+    }
+    private static boolean fireTrial() {
+        return active() && inAstral() && token(snapshot.stage()).equals("fire");
+    }
+    static boolean consent(DreamStatePayload p) { return token(p.state()).equals("offer"); }
+    static boolean faction(DreamStatePayload p) {
+        String state = token(p.state());
+        return state.equals("faction") || (state.equals("status") && p.victory() && p.faction().isBlank());
+    }
+    static boolean active() {
+        if (snapshot == null) return false;
+        String state = token(snapshot.state());
+        return state.equals("intro") || state.equals("running");
+    }
+    public static boolean glyphWheelAllowed() {
+        if(!inAstral()) return true;
+        return snapshot!=null && glyphWheelAllowed(true,token(snapshot.stage()),token(snapshot.state()));
+    }
+    static boolean glyphWheelAllowed(boolean inAstral,String stage,String state) {
+        return !inAstral || ("guardian".equals(stage) && "running".equals(state));
+    }
+
+    static boolean hudVisible() {
+        return snapshot != null && (active() || token(snapshot.state()).equals("preparing")
+                || token(snapshot.state()).equals("result"));
+    }
+
+    private static void receive(DreamStatePayload payload) {
+        if (snapshot == null || !snapshot.session().equals(payload.session())) dreamLevelSeen = false;
+        snapshot = payload;
+        elapsed = 0;
+        Minecraft mc = Minecraft.getInstance();
+        boolean openStatus = requestedStatus;
+        requestedStatus = false;
+        String state = token(payload.state());
+        if (state.equals("preparing")) {
+            entryBlackout = true;
+            if (entryConnection == null) entryConnection = mc.getConnection();
+        }
+        else if (!state.equals("intro") && !state.equals("running")) endBlackout();
+        if (entryBlackout) {
+            if (mc.screen == null || mc.screen instanceof DreamScreen) mc.setScreen(new DreamTransitionScreen());
+            return;
+        }
+        if (token(payload.state()).equals("closed")) {
+            if (mc.screen instanceof DreamScreen) mc.setScreen(null);
+            return;
+        }
+        // Preparing, play and the timed result never require a manual screen dismissal.
+        if (hudVisible()) {
+            if (mc.screen instanceof DreamScreen) mc.setScreen(null);
+            return;
+        }
+        if (mc.screen instanceof DreamScreen screen) screen.update(payload);
+        else if (consent(payload) || faction(payload) || token(payload.state()).equals("status") || openStatus)
+            mc.setScreen(new DreamScreen(payload, mc.screen instanceof JournalScreen ? mc.screen : null));
+    }
+
+    /** Requests a fresh server snapshot, also reopening an unfinished faction choice. */
+    public static void openStatus() {
+        if (Minecraft.getInstance().getConnection() == null) return;
+        requestedStatus = true;
+        send(6);
+    }
+
+    static void send(int choice) {
+        var mc = Minecraft.getInstance();
+        if (mc.getConnection() == null) { reset(); return; }
+        if (choice == 1 && snapshot != null && consent(snapshot)) {
+            entryBlackout = true;
+            entryConnection = mc.getConnection();
+            dreamLevelSeen = false;
+            // Cover the very next frame, before the server can acknowledge acceptance.
+            Minecraft.getInstance().setScreen(new DreamTransitionScreen());
+        } else if (choice == 0) endBlackout();
+        ClientPacketDistributor.sendToServer(new DreamChoicePayload(snapshot == null ? NO_SESSION : snapshot.session(), choice));
+    }
+
+    static boolean blackedOut() { return entryBlackout; }
+
+    static void drawBlackout(GuiGraphicsExtractor graphics) {
+        if (!entryBlackout) return;
+        graphics.nextStratum();
+        graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0xFF000000);
+    }
+
+    private static void screenBlackout(ScreenEvent.Render.Post event) {
+        // The above-all HUD layer does not cover vanilla's dimension-loading screen or hidden HUDs.
+        drawBlackout(event.getGuiGraphics());
+    }
+
+    private static void endBlackout() {
+        entryBlackout = false;
+        entryConnection = null;
+        var mc = Minecraft.getInstance();
+        if (mc.screen instanceof DreamTransitionScreen) mc.setScreen(null);
+    }
+
+    private static void reset() {
+        endBlackout();
+        snapshot = null;
+        elapsed = 0;
+        requestedStatus = false;
+        dreamLevelSeen = false;
+    }
+
+    private static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean connected = mc.getConnection() != null || (entryBlackout && entryConnection != null
+                && entryConnection.getConnection().isConnected());
+        if (!connected) {
+            reset();
+        } else if (mc.player == null || mc.level == null) {
+            // The player/level can briefly disappear while the live connection changes dimension.
+            if (!entryBlackout) reset();
+        } else if (snapshot != null) {
+            boolean astral = mc.level.dimension().identifier().equals(ASTRAL);
+            if (astral && (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen
+                    || mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
+                mc.setScreen(null);
+            if (astral) dreamLevelSeen = true;
+            if (entryBlackout && astral && !(mc.screen instanceof LevelLoadingScreen)) endBlackout();
+            // Intro can arrive just before the dimension packet. Results intentionally persist at home.
+            if (!entryBlackout && active() && !astral && (dreamLevelSeen || token(snapshot.state()).equals("running") || elapsed >= 20)) {
+                snapshot = null;
+                elapsed = 0;
+                requestedStatus = false;
+                dreamLevelSeen = false;
+            } else if (!mc.isPaused()) {
+                elapsed++;
+                if(hudVisible() && astral) mc.getSoundManager().stop(null,SoundSource.MUSIC);
+                if(fireTrial()) { mc.player.clearFire(); mc.player.setSharedFlagOnFire(false); }
+                if (trialIntro()) holdIntroLook(0);
+                stopMirrorSprint();
+            }
+        }
+    }
+
+    private static void playSound(PlaySoundEvent event) {
+        if(active() && inAstral() && token(snapshot.stage()).equals("guardian")
+                && isGuardianHurtSound(event.getOriginalSound().getIdentifier())) {
+            event.setSound(null);
+            return;
+        }
+        if(shouldMuteDreamMusic(hudVisible(),inAstral(),event.getOriginalSound().getSource()))
+            event.setSound(null);
+    }
+
+    static boolean isGuardianHurtSound(Identifier sound) {
+        return sound.getNamespace().equals("minecraft") && sound.getPath().startsWith("entity.iron_golem.");
+    }
+
+    private static void guardianBossBar(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress event) {
+        if(!active() || !inAstral() || !token(snapshot.stage()).equals("guardian")
+                || !event.getBossEvent().getName().getString().startsWith("Guardian of the Threshold")) return;
+        var graphics=event.getGuiGraphics();
+        int x=event.getX(), y=event.getY();
+        var pipeline=net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+        graphics.blitSprite(pipeline,Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"boss_bar/guardian_background"),
+                182,5,0,0,x,y,182,5);
+        int width=net.minecraft.util.Mth.lerpDiscrete(event.getBossEvent().getProgress(),0,182);
+        if(width>0) graphics.blitSprite(pipeline,Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"boss_bar/guardian_progress"),
+                182,5,0,0,x,y,width,5);
+        event.setCanceled(true);
+    }
+
+    static boolean shouldMuteDreamMusic(boolean dreamSession,boolean astral,SoundSource source) {
+        return dreamSession && astral && source==SoundSource.MUSIC;
+    }
+
+    private static float introYaw(float partialTick) {
+        int duration = token(snapshot.stage()).equals("air") ? 180 : 60;
+        float turn = Math.clamp((stateTicks() + partialTick - (duration - 20)) / 20F, 0F, 1F);
+        return 180F * (1F - turn * turn * (3F - 2F * turn));
+    }
+
+    private static void holdIntroLook(float partialTick) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        float yaw = introYaw(partialTick);
+        player.setYRot(yaw);
+        player.setXRot(0);
+        player.yRotO = yaw;
+        player.xRotO = 0;
+        player.yHeadRot = player.yHeadRotO = yaw;
+        player.yBodyRot = player.yBodyRotO = yaw;
+    }
+
+    private static void camera(ViewportEvent.ComputeCameraAngles event) {
+        if (!trialIntro()) return;
+        float partialTick = (float) event.getPartialTick();
+        holdIntroLook(partialTick);
+        event.setYaw(introYaw(partialTick));
+        event.setPitch(0);
+        event.setRoll(0);
+    }
+
+    private static void turn(CalculatePlayerTurnEvent event) {
+        if (!trialIntro()) return;
+        // Vanilla's multiplier is (sensitivity * 0.6 + 0.2)^3; zero it for this event only.
+        event.setMouseSensitivity(-((double) 0.2F) / 0.6F);
+        event.setCinematicCameraEnabled(false);
+    }
+
+    private static boolean mirrorRunning() {
+        return snapshot != null && token(snapshot.state()).equals("running")
+                && token(snapshot.stage()).equals("mirror") && inAstral();
+    }
+
+    private static void stopMirrorSprint() {
+        boolean water=active() && inAstral() && token(snapshot.stage()).equals("water");
+        if (!mirrorRunning() && !water) return;
+        var mc = Minecraft.getInstance();
+        mc.options.keySprint.setDown(false);
+        mc.player.setSprinting(false);
+        if(!water) {
+            mc.options.keyShift.setDown(false);
+            mc.player.setShiftKeyDown(false);
+        }
+    }
+
+    private static void movement(MovementInputUpdateEvent event) {
+        boolean water=active() && inAstral() && token(snapshot.stage()).equals("water");
+        if (!inAstral() || event.getEntity() != Minecraft.getInstance().player) return;
+        var input = event.getInput().keyPresses;
+        event.getInput().keyPresses = new Input(input.forward(), input.backward(), input.left(), input.right(),
+            input.jump(), water && input.shift(), false);
+        stopMirrorSprint();
+    }
+
+    private static void journalAccess(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof JournalScreen screen)) return;
+        event.addListener(Button.builder(Component.literal("Dream status"), button -> openStatus())
+                .bounds(Math.max(2, screen.width - 112), Math.max(2, screen.height - 24), 108, 20).build());
+    }
+
+    private static void fog(ViewportEvent.RenderFog event) {
+        if (!active() || !inAstral() || !visualEffectsEnabled()) return;
+        String stage = token(snapshot.stage());
+        if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
+            && !stage.equals("guardian")) return;
+        if (event.getType() != FogType.ATMOSPHERIC && event.getType() != FogType.WATER) return;
+        float range = stage.equals("mirror") ? mirrorFogRange(snapshot.phase()) : stage.equals("fire")
+                ? (token(snapshot.state()).equals("running") ? 12F + DreamHud.runFraction() * 28F : 48F)
+                : stage.equals("water") ? 28F - DreamHud.exposure() * 18F : 22F;
+        event.setNearPlaneDistance(stage.equals("mirror") ? 0.5F : 0F);
+        event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), range));
+        if (stage.equals("mirror") || stage.equals("guardian")) {
+            event.getFogData().skyEnd = Math.min(event.getFogData().skyEnd, range);
+            event.getFogData().cloudEnd = Math.min(event.getFogData().cloudEnd, range);
+        }
+    }
+
+    static float mirrorFogRange(int phase) { return switch(Math.clamp(phase,0,2)) {case 0->48F;case 1->17F;default->10F;}; }
+
+    private static void fogColor(ViewportEvent.ComputeFogColor event) {
+        if (!active() || !inAstral() || !visualEffectsEnabled()) return;
+        String stage = token(snapshot.stage());
+        if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
+            && !stage.equals("guardian")) return;
+        if(stage.equals("guardian")) {
+            event.setRed(.035F);event.setGreen(.025F);event.setBlue(.055F);
+            return;
+        }
+        if (stage.equals("fire")) {
+            event.setRed(0.16F);
+            event.setGreen(0.09F);
+            event.setBlue(0.055F);
+            return;
+        }
+        event.setRed(stage.equals("water") ? 0.035F : 0.14F);
+        event.setGreen(stage.equals("water") ? 0.11F : 0.12F);
+        event.setBlue(stage.equals("water") ? 0.18F : 0.19F);
+    }
+}

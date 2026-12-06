@@ -1,0 +1,132 @@
+package dev.agartha.world.structure;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.agartha.world.Leylines;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
+import net.minecraft.world.level.levelgen.heightproviders.ConstantHeight;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+
+/**
+ * A small Vael site placed from a template pool (design §9, §15.7): the Vael Wayshrine site and
+ * the Abandoned Vael Outpost. Before the jigsaw places anything, the start must pass the site
+ * rules, all read from the generator's terrain (no chunk access):
+ *
+ * <ul>
+ *   <li>level ground: the surface over the footprint varies by at most {@code max_slope};</li>
+ *   <li>dry: no water over the footprint's centre or corners;</li>
+ *   <li>leylines: {@code leylines: "avoid"} needs zero leyline strength over the footprint plus
+ *       {@code leyline_margin} blocks (abandoned sites, §15.7); {@code "avoid_nodes"} only keeps
+ *       out of node pools, where the Standing Stone Rings will stand.</li>
+ * </ul>
+ *
+ * The template's bottom layer replaces the surface block (start height -1 on the heightmap), and
+ * the structure's terrain adaptation fills or clears around it.
+ */
+public final class VaelSiteStructure extends Structure {
+    public enum LeylineRule implements net.minecraft.util.StringRepresentable {
+        IGNORE("ignore"), AVOID("avoid"), AVOID_NODES("avoid_nodes");
+
+        public static final Codec<LeylineRule> CODEC = net.minecraft.util.StringRepresentable.fromEnum(LeylineRule::values);
+        private final String name;
+
+        LeylineRule(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    public static final MapCodec<VaelSiteStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            settingsCodec(i),
+            StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
+            Codec.intRange(1, 48).fieldOf("footprint").forGetter(s -> s.footprint),
+            Codec.intRange(0, 16).optionalFieldOf("max_slope", 3).forGetter(s -> s.maxSlope),
+            LeylineRule.CODEC.optionalFieldOf("leylines", LeylineRule.IGNORE).forGetter(s -> s.leylines),
+            Codec.intRange(0, 32).optionalFieldOf("leyline_margin", 4).forGetter(s -> s.leylineMargin)
+    ).apply(i, VaelSiteStructure::new));
+
+    private final Holder<StructureTemplatePool> startPool;
+    /** The template's longest side: the start may extend this far in any rotation. */
+    private final int footprint;
+    private final int maxSlope;
+    private final LeylineRule leylines;
+    private final int leylineMargin;
+    private final JigsawStructure jigsaw;
+
+    public VaelSiteStructure(StructureSettings settings, Holder<StructureTemplatePool> startPool, int footprint,
+            int maxSlope, LeylineRule leylines, int leylineMargin) {
+        super(settings);
+        this.startPool = startPool;
+        this.footprint = footprint;
+        this.maxSlope = maxSlope;
+        this.leylines = leylines;
+        this.leylineMargin = leylineMargin;
+        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-1)), false,
+                Heightmap.Types.WORLD_SURFACE_WG);
+    }
+
+    @Override
+    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        ChunkPos chunk = context.chunkPos();
+        // The jigsaw starts at the chunk's corner; a rotated template reaches up to its longest
+        // side from there in either direction.
+        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();
+        if (!acceptable(context.chunkGenerator(), context.heightAccessor(), context.randomState(), context.seed(),
+                x0, z0)) {
+            return Optional.empty();
+        }
+        return jigsaw.findGenerationPoint(context);
+    }
+
+    private boolean acceptable(ChunkGenerator generator, LevelHeightAccessor heights, RandomState random, long seed,
+            int x0, int z0) {
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        int[][] samples = {{0, 0}, {-footprint, -footprint}, {footprint, -footprint}, {-footprint, footprint},
+                {footprint, footprint}};
+        for (int[] s : samples) {
+            int x = x0 + s[0], z = z0 + s[1];
+            int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+            int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
+            if (surface != floor) return false; // water (or another fluid) over the ground
+            min = Math.min(min, surface);
+            max = Math.max(max, surface);
+            if (max - min > maxSlope) return false;
+        }
+        if (leylines == LeylineRule.IGNORE) return true;
+        Leylines lines = Leylines.forSeed(seed);
+        if (leylines == LeylineRule.AVOID_NODES) {
+            Leylines.Node node = lines.nearestNode(x0, z0);
+            double dx = node.x() - x0, dz = node.z() - z0;
+            double keepOut = Leylines.NODE_RADIUS + footprint + leylineMargin;
+            return dx * dx + dz * dz > keepOut * keepOut;
+        }
+        // AVOID: no leyline strength anywhere over the footprint and its margin (4-block grid).
+        int reach = footprint + leylineMargin;
+        for (int dx = -reach; dx <= reach; dx += 4) {
+            for (int dz = -reach; dz <= reach; dz += 4) {
+                if (lines.strength(x0 + dx, z0 + dz) > 0.0) return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public StructureType<?> type() {
+        return AgarthaStructures.VAEL_SITE.get();
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 1,
+  "cost": 18,
+  "magnitude": 4,
+  "cooldown": 60,
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_heal"
+}

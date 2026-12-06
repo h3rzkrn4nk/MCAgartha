@@ -1,0 +1,302 @@
+package dev.agartha.entity;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+import dev.agartha.registry.AgarthaEntities;
+import dev.agartha.registry.AgarthaMagic;
+import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilBalance;
+import dev.agartha.vril.VrilData;
+import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.PlayerRideableJumping;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Vril Steed (design §8): a stag of Vril called with {@code Self · Steed} (Wayfarer tier 2).
+ * Only its summoner rides it. It draws {@link VrilBalance#STEED_UPKEEP_PER_SECOND} Vril a second
+ * from them and fades when that runs dry, when they go too far, leave or die, or when they cast
+ * the spell again. It is never saved: a new cast calls a new steed, so it can't be lost.
+ */
+public final class VrilSteed extends PathfinderMob implements PlayerRideableJumping, GeoEntity {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("move.run");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private @Nullable UUID owner;
+    private float playerJumpPendingScale;
+    private boolean jumping;
+
+    public VrilSteed(EntityType<? extends VrilSteed> type, Level level) {
+        super(type, level);
+        this.xpReward = 0;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, VrilBalance.STEED_SPEED)
+                .add(Attributes.JUMP_STRENGTH, 0.85)
+                .add(Attributes.STEP_HEIGHT, 1.0)
+                .add(Attributes.SAFE_FALL_DISTANCE, 12.0);
+    }
+
+    /**
+     * {@code Self · Steed}: calls the caster's steed under them. (A cast while a steed of theirs is
+     * out only sends it away, for free: {@code Spells} checks {@link #dismissAll} first.)
+     */
+    public static void summon(ServerLevel level, ServerPlayer player) {
+        dismissAll(level, player);
+        if (player.isPassenger()) player.stopRiding();
+        VrilSteed steed = AgarthaEntities.VRIL_STEED.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        if (steed == null) return;
+        steed.owner = player.getUUID();
+        steed.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
+        steed.yHeadRot = steed.yBodyRot = player.getYRot();
+        if (!level.addFreshEntity(steed)) return;
+        player.startRiding(steed);
+        level.sendParticles(AgarthaMagic.SPELL_WARD.get(), steed.getX(), steed.getY() + 0.8, steed.getZ(),
+                40, 0.6, 0.6, 0.6, 0.05);
+        level.playSound(null, steed.blockPosition(), SoundEvents.ALLAY_AMBIENT_WITH_ITEM, SoundSource.NEUTRAL, 1.0F, 0.6F);
+    }
+
+    /** Fades every steed {@code player} summoned that is within reach; returns how many. */
+    public static int dismissAll(ServerLevel level, ServerPlayer player) {
+        int count = 0;
+        for (VrilSteed steed : level.getEntitiesOfClass(VrilSteed.class,
+                player.getBoundingBox().inflate(VrilBalance.STEED_LEASH_RANGE * 2),
+                s -> player.getUUID().equals(s.owner))) {
+            steed.fade(null);
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * Never written to the world: a steed lives only while its summoner is near. (The type can't
+     * be {@code noSave}, because vanilla refuses riders on entity types that can't be saved.)
+     */
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    public @Nullable UUID owner() {
+        return owner;
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (onGround()) jumping = false;
+        if (level() instanceof ServerLevel server) {
+            // A steed loaded with its rider (who logged out riding it) has no summoner: it fades at once.
+            if (owner == null || tickCount % 20 == 0) upkeep(server);
+        } else if (random.nextInt(3) == 0) {
+            level().addParticle(AgarthaMagic.SPELL_WARD.get(), getRandomX(0.6), getRandomY(), getRandomZ(0.6),
+                    0, 0.02, 0);
+        }
+    }
+
+    /**
+     * Ridden and in the air after a jump or a drop, the steed glides: it sinks no faster than
+     * {@link VrilBalance#STEED_GLIDE_FALL_SPEED} while the rider steers it on. (Runs on the side
+     * that moves it: the rider's client.)
+     */
+    @Override
+    public void travel(Vec3 input) {
+        super.travel(input);
+        Vec3 motion = getDeltaMovement();
+        if (isVehicle() && !onGround() && !isInWater() && (jumping || fallDistance > 1.0)
+                && motion.y < -VrilBalance.STEED_GLIDE_FALL_SPEED) {
+            setDeltaMovement(motion.x, -VrilBalance.STEED_GLIDE_FALL_SPEED, motion.z);
+            if (level().isClientSide() && random.nextInt(2) == 0) {
+                level().addParticle(AgarthaMagic.SPELL_WARD.get(), getRandomX(0.8), getY() + 0.1, getRandomZ(0.8),
+                        0, -0.02, 0);
+            }
+        }
+    }
+
+    /** One second of upkeep: the summoner pays, or the steed fades. */
+    private void upkeep(ServerLevel level) {
+        Player summoner = owner == null ? null : level.getPlayerByUUID(owner);
+        if (!(summoner instanceof ServerPlayer player) || !player.isAlive()
+                || player.distanceToSqr(this) > VrilBalance.STEED_LEASH_RANGE * VrilBalance.STEED_LEASH_RANGE) {
+            fade(null);
+            return;
+        }
+        if (player.getAbilities().instabuild) return;
+        VrilData data = Spells.data(player);
+        if (!data.spend(VrilBalance.STEED_UPKEEP_PER_SECOND)) {
+            data.setVril(0F);
+            Spells.sync(player);
+            fade(player);
+            return;
+        }
+        Spells.sync(player);
+    }
+
+    /** Sends the steed away in a burst of light; tells {@code exhausted} it ran out of their Vril. */
+    private void fade(@Nullable ServerPlayer exhausted) {
+        if (!(level() instanceof ServerLevel level) || isRemoved()) return;
+        level.sendParticles(AgarthaMagic.SPELL_WARD.get(), getX(), getY() + 0.8, getZ(), 30, 0.5, 0.6, 0.5, 0.05);
+        level.playSound(null, blockPosition(), SoundEvents.ALLAY_DEATH, SoundSource.NEUTRAL, 0.8F, 0.6F);
+        if (exhausted != null) exhausted.sendOverlayMessage(Component.translatable("message.agartha.steed.faded"));
+        ejectPassengers();
+        discard();
+    }
+
+    // ---- Riding (as a horse, without taming, saddle or inventory) ----
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.isSecondaryUseActive() || isVehicle()) return InteractionResult.PASS;
+        if (!level().isClientSide()) {
+            if (!player.getUUID().equals(owner)) return InteractionResult.PASS;
+            player.startRiding(this);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().isEmpty() && passenger instanceof Player;
+    }
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof Player rider ? rider : super.getControllingPassenger();
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        passenger.absSnapRotationTo(getViewYRot(0.0F), getViewXRot(0.0F));
+    }
+
+    @Override
+    protected void tickRidden(Player controller, Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        Vec2 rotation = new Vec2(controller.getXRot() * 0.5F, controller.getYRot());
+        setRot(rotation.y, rotation.x);
+        yRotO = yBodyRot = yHeadRot = getYRot();
+        if (isLocalInstanceAuthoritative() && onGround()) {
+            if (playerJumpPendingScale > 0.0F && !jumping) executeRidersJump(playerJumpPendingScale, riddenInput);
+            playerJumpPendingScale = 0.0F;
+        }
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
+        float sideways = controller.xxa * 0.5F;
+        float forward = controller.zza;
+        if (forward <= 0.0F) forward *= 0.25F;
+        return new Vec3(sideways, 0.0, forward);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player controller) {
+        return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    private void executeRidersJump(float amount, Vec3 input) {
+        Vec3 movement = getDeltaMovement();
+        setDeltaMovement(movement.x, getJumpPower(amount), movement.z);
+        jumping = true;
+        needsSync = true;
+        net.neoforged.neoforge.common.CommonHooks.onLivingJump(this);
+        if (input.z > 0.0) {
+            float sin = Mth.sin(getYRot() * Mth.DEG_TO_RAD);
+            float cos = Mth.cos(getYRot() * Mth.DEG_TO_RAD);
+            setDeltaMovement(getDeltaMovement().add(-0.4F * sin * amount, 0.0, 0.4F * cos * amount));
+        }
+    }
+
+    @Override
+    public void onPlayerJump(int jumpAmount) {
+        playerJumpPendingScale = getPlayerJumpPendingScale(Math.max(0, jumpAmount));
+    }
+
+    @Override
+    public boolean canJump() {
+        return true;
+    }
+
+    @Override
+    public void handleStartJump(int jumpScale) {
+        playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.4F);
+    }
+
+    @Override
+    public void handleStopJump() {
+    }
+
+    @Override
+    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distSqr) {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (passenger instanceof LivingEntity living) living.yBodyRot = yBodyRot;
+    }
+
+    // ---- GeckoLib ----
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<VrilSteed>("move", 4, test -> {
+            if (!test.isMoving()) return test.setAndContinue(IDLE);
+            return test.setAndContinue(test.animatable().isVehicle() ? RUN : WALK);
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+}

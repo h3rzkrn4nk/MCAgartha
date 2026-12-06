@@ -1,0 +1,12 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 1,
+  "cost": 6,
+  "cooldown": 10,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_portal"
+}

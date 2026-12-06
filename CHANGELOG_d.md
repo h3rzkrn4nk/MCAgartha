@@ -1,0 +1,648 @@
+# Development Changelog
+
+This public GitHub-facing changelog includes development (`d`), general snapshot (`s`), pre-release (`prs`) and stable (`r`) entries. It excludes private-only (`p`) entries.
+
+Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `beta`, and `full`; channels are `p` for private builds, `d` for public GitHub development builds, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
+
+- Alpha private build: `1.x.y.z-alpha-p`
+- Alpha public GitHub development: `1.x.y.z-alpha-d`
+- Public Alpha stable release: `1.x.y.z-alpha-r`
+- Public Alpha pre-release snapshot: `1.0.2.3-alpha-prs`
+- Public Alpha general snapshot: `1.0.2.3-alpha-s`
+- Beta development: `2.x.y.z-beta-d`
+- Beta release: `2.x.y.z-beta-r`
+- Beta general snapshot: `2.x.y.z-beta-s`
+- Full development: `3.x.y.z-full-d`
+- First Full release: `3.x.y.z-full-r`
+- Full general snapshot: `3.x.y.z-full-s`
+- Each subsequent major release counting up: `4.x.y.z-full-d`
+
+Increment the fourth build index for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
+
+## Versioning change — 2026-12-06
+
+The version convention changed with development build `1.0.0.1-alpha-d` on 2026-12-06. Historical 0.2 Alpha development builds remain named exactly as they were published; they are not retroactively renamed.
+
+The old-to-new translation for future Alpha development is:
+
+- Old `Alpha 0.2.3.x` becomes `1.0.y.z-alpha-p/d/prs/r/s`, preserving the private build index as `z`; for example, old `0.2.3.1` becomes `1.0.0.1-alpha-d`.
+- Old `Alpha 0.2.4.x` becomes `1.1.y.z-alpha-p/d/prs/r/s`.
+- Old `Alpha 0.2.N.x` maps to `1.(N-3).y.z-alpha-p/d/prs/r/s`.
+- Public release repositories may publish `1.0.0.0-alpha-r`, distribute `1.0.2.3-alpha-prs` as a pre-release test build, or publish a general `1.0.2.3-alpha-s` snapshot when private builds skip patch numbers.
+
+A pre-release snapshot (`prs`) is a public Modrinth/CurseForge/GitHub build published before the first official stable release of a major or minor version. A general snapshot (`s`) records a public-repository artifact built from a specific private development state and freezes or publishes that artifact as a general-purpose snapshot. Neither implies that every private patch build receives a public release. Its four-part number may skip private patch indexes or select a public milestone name; the private repository retains the exact source/build correspondence. Snapshot artifacts should include the private source commit or build identifier in release notes or jar metadata.
+
+General milestone progression then follows:
+
+- Alpha development/pre-release/stable/snapshot: `1.x.y.z-alpha-d/prs/r/s`
+- Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
+- Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
+
+## [alpha-0.2.2-dev] - 2026-12-05
+
+**Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):
+chapter 3 "The Keepers", the first creatures, two structures, the Wayfarer Path and two mounts.
+It is still being playtested; use a fresh world. The magic guide
+([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)) covers the Wayfarer
+Path and Glyph Scrolls.
+
+### Added
+
+#### Questslice of Chapter 3: The Keepers
+
+- **Elder Ilsa**, the first Vael NPC, waits on level ground beside the hub Maw the first time
+  you arrive in Agartha (she comes back if she goes missing). Talking to her opens a dialog
+  with her portrait and numbered choices; she explains the chapter, points the way to the
+  nearest Wayshrine site, and answers questions about the Hollowed.
+- The chapter: meet Ilsa, craft the Spiritwood Staff, kindle a first Wayshrine, awaken a Path,
+  kindle three different shrines, and return to her for the **Spirit Skiff**. Progress is kept in
+  advancements (a new "The Keepers" tab, with hidden discoveries). After each Kindling a message
+  says how many different shrines count so far, or that this one was already kindled.
+- **Journal** (`J`): a book with tabs (The Keepers, Discoveries) like the Wayshrine dialog. The
+  left page lists the steps up to the current goal and your discoveries, a page at a time; click
+  any entry, finished ones too, to read its page on the right, with live progress for "Three
+  Flames".
+- NPCs and their dialogue are data (`data/agartha/agartha/npc/`, `dialogue/`) with conditions
+  and actions; the server checks every choice.
+
+#### Creatures
+
+- **Spirit deer**, rare and solitary, in the Mistwood and the Foggy Hills. Shy and quick: they
+  flee sprinting players and anyone who hurt them. Feed one Deepwheat or a Spirit Bloom from your
+  hand and it leads you to the nearest Vael Wayshrine site (up to about 512 blocks away),
+  floating fast over drops, cliffs and water on a trail of light while you keep up. Offer it
+  anything else and it tells you what it eats. Caught under an overhang, it turns
+  see-through and passes through the rock. They drop **Spirit Hide**, rarely a
+  spirit bloom.
+- **The Hollowed**, emptied Vael, in the dark of the Hollowbone biomes. They smell Vril from
+  32 blocks away and walk toward anyone carrying 10 or more. Each hit leaves 1% corruption.
+  They drop bones and sometimes a Hollowbone Shard.
+- Models and textures are placeholders; sounds are pitched vanilla sounds.
+
+#### Structures
+
+- **Vael Wayshrine site**, small and common on dry, level land away from leyline nodes: a dormant
+  Wayshrine with its bowl, four unlit candles and a charged crystal already set out, and a
+  Keeper's cache (Raw Vael, Deepwheat for a spirit deer, candles, often flint and steel and a Vril
+  crystal, sometimes a Glyph Scroll, and a note). Everything needed for a first Kindling.
+- **Abandoned Vael Outpost**, rarer and always off the leylines: a spiritwood lodge with a cold
+  stove, a cache, a duty roster and deepwheat seeds.
+- **Glyph Scroll**: teaches a glyph from your Paths for free, without a shrine lesson. Found in
+  site caches, and given once by Ilsa when you tell her you have awakened a Path.
+
+#### The Wayfarer Path
+
+- A third Path to awaken at a lit shrine, with its own tiers and lessons. All its glyphs are
+  Self only:
+  - **Dash** (tier 1, 8 Vril): a burst the way you look, on the ground or in the air.
+  - **Glide** (tier 1, 10 Vril): 20 seconds of slow drifting fall, no fall damage.
+  - **Satchel** (tier 1, 6 Vril): the Wayfarer's Satchel, your own pack of 9 slots (18 at tier 2),
+    kept on death.
+  - **Steed** (tier 2, 20 Vril): calls the **Vril Steed**, a fast stag of light only you ride.
+    After a jump or off a ledge it glides down gently. It drinks 0.4 Vril a second and fades
+    when you run dry or stray 48 blocks from it. Casting it again while it is out sends it away,
+    for free.
+
+#### Mounts
+
+- **Spirit Skiff**: Ilsa's reward for the chapter. The binding calls a glowing skiff onto water
+  for 5 Vril, with a wisp that helps it along. It finds room on the water a little way from
+  where you aim, so it can be called close to a shore. The binding is never used up; calling again sends
+  the old skiff away wherever it is, and Ilsa gives a new binding if you lose it.
+- **Vril Steed**: see the Wayfarer Path above.
+
+#### Commands and docs
+
+- `/agartha vril awaken` and `tier` accept `wayfarer`; `info` also counts the different shrines
+  you have kindled. `reset` forgets them too.
+- `/agartha npc ilsa` moves Elder Ilsa's home to where you stand; `/agartha npc place <profile>`
+  places a Vael NPC.
+- `tools/validate_seed.py --structures` finds, generates and checks both structures headless,
+  and places Ilsa.
+- The [content prototype playtest](docs/testing/agartha-content-prototype-playtest.md).
+
+### Known issues
+
+- A fed spirit deer occasionally doesn't lead to a Wayshrine site, without saying why (no "knows
+  of no shrine nearby" message). The cause isn't found yet.
+
+### Performance
+
+- **Benchmark pending:** the world-generation benchmark has not yet been rerun with the new
+  creatures and structures. Results will be added in a later development update.
+
+## [alpha-0.2.1-dev] - 2026-12-04
+
+**Pre-release: a development build published only on GitHub**, not on CurseForge or Modrinth.
+It is the first build of the `alpha` branch and includes everything from the unpublished
+0.2.0-alpha. It brings the Vril magic prototype (roadmap phase 4), which is still being
+playtested: numbers will change, and worlds from this build may not carry over. Use a fresh
+world. The full player guide is [docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md).
+
+### Added
+
+#### Wayshrines and the Kindling
+
+- Every **leyline node** now has a dormant **Wayshrine**, standing level with the Vril well on a
+  small cleared terrace (a calcite platform over water). No vegetation grows within 6 blocks of
+  it. Checked headless on 98 nodes over two seeds: all present, none covered.
+- The **Kindling** ritual wakes a shrine: set an **Offering Bowl** on it, put a **Diamond or a
+  Raw Vael** in the bowl, light 4 candles within 3 blocks (the well's Vril crystal spire counts as
+  the circle's crystal), and use the Spiritwood Staff on the bowl. It costs 30 Vril and takes
+  5 seconds; stay within 16 blocks. Runes spiral in and a chime rises each second. The shrine
+  wakes with a pillar of light, rings of runes and a fountain of sparks, visible from afar, and
+  gives +10 attunement. A broken ritual burns the offering in a cloud of smoke.
+- The bowl shows the offering lying in it. Right-click with an empty hand takes it back;
+  left-click knocks it out.
+- **Each Wayshrine bears 1 to 5 Kindlings, ever**, rolled at random per shrine on first use. The
+  dialog shows how many are left. Mining and replacing a shrine keeps its limit and count.
+- **Exhausted Wayshrine** (new block and item): a shrine that goes dormant with no Kindlings left
+  cracks into one. It answers nothing and drops as itself.
+- Wayshrines drop only when mined with a diamond or netherite pickaxe.
+
+#### The Wayshrine dialog
+
+- Using a Wayshrine opens a parchment dialog that doesn't pause the game. A dormant shrine shows
+  a live Kindling checklist (bowl, offering, candles, crystal, Vril) and the ritual's progress.
+- A lit shrine has six tabs:
+  - **Rest**: meditate, or extinguish the flame (asks twice).
+  - **Paths**: awaken the Keeper or the Hollow, with how-to text.
+  - **Level up**: buy Path tier 2 (30 attunement and 10 experience levels), or **widen your
+    well** for +10 maximum Vril (10 attunement, rising by 5 each time; the shrine goes dormant).
+  - **Learn a glyph**: a random lesson for 10 attunement; the shrine goes dormant after.
+  - **Inscribe spells**: save the bound spell into one of 5 slots.
+  - **Progress**: attunement, Vril, Path tiers, every glyph known or still to find, shrines
+    kindled, nodes found, and a hint for the next step.
+- On short screens the header shrinks and the text scrolls; long labels wrap.
+
+#### Paths, attunement and glyphs
+
+- **Paths**: Keeper (light, healing, protection) and Hollow (shadow and drain, which corrupt),
+  awakened at a lit shrine. One player can follow both.
+- **Attunement** comes from Kindling (+10) and meditation (+1 a day). It is spent on lessons,
+  tiers and widenings; every point ever gained also adds 0.1 maximum Vril, so spending never
+  lowers it. The UI shows the attunement you have to spend.
+- **Eight glyphs**: Self and Projectile (Forms); Light, Heal and Ward (Keeper); Shadow and Drain
+  (Hollow, projectile only); Power (strength ×1.75 for ×1.6 the Vril on a leyline or near a lit
+  shrine, ×2.4 elsewhere). You start with none. All are shrine lessons; the first two give a
+  Form, then an Effect that binds with it, so two Kindlings give a first spell.
+
+#### Casting
+
+- **Spiritwood Staff** (a Vril crystal on two Spiritwood logs) casts the bound spell. It has
+  250 durability (1 per cast, 5 per ritual), repairs with Vril crystal, and takes Unbreaking and
+  Mending.
+- **Glyph wheel** (`C`): hold, pick Form → Effect → up to two Modifiers, release. Tap `C` to keep
+  it open. `1`–`5` binds a saved spell.
+- **Quick cast** keys (Controls → Agartha: Vril, unbound by default) cast saved spells 1–5 with a
+  staff in either hand.
+- **Cooldowns belong to the Effect**: spells with different Effects can be cast back to back.
+- **Casting short of Vril** still works: the missing Vril becomes corruption (0.4% per point),
+  and at the corruption cap it is paid in health (0.2 damage per point).
+- The HUD shows the Vril and corruption meters above the hunger bar and the bound spell beside
+  the hotbar, with a cooldown sweep and a low-Vril warning. **Ward**, **Lantern Glow** and
+  **Mending** show in the inventory with their time left.
+
+#### Vril and its sources
+
+- **Maximum Vril** starts at **50** and has no cap. Each earned attunement point adds **0.1**
+  and each widening adds **10**.
+- **Regeneration depends on difficulty.** Peaceful to Normal: 0.5/s anywhere, +0.9/s within
+  24 blocks of a lit Wayshrine, +1.5/s within 4 blocks of a charged Vril crystal. **Hard**: only
+  near a lit Wayshrine or a charged crystal. Leylines don't speed it up.
+- **Vril crystals run dry**: 4 charges, one lost per 25 Vril drawn; a spent crystal goes dark and
+  never refills. Mining it keeps the charge.
+- **Meditation** at a lit Wayshrine (from the dialog, or crouch-use with anything in hand):
+  3 seconds of spiralling runes and light, then Vril refills and corruption drops 25 points;
+  2-minute cooldown.
+
+#### Corruption
+
+- **Stage one, Touched (25%)**: a breathing purple veil at the screen edges and faint whispers
+  (both can be turned off in the client config). Corruption is capped just below 50% for now.
+- Sources: Hollow spells, casts that leave you below 10% Vril, casting short of Vril,
+  **Hollowbone Shards** (+40 Vril, +10% corruption; a 4% drop from Dead Vael Roots in the
+  Understory, Ominous Woods and Sadistic Swamp) and **standing in Dead Vael Roots** (+1% every
+  2 seconds; the roots crumble after 8).
+
+#### Commands and docs
+
+- `/agartha vril` debug commands: `info`, `fill`, `attunement`, `awaken`, `tier`,
+  `corruption`, `learn_all`, `reset`, `node`.
+- The magic system guide ([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)), and
+  planned designs for the Wayfarer's Satchel (a backpack spell) and Restore (an instant heal) in
+  the design document.
+
+### Changed
+
+- Leylines stand out more clearly from the land beside them. Just past a line's edge,
+  vegetation drops to half density, gets no extra placements, and only some trees are laced
+  (30%) or large (20%). On the line nothing changed. Further out it still thins with distance.
+  Applies to newly generated chunks.
+
+### Fixed
+
+- Agartha's stone mines like vanilla stone. Agartha stone and cobble, Vael stone (plain, cracked,
+  mossy, carved), Sun inlay, Hollowed and Floating stone, Maw standing stones and the seam ring
+  rim need a pickaxe to drop anything and are slow by hand; several of them were also missing
+  from the pickaxe tag, so a pickaxe didn't speed them up.
+- The view through a Polar Maw's seam no longer shows a brown haze around the Black Sun.
+
+### Performance
+
+- The two-pass headless world generation benchmark across three seeds passed the performance gate.
+  Agartha generated **43.01 chunks/s**, or **95.4%** of vanilla Minecraft 26.1.2's **45.06 chunks/s**.
+  The highest Agartha generation-stage p95 was **15.25 ms** (noise), below the **20 ms** limit.
+  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-021-development-build)
+
+## [0.1.3.0-pre-alpha] - 2026-12-04
+
+**This is the last pre-alpha release. Alpha development has begun. Woohoo!
+Worldgen and leylines will still be fine-tuned during alpha and beta.**
+
+Leylines across Agartha, deepwheat farming and new foods, cascading and healing hot springs,
+a Crustglass world floor you can fall through, far rarer Polar Maws, shader-pack fog and a
+fog-veiled horizon in Agartha's hazy biomes, and far more varied volcanoes. **Use a fresh
+world** to see the world generation changes (leylines, volcanoes, hot springs, the Crustglass
+floor, Maw placement): existing chunks are not regenerated.
+
+This is the public release of the devrepo work committed as `0.1.2.0` (6728124: leylines, deepwheat
+and foods, shader-pack biome fog, livelier spring water, varied volcanoes, Vael tool actions),
+which was never released on its own, together with everything since.
+
+### Added
+
+- **Leylines**: a seed-hashed network of nodes linked by lines across Agartha, standing out as
+  lush, glowing bands about 60 blocks wide, with a node roughly every 4,000 blocks and gaps of
+  up to a few thousand blocks between lines. Each node holds a standing-stone ring around a
+  Vril well rimmed with sun inlays, the only place sun inlays generate; no trees grow within
+  18 blocks of the well, and the well and its rim stay clear of plants and overhanging ground.
+  Violet sparks drift up thickly around nodes and sparsely along lines. On and near a line
+  (within about 30 blocks):
+  - every tree with a laced form grows laced, and in a larger shape: trunks half again as tall,
+    crowns a block wider, and 75% of logs and leaves laced (45% on other laced trees). Oak,
+    jungle, mangrove and pine trees grow as their big forms. Natural palms are laced and taller.
+  - surface vegetation grows two to three times as densely, grass, ferns and vanilla flowers
+    grow into their tall forms, and glowing flora and, very rarely, Vril crystal surface.
+    Vril crystal only stands on natural ground (soil, stone, sand, gravel), never on plants,
+    mushrooms or trees.
+  - deepwheat grows up to about 3.5 times as fast.
+  - Dead Vael Roots, down into the Understory, become laced.
+  - the air is clear: biome fog (including shader-pack fog) and atmosphere particles fade out
+    while the player stands on a line.
+- **Leylines are found by following the land.** A line's influence eases from full at its edge
+  to nothing about 1,200 blocks away, with no sharp boundary:
+  - surface plants and trees are all kept at a line's edge, with up to one extra placement in
+    the inner half of the taper, thinning to about 15% far from any line, varied by a soft
+    noise so the thinning is patchy. Far from any line, forests open into scattered trees. The
+    Verdant Canopy keeps 55%. Cave and seabed vegetation is unchanged.
+  - the chance that a tree with a laced form grows laced falls from every one at the edge to
+    1 in 20 far away.
+  - the chance that a tree grows in its larger leyline shape falls with the square of the
+    influence (unlaced oak, jungle, mangrove and pine trees grow as their vanilla big forms).
+  In a test world, 74% of tree tops just off a line near a node were laced, much as on the
+  line itself (76%), against 3% about 3,900 blocks from any line.
+- **`/agartha find leyline` and `/agartha tp leyline`** find or teleport to the nearest point
+  on a leyline; `leyline_node` targets the nearest node (standing-stone ring and Vril well).
+  The debug target `leyline_far` finds the surface point within about 4,000 blocks that lies
+  furthest from every line.
+- **The Overworld's floor is Crustglass.** Bedrock at the bottom of the Overworld generates as
+  Crustglass instead, so the world floor can be mined with a diamond pickaxe.
+- **Falling through the world floor.** Mining through the Crustglass floor (outside a Maw) and
+  dropping in, in the Overworld or Agartha, crosses to the other dimension: the player lands in
+  an open, dry cave low down near the same coordinates, away from water and lava, or on the
+  nearest safe surface if no cave is near. Before, the fall led into the void.
+- **Deepwheat farming and new foods.** Deepwheat Seeds plant the crop; harvested Deepwheat is
+  a separate item. Three deepwheat in a row bake **Deep Bread** (6 hunger, 0.7 saturation),
+  and one deepwheat crafts into 2 seeds. A coconut splits into 2 edible **Coconut Halves**
+  (3 hunger). All four items have dark violet textures, and each recipe unlocks in the
+  recipe book.
+- **Healing hot springs.** Standing or swimming in water in the Hot Springs gives a gentle
+  Regeneration I that lasts about 5 seconds after you leave.
+- **Agartha's fog veils the low sky.** In hazy biomes the sky near the horizon fades into the
+  fog colour as terrain does, from below the horizon to a little above eye level (solid to 6°,
+  gone by 24°), so the far shore's horizon disappears into the haze while the sky overhead
+  stays clear. The veil is solid in Mistwood, the Dreaming Expanse and the Ominous Woods,
+  about half strength over volcanoes and the Ember Basin, and absent in clear biomes. It eases
+  between biomes, lifts over leylines with the fog, stays off in Maws, and follows the Biome
+  Fog setting.
+- **Shader packs keep biome fog** in the Dreaming Deep, Dreaming Expanse, Azure Caverns,
+  Mistwood and Foggy Hills. Each biome's fog colour and distance reach the pack, and blend
+  smoothly between biomes. Under a shader pack, Mistwood's fog sits twice as far out as
+  without one (thickest at about 125 blocks), since packs thicken fog. These biomes also keep
+  their fog distance with Distant Horizons. Packs that fade fog through the Darkness effect
+  fade to black rather than the biome colour.
+- **Agartha settings in the Mods menu.** Mods → Agartha → Config edits the client settings
+  (atmosphere particles, Agartha sky, biome fog, shader-pack fog, crossing effects, seam
+  window, leyline sparks) and, in a world, the server's debug setting. Shader-pack fog and
+  leyline sparks are new toggles.
+- Vael axes strip logs and scrape/wax-remove blocks, Vael hoes till soil, and Vael shovels
+  flatten dirt or extinguish campfires, like their vanilla counterparts.
+
+### Changed
+
+- **More, bigger, deeper, cascading hot springs.** Springs are larger (wider lobes, up to five
+  per pool), settle into rolling ground, and are deeper: pools 2–4 blocks deep (was 1–3) and
+  basins 4–6 (was 3–5), stepping down a block at a time from the shore. Most (70%) come in
+  clusters of up to three smaller satellite pools set just past the main pool's shore where the
+  ground falls away, each fed from the main pool by a stepped stream, so higher springs spill
+  down into lower ones. Neighbouring springs join up too: where another spring's pool lies
+  within about 26 blocks, the higher one spills into the lower. About half of all streams run
+  two blocks wide. Rims are grass, moss, or a mix of both, with mossy raised edges. Geysers are
+  placed first, so they keep their spots. Pool steam rises about three times as often, and open
+  spring water steams, bubbles and splashes around the player. In a test area (seed 12345, 4
+  regions) the Hot Springs held 69 main pools, 37 satellites and 72 streams (43 joining main
+  pools, 29 to satellites; 29 two blocks wide), against 39 streams before.
+- **Polar Maws are far rarer.** 1 chunk in 23,040 is a candidate in both dimensions (was 1 in
+  360 in the Overworld and 1 in 400 in Agartha), roughly one Maw for every 16 snowy biome
+  areas. Every crossing still arrives at Agartha's hub Maw, and the Polar Compass still finds
+  Maws generated at the old rates. With Maws this rare, the compass (4,096-block range) often
+  finds none nearby.
+- **The Maw crossing starts lower**: two blocks below the top of the return platform, in both
+  dimensions (it started three blocks above it).
+- **No fog in Maws.** The shaft stays clear; the Maw's fog only closes in during the crossing
+  itself.
+- Maws that open wide at the bottom show a seam window as wide as their opening.
+- **Deepwheat needs water.** Like wheat, Deepwheat Seeds plant only on farmland, and the crop
+  grows only on hydrated farmland (wild plants on grass: water within 4 blocks, or rain).
+- **Vril crystal glows brighter** (light level 12, was 4), and its top and bottom faces carry a
+  + of the vein, so the veins of stacked crystal link up.
+- Volcanoes hosted by Volcanic Beach and Volcanic Cliffs are now small cinder cones
+  (roughly 14–35 blocks in radius and 20–33 blocks tall before biome-edge shrinking).
+- Volcano-biome cones now vary much more: small cinder cones, mid-sized cones and giants up to
+  1.3× the old reference size, some broad and squat, some giants with wide calderas.
+
+### Fixed
+
+- No brown smudge around the Black Sun: the sky straight overhead was one flat brown colour;
+  the far shore now continues as land across the zenith, with every sky variant and graphics
+  preset.
+- Trees no longer grow into each other at biome edges (or among a leyline's extra trees): a
+  tree is skipped where another trunk already stands within 3 blocks.
+- Cloudcedar mist moss no longer generates resting on leaves or the forest floor, where it
+  looked like dropped clumps: hanging curtains (mist moss, catkins, coral fruit, blossom vines)
+  only hang where at least two blocks of open air stay below them.
+- **Wild Deepwheat, Dreamroot and Lanternfruit generate again.** None had been generating:
+  the crops refused grass and moss, and their light check failed during world generation,
+  before light exists. They now grow on grass, dirt, podzol, moss and farmland, and generate
+  in small patches of mixed ages, from young to ripe, under the canopy. In a test world, wild
+  Deepwheat went from none to about one plant per Verdant Canopy chunk. Planted crops still
+  need light to grow; on moist farmland Deepwheat ripens in about an hour.
+- Fully grown deepwheat drops deepwheat and 0–3 seeds (more with Fortune), like wheat;
+  unripe deepwheat drops one seed. Deepwheat items in existing worlds become harvested
+  deepwheat, which no longer plants.
+- Coconut clusters drop 1–3 coconuts.
+
+### Known issues
+
+- The Dreaming Expanse's floating islands can write blocks outside their chunk's write area
+  during generation ("setBlock in a far chunk" in the log). This predates 0.1.3.
+
+### Performance
+
+- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+- Caching climate noise by column reduced median biome-generation time per run from **4.93 to 2.93 seconds**. Skipping dry sections during fluid activation and distant leyline checks helped reduce feature time from **5.64 to 4.41 seconds**.
+- Large Duskwood crowns reuse chunk and block-state reads during foliage placement. The profiler showed no measurable speedup for Duskwood itself.
+
+## [0.1.2-pre-alpha] - 2026-12-03
+
+Laced forms for nearly every tree, a winged Vael chestplate, glowing enchanted Vael gear,
+rougher seabeds, ice floes, irregular hot springs, toxic swamp water, and a Maw window
+that shows more of the far sky. **Use a fresh world** to see the world generation
+changes: chunks that already exist are not regenerated.
+
+### Added
+
+- **More laced trees.** Frostpine, Bonewood, Crimson Maple, Moonbirch, Brinewood,
+  Sinterwood, Cloud Cedar, Galewood and Cinderthorn now have Vael- and Amber-laced forms.
+  So do the vanilla trees that grow in Agartha: oak, birch, spruce, jungle, acacia, dark
+  oak, mangrove, cherry and pale oak. Palms have a Vael-laced form and Dreambloom has an
+  Amber-laced form. Each set has a log, a wood, stripped forms of both, leaves and a
+  sapling. Logs glow at light 4 (Vael) or 6 (Amber), and leaves at 2 or 3. Laced trees grow
+  naturally: about 2 in 5 trees of these kinds are laced. The colour follows the biome
+  where the original laced trees do, and is otherwise split evenly. The saplings grow
+  laced trees.
+- **Laced blocks can be mined.** Every laced log, wood and leaf block, old and new, drops
+  itself when mined with Silk Touch. Without Silk Touch, logs and wood drop the unlaced
+  block, and leaves drop as their unlaced leaves do.
+- **Enchanted Vael gear glows.** Enchanted Vael tools and armour show glowing violet
+  laced veins in the inventory and, for armour, when worn.
+- **Winged Vael Chestplate.** Craft a Vael chestplate with an elytra, or combine them in an
+  anvil (chestplate left, elytra right, 5 levels). The new chestplate keeps the armour,
+  enchantments and damage of the Vael chestplate you used, and glides like an elytra.
+
+### Changed
+
+- **Hot spring pools are irregular and more common.** Pools have lobed, uneven shores and
+  deepen towards the middle. Each Hot Springs chunk now tries for a pool, instead of 1 chunk
+  in 4. In a test world, pools were about 5 times as common as before.
+- **Sadistic Swamp water is toxic.** Standing or swimming in water in the Sadistic Swamp
+  and Sadistic Swamp Hills poisons you. Creative and spectator players are unaffected.
+- **Icy seas freeze in floes.** The sea surface is a patchwork of ice and open water
+  instead of one sheet of ice.
+- **Ocean floors are rougher.** Seabeds have ridges, hollows and mounds. Their height grows with
+  depth, up to about 16 blocks in deep water, so shallow floors stay gentle.
+- **Vael ore is easy to find in Agartha.** Veins are larger (size 6 instead of 3), get four
+  placement attempts per chunk (up from three), and spread over Y 30–110 instead of
+  Y 45–93. Fewer veins are lost where they touch caves.
+- **Polar Maw placement.** Maws are just as rare in the Overworld (1 chunk in 360), but
+  only form in snowy and icy land biomes, including Snowy Taiga. In Agartha they form in
+  the Frostspire Ranges, 1 chunk in 400. Which chunks get one is decided by the world seed,
+  so the compass can find them before they generate. Gape-shaped Maws whose rim would be
+  open become a plain shaft instead of no Maw.
+- **The Polar Maw seam is a window.** Looking down at the seam, you see what you will see
+  after crossing: the view from the far Maw's return pad up its shaft to the sky, as if
+  through an opening. The far shaft's packed ice walls are lit like the shaft you stand
+  in, and the far sky shows day or night. It moves
+  with you as a real opening would. Only the lowest part of the far shaft is drawn, fading
+  into the sky, and the sky is widened like a wide-angle lens, so even from high above the
+  seam you see the Black Sun or the overworld sun and the sky around it, not just a small
+  patch of sky. Under Iris, the window renders after the shader pack finishes the frame;
+  the painting remains with the client option `seam_portal` (in `agartha-client.toml`)
+  turned off.
+- **The Black Sun sits 18° east of overhead** instead of straight overhead.
+- Agartha's custom skybox renders even when ShaderBlocks disables the vanilla skybox.
+  The skybox and Black Sun render after Iris composites the scene, so shader packs such
+  as Solas v3.9 no longer replace them.
+- **Maws no longer build the mirrored shaft section above the seam.** The window shows the
+  far Maw instead. Crustglass now floors the bottom layer around the seam. Maws generated
+  before this update keep their mirrored section.
+
+### Fixed
+
+- Sinterwood crust around hot springs had see-through gaps in its texture. It is now
+  fully opaque.
+
+### Performance
+
+- Full world-generation benchmark (3 seeds × 3 runs against vanilla Minecraft 26.1.2):
+  Agartha generates **37.26 chunks/s**, **87.9%** of vanilla's 42.37 chunks/s, above the
+  85% release gate. Per seed the ratio is 0.91, 0.80 and 0.90; seed 24680, where vanilla is
+  fastest, is still the weak spot. The slowest generation stage (noise) peaks at 17.47 ms
+  at the 95th percentile, under the 20 ms limit. The rougher seabeds and the new trees and
+  pools cost about 5% more noise time and 9% more feature time than 0.1.1.
+  [Benchmark history](docs/testing/Benchmark%20History.md)
+
+## [0.1.1-pre-alpha] - 2026-12-03
+
+Recipes that failed to load now work, the Polar Compass arrives, and the cave layers are
+rebalanced. **Use a fresh world:** cave biomes and Polar Maw positions change in newly
+generated chunks, and existing chunks are not regenerated.
+
+### Added
+
+- **Polar Compass.** Craft a compass surrounded by 4 packed ice and 4 snowballs. It points
+  to the nearest Polar Maw within 4,096 blocks, including Maws in chunks you have not
+  explored yet, and spins when none is that close. Inside Agartha it points to the Maw hub
+  you arrive at, your way home.
+- Recipes for all 66 wood and stripped wood blocks (4 logs make 3).
+- Vael ore blocks (for example, mined with Silk Touch) can be smelted or blasted into Vael
+  ingots.
+- **Agartha recipes appear in the recipe book.** Each recipe unlocks when you pick up one of
+  its key ingredients, as vanilla recipes do.
+- Source release tools: `compress_screenshots.py` (shrinks PNG screenshots below an upload
+  size limit), `feature_order.py` (checks biome feature order) and `sample_screenshots.py`,
+  which the README already described but the source release left out.
+
+### Changed
+
+- **Cave biomes are shared about evenly.** Under land, the Understory, Azure Caverns and the
+  Dreaming Deep each take about a third of the caves. The Understory fills the deep layer
+  (below about Y 52), Azure Caverns the high layer (about Y 56–92), and the Dreaming Deep
+  runs in connected pockets through both. Before, Azure Caverns took most of the cave space
+  and the Understory was rare.
+- **Polar Maw placement.** Maws are just as rare (1 chunk in 320), but which chunks get one
+  is now decided by the world seed, so the compass can find them before they generate.
+  Gape-shaped Maws whose rim would be open become a plain shaft instead of no Maw.
+- **Polar Maws follow the terrain in both dimensions.** Shaft walls follow the local
+  slope, and marker pillars extend down to lower ground.
+- **Polar Maws in Agartha are as common as in the overworld.** In the Frostspire Ranges a
+  chunk gets a Maw 1 time in 356, which gives the same number of Maws per area of suitable
+  terrain as overworld cold biomes.
+- **Laced trees are common where they grow.** About 2 in 5 trees are Vael- or Amber-laced
+  in the biomes that have them (and Vael-laced near leyline markers), instead of 1 in 50
+  (1 in 10 near markers). Where both kinds can grow, they split about evenly. Natural
+  tropical palms are Amber-laced 2 times in 5 too. Saplings are unchanged.
+- Old-growth spruce taiga is less common (about 2% of the surface instead of a large share
+  of the cold forest climate).
+- Each wood's sign is crafted from that wood's planks, and each wood's ladder needs one of
+  its planks in the middle. Before, every sign used oak planks and every ladder recipe was
+  the same as vanilla's, so only one of them could ever be crafted.
+- Updated Vael Robes textures.
+
+### Fixed
+
+- Vael tool, armour and raw Vael smelting recipes failed to load and could not be crafted.
+- Fog, sky and water colours now change when you go down into a cave biome. Before, they
+  kept the colours of the surface biome above until you moved sideways.
+- Plants no longer grow on top of Agartha trees and giant mushrooms, and bone/froglight
+  mushrooms no longer grow on other plants or under tree canopies. (The 0.1.0 changelog
+  listed these, but the 0.1.0 jar was built just before they were added.)
+- **Biome generation is deterministic.** Where two biomes claimed exactly the same climate,
+  the one you got depended on which chunks had generated before, so the same seed could
+  give different biomes. Each overlap now has one winner: Icy Seas, Woodland Edge and
+  Volcano win theirs, and native Agartha biomes win over vanilla ones elsewhere.
+- Vael ore and the other Agartha ores now generate in every biome of the dimension. The
+  vanilla-style biomes (for example badlands, desert, snowy slopes and stony peaks) had none.
+- Finding a Polar Maw with `/agartha find polar_maw` no longer logs "Unprimed heightmap"
+  errors.
+- The Agartha creative tab shows the Agartha logo. Before, its icon texture sat outside
+  the item texture atlas, so the tab showed the missing-texture pattern.
+
+### Performance
+
+- Full world-generation benchmark (3 seeds × 5 runs against vanilla Minecraft 26.1.2):
+  Agartha generates **37.95 chunks/s**, **85.5%** of vanilla's 44.41 chunks/s, just above
+  the 85% release gate. Per seed the ratio is 0.95, 0.83 and 0.87. Seed 24680, where
+  vanilla is fastest, is the weak spot. The slowest generation stage (noise) stays at
+  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/testing/Benchmark%20History.md)
+
+## [0.1.0-pre-alpha] - 2026-12-03
+
+First public release. Agartha is in Pre-Alpha: the dimension, its world generation
+and the way into it are playable. Magic, creatures, structures, quests and the story
+are not in yet (see the roadmap in the README).
+
+### Requirements
+
+- Minecraft 26.1.2 with NeoForge 26.1.2.129
+- Java 25
+- GeckoLib 5.5.2 for NeoForge (the Fabric build does not work)
+
+### Added
+
+**The Hollow Realm dimension**
+- A hollow tropical inner world beneath the polar ice, with its own terrain, caves,
+  oceans and sky.
+- 56 Agartha biomes across cold peaks, fog forests, jungles, shores, oceans, cliffs,
+  highlands, wetlands, volcanic regions and caves, including 12 Agartha versions of
+  vanilla biomes. The full list is in the README.
+- Climate-based biome selection. Ocean, coast and inland biomes are kept apart, so
+  shores ease from sea to land, and biomes blend gradually at their borders.
+- Three cave layers with their own biomes: Azure Caverns, the Dreaming Deep and the
+  Understory. Fog and atmosphere change as you descend into them.
+- Volcanoes with craters and lava flows, canyons, coastal cliffs, hot springs,
+  geysers, crystal deposits and floating Dreaming Expanse islands.
+- Agartha tree families and giant mushrooms (Dreamcap, Azurecap, Pearlcap and
+  bone/froglight mushrooms). Forests are mostly Agartha trees, with some vanilla
+  trees mixed in. Plants do not grow on top of Agartha trees or mushrooms, and the
+  bone/froglight mushrooms do not grow on other plants or under tree canopies.
+- Agartha stone, ores and flora.
+
+**Getting there: Polar Maws and the Threshold**
+- Rare Polar Maws in cold Overworld regions: a dim blue entrance and an open shaft
+  down to the world seam.
+- The Threshold crossing: the fall slows, mist and drifting light fill the view, and
+  you arrive at a mirrored Maw hub in the Frostspire Ranges.
+- An alternative way in or out by mining Crustglass at the seam (diamond-tier pickaxe
+  or better).
+- Elytra flight, leashed animals, tamed companions and mounts travel through with you.
+  Return trips are shorter after the first crossing.
+- The crossing respects reduced-motion settings.
+
+**Sky and atmosphere**
+- A fixed-position Black Sun sky that keeps the vanilla day/night light cycle.
+- Biome-specific fog, sky and water colours.
+
+**World rules**
+- Vanilla monsters do not spawn naturally in Agartha, including from spawners.
+  Passive wildlife still spawns, and commands and spawn eggs still work.
+- Vanilla structures such as villages do not generate in Agartha.
+
+**Commands** (cheats or operator required)
+- `/agartha tp` to travel to the dimension.
+- `/agartha find <biome>` to locate any Agartha biome, and `/agartha find polar_maw`
+  to locate a Maw in nearby explored Overworld terrain.
+- `/agartha debug ...` for surface, world-generation profiling and crossing tests.
+
+**Tools for testing**
+- Headless seed validation and a world-generation benchmark against vanilla
+  (`tools/validate_seed.sh`, `tools/benchmark_worldgen.sh`).
+- A screenshot script for vanilla, Complementary Reimagined and Distant Horizons
+  set-ups (`tools/sample_screenshots.py`).
+
+### Performance
+
+In the full headless benchmark, Agartha generated chunks at 94.3% of vanilla's
+median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds. Details are in
+[the benchmark history](docs/testing/Benchmark%20History.md).
+
+### Compatibility
+
+- Tested with Complementary Reimagined: glowing ores and waving foliage work. The
+  custom sky and lighting may not load correctly in other shaderpacks.
+- Tested with Distant Horizons, with and without Complementary Reimagined. No other
+  LOD mods are supported yet.
+
+### Known limitations
+
+- Not every combination of biome, cave, ocean and Maw has been checked in-game.
+- Multiplayer crossing is implemented but untested.
+- Performance and shader behaviour vary with hardware and modpack.
+- Textures, biome tuning, caves and tree types will still change. Vanilla-based
+  biomes may be reworked or replaced.
+- Updates may need a fresh world: chunks that already exist are not regenerated.
+
+[0.1.2-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.2-pre-alpha
+[0.1.1-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.1-pre-alpha
+[0.1.0-pre-alpha]: https://github.com/h3rzkrn4nk/MCAgartha/releases/tag/v0.1.0-pre-alpha

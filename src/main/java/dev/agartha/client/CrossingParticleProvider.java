@@ -26,6 +26,9 @@ public final class CrossingParticleProvider {
 
     private abstract static class CrossingParticle extends SimpleAnimatedParticle {
         private final int session = CrossingAnimation.particleSession();
+        /** Only particles born during a crossing end with it; the same runes spawned by rituals,
+         *  meditation and the Kindling burst (no crossing playing) live out their lifetime. */
+        private final boolean crossing = CrossingAnimation.isActive();
         private final ClientLevel sourceLevel;
 
         CrossingParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, float gravity) {
@@ -34,7 +37,7 @@ public final class CrossingParticleProvider {
         }
 
         @Override public void tick() {
-            if (!CrossingAnimation.shouldEmitParticles(session, sourceLevel)) {
+            if (crossing && !CrossingAnimation.shouldEmitParticles(session, sourceLevel)) {
                 remove();
                 return;
             }

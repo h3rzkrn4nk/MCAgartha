@@ -261,7 +261,10 @@ for n in flowers:
     put(A/'blockstates'/f'{n}.json',{'variants':{'':{'model':'agartha:block/'+n}}})
     put(A/'models/block'/f'{n}.json',{'parent':'minecraft:block/cross','render_type':'minecraft:cutout',
                                     'textures':{'cross':'agartha:block/'+aliases.get(n,n)}})
-    item(n,texture='block/'+aliases.get(n,n)); put(D/'loot_table/blocks'/f'{n}.json',self_loot(n,'dead_vael_roots' if n=='vael_laced_dead_vael_roots' else n)); registered[n]={'kind':'plant'}
+    item(n,texture='block/'+aliases.get(n,n))
+    if n != 'vael_laced_dead_vael_roots':
+        put(D/'loot_table/blocks'/f'{n}.json',self_loot(n))
+    registered[n]={'kind':'plant'}
 for n,t,tex in [('spiritwood_leaves_grove','oak_leaves','spiritwood_leaves_grove'),
                 ('great_tree_leaves_lanternfruit','oak_leaves','great_tree_leaves_lanternfruit'),
                 ('dreambloom_leaves_grove','oak_leaves','dreambloom_leaves_grove'),

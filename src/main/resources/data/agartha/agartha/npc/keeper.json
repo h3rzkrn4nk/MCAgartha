@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "npc.agartha.keeper"
+  },
+  "title": {
+    "translate": "npc.agartha.keeper.title"
+  },
+  "texture": "agartha:textures/entity/npc/keeper.png",
+  "dialogue": "agartha:keeper"
+}

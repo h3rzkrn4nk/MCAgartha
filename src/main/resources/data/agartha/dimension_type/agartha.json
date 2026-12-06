@@ -25,7 +25,7 @@
     "neoforge:custom_skybox": "agartha:radiant",
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "always",
-      "can_sleep": "never",
+      "can_sleep": "when_dark",
       "error_message": {
         "translate": "block.minecraft.bed.no_sleep"
       }

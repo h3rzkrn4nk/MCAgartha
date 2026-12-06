@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "agartha:block/offering_bowl"
+    },
+    "filled=true": {
+      "model": "agartha:block/offering_bowl"
+    }
+  }
+}

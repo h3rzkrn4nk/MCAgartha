@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/three_flames",
+  "display": {
+    "icon": {
+      "id": "agartha:spirit_skiff"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.spirit_skiff.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.spirit_skiff.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "received": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "skiff_received"
+      }
+    }
+  }
+}

@@ -157,8 +157,9 @@ class BiomeDefinitionTest {
     @Test void biomeTagsOnlyNameExistingBiomes() throws IOException {
         Path tags = BiomeTestData.DATA.resolve("tags/worldgen/biome");
         List<String> problems = new ArrayList<>();
-        try (Stream<Path> files = Files.list(tags)) {
-            for (Path file : files.toList()) {
+        // Includes the has_structure/ tags one folder down.
+        try (Stream<Path> files = Files.walk(tags)) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                 for (JsonElement value : BiomeTestData.read(file).getAsJsonArray("values")) {
                     String id = value.isJsonObject() ? value.getAsJsonObject().get("id").getAsString() : value.getAsString();
                     if (id.startsWith("#")) continue;

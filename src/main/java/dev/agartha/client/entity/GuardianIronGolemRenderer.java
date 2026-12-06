@@ -1,0 +1,101 @@
+package dev.agartha.client.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.agartha.Agartha;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.IronGolemRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** Guardian textures use a motionless golem mesh without vanilla animation or damage layers. */
+final class GuardianIronGolemRenderer extends IronGolemRenderer {
+    private static final String PHASE_MARKER = "agartha_guardian_phase:";
+    private static final Identifier VANILLA_TEXTURE = Identifier.withDefaultNamespace(
+            "textures/entity/iron_golem/iron_golem.png");
+
+    static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM,
+                GuardianIronGolemRenderer::new);
+    }
+
+    private static final class State extends IronGolemRenderState {
+        int guardianPhase;
+    }
+
+    GuardianIronGolemRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        addLayer(new EmissiveLayer(this));
+    }
+
+    @Override
+    public IronGolemRenderState createRenderState() { return new State(); }
+
+    @Override
+    public void extractRenderState(IronGolem entity, IronGolemRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        if(state instanceof State guardianState) {
+            guardianState.guardianPhase=phaseFromName(entity.getCustomName()==null ? "" : entity.getCustomName().getString());
+            if(guardianState.guardianPhase>0) {
+                guardianState.hasRedOverlay=false;
+                state.walkAnimationSpeed=0;
+                state.walkAnimationPos=0;
+                state.attackTicksRemaining=0;
+                state.offerFlowerTick=0;
+                state.yRot=0;
+                state.xRot=0;
+                state.deathTime=0;
+                state.crackiness=net.minecraft.world.entity.Crackiness.Level.NONE;
+                state.flowerBlock.clear();
+            }
+        }
+    }
+
+    @Override
+    protected void setupRotations(IronGolemRenderState state,PoseStack poses,float bodyRot,float scale) {
+        if(state instanceof State guardianState && guardianState.guardianPhase>0) {
+            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180-bodyRot));
+        } else super.setupRotations(state,poses,bodyRot,scale);
+    }
+
+    @Override
+    public Identifier getTextureLocation(IronGolemRenderState state) {
+        return state instanceof State guardianState && guardianState.guardianPhase>0
+                ? texture(guardianState.guardianPhase,false) : VANILLA_TEXTURE;
+    }
+
+    static int phaseFromName(String name) {
+        if(!name.startsWith(PHASE_MARKER)) return 0;
+        try {
+            int phase=Integer.parseInt(name.substring(PHASE_MARKER.length()));
+            return phase>=1 && phase<=4 ? phase : 0;
+        } catch(NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    private static Identifier texture(int phase,boolean emissive) {
+        return Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"textures/entity/boss/guardian_phase"
+                +phase+(emissive ? "_emissive" : "")+".png");
+    }
+
+    private static final class EmissiveLayer extends RenderLayer<IronGolemRenderState,
+            net.minecraft.client.model.animal.golem.IronGolemModel> {
+        EmissiveLayer(GuardianIronGolemRenderer renderer) { super(renderer); }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
+                IronGolemRenderState state, float yRot, float xRot) {
+                if(!(state instanceof State guardianState) || guardianState.guardianPhase==0 || state.isInvisible
+                    || !dev.agartha.client.dream.DreamClient.visualEffectsEnabled()) return;
+            collector.order(1).submitModel(getParentModel(),state,poseStack,
+                    RenderTypes.eyes(texture(guardianState.guardianPhase,true)),0xF000F0,
+                    LivingEntityRenderer.getOverlayCoords(state,0F),-1,null,state.outlineColor,null);
+        }
+    }
+}

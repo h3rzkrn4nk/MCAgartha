@@ -7,3 +7,4 @@ __pycache__/
 .kilo/
 .codex/
 dev/asset-generators/preview/
+.DS_Store

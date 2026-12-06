@@ -4,7 +4,27 @@
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "agartha:vril_crystal" }
+        {
+          "type": "minecraft:item",
+          "name": "agartha:vril_crystal",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "agartha:vril_crystal",
+              "properties": ["charge"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "agartha:vril_crystal",
+                    "properties": { "charge": "4" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
   ]

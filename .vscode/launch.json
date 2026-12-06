@@ -12,11 +12,11 @@
       "projectName": "agartha",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/clientRunProgramArgs.txt"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/clientRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/clientRunVmArgs.txt",
-        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/bin/main"
       ],
       "cwd": "${workspaceFolder}/run",
       "env": {},
@@ -34,11 +34,11 @@
       "projectName": "agartha",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/dataRunProgramArgs.txt"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/dataRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/dataRunVmArgs.txt",
-        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/bin/main"
       ],
       "cwd": "${workspaceFolder}/run",
       "env": {},
@@ -56,11 +56,11 @@
       "projectName": "agartha",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/serverRunProgramArgs.txt"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/serverRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@/home/lucas/MCArgatha/MCAgartha/build/moddev/serverRunVmArgs.txt",
-        "-Dfml.modFolders\u003dagartha%%/home/lucas/MCArgatha/MCAgartha/bin/main"
+        "@/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/build/moddev/serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dagartha%%/Users/lucas/Downloads/MCAgarthaDEV/MCAgarthaDev/bin/main"
       ],
       "cwd": "${workspaceFolder}/run",
       "env": {},

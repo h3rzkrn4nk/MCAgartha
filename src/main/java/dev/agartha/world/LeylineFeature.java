@@ -1,6 +1,7 @@
 package dev.agartha.world;
 
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -16,11 +17,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * Leylines on the surface (see {@link Leylines}): along a line, glowing flora grows thicker
  * (Vril crystal is placed later, by {@link LeylineOvergrowthFeature}, once vegetation stands);
  * at a node, a standing-stone ring rises around a Vril well rimmed with sun inlays, the only
- * place sun inlays generate. Runs once per
+ * place sun inlays generate, with a dormant Wayshrine beside the well (the Kindling ritual
+ * relights it). Runs once per
  * chunk; writes stay within one block of the chunk except the ring, which stays within 8.
  */
 public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     private static final int RING_RADIUS = 7;
+    /** Blocks east of the node centre where the ring's Wayshrine stands. */
+    static final int SHRINE_OFFSET = 3;
 
     public LeylineFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -75,7 +79,16 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     /** Standing stones in a ring around a small Vril well: a crystal spire in a shallow pool. */
     private static boolean ring(WorldGenLevel level, RandomSource random, int cx, int cz) {
         BlockPos centre = surface(level, cx, cz);
-        if (centre == null) return false;
+        if (centre == null) {
+            // On water or an odd top block: build the well and shrine on a raised footing at
+            // the surface instead, so every node still gets its shrine.
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, cx, cz);
+            if (y <= level.getMinY() + 1 || y >= level.getMaxY() - 8) return false;
+            centre = new BlockPos(cx, y, cz);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                if (dx * dx + dz * dz <= 5) foundation(level, centre.offset(dx, -1, dz), Blocks.CALCITE.defaultBlockState());
+            }
+        }
         int stones = 8;
         double phase = random.nextDouble() * Math.PI;
         for (int i = 0; i < stones; i++) {
@@ -107,6 +120,71 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         }
         level.setBlock(floor, Blocks.CALCITE.defaultBlockState(), 2);
         for (int y = 0; y < 4; y++) level.setBlock(centre.above(y), AgarthaBlocks.VRIL_CRYSTAL.get().defaultBlockState(), 2);
+        // A dormant Wayshrine beside the well: close enough that the well's crystal spire
+        // counts toward a Kindling circle (Ritual.RADIUS) around a bowl set on the shrine.
+        shrine(level, centre.offset(SHRINE_OFFSET, 0, 0));
         return true;
+    }
+
+    /**
+     * The node's Wayshrine at {@code pos}, level with the well, on a small terrace that always
+     * holds it: the 3x3 around it (outside the well) is cut back to open air for four blocks
+     * and given solid footing. {@link LeylineOvergrowthFeature} sets it again after vegetation
+     * ({@link #restoreShrine}), and vegetation keeps clear of it ({@link LeylineGrowth#nearShrine}).
+     */
+    private static void shrine(WorldGenLevel level, BlockPos pos) {
+        BlockPos node = pos.offset(-SHRINE_OFFSET, 0, 0);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos p = pos.offset(dx, 0, dz);
+            int wx = p.getX() - node.getX(), wz = p.getZ() - node.getZ();
+            if (wx * wx + wz * wz <= 5) continue; // the well and its rim
+            for (int y = 0; y <= 3; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
+            foundation(level, p.below(), Blocks.DIRT.defaultBlockState());
+        }
+        level.setBlock(pos, AgarthaMagic.WAYSHRINE.get().defaultBlockState(), 2);
+    }
+
+    /** Fills {@code pos} and the gap under it (air, fluid, plants) with {@code fill}, up to 24
+     *  blocks deep, so what stands on it has solid ground. Solid blocks are kept. */
+    private static void foundation(WorldGenLevel level, BlockPos pos, BlockState fill) {
+        BlockPos.MutableBlockPos p = pos.mutable();
+        for (int i = 0; i < 24 && p.getY() > level.getMinY(); i++, p.move(0, -1, 0)) {
+            BlockState state = level.getBlockState(p);
+            if (state.isSolidRender() && state.getFluidState().isEmpty()) return;
+            level.setBlock(p, fill, 2);
+        }
+    }
+
+    /**
+     * Sets the node's Wayshrine again if anything replaced it, once vegetation has grown, for
+     * the node whose shrine column lies in the chunk at ({@code x0}, {@code z0}). Its height is
+     * read from the well's crystal spire (the shrine stands level with the spire's base).
+     */
+    static boolean restoreShrine(WorldGenLevel level, Leylines lines, int x0, int z0) {
+        Leylines.Node node = lines.nodeNear(x0 + 8 - SHRINE_OFFSET, z0 + 8, 11.3);
+        if (node == null) return false;
+        int nx = (int) Math.floor(node.x()), nz = (int) Math.floor(node.z());
+        int sx = nx + SHRINE_OFFSET;
+        if (sx < x0 || sx >= x0 + 16 || nz < z0 || nz >= z0 + 16) return false;
+        BlockState crystal = AgarthaBlocks.VRIL_CRYSTAL.get().defaultBlockState();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(nx, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, nx, nz), nz);
+        while (p.getY() > level.getMinY() && !level.getBlockState(p).is(crystal.getBlock())) p.move(0, -1, 0);
+        if (p.getY() <= level.getMinY()) return false; // no well here: the ring never generated
+        while (level.getBlockState(p.below()).is(crystal.getBlock())) p.move(0, -1, 0);
+        BlockPos pos = new BlockPos(sx, p.getY(), nz);
+        boolean changed = false;
+        if (!level.getBlockState(pos).is(AgarthaMagic.WAYSHRINE.get())) {
+            level.setBlock(pos, AgarthaMagic.WAYSHRINE.get().defaultBlockState(), 2);
+            changed = true;
+        }
+        // Room on top for the Offering Bowl and the player.
+        for (int y = 1; y <= 2; y++) {
+            if (!level.getBlockState(pos.above(y)).isAir()) {
+                level.setBlock(pos.above(y), Blocks.AIR.defaultBlockState(), 2);
+                changed = true;
+            }
+        }
+        foundation(level, pos.below(), Blocks.DIRT.defaultBlockState());
+        return changed;
     }
 }

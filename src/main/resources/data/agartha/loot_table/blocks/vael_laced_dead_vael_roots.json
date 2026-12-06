@@ -29,8 +29,8 @@
               ]
             },
             {
-              "type": "minecraft:item",
-              "name": "agartha:dead_vael_roots"
+              "type": "minecraft:loot_table",
+              "value": "agartha:blocks/dead_vael_roots"
             }
           ]
         }

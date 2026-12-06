@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#agartha:hollowbone_biomes",
+  "spawners": [
+    {
+      "type": "agartha:hollowed",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 45
+    }
+  ]
+}

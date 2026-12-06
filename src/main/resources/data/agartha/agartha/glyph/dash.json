@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 1,
+  "cost": 8,
+  "magnitude": 1.3,
+  "cooldown": 30,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_air"
+}

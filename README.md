@@ -15,11 +15,11 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current version: **1.0.2.3-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
-Agartha is playable as a Pre-Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
+Agartha is playable as an Alpha world-generation and traversal project. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -35,17 +35,27 @@ Current implementation:
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
+- Vril magic prototype (since the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
+  wheel (`C`), eight glyphs, the Keeper and Hollow Paths, attunement, the Kindling ritual at leyline-node
+  Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [design document](docs/general/Agartha%20Design%20Document.md#6-vril-magic)
+  and the [magic system guide](docs/magic/Vril%20Magic%20System.md).
+- Content prototype (alpha-0.2.2-dev, being playtested): chapter 3 "The Keepers" with Elder Ilsa and a
+  journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
+  Wayfarer Path, the Spirit Skiff and the Vril Steed.
+- Unreleased [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md): sleep-triggered
+  Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold. Functional core
+  mechanics with **placeholder arenas/assets**; in-game acceptance remains pending.
 
 Current limitations:
 
 - In-game verification of all biome, cave, ocean, and Maw combinations is incomplete
 - Multiplayer support exists for individual crossing but completely untested, not a priority yet
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
-- Pre-Alpha saves and worlds may require fresh generation after updates
+- Alpha saves and worlds may require fresh generation after updates
 
-Subject to change in pre-alpha:
+Subject to change:
 
-- Textures
+- Textures (most will get changed as they are placeholder/reference for now)
 - Biome/worldgen/cave finetuning
 - Tree types
 - Vanilla Biomes fleshing out worldgen may or may not stay/get replaced/customized
@@ -62,27 +72,40 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 - 8 to 10 structure types, 6 core NPCs, 3 bosses, three endings, and 30 to 40 spell glyphs at launch
 - Spirit Skiffs, Lantern Drifters, Steeds, Rune-Carpets, a Great Sky-Whale, and Rising Stairs
 - Vael Ore gear, Lanternfruit farming and more Deepwheat recipes, crafting, ritual items, lore tablets, and faction reputation
-- Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, and documentation
+- Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, documentation, and translation
 
 ## Development roadmap
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
-| 2. Vertical slice | Sky, Maws, attunement, and three playable biomes | Done |
+| 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
 | 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | In progress |
-| 4. Magic prototype | Glyph UI, two Paths, one ritual, corruption stage one, and solo balance | Planned |
+| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, in-game playtest and solo balance pending |
 | 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Planned |
 | 6. Magic implementation | Remaining magic and progression, multiplayer, and balance | Planned |
 | 7. Structures | Planned structures, loot, and biome landmarks | Planned |
-| 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings | Planned |
-| 9. Release polish | Audio, balance, performance, textures, compatibility, modpacks, and documentation | Planned |
+| 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings, replacing/reworking placeholder text from phase 5 | Planned |
+| 9. Release polish | Audio, balance, performance, replacing/reworking textures, compatibility, modpacks, documentation, and translations | Planned |
+
+[Documentation](docs/README.md) · [TODO](docs/planning/TODO.md) · [Planned content](docs/structures/PLANNED.md) · [Ideas](docs/planning/IDEAS.md) · [Lore](docs/story/LORE.md) · [Issues](docs/planning/ISSUES.md)
 
 ## Version numbering
 
 - Minecraft 26.1.2 is the current target.
-- Pre-1.0 releases use `0.x.y` (with an optional fourth build number, as in `0.1.3.0`); jar filenames include the Minecraft version.
-- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype; Beta spans magic completion through narrative completion; 1.0 follows release polish.
+- Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
+- Alpha private builds start at `1.0.2.3-alpha-p`;  public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
+- Public pre-release snapshots use `-prs`, for example `1.0.2.3-alpha-prs`.
+- General-purpose snapshots use `-s`, for example `1.0.2.3-alpha-s`.
+- Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
+- Full development starts at `3.0.0.1-full-d`; the first full release is `3.0.0.0-full-r`.
+- Channels: `p` for private builds, `d` for public GitHub development, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
+- `p` builds remain private; `d` builds go to public GitHub only; `prs` and `r` go to public GitHub for source/release plus Modrinth/CurseForge; `s` builds are general public or private snapshots and may be distributed when appropriate.
+- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype and ends after its release gates; Beta spans magic completion through narrative completion; full release follows final polish.
+- Jar filenames include the Minecraft version and complete build identifier.
+- Version cutover occurred on 2026-12-06 with `1.0.0.1-alpha-d`. Historical `alpha-0.2.x-dev` names remain archival.
+- Old `Alpha 0.2.3.x` maps to `1.0.y.z-alpha-d/r`; old `Alpha 0.2.4.x` maps to `1.1.y.z-alpha-d/r`; in general, old `0.2.N.x` maps to `1.(N-3).y.z-alpha-d/r`.
+- A release snapshot may omit private development builds or skip private patch/build numbers while preserving milestone parity. It freezes one private source/build state for the public repository and should record the private commit/build identifier in its release notes or jar metadata.
 - Later Minecraft releases use `port/<mc-version>` branches.
 
 ## Explore Agartha
@@ -121,7 +144,7 @@ Lines of pooled Vril cross Agartha between seed-chosen nodes, about one every 4,
 - The air over a line is clear: biome fog and atmosphere particles fade out there.
 - Dead Vael Roots under a line, down into the Understory, are laced.
 
-Leylines are planned to drive Vril regeneration, rituals and the Polar Compass hum as the magic systems arrive.
+Each node also holds a Wayshrine, the centre of the Vril magic prototype; leylines strengthen the Power modifier and rituals. The Polar Compass hum is still planned.
 
 ### Food and farming
 
@@ -148,7 +171,7 @@ The public crossing supports reduced-motion settings and multiplayer. Players cr
 
 ## Performance
 
-Agartha is in Pre-Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
+Agartha is in Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
 There will be additional optimization work done before the full release, this section is just to prevent excessive performance degradation.
 The benchmark history records full acceptance runs for releases and development builds.
 
@@ -162,7 +185,7 @@ Pre-Alpha 0.1.3 generated a median of **38.95 chunks/s** across 15 Agartha runs,
 | `24680` | 43.83 | 47.39 | 92.5% |
 | `37015` | 38.95 | 41.81 | 93.2% |
 
-Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -173,7 +196,7 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 - Use the vanilla renderer for baseline testing. Sodium and the optional extras can be added with `-PwithExtras=true`, but the full LOD stack is a separate test setup.
 - LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has not started yet.
 - Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
-- Full acceptance runs are recorded in [the benchmark history](docs/Benchmark%20History.md).
+- Full acceptance runs are recorded in [the benchmark history](docs/testing/Benchmark%20History.md).
 - Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
 
 ## Shaderpacks
@@ -210,7 +233,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-0.1.3.0-pre-alpha.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-1.0.2.3-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
@@ -229,7 +252,7 @@ No other LOD mod support is implemented or tested yet.
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
-`alpha` holds unreleased Alpha content (the Vril magic prototype) on top of `main`; it is not part of a release yet.
+`alpha` holds Alpha content (the Vril magic prototype) on top of `main`; its builds use `1.0.0.x-alpha-d` and are published only as GitHub pre-releases.
 
 ## Contributing
 

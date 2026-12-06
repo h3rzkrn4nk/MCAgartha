@@ -1,0 +1,225 @@
+{
+  "template": "agartha:dream/guardian",
+  "size": [
+    49,
+    34,
+    49
+  ],
+  "placeholder": true,
+  "spawn": {
+    "pos": [
+      24.5,
+      11,
+      3.5
+    ],
+    "yaw": 0
+  },
+  "staging": {
+    "box": [
+      22,
+      11,
+      1,
+      26,
+      13,
+      5
+    ],
+    "bridge": [
+      23,
+      10,
+      6,
+      25,
+      10,
+      9
+    ]
+  },
+  "center": [
+    24.5,
+    11,
+    24.5
+  ],
+  "guardian_spawn": [
+    24.5,
+    11,
+    24.5
+  ],
+  "anchors": [
+    {
+      "id": "anchor_0",
+      "pos": [
+        24.5,
+        11,
+        36.5
+      ]
+    },
+    {
+      "id": "anchor_1",
+      "pos": [
+        14.5,
+        11,
+        18.5
+      ]
+    },
+    {
+      "id": "anchor_2",
+      "pos": [
+        34.5,
+        11,
+        18.5
+      ]
+    }
+  ],
+  "rings": [
+    {
+      "id": "outer",
+      "radius": 14
+    },
+    {
+      "id": "middle",
+      "radius": 10
+    },
+    {
+      "id": "inner",
+      "radius": 6
+    },
+    {
+      "id": "core",
+      "radius": 2
+    }
+  ],
+  "contraction": {
+    "from_radius": 14,
+    "to_radius": 6,
+    "min_radius": 6
+  },
+  "temporary_platform_slots": [
+    {
+      "id": "slot_0",
+      "box": [
+        42,
+        12,
+        23,
+        44,
+        12,
+        25
+      ]
+    },
+    {
+      "id": "slot_1",
+      "box": [
+        36,
+        14,
+        36,
+        38,
+        14,
+        38
+      ]
+    },
+    {
+      "id": "slot_2",
+      "box": [
+        23,
+        16,
+        42,
+        25,
+        16,
+        44
+      ]
+    },
+    {
+      "id": "slot_3",
+      "box": [
+        9,
+        12,
+        36,
+        11,
+        12,
+        38
+      ]
+    },
+    {
+      "id": "slot_4",
+      "box": [
+        4,
+        14,
+        23,
+        6,
+        14,
+        25
+      ]
+    },
+    {
+      "id": "slot_5",
+      "box": [
+        9,
+        16,
+        9,
+        11,
+        16,
+        11
+      ]
+    },
+    {
+      "id": "slot_6",
+      "box": [
+        22,
+        12,
+        4,
+        24,
+        12,
+        6
+      ]
+    },
+    {
+      "id": "slot_7",
+      "box": [
+        36,
+        14,
+        9,
+        38,
+        14,
+        11
+      ]
+    }
+  ],
+  "current_zones": [
+    {
+      "id": "current_0",
+      "anchor": "anchor_0",
+      "radius": 6
+    },
+    {
+      "id": "current_1",
+      "anchor": "anchor_1",
+      "radius": 6
+    },
+    {
+      "id": "current_2",
+      "anchor": "anchor_2",
+      "radius": 6
+    }
+  ],
+  "return_aperture": {
+    "center": [
+      24.5,
+      30,
+      24.5
+    ],
+    "radius": 6
+  },
+  "failure": {
+    "void_plane_y": 2,
+    "bounds": [
+      -4,
+      0,
+      -4,
+      52,
+      33,
+      52
+    ]
+  },
+  "phases": [
+    "astral_trials",
+    "guardian_forms",
+    "collapsing_threshold"
+  ]
+}

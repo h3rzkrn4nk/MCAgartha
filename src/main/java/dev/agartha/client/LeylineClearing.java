@@ -11,13 +11,22 @@ public final class LeylineClearing {
     /** Strength from which the air starts to clear, and from which it is fully clear. */
     private static final float START = 0.08F, FULL = 0.3F;
     private static float target, current;
+    /** The last server-sent leyline strength under the player, unsmoothed. */
+    private static float strength;
     private static long lastFrame = -1L;
 
     private LeylineClearing() {}
 
     public static void onPayload(LeylineStatePayload payload) {
         float s = payload.strength();
+        strength = s;
         target = Math.clamp((s - START) / (FULL - START), 0.0F, 1.0F);
+    }
+
+    /** The leyline field under the player (0..1) as the server last sent it. Wayshrines stand on
+     *  nodes, so this also covers their field. */
+    public static float strength() {
+        return Minecraft.getInstance().level == null ? 0F : strength;
     }
 
     /** 0 away from leylines, 1 on one; eased per frame. */

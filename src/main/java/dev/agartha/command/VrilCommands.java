@@ -1,0 +1,173 @@
+package dev.agartha.command;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.agartha.vril.Glyph;
+import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilBalance;
+import dev.agartha.vril.VrilData;
+import dev.agartha.vril.VrilEvents;
+import dev.agartha.vril.VrilField;
+import dev.agartha.vril.VrilPath;
+import dev.agartha.vril.VrilRegistries;
+import dev.agartha.world.Leylines;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * {@code /agartha vril ...}: inspect and set the executing player's Vril state for testing and
+ * balance passes (game-master permission, inherited from {@code /agartha}).
+ */
+final class VrilCommands {
+    private VrilCommands() {
+    }
+
+    static LiteralArgumentBuilder<CommandSourceStack> node() {
+        return Commands.literal("vril")
+                .then(Commands.literal("info").executes(c -> info(c.getSource())))
+                .then(Commands.literal("reset").executes(c -> reset(c.getSource())))
+                .then(Commands.literal("fill").executes(c -> fill(c.getSource())))
+                .then(Commands.literal("corruption")
+                        .then(Commands.argument("percent", IntegerArgumentType.integer(0, MAX_CORRUPTION_PERCENT))
+                                .executes(c -> corruption(c.getSource(), IntegerArgumentType.getInteger(c, "percent")))))
+                .then(Commands.literal("attunement")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 1000))
+                                .executes(c -> attunement(c.getSource(), IntegerArgumentType.getInteger(c, "value")))))
+                .then(pathNodes(Commands.literal("awaken"), false))
+                .then(pathNodes(Commands.literal("tier"), true))
+                .then(Commands.literal("learn_all").executes(c -> learnAll(c.getSource())))
+                .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())));
+    }
+
+    /** One sub-command per awakenable Path: {@code awaken <path>} or {@code tier <path> <tier>}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> pathNodes(LiteralArgumentBuilder<CommandSourceStack> node,
+            boolean withTier) {
+        for (VrilPath path : VrilPath.AWAKENABLE) {
+            LiteralArgumentBuilder<CommandSourceStack> sub = Commands.literal(path.getSerializedName());
+            if (withTier) {
+                sub.then(Commands.argument("tier", IntegerArgumentType.integer(0, VrilBalance.MAX_TIER))
+                        .executes(c -> tier(c.getSource(), path, IntegerArgumentType.getInteger(c, "tier"))));
+            } else {
+                sub.executes(c -> awaken(c.getSource(), path));
+            }
+            node.then(sub);
+        }
+        return node;
+    }
+
+    private static int info(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData d = Spells.data(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.info",
+                VrilBalance.formatVril(d.vril()), VrilBalance.formatVril(d.maxVril()), d.availableAttunement(), d.widenings(),
+                d.tier(VrilPath.KEEPER), d.tier(VrilPath.HOLLOW), d.tier(VrilPath.WAYFARER),
+                Math.round(d.corruption() * 100F) + "%", d.stage(),
+                d.glyphs().size(), d.visitedNodeCount(), d.kindlings(), d.kindledShrineCount(),
+                d.prepared().isEmpty() ? Component.literal("-") : Spells.spellName(d.prepared())), false);
+        return 1;
+    }
+
+    private static int reset(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).reset();
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.reset"), true);
+        return 1;
+    }
+
+    private static int fill(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData d = Spells.data(player);
+        d.setVril(d.maxVril());
+        d.clearCooldowns();
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.fill"), true);
+        return 1;
+    }
+
+    /** Highest corruption the command sets, in percent: the prototype's cap, just below stage two. */
+    private static final int MAX_CORRUPTION_PERCENT = (int) Math.floor(VrilBalance.CORRUPTION_CAP * 100F);
+
+    private static int corruption(CommandSourceStack source, int percent) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData data = Spells.data(player);
+        data.setCorruption(percent / 100F);
+        // Apply the stage's effect now rather than at the next once-a-second upkeep.
+        VrilEvents.updateCorruptionEffect(player, data);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.corruption", percent), true);
+        return 1;
+    }
+
+    private static int attunement(CommandSourceStack source, int value) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setAvailableAttunement(value);
+        Spells.grantUnlocked(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.attunement", value), true);
+        return 1;
+    }
+
+    private static int awaken(CommandSourceStack source, VrilPath path) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.awaken(player, path);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.awaken", path.getSerializedName()), true);
+        return 1;
+    }
+
+    /** Sets a Path's tier directly (0 puts it back to sleep), without paying for it. */
+    private static int tier(CommandSourceStack source, VrilPath path, int tier) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setTier(path, tier);
+        Spells.grantUnlocked(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.tier", path.getSerializedName(), tier), true);
+        return 1;
+    }
+
+    /** Where the nearest leyline node (stone ring, Vril well and Wayshrine) is, for playtesting. */
+    private static int nearestNode(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = player.level();
+        if (!level.dimension().equals(VrilField.AGARTHA)) {
+            source.sendFailure(Component.translatable("commands.agartha.vril.node.not_agartha"));
+            return 0;
+        }
+        Leylines lines = Leylines.forSeed(level.getSeed());
+        int cx = Math.floorDiv(player.getBlockX(), Leylines.CELL), cz = Math.floorDiv(player.getBlockZ(), Leylines.CELL);
+        Leylines.Node best = null;
+        double bestDistance = Double.MAX_VALUE;
+        // Every grid cell holds one node, so the nearest lies in this cell or one beside it.
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Leylines.Node n = lines.node(cx + dx, cz + dz);
+                double d = Math.hypot(player.getX() - n.x(), player.getZ() - n.z());
+                if (d < bestDistance) {
+                    bestDistance = d;
+                    best = n;
+                }
+            }
+        }
+        int x = (int) Math.floor(best.x()), z = (int) Math.floor(best.z()), distance = (int) Math.round(bestDistance);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.node", x, z, distance), false);
+        return 1;
+    }
+
+    private static int learnAll(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData d = Spells.data(player);
+        int count = 0;
+        for (Holder.Reference<Glyph> holder : player.level().registryAccess()
+                .lookupOrThrow(VrilRegistries.GLYPH).listElements().toList()) {
+            if (d.learn(holder.key().identifier())) count++;
+        }
+        Spells.sync(player);
+        int learned = count;
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.learn_all", learned), true);
+        return learned;
+    }
+}

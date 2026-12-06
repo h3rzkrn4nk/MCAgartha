@@ -1,0 +1,172 @@
+{
+  "template": "agartha:dream/water",
+  "size": [
+    25,
+    42,
+    56
+  ],
+  "placeholder": true,
+  "spawn": {
+    "pos": [
+      12.5,
+      39,
+      3.5
+    ],
+    "yaw": 0
+  },
+  "surface_y": 38,
+  "rear": {
+    "box": [
+      1,
+      26,
+      1,
+      23,
+      41,
+      6
+    ],
+    "kind": "water_wall"
+  },
+  "zones": [
+    {
+      "id": "surface_swim",
+      "box": [
+        1,
+        30,
+        6,
+        23,
+        38,
+        21
+      ],
+      "current": [
+        0,
+        0,
+        -0.02
+      ]
+    },
+    {
+      "id": "forced_descent",
+      "box": [
+        1,
+        4,
+        22,
+        23,
+        38,
+        34
+      ],
+      "current": [
+        0,
+        -0.05,
+        0.01
+      ],
+      "forced": true
+    },
+    {
+      "id": "deep_release",
+      "box": [
+        1,
+        2,
+        35,
+        23,
+        12,
+        40
+      ]
+    },
+    {
+      "id": "ascent",
+      "box": [
+        9,
+        2,
+        41,
+        15,
+        38,
+        47
+      ],
+      "current": [
+        0,
+        0.08,
+        0
+      ]
+    }
+  ],
+  "light": {
+    "start": [
+      12.5,
+      40,
+      52.5
+    ],
+    "retreat_per_second": 0.9
+  },
+  "silhouettes": [
+    {
+      "pos": [
+        4.5,
+        4,
+        26.5
+      ]
+    },
+    {
+      "pos": [
+        20.5,
+        4,
+        30.5
+      ]
+    },
+    {
+      "pos": [
+        8.5,
+        4,
+        36.5
+      ]
+    },
+    {
+      "pos": [
+        17.5,
+        4,
+        38.5
+      ]
+    }
+  ],
+  "gaze": {
+    "pitch_down_degrees": 50
+  },
+  "goal": {
+    "box": [
+      9,
+      37,
+      41,
+      15,
+      40,
+      47
+    ]
+  },
+  "failure": {
+    "bounds": [
+      0,
+      0,
+      -1,
+      25,
+      42,
+      56
+    ],
+    "reasons": [
+      "looked_down",
+      "stopped_swimming",
+      "attacked_silhouette"
+    ]
+  },
+  "intro": {
+    "camera_track": [
+      "shore_recedes",
+      "foothold_sinks",
+      "wall_rises"
+    ],
+    "safe_volume": [
+      10,
+      38,
+      2,
+      14,
+      40,
+      5
+    ]
+  }
+}

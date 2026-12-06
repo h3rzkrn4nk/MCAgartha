@@ -1,0 +1,232 @@
+package dev.agartha.vril;
+
+import dev.agartha.registry.AgarthaMagic;
+import dev.agartha.registry.AgarthaParticles;
+import dev.agartha.world.Leylines;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * Per-player Vril upkeep on the server: regeneration (faster inside a kindled Wayshrine's pocket;
+ * leylines don't refill Vril), first visits to leyline nodes (which teach Power), the corruption
+ * stage-one effect, and shrine meditation.
+ */
+public final class VrilEvents {
+    private static final int INTERVAL = 20;
+    /** How far a crouching meditator may be from the shrine's centre, in blocks. */
+    private static final double MEDITATION_REACH = 2.5;
+    /** The same for a meditation begun from the dialog: the shrine's interaction reach. */
+    static final double DIALOG_REACH = 6.0;
+
+    private VrilEvents() {
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(VrilEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(VrilEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> resync(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> resync(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resync(e.getEntity()));
+    }
+
+    private static void resync(net.minecraft.world.entity.player.Player player) {
+        if (player instanceof ServerPlayer serverPlayer) Spells.sync(serverPlayer);
+    }
+
+    /** Crouch-using a lit Wayshrine meditates even with an item in hand: vanilla skips a block's
+     *  use when a sneaking player holds something, so the shrine asks to be used anyway. */
+    private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getEntity().isShiftKeyDown()) return;
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT)) {
+            event.setUseBlock(net.minecraft.util.TriState.TRUE);
+        }
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) return;
+        if (dev.agartha.boss.DreamEncounterManager.inDream(player)) return;
+        VrilData data = Spells.data(player);
+        if (data.meditating()) tickMeditation(player, data);
+        if (player.tickCount % INTERVAL != 0) return;
+
+        ServerLevel level = player.level();
+        boolean changed = false;
+        if (data.vril() < data.maxVril()) {
+            changed = regenerate(player, level, data);
+        }
+        if (level.dimension().equals(VrilField.AGARTHA)) {
+            Leylines.Node node = Leylines.forSeed(level.getSeed())
+                    .nodeNear(player.getX(), player.getZ(), Leylines.NODE_RADIUS);
+            if (node != null && data.visitNode(node.cx(), node.cz())) {
+                player.sendSystemMessage(Component.translatable("message.agartha.leyline.node"));
+                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                        SoundSource.PLAYERS, 1.0F, 0.6F);
+                Spells.grantUnlocked(player); // leyline_node glyphs (none shipped; Power is a shrine lesson); no attunement
+                changed = true;
+            }
+        }
+        updateCorruptionEffect(player, data);
+        if (changed) Spells.sync(player);
+    }
+
+    /** One interval of Vril regeneration. Off Hard, Vril trickles back anywhere; a kindled
+     *  Wayshrine's pocket and a charged Vril crystal close by each add to it. On Hard only those
+     *  two refill it. Leylines add nothing. Vril drawn from a crystal wears its charge down. */
+    private static boolean regenerate(ServerPlayer player, ServerLevel level, VrilData data) {
+        boolean hard = level.getDifficulty() == Difficulty.HARD;
+        boolean shrine = VrilField.nearKindledShrine(level, player.blockPosition());
+        BlockPos crystal = VrilCrystalBlock.nearestCharged(level, player.blockPosition());
+        float gain = VrilBalance.regenPerTick(hard, shrine, crystal != null) * INTERVAL;
+        if (gain <= 0F) return false;
+        float missing = data.maxVril() - data.vril();
+        data.setVril(data.vril() + gain);
+        if (crystal != null) {
+            // The crystal's share of what actually refilled.
+            float share = VrilBalance.CRYSTAL_REGEN_PER_SECOND / 20F * INTERVAL / gain;
+            int charges = data.drawFromCrystal(Math.min(gain, missing) * share);
+            for (int i = 0; i < charges; i++) VrilCrystalBlock.drain(level, crystal);
+            Vec3 from = crystal.getCenter();
+            Vec3 to = player.position().add(0, player.getBbHeight() * 0.5, 0);
+            Vec3 d = to.subtract(from);
+            // Enchant glyphs fly from the offset toward the spawn point: from the crystal to the player.
+            for (int i = 0; i < 6; i++) {
+                double jx = (level.getRandom().nextDouble() - 0.5) * 0.6, jz = (level.getRandom().nextDouble() - 0.5) * 0.6;
+                level.sendParticles(ParticleTypes.ENCHANT, to.x, to.y, to.z, 0, -d.x + jx, -d.y, -d.z + jz, 1.0);
+            }
+            level.sendParticles(ParticleTypes.END_ROD, from.x + d.x * 0.5, from.y + d.y * 0.5, from.z + d.z * 0.5,
+                    2, 0.2, 0.2, 0.2, 0.0);
+        }
+        return true;
+    }
+
+    /** Keeps the Touched effect in step with the corruption stage (milk only lifts it briefly). */
+    /** The meditation's animation, one tick of it: runes spiral in around the player as the
+     *  meditation deepens, motes stream from the shrine's flame into the player, and a chime
+     *  rises in pitch each second. */
+    private static void meditationEffects(ServerLevel level, ServerPlayer player, BlockPos shrine, int ticks) {
+        float progress = Math.min(1F, ticks / (float) VrilBalance.MEDITATION_TICKS);
+        double px = player.getX(), py = player.getY(), pz = player.getZ();
+        if (ticks % 2 == 0) {
+            double radius = 1.6 - 1.1 * progress;
+            for (int arm = 0; arm < 3; arm++) {
+                double a = ticks * 0.32 + arm * (Math.PI * 2 / 3);
+                double h = 0.15 + 1.6 * ((ticks * 0.05 + arm / 3.0) % 1.0);
+                level.sendParticles(AgarthaParticles.RUNE.get(), px + Math.cos(a) * radius, py + h,
+                        pz + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            }
+        }
+        // A stream from the flame on the shrine to the player's chest, three motes along it.
+        double sx = shrine.getX() + 0.5, sy = shrine.getY() + 1.2, sz = shrine.getZ() + 0.5;
+        double tx = px, ty = player.getY() + 1.1, tz = pz;
+        for (int i = 0; i < 3; i++) {
+            double f = ((ticks * 0.06) + i / 3.0) % 1.0;
+            level.sendParticles(AgarthaMagic.SPELL_HEAL.get(), sx + (tx - sx) * f,
+                    sy + (ty - sy) * f + Math.sin(f * Math.PI) * 0.6, sz + (tz - sz) * f, 1, 0.02, 0.02, 0.02, 0);
+        }
+        if (ticks % 5 == 0) {
+            level.sendParticles(AgarthaParticles.MOTE.get(), sx, sy, sz, 3, 0.25, 0.2, 0.25, 0.01);
+        }
+        if (ticks % 20 == 0) {
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
+                    0.8F, 0.7F + 0.6F * progress);
+        }
+    }
+
+    /** The burst when a meditation completes: a ring of light around the player and rising motes. */
+    private static void meditationComplete(ServerLevel level, ServerPlayer player) {
+        double px = player.getX(), py = player.getY(), pz = player.getZ();
+        for (int i = 0; i < 32; i++) {
+            double a = i * Math.PI * 2 / 32;
+            level.sendParticles(AgarthaParticles.MOTE.get(), px + Math.cos(a) * 0.8, py + 0.2, pz + Math.sin(a) * 0.8,
+                    0, Math.cos(a) * 0.25, 0.05, Math.sin(a) * 0.25, 1.0);
+        }
+        level.sendParticles(AgarthaParticles.LIGHT_SHAFT.get(), px, py + 1.2, pz, 30, 0.5, 0.9, 0.5, 0.02);
+        level.sendParticles(AgarthaMagic.SPELL_HEAL.get(), px, py + 1.0, pz, 40, 0.6, 0.8, 0.6, 0.04);
+    }
+
+    public static void updateCorruptionEffect(ServerPlayer player, VrilData data) {
+        MobEffectInstance current = player.getEffect(AgarthaMagic.CORRUPTION_TOUCHED);
+        if (data.stage() >= 1) {
+            if (current == null) {
+                player.addEffect(new MobEffectInstance(AgarthaMagic.CORRUPTION_TOUCHED,
+                        MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
+            }
+        } else if (current != null) {
+            player.removeEffect(AgarthaMagic.CORRUPTION_TOUCHED);
+        }
+    }
+
+    // ---- Shrine meditation ----
+
+    /** Begins a meditation: crouching at the shrine, or {@code seated} from its dialog (which
+     *  keeps the player in place until it is closed). */
+    static void startMeditation(ServerPlayer player, BlockPos shrine, boolean seated) {
+        VrilData data = Spells.data(player);
+        long now = player.level().getGameTime();
+        if (data.meditating()) return;
+        if (now < data.meditationReadyAt()) {
+            long seconds = (data.meditationReadyAt() - now + 19) / 20;
+            if (!seated) player.sendOverlayMessage(Component.translatable("message.agartha.meditation.rested", seconds));
+            return;
+        }
+        data.startMeditation(shrine.asLong(), seated);
+        player.level().playSound(null, shrine, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.8F);
+        if (!seated) player.sendOverlayMessage(Component.translatable("message.agartha.meditation.begin"));
+    }
+
+    /** Ends a dialog meditation at {@code shrine} early (the dialog closed). */
+    static void stopSeatedMeditation(ServerPlayer player, BlockPos shrine) {
+        VrilData data = Spells.data(player);
+        if (data.meditating() && data.meditationSeated() && data.meditationShrine() == shrine.asLong()) {
+            data.stopMeditation();
+        }
+    }
+
+    private static void tickMeditation(ServerPlayer player, VrilData data) {
+        ServerLevel level = player.level();
+        BlockPos shrine = BlockPos.of(data.meditationShrine());
+        BlockState state = level.getBlockState(shrine);
+        boolean lit = state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT);
+        boolean seated = data.meditationSeated();
+        double reach = seated ? DIALOG_REACH : MEDITATION_REACH;
+        if (!lit || (!seated && !player.isShiftKeyDown())
+                || player.distanceToSqr(shrine.getCenter()) > reach * reach) {
+            data.stopMeditation();
+            player.sendOverlayMessage(Component.translatable("message.agartha.meditation.broken"));
+            if (seated) Wayshrines.sendStatus(player, shrine, false);
+            return;
+        }
+        int ticks = data.tickMeditation();
+        meditationEffects(level, player, shrine, ticks);
+        if (ticks < VrilBalance.MEDITATION_TICKS) return;
+
+        long now = level.getGameTime();
+        data.stopMeditation();
+        data.setMeditationReadyAt(now + VrilBalance.MEDITATION_COOLDOWN);
+        data.setCorruption(data.corruption() - VrilBalance.MEDITATION_CLEANSE);
+        updateCorruptionEffect(player, data);
+        player.sendSystemMessage(Component.translatable("message.agartha.meditation.complete"));
+        level.playSound(null, shrine, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.3F);
+        meditationComplete(level, player);
+        if (data.meditationAttunementDue(now)) {
+            data.markMeditationAttunement(now);
+            Spells.attune(player, VrilBalance.MEDITATION_ATTUNEMENT);
+        }
+        data.setVril(data.maxVril());
+        Spells.sync(player);
+        if (seated) Wayshrines.sendStatus(player, shrine, false);
+    }
+}

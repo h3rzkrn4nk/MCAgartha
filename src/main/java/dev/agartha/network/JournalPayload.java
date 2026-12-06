@@ -1,0 +1,44 @@
+package dev.agartha.network;
+
+import dev.agartha.Agartha;
+import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+
+/** Server-to-client: the player's journal entries ({@link dev.agartha.quest.Journal}). */
+public record JournalPayload(List<Entry> entries) implements CustomPacketPayload {
+    public static final Type<JournalPayload> TYPE =
+            new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "journal"));
+
+    /**
+     * One journal entry: a chapter step (done or current) or a discovery. {@code detail} is the
+     * longer page text read when the entry is opened; {@code progress} is a live count toward the
+     * step (empty when the step has none, or is done).
+     */
+    public record Entry(Component title, Component description, Component detail, Component progress,
+            Identifier icon, int state) {
+        public static final int DONE = 0, CURRENT = 1, FOUND = 2;
+
+        static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
+                ComponentSerialization.STREAM_CODEC, Entry::title,
+                ComponentSerialization.STREAM_CODEC, Entry::description,
+                ComponentSerialization.STREAM_CODEC, Entry::detail,
+                ComponentSerialization.STREAM_CODEC, Entry::progress,
+                Identifier.STREAM_CODEC, Entry::icon,
+                ByteBufCodecs.VAR_INT, Entry::state,
+                Entry::new);
+    }
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, JournalPayload> STREAM_CODEC = StreamCodec.composite(
+            Entry.STREAM_CODEC.apply(ByteBufCodecs.list(64)), JournalPayload::entries, JournalPayload::new);
+
+    @Override
+    public Type<JournalPayload> type() {
+        return TYPE;
+    }
+}

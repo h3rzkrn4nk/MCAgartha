@@ -1007,6 +1007,9 @@ public final class AgarthaCrossing {
         if (!returning) {
             data.setHasCrossed(true);
         }
+        if (firstCrossing && target.dimension() == AGARTHA_LEVEL) {
+            dev.agartha.npc.KeeperCamp.onFirstArrival(target, player);
+        }
 
         int offset = 0;
         for (Companion companion : companions) {
