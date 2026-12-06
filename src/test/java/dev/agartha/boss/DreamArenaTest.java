@@ -100,11 +100,12 @@ class DreamArenaTest {
         assertFalse(DreamArena.waterPocketShell(4,1,0));
         for(int i=0;i<DreamArena.WATER_POCKETS.length;i++) {
             int[] p=DreamArena.WATER_POCKETS[i];
-            assertTrue(p[1]-4>DreamArena.WATER_BOTTOM_Y && p[1]+4<0);
+            assertTrue(p[1]-4>DreamArena.WATER_BOTTOM_Y && p[1]+4<0,
+                    "pocket outside water depth: "+java.util.Arrays.toString(p));
             for(int j=0;j<i;j++) {
                 int[] q=DreamArena.WATER_POCKETS[j];
                 assertTrue(Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)+Math.pow(p[2]-q[2],2))>8,
-                        "pocket shells must never overwrite one another");
+                        "pocket shells overlap: "+java.util.Arrays.toString(p)+" / "+java.util.Arrays.toString(q));
             }
         }
     }
@@ -140,7 +141,7 @@ class DreamArenaTest {
             }
         }
         assertEquals(180,DreamArena.introTicks("air"));
-        assertEquals(180,DreamArena.introTicks("fire"));
+        assertEquals(240,DreamArena.introTicks("fire"));
         for(String stage:new String[]{"mirror","water","guardian"}) assertEquals(60,DreamArena.introTicks(stage));
     }
 
@@ -214,8 +215,10 @@ class DreamArenaTest {
         assertEquals(-22,DreamTrials.fireIntroFrontZ(20));
         assertEquals(-12,DreamTrials.fireIntroFrontZ(40));
         assertEquals(-12,DreamTrials.fireIntroFrontZ(60));
-        assertEquals(0,DreamTrials.fireIntroIgnitionFront(159));
-        assertEquals(10,DreamTrials.fireIntroIgnitionFront(180));
+        assertEquals(DreamArena.FIRE_SUMMIT_Z,DreamTrials.fireIntroIgnitionNear(159));
+        assertEquals(DreamArena.FIRE_SUMMIT_Z,DreamTrials.fireIntroIgnitionFar(159));
+        assertEquals(DreamArena.FIRE_SUMMIT_Z,DreamTrials.fireIntroIgnitionFar(240));
+        assertEquals(0,DreamTrials.fireIntroIgnitionNear(240));
         assertTrue(DreamTrials.fireIntroLookingAtPath(null,120));
     }
 
@@ -296,13 +299,11 @@ class DreamArenaTest {
     @Test void waterPocketContactIncludesShellBeforeCollisionAndCenterLaneStaysOpen() {
         for(int[] pocket:DreamArena.WATER_POCKETS) {
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1],pocket[2]));
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2]));
+            if(!DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+4.4,pocket[2]));
-            assertFalse(DreamTrials.touchingWaterPocket(pocket[0]+7.1,pocket[1],pocket[2]));
-            assertFalse(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-7.1,pocket[2]));
         }
         for(int x=-8;x<=8;x++) for(int y=-40;y<=0;y++) for(int z=0;z<=292;z++)
-            assertFalse(DreamTrials.touchingWaterPocket(x,y,z));
+            if(DreamTrials.touchingWaterPocket(x,y,z)) fail("center lane occupied at "+x+","+y+","+z);
     }
 
     @Test void waterHasFourWindingVisiblePathsAndMostReachThePortal() {

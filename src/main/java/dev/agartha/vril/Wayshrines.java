@@ -51,13 +51,15 @@ public final class Wayshrines {
             case WayshrineActionPayload.AWAKEN -> {
                 if (lit && path != VrilPath.NONE) Spells.awaken(player, path);
             }
-            case WayshrineActionPayload.LEVEL_UP -> { if (lit) Spells.levelUp(player, path); }
+            case WayshrineActionPayload.LEVEL_UP -> {
+                if (lit && Spells.levelUp(player, path)) {
+                    VrilEvents.stopSeatedMeditation(player, pos);
+                    if (!sleep(player, pos, state)) player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.tier_spent"));
+                }
+            }
             case WayshrineActionPayload.LEARN -> { if (lit) learn(player, pos, state); }
             case WayshrineActionPayload.WIDEN -> {
-                if (lit && Spells.widen(player)) {
-                    VrilEvents.stopSeatedMeditation(player, pos);
-                    if (!sleep(player, pos, state)) player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.widen_spent"));
-                }
+                if (lit) Spells.widen(player);
             }
             case WayshrineActionPayload.EXTINGUISH -> {
                 if (lit) {

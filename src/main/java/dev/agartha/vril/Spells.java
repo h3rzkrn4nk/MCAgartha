@@ -431,6 +431,7 @@ public final class Spells {
             player.giveExperienceLevels(-levels);
         }
         data.setTier(path, next);
+        data.setWidenings(data.widenings() + VrilBalance.LEVEL_UP_FREE_WIDENINGS);
         player.sendSystemMessage(Component.translatable("message.agartha.path.tier." + path.getSerializedName(), next));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
                 0.8F, 1.1F);

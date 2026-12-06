@@ -472,7 +472,7 @@ public final class DreamEncounterManager {
                     int i=List.of("air","mirror","fire","water").indexOf(s.stage);
                     d.completed|=1<<i; QuestEvents.fire(p,"guardian_trial",i+1);
                 }
-            } else if(!s.stage.equals("guardian")) {
+            } else {
                 var vril=Spells.data(p); float drain=vril.vril()*dev.agartha.config.AgarthaConfig.DREAM_VRIL_COST.get().floatValue();
                 int cost=Math.min(dev.agartha.config.AgarthaConfig.DREAM_ATTUNEMENT_COST.get(),vril.availableAttunement());
                 float before=vril.corruption();

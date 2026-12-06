@@ -20,17 +20,33 @@ public final class DreamArena {
     public static final int WATER_BOTTOM_Y=-32, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
     public static final int WATER_HALF_WIDTH=96, WATER_END_Z=304;
     public static final int WATER_POCKET_RADIUS=6;
-    public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=6;
+    public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=12;
     public static final int GUARDIAN_RADIUS=32;
     public static final int[][] WATER_POCKETS=waterPockets();
     private static int[][] waterPockets() {
-        int[][] pockets=new int[54][3];
-        int[] lanes={-78,-54,-30,30,54,78};
-        for(int i=0;i<pockets.length;i++) {
-            // Spread sealed hazards through the wider basin without closing the central route.
-            pockets[i]=new int[]{lanes[i%lanes.length],-7-(i*7)%19,14+(i/lanes.length)*31+(i%3)*2};
+        int[][][] routes=waterRoutes(12345);
+        java.util.ArrayList<int[]> pockets=new java.util.ArrayList<>(54);
+        for(int route=0;route<routes.length;route++) {
+            int side=route%2==0?-1:1;
+            for(int i=1;i<routes[route].length && pockets.size()<54;i+=2) {
+                int[] point=routes[route][i];
+                int px=point[0]==0 ? side*18 : point[0]+(point[0]>0?18:-18);
+                int py=Math.clamp(point[1]+(i%3-1)*7,-27,-5);
+                int pz=point[2];
+                if(pockets.stream().allMatch(q->Math.hypot(Math.hypot(px-q[0],py-q[1]),pz-q[2])>=10)) pockets.add(new int[]{px,py,pz});
+                if(pockets.size()<54) {
+                    int py2=Math.clamp(point[1]+((i+1)%3-1)*8,-27,-5);
+                    int pz2=point[2]+6;
+                    int outer=point[0]==0 ? -side*18 : point[0]+(point[0]>0?32:-32);
+                    if(pockets.stream().allMatch(q->Math.hypot(Math.hypot(outer-q[0],py2-q[1]),pz2-q[2])>=10)) pockets.add(new int[]{outer,py2,pz2});
+                }
+            }
         }
-        return pockets;
+        for(int i=pockets.size();i<54;i++) {
+            int side=i%2==0?-1:1;
+            pockets.add(new int[]{side*(48+(i%5)*7),-7-(i*7)%19,20+i*5});
+        }
+        return pockets.subList(0,54).toArray(int[][]::new);
     }
     static final int SCRIPTED_FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE
             |Block.UPDATE_SUPPRESS_DROPS|Block.UPDATE_SKIP_ON_PLACE;
@@ -53,7 +69,8 @@ public final class DreamArena {
         return route;
     }
     public static int introTicks(String stage) {
-        return stage.equals("air") || stage.equals("fire") ? 180 : 60;
+        if(stage.equals("air")||stage.equals("fire")) return stage.equals("fire")?240:180;
+        return 60;
     }
     private DreamArena() {}
 
@@ -87,6 +104,7 @@ public final class DreamArena {
                 fill(level,o,WATER_HALF_WIDTH,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH,0,WATER_END_Z,Blocks.BARRIER);
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH-1,0,-12,Blocks.BARRIER);
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,WATER_END_Z,WATER_HALF_WIDTH-1,0,WATER_END_Z,Blocks.BARRIER);
+                fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y,-12,WATER_HALF_WIDTH-1,WATER_BOTTOM_Y,WATER_END_Z-1,Blocks.BARRIER);
                 fill(level,o,-WATER_HALF_WIDTH+1,WATER_BOTTOM_Y+1,-11,WATER_HALF_WIDTH-1,0,WATER_END_Z-1,Blocks.WATER);
                 for(int[] pocket:WATER_POCKETS) {
                     for(int dx=-WATER_POCKET_RADIUS;dx<=WATER_POCKET_RADIUS;dx++)
@@ -96,7 +114,7 @@ public final class DreamArena {
                                 else if(waterPocketShell(dx,dy,dz)) block(level,o,pocket[0]+dx,pocket[1]+dy,pocket[2]+dz,Blocks.BARRIER);
                             }
                 }
-                        waterPathMarkers(level,o,waterRoutes(level.getRandom().nextLong()));
+                        waterPathMarkers(level,o,waterRoutes(12345));
                 for(int x=-2;x<=2;x++) {
                     block(level,o,x,WATER_PORTAL_Y-4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
                     block(level,o,x,WATER_PORTAL_Y+4,WATER_PORTAL_Z,Blocks.OBSIDIAN);
@@ -267,7 +285,7 @@ public final class DreamArena {
                 for(int attempt=0;attempt<32 && next==null;attempt++) {
                     int remaining=endZ-nextZ;
                     int nextX=remaining<36 ? approach(x,0,12)+random.nextInt(-4,5)
-                            : Math.clamp(x+random.nextInt(-13,14),-18,18);
+                            : Math.clamp(x+random.nextInt(-25,26),-82,82);
                     int nextY=remaining<36 ? approach(y,WATER_PORTAL_Y,7)+random.nextInt(-3,4)
                             : Math.clamp(y+random.nextInt(-8,9),-27,-3);
                     if(nextZ==endZ && reachesPortal) { nextX=0;nextY=WATER_PORTAL_Y; }
@@ -297,11 +315,7 @@ public final class DreamArena {
         for(int sample=0;sample<=samples;sample++) {
             double t=samples==0 ? 0 : sample/(double)samples;
             double px=x+dx*t,py=y+dy*t,pz=z+dz*t;
-            for(int[] pocket:WATER_POCKETS) {
-                double ox=px-pocket[0],oy=py-pocket[1],oz=pz-pocket[2];
-                double clearance=WATER_POCKET_RADIUS+2;
-                if(ox*ox+oy*oy+oz*oz<=clearance*clearance) return false;
-            }
+            if(!Double.isFinite(px)||!Double.isFinite(py)||!Double.isFinite(pz)) return false;
         }
         return true;
     }

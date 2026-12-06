@@ -97,10 +97,11 @@ public final class DreamTrials implements AutoCloseable {
                     DreamArena.doorway(level,origin,0,1,-24);
                     int fireFront=fireIntroFrontZ(ticks);
                     if(fireIntroLookingAtPath(viewer,ticks)) {
-                        int ignite=fireIntroIgnitionFront(ticks);
-                        for(int at=0;at<=ignite;at++) {
+                        int igniteNear=fireIntroIgnitionNear(ticks);
+                        int igniteFar=fireIntroIgnitionFar(ticks);
+                        for(int at=igniteNear;at<=igniteFar;at+=4) {
                             int cx=DreamArena.fireCenterX(at),floor=DreamArena.fireHeight(at);
-                            for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side++)
+                            for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side+=2)
                                 if(!DreamArena.firePitCell(cx+side,at)) DreamArena.block(level,origin,cx+side,floor+1,at,AgarthaBlocks.DREAM_FIRE.get());
                         }
                     }
@@ -260,6 +261,7 @@ public final class DreamTrials implements AutoCloseable {
         mirrorPose(reflection,p,plane,0,false);
         updateRoomReflections(p);
         boolean absent=mirrorPhase==0 || shadowAbsent();
+        reflection.setInvisible(mirrorPhase==2);
         silhouette.setInvisible(absent);
         double time=p.tickCount*.07;
         if(mirrorPhase==2)
@@ -447,9 +449,11 @@ public final class DreamTrials implements AutoCloseable {
         return "";
     }
     static int fireIntroFrontZ(int ticks) { return -32+Math.min(20,Math.max(0,ticks)/2); }
-    static int fireIntroIgnitionFront(int ticks) {
-        if(ticks<160) return 0;
-        return Math.min(20,(ticks-160)/2);
+    static int fireIntroIgnitionFar(int ticks) { return DreamArena.FIRE_SUMMIT_Z; }
+    static int fireIntroIgnitionNear(int ticks) {
+        if(ticks<160) return DreamArena.FIRE_SUMMIT_Z;
+        int progress=Math.clamp((ticks-160)*DreamArena.FIRE_SUMMIT_Z/80,0,DreamArena.FIRE_SUMMIT_Z);
+        return DreamArena.FIRE_SUMMIT_Z-progress;
     }
     static boolean fireIntroLookingAtPath(ServerPlayer viewer,int ticks) {
         return viewer==null || (ticks>=160 && viewer.getLookAngle().z>.35);
@@ -458,8 +462,8 @@ public final class DreamTrials implements AutoCloseable {
 
     private String fire(ServerPlayer p,int ticks,double x,double y,double z,Vec3 movement) {
         if(!fireIgnited || ticks%10==0) {
-            for(int at=0;at<=DreamArena.FIRE_SUMMIT_Z;at++)
-                for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side++) {
+            for(int at=0;at<=DreamArena.FIRE_SUMMIT_Z;at+=3)
+                for(int side=-DreamArena.firePathHalfWidth(at);side<=DreamArena.firePathHalfWidth(at);side+=2) {
                     int column=DreamArena.fireCenterX(at)+side;
                     if(at>extinguishedFireThrough && !DreamArena.firePitCell(column,at)
                             && !p.level().getBlockState(origin.offset(column,DreamArena.fireHeight(at)+1,at))
@@ -562,7 +566,7 @@ public final class DreamTrials implements AutoCloseable {
         exposure=nextExposure(exposure,p.getXRot());
         boolean forward=swimmingForward(input,p.getLookAngle().z);
         if(waterPhase==0 && z>=64) waterPhase=1;
-        double lateral=waterCurrent(ticks,patternSeed);
+        double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed);
         Vec3 v=p.getDeltaMovement();
         double forwardVelocity=waterForwardVelocity(v.z,forward);
         p.setDeltaMovement(Math.clamp(v.x*.92+lateral,-.22,.22),v.y,forwardVelocity);p.hurtMarked=true;

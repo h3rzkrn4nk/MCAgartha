@@ -43,7 +43,22 @@ General milestone progression then follows:
 - Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
 - Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
+## [1.0.2.5-alpha-p] - 2026-12-06
+
+- Renamed `/agartha vril vril <value>` to `/agartha vril max <value>` and made it set maximum and current Vril directly for testing.
+- Polar Maws are slightly more common in both the Overworld and Agartha.
+- Widening a Wayshrine no longer extinguishes it; leveling up a Path grants 30 bonus maximum Vril and extinguishes the shrine.
+- Trial and Guardian failure Vril loss is now 5% instead of 15%.
+- Fixed Air sprint suppression and restored sprint input during the Air trial.
+- The final Mirror plane now shows no duplicate player reflection; the corrupted-second-mirror shadow stays aligned behind the reflection.
+- Water lights are spaced farther apart, route-side air pockets are generated around four full-width paths, portal currents stop near the release portal, and a physical basin floor prevents falling below the arena.
+- Fire's 240-tick intro ignites the distant route before advancing toward the player, with sparse block ignition.
+- Guardian exposure lasts 110 ticks, exposure stays open for one more hit if no damage lands, stagger/vulnerability spawns a platform near the Guardian, and the Guardian gains 40% HP.
+- Burning-ground flame cues start halfway to the floor exposure threshold, and the Guardian name no longer renders under the boss bar.
+
 ## [1.0.2.4-alpha-p] - 2026-12-06
+
+- Added `/agartha vril vril <value>` to set a player's maximum and current Vril directly for testing.
 
 - Private version bump from `1.0.2.3-alpha-p` to `1.0.2.4-alpha-p`.
 - Created exact tag `v1.0.2.3-alpha-p` and major/minor alias `v1.0` for the previous private build commit.

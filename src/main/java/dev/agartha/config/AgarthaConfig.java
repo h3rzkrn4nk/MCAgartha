@@ -70,8 +70,8 @@ public final class AgarthaConfig {
         serverBuilder.push("guardian_prototype");
         DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
                 .defineInRange("dream_chance", 0.25, 0.0, 1.0);
-        DREAM_VRIL_COST = serverBuilder.comment("Fraction of current Vril drained on trial failure.")
-                .defineInRange("failure_vril_fraction", 0.15, 0.0, 1.0);
+        DREAM_VRIL_COST = serverBuilder.comment("Fraction of current Vril drained on trial or Guardian defeat.")
+                .defineInRange("failure_vril_fraction", 0.05, 0.0, 1.0);
         DREAM_ATTUNEMENT_COST = serverBuilder.comment("Available attunement spent on trial failure; lifetime earned is preserved.")
                 .defineInRange("failure_attunement", 2, 0, 100);
         DREAM_CORRUPTION_COST = serverBuilder.comment("Corruption fraction gained on trial failure, clamped to existing Vril rules.")

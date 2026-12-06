@@ -43,6 +43,8 @@ public final class VrilBalance {
     public static final int TIER_TWO_ATTUNEMENT = 30;
     /** Experience levels spent to raise a Path to tier 2 at a Wayshrine. */
     public static final int TIER_TWO_LEVELS = 10;
+    /** Tier-up reward measured in shrine widening units: 30 bonus max Vril per tier. */
+    public static final int LEVEL_UP_FREE_WIDENINGS = 3;
 
     /** Available attunement a shrine lesson ("Learn a glyph") costs. */
     public static final int LESSON_ATTUNEMENT = 10;
@@ -137,6 +139,14 @@ public final class VrilBalance {
     }
 
     /** Capacity from earned attunement plus the widenings bought at shrines; uncapped. */
+    /** Integer debug state that represents {@code value} exactly as attunement plus widenings. */
+    public static int[] maxVrilDebugState(int value) {
+        int remaining=Math.max(0,value-BASE_MAX_VRIL);
+        int widenings=remaining/VRIL_PER_WIDENING;
+        int leftover=remaining-widenings*VRIL_PER_WIDENING;
+        return new int[]{leftover*10,widenings};
+    }
+
     public static float maxVril(int attunement, int widenings) {
         return (float) (BASE_MAX_VRIL + VRIL_PER_ATTUNEMENT * Math.max(0, attunement)
                 + (long) VRIL_PER_WIDENING * Math.max(0, widenings));

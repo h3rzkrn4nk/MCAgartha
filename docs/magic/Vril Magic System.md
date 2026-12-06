@@ -420,6 +420,7 @@ All under `/agartha vril`. They need operator permission and act on yourself.
 | --- | --- |
 | `info` | Vril and maximum, attunement to spend, widenings, tiers, corruption and its stage, glyph count, nodes found, kindlings and how many different shrines they were at, the bound spell |
 | `fill` | Refills Vril and clears every Effect's cooldown |
+| `vril <n>` | Sets maximum Vril to `n` and fills current Vril to the new maximum for testing |
 | `attunement <n>` | Sets attunement to spend to `n`. Previously spent points still count toward maximum Vril at 0.1 per point. |
 | `awaken <keeper\|hollow\|wayfarer>` | Awakens a Path without a shrine |
 | `tier <keeper\|hollow\|wayfarer> <0..2>` | Sets a Path's tier (0 makes it dormant) |

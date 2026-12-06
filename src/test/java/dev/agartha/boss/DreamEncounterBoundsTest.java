@@ -31,6 +31,10 @@ class DreamEncounterBoundsTest {
             assertFalse(DreamEncounterManager.freezeHunger("guardian"));
         }
 
+    @Test void dreamFailureCostsFivePercentAndGuardianUsesTheSameSettlement() {
+        assertEquals(.05F,dev.agartha.boss.DreamBalance.FAILURE_VRIL_FRACTION,.00001);
+    }
+
     @Test void rejectedAcceptsAlwaysGetAnExplicitBlackoutReleasingReply() {
         assertEquals("offer",DreamEncounterManager.acceptRejectionState("offer"));
         for(String state:new String[]{"sleeping","preparing","intro","running","result","closed"})

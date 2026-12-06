@@ -5,15 +5,15 @@ import org.junit.jupiter.api.Test;
 
 class GuardianFightTest {
     @Test void burstDamageCannotSkipObjectivesOrTheNextPhase() {
-        assertEquals(40, GuardianFight.limitPhaseDamage("astral_trials", 120, 1000));
-        assertEquals(0, GuardianFight.limitPhaseDamage("astral_trials", 80, 1000));
-        assertEquals("", GuardianFight.nextPhase("astral_trials", 80, 2, 0));
-        assertEquals("guardian_forms", GuardianFight.nextPhase("astral_trials", 80, 3, 0));
-        assertEquals(40, GuardianFight.limitPhaseDamage("guardian_forms", 80, 1000));
-        assertEquals(0, GuardianFight.limitPhaseDamage("guardian_forms", 40, 1000));
-        assertEquals("", GuardianFight.nextPhase("guardian_forms", 40, 3, 3));
-        assertEquals("collapsing_threshold", GuardianFight.nextPhase("guardian_forms", 40, 3, 7));
-        assertEquals(40, GuardianFight.limitPhaseDamage("collapsing_threshold", 40, 1000));
+        assertEquals(56, GuardianFight.limitPhaseDamage("astral_trials", 168, 1000));
+        assertEquals(0, GuardianFight.limitPhaseDamage("astral_trials", 112, 1000));
+        assertEquals("", GuardianFight.nextPhase("astral_trials", 112, 2, 0));
+        assertEquals("guardian_forms", GuardianFight.nextPhase("astral_trials", 112, 3, 0));
+        assertEquals(56, GuardianFight.limitPhaseDamage("guardian_forms", 112, 1000));
+        assertEquals(0, GuardianFight.limitPhaseDamage("guardian_forms", 56, 1000));
+        assertEquals("", GuardianFight.nextPhase("guardian_forms", 56, 3, 3));
+        assertEquals("collapsing_threshold", GuardianFight.nextPhase("guardian_forms", 56, 3, 7));
+        assertEquals(56, GuardianFight.limitPhaseDamage("collapsing_threshold", 56, 1000));
     }
 
     @Test void allPhasesRequireTheSelectedNumberOfDodges() {
@@ -36,6 +36,10 @@ class GuardianFightTest {
         assertFalse(GuardianFight.platformOverdue(GuardianFight.PLATFORM_GRACE));
         assertTrue(GuardianFight.platformOverdue(GuardianFight.PLATFORM_GRACE+1));
         assertTrue(GuardianFight.PLATFORM_LIFETIME>=160);
+        assertEquals(110,GuardianFight.PHASE_EXPOSURE_TICKS_FOR_TEST);
+        assertTrue(GuardianFight.phaseHealth("astral_trials")>=168);
+        assertTrue(GuardianFight.phaseHealth("guardian_forms")>=112);
+        assertTrue(GuardianFight.phaseHealth("collapsing_threshold")>=56);
     }
 
     @Test void visualTexturesFollowTheFightForms() {

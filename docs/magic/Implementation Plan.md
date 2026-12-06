@@ -242,6 +242,7 @@ Under `/agartha vril`:
 
 | Command | Does |
 | --- | --- |
+| `vril <n>` | Sets maximum and current Vril to `n` for testing |
 | `tier <path> <0..4>` | Widen the shipped command to 4 (ignores gates) |
 | `awaken seeker` | As the others |
 | `quiet <path>` / `reopen <path>` | Path limit testing |

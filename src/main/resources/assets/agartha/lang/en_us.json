@@ -1386,6 +1386,7 @@
   "commands.agartha.vril.fill": "Vril filled and cooldown cleared.",
   "commands.agartha.vril.corruption": "Corruption set to %s%%.",
   "commands.agartha.vril.attunement": "Attunement to spend set to %s.",
+  "commands.agartha.vril.max": "Maximum and current Vril set to %s.",
   "commands.agartha.vril.awaken": "Awakened the %s Path.",
   "commands.agartha.vril.tier": "Set the %s Path to tier %s.",
   "commands.agartha.vril.learn_all": "Learned %s glyphs.",

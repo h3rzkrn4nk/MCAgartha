@@ -38,6 +38,16 @@ General milestone progression then follows:
 - Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
 - Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
+## [1.0.2.5-alpha-d] - 2026-12-06
+
+- Added `/agartha vril max <value>` for test builds.
+- Trial and Guardian failure Vril cost is 5%; Maw placement is slightly denser.
+- Fixed shrine widening, Path leveling, Air, Mirror, Fire, Water and Guardian presentation/phase issues.
+
+## [1.0.2.4-alpha-d] - 2026-12-06
+
+- Added `/agartha vril vril <value>` to set a player's maximum and current Vril directly for testing.
+
 ## [alpha-0.2.2-dev] - 2026-12-05
 
 **Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):

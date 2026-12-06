@@ -21,12 +21,13 @@ import java.util.List;
 public final class GuardianFight {
     private static final String ASTRAL = "astral_trials", FORMS = "guardian_forms", FINAL = "collapsing_threshold";
     private static final int FINAL_LIMIT = 2400;
-    private static final int PHASE_EXPOSURE_TICKS=80;
+    private static final int PHASE_EXPOSURE_TICKS=110;
+    static final int PHASE_EXPOSURE_TICKS_FOR_TEST=PHASE_EXPOSURE_TICKS;
     private static final double ASTRAL_CURRENT_PUSH=.32;
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     private final UUID owner;
     private final BlockPos origin;
-    private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.literal("Guardian of the Threshold"),
+    private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private String phase;
     private ServerLevel level;
@@ -35,6 +36,7 @@ public final class GuardianFight {
     private UUID guardianId;
     private int age, dodges, formsSeen, phaseDodges, vulnerabilityTicks, requiredDodges;
     private int platformAge, ticksWithoutPlatform;
+    private boolean exposureHit;
     private double markedX, markedZ;
     private String outcome = "";
 
@@ -50,12 +52,12 @@ public final class GuardianFight {
 
     // Pure mechanics hooks, kept package-visible for focused boundary tests.
     static float phaseHealth(String phase) {
-        return FINAL.equals(phase) ? 40 : FORMS.equals(phase) ? 80 : 120;
+        return FINAL.equals(phase) ? 56 : FORMS.equals(phase) ? 112 : 168;
     }
 
     static String nextPhase(String phase, float health, int dodges, int formsSeen) {
-        if (ASTRAL.equals(phase) && health <= 80 && dodges >= 3) return FORMS;
-        if (FORMS.equals(phase) && health <= 40 && (formsSeen & 7) == 7) return FINAL;
+        if (ASTRAL.equals(phase) && health <= 112 && dodges >= 3) return FORMS;
+        if (FORMS.equals(phase) && health <= 56 && (formsSeen & 7) == 7) return FINAL;
         return "";
     }
 
@@ -86,13 +88,14 @@ public final class GuardianFight {
     static double astralCurrentPush(int age) { return age/120%2==0?ASTRAL_CURRENT_PUSH:-ASTRAL_CURRENT_PUSH; }
 
     static float limitPhaseDamage(String phase, float health, float amount) {
-        float floor = ASTRAL.equals(phase) ? 80 : FORMS.equals(phase) ? 40 : 0;
+        float floor = ASTRAL.equals(phase) ? 112 : FORMS.equals(phase) ? 56 : 0;
         return Math.max(0, Math.min(amount, health - floor));
     }
 
     public float limitedDamage(Entity entity, float amount) {
         if (!owns(entity) || guardian == null) return amount;
         if(!phaseDamageAllowed(phase,vulnerabilityTicks)) return 0;
+        if(amount>0) exposureHit=true;
         return limitPhaseDamage(phase, guardian.getHealth(), amount);
     }
 
@@ -129,9 +132,9 @@ public final class GuardianFight {
         mob.setGlowingTag(true);
         mob.addTag("agartha_dream_guardian");
         mob.addTag("agartha_dream_owner_" + owner);
-        mob.setCustomName(Component.literal("agartha_guardian_phase:"+visualPhase(phase,age)));
+        mob.setCustomName(Component.empty());
         mob.setCustomNameVisible(false);
-        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(120.0);
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(168.0);
         mob.setHealth(phaseHealth(phase));
         mob.setInvulnerable(FINAL.equals(phase)||dodgeGated(phase));
         if (!level.addFreshEntity(mob)) return false;
@@ -193,6 +196,11 @@ public final class GuardianFight {
     private void updateVulnerability(ServerPlayer player) {
         if(!dodgeGated(phase) || vulnerabilityTicks<=0) return;
         vulnerabilityTicks--;
+        if(vulnerabilityTicks==0 && !exposureHit) {
+            vulnerabilityTicks=40;
+            player.sendSystemMessage(Component.literal("The core remains exposed — land one strike!"),true);
+            return;
+        }
         if(vulnerabilityTicks==0) {
             phaseDodges=0;
             rollDodgeRequirement();
@@ -207,8 +215,10 @@ public final class GuardianFight {
         if(!exposureReady(phase,phaseDodges,requiredDodges)) return;
         phaseDodges=0;
         vulnerabilityTicks=PHASE_EXPOSURE_TICKS;
+        exposureHit=false;
         guardian.setDeltaMovement(0,0,0);
         guardian.setInvulnerable(false);
+        makeVulnerabilityPlatform();
         player.sendSystemMessage(Component.literal("The Guardian staggers! Strike while its core is exposed!"),true);
     }
 
@@ -221,9 +231,8 @@ public final class GuardianFight {
     }
 
     private void syncAppearance() {
-        String marker="agartha_guardian_phase:"+visualPhase(phase,age);
-        if(guardian.getCustomName()==null || !guardian.getCustomName().getString().equals(marker))
-            guardian.setCustomName(Component.literal(marker));
+        if(guardian.getCustomName()!=null) guardian.setCustomName(Component.empty());
+        guardian.setCustomNameVisible(false);
     }
 
     private void astral(ServerPlayer player) {
@@ -234,7 +243,7 @@ public final class GuardianFight {
             if(level==null || player.level()!=level) return;
             player.sendSystemMessage(Component.literal("The astral floor burns — reach a glass platform!"),true);
         }
-        if(!supported && player.onGround() && age%6==0
+        if(!supported && player.onGround() && ticksWithoutPlatform>PLATFORM_GRACE/2 && age%6==0
                 && DreamEncounterManager.visualEffectsEnabled(player))
             level.sendParticles(ParticleTypes.FLAME,player.getX(),origin.getY()+.06,player.getZ(),
                     3,.4,.02,.4,.005);
@@ -319,6 +328,17 @@ public final class GuardianFight {
             24,10,.22,10,.002);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,origin.getX()+.5,origin.getY()-.7,
             origin.getZ()+.5,12,16,.12,16,.001);
+    }
+
+    private void makeVulnerabilityPlatform() {
+        clearPlatforms();
+        platformAge=0;
+        double cx=guardian.getX()-origin.getX()-0.5,cz=guardian.getZ()-origin.getZ()-0.5;
+        int centerX=(int)Math.round(cx), centerZ=(int)Math.round(cz);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            BlockPos pos=origin.offset(centerX+x,1,centerZ+z);
+            if(level.isEmptyBlock(pos)) { level.setBlockAndUpdate(pos,Blocks.GLASS.defaultBlockState()); platforms.add(pos); }
+        }
     }
 
     private void makePlatforms(ServerPlayer player) {
