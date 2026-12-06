@@ -112,15 +112,13 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 Run `tools/tag_version.sh` after a committed build bump. It creates:
 
-- An exact annotated build tag such as `v1.0.2.3-alpha-p`.
-- A major/minor alias tag such as `v1.0` pointing to the current commit for that line.
+- An exact annotated build tag containing the entire version, such as `v1.0.2.5-alpha-p`.
 
-The exact tag is immutable. The `v1.0` alias is moved only when `--force-alias` is supplied. Optional `--push` pushes the exact and alias tags to `origin`; use `--remote <name>` to select another remote.
+The exact tag is immutable and can point to only one commit. Optional `--push` pushes the exact tag to `origin`; use `--remote <name>` to select another remote.
 
 ```bash
 ./tools/tag_version.sh
-./tools/tag_version.sh --force-alias
-./tools/tag_version.sh --force-alias --push
+./tools/tag_version.sh --push
 ```
 
 ## Explore Agartha
