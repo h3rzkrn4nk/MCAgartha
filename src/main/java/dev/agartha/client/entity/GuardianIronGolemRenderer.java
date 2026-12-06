@@ -15,7 +15,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** Guardian textures use a motionless golem mesh without vanilla animation or damage layers. */
 final class GuardianIronGolemRenderer extends IronGolemRenderer {
-    private static final String PHASE_MARKER = "agartha_guardian_phase:";
     private static final Identifier VANILLA_TEXTURE = Identifier.withDefaultNamespace(
             "textures/entity/iron_golem/iron_golem.png");
 
@@ -40,7 +39,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
     public void extractRenderState(IronGolem entity, IronGolemRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         if(state instanceof State guardianState) {
-            guardianState.guardianPhase=phaseFromName(entity.getCustomName()==null ? "" : entity.getCustomName().getString());
+            guardianState.guardianPhase=guardianPhase(entity);
             if(guardianState.guardianPhase>0) {
                 guardianState.hasRedOverlay=false;
                 state.walkAnimationSpeed=0;
@@ -58,8 +57,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
 
     @Override
     protected boolean shouldShowName(IronGolem entity,double distanceToCameraSq) {
-        // The custom name only carries the texture phase; it is never shown.
-        if(entity.getCustomName()!=null && phaseFromName(entity.getCustomName().getString())>0) return false;
+        if(guardianPhase(entity)>0) return false;
         return super.shouldShowName(entity,distanceToCameraSq);
     }
 
@@ -76,14 +74,13 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 ? texture(guardianState.guardianPhase,false) : VANILLA_TEXTURE;
     }
 
-    static int phaseFromName(String name) {
-        if(!name.startsWith(PHASE_MARKER)) return 0;
-        try {
-            int phase=Integer.parseInt(name.substring(PHASE_MARKER.length()));
-            return phase>=1 && phase<=4 ? phase : 0;
-        } catch(NumberFormatException ignored) {
-            return 0;
-        }
+    /** Only the dream's scripted golem (no AI, in a running Guardian dream) wears the Guardian textures. */
+    static int guardianPhase(boolean noAi,int dreamPhase) {
+        return noAi && dreamPhase>=1 && dreamPhase<=4 ? dreamPhase : 0;
+    }
+
+    private static int guardianPhase(IronGolem entity) {
+        return guardianPhase(entity.isNoAi(),dev.agartha.client.dream.DreamClient.guardianVisualPhase());
     }
 
     private static Identifier texture(int phase,boolean emissive) {

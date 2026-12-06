@@ -14,8 +14,10 @@ public final class DreamArena {
     public static final int FIRE_CENTER_Z = 184, FIRE_CRATER_RADIUS = 8, FIRE_LAVA_Y = -7;
     public static final int FIRE_SUMMIT_Z = 175, FIRE_SUMMIT_HEIGHT = 20;
     public static final int FIRE_PATH_START_HALF_WIDTH=6, FIRE_PATH_TAPER_LENGTH=40;
-    /** Two-block side-lane pits; the middle lane always supplies a dry stepped exit. */
-    public static final int[][] FIRE_PITS={{-1,28,2},{1,57,2},{-1,94,2},{1,123,2}};
+    /** Lava pits {side, start z, length}: two blocks wide (the side lane and the middle lane);
+     *  the opposite side lane always supplies a dry stepped exit. */
+    public static final int[][] FIRE_PITS={{-1,28,3},{1,57,3},{-1,94,3},{1,123,3}};
+    public static final int FIRE_PIT_WIDTH=2;
     public static final int[][] AIR = airRoute();
     public static final int WATER_BOTTOM_Y=-32, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
     public static final int WATER_HALF_WIDTH=96, WATER_END_Z=304;
@@ -243,31 +245,45 @@ public final class DreamArena {
         for(int z=-2;z<=FIRE_SUMMIT_Z;z++) {
             int y=fireHeight(z), cx=fireCenterX(z), half=firePathHalfWidth(z);
             fill(l,o,cx-half,y-2,z,cx+half,y,z,Blocks.DIRT);
-            for(int x=cx-half;x<=cx+half;x++) block(l,o,x,y,z,z>136 ? Blocks.AMETHYST_BLOCK
-                    : Math.floorMod(x+z,5)==0 ? Blocks.COARSE_DIRT : Blocks.DIRT);
-            if(z>=4 && z%4==0) block(l,o,cx,y,z,Blocks.NETHERRACK);
+            for(int x=cx-half;x<=cx+half;x++) block(l,o,x,y,z,Blocks.GRASS_BLOCK);
         }
         for(int[] pit:FIRE_PITS) for(int z=pit[1];z<pit[1]+pit[2];z++) {
             int y=fireHeight(z), cx=fireCenterX(z);
-            // Recess lava one block below the route and keep a half-step dry exit beside it.
-            block(l,o,cx+pit[0],y-2,z,Blocks.AMETHYST_BLOCK);
-            // Seal the outer edge even where the left ocean touches the pass.
-            block(l,o,cx+pit[0]*2,y,z,Blocks.AMETHYST_BLOCK);
-            block(l,o,cx+pit[0],y,z,Blocks.AIR);
-            block(l,o,cx+pit[0],y-1,z,Blocks.LAVA);
-            l.setBlock(o.offset(cx,y,z),Blocks.STONE_SLAB.defaultBlockState(),SCRIPTED_FLAGS);
+            // Seal the outer edge even where the left ocean touches the pass; a lane of the wide
+            // early path keeps its grass top.
+            fill(l,o,cx+pit[0]*2,y-2,z,cx+pit[0]*2,firePathHalfWidth(z)>=2 ? y-1 : y,z,Blocks.AMETHYST_BLOCK);
+            // Recess lava one block below the route across the side and middle lanes.
+            for(int lane=0;lane<FIRE_PIT_WIDTH;lane++) {
+                int x=cx+pit[0]*(1-lane);
+                block(l,o,x,y-2,z,Blocks.AMETHYST_BLOCK);
+                block(l,o,x,y,z,Blocks.AIR);
+                block(l,o,x,y-1,z,Blocks.LAVA);
+            }
+            // The opposite lane stays dry, with a half-step out of the lava.
+            l.setBlock(o.offset(cx-pit[0],y,z),Blocks.STONE_SLAB.defaultBlockState(),SCRIPTED_FLAGS);
         }
         // FIRE is placed only by the running controller, never during preparation/intro.
     }
 
+    private static final net.minecraft.world.level.levelgen.synth.SimplexNoise HILLS=
+            new net.minecraft.world.level.levelgen.synth.SimplexNoise(net.minecraft.util.RandomSource.create(0x46495245L));
+
+    /** Rolling forest ground: layered noise rising gently from the route's edge into higher hills. */
     public static int forestHeight(int x,int z) {
-        double hills=3+2*Math.sin(x/12.0)+2*Math.cos(z/17.0)+Math.sin((x+z)/9.0);
-        return (int)Math.round(Math.max(0,hills)*Math.min(1,Math.max(0,(x-3)/12.0)));
+        double broad=HILLS.getValue(x/46.0,z/46.0), mid=HILLS.getValue(x/19.0+31.7,z/19.0-12.3),
+                fine=HILLS.getValue(x/8.0-7.1,z/8.0+4.9);
+        double ridges=1-Math.abs(HILLS.getValue(x/27.0+90.1,z/27.0+55.3));
+        double hills=3.2+3.6*broad+2.2*mid+.7*fine+2.6*ridges*ridges+Math.min(5,(x-3)*.06);
+        double t=Math.clamp((x-3)/14.0,0,1);
+        return (int)Math.round(Math.max(0,hills)*t*t*(3-2*t));
     }
 
     public static boolean firePitCell(int x,int z) {
-        for(int[] pit:FIRE_PITS)
-            if(z>=pit[1] && z<pit[1]+pit[2] && x==fireCenterX(z)+pit[0]) return true;
+        for(int[] pit:FIRE_PITS) {
+            if(z<pit[1] || z>=pit[1]+pit[2]) continue;
+            int cx=fireCenterX(z);
+            for(int lane=0;lane<FIRE_PIT_WIDTH;lane++) if(x==cx+pit[0]*(1-lane)) return true;
+        }
         return false;
     }
 
@@ -388,18 +404,22 @@ public final class DreamArena {
         fill(l,o,x-2,y+4,z,x+2,y+4,z,Blocks.QUARTZ_BLOCK);
     }
 
-    /** Populate a panel with an automatically joined eight-tile perimeter. */
+    /**
+     * Populate a panel with an automatically joined eight-tile perimeter. Panels are seen from their north
+     * face (the player walks +z), where a texture's left edge lies on the east (+x) side: maxX is "left".
+     */
     static void mirrorPanel(ServerLevel level,BlockPos origin,int minX,int maxX,int minY,int maxY,int z,int corruptedSide) {
         for(int x=minX;x<=maxX;x++) for(int y=minY;y<=maxY;y++) {
             BlockPos pos=origin.offset(x,y,z);
             if(x==minX || x==maxX || y==minY || y==maxY) {
-                Block frame=y==minY ? x==minX ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_LEFT.get()
-                    : x==maxX ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_RIGHT.get()
+                boolean left=x==maxX, right=x==minX;
+                Block frame=y==minY ? left ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_LEFT.get()
+                    : right ? AgarthaBlocks.MIRROR_FRAME_CORNER_BOTTOM_RIGHT.get()
                     : AgarthaBlocks.MIRROR_FRAME_BOTTOM.get()
-                    : y==maxY ? x==minX ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_LEFT.get()
-                    : x==maxX ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_RIGHT.get()
+                    : y==maxY ? left ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_LEFT.get()
+                    : right ? AgarthaBlocks.MIRROR_FRAME_CORNER_TOP_RIGHT.get()
                     : AgarthaBlocks.MIRROR_FRAME_TOP.get()
-                    : x==minX ? AgarthaBlocks.MIRROR_FRAME_LEFT.get() : AgarthaBlocks.MIRROR_FRAME_RIGHT.get();
+                    : left ? AgarthaBlocks.MIRROR_FRAME_LEFT.get() : AgarthaBlocks.MIRROR_FRAME_RIGHT.get();
                 level.setBlock(pos,frame.defaultBlockState(),SCRIPTED_FLAGS);
             } else {
                 Block tile=corruptedSide!=0 && Integer.signum(x)==corruptedSide

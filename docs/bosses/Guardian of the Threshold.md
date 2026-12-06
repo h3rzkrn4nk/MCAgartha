@@ -31,7 +31,7 @@ The trial spaces are readable traversal challenges rather than combat arenas. Th
 
 ### Test of Air
 
-The player stands on a chain of 31 pale, floating platforms stretching about 150 blocks over absolute blackness. During a 180-tick intro, they face the retreating gate until tick 160, then turn toward the route during the last 20 ticks. The gate physically retreats from local z=-20 to z=-28 during the intro while the occupied foothold remains safe; no perspective illusion or approach-triggered chase is implemented. Transient platforms turn red for 12 ticks, then physically disappear after 42–54 accumulated standing ticks; stable rest islands remain. Sprint input works during Air, and wind grows as the player advances.
+The player stands on a chain of 31 pale, floating platforms stretching about 150 blocks over absolute blackness. During a 180-tick intro, they face the retreating gate until tick 160, then turn toward the route during the last 20 ticks. The gate physically retreats from local z=-20 to z=-28 during the intro while the occupied foothold remains safe; no perspective illusion or approach-triggered chase is implemented. Transient platforms turn red for 10 ticks, then physically disappear after 26–34 accumulated standing ticks; stable rest islands remain. Sprint input works during Air, and wind grows as the player advances.
 
 The objective is to follow the route without falling. The route assembles checkpoint by checkpoint as the player advances; stable rests remain available and visual phasing never removes support. The final jump reaches a silent doorway hanging in the air; stepping through it passes the trial.
 

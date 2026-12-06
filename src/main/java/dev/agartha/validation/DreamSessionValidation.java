@@ -180,12 +180,12 @@ public final class DreamSessionValidation {
                             .is(net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK)
                             && !dropper.level().getBlockState(origin.offset(center+pit[0],floor-1,pit[1]+pit[2]))
                             .is(net.minecraft.world.level.block.Blocks.LAVA),"path pit is one block deep and ends at its configured length");
-                    check(dropper.level().getBlockState(origin.offset(center,floor,pit[1]))
+                    check(dropper.level().getBlockState(origin.offset(center-pit[0],floor,pit[1]))
                             .is(net.minecraft.world.level.block.Blocks.STONE_SLAB),"pit has a dry half-step exit");
                     dropper.setPos(origin.getX()+center+pit[0]+.5,origin.getY()+floor-.25,origin.getZ()+pit[1]+.5);
                     dropper.setRemainingFireTicks(100); dropper.setSharedFlagOnFire(true); tick(dropper);
                     check(DreamEncounterManager.inDream(dropper) && !dropper.isOnFire(),"pit contact neither fails nor leaves burning animation");
-                    dropper.setPos(origin.getX()+center+.5,origin.getY()+floor+.5,origin.getZ()+pit[1]+.5); tick(dropper);
+                    dropper.setPos(origin.getX()+center-pit[0]+.5,origin.getY()+floor+.5,origin.getZ()+pit[1]+.5); tick(dropper);
                     check(DreamEncounterManager.inDream(dropper),"pit half-step exit remains in the trial");
                     int flameZ=20, flameX=dev.agartha.boss.DreamArena.fireCenterX(flameZ);
                     var flamePos=origin.offset(flameX,dev.agartha.boss.DreamArena.fireHeight(flameZ)+1,flameZ);

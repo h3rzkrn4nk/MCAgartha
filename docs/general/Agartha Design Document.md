@@ -219,7 +219,7 @@ The NeoForge custom skybox renderer uses the far-shore dome at every graphics pr
 
 **Discovery:** a Cairn or expedition journal points poleward → the Cairn grants one **Rimeshard** → craft the **Polar Compass** (Rimeshard, compass, cold-biome materials) → follow it to the nearest Maw. It hums louder near leylines.
 
-*Implemented (0.1.1):* the Polar Compass points to the nearest Maw within 4,096 blocks (Maw chunks are chosen from the seed, so unexplored Maws count) and, in Agartha, to the crossing hub. Until the Cairn exists its recipe is a compass, 4 packed ice and 4 snowballs; the Rimeshard and leyline hum are still to come.
+*Implemented (0.1.1):* the Polar Compass points to the nearest Maw within 4,096 blocks (Maw chunks are chosen from the seed, so unexplored Maws count) and, in Agartha, to the crossing hub. Until the Cairn exists its recipe is a compass surrounded by 8 snowballs; the Rimeshard and leyline hum are still to come.
 
 *Implemented (0.1.3.0):* natural Maws are candidates in 1 chunk in 23,040 in both dimensions (the seed-hashed `agartha:polar_maw_chunk` filter; Overworld in `#agartha:overworld_polar_maws`, Agartha in the Frostspire Ranges), so a Maw is roughly one per 16 snowy biome areas and the compass often spins. `PolarMawLocator` still searches the older rates (Overworld 1,440, 360, 320; Agartha 1,600, 400, 356) so Maws already generated stay findable.
 

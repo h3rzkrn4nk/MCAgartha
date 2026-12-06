@@ -13,6 +13,15 @@
 - [ ] Add a biome with surreal, towering, razor-sharp cliffs.
 
 
+## Dream trials and Guardian
+
+- [ ] Playtest the Guardian for rough balance.
+- [ ] Survival playthrough (with cheats: give the player iron tools/armor and food).
+- [ ] Water: tune the current; make the air pockets actually (mostly) encase the different paths; remove the player models below; make the teleport after touching an air bubble quicker.
+- [ ] Fire: make the smoke a bit thicker; otherwise done.
+- [x] Mirror: mostly done (only visual polish remaining; fine to ship as alpha).
+- [x] Air: done.
+
 ## General
 - [ ] Integrate the supplied 182×5 Guardian bossbar source images (`guardian_of_the_threshold_background.png` and `_progress.png`) into the `tools/hud.py` generation step, preserve the runtime `guardian_background.png` / `guardian_progress.png` names, and render the bar from live boss health.
 - Make vrilsteed able to walk on water.

@@ -103,6 +103,14 @@ public final class DreamClient {
         String state = token(snapshot.state());
         return state.equals("intro") || state.equals("running");
     }
+    /** The running Guardian's texture phase (1–4) from the server's dream state, or 0. */
+    public static int guardianVisualPhase() {
+        if (snapshot == null || !inAstral() || !token(snapshot.state()).equals("running")
+                || !token(snapshot.stage()).equals("guardian")) return 0;
+        int phase = snapshot.phase();
+        return phase >= 1 && phase <= 4 ? phase : 0;
+    }
+
     public static boolean glyphWheelAllowed() {
         if(!inAstral()) return true;
         return snapshot!=null && glyphWheelAllowed(true,token(snapshot.stage()),token(snapshot.state()));

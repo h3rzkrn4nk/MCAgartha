@@ -8,14 +8,11 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class GuardianIronGolemRendererTest {
-    @Test void onlyGuardianPhaseMarkersSelectCustomTextures() {
-        assertEquals(1,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:1"));
-        assertEquals(2,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:2"));
-        assertEquals(3,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:3"));
-        assertEquals(4,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:4"));
-        assertEquals(0,GuardianIronGolemRenderer.phaseFromName("Iron Golem"));
-        assertEquals(0,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:5"));
-        assertEquals(0,GuardianIronGolemRenderer.phaseFromName("agartha_guardian_phase:invalid"));
+    @Test void onlyTheScriptedDreamGolemSelectsCustomTextures() {
+        for(int phase=1;phase<=4;phase++) assertEquals(phase,GuardianIronGolemRenderer.guardianPhase(true,phase));
+        assertEquals(0,GuardianIronGolemRenderer.guardianPhase(false,2),"an ordinary golem keeps vanilla textures");
+        assertEquals(0,GuardianIronGolemRenderer.guardianPhase(true,0));
+        assertEquals(0,GuardianIronGolemRenderer.guardianPhase(true,5));
     }
 
     @Test void allGuardianSheetsMatchTheVanillaIronGolemAtlas() throws IOException {

@@ -29,8 +29,16 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 final class DreamMirrorRenderer extends ArmorStandRenderer {
     private static final String REFLECTION = dev.agartha.boss.DreamTrials.MIRROR_REFLECTION_PREFIX;
     private static final String SHADOW = dev.agartha.boss.DreamTrials.MIRROR_SHADOW_PREFIX;
-    private final SkinRenderer wide, slim, corruptWide, corruptSlim, shadowWide, shadowSlim;
+    private final SkinRenderer wide, slim, corruptWide, corruptSlim, shadowWide, shadowSlim,
+            lastShadowWide, lastShadowSlim, roomShadowWide, roomShadowSlim;
     private final ItemModelResolver itemModels;
+    static final int SHADOW_TINT = 0x1C2A1838;
+    /** The last mirror's shadow stands behind the reflection, so it needs more presence to be seen. */
+    static final int LAST_SHADOW_TINT = 0x4A22102E;
+    /** Corrupted wall/roof figures: a dark violet trace. */
+    static final int ROOM_SHADOW_TINT = 0x7A2A1238;
+    /** Figures drawn per wall/roof marker. */
+    static final int ROOM_FIGURES = 3;
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityType.ARMOR_STAND, DreamMirrorRenderer::new);
@@ -43,16 +51,22 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         slim = new SkinRenderer(context, true, 0xFFFFFFFF, false);
         corruptWide = new SkinRenderer(context, false, 0xFF80429C, false);
         corruptSlim = new SkinRenderer(context, true, 0xFF80429C, false);
-        shadowWide = new SkinRenderer(context, false, 0x505D326F, true);
-        shadowSlim = new SkinRenderer(context, true, 0x505D326F, true);
+        // A faint, dark trace rather than a second figure.
+        shadowWide = new SkinRenderer(context, false, SHADOW_TINT, true);
+        shadowSlim = new SkinRenderer(context, true, SHADOW_TINT, true);
+        lastShadowWide = new SkinRenderer(context, false, LAST_SHADOW_TINT, true);
+        lastShadowSlim = new SkinRenderer(context, true, LAST_SHADOW_TINT, true);
+        roomShadowWide = new SkinRenderer(context, false, ROOM_SHADOW_TINT, true);
+        roomShadowSlim = new SkinRenderer(context, true, ROOM_SHADOW_TINT, true);
     }
 
     private static final class State extends ArmorStandRenderState {
-        AvatarRenderState avatar;
+        AvatarRenderState avatar, stillAvatar;
         SkinRenderer renderer;
         boolean shadow;
         boolean dreamActor;
-        boolean facesNegativeX;
+        boolean facesNegativeX, narrow;
+        double floorY, cellCenterX;
         boolean hidden;
         Marker marker;
     }
@@ -89,7 +103,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
             double scale=parts.length==6 ? Double.parseDouble(parts[4]) : 1;
             int motionSeed=parts.length==6 ? Integer.parseInt(parts[5]) : 0;
             if(!surface.equals("x") && !surface.equals("y") && !surface.equals("z")) return null;
-            if(!Double.isFinite(scale) || scale<.5 || scale>2.3) return null;
+            if(!Double.isFinite(scale) || scale<.5 || scale>dev.agartha.boss.DreamTrials.ROOM_REFLECTION_MAX_SCALE+.1) return null;
             return new Marker(shadow,plane,offset,parts[2].equals("1"),surface,scale,motionSeed);
         } catch (NumberFormatException malformed) {
             return null;
@@ -117,7 +131,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         if (marker == null) return super.shouldRender(entity, frustum, x, y, z);
         if (marker.surface().equals("z")) return true;
         // Wall and roof figures are cheap to skip when off-screen or far away.
-        return entity.distanceToSqr(x, y, z) < 48 * 48 && frustum.isVisible(entity.getBoundingBox().inflate(2.5));
+        return entity.distanceToSqr(x, y, z) < 48 * 48 && frustum.isVisible(entity.getBoundingBox().inflate(5));
     }
 
     @Override
@@ -125,6 +139,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         super.extractRenderState(entity, target, partialTick);
         State state = (State) target;
         state.avatar = null;
+        state.stillAvatar = null;
         state.renderer = null;
         Marker marker = marker(entity);
         state.marker = marker;
@@ -134,7 +149,10 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         var player = Minecraft.getInstance().player;
         boolean narrow = player.getSkin().model() == PlayerModelType.SLIM;
         state.shadow = marker.shadow();
-        state.renderer = state.shadow ? (narrow ? shadowSlim : shadowWide)
+        state.narrow = narrow;
+        boolean lastPane = marker.surface().equals("z")
+                && Math.abs(marker.plane()-dev.agartha.boss.DreamTrials.mirrorPlane(2))<.01;
+        state.renderer = state.shadow ? lastPane ? (narrow ? lastShadowSlim : lastShadowWide) : (narrow ? shadowSlim : shadowWide)
                 : marker.corrupt() ? (narrow ? corruptSlim : corruptWide) : (narrow ? slim : wide);
         AvatarRenderState avatar = state.renderer.createRenderState();
         state.renderer.extractRenderState(player, avatar, partialTick);
@@ -198,6 +216,10 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
             state.z+=Math.cos(time*.61)*.2;
         }
         int slot=(int)Math.round(player.getX()/512.0);
+        state.cellCenterX=slot*512.0+.5;
+        state.floorY=dev.agartha.boss.DreamArena.origin(slot).getY();
+        if(marker.shadow() && lastPane)
+            state.x=Math.clamp(state.x,state.cellCenterX-2.0,state.cellCenterX+1.0);
         if(marker.surface().equals("z") && !reflectionInsideFrame(marker.plane(),state.x,state.y,
                 slot*512.0+.5,dev.agartha.boss.DreamArena.origin(slot).getY())) {
             state.hidden=true;
@@ -211,6 +233,45 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         state.shadowRadius = 0;
         state.shadowPieces.clear();
         state.avatar = avatar;
+        if(marker.motionSeed()!=0 && !marker.surface().equals("z")) {
+            // A frozen copy for the figures that do not mimic the player.
+            AvatarRenderState still = state.renderer.createRenderState();
+            state.renderer.extractRenderState(player, still, partialTick);
+            mirrorAvatar(still, player, marker.surface());
+            freezePose(still);
+            still.nameTag = null;
+            still.scoreText = null;
+            still.outlineColor = 0;
+            still.displayFireAnimation = false;
+            still.isInvisible = false;
+            still.isInvisibleToPlayer = false;
+            still.isSpectator = false;
+            still.shadowRadius = 0;
+            still.shadowPieces.clear();
+            still.lightCoords = state.lightCoords;
+            still.x = avatar.x;
+            still.y = avatar.y;
+            still.z = avatar.z;
+            state.stillAvatar = still;
+        }
+    }
+
+    /** A standing pose that ignores the player's walking, swinging, looking and idle sway. */
+    private static void freezePose(AvatarRenderState avatar) {
+        avatar.walkAnimationPos = 0;
+        avatar.walkAnimationSpeed = 0;
+        avatar.ageInTicks = 0;
+        avatar.attackTime = 0;
+        avatar.xRot = 0;
+        avatar.yRot = 0;
+        avatar.bodyRot = 0;
+        avatar.isCrouching = false;
+        avatar.swimAmount = 0;
+        avatar.isUsingItem = false;
+        avatar.ticksUsingItem = 0;
+        avatar.capeLean = 0;
+        avatar.capeLean2 = 0;
+        avatar.capeFlap = 0;
     }
 
     /**
@@ -266,26 +327,74 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
             super.submit(target, poses, collector, camera);
             return;
         }
-        poses.pushPose();
-        try {
-            Marker marker=state.marker;
-            switch(marker.surface()) {
-                case "x" -> poses.mulPose(Axis.YP.rotationDegrees(state.facesNegativeX ? -90 : 90));
-                case "y" -> poses.mulPose(Axis.XP.rotationDegrees(90));
-                default -> { }
+        Marker marker=state.marker;
+        boolean room=marker.motionSeed()!=0 && !marker.surface().equals("z");
+        int figures=room ? ROOM_FIGURES : 1;
+        for(int figure=0;figure<figures;figure++) {
+            poses.pushPose();
+            try {
+                int seed=figure==0 ? marker.motionSeed() : figureSeed(marker.motionSeed(),figure);
+                if(figure>0) {
+                    // Extra figures share the marker's pose but sit elsewhere on the same surface.
+                    double along=(figure%2==0 ? 1 : -1)*(1.1+Math.floorMod(seed,90)/100.0);
+                    if(marker.surface().equals("x")) {
+                        double height=state.floorY+1.4+Math.floorMod(seed>>>7,43)/10.0;
+                        poses.translate(0,height-state.y,along);
+                    } else {
+                        double x=state.cellCenterX-4.2+Math.floorMod(seed>>>5,85)/10.0;
+                        poses.translate(x-state.x,0,along);
+                    }
+                }
+                if(room && Minecraft.getInstance().level!=null) {
+                    // Each figure wanders slowly over its surface on its own path.
+                    double[] drift=roomDrift(seed,Minecraft.getInstance().level.getGameTime()+state.partialTick);
+                    if(marker.surface().equals("x")) poses.translate(0,drift[0],drift[1]);
+                    else poses.translate(drift[0],0,drift[1]);
+                }
+                switch(marker.surface()) {
+                    case "x" -> poses.mulPose(Axis.YP.rotationDegrees(state.facesNegativeX ? -90 : 90));
+                    case "y" -> poses.mulPose(Axis.XP.rotationDegrees(90));
+                    default -> { }
+                }
+                if(room) poses.mulPose(Axis.ZP.rotationDegrees(Math.floorMod(seed*37,360)));
+                boolean mimics=!room || roomFigureMimics(seed);
+                float heightScale=figure==0 ? (float)marker.scale() : (float)dev.agartha.boss.DreamTrials.roomReflectionScale(seed>>>11);
+                if(mimics && marker.motionSeed()!=0 && Minecraft.getInstance().level!=null)
+                    heightScale*=1+.22F*(float)Math.sin((Minecraft.getInstance().level.getGameTime()+state.partialTick)
+                            *.08F+seed);
+                poses.scale(1,heightScale,marker.surface().equals("z") ? 1 : .16F);
+                boolean corrupted=room && roomFigureCorrupted(seed);
+                if (state.shadow || corrupted) poses.scale(1.12F, 1.18F, 1.12F);
+                SkinRenderer renderer=corrupted ? (state.narrow ? roomShadowSlim : roomShadowWide) : state.renderer;
+                renderer.submit(mimics || state.stillAvatar==null ? state.avatar : state.stillAvatar, poses, collector, camera);
+            } finally {
+                poses.popPose();
             }
-            if(marker.motionSeed()!=0 && !marker.surface().equals("z"))
-                poses.mulPose(Axis.ZP.rotationDegrees(Math.floorMod(marker.motionSeed()*37,360)));
-            float heightScale=(float)marker.scale();
-            if(marker.motionSeed()!=0 && Minecraft.getInstance().level!=null)
-                heightScale*=1+.22F*(float)Math.sin((Minecraft.getInstance().level.getGameTime()+state.partialTick)
-                        *.08F+marker.motionSeed());
-            poses.scale(1,heightScale,marker.surface().equals("z") ? 1 : .16F);
-            if (state.shadow) poses.scale(1.12F, 1.18F, 1.12F);
-            state.renderer.submit(state.avatar, poses, collector, camera);
-        } finally {
-            poses.popPose();
         }
+    }
+
+    /** In-surface drift (across, along the corridor) in blocks; slow, seeded, bounded. */
+    static double[] roomDrift(int seed,double time) {
+        double phase=Math.floorMod(seed,628)/100.0, speed=.006+Math.floorMod(seed>>>9,40)/10000.0;
+        double t=time*speed+phase;
+        return new double[]{.7*Math.sin(t*1.3)+.25*Math.sin(t*3.1+phase),
+            2.2*Math.sin(t)+.6*Math.cos(t*2.3+phase)};
+    }
+
+    /** About 40% of wall/roof figures copy the player's movement; the rest hold still. */
+    static boolean roomFigureMimics(int seed) {
+        return Math.floorMod(figureSeed(seed,11),5)<2;
+    }
+
+    /** About 40% of wall/roof figures are drawn as the corrupted shadow. */
+    static boolean roomFigureCorrupted(int seed) {
+        return Math.floorMod(figureSeed(seed,7),5)<2;
+    }
+
+    static int figureSeed(int motionSeed,int figure) {
+        int h=motionSeed*0x9E3779B9+figure*0x85EBCA6B;
+        h^=h>>>16; h*=0x7FEB352D; h^=h>>>15;
+        return h;
     }
 
     private static final class SkinRenderer extends AvatarRenderer<AbstractClientPlayer> {

@@ -3,13 +3,12 @@
   "category": "equipment",
   "key": {
     "C": "minecraft:compass",
-    "P": "minecraft:packed_ice",
     "S": "minecraft:snowball"
   },
   "pattern": [
-    "SPS",
-    "PCP",
-    "SPS"
+    "SSS",
+    "SCS",
+    "SSS"
   ],
   "result": {
     "id": "agartha:polar_compass"

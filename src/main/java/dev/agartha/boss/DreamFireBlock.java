@@ -20,16 +20,18 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 public final class DreamFireBlock extends FireBlock {
     /** Whether the flame throws smoke particles; the Guardian's burning floor turns it off. */
     public static final BooleanProperty SMOKE = BooleanProperty.create("smoke");
+    /** Renders with vanilla fire's models and texture (the Fire trial's chasing wall). */
+    public static final BooleanProperty ORDINARY = BooleanProperty.create("ordinary");
 
     public DreamFireBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(SMOKE,true));
+        registerDefaultState(defaultBlockState().setValue(SMOKE,true).setValue(ORDINARY,false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block,BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(SMOKE);
+        builder.add(SMOKE,ORDINARY);
     }
 
     /** Never rebuilds into vanilla fire when a neighbour changes. */

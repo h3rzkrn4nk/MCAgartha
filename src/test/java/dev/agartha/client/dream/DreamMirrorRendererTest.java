@@ -36,4 +36,47 @@ class DreamMirrorRendererTest {
         assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.0,.5,80));
         assertFalse(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,80.6,.5,80));
     }
+
+    @Test void aboutFortyPercentOfRoomFiguresAreCorrupted() {
+        int corrupted=0,total=0;
+        for(int marker=0;marker<200;marker++) for(int figure=0;figure<DreamMirrorRenderer.ROOM_FIGURES;figure++) {
+            int seed=figure==0 ? 1234+marker*137+1 : DreamMirrorRenderer.figureSeed(1234+marker*137+1,figure);
+            if(DreamMirrorRenderer.roomFigureCorrupted(seed)) corrupted++;
+            total++;
+        }
+        assertTrue(Math.abs(corrupted/(double)total-.4)<.06,"corrupted share "+corrupted/(double)total);
+        assertTrue(dev.agartha.boss.DreamTrials.roomReflectionScale(265)>3.1);
+        assertTrue(dev.agartha.boss.DreamTrials.roomReflectionScale(265)<=dev.agartha.boss.DreamTrials.ROOM_REFLECTION_MAX_SCALE);
+        assertEquals(.55,dev.agartha.boss.DreamTrials.roomReflectionScale(0),1e-9);
+    }
+
+    @Test void onlySomeRoomFiguresMimicThePlayer() {
+        int mimic=0,total=0;
+        for(int marker=0;marker<300;marker++) for(int figure=0;figure<DreamMirrorRenderer.ROOM_FIGURES;figure++) {
+            int seed=figure==0 ? 99+marker*137+1 : DreamMirrorRenderer.figureSeed(99+marker*137+1,figure);
+            if(DreamMirrorRenderer.roomFigureMimics(seed)) mimic++;
+            total++;
+        }
+        assertTrue(mimic/(double)total>.3 && mimic/(double)total<.5,"mimic share "+mimic/(double)total);
+    }
+
+    @Test void roomFiguresDriftSlowlyWithinBounds() {
+        double moved=0;
+        for(int t=0;t<2000;t+=5) {
+            double[] d=DreamMirrorRenderer.roomDrift(77,t), next=DreamMirrorRenderer.roomDrift(77,t+1);
+            assertTrue(Math.abs(d[0])<=.95 && Math.abs(d[1])<=2.8);
+            assertTrue(Math.hypot(next[0]-d[0],next[1]-d[1])<.05,"slow per tick");
+            moved=Math.max(moved,Math.abs(d[1]));
+        }
+        assertTrue(moved>1,"figures actually travel");
+        assertNotEquals(DreamMirrorRenderer.roomDrift(77,100)[1],DreamMirrorRenderer.roomDrift(78,100)[1]);
+    }
+
+    @Test void roomFigureClustersUseDistinctStableSeeds() {
+        assertEquals(DreamMirrorRenderer.figureSeed(41,1),DreamMirrorRenderer.figureSeed(41,1));
+        assertNotEquals(DreamMirrorRenderer.figureSeed(41,1),DreamMirrorRenderer.figureSeed(41,2));
+        assertNotEquals(DreamMirrorRenderer.figureSeed(41,1),DreamMirrorRenderer.figureSeed(42,1));
+        assertTrue(DreamMirrorRenderer.ROOM_FIGURES>=3);
+        assertTrue((DreamMirrorRenderer.SHADOW_TINT>>>24)<0x30,"the shadow stays faint");
+    }
 }

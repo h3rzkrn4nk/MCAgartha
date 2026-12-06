@@ -582,7 +582,8 @@ public final class DreamEncounterManager {
     private static void send(ServerPlayer p,Session s,String text) {
         float exposure=s.trials==null?0:s.trials.exposure();
         var d=progress(p);
-        int phase=s.trials!=null && s.stage.equals("mirror") ? s.trials.mirrorPhase() : 0;
+        int phase=s.trials!=null && s.stage.equals("mirror") ? s.trials.mirrorPhase()
+                : s.fight!=null ? s.fight.visualPhase() : 0;
         PacketDistributor.sendToPlayer(p,new DreamStatePayload(s.id,s.state,s.stage,text,s.ticks,phase,exposure,
             s.debug,s.visualEffects,d.completed,d.victory,d.faction));
     }

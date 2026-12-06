@@ -1,9 +1,117 @@
 {
   "multipart": [
     {
+      "when": {
+        "ordinary": "false"
+      },
       "apply": [
-        { "model": "agartha:block/dream_fire_floor0" },
-        { "model": "agartha:block/dream_fire_floor1" }
+        {
+          "model": "agartha:block/dream_fire_floor0"
+        },
+        {
+          "model": "agartha:block/dream_fire_floor1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "ordinary": "true"
+      },
+      "apply": [
+        {
+          "model": "minecraft:block/fire_floor0"
+        },
+        {
+          "model": "minecraft:block/fire_floor1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "ordinary": "true"
+      },
+      "apply": [
+        {
+          "model": "minecraft:block/fire_side0"
+        },
+        {
+          "model": "minecraft:block/fire_side1"
+        },
+        {
+          "model": "minecraft:block/fire_side_alt0"
+        },
+        {
+          "model": "minecraft:block/fire_side_alt1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "ordinary": "true"
+      },
+      "apply": [
+        {
+          "model": "minecraft:block/fire_side0",
+          "y": 90
+        },
+        {
+          "model": "minecraft:block/fire_side1",
+          "y": 90
+        },
+        {
+          "model": "minecraft:block/fire_side_alt0",
+          "y": 90
+        },
+        {
+          "model": "minecraft:block/fire_side_alt1",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "ordinary": "true"
+      },
+      "apply": [
+        {
+          "model": "minecraft:block/fire_side0",
+          "y": 180
+        },
+        {
+          "model": "minecraft:block/fire_side1",
+          "y": 180
+        },
+        {
+          "model": "minecraft:block/fire_side_alt0",
+          "y": 180
+        },
+        {
+          "model": "minecraft:block/fire_side_alt1",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "ordinary": "true"
+      },
+      "apply": [
+        {
+          "model": "minecraft:block/fire_side0",
+          "y": 270
+        },
+        {
+          "model": "minecraft:block/fire_side1",
+          "y": 270
+        },
+        {
+          "model": "minecraft:block/fire_side_alt0",
+          "y": 270
+        },
+        {
+          "model": "minecraft:block/fire_side_alt1",
+          "y": 270
+        }
       ]
     }
   ]

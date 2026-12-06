@@ -43,6 +43,17 @@ General milestone progression then follows:
 - Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
 - Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
+## [1.0.3.0-alpha-p] - 2026-12-06
+
+- Spells: Shadow deals 9 magic damage (was 6) and Drain 6 (was 4).
+- Guardian: 160% more health (438, 146 per phase), casts faster, no glowing outline, and its name no longer shows under the boss bar. The collapsing-threshold phase now shrinks to a safe ring you can always reach; standing outside it burns and pulls you inward instead of pushing you to your death.
+- Fire: more natural hills on the left; the chasing wall uses the normal Minecraft fire animation; lava patches are one block longer and wider; the path is ordinary grass; leaving the path on the volcano says "You strayed from the path."
+- Mirror: subtler shadow in the second mirror; the third mirror's shadow stands visibly behind your reflection again. Wall and ceiling reflections are spaced further apart, scale up to 3.2× and drift slowly and independently; about 40% are corrupted shadows, and only some copy your movements while the rest stand still. The mirror frame is built correctly.
+- Water: swimming is equally fast in every direction (W/A/S/D, jump and sneak), and rising and sinking are much easier.
+- Air: transient platforms physically disappear sooner (26–34 ticks of standing, 10-tick warning).
+- Vael sword and tools are held like tools in third person.
+- Polar Compass recipe: a compass surrounded by 8 snowballs (no packed ice).
+
 ## [1.0.2.6-alpha-p] - 2026-12-06
 
 - Wayshrine: widening your well no longer asks for a confirming click.

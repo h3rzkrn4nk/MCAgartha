@@ -39,7 +39,7 @@ public final class DreamTrials implements AutoCloseable {
     private final BlockPos origin;
     private int airAssembled=1, airTarget=3, nextAssembly, rearGateZ=-20;
     private final ArmorStand[] deepShadows=new ArmorStand[3];
-    static final int ROOM_WALL_REFLECTIONS=64, ROOM_ROOF_REFLECTIONS=48;
+    static final int ROOM_WALL_REFLECTIONS=42, ROOM_ROOF_REFLECTIONS=30;
     private final ArmorStand[] roomReflections=new ArmorStand[ROOM_WALL_REFLECTIONS*2+ROOM_ROOF_REFLECTIONS];
     private int roomReflectionPhase=-1;
     private ArmorStand reflection, silhouette;
@@ -63,6 +63,8 @@ public final class DreamTrials implements AutoCloseable {
     private double retreatDistance;
     private int extinguishedFireThrough=-3;
     private int fireIntroIgnitedTo=DreamArena.FIRE_SUMMIT_Z+1;
+    private int fireWallRow=Integer.MIN_VALUE;
+    private final java.util.List<BlockPos> fireWall=new java.util.ArrayList<>();
     private String result = "";
 
     public DreamTrials(String stage, BlockPos origin) {
@@ -103,8 +105,9 @@ public final class DreamTrials implements AutoCloseable {
                 if(stage.equals("fire")) {
                     DreamArena.doorway(level,origin,0,1,-24);
                     int fireFront=fireIntroFrontZ(ticks);
+                    advanceFireWall(level,fireFront);
                     for(int dx=-3;dx<=3;dx++) for(int height=1;height<=5;height++)
-                        level.sendParticles(AgarthaParticles.DREAM_FIRE.get(),origin.getX()+DreamArena.fireCenterX(fireFront)+dx+.5,
+                        level.sendParticles(ParticleTypes.FLAME,origin.getX()+DreamArena.fireCenterX(fireFront)+dx+.5,
                                 origin.getY()+height,origin.getZ()+fireFront+.5,1,.08,.08,.08,.005);
                 } else {
                     int height=Math.min(4,ticks/15);
@@ -224,8 +227,8 @@ public final class DreamTrials implements AutoCloseable {
         int lifetime=airPlatformLifetime(index,seed);
         return ticks>=lifetime ? 2 : ticks>=lifetime-airWarningTicks() ? 1 : 0;
     }
-    static int airPlatformLifetime(int index,int seed) { return 42+Math.floorMod(index*7349+seed,13); }
-    static int airWarningTicks() { return 12; }
+    static int airPlatformLifetime(int index,int seed) { return 26+Math.floorMod(index*7349+seed,9); }
+    static int airWarningTicks() { return 10; }
     static int airNextSafe(int index,int seed) {
         int next=index==0 ? 3 : index;
         if(index>0) next+=2+Math.floorMod(seed+index*31,3);
@@ -274,8 +277,8 @@ public final class DreamTrials implements AutoCloseable {
         silhouette.setInvisible(absent);
         double time=p.tickCount*.07;
         if(mirrorPhase==2)
-            silhouette.setPos(p.getX()+Math.sin(time)*1.1,p.getY()+Math.sin(time*.7)*.18,
-                p.getZ()-2+Math.cos(time*.55)*.65);
+            silhouette.setPos(p.getX()+Math.sin(time)*1.3,p.getY()+Math.sin(time*.7)*.18,
+                p.getZ()-2.6+Math.cos(time*.55)*.5);
         else silhouette.setPos(p.getX()+Math.sin(p.tickCount*.04)*.7,p.getY(),p.getZ()-2);
         identify(silhouette,p,MIRROR_SHADOW_PREFIX,mirrorMetadata(plane,mirrorPhase==1 ? -normalSide*2.3 : 0,true));
     }
@@ -312,7 +315,7 @@ public final class DreamTrials implements AutoCloseable {
             double actorZ=origin.getZ()+rel;
             String surface;
             double plane, actorX, actorY;
-            double scale=.55+Math.floorMod(patternSeed+i*37,166)/100.0;
+            double scale=roomReflectionScale(patternSeed+i*37);
             if(!roof) {
                 boolean right=i>=ROOM_WALL_REFLECTIONS;
                 surface="x";
@@ -366,6 +369,11 @@ public final class DreamTrials implements AutoCloseable {
     }
     static String mirrorMetadata(double plane,double offset,boolean corrupt) {
         return Double.toString(plane)+":"+Double.toString(offset)+":"+(corrupt?"1":"0");
+    }
+    /** Wall/roof figure height scale, .55 up to {@link #ROOM_REFLECTION_MAX_SCALE}. */
+    public static final double ROOM_REFLECTION_MAX_SCALE=3.2;
+    public static double roomReflectionScale(int seed) {
+        return .55+Math.floorMod(seed,266)/100.0;
     }
     static String mirrorSurfaceMetadata(String surface,double plane,double scale,int motionSeed) {
         return Double.toString(plane)+":0:0:"+surface+":"+Double.toString(scale)+":"+motionSeed;
@@ -503,10 +511,11 @@ public final class DreamTrials implements AutoCloseable {
                         origin.getZ()+at+.5,Math.max(3,(int)Math.round(density*.75)),spread,1,1,.03);
             }
         }
+        advanceFireWall(p.level(),(int)Math.floor(front));
         if(ticks%3==0) for(int dx=-1;dx<=1;dx++)
-            p.level().sendParticles(AgarthaParticles.DREAM_FIRE.get(),
+            p.level().sendParticles(ParticleTypes.FLAME,
                     origin.getX()+DreamArena.fireCenterX((int)front)+dx+.5,
-                    origin.getY()+DreamArena.fireHeight((int)front)+1,origin.getZ()+front,density,.3,1,.4,.13);
+                    origin.getY()+DreamArena.fireHeight((int)front)+1.4,origin.getZ()+front,density,.3,.8,.4,.03);
         if(ticks%35==0) sound(p.level(),p.blockPosition(),SoundEvents.FIRE_AMBIENT,1.8F,.6F);
         if(ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.LAVA_AMBIENT,1.3F,.7F);
         if(ticks%(p.isInLava()?20:45)==0)
@@ -515,8 +524,8 @@ public final class DreamTrials implements AutoCloseable {
         int end=DreamArena.FIRE_SUMMIT_Z;
         if(z<end+1) {
             double cx=DreamArena.fireCenterX((int)Math.floor(z));
-            if(!onFireRoute(x,z)) return x<cx ? "The dark water pulled you beneath the surface."
-                    : "You sought refuge in the intact forest.";
+            if(!onFireRoute(x,z)) return onVolcano(x,z) ? "You strayed from the path."
+                    : x<cx ? "The dark water pulled you beneath the surface." : "You sought refuge in the intact forest.";
             if(z< -2 || (belowFirePass(y,z) && !inFirePit(x,z))) return "You abandoned the burning pass.";
             if(y>DreamArena.fireHeight((int)Math.ceil(z))+3.5) return "You skipped the volcanic ascent.";
             int reached=0;
@@ -539,6 +548,31 @@ public final class DreamTrials implements AutoCloseable {
         }
         return "";
     }
+    /** Moves the chasing wall (vanilla-looking fire, two rows deep) to {@code row}, putting out what it left. */
+    private void advanceFireWall(ServerLevel level,int row) {
+        if(row==fireWallRow) return;
+        fireWallRow=row;
+        for(var it=fireWall.iterator();it.hasNext();) {
+            BlockPos pos=it.next();
+            if(pos.getZ()-origin.getZ()>=row) continue;
+            if(level.getBlockState(pos).is(AgarthaBlocks.DREAM_FIRE.get()))
+                level.setBlock(pos,Blocks.AIR.defaultBlockState(),DreamArena.SCRIPTED_FLAGS);
+            it.remove();
+        }
+        var wall=AgarthaBlocks.DREAM_FIRE.get().defaultBlockState().setValue(DreamFireBlock.ORDINARY,true);
+        for(int at=row;at<=row+1;at++) {
+            int cx=DreamArena.fireCenterX(at),half=DreamArena.firePathHalfWidth(at);
+            for(int x=cx-half-2;x<=cx+half+2;x++) {
+                if(DreamArena.firePitCell(x,at)) continue;
+                BlockPos pos=origin.offset(x,DreamArena.fireHeight(at)+1,at);
+                var here=level.getBlockState(pos);
+                if(!here.isAir() && !here.is(AgarthaBlocks.DREAM_FIRE.get())) continue;
+                if(!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)) continue;
+                level.setBlock(pos,wall,DreamArena.SCRIPTED_FLAGS);
+                fireWall.add(pos);
+            }
+        }
+    }
     private void extinguishFireBehind(ServerLevel level,double front) {
         int through=Math.min(DreamArena.FIRE_SUMMIT_Z,(int)Math.floor(front)-1);
         for(int at=Math.max(0,extinguishedFireThrough+1);at<=through;at++)
@@ -549,6 +583,8 @@ public final class DreamTrials implements AutoCloseable {
             }
         extinguishedFireThrough=Math.max(extinguishedFireThrough,through);
     }
+    /** The volcano's flank, where neither the ocean nor the forest borders the route. */
+    static boolean onVolcano(double x,double z) { return Math.hypot(x,z-DreamArena.FIRE_CENTER_Z)<49; }
     static boolean onFireRoute(double x,double z) {
         int at=(int)Math.floor(z);
         return Math.abs(x-DreamArena.fireCenterX(at))<=DreamArena.firePathHalfWidth(at)+.35;
@@ -582,25 +618,16 @@ public final class DreamTrials implements AutoCloseable {
         if(waterSurfaceFailure(y,waterSurfaceFailArmed)) return "You reached the surface before the submerged portal.";
         Input input=p.getLastClientInput();
         exposure=nextExposure(exposure,p.getXRot());
-        boolean forward=swimmingForward(input,p.getLookAngle().z);
         if(waterPhase==0 && z>=64) waterPhase=1;
         double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed);
-        Vec3 v=p.getDeltaMovement();
-        double forwardVelocity=waterForwardVelocity(v.z,forward);
-        p.setDeltaMovement(Math.clamp(v.x*.92+lateral,-.22,.22),v.y,forwardVelocity);p.hurtMarked=true;
         if(waterPhase==1) {
             descentTicks++;
-            p.setDeltaMovement(p.getDeltaMovement().x,Math.max(-.13,v.y*.72-.045),forwardVelocity);p.hurtMarked=true;
             if(y<=-25 && descentTicks>=80) waterPhase=2;
-        } else if(waterPhase==2) {
-            if(z>=WATER_RELEASE_Z && y<=-2) waterPhase=3;
-            else {
-                double lift=waterVerticalHold(y);
-                p.setDeltaMovement(p.getDeltaMovement().x,v.y*.7+lift*.3,forwardVelocity);p.hurtMarked=true;
-            }
-        }
+        } else if(waterPhase==2 && z>=WATER_RELEASE_Z && y<=-2) waterPhase=3;
+        double drift=waterPhase==1 ? -WATER_DESCENT_PULL : waterVerticalHold(y)*.3;
+        p.setDeltaMovement(waterSwimVelocity(p.getDeltaMovement(),input,p.getYRot(),p.getXRot(),lateral,drift));
+        p.hurtMarked=true;
         if(waterPhase==3) {
-            p.setDeltaMovement(p.getDeltaMovement().x,v.y*.7+waterVerticalHold(y)*.3,forwardVelocity);p.hurtMarked=true;
             if(visualEffects && ticks%5==0 && z>WATER_GOAL_Z-18)
                 p.level().sendParticles(ParticleTypes.REVERSE_PORTAL,origin.getX()+.5,origin.getY()+DreamArena.WATER_PORTAL_Y,
                         origin.getZ()+WATER_GOAL_Z,8,1.2,2.2,.3,.01);
@@ -669,18 +696,31 @@ public final class DreamTrials implements AutoCloseable {
     static double waterVerticalHold(double y) {
         return Math.clamp((DreamArena.WATER_PORTAL_Y-y)*.06,-.05,.05);
     }
-    static double waterForwardVelocity(double current,boolean swimming) {
-        return swimming ? Math.min(.32,current+.045) : Math.clamp(current,-.32,.32);
+    static final double WATER_SWIM_ACCEL=.045, WATER_SWIM_DRAG=.85, WATER_SWIM_MAX=.32, WATER_DESCENT_PULL=.02;
+    /**
+     * One swim stroke: W/S follow the look direction, A/D strafe, jump/sneak rise and sink. The
+     * input is normalised first, so every direction accelerates equally; the current and the
+     * depth drift are added on top. Terminal speed is about .3 blocks/tick in any direction.
+     */
+    static Vec3 waterSwimVelocity(Vec3 v,Input input,float yawDeg,float pitchDeg,double lateral,double drift) {
+        double yaw=Math.toRadians(yawDeg),pitch=Math.toRadians(pitchDeg);
+        double fwd=(input.forward()?1:0)-(input.backward()?1:0),side=(input.left()?1:0)-(input.right()?1:0);
+        double up=(input.jump()?1:0)-(input.shift()?1:0);
+        double sin=Math.sin(yaw),cos=Math.cos(yaw),flat=Math.cos(pitch);
+        double dx=fwd*-sin*flat+side*cos,dy=fwd*-Math.sin(pitch)+up,dz=fwd*cos*flat+side*sin;
+        double len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(len>1) { dx/=len;dy/=len;dz/=len; }
+        double x=v.x*WATER_SWIM_DRAG+dx*WATER_SWIM_ACCEL+lateral;
+        double y=v.y*WATER_SWIM_DRAG+dy*WATER_SWIM_ACCEL+drift;
+        double nz=v.z*WATER_SWIM_DRAG+dz*WATER_SWIM_ACCEL;
+        double speed=Math.sqrt(x*x+y*y+nz*nz);
+        if(speed>WATER_SWIM_MAX) { double k=WATER_SWIM_MAX/speed;x*=k;y*=k;nz*=k; }
+        return new Vec3(x,y,nz);
     }
 
     static int nextExposure(int current,float pitch) {
         return pitch>WATER_DOWN_PITCH ? Math.min(WATER_EXPOSURE_LIMIT,current+1) : Math.max(0,current-2);
     }
-    static boolean swimmingForward(Input input,double lookZ) { return input.forward() && lookZ>0.25; }
-    static boolean upwardEffort(Input input,float pitch) {
-        return input.jump() || (input.forward() && pitch < -15);
-    }
-
     private void ensureActors(ServerPlayer p) {
         if(silhouette==null) {
             silhouette=actor(p.level(),Items.NETHERITE_CHESTPLATE);

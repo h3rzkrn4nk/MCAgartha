@@ -203,6 +203,6 @@ class RecipeTest {
         for (JsonElement row : recipe.getAsJsonArray("pattern"))
             for (char c : row.getAsString().toCharArray())
                 if (c != ' ') counts.merge(recipe.getAsJsonObject("key").get(String.valueOf(c)).getAsString(), 1L, Long::sum);
-        assertEquals(Map.of("minecraft:compass", 1L, "minecraft:packed_ice", 4L, "minecraft:snowball", 4L), counts);
+        assertEquals(Map.of("minecraft:compass", 1L, "minecraft:snowball", 8L), counts);
     }
 }

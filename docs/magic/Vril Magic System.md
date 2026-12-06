@@ -245,8 +245,8 @@ A glyph is one word of a spell. There are three kinds:
 | **Light** | Effect | Keeper 1 | Shrine lesson | 8 | On Self: a light follows you for 120 s (the *Lantern Glow* effect). As a bolt: a fixed light where it lands | 1 s | – |
 | **Heal** | Effect | Keeper 1 | Shrine lesson | 18 | Heals 4 health over 5 s (the *Mending* effect: 1 health every 1.25 s). As a bolt: heals what it hits | 3 s | – |
 | **Ward** | Effect | Keeper 2 | Shrine lesson | 22 | Damage taken ×0.75 for 30 s. On Self: you and allies within 4 blocks (other players not on an opposing team, and your own tamed animals). As a bolt: what it hits | 10 s | – |
-| **Shadow** | Effect | Hollow 1 | Shrine lesson | 14 | 6 magic damage. **Projectile only** | 1 s | +2% |
-| **Drain** | Effect | Hollow 2 | Shrine lesson | 20 | 4 damage, and heals you for what it dealt. **Projectile only** | 2 s | +3.5% |
+| **Shadow** | Effect | Hollow 1 | Shrine lesson | 14 | 9 magic damage. **Projectile only** | 1 s | +2% |
+| **Drain** | Effect | Hollow 2 | Shrine lesson | 20 | 6 damage, and heals you for what it dealt. **Projectile only** | 2 s | +3.5% |
 | **Dash** | Effect | Wayfarer 1 | Shrine lesson | 8 | Throws you the way you look at 1.3 blocks a tick (with Power 2.2, the most), climbing at most 0.9. Works in the air. **Self only** | 1.5 s | – |
 | **Glide** | Effect | Wayfarer 1 | Shrine lesson | 10 | For 20 s (with Power 35 s) you fall at most 0.12 blocks a tick, drift the way you look and are spared the landing. **Self only** | 5 s | – |
 | **Satchel** | Effect | Wayfarer 1 | Shrine lesson | 6 | Opens the **Wayfarer's Satchel**, your own pack: 9 slots at Wayfarer tier 1, 18 at tier 2. Kept on death; holds only what a bundle could (no shulker boxes). Closes at corruption stage Hollowing. **Self only** | 0.5 s | – |
@@ -316,7 +316,7 @@ Examples:
 | Self + Heal | 2 + 18 = **20** | 4 health over 5 s |
 | Self + Heal + Power | (2 + 18) × 1.6 = **32** in a field, × 2.4 = **48** outside | 7 health over about 9 s |
 | Self + Ward | 2 + 22 = **24** | You and allies within 4 blocks take ×0.75 damage for 30 s |
-| Projectile + Shadow | 6 + 14 = **20** | 6 damage, +2% corruption |
+| Projectile + Shadow | 6 + 14 = **20** | 9 damage, +2% corruption |
 | Projectile + Shadow + Power | (6 + 14) × 1.6 = **32** in a field, × 2.4 = **48** outside | 10.5 damage, +2% corruption |
 | Projectile + Drain | 6 + 20 = **26** | 4 damage and 4 health back, +3.5% corruption |
 

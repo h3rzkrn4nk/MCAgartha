@@ -183,11 +183,26 @@ class DreamArenaTest {
         for(String stage:new String[]{"air","fire"}) assertTrue(DreamTrials.hasTimeLimit(stage));
     }
 
-    @Test void waterForwardSwimmingGetsABoundedSpeedBoost() {
-        assertEquals(.145,DreamTrials.waterForwardVelocity(.1,true),.000001);
-        assertEquals(.32,DreamTrials.waterForwardVelocity(.32,true),.000001);
-        assertEquals(-.2,DreamTrials.waterForwardVelocity(-.2,false),.000001);
-        assertEquals(.32,DreamTrials.waterForwardVelocity(.5,false),.000001);
+    @Test void waterSwimmingIsEquallyFastInEveryDirection() {
+        Input[] keys={new Input(true,false,false,false,false,false,false),new Input(false,true,false,false,false,false,false),
+            new Input(false,false,true,false,false,false,false),new Input(false,false,false,true,false,false,false),
+            new Input(false,false,false,false,true,false,false),new Input(false,false,false,false,false,true,false)};
+        for(float yaw:new float[]{0,37,90,215}) for(Input key:keys) {
+            net.minecraft.world.phys.Vec3 v=net.minecraft.world.phys.Vec3.ZERO;
+            for(int tick=0;tick<60;tick++) v=DreamTrials.waterSwimVelocity(v,key,yaw,0,0,0);
+            assertEquals(.3,v.length(),.001,key+" at yaw "+yaw);
+        }
+        net.minecraft.world.phys.Vec3 diagonal=net.minecraft.world.phys.Vec3.ZERO;
+        Input diag=new Input(true,false,true,false,true,false,false);
+        for(int tick=0;tick<60;tick++) diagonal=DreamTrials.waterSwimVelocity(diagonal,diag,0,0,0,0);
+        assertEquals(.3,diagonal.length(),.001);
+        net.minecraft.world.phys.Vec3 w=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,0,0,0);
+        assertTrue(w.z>0 && Math.abs(w.x)<1e-9,"yaw 0 swims toward +z");
+        net.minecraft.world.phys.Vec3 dive=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,90,0,0);
+        assertTrue(dive.y<-.04,"forward while looking down dives");
+        net.minecraft.world.phys.Vec3 rise=net.minecraft.world.phys.Vec3.ZERO;
+        for(int tick=0;tick<60;tick++) rise=DreamTrials.waterSwimVelocity(rise,keys[4],0,0,0,-DreamTrials.WATER_DESCENT_PULL);
+        assertTrue(rise.y>.1,"jumping beats the descent pull");
         assertTrue(DreamTrials.waterVerticalHold(-25)>0);
         assertEquals(0,DreamTrials.waterVerticalHold(DreamArena.WATER_PORTAL_Y),.000001);
         assertTrue(DreamTrials.waterVerticalHold(-10)<0);
@@ -256,17 +271,6 @@ class DreamArenaTest {
         assertFalse(DreamTrials.fireDescentGoal(-5.4,-.5));
         assertTrue(DreamTrials.fireDescentGoal(-5.5,-.5));
         assertFalse(DreamTrials.fireDescentGoal(-5.5,.1));
-    }
-
-    @Test void waterEffortRemainsValidDuringForcedNegativeVelocity() {
-        Input forwardAndJump=new Input(true,false,false,false,true,false,false);
-        assertTrue(DreamTrials.swimmingForward(forwardAndJump,1));
-        assertTrue(DreamTrials.upwardEffort(forwardAndJump,0));
-        Input forward=new Input(true,false,false,false,false,false,false);
-        assertTrue(DreamTrials.upwardEffort(forward,-25));
-        assertFalse(DreamTrials.upwardEffort(forward,0));
-        assertFalse(DreamTrials.swimmingForward(Input.EMPTY,1));
-        assertFalse(DreamTrials.swimmingForward(forward,-1));
     }
 
     @Test void waterOuterWallContactIsToleratedButTheAbyssAndEscapeFail() {
@@ -397,14 +401,14 @@ class DreamArenaTest {
             if(DreamTrials.airSafe(platform,123)) continue;
             assertEquals(0,DreamTrials.airPlatformPhase(platform,0,123));
             int lifetime=DreamTrials.airPlatformLifetime(platform,123);
-            assertTrue(lifetime>=42 && lifetime<=54);
+            assertTrue(lifetime>=26 && lifetime<=34);
             assertEquals(0,DreamTrials.airPlatformPhase(platform,lifetime-DreamTrials.airWarningTicks()-1,123));
             int warning=0;
             for(int contact=lifetime-DreamTrials.airWarningTicks();contact<lifetime;contact++) {
                 int phase=DreamTrials.airPlatformPhase(platform,contact,123);
                 if(phase==1) warning++;
             }
-            assertEquals(12,warning);
+            assertEquals(DreamTrials.airWarningTicks(),warning);
             for(int contact=100;contact<1000;contact++)
                 assertEquals(2,DreamTrials.airPlatformPhase(platform,contact,123));
         }
@@ -481,15 +485,39 @@ class DreamArenaTest {
         assertTrue(DreamTrials.fireParticleCount(10000,0)>=3);
     }
 
+    @Test void volcanoStrayingHasItsOwnMessageZone() {
+        assertTrue(DreamTrials.onVolcano(4,DreamArena.FIRE_SUMMIT_Z));
+        assertTrue(DreamTrials.onVolcano(-3,150));
+        assertFalse(DreamTrials.onVolcano(3,60),"the meadow keeps its ocean and forest messages");
+    }
+
+    @Test void forestHillsRiseFromTheRouteAndVaryIrregularly() {
+        var heights=new java.util.HashSet<Integer>();
+        for(int z=-20;z<=130;z+=3) {
+            assertEquals(0,DreamArena.forestHeight(3,z),"the route's edge stays level");
+            for(int x=20;x<=90;x+=7) {
+                int h=DreamArena.forestHeight(x,z);
+                assertTrue(h>=0 && h<=24,"hill height "+h);
+                heights.add(h);
+            }
+        }
+        assertTrue(heights.size()>=8,"hills should vary: "+heights);
+        assertTrue(DreamArena.forestHeight(8,8)>0,"the validated tree at (8,8) stands on a hill");
+    }
+
     @Test void lavaPitsAreShallowRecoverableObstaclesNotFailureVolumes() {
         assertTrue(DreamArena.FIRE_PITS.length>=4);
         for(int[] pit:DreamArena.FIRE_PITS) {
-            assertEquals(2,pit[2],"each lava pool spans two path blocks");
+            assertEquals(3,pit[2],"each lava pool spans three path blocks");
+            assertFalse(DreamArena.firePitCell(DreamArena.fireCenterX(pit[1]-1)+pit[0],pit[1]-1));
+            assertFalse(DreamArena.firePitCell(DreamArena.fireCenterX(pit[1]+3)+pit[0],pit[1]+3));
             for(int z=pit[1];z<pit[1]+pit[2];z++) {
                 int center=DreamArena.fireCenterX(z), floor=DreamArena.fireHeight(z);
                 assertTrue(DreamArena.firePitCell(center+pit[0],z));
-                assertFalse(DreamArena.firePitCell(center,z),"dry middle half-step remains available");
+                assertTrue(DreamArena.firePitCell(center,z),"pools are two lanes wide");
+                assertFalse(DreamArena.firePitCell(center-pit[0],z),"the opposite lane stays dry");
                 assertTrue(DreamTrials.onFireRoute(center+pit[0],z));
+                assertTrue(DreamTrials.onFireRoute(center-pit[0],z));
                 assertFalse(DreamTrials.belowFirePass(floor,z),"standing in shallow lava cannot fail the trial");
                 assertFalse(DreamTrials.belowFirePass(floor+.5,z),"half-step exit cannot fail the trial");
             }

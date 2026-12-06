@@ -19,7 +19,6 @@ import java.util.List;
 
 /** Server-side, solo prototype. The session manager owns transfer and outcome settlement. */
 public final class GuardianFight {
-    private static final String PHASE_MARKER = "agartha_guardian_phase:";
     private static final String ASTRAL = "astral_trials", FORMS = "guardian_forms", FINAL = "collapsing_threshold";
     private static final int FINAL_LIMIT = 2400;
     private static final int PHASE_EXPOSURE_TICKS=110;
@@ -28,6 +27,10 @@ public final class GuardianFight {
     /** All Guardian damage to the player is scaled by this. */
     static final float DAMAGE_SCALE=.85F;
     private static final int FLOOR_FIRE_RADIUS=29;
+    /** Each of the three phases holds this much health (+160% over the original 56). */
+    static final float PHASE_HEALTH=146, MAX_HEALTH=PHASE_HEALTH*3;
+    /** Attack cycle lengths and telegraph durations, in ticks. */
+    static final int ASTRAL_CYCLE=65, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     private final UUID owner;
     private final BlockPos origin;
@@ -58,12 +61,12 @@ public final class GuardianFight {
 
     // Pure mechanics hooks, kept package-visible for focused boundary tests.
     static float phaseHealth(String phase) {
-        return FINAL.equals(phase) ? 56 : FORMS.equals(phase) ? 112 : 168;
+        return FINAL.equals(phase) ? PHASE_HEALTH : FORMS.equals(phase) ? PHASE_HEALTH*2 : MAX_HEALTH;
     }
 
     static String nextPhase(String phase, float health, int dodges, int formsSeen) {
-        if (ASTRAL.equals(phase) && health <= 112 && dodges >= 3) return FORMS;
-        if (FORMS.equals(phase) && health <= 56 && (formsSeen & 7) == 7) return FINAL;
+        if (ASTRAL.equals(phase) && health <= PHASE_HEALTH*2 && dodges >= 3) return FORMS;
+        if (FORMS.equals(phase) && health <= PHASE_HEALTH && (formsSeen & 7) == 7) return FINAL;
         return "";
     }
 
@@ -94,7 +97,7 @@ public final class GuardianFight {
     static double astralCurrentPush(int age) { return age/120%2==0?ASTRAL_CURRENT_PUSH:-ASTRAL_CURRENT_PUSH; }
 
     static float limitPhaseDamage(String phase, float health, float amount) {
-        float floor = ASTRAL.equals(phase) ? 112 : FORMS.equals(phase) ? 56 : 0;
+        float floor = ASTRAL.equals(phase) ? PHASE_HEALTH*2 : FORMS.equals(phase) ? PHASE_HEALTH : 0;
         return Math.max(0, Math.min(amount, health - floor));
     }
 
@@ -106,6 +109,8 @@ public final class GuardianFight {
     }
 
     public String phase() { return phase; }
+    /** Texture phase 1–4, sent to the owner's client in the dream state. */
+    public int visualPhase() { return visualPhase(phase,age); }
     public UUID ownerId() { return owner; }
 
     public boolean start(ServerLevel level) {
@@ -135,12 +140,11 @@ public final class GuardianFight {
         mob.setNoAi(true);
         mob.setSilent(true);
         mob.setPersistenceRequired();
-        mob.setGlowingTag(true);
         mob.addTag("agartha_dream_guardian");
         mob.addTag("agartha_dream_owner_" + owner);
-        mob.setCustomName(Component.literal(PHASE_MARKER+visualPhase(phase,age)));
+        mob.setCustomName(Component.empty());
         mob.setCustomNameVisible(false);
-        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(168.0);
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(MAX_HEALTH);
         mob.setHealth(phaseHealth(phase));
         mob.setInvulnerable(FINAL.equals(phase)||dodgeGated(phase));
         if (!level.addFreshEntity(mob)) return false;
@@ -187,7 +191,7 @@ public final class GuardianFight {
         }
         if (guardian.isRemoved()) return outcome = "guardian_lost";
         age++;
-        if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player);
+        if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player,FINAL.equals(phase) ? Math.max(4,collapseSafeRadius(age)-3) : 25);
         if(!platforms.isEmpty() && ++platformAge>=PLATFORM_LIFETIME) clearPlatforms();
         if(age%20==0 && DreamEncounterManager.visualEffectsEnabled(player)) floorFog(player);
         syncAppearance();
@@ -238,10 +242,9 @@ public final class GuardianFight {
     }
 
     private void syncAppearance() {
-        // The renderer reads this marker for the phase texture and never draws it as a nametag.
-        String marker=PHASE_MARKER+visualPhase(phase,age);
-        if(guardian.getCustomName()==null || !guardian.getCustomName().getString().equals(marker))
-            guardian.setCustomName(Component.literal(marker));
+        // An empty name keeps HUD mods (Jade) from printing anything under the boss bar.
+        if(guardian.getCustomName()==null || !guardian.getCustomName().getString().isEmpty())
+            guardian.setCustomName(Component.empty());
         guardian.setCustomNameVisible(false);
     }
 
@@ -260,14 +263,14 @@ public final class GuardianFight {
         if(!overdue && ticksWithoutPlatform>PLATFORM_GRACE/2 && age%3==0
                 && DreamEncounterManager.visualEffectsEnabled(player)) floorEmbers();
         if(attacksPaused(phase,vulnerabilityTicks)) return;
-        int cycle = age % 90;
+        int cycle = age % ASTRAL_CYCLE;
         if (cycle == 1) {
             if(platforms.isEmpty()) makePlatforms(player);
             markedX = player.getX(); markedZ = player.getZ();
             player.sendSystemMessage(Component.literal("Astral current gathers beneath you — move away!"), true);
         }
-        if (cycle > 0 && cycle <= 28 && cycle % 4 == 0) ring(markedX, markedZ, 3.0);
-        if (cycle == 28) {
+        if (cycle > 0 && cycle <= TELEGRAPH && cycle % 4 == 0) ring(markedX, markedZ, 3.0);
+        if (cycle == TELEGRAPH) {
             double distance = Math.hypot(player.getX() - markedX, player.getZ() - markedZ);
             if (distance < 3.0) strike(player, 6.0F, markedX, markedZ);
             else {
@@ -277,23 +280,23 @@ public final class GuardianFight {
             }
         }
         // Alternating currents are announced before they push; ordinary movement counters them.
-        if (cycle == 45) player.sendSystemMessage(Component.literal("The astral current reverses!"), true);
-        if (cycle >= 55 && cycle < 82 && age % 4 == 0 && !supported) push(player,astralCurrentPush(age),0);
+        if (cycle == 32) player.sendSystemMessage(Component.literal("The astral current reverses!"), true);
+        if (cycle >= 40 && cycle < 60 && age % 4 == 0 && !supported) push(player,astralCurrentPush(age),0);
         String next = nextPhase(phase, guardian.getHealth(), dodges, formsSeen);
         if (!next.isEmpty()) phase(player, next);
     }
 
     private void forms(ServerPlayer player) {
         if(attacksPaused(phase,vulnerabilityTicks)) return;
-        int form = (age / 180) % 3, cycle = age % 60;
+        int form = (age / 180) % 3, cycle = age % FORMS_CYCLE;
         String name = form == 0 ? "Sentinel" : form == 1 ? "Reflection" : "Collapsing water";
         if (age % 180 == 1) player.sendSystemMessage(Component.literal("Guardian form: " + name), true);
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
             player.sendSystemMessage(Component.literal(name + (form == 0 ? " winds up — keep your distance!" : form == 1 ? " aims at your position — move!" : " gathers water — leave the ring!")), true);
         }
-        if (cycle > 0 && cycle <= 26 && cycle % 4 == 0) ring(form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3);
-        if (cycle == 26) {
+        if (cycle > 0 && cycle <= FORMS_TELEGRAPH && cycle % 4 == 0) ring(form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3);
+        if (cycle == FORMS_TELEGRAPH) {
             formsSeen |= 1 << form;
             double x = form == 0 ? guardian.getX() : markedX, z = form == 0 ? guardian.getZ() : markedZ;
             if (Math.hypot(player.getX() - x, player.getZ() - z) < (form == 2 ? 4 : 3))
@@ -306,21 +309,22 @@ public final class GuardianFight {
 
     private void collapse(ServerPlayer player, double radius) {
         if (age >= FINAL_LIMIT) { outcome = "threshold_timeout"; return; }
-        double safe = Math.max(8, DreamArena.GUARDIAN_RADIUS - 24.0 * age / FINAL_LIMIT);
-        int cycle = age % 90;
+        double safe = collapseSafeRadius(age);
+        int cycle = age % COLLAPSE_CYCLE;
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
             player.sendSystemMessage(Component.literal("The threshold contracts — dodge, then strike the exposed core!"), true);
         }
-        if (cycle > 0 && cycle <= 28 && cycle % 4 == 0) ring(markedX, markedZ, 4);
-        if (cycle == 28) {
+        if (cycle > 0 && cycle <= TELEGRAPH && cycle % 4 == 0) ring(markedX, markedZ, 4);
+        if (cycle == TELEGRAPH) {
             if(Math.hypot(player.getX() - markedX, player.getZ() - markedZ) < 4) strike(player, 9, markedX, markedZ);
             else countDodge(player);
         }
         if (age % 10 == 0) {
             ring(origin.getX() + 0.5, origin.getZ() + 0.5, safe);
-            if (radius > safe) strike(player, 3, origin.getX() + 0.5, origin.getZ() + 0.5);
+            // Outside the threshold you are burned and pulled back in, never pushed further out.
+            if (radius > safe + .5) zoneBurn(player, radius);
         }
     }
 
@@ -411,11 +415,11 @@ public final class GuardianFight {
         }
     }
 
-    private void teleportGuardian(ServerPlayer player) {
+    private void teleportGuardian(ServerPlayer player,double maxRadius) {
         for(int attempt=0;attempt<12;attempt++) {
             double x=origin.getX()+.5+level.getRandom().nextInt(-22,23);
             double z=origin.getZ()+.5+level.getRandom().nextInt(-22,23);
-            if(Math.hypot(x-origin.getX()-.5,z-origin.getZ()-.5)>25
+            if(Math.hypot(x-origin.getX()-.5,z-origin.getZ()-.5)>maxRadius
                     || Math.hypot(x-player.getX(),z-player.getZ())<6) continue;
             guardian.setPos(x,origin.getY()+1,z);
             double dx=player.getX()-x,dz=player.getZ()-z;
@@ -445,9 +449,23 @@ public final class GuardianFight {
         player.hurtMarked = true;
     }
 
+    /** Safe radius of the collapsing threshold, shrinking from the arena edge to 8 blocks. */
+    static double collapseSafeRadius(int age) {
+        return Math.max(8, DreamArena.GUARDIAN_RADIUS - 24.0 * age / FINAL_LIMIT);
+    }
+
+    private void zoneBurn(ServerPlayer player, double radius) {
+        player.hurtServer(level, level.damageSources().magic(), 3 * DAMAGE_SCALE);
+        if(player.level()!=level) return;
+        double dx = player.getX() - (origin.getX() + .5), dz = player.getZ() - (origin.getZ() + .5);
+        double len = Math.max(.1, radius);
+        push(player, -dx / len * .3, -dz / len * .3);
+    }
+
     private void ring(double x, double z, double radius) {
-        for (int i = 0; i < 16; i++) {
-            double a = i * Math.PI * 2 / 16;
+        int points = Math.max(16, (int) Math.ceil(radius * 2.5));
+        for (int i = 0; i < points; i++) {
+            double a = i * Math.PI * 2 / points;
             level.sendParticles(ParticleTypes.END_ROD, x + Math.cos(a) * radius, origin.getY() + 1.1,
                     z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
         }
@@ -455,7 +473,7 @@ public final class GuardianFight {
 
     private void announce(ServerPlayer player) {
         bar.setName(Component.literal("Guardian of the Threshold — " + phase.replace('_', ' ')));
-        bar.setProgress(phaseHealth(phase) / 120.0F);
+        bar.setProgress(phaseHealth(phase) / MAX_HEALTH);
         player.sendSystemMessage(Component.literal("Guardian phase: " + phase.replace('_', ' ')
                 + " — evade "+minimumDodges(phase)+"–"+maximumDodges(phase)+" attacks to expose its core."
                 + (ASTRAL.equals(phase) ? " Visit glass platforms to resist the floor and currents." : "")));
