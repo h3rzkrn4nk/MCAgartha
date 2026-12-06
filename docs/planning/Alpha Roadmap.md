@@ -1,6 +1,6 @@
 # Alpha Development Roadmap
 
-Status as of December 6, 2026. Branch `alpha`, current private build `1.0.2.5-alpha-p`;  cutover version `1.0.0.1-alpha-d`; this is the versioning cutover build. Old `Alpha 0.2.3.x` maps to `1.0.y.z-alpha-p/d/prs/r/s`, old `0.2.4.x` maps to `1.1.y.z-alpha-p/d/prs/r/s`, and old `0.2.N.x` maps to `1.(N-3).y.z-alpha-p/d/prs/r/s`. Historical `alpha-0.2.1-dev` and `alpha-0.2.2-dev` labels remain archival. Public Alpha is `1.0.0.0-alpha-r` or may have interim pre-release test builds under `-alpha-prs` and general snapshots under `-alpha-s`;  Beta development starts at `2.0.0.1-beta-d`, Beta release is `2.0.0.0-beta-r`, full development starts at `3.0.0.1-full-d`, and the first full release is `3.0.0.0-full-r`. Earlier development build: `alpha-0.2.2-dev` (December 5, content prototype).
+Status as of December 6, 2026. Branch `alpha`, current private build `1.0.2.6-alpha-p`;  cutover version `1.0.0.1-alpha-d`; this is the versioning cutover build. Old `Alpha 0.2.3.x` maps to `1.0.y.z-alpha-p/d/prs/r/s`, old `0.2.4.x` maps to `1.1.y.z-alpha-p/d/prs/r/s`, and old `0.2.N.x` maps to `1.(N-3).y.z-alpha-p/d/prs/r/s`. Historical `alpha-0.2.1-dev` and `alpha-0.2.2-dev` labels remain archival. Public Alpha is `1.0.0.0-alpha-r` or may have interim pre-release test builds under `-alpha-prs` and general snapshots under `-alpha-s`;  Beta development starts at `2.0.0.1-beta-d`, Beta release is `2.0.0.0-beta-r`, full development starts at `3.0.0.1-full-d`, and the first full release is `3.0.0.0-full-r`. Earlier development build: `alpha-0.2.2-dev` (December 5, content prototype).
 
 The `alpha` branch of this development repo now uses the Alpha `1.0.0.x` development line from the 2026-12-06 versioning cutover. This roadmap adds **1 Boss prototype** after phase 5 and before the public Alpha release, bringing forward one encounter from the later boss work in [design document §17](../general/Agartha%20Design%20Document.md#17-plan). This roadmap covers everything between the last Pre-Alpha release (0.1.3.0) and that public release:
 
@@ -187,7 +187,7 @@ Implementation is present, but the milestone is **not accepted as complete** unt
 
 ### Release tasks
 
-- [ ] Publish a public Alpha pre-release snapshot as `1.0.2.5-alpha-prs` when ready for public playtesting, then publish the official stable Alpha as `1.0.0.0-alpha-r`. Use `-s` for a general-purpose snapshot artifact.
+- [ ] Publish a public Alpha pre-release snapshot as `1.0.2.6-alpha-prs` when ready for public playtesting, then publish the official stable Alpha as `1.0.0.0-alpha-r`. Use `-s` for a general-purpose snapshot artifact.
 - [ ] Set `release_number`, `release_stage`, `release_channel`, `release_version`, `mod_version`, and `mod_name` in `gradle.properties`. Alpha development remains `-alpha-d`; use `-prs` for public pre-release test builds, `-s` for general-purpose snapshots, and `-r` for the official stable release.
 - [ ] Changelog: date the release section, add its link at the bottom, and fold in the development entries.
 - [ ] Release notes (`docs/releases/Release Notes <version>.md`), following the 0.1.3 notes.

@@ -20,33 +20,53 @@ public final class DreamArena {
     public static final int WATER_BOTTOM_Y=-32, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
     public static final int WATER_HALF_WIDTH=96, WATER_END_Z=304;
     public static final int WATER_POCKET_RADIUS=6;
+    static final double[] WATER_POCKET_OFFSETS={11,12.5,14.5,17,20}; static final double WATER_POCKET_ROUTE_CLEARANCE=10.5;
     public static final int WATER_ROUTE_COUNT=4, WATER_ROUTE_MARKER_SPACING=12;
     public static final int GUARDIAN_RADIUS=32;
     public static final int[][] WATER_POCKETS=waterPockets();
+    /** Spherical air pockets flank all four routes, so the paths are bounded but never blocked. */
     private static int[][] waterPockets() {
         int[][][] routes=waterRoutes(12345);
-        java.util.ArrayList<int[]> pockets=new java.util.ArrayList<>(54);
-        for(int route=0;route<routes.length;route++) {
-            int side=route%2==0?-1:1;
-            for(int i=1;i<routes[route].length && pockets.size()<54;i+=2) {
-                int[] point=routes[route][i];
-                int px=point[0]==0 ? side*18 : point[0]+(point[0]>0?18:-18);
-                int py=Math.clamp(point[1]+(i%3-1)*7,-27,-5);
-                int pz=point[2];
-                if(pockets.stream().allMatch(q->Math.hypot(Math.hypot(px-q[0],py-q[1]),pz-q[2])>=10)) pockets.add(new int[]{px,py,pz});
-                if(pockets.size()<54) {
-                    int py2=Math.clamp(point[1]+((i+1)%3-1)*8,-27,-5);
-                    int pz2=point[2]+6;
-                    int outer=point[0]==0 ? -side*18 : point[0]+(point[0]>0?32:-32);
-                    if(pockets.stream().allMatch(q->Math.hypot(Math.hypot(outer-q[0],py2-q[1]),pz2-q[2])>=10)) pockets.add(new int[]{outer,py2,pz2});
+        java.util.ArrayList<int[]> pockets=new java.util.ArrayList<>();
+        for(int[][] route:routes) for(int segment=1;segment<route.length;segment++) {
+            int[] from=route[segment-1],to=route[segment];
+            double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+            double horizontal=Math.hypot(dx,dz);
+            if(horizontal==0) continue;
+            double nx=-dz/horizontal,nz=dx/horizontal;
+            int steps=Math.max(1,(int)Math.round(Math.sqrt(dx*dx+dy*dy+dz*dz)/8.0));
+            for(int step=segment==1?0:1;step<=steps;step++) {
+                double t=step/(double)steps;
+                double cx=from[0]+dx*t,cy=from[1]+dy*t,cz=from[2]+dz*t;
+                for(int side=-1;side<=1;side+=2) for(int layer=-1;layer<=1;layer+=2) for(double offset:WATER_POCKET_OFFSETS) {
+                    int px=(int)Math.round(cx+side*offset*nx);
+                    int pz=(int)Math.round(cz+side*offset*nz);
+                    int py=Math.clamp((int)Math.round(cy+layer*7),-25,-7);
+                    if(Math.abs(px)>WATER_HALF_WIDTH-8 || pz<-3 || pz>WATER_END_Z-8) continue;
+                    if(waterRouteDistance(routes,px,py,pz)<WATER_POCKET_ROUTE_CLEARANCE) continue;
+                    boolean apart=true;
+                    for(int[] q:pockets) if(Math.sqrt(sq(px-q[0])+sq(py-q[1])+sq(pz-q[2]))<12.5) { apart=false; break; }
+                    if(!apart) continue;
+                    pockets.add(new int[]{px,py,pz});
+                    break;
                 }
             }
         }
-        for(int i=pockets.size();i<54;i++) {
-            int side=i%2==0?-1:1;
-            pockets.add(new int[]{side*(48+(i%5)*7),-7-(i*7)%19,20+i*5});
+        return pockets.toArray(int[][]::new);
+    }
+    private static double sq(double v) { return v*v; }
+
+    /** Least distance from a point to any of the route polylines. */
+    static double waterRouteDistance(int[][][] routes,double x,double y,double z) {
+        double best=Double.MAX_VALUE;
+        for(int[][] route:routes) for(int i=1;i<route.length;i++) {
+            int[] a=route[i-1],b=route[i];
+            double ex=b[0]-a[0],ey=b[1]-a[1],ez=b[2]-a[2];
+            double lengthSquared=ex*ex+ey*ey+ez*ez;
+            double t=lengthSquared==0 ? 0 : Math.clamp(((x-a[0])*ex+(y-a[1])*ey+(z-a[2])*ez)/lengthSquared,0,1);
+            best=Math.min(best,Math.sqrt(sq(x-a[0]-ex*t)+sq(y-a[1]-ey*t)+sq(z-a[2]-ez*t)));
         }
-        return pockets.subList(0,54).toArray(int[][]::new);
+        return best;
     }
     static final int SCRIPTED_FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE
             |Block.UPDATE_SUPPRESS_DROPS|Block.UPDATE_SKIP_ON_PLACE;
@@ -72,6 +92,8 @@ public final class DreamArena {
         if(stage.equals("air")||stage.equals("fire")) return stage.equals("fire")?240:180;
         return 60;
     }
+    /** Tick at which the intro camera finishes turning back to the route. */
+    public static int introTurnEnd(String stage) { return stage.equals("fire") ? 160 : introTicks(stage); }
     private DreamArena() {}
 
     public static BlockPos origin(int slot) {

@@ -79,7 +79,7 @@ class DreamArenaTest {
     }
 
     @Test void waterPocketsAreLargeSpheresDistributedAcrossDepthAndDistance() {
-        assertEquals(54,DreamArena.WATER_POCKETS.length);
+        assertTrue(DreamArena.WATER_POCKETS.length>=120,"pockets: "+DreamArena.WATER_POCKETS.length);
         assertEquals(6,DreamArena.WATER_POCKET_RADIUS);
         var heights=new java.util.HashSet<Integer>();
         var depths=new java.util.HashSet<Integer>();
@@ -87,7 +87,6 @@ class DreamArenaTest {
             assertEquals(3,pocket.length);
             heights.add(pocket[1]);
             depths.add(pocket[2]);
-            assertTrue(Math.abs(pocket[0])>8,"pockets should not obstruct the center route");
         }
         assertTrue(heights.size()>=8);
         assertTrue(depths.size()>=10);
@@ -302,8 +301,22 @@ class DreamArenaTest {
             if(!DreamTrials.touchingWaterPocket(pocket[0]+4.4,pocket[1],pocket[2])) fail("pocket shell missing east of "+java.util.Arrays.toString(pocket));
             assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+4.4,pocket[2]));
         }
-        for(int x=-8;x<=8;x++) for(int y=-40;y<=0;y++) for(int z=0;z<=292;z++)
-            if(DreamTrials.touchingWaterPocket(x,y,z)) fail("center lane occupied at "+x+","+y+","+z);
+        int[][][] routes=DreamArena.waterRoutes(12345);
+        int bounded=0,samples=0;
+        for(int[][] route:routes) for(int i=1;i<route.length;i++) {
+            int[] a=route[i-1],b=route[i];
+            for(int step=0;step<=8;step++) {
+                double t=step/8.0;
+                double x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;
+                if(DreamTrials.touchingWaterPocket(x,y,z)) fail("a route is blocked at "+x+","+y+","+z);
+                samples++;
+                int near=0;
+                for(int[] pocket:DreamArena.WATER_POCKETS)
+                    if(Math.sqrt(Math.pow(x-pocket[0],2)+Math.pow(y-pocket[1],2)+Math.pow(z-pocket[2],2))<=15) near++;
+                if(near>=1) bounded++;
+            }
+        }
+        assertTrue(bounded>samples*.7,"paths should be bounded by pockets: "+bounded+"/"+samples);
     }
 
     @Test void waterHasFourWindingVisiblePathsAndMostReachThePortal() {
@@ -343,9 +356,9 @@ class DreamArenaTest {
         for(int tick=0;tick<3600;tick++) {
             double current=DreamTrials.waterCurrent(tick);
             minimum=Math.min(minimum,current);maximum=Math.max(maximum,current);
-            assertTrue(Math.abs(current)<=.085001);
+            assertTrue(Math.abs(current)<=.005001);
         }
-        assertTrue(minimum<-.06 && maximum>.06);
+        assertTrue(minimum<-.003 && maximum>.003);
         assertNotEquals(DreamTrials.waterCurrent(37,1),DreamTrials.waterCurrent(37,2));
     }
 

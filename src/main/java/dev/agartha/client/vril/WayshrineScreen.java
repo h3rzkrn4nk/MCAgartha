@@ -316,20 +316,9 @@ public final class WayshrineScreen extends Screen {
             }
             if (data.awakened(VrilPath.NONE)) {
                 int cost = VrilBalance.wideningCost(data.widenings());
-                {
-                    // Widening puts the shrine to sleep, so it asks for a second click like Extinguish.
-                    boolean confirming = widenArmedUntil > age;
-                    list.add(new Choice(Component.translatable(confirming ? "screen.agartha.wayshrine.widen.confirm"
-                            : "screen.agartha.wayshrine.widen", VrilBalance.VRIL_PER_WIDENING, cost),
-                            wideningAffordable(data), () -> {
-                        if (widenArmedUntil > age) {
-                            widenArmedUntil = 0;
-                            send(pos, WayshrineActionPayload.WIDEN);
-                        } else {
-                            widenArmedUntil = age + EXTINGUISH_CONFIRM_TICKS;
-                        }
-                    }));
-                }
+                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.widen",
+                        VrilBalance.VRIL_PER_WIDENING, cost),
+                        wideningAffordable(data), () -> send(pos, WayshrineActionPayload.WIDEN)));
             }
         }
         if (status.lit() && tab == TAB_GLYPH) {
@@ -356,7 +345,6 @@ public final class WayshrineScreen extends Screen {
                     : "screen.agartha.wayshrine.extinguish"), true, () -> {
                 if (extinguishArmedUntil > age) {
                     extinguishArmedUntil = 0;
-        widenArmedUntil = 0;
                     send(pos, WayshrineActionPayload.EXTINGUISH);
                 } else {
                     extinguishArmedUntil = age + EXTINGUISH_CONFIRM_TICKS;
@@ -443,7 +431,6 @@ public final class WayshrineScreen extends Screen {
 
     /** Until this tick ({@link #age}) the Extinguish button waits for its confirming click. */
     private int extinguishArmedUntil;
-    private int widenArmedUntil;
     private static final int EXTINGUISH_CONFIRM_TICKS = 60;
 
     /** Whether the header is one line (no portrait), for short screens. */

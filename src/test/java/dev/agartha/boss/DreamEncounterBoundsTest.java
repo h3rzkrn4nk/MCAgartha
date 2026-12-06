@@ -19,12 +19,6 @@ class DreamEncounterBoundsTest {
             assertFalse(DreamEncounterManager.spellAllowed("mirror","running","dash"));
             assertFalse(DreamEncounterManager.spellAllowed("guardian","intro","light"));
         }
-        @Test void onlyAirRestoresRequestedSprint() {
-            assertTrue(DreamEncounterManager.trialSprint("air",true));
-            assertFalse(DreamEncounterManager.trialSprint("air",false));
-            assertFalse(DreamEncounterManager.trialSprint("water",true));
-            assertFalse(DreamEncounterManager.trialSprint("mirror",true));
-        }
         @Test void hungerIsFrozenInTrialsButRunsDuringGuardianCombat() {
             assertTrue(DreamEncounterManager.freezeHunger("air"));
             assertTrue(DreamEncounterManager.freezeHunger("water"));

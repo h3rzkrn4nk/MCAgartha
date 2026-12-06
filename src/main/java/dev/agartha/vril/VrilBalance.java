@@ -48,6 +48,8 @@ public final class VrilBalance {
 
     /** Available attunement a shrine lesson ("Learn a glyph") costs. */
     public static final int LESSON_ATTUNEMENT = 10;
+    /** Attunement granted for killing a Hollowed. */
+    public static final int HOLLOWED_KILL_ATTUNEMENT = 1;
 
     /** Attunement for shrine meditation, at most once per {@link #MEDITATION_ATTUNEMENT_INTERVAL}. */
     public static final int MEDITATION_ATTUNEMENT = 1;

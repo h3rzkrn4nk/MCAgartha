@@ -32,6 +32,8 @@ class DreamMirrorRendererTest {
         assertFalse(DreamMirrorRenderer.reflectionInsideFrame(64.5,.5,82,.5,80));
         assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,82,.5,80));
         assertFalse(DreamMirrorRenderer.reflectionInsideFrame(112.5,-1.7,82,.5,80));
-        assertFalse(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.5,.5,80));
+        assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.5,.5,80));
+        assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.0,.5,80));
+        assertFalse(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,80.6,.5,80));
     }
 }

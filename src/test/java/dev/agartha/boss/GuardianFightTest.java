@@ -73,7 +73,8 @@ class GuardianFightTest {
         double finalPhase=GuardianFight.repulsionStrength("collapsing_threshold",1);
         assertTrue(astral>0 && astral<forms && forms<finalPhase);
         assertEquals(0,GuardianFight.repulsionStrength("guardian_forms",4));
-        assertEquals(.32,GuardianFight.astralCurrentPush(100),.000001);
-        assertEquals(-.32,GuardianFight.astralCurrentPush(220),.000001);
+        assertEquals(.10,GuardianFight.astralCurrentPush(100),.000001);
+        assertEquals(-.10,GuardianFight.astralCurrentPush(220),.000001);
+        assertEquals(.85F,GuardianFight.DAMAGE_SCALE,.00001);
     }
 }

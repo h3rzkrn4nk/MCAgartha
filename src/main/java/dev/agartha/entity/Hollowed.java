@@ -8,6 +8,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilBalance;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilEvents;
 import java.util.EnumSet;
@@ -60,7 +61,7 @@ public final class Hollowed extends Monster implements GeoEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 22.0)
-                .add(Attributes.ATTACK_DAMAGE, 4.0)
+                .add(Attributes.ATTACK_DAMAGE, 6.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.24)
                 .add(Attributes.FOLLOW_RANGE, SCENT_RANGE)
                 .add(Attributes.ARMOR, 2.0);
@@ -91,6 +92,16 @@ public final class Hollowed extends Monster implements GeoEntity {
             }
         }
         return hit;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        boolean first = !isRemoved() && !dead;
+        super.die(source);
+        if (first && source.getEntity() instanceof ServerPlayer player) {
+            Spells.attune(player, VrilBalance.HOLLOWED_KILL_ATTUNEMENT);
+            Spells.sync(player);
+        }
     }
 
     @Override

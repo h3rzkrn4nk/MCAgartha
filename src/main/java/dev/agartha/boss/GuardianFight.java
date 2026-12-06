@@ -19,11 +19,15 @@ import java.util.List;
 
 /** Server-side, solo prototype. The session manager owns transfer and outcome settlement. */
 public final class GuardianFight {
+    private static final String PHASE_MARKER = "agartha_guardian_phase:";
     private static final String ASTRAL = "astral_trials", FORMS = "guardian_forms", FINAL = "collapsing_threshold";
     private static final int FINAL_LIMIT = 2400;
     private static final int PHASE_EXPOSURE_TICKS=110;
     static final int PHASE_EXPOSURE_TICKS_FOR_TEST=PHASE_EXPOSURE_TICKS;
-    private static final double ASTRAL_CURRENT_PUSH=.32;
+    private static final double ASTRAL_CURRENT_PUSH=.10;
+    /** All Guardian damage to the player is scaled by this. */
+    static final float DAMAGE_SCALE=.85F;
+    private static final int FLOOR_FIRE_RADIUS=29;
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     private final UUID owner;
     private final BlockPos origin;
@@ -33,6 +37,8 @@ public final class GuardianFight {
     private ServerLevel level;
     private Mob guardian;
     private final List<BlockPos> platforms = new ArrayList<>();
+    private final List<BlockPos> floorFire = new ArrayList<>();
+    private boolean floorBurning;
     private UUID guardianId;
     private int age, dodges, formsSeen, phaseDodges, vulnerabilityTicks, requiredDodges;
     private int platformAge, ticksWithoutPlatform;
@@ -132,7 +138,7 @@ public final class GuardianFight {
         mob.setGlowingTag(true);
         mob.addTag("agartha_dream_guardian");
         mob.addTag("agartha_dream_owner_" + owner);
-        mob.setCustomName(Component.empty());
+        mob.setCustomName(Component.literal(PHASE_MARKER+visualPhase(phase,age)));
         mob.setCustomNameVisible(false);
         mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(168.0);
         mob.setHealth(phaseHealth(phase));
@@ -152,6 +158,7 @@ public final class GuardianFight {
         phaseDodges=vulnerabilityTicks=0;
         ticksWithoutPlatform=platformAge=0;
         outcome = "";
+        extinguishFloor();
         clearPlatforms();
         if (guardian != null) guardian.discard();
         guardian = null;
@@ -218,7 +225,7 @@ public final class GuardianFight {
         exposureHit=false;
         guardian.setDeltaMovement(0,0,0);
         guardian.setInvulnerable(false);
-        makeVulnerabilityPlatform();
+        if(ASTRAL.equals(phase)) makeVulnerabilityPlatform();
         player.sendSystemMessage(Component.literal("The Guardian staggers! Strike while its core is exposed!"),true);
     }
 
@@ -231,22 +238,27 @@ public final class GuardianFight {
     }
 
     private void syncAppearance() {
-        if(guardian.getCustomName()!=null) guardian.setCustomName(Component.empty());
+        // The renderer reads this marker for the phase texture and never draws it as a nametag.
+        String marker=PHASE_MARKER+visualPhase(phase,age);
+        if(guardian.getCustomName()==null || !guardian.getCustomName().getString().equals(marker))
+            guardian.setCustomName(Component.literal(marker));
         guardian.setCustomNameVisible(false);
     }
 
     private void astral(ServerPlayer player) {
         boolean supported=player.onGround() && platforms.contains(player.blockPosition().below());
         ticksWithoutPlatform=supported?0:ticksWithoutPlatform+1;
-        if(platformOverdue(ticksWithoutPlatform) && age%40==0) {
-            player.hurtServer(level,level.damageSources().magic(),4.5F);
+        boolean overdue=platformOverdue(ticksWithoutPlatform);
+        if(supported && floorBurning) extinguishFloor();
+        if(overdue && !floorBurning) igniteFloor();
+        if(overdue && age%40==0) {
+            player.hurtServer(level,level.damageSources().magic(),4.5F*DAMAGE_SCALE);
             if(level==null || player.level()!=level) return;
             player.sendSystemMessage(Component.literal("The astral floor burns — reach a glass platform!"),true);
         }
-        if(!supported && player.onGround() && ticksWithoutPlatform>PLATFORM_GRACE/2 && age%6==0
-                && DreamEncounterManager.visualEffectsEnabled(player))
-            level.sendParticles(ParticleTypes.FLAME,player.getX(),origin.getY()+.06,player.getZ(),
-                    3,.4,.02,.4,.005);
+        // Halfway to the burn, embers appear all over the floor; then the whole floor ignites.
+        if(!overdue && ticksWithoutPlatform>PLATFORM_GRACE/2 && age%3==0
+                && DreamEncounterManager.visualEffectsEnabled(player)) floorEmbers();
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         int cycle = age % 90;
         if (cycle == 1) {
@@ -330,6 +342,42 @@ public final class GuardianFight {
             origin.getZ()+.5,12,16,.12,16,.001);
     }
 
+    private void floorEmbers() {
+        for(int i=0;i<12;i++) {
+            double angle=level.getRandom().nextDouble()*Math.PI*2;
+            double distance=FLOOR_FIRE_RADIUS*Math.sqrt(level.getRandom().nextDouble());
+            level.sendParticles(ParticleTypes.FLAME,origin.getX()+.5+Math.cos(angle)*distance,origin.getY()+1.05,
+                    origin.getZ()+.5+Math.sin(angle)*distance,2,.6,.05,.6,.005);
+        }
+    }
+
+    /** Ignites every free floor cell with smokeless spirit fire; it is scripted, never damaging by contact. */
+    private void igniteFloor() {
+        var fire=dev.agartha.registry.AgarthaBlocks.DREAM_FIRE.get().defaultBlockState().setValue(DreamFireBlock.SMOKE,false);
+        for(int x=-FLOOR_FIRE_RADIUS;x<=FLOOR_FIRE_RADIUS;x++) for(int z=-FLOOR_FIRE_RADIUS;z<=FLOOR_FIRE_RADIUS;z++) {
+            if(x*x+z*z>FLOOR_FIRE_RADIUS*FLOOR_FIRE_RADIUS) continue;
+            BlockPos pos=origin.offset(x,1,z);
+            if(!level.isEmptyBlock(pos)) continue;
+            level.setBlock(pos,fire,DreamArena.SCRIPTED_FLAGS);
+            floorFire.add(pos);
+        }
+        floorBurning=true;
+        level.playSound(null,origin.getX()+.5,origin.getY()+1,origin.getZ()+.5,
+                net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,net.minecraft.sounds.SoundSource.AMBIENT,2F,.6F);
+    }
+
+    private void extinguishFloor() {
+        if(level!=null) for(BlockPos pos:floorFire)
+            if(level.getBlockState(pos).is(dev.agartha.registry.AgarthaBlocks.DREAM_FIRE.get()))
+                level.setBlock(pos,Blocks.AIR.defaultBlockState(),DreamArena.SCRIPTED_FLAGS);
+        floorFire.clear();
+        floorBurning=false;
+    }
+
+    private boolean freeCell(BlockPos pos) {
+        return level.isEmptyBlock(pos) || level.getBlockState(pos).is(dev.agartha.registry.AgarthaBlocks.DREAM_FIRE.get());
+    }
+
     private void makeVulnerabilityPlatform() {
         clearPlatforms();
         platformAge=0;
@@ -337,7 +385,7 @@ public final class GuardianFight {
         int centerX=(int)Math.round(cx), centerZ=(int)Math.round(cz);
         for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
             BlockPos pos=origin.offset(centerX+x,1,centerZ+z);
-            if(level.isEmptyBlock(pos)) { level.setBlockAndUpdate(pos,Blocks.GLASS.defaultBlockState()); platforms.add(pos); }
+            if(freeCell(pos)) { level.setBlockAndUpdate(pos,Blocks.GLASS.defaultBlockState()); platforms.add(pos); }
         }
     }
 
@@ -355,7 +403,7 @@ public final class GuardianFight {
             placed++;
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
                 BlockPos pos = origin.offset(centerX+x, 1, centerZ+z);
-                if (level.isEmptyBlock(pos)) {
+                if (freeCell(pos)) {
                     level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
                     platforms.add(pos);
                 }
@@ -386,7 +434,7 @@ public final class GuardianFight {
     }
 
     private void strike(ServerPlayer player, float damage, double x, double z) {
-        player.hurtServer(level, level.damageSources().magic(), damage);
+        player.hurtServer(level, level.damageSources().magic(), damage*DAMAGE_SCALE);
         if(player.level()!=level) return; // A defeat may already have returned the player home.
         double dx = player.getX() - x, dz = player.getZ() - z, len = Math.max(0.1, Math.hypot(dx, dz));
         push(player, dx / len * 0.35, dz / len * 0.35);
@@ -415,6 +463,7 @@ public final class GuardianFight {
 
     public void cleanup(ServerLevel level) {
         bar.removeAllPlayers();
+        extinguishFloor();
         clearPlatforms();
         if (guardian != null && guardian.level() == level) guardian.discard();
         guardian = null;

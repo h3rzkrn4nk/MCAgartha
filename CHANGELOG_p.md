@@ -36,6 +36,18 @@ General milestone progression then follows:
 - Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
 - Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
 
+## [1.0.2.6-alpha-p] - 2026-12-06
+
+- Wayshrine: widening your well no longer asks for a confirming click.
+- Fixed sprinting in dreams: the sprint key and double-tap W now work in Air, Fire and the Guardian fight (Mirror and Water still disable sprint). Air runs at normal Overworld speed.
+- Hollowed deal more damage (6, was 4), and killing one grants 1 attunement.
+- Mirror: the third mirror now shows your reflection and the appearing/disappearing shadow. Wall and roof reflections are fixed in place instead of following you, and there are far more of them (176). Reflections hold items in the correct hand and render them properly.
+- Water: the current is much weaker, and many more air pockets now flank all four paths without blocking them.
+- Fire: the intro ignites the route in sequence from the far end towards the player, with the camera turning at 8 seconds. The paths have more fire and smoke particles.
+- Guardian: phase textures load again (the phase marker is back, never shown as a nametag). Astral currents are much weaker and its damage is about 15% lower. No platform is spawned during the vulnerable window after phase 1.
+- Guardian burning floor: halfway to the burn, embers appear across the whole floor; when the floor burns it ignites with smokeless spirit fire, which clears when you reach a platform. Fire contact itself no longer damages you.
+- Dream fire no longer turns into vanilla fire when a neighbouring block changes.
+
 ## [1.0.2.5-alpha-p] - 2026-12-06
 
 - Renamed `/agartha vril vril <value>` to `/agartha vril max <value>` and made it set maximum and current Vril directly for testing.

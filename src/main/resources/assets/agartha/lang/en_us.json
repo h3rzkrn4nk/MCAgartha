@@ -1276,7 +1276,6 @@
   "screen.agartha.wayshrine.level.deepen": "Deepen the %s Path (tier %s)",
   "screen.agartha.wayshrine.level.max": "%s Path at its deepest",
   "screen.agartha.wayshrine.widen": "Widen your well (+%s max Vril, %s attunement)",
-  "screen.agartha.wayshrine.widen.confirm": "Click again: the shrine will sleep (+%s, %s attunement)",
   "screen.agartha.wayshrine.widen.cost": "Max Vril %s → %s: %s attunement",
   "screen.agartha.wayshrine.level.hint": "Attunement comes from kindling shrines (+10) and meditation (+1 a day). Spending it on a tier does not lower your maximum Vril.",
   "screen.agartha.wayshrine.no_path": "Awaken a Path first, on the Paths tab.",

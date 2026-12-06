@@ -52,7 +52,7 @@ public final class DreamClient {
         NeoForge.EVENT_BUS.addListener(DreamClient::playSound);
         NeoForge.EVENT_BUS.addListener(DreamClient::guardianBossBar);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.class,event->{
-            if(fireTrial() && event.getOverlayType()==net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.OverlayType.FIRE)
+            if(noFireOverlay() && event.getOverlayType()==net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.OverlayType.FIRE)
                 event.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(DreamClient::journalAccess);
@@ -90,8 +90,8 @@ public final class DreamClient {
         return snapshot != null && token(snapshot.state()).equals("intro")
                 && !token(snapshot.stage()).equals("guardian") && inAstral();
     }
-    private static boolean fireTrial() {
-        return active() && inAstral() && token(snapshot.stage()).equals("fire");
+    private static boolean noFireOverlay() {
+        return active() && inAstral() && (token(snapshot.stage()).equals("fire") || token(snapshot.stage()).equals("guardian"));
     }
     static boolean consent(DreamStatePayload p) { return token(p.state()).equals("offer"); }
     static boolean faction(DreamStatePayload p) {
@@ -220,7 +220,7 @@ public final class DreamClient {
             } else if (!mc.isPaused()) {
                 elapsed++;
                 if(hudVisible() && astral) mc.getSoundManager().stop(null,SoundSource.MUSIC);
-                if(fireTrial()) { mc.player.clearFire(); mc.player.setSharedFlagOnFire(false); }
+                if(noFireOverlay()) { mc.player.clearFire(); mc.player.setSharedFlagOnFire(false); }
                 if (trialIntro()) holdIntroLook(0);
                 stopMirrorSprint();
             }
@@ -260,7 +260,7 @@ public final class DreamClient {
     }
 
     private static float introYaw(float partialTick) {
-        int duration = token(snapshot.stage()).equals("air") ? 180 : 60;
+        int duration = dev.agartha.boss.DreamArena.introTurnEnd(token(snapshot.stage()));
         float turn = Math.clamp((stateTicks() + partialTick - (duration - 20)) / 20F, 0F, 1F);
         return 180F * (1F - turn * turn * (3F - 2F * turn));
     }
@@ -314,8 +314,9 @@ public final class DreamClient {
         boolean water=active() && inAstral() && token(snapshot.stage()).equals("water");
         if (!inAstral() || event.getEntity() != Minecraft.getInstance().player) return;
         var input = event.getInput().keyPresses;
+        boolean sprintAllowed = active() && !token(snapshot.stage()).equals("mirror") && !water;
         event.getInput().keyPresses = new Input(input.forward(), input.backward(), input.left(), input.right(),
-            input.jump(), water && input.shift(), false);
+            input.jump(), water && input.shift(), sprintAllowed && input.sprint());
         stopMirrorSprint();
     }
 

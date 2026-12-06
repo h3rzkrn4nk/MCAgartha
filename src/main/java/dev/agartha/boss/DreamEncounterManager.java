@@ -92,9 +92,6 @@ public final class DreamEncounterManager {
         if("guardian".equals(stage)) return true;
         return ("air".equals(stage) || "water".equals(stage)) && "dash".equals(effect);
     }
-    static boolean trialSprint(String stage,boolean requested) {
-        return "air".equals(stage) && requested;
-    }
     public static void register() {
         NeoForge.EVENT_BUS.addListener(DreamEncounterManager::tick);
         NeoForge.EVENT_BUS.addListener(DreamEncounterManager::damage);
@@ -381,7 +378,7 @@ public final class DreamEncounterManager {
     }
     private static void hold(ServerPlayer p,Session s) {
         freezeSurvival(p); BlockPos o=DreamArena.origin(s.slot);
-        float turn=Math.clamp((s.ticks-(DreamArena.introTicks(s.stage)-20))/20F,0F,1F);
+        float turn=Math.clamp((s.ticks-(DreamArena.introTurnEnd(s.stage)-20))/20F,0F,1F);
         float yaw=s.stage.equals("guardian")?0:180*(1-turn*turn*(3-2*turn));
         p.teleportTo(p.level(),o.getX()+.5,o.getY()+1,o.getZ()+.5,Set.of(),yaw,0,true);
         p.setDeltaMovement(0,0,0); p.resetFallDistance();
@@ -392,7 +389,7 @@ public final class DreamEncounterManager {
     private static void freezeSurvival(ServerPlayer p, boolean preserveFood) {
         DreamProgress d=progress(p);
         if (preserveFood) {
-            p.getFoodData().setFoodLevel(d.food);
+            p.getFoodData().setFoodLevel(Math.max(d.food,7));
             p.getFoodData().setSaturation(d.saturation);
         }
         p.setAirSupply(p.getMaxAirSupply());
@@ -401,7 +398,6 @@ public final class DreamEncounterManager {
     }
     static boolean freezeHunger(String stage) { return !"guardian".equals(stage); }
     private static void trialMovement(ServerPlayer p,Session s) {
-        if(s.stage.equals("air")) p.setSprinting(trialSprint(s.stage,p.getLastClientInput().sprint()));
         if(s.stage.equals("water")) p.setSprinting(false);
         if(s.stage.equals("mirror")) {
             p.setSprinting(false);
@@ -447,6 +443,8 @@ public final class DreamEncounterManager {
             e.setCanceled(true);
             return;
         }
+        if(e.getEntity() instanceof ServerPlayer burning && inDream(burning)
+                && e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) { e.setCanceled(true); return; }
         // Only the owning participant (including their spell projectile) can hurt their boss.
         for(var entry:SESSIONS.entrySet()) {
             Session s=entry.getValue();

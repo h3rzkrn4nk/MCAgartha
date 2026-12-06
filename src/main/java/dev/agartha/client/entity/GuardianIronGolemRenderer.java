@@ -57,6 +57,13 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
     }
 
     @Override
+    protected boolean shouldShowName(IronGolem entity,double distanceToCameraSq) {
+        // The custom name only carries the texture phase; it is never shown.
+        if(entity.getCustomName()!=null && phaseFromName(entity.getCustomName().getString())>0) return false;
+        return super.shouldShowName(entity,distanceToCameraSq);
+    }
+
+    @Override
     protected void setupRotations(IronGolemRenderState state,PoseStack poses,float bodyRot,float scale) {
         if(state instanceof State guardianState && guardianState.guardianPhase>0) {
             poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180-bodyRot));
