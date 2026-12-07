@@ -1,8 +1,8 @@
-version=1.1.0.0-alpha-d
+version=1.1.0.1-alpha-d
 minecraft=26.1.2
 stage=alpha
 channel=d
-jar=agartha-26.1.2-1.1.0.0-alpha-d.jar
-jar_sha256=edeb46524d8d6de1ea6a7a11aa523061acf2fe6f41b9d70e27c04e1c77e1d7c4
-private_commit=9d3ee4bb809c6a644554116c3873451e97e4a296
+jar=agartha-26.1.2-1.1.0.1-alpha-d.jar
+jar_sha256=aac7a3a1755681c8ec9d27086cd7cbb7c9f03972203559053080b184e117ac34
+private_commit=f70023eeb5f34b253b7a771eeb3ea04a7782a079
 private_branch=main

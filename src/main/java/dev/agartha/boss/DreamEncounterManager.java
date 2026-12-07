@@ -502,7 +502,7 @@ public final class DreamEncounterManager {
             if(success) {
                 if(s.stage.equals("guardian")) { d.victory=true; QuestEvents.fire(p,"guardian_victory"); }
                 else {
-                    int i=List.of("air","mirror","fire","water").indexOf(s.stage);
+                    int i=TRIALS.indexOf(s.stage);
                     d.completed|=1<<i; QuestEvents.fire(p,"guardian_trial",i+1);
                 }
             } else {
@@ -733,6 +733,26 @@ public final class DreamEncounterManager {
     public static void stopDebug(ServerPlayer p) {
         Session s=SESSIONS.get(p.getUUID());
         if(s!=null && s.debug) { finish(p,false,"Debug attempt stopped.",true);close(p,s); }
+    }
+    /** The four trials in dream order; bit {@code i} of {@link DreamProgress#completed} is trial {@code i}. */
+    public static final List<String> TRIALS=List.of("air","mirror","fire","water");
+    /** Debug: marks the trials in {@code mask} passed, with the advancements a real pass awards. */
+    public static void debugPassTrials(ServerPlayer p,int mask) {
+        DreamProgress d=progress(p);
+        for(int i=0;i<TRIALS.size();i++) if((mask&1<<i)!=0) {
+            d.completed|=1<<i; QuestEvents.fire(p,"guardian_trial",i+1);
+        }
+    }
+    /** Debug: marks every trial unpassed again and takes back the trial advancements. */
+    public static void debugResetTrials(ServerPlayer p) {
+        progress(p).completed=0;
+        for(String path:List.of("keepers/guardian_air","keepers/guardian_mirror","keepers/guardian_fire",
+                "keepers/guardian_water","keepers/empedocles")) {
+            var a=p.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(Agartha.MOD_ID,path));
+            if(a==null) continue;
+            var progress=p.getAdvancements().getOrStartProgress(a);
+            for(String criterion:progress.getCompletedCriteria()) p.getAdvancements().revoke(a,criterion);
+        }
     }
     public static void clearDebug(ServerPlayer p) { stopDebug(p);OPTIONS.remove(p.getUUID());logOptions(p); }
 }

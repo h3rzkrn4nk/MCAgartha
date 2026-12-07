@@ -37,10 +37,21 @@ final class BossCommands {
             conditions.then(targets(Commands.literal(value), p -> DreamEncounterManager.setConditions(p, enabled), "conditions " + value));
             effects.then(targets(Commands.literal(value), p -> DreamEncounterManager.setVisualEffects(p, enabled), "effects " + value));
         }
+        // trials pass <trial|all>: as if passed, with their advancements; trials reset undoes every trial.
+        var pass = Commands.literal("pass");
+        var trials = DreamEncounterManager.TRIALS;
+        for (int i = 0; i < trials.size(); i++) {
+            int mask = 1 << i;
+            String trial = trials.get(i);
+            pass.then(targets(Commands.literal(trial), p -> DreamEncounterManager.debugPassTrials(p, mask), "trials pass " + trial));
+        }
+        pass.then(targets(Commands.literal("all"), p -> DreamEncounterManager.debugPassTrials(p, 15), "trials pass all"));
+        var trialsNode = Commands.literal("trials").then(pass)
+                .then(targets(Commands.literal("reset"), DreamEncounterManager::debugResetTrials, "trials reset"));
         var debug = Commands.literal("debug")
                 .then(targets(Commands.literal("clear"), DreamEncounterManager::clearDebug, "debug clear"))
                 .then(effects);
-        return Commands.literal("boss").then(guardian.then(start).then(phase).then(chance).then(conditions)
+        return Commands.literal("boss").then(guardian.then(start).then(phase).then(trialsNode).then(chance).then(conditions)
                 .then(targets(Commands.literal("status"), p -> {}, null))
                 .then(targets(Commands.literal("stop"), DreamEncounterManager::stopDebug, "stop"))
                 .then(debug));

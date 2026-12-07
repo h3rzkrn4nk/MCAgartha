@@ -25,6 +25,7 @@ public final class Journal {
             id("keepers/spiritwood_staff"), id("keepers/three_flames"), id("keepers/spirit_skiff"),
             id("keepers/guardian_route"), id("keepers/guardian_air"), id("keepers/guardian_mirror"),
             id("keepers/guardian_fire"), id("keepers/guardian_water"), id("keepers/guardian_victory"));
+    static final Identifier ROOT = id("keepers/root");
     static final Identifier THREE_FLAMES = id("keepers/three_flames");
     /** How many different Wayshrines "Three Flames" asks for (its advancement's {@code min}). */
     public static final int SHRINES_FOR_THREE_FLAMES = 3;
@@ -70,12 +71,18 @@ public final class Journal {
         if (state < 0) return null;
         Identifier icon = BuiltInRegistries.ITEM.getKey(display.getIcon().item().value());
         return new JournalPayload.Entry(display.getTitle(), display.getDescription(),
-                Component.translatable(detailKey(id)), done ? Component.empty() : progress(player, id), icon, state);
+                Component.translatable(done ? detailKey(id) : pendingDetailKey(id)), done ? Component.empty() : progress(player, id), icon, state);
     }
 
     /** The lang key of an entry's page text: {@code journal.agartha.keepers.meet_ilsa}. */
     public static String detailKey(Identifier id) {
         return "journal." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    /** Page text of a step not yet done. The first step's own page tells of the crossing, so
+     *  before it the journal gives a hint instead: {@code journal.agartha.keepers.root.pending}. */
+    public static String pendingDetailKey(Identifier id) {
+        return id.equals(ROOT) ? detailKey(id) + ".pending" : detailKey(id);
     }
 
     /** A live count toward a step that takes several actions; empty for the others. */

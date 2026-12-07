@@ -46,6 +46,10 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 state.walkAnimationPos=0;
                 // The arm swing stays: the server plays it when the Guardian casts and strikes.
                 state.offerFlowerTick=0;
+                // The body turns with the head (yRot is the head's yaw relative to the body). The
+                // client would otherwise ease the body round over many ticks, and in the collapsing
+                // threshold it would lag behind the player.
+                state.bodyRot+=state.yRot;
                 state.yRot=0;
                 state.xRot=0;
                 state.deathTime=0;
