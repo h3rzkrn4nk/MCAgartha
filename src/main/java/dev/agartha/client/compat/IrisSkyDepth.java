@@ -6,7 +6,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.GpuFormat;
 import dev.agartha.Agartha;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -51,7 +51,7 @@ public final class IrisSkyDepth implements AutoCloseable {
             return EMPTY;
         }
 
-        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         return new IrisSkyDepth(view(dhDepth, target), view(voxyOpaqueDepth, target), view(voxyTranslucentDepth, target));
     }
 
@@ -84,7 +84,9 @@ public final class IrisSkyDepth implements AutoCloseable {
 
     private static final class BorrowedDepth extends GlTexture {
         BorrowedDepth(int id, RenderTarget target) {
-            super(USAGE_TEXTURE_BINDING, "Iris LOD depth", TextureFormat.DEPTH32, target.width, target.height, 1, 1, id);
+            // Only ever bound as a sampler, never attached to a framebuffer, so it needs no shared FBO cache.
+            super(USAGE_TEXTURE_BINDING, "Iris LOD depth", GpuFormat.D32_FLOAT, target.width, target.height, 1, 1, id,
+                    new com.mojang.blaze3d.opengl.FrameBufferCache());
         }
 
         @Override

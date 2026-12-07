@@ -13,7 +13,7 @@ description = '''Agartha: The Hollow Realm.'''
 [[mixins]]
 config = "agartha.mixins.json"
 
-# Dependency ranges follow the 26.1 line, not an exact build.
+# Dependency ranges follow the 26.2 line, not an exact build.
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
@@ -24,7 +24,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.1,26.2)"
+versionRange = "[26.2,26.3)"
 ordering = "NONE"
 side = "BOTH"
 

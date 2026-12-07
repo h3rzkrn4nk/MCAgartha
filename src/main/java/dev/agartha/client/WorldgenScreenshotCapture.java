@@ -101,20 +101,20 @@ final class WorldgenScreenshotCapture {
     private void tick(ClientTickEvent.Post event) {
         if (finished) return;
         Minecraft client = Minecraft.getInstance();
-        if (!started && client.isGameLoadFinished() && client.screen instanceof TitleScreen) {
+        if (!started && client.isGameLoadFinished() && client.gui.screen() instanceof TitleScreen) {
             started = true;
-            client.options.hideGui = true;
+            if (!client.gui.hud.isHidden()) client.gui.hud.toggle();
             client.options.pauseOnLostFocus = false;
             client.options.cloudStatus().set(CloudStatus.OFF);
             var settings = new LevelSettings("Agartha Screenshot Survey", GameType.SPECTATOR,
                     LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT);
             client.createWorldOpenFlows().createFreshLevel("survey", settings, new WorldOptions(seed, true, false),
-                    WorldPresets::createNormalWorldDimensions, client.screen);
+                    WorldPresets::createNormalWorldDimensions, client.gui.screen());
             return;
         }
         var server = client.getSingleplayerServer();
-        if (server != null && client.screen instanceof PauseScreen) client.setScreen(null);
-        if (client.player == null || server == null || client.screen != null || shot != null || positioning || saving) return;
+        if (server != null && client.gui.screen() instanceof PauseScreen) client.gui.setScreen(null);
+        if (client.player == null || server == null || client.gui.screen() != null || shot != null || positioning || saving) return;
         var alternatives = shots.poll();
         if (alternatives == null) {
             finished = true;
@@ -235,7 +235,7 @@ final class WorldgenScreenshotCapture {
     private void captureFrame(RenderFrameEvent.Post event) {
         if (shot == null || positioning || saving) return;
         Minecraft client = Minecraft.getInstance();
-        if (client.screen != null || client.getOverlay() != null || client.player == null || client.level == null
+        if (client.gui.screen() != null || client.gui.overlay() != null || client.player == null || client.level == null
                 || !client.level.dimension().equals(shot.dimension())
                 || client.player.distanceToSqr(camera.getX() + 0.5, camera.getY(), camera.getZ() + 0.5) > 4) {
             readySince = 0;
@@ -250,7 +250,7 @@ final class WorldgenScreenshotCapture {
         if (now - readySince < settleNanos) return;
         saving = true;
         Path destination = job.resolve(shot.name() + ".png");
-        Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
+        Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
             try (image) {
                 image.writeToFile(destination);
             } catch (IOException e) {
@@ -276,12 +276,25 @@ final class WorldgenScreenshotCapture {
                 }
             }
         }
-        if (client.levelRenderer.countRenderedSections() == 0) return false;
+        if (client.levelRenderer.visibleSections().isEmpty()) return false;
         if (sodium) return client.levelRenderer.hasRenderedAllSections();
         // Vanilla's global queue also contains translucency resort jobs. Those can
         // keep running after the visible terrain meshes have already been built.
-        for (var section : client.levelRenderer.getVisibleSections()) {
-            if (section.hasAllNeighbors() && section.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return false;
+        for (var section : client.levelRenderer.visibleSections()) {
+            if (hasAllNeighbors(client, section.getSectionNode()) && section.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return false;
+        }
+        return true;
+    }
+
+    /** 26.2 dropped RenderSection.hasAllNeighbors: a section only meshes once its eight neighbouring chunks are loaded. */
+    private static boolean hasAllNeighbors(Minecraft client, long sectionNode) {
+        int x = net.minecraft.core.SectionPos.x(sectionNode);
+        int z = net.minecraft.core.SectionPos.z(sectionNode);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx != 0 || dz != 0)
+                        && client.level.getChunkSource().getChunk(x + dx, z + dz, ChunkStatus.FULL, false) == null) return false;
+            }
         }
         return true;
     }

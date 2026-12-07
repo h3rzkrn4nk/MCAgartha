@@ -335,13 +335,11 @@ public final class AgarthaBlocks {
             }
         }
 
+        /** 26.2: the pad's small rebound is a bounce restitution (0.25 of the fall speed; NeoForge
+         *  scales it by 0.8 for non-living entities, so items rebound at 0.20, as before). */
         @Override
-        public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
-            if (isPadAt(level, entity) && !entity.isSuppressingBounce()) {
-                bounceUp(entity);
-            } else {
-                super.updateEntityMovementAfterFallOn(level, entity);
-            }
+        public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+            return state.getValue(SEAM_RING_RIM_IS_PAD) ? PAD_RESTITUTION : super.getBounceRestitution(level, pos, state, entity);
         }
 
         @Override
@@ -356,21 +354,7 @@ public final class AgarthaBlocks {
             super.stepOn(level, pos, state, entity);
         }
 
-        private boolean isPadAt(BlockGetter level, Entity entity) {
-            BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() - 0.1, entity.getZ());
-            BlockState state = level.getBlockState(pos);
-            return state.is(this) && state.getValue(SEAM_RING_RIM_IS_PAD);
-        }
-
-        private void bounceUp(Entity entity) {
-            Vec3 motion = entity.getDeltaMovement();
-            if (motion.y < 0.0) {
-                double factor = entity instanceof LivingEntity ? 0.25 : 0.20;
-                double rebound = Math.min(0.35, -motion.y * factor);
-                if (rebound < 0.08) rebound = 0.0;
-                entity.setDeltaMovement(motion.x, rebound, motion.z);
-            }
-        }
+        private static final float PAD_RESTITUTION = 0.25F;
     }
 
     private static class GiantFernBlock extends DoublePlantBlock {

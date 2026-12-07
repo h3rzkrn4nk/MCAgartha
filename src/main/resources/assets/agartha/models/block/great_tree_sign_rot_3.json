@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_3",
+  "textures": {
+    "all": "agartha:block/great_tree_sign",
+    "particle": "agartha:block/great_tree_planks"
+  }
+}

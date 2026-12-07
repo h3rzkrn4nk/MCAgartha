@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_sign",
+  "textures": {
+    "all": "agartha:block/mire_sign",
+    "particle": "agartha:block/mire_planks"
+  }
+}

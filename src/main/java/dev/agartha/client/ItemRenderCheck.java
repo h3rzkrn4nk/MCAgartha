@@ -48,17 +48,17 @@ final class ItemRenderCheck {
     private void tick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         if (stage == 0) {
-            if (!client.isGameLoadFinished() || !(client.screen instanceof TitleScreen)) return;
+            if (!client.isGameLoadFinished() || !(client.gui.screen() instanceof TitleScreen)) return;
             stage = 1;
             client.options.pauseOnLostFocus = false;
             var settings = new LevelSettings("Polar Compass Check", GameType.CREATIVE,
                     LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT);
             client.createWorldOpenFlows().createFreshLevel("compass_check", settings, new WorldOptions(24680L, false, false),
-                    WorldPresets::createNormalWorldDimensions, client.screen);
+                    WorldPresets::createNormalWorldDimensions, client.gui.screen());
             return;
         }
         var server = client.getSingleplayerServer();
-        if (server != null && client.screen instanceof PauseScreen) client.setScreen(null);
+        if (server != null && client.gui.screen() instanceof PauseScreen) client.gui.setScreen(null);
         if (client.player == null || server == null || capturing) return;
         ticks++;
         switch (stage) {
@@ -82,13 +82,13 @@ final class ItemRenderCheck {
                 report.add("slot0=" + held.getItem() + " name=" + held.getHoverName().getString()
                         + " tracker=" + held.get(DataComponents.LODESTONE_TRACKER)
                         + " player=" + client.player.blockPosition());
-                client.setScreen(new InventoryScreen(client.player));
+                client.gui.setScreen(new InventoryScreen(client.player));
                 ticks = 0;
                 stage = 5;
             }
             case 5 -> { if (ticks > 20) { pending = "inventory"; stage = 6; } }
             case 7 -> {
-                client.setScreen(null);
+                client.gui.setScreen(null);
                 client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
                 ticks = 0;
                 stage = 8;
@@ -115,7 +115,7 @@ final class ItemRenderCheck {
         pending = null;
         capturing = true;
         Path destination = out.resolve(name + ".png");
-        Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
+        Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
             try (image) {
                 image.writeToFile(destination);
             } catch (IOException e) {

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_sign",
+  "textures": {
+    "all": "agartha:block/pale_sign",
+    "particle": "agartha:block/pale_planks"
+  }
+}

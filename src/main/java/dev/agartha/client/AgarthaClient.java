@@ -50,11 +50,8 @@ public class AgarthaClient {
         dev.agartha.client.dream.DreamClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+                event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityTypes.CHEST,
                         AgarthaChestRenderer::new));
-        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
-                event -> event.enqueueWork(() -> dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
-                        .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
         NeoForge.EVENT_BUS.addListener(this::adjustBiomeFog);
         NeoForge.EVENT_BUS.addListener(this::colorBiomeFog);
         dev.agartha.client.sky.SkyFogOcclusion.register();
@@ -70,7 +67,7 @@ public class AgarthaClient {
             CrossingAnimation.tickLifecycle();
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.levelRenderer == null || minecraft.level == null) return;
-            var dispatcher = minecraft.levelRenderer.getSectionRenderDispatcher();
+            var dispatcher = minecraft.levelRenderer.sectionRenderDispatcher();
             int queue = dispatcher == null ? 0 : dispatcher.getCompileQueueSize();
             int freeBuffers = dispatcher == null ? -1 : dispatcher.getFreeBufferCount();
             // Minecraft already returns a percentage, not a 0..1 fraction.

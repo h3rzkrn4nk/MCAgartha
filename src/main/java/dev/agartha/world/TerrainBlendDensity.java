@@ -12,9 +12,9 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 public record TerrainBlendDensity(DensityFunction alpha, DensityFunction from,
         DensityFunction to, boolean lowerOnly) implements DensityFunction {
     static final MapCodec<TerrainBlendDensity> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("alpha").forGetter(TerrainBlendDensity::alpha),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("from").forGetter(TerrainBlendDensity::from),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("to").forGetter(TerrainBlendDensity::to),
+            DensityFunction.CODEC.fieldOf("alpha").forGetter(TerrainBlendDensity::alpha),
+            DensityFunction.CODEC.fieldOf("from").forGetter(TerrainBlendDensity::from),
+            DensityFunction.CODEC.fieldOf("to").forGetter(TerrainBlendDensity::to),
             Codec.BOOL.optionalFieldOf("lower_only", false).forGetter(TerrainBlendDensity::lowerOnly)
     ).apply(instance, TerrainBlendDensity::new));
     private static final KeyDispatchDataCodec<TerrainBlendDensity> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
@@ -32,9 +32,9 @@ public record TerrainBlendDensity(DensityFunction alpha, DensityFunction from,
         provider.fillAllDirectly(output, this);
     }
 
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new TerrainBlendDensity(alpha.mapAll(visitor), from.mapAll(visitor),
-                to.mapAll(visitor), lowerOnly));
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        return new TerrainBlendDensity(visitor.apply(alpha), visitor.apply(from),
+                visitor.apply(to), lowerOnly);
     }
 
     @Override public double minValue() { return Math.min(from.minValue(), to.minValue()); }

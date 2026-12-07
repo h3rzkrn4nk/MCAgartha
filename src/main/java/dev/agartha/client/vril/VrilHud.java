@@ -20,7 +20,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * Vril HUD (design §6): the Vril meter and, once corrupted, the corruption meter, stacked above
@@ -41,8 +40,10 @@ final class VrilHud {
     private static final int METER_WIDTH = 81;
     private static final int METER_HEIGHT = 9;
     private static final int COOLDOWN_FRAMES = 8;
-    /** One framed glyph beside the hotbar: the 20-pixel ready frame around a 16-pixel icon. */
+    /** The bound spell's framed Effect icon. */
     private static final int SLOT = 20;
+    private static final int QUICK_ICON = 12;
+    private static final int QUICK_GAP = 12;
 
     private VrilHud() {
     }
@@ -56,7 +57,7 @@ final class VrilHud {
     }
 
     private static boolean hidden(Minecraft minecraft) {
-        return minecraft.options.hideGui || minecraft.player == null || minecraft.player.isSpectator();
+        return minecraft.gui.hud.isHidden() || minecraft.player == null || minecraft.player.isSpectator();
     }
 
     static void renderMeters(GuiGraphicsExtractor graphics, DeltaTracker delta) {
@@ -67,13 +68,13 @@ final class VrilHud {
         if (!awakened && data.corruption() <= 0F) return;
         int x = graphics.guiWidth() / 2 + 91 - METER_WIDTH;
         if (awakened) {
-            int y = graphics.guiHeight() - minecraft.gui.rightHeight;
-            minecraft.gui.rightHeight += 10;
+            int y = graphics.guiHeight() - minecraft.gui.hud.rightHeight;
+            minecraft.gui.hud.rightHeight += 10;
             meter(graphics, VRIL_BACKGROUND, VRIL_PROGRESS, x, y, data.vril() / data.maxVril());
         }
         if (data.corruption() > 0F) {
-            int y = graphics.guiHeight() - minecraft.gui.rightHeight;
-            minecraft.gui.rightHeight += 10;
+            int y = graphics.guiHeight() - minecraft.gui.hud.rightHeight;
+            minecraft.gui.hud.rightHeight += 10;
             // The meter spans the full 0..1 scale; the prototype stops short of its midpoint.
             meter(graphics, CORRUPTION_BACKGROUND, CORRUPTION_PROGRESS, x, y, data.corruption());
         }
@@ -94,43 +95,66 @@ final class VrilHud {
         if (hidden(minecraft) || minecraft.level == null) return;
         LocalPlayer player = minecraft.player;
         VrilData data = data(player);
-        if (data.prepared().isEmpty()) return;
         Optional<Registry<Glyph>> registry = minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
         if (registry.isEmpty()) return;
-        List<Glyph> spell = new ArrayList<>();
-        for (Identifier id : data.prepared()) {
-            Glyph g = registry.get().getValue(id);
-            if (g == null) return;
-            spell.add(g);
+        int effectY = graphics.guiHeight() - 21;
+        List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
+        if (prepared.size() >= 2) {
+            int x = graphics.guiWidth() / 2 - 91 - SLOT - 6;
+            drawSpellStack(graphics, data, data.prepared(), prepared, x, effectY, SLOT, true,
+                    !player.getAbilities().instabuild
+                            && data.vril() + 1.0E-4F < SpellGrammar.cost(prepared,
+                                    dev.agartha.client.LeylineClearing.strength()));
         }
-        int width = spell.size() * SLOT;
-        // Opposite the offhand slot, which sits on the side away from the main arm.
-        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
-        int x = right ? graphics.guiWidth() / 2 + 91 + 6 : graphics.guiWidth() / 2 - 91 - 6 - width;
-        int y = graphics.guiHeight() - 21;
-        long remaining = data.prepared().size() < 2 ? 0L
-                : data.cooldownUntil(data.prepared().get(1)) - minecraft.level.getGameTime();
-        int cooldown = SpellGrammar.cooldown(spell);
-        Identifier cooldownSprite = remaining > 0 && cooldown > 0
-                ? sprite("spell_state/cooldown_" + Math.clamp((int) (COOLDOWN_FRAMES * remaining / cooldown), 0,
-                        COOLDOWN_FRAMES - 1))
-                : null;
-        boolean lowVril = cooldownSprite == null && !player.getAbilities().instabuild
-                && data.vril() + 1.0E-4F < SpellGrammar.cost(spell, dev.agartha.client.LeylineClearing.strength());
-        for (int i = 0; i < spell.size(); i++) {
-            int sx = x + i * SLOT;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, sx, y, SLOT, SLOT);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spell.get(i).icon(), sx + 2, y + 2, 16, 16);
-            if (cooldownSprite != null) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, cooldownSprite, sx + 2, y + 2, 16, 16);
-            }
+        int quickX = graphics.guiWidth() / 2 + 91 + 4;
+        for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
+            List<Glyph> quickCast = resolveSpell(data.slot(i), registry.get());
+            if (quickCast.size() < 2) continue;
+            drawSpellStack(graphics, data, data.slot(i), quickCast, quickX + i * QUICK_GAP, effectY + 6,
+                    QUICK_ICON, false, false);
+            graphics.text(minecraft.font, String.valueOf(i + 1), quickX + i * QUICK_GAP + 8,
+                    effectY - 5, 0xFFE7E0CE, false);
         }
-        if (lowVril) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, x + 2, y + 2, 16, 16);
+    }
+
+    private static List<Glyph> resolveSpell(List<Identifier> ids, Registry<Glyph> registry) {
+        if (ids.size() < 2) return List.of();
+        List<Glyph> spell = new ArrayList<>(ids.size());
+        for (Identifier id : ids) {
+            Glyph glyph = registry.getValue(id);
+            if (glyph == null) return List.of();
+            spell.add(glyph);
+        }
+        return spell;
+    }
+
+    private static void drawSpellStack(GuiGraphicsExtractor graphics, VrilData data, List<Identifier> ids,
+            List<Glyph> spell, int x, int effectY, int iconSize, boolean framed, boolean lowVril) {
+        Glyph effect = spell.get(1);
+        int effectX = x + (framed ? 2 : 0);
+        int drawnSize = framed ? iconSize - 4 : iconSize;
+        int drawnY = effectY + (framed ? 2 : 0);
+        if (framed) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, effectY, iconSize, iconSize);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.icon(), effectX, drawnY, drawnSize, drawnSize);
+        long remaining = data.cooldownUntil(ids.get(1)) - Minecraft.getInstance().level.getGameTime();
+        int cooldown = Math.max(VrilBalance.MIN_CAST_COOLDOWN, effect.cooldown());
+        if (remaining > 0 && cooldown > 0) {
+            Identifier cooldownSprite = sprite("spell_state/cooldown_" + Math.clamp(
+                    (int) (COOLDOWN_FRAMES * remaining / cooldown), 0, COOLDOWN_FRAMES - 1));
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, cooldownSprite, effectX, drawnY, drawnSize, drawnSize);
+        } else if (lowVril) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, effectX, drawnY, drawnSize, drawnSize);
+        }
+        for (int i = 2; i < spell.size(); i++) {
+            int modifierY = effectY - (i - 1) * (QUICK_ICON + 2);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spell.get(i).icon(),
+                    x + (iconSize - QUICK_ICON) / 2, modifierY, QUICK_ICON, QUICK_ICON);
+        }
     }
 
     static void renderCorruptionOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui || !AgarthaConfig.corruptionEffects()
+        if (minecraft.player == null || minecraft.gui.hud.isHidden() || !AgarthaConfig.corruptionEffects()
                 || !minecraft.player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
             return;
         }

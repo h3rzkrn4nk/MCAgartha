@@ -63,14 +63,14 @@ public final class VolcanoConeDensity implements DensityFunction {
     public record Climate(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness,
             DensityFunction erosion, DensityFunction weirdness) {
         static final Codec<Climate> CODEC = RecordCodecBuilder.create(i -> i.group(
-                DensityFunction.HOLDER_HELPER_CODEC.fieldOf("temperature").forGetter(Climate::temperature),
-                DensityFunction.HOLDER_HELPER_CODEC.fieldOf("humidity").forGetter(Climate::humidity),
-                DensityFunction.HOLDER_HELPER_CODEC.fieldOf("continentalness").forGetter(Climate::continentalness),
-                DensityFunction.HOLDER_HELPER_CODEC.fieldOf("erosion").forGetter(Climate::erosion),
-                DensityFunction.HOLDER_HELPER_CODEC.fieldOf("weirdness").forGetter(Climate::weirdness)
+                DensityFunction.CODEC.fieldOf("temperature").forGetter(Climate::temperature),
+                DensityFunction.CODEC.fieldOf("humidity").forGetter(Climate::humidity),
+                DensityFunction.CODEC.fieldOf("continentalness").forGetter(Climate::continentalness),
+                DensityFunction.CODEC.fieldOf("erosion").forGetter(Climate::erosion),
+                DensityFunction.CODEC.fieldOf("weirdness").forGetter(Climate::weirdness)
         ).apply(i, Climate::new));
-        Climate mapAll(Visitor v) {
-            return new Climate(temperature.mapAll(v), humidity.mapAll(v), continentalness.mapAll(v), erosion.mapAll(v), weirdness.mapAll(v));
+        Climate mapChildren(Visitor v) {
+            return new Climate(v.apply(temperature), v.apply(humidity), v.apply(continentalness), v.apply(erosion), v.apply(weirdness));
         }
         /** Same selection as the dimension's biome source, at surface depth. */
         boolean isVolcano(double x, double z) {
@@ -331,11 +331,11 @@ public final class VolcanoConeDensity implements DensityFunction {
 
     @Override public void fillArray(double[] output, ContextProvider provider) { provider.fillAllDirectly(output, this); }
 
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        VolcanoConeDensity mapped = new VolcanoConeDensity(climate.mapAll(visitor), visitor.visitNoise(jitter),
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        VolcanoConeDensity mapped = new VolcanoConeDensity(climate.mapChildren(visitor), visitor.visitNoise(jitter),
                 cellSize, radius, height, craterRadius, craterDepth, flankProbe);
         if (mapped.jitter.noise() != null) synchronized (WIRED) { WIRED.putIfAbsent(mapped.jitter.noise(), mapped); }
-        return visitor.apply(mapped);
+        return mapped;
     }
 
     @Override public double minValue() { return 0; }

@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -50,7 +51,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
     static final int ROOM_FIGURES = 3;
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EntityType.ARMOR_STAND, DreamMirrorRenderer::new);
+        event.registerEntityRenderer(EntityTypes.ARMOR_STAND, DreamMirrorRenderer::new);
     }
 
     private DreamMirrorRenderer(EntityRendererProvider.Context context) {

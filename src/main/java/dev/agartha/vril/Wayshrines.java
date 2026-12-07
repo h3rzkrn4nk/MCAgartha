@@ -113,7 +113,7 @@ public final class Wayshrines {
     private static boolean inReach(ServerPlayer player, BlockPos pos) {
         return player.isAlive() && !player.isSpectator()
                 && player.level().getBlockState(pos).is(AgarthaMagic.WAYSHRINE.get())
-                && player.distanceToSqr(pos.getCenter()) <= VrilEvents.DIALOG_REACH * VrilEvents.DIALOG_REACH;
+                && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= VrilEvents.DIALOG_REACH * VrilEvents.DIALOG_REACH;
     }
 
     private static WayshrineStatusPayload status(ServerPlayer player, BlockPos pos, boolean open) {

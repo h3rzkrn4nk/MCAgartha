@@ -11,6 +11,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
@@ -178,7 +179,7 @@ public final class GuardianFight {
     }
 
     private boolean spawn() {
-        Mob mob = EntityType.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
+        Mob mob = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
         if (mob == null) return false;
         mob.setPos(origin.getX() + 0.5, origin.getY() + 1, origin.getZ() + (FINAL.equals(phase) ? 0.5 : 8.5));
         ServerPlayer player=level.getServer().getPlayerList().getPlayer(owner);

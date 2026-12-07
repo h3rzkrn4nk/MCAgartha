@@ -107,16 +107,16 @@ public final class VrilClient {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) return;
         while (GLYPH_WHEEL.consumeClick()) {
-            if (minecraft.screen == null && !player.isSpectator() && DreamClient.glyphWheelAllowed()) {
-                minecraft.setScreen(new GlyphWheelScreen());
+            if (minecraft.gui.screen() == null && !player.isSpectator() && DreamClient.glyphWheelAllowed()) {
+                minecraft.gui.setScreen(new GlyphWheelScreen());
             }
         }
         while (JOURNAL.consumeClick()) {
-            if (minecraft.screen == null) dev.agartha.client.quest.JournalScreen.open();
+            if (minecraft.gui.screen() == null) dev.agartha.client.quest.JournalScreen.open();
         }
         for (int i = 0; i < QUICK_CAST.length; i++) {
             while (QUICK_CAST[i].consumeClick()) {
-                if (minecraft.screen == null && !player.isSpectator()) {
+                if (minecraft.gui.screen() == null && !player.isSpectator()) {
                     net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                             new dev.agartha.network.QuickCastPayload(i));
                 }

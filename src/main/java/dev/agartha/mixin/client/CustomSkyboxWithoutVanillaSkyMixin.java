@@ -20,7 +20,7 @@ public abstract class CustomSkyboxWithoutVanillaSkyMixin {
     @Shadow
     private LevelRenderState levelRenderState;
 
-    @Inject(method = "renderLevel", at = @At("HEAD"))
+    @Inject(method = "render", at = @At("HEAD"))
     private void agartha$clearPendingSky(CallbackInfo ci) {
         AgarthaSkyboxRenderer.clearPendingSky();
     }

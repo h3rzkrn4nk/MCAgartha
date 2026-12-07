@@ -1,5 +1,9 @@
 package dev.agartha.client.sky;
 
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import java.util.Optional;
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -9,7 +13,6 @@ import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -26,7 +29,6 @@ import dev.agartha.config.AgarthaConfig;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -96,7 +98,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static GpuBuffer coronaFramesBuffer;
     private static GpuBuffer islandBuffer;
     private static GpuBuffer quadIndexBuffer;
-    private static VertexFormat.IndexType quadIndexType;
+    private static IndexType quadIndexType;
 
     private final State state;
     private final Matrix4f transform = new Matrix4f();
@@ -137,11 +139,13 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         if (!lods) {
             builder.withFragmentShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/sky_after_shaders_plain"));
         } else {
+            // Globals already comes with the End sky pipeline's own bind groups.
             builder.withFragmentShader(shader)
-                .withUniform("Globals", UniformType.UNIFORM_BUFFER)
-                .withSampler("DhDepth")
-                .withSampler("VoxyOpaqueDepth")
-                .withSampler("VoxyTranslucentDepth");
+                .withBindGroupLayout(BindGroupLayout.builder()
+                    .withSampler("DhDepth")
+                    .withSampler("VoxyOpaqueDepth")
+                    .withSampler("VoxyTranslucentDepth")
+                    .build());
         }
         return builder.build();
     }
@@ -306,7 +310,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                 fallbackSunTexture = texture("fallback_sun");
                 fallbackSunTransform = sunTransform(modelViewMatrix, SUN_DISTANCE, SUN_DISC_WIDTH * 1.55F, 1.0F, 1.0F, 1.0F, 1.0F);
             }
-            var target = minecraft.getMainRenderTarget();
+            var target = minecraft.gameRenderer.mainRenderTarget();
             try (RenderPass pass = createRenderPass(target, "Agartha low-detail sky")) {
                 if (depth != null) depth.bind(pass);
                 drawShore(pass, pipelines, farSkyTexture, farSkyTransform, true);
@@ -407,7 +411,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             )
             : null;
 
-        var target = minecraft.getMainRenderTarget();
+        var target = minecraft.gameRenderer.mainRenderTarget();
         try (RenderPass pass = createRenderPass(target, "Agartha sky")) {
             if (depth != null) depth.bind(pass);
             drawShore(pass, pipelines, shoreTexture, shoreTransform, true);
@@ -548,10 +552,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private void drawIslands(RenderPass pass, AbstractTexture texture, GpuBufferSlice dynamicTransforms) {
         pass.setUniform("DynamicTransforms", dynamicTransforms);
         pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-        pass.setVertexBuffer(0, islandBuffer);
+        pass.setVertexBuffer(0, islandBuffer.slice());
         pass.setIndexBuffer(quadIndexBuffer, quadIndexType);
         for (int island = 0; island < ISLAND_COUNT; island++) {
-            pass.drawIndexed(island * 4, 0, 6, 1);
+            pass.drawIndexed(6, 1, 0, island * 4, 0);
         }
     }
 
@@ -576,9 +580,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     ) {
         pass.setUniform("DynamicTransforms", dynamicTransforms);
         pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-        pass.setVertexBuffer(0, vertexBuffer);
+        pass.setVertexBuffer(0, vertexBuffer.slice());
         pass.setIndexBuffer(quadIndexBuffer, quadIndexType);
-        pass.drawIndexed(baseVertex, 0, indexCount, 1);
+        pass.drawIndexed(indexCount, 1, 0, baseVertex, 0);
     }
 
     private static RenderPass createRenderPass(RenderTarget target, String name) {
@@ -587,7 +591,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             .createRenderPass(
                 () -> name,
                 target.getColorTextureView(),
-                OptionalInt.empty(),
+                Optional.empty(),
                 target.getDepthTextureView(),
                 OptionalDouble.empty()
             );
@@ -603,7 +607,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
 
     private static void ensureIndexBuffer() {
         // Other renderers can grow the shared index buffer and close its previous allocation.
-        var quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        var quadIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         quadIndexBuffer = quadIndices.getBuffer(DOME_INDEX_COUNT);
         quadIndexType = quadIndices.type();
     }
@@ -625,7 +629,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static GpuBuffer buildDome() {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < LATITUDE_SEGMENTS; latitude++) {
                 float v0 = latitude / (float) LATITUDE_SEGMENTS;
                 float v1 = (latitude + 1) / (float) LATITUDE_SEGMENTS;
@@ -648,7 +652,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static GpuBuffer buildShoreDome(boolean cap) {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < LATITUDE_SEGMENTS; latitude++) {
                 float v0 = latitude / (float) LATITUDE_SEGMENTS;
                 float v1 = (latitude + 1) / (float) LATITUDE_SEGMENTS;
@@ -693,7 +697,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
         int rows = LATITUDE_SEGMENTS;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < rows; latitude++) {
                 float v0 = latitude / (float) rows;
                 float v1 = (latitude + 1) / (float) rows;
@@ -741,7 +745,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
 
     private static GpuBuffer buildSunQuad() {
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             addQuad(builder, 0.0F, 0.0F, 1.0F, 1.0F);
             return upload("Agartha sun quad", builder);
         }
@@ -749,7 +753,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
 
     private static GpuBuffer buildCoronaFrames() {
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(CORONA_FRAMES * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int frame = 0; frame < CORONA_FRAMES; frame++) {
                 int column = frame % 8;
                 int row = frame / 8;
@@ -772,7 +776,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         float[] widths = {70.0F, 52.0F, 66.0F, 58.0F, 74.0F, 60.0F, 54.0F, 68.0F};
         float[] heights = {34.0F, 29.0F, 38.0F, 30.0F, 32.0F, 35.0F, 28.0F, 33.0F};
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(ISLAND_COUNT * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int island = 0; island < ISLAND_COUNT; island++) {
                 float heading = headings[island] * TWO_PI;
                 float elevation = elevations[island] * (float) Math.PI;

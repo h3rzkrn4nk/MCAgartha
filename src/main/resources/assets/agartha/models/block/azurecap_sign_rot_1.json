@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_1",
+  "textures": {
+    "all": "agartha:block/azurecap_sign",
+    "particle": "agartha:block/azurecap_planks"
+  }
+}

@@ -114,6 +114,7 @@ final class GlyphWheelScreen extends Screen {
                 Glyph g = holder.value();
                 if (g.kind() != kind || !data.glyphs().contains(id) || drawn.contains(id)) continue;
                 boolean binds = kind != Glyph.Kind.EFFECT || g.forms().isEmpty() || g.forms().contains(drawn.get(0));
+                if (kind == Glyph.Kind.MODIFIER && !eligibleModifier(id, g, registry.get(), data)) continue;
                 found.add(new Option(id, g, binds, 0));
             }
         }
@@ -125,6 +126,15 @@ final class GlyphWheelScreen extends Screen {
             placed.add(new Option(o.id(), o.glyph(), o.binds(), Math.round((float) i * SEGMENTS / n) % SEGMENTS));
         }
         options = placed;
+    }
+
+    private boolean eligibleModifier(Identifier id, Glyph glyph, Registry<Glyph> registry, VrilData data) {
+        List<SpellGrammar.Entry> candidate = new ArrayList<>(drawn.size() + 1);
+        for (Identifier drawnId : drawn) {
+            candidate.add(new SpellGrammar.Entry(drawnId, registry.getValue(drawnId)));
+        }
+        candidate.add(new SpellGrammar.Entry(id, glyph));
+        return SpellGrammar.check(candidate, data.glyphs()) == SpellGrammar.Problem.NONE;
     }
 
     private int size() {

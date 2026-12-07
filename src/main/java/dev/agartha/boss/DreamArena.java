@@ -175,7 +175,7 @@ public final class DreamArena {
             case "air" -> {
                 // The opening jump exists before transfer; subsequent segments assemble on demand.
                 airPlatform(level,o,0,Blocks.SMOOTH_QUARTZ);
-                airPlatform(level,o,1,Blocks.LIGHT_BLUE_STAINED_GLASS);
+                airPlatform(level,o,1,Blocks.STAINED_GLASS.lightBlue());
                 fill(level,o,-2,0,-32,2,0,-2,Blocks.SMOOTH_QUARTZ);
                 doorway(level,o,0,1,-20);
             }
@@ -270,7 +270,7 @@ public final class DreamArena {
         // Clear grassland to the right, dark ocean to the left. Neither side contains fire.
         fill(l,o,-1,-2,-24,96,-1,232,Blocks.DIRT);
         fill(l,o,-1,0,-24,96,0,232,Blocks.GRASS_BLOCK);
-        fill(l,o,-96,-2,-24,-2,-2,232,Blocks.BLACK_CONCRETE);
+        fill(l,o,-96,-2,-24,-2,-2,232,Blocks.CONCRETE.black());
         fill(l,o,-96,-1,-24,-96,0,232,Blocks.BARRIER);
         fill(l,o,-95,-1,-24,0,0,-24,Blocks.BARRIER);
         fill(l,o,-95,-1,232,0,0,232,Blocks.BARRIER);

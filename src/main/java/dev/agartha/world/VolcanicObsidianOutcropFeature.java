@@ -45,7 +45,7 @@ public final class VolcanicObsidianOutcropFeature extends Feature<NoneFeatureCon
             if(!BIOMES.contains(biome)||Math.abs(p.getY()-centerY)>Math.max(2,(int)d))continue;
             BlockState s=level.getBlockState(p);
             if(!(s.is(Blocks.BLACKSTONE)||s.is(Blocks.BASALT)||s.is(Blocks.SMOOTH_BASALT)||s.is(Blocks.TUFF)
-                    ||s.is(Blocks.RED_TERRACOTTA)||s.is(Blocks.ORANGE_TERRACOTTA)))continue;
+                    ||s.is(Blocks.DYED_TERRACOTTA.red())||s.is(Blocks.DYED_TERRACOTTA.orange())))continue;
             var above=level.getBlockState(p.above());
             if(!s.getFluidState().isEmpty()||s.hasBlockEntity()||!above.getFluidState().isEmpty()
                 || !(above.isAir()||above.canBeReplaced())

@@ -32,8 +32,8 @@ public record CoastCliffMarginDensity(VolcanoConeDensity.Climate climate) implem
     }
 
     @Override public void fillArray(double[] output, ContextProvider provider) { provider.fillAllDirectly(output, this); }
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new CoastCliffMarginDensity(climate.mapAll(visitor)));
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        return new CoastCliffMarginDensity(climate.mapChildren(visitor));
     }
     @Override public double minValue() { return -4; }
     @Override public double maxValue() { return 4; }

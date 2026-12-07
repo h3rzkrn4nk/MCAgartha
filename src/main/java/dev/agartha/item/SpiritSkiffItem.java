@@ -77,7 +77,7 @@ public final class SpiritSkiffItem extends Item {
                 return InteractionResult.FAIL;
             }
             if (!free) Spells.sync(serverPlayer);
-            EntityType.createDefaultStackConfig(serverLevel, stack, serverPlayer).accept(skiff);
+            EntityType.createDefaultStackConfig(serverLevel, stack, serverPlayer).apply(skiff);
             dismissOthers(serverLevel, serverPlayer);
             skiff.setOwner(serverPlayer.getUUID());
             serverLevel.addFreshEntity(skiff);

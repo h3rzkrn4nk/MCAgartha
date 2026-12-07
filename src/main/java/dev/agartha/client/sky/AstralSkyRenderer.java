@@ -1,5 +1,7 @@
 package dev.agartha.client.sky;
 
+import java.util.Optional;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -13,7 +15,6 @@ import dev.agartha.client.compat.IrisSkyDepth;
 import dev.agartha.client.compat.IrisSkyPipelines;
 import dev.agartha.client.dream.DreamClient;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
@@ -66,31 +67,31 @@ public final class AstralSkyRenderer implements CustomSkyboxRenderer {
     private static void draw(Matrix4fc modelView, boolean guardianVoid, AgarthaSkyboxRenderer.SkyPipelines pipelines,
                              IrisSkyDepth depth) {
         if (boxBuffer == null) boxBuffer = buildBox();
-        var quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        var quadIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indices = quadIndices.getBuffer(36);
         float brightness = skyBrightness(guardianVoid);
-        GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(modelView,
+        GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(modelView),
                 new Vector4f(brightness, brightness, brightness, 1.0F), new Vector3f(), new Matrix4f());
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(END_SKY);
-        var target = Minecraft.getInstance().getMainRenderTarget();
+        var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "Agartha astral sky", target.getColorTextureView(), OptionalInt.empty(),
+                () -> "Agartha astral sky", target.getColorTextureView(), Optional.empty(),
                 target.getDepthTextureView(), OptionalDouble.empty())) {
             if (depth != null) depth.bind(pass);
             pass.setPipeline(pipelines.sky());
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transform);
             pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-            pass.setVertexBuffer(0, boxBuffer);
+            pass.setVertexBuffer(0, boxBuffer.slice());
             pass.setIndexBuffer(indices, quadIndices.type());
-            pass.drawIndexed(0, 0, 36, 1);
+            pass.drawIndexed(36, 1, 0, 0, 0);
         }
     }
 
     /** Vanilla's End sky box: six faces, the texture tiled 16 times across each. */
     private static GpuBuffer buildBox() {
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int face = 0; face < 6; face++) {
                 Matrix4f rotation = switch (face) {
                     case 1 -> new Matrix4f().rotationX((float) Math.PI / 2);

@@ -78,7 +78,7 @@ public final class ShaderBiomeFog {
     private static AgarthaBiomeVisuals foggyBiome(Minecraft minecraft) {
         var level = minecraft.level;
         if (level == null || !AgarthaConfig.biomeFog() || !AgarthaConfig.shaderBiomeFog()) return null;
-        var camera = minecraft.gameRenderer.getMainCamera();
+        var camera = minecraft.gameRenderer.mainCamera();
         if (camera.getFluidInCamera() != FogType.NONE) return null;
         AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(level, camera.blockPosition());
         return visuals != null && FOGGY.contains(visuals.id()) ? visuals : null;

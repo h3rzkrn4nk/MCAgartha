@@ -53,16 +53,16 @@ public final class DialogueScreen extends Screen {
     public static void onPayload(DialoguePayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
         if (payload.isClose()) {
-            if (minecraft.screen instanceof DialogueScreen screen) {
+            if (minecraft.gui.screen() instanceof DialogueScreen screen) {
                 screen.closedByServer = true;
                 screen.onClose();
             }
             return;
         }
-        if (minecraft.screen instanceof DialogueScreen screen) {
+        if (minecraft.gui.screen() instanceof DialogueScreen screen) {
             screen.node = payload;
         } else {
-            minecraft.setScreen(new DialogueScreen(payload));
+            minecraft.gui.setScreen(new DialogueScreen(payload));
         }
     }
 

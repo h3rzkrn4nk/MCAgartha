@@ -26,7 +26,7 @@ public final class DreamScreen extends Screen {
         state = payload;
         sent = false;
         scroll = 0;
-        if (DreamClient.hudVisible()) minecraft.setScreen(null);
+        if (DreamClient.hudVisible()) minecraft.gui.setScreen(null);
         else rebuildWidgets();
     }
 
@@ -80,7 +80,7 @@ public final class DreamScreen extends Screen {
     public void onClose() {
         // Escape is an explicit refusal only while consent is being requested.
         if (DreamClient.consent(state) && !sent) DreamClient.send(0);
-        minecraft.setScreen(parent instanceof DreamScreen ? null : parent);
+        minecraft.gui.setScreen(parent instanceof DreamScreen ? null : parent);
     }
 
     @Override

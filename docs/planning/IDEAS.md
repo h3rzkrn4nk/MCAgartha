@@ -1,7 +1,5 @@
 # Ideas
 
-- 
-for boss alpha release snapshot
 - regularly meditating increases likelyhood of dreams (guardian of the threshhold)
 
 for boss alpha release

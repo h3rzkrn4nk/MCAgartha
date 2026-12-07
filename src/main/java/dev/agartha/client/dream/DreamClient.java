@@ -164,21 +164,21 @@ public final class DreamClient {
         }
         else if (!state.equals("intro") && !state.equals("running")) endBlackout();
         if (entryBlackout) {
-            if (mc.screen == null || mc.screen instanceof DreamScreen) mc.setScreen(new DreamTransitionScreen());
+            if (mc.gui.screen() == null || mc.gui.screen() instanceof DreamScreen) mc.gui.setScreen(new DreamTransitionScreen());
             return;
         }
         if (token(payload.state()).equals("closed")) {
-            if (mc.screen instanceof DreamScreen) mc.setScreen(null);
+            if (mc.gui.screen() instanceof DreamScreen) mc.gui.setScreen(null);
             return;
         }
         // Preparing, play and the timed result never require a manual screen dismissal.
         if (hudVisible()) {
-            if (mc.screen instanceof DreamScreen) mc.setScreen(null);
+            if (mc.gui.screen() instanceof DreamScreen) mc.gui.setScreen(null);
             return;
         }
-        if (mc.screen instanceof DreamScreen screen) screen.update(payload);
+        if (mc.gui.screen() instanceof DreamScreen screen) screen.update(payload);
         else if (consent(payload) || faction(payload) || token(payload.state()).equals("status") || openStatus)
-            mc.setScreen(new DreamScreen(payload, mc.screen instanceof JournalScreen ? mc.screen : null));
+            mc.gui.setScreen(new DreamScreen(payload, mc.gui.screen() instanceof JournalScreen ? mc.gui.screen() : null));
     }
 
     /** Requests a fresh server snapshot, also reopening an unfinished faction choice. */
@@ -196,7 +196,7 @@ public final class DreamClient {
             entryConnection = mc.getConnection();
             dreamLevelSeen = false;
             // Cover the very next frame, before the server can acknowledge acceptance.
-            Minecraft.getInstance().setScreen(new DreamTransitionScreen());
+            Minecraft.getInstance().gui.setScreen(new DreamTransitionScreen());
         } else if (choice == 0) endBlackout();
         ClientPacketDistributor.sendToServer(new DreamChoicePayload(snapshot == null ? NO_SESSION : snapshot.session(), choice));
     }
@@ -218,7 +218,7 @@ public final class DreamClient {
         entryBlackout = false;
         entryConnection = null;
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof DreamTransitionScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof DreamTransitionScreen) mc.gui.setScreen(null);
     }
 
     private static void reset() {
@@ -242,11 +242,11 @@ public final class DreamClient {
         } else if (snapshot != null) {
             boolean astral = mc.level.dimension().identifier().equals(ASTRAL);
             // The Guardian fight lets you swap gear and eat; the trials keep the inventory closed.
-            if (astral && !token(snapshot.stage()).equals("guardian") && (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen
-                    || mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
-                mc.setScreen(null);
+            if (astral && !token(snapshot.stage()).equals("guardian") && (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen
+                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
+                mc.gui.setScreen(null);
             if (astral) dreamLevelSeen = true;
-            if (entryBlackout && astral && !(mc.screen instanceof LevelLoadingScreen)) endBlackout();
+            if (entryBlackout && astral && !(mc.gui.screen() instanceof LevelLoadingScreen)) endBlackout();
             // Intro can arrive just before the dimension packet. Results intentionally persist at home.
             if (!entryBlackout && active() && !astral && (dreamLevelSeen || token(snapshot.state()).equals("running") || elapsed >= 20)) {
                 snapshot = null;

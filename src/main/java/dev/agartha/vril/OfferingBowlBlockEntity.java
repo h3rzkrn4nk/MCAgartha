@@ -174,7 +174,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         if (caster == null) return null;
         ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(caster);
         if (player == null || player.level() != serverLevel || !player.isAlive()
-                || player.distanceToSqr(worldPosition.getCenter()) > CASTER_RANGE * CASTER_RANGE) {
+                || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)) > CASTER_RANGE * CASTER_RANGE) {
             return null;
         }
         return player;

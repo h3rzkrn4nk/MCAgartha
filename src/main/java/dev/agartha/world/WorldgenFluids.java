@@ -38,7 +38,7 @@ public final class WorldgenFluids {
                         if (target.getFluidState().isEmpty() && target.canBeReplaced()) {
                             BlockPos source = pos.immutable();
                             level.scheduleTick(source, fluid.getType(), fluid.getType().getTickDelay(level));
-                            chunk.markPosForPostprocessing(source);
+                            chunk.markPosForPostProcessing(source);
                             break;
                         }
                     }

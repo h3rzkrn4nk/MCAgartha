@@ -138,7 +138,7 @@ public final class DreamSessionValidation {
                     for(int standing=0;standing<100;standing++) {
                         dropper.setOnGround(true);
                         tick(dropper);
-                        warned|=dropper.level().getBlockState(platform).is(net.minecraft.world.level.block.Blocks.RED_STAINED_GLASS);
+                        warned|=dropper.level().getBlockState(platform).is(net.minecraft.world.level.block.Blocks.STAINED_GLASS.red());
                     }
                     check(warned && dropper.level().getBlockState(platform).isAir(),
                             "prolonged contact warns then removes the actual Air platform");

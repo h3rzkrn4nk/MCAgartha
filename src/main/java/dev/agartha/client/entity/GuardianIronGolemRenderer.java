@@ -19,7 +19,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
             "textures/entity/iron_golem/iron_golem.png");
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM,
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
                 GuardianIronGolemRenderer::new);
     }
 

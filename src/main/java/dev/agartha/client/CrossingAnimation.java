@@ -176,7 +176,7 @@ public final class CrossingAnimation {
         );
         levelLoadTracker.start(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, Math.max(1, payload.totalChunks()));
         loadingScreen = new LevelLoadingScreen(levelLoadTracker, LevelLoadingScreen.Reason.OTHER);
-        Minecraft.getInstance().setScreen(loadingScreen);
+        Minecraft.getInstance().gui.setScreen(loadingScreen);
     }
 
     private static void onProgress(CrossingStartedPayload payload) {
@@ -269,8 +269,8 @@ public final class CrossingAnimation {
             levelLoadTracker.finish(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS);
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (loadingScreen != null && minecraft.screen == loadingScreen) {
-            minecraft.setScreen(null);
+        if (loadingScreen != null && minecraft.gui.screen() == loadingScreen) {
+            minecraft.gui.setScreen(null);
         }
         loadingScreen = null;
         levelLoadTracker = null;
@@ -391,7 +391,7 @@ public final class CrossingAnimation {
                 && (!firstCrossing || returning)
                 && event.getAction() == GLFW.GLFW_PRESS
                 && event.getKey() == GLFW.GLFW_KEY_SPACE
-                && Minecraft.getInstance().screen == null) {
+                && Minecraft.getInstance().gui.screen() == null) {
             startedAt = Util.getMillis() - durationTicks * 50L;
         }
     }

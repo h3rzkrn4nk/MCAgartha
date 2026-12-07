@@ -19,7 +19,7 @@ public record SmoothBandDensity(DensityFunction input, double aLo, double aScale
         implements DensityFunction {
     @SuppressWarnings("null") // DFU's generic codec getters do not declare nullness.
     static final MapCodec<SmoothBandDensity> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(SmoothBandDensity::input),
+            DensityFunction.CODEC.fieldOf("input").forGetter(SmoothBandDensity::input),
             Codec.DOUBLE.fieldOf("a_lo").forGetter(SmoothBandDensity::aLo),
             Codec.DOUBLE.fieldOf("a_scale").forGetter(SmoothBandDensity::aScale),
             Codec.DOUBLE.optionalFieldOf("b_lo", 0.0).forGetter(SmoothBandDensity::bLo),
@@ -40,8 +40,8 @@ public record SmoothBandDensity(DensityFunction input, double aLo, double aScale
     }
 
     @Override public void fillArray(double[] output, ContextProvider provider) { provider.fillAllDirectly(output, this); }
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new SmoothBandDensity(input.mapAll(visitor), aLo, aScale, bLo, bScale));
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        return new SmoothBandDensity(visitor.apply(input), aLo, aScale, bLo, bScale);
     }
     @Override public double minValue() { return 0.0; }
     @Override public double maxValue() { return 1.0; }

@@ -205,11 +205,11 @@ public final class AgarthaFlora {
         AgarthaBlocks.ITEMS.registerItem(family+"_sign",p -> new net.minecraft.world.item.SignItem(standing.get(),wall.get(),p.stacksTo(16)));
     }
     public static void addEntityBlocks(net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) {
-        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.BARREL,
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityTypes.BARREL,
                 java.util.Arrays.stream(SETS).map(s -> block(s+"_barrel")).toArray(Block[]::new));
-        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.SIGN,
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN,
                 java.util.Arrays.stream(SETS).flatMap(s -> java.util.stream.Stream.of(block(s+"_sign"),block(s+"_wall_sign"))).toArray(Block[]::new));
-        event.modify(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+        event.modify(net.minecraft.world.level.block.entity.BlockEntityTypes.CHEST,
                 java.util.Arrays.stream(SETS).map(s -> block(s+"_chest")).toArray(Block[]::new));
     }
     public static String stripped(String set) {
@@ -266,7 +266,7 @@ public final class AgarthaFlora {
     public static final class SingleChest extends ChestBlock implements FloraFireBlocks.FireValues {
         public final String family;
         SingleChest(String family,BlockBehaviour.Properties properties) {
-            super(() -> net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
+            super(() -> net.minecraft.world.level.block.entity.BlockEntityTypes.CHEST,
                     net.minecraft.sounds.SoundEvents.CHEST_OPEN,net.minecraft.sounds.SoundEvents.CHEST_CLOSE,properties);
             this.family=family;
         }

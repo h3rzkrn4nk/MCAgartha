@@ -98,7 +98,7 @@ public final class VrilEvents {
             float share = VrilBalance.CRYSTAL_REGEN_PER_SECOND / 20F * INTERVAL / gain;
             int charges = data.drawFromCrystal(Math.min(gain, missing) * share);
             for (int i = 0; i < charges; i++) VrilCrystalBlock.drain(level, crystal);
-            Vec3 from = crystal.getCenter();
+            Vec3 from = net.minecraft.world.phys.Vec3.atCenterOf(crystal);
             Vec3 to = player.position().add(0, player.getBbHeight() * 0.5, 0);
             Vec3 d = to.subtract(from);
             // Enchant glyphs fly from the offset toward the spawn point: from the crystal to the player.
@@ -203,7 +203,7 @@ public final class VrilEvents {
         boolean seated = data.meditationSeated();
         double reach = seated ? DIALOG_REACH : MEDITATION_REACH;
         if (!lit || (!seated && !player.isShiftKeyDown())
-                || player.distanceToSqr(shrine.getCenter()) > reach * reach) {
+                || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(shrine)) > reach * reach) {
             data.stopMeditation();
             player.sendOverlayMessage(Component.translatable("message.agartha.meditation.broken"));
             if (seated) Wayshrines.sendStatus(player, shrine, false);

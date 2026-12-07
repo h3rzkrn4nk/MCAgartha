@@ -42,7 +42,7 @@ public final class ShaderNight {
         Minecraft minecraft = Minecraft.getInstance();
         var level = minecraft.level;
         if (level == null || !level.dimension().identifier().equals(AGARTHA)) return 0.0F;
-        var camera = minecraft.gameRenderer.getMainCamera();
+        var camera = minecraft.gameRenderer.mainCamera();
         float skyLight = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_LEVEL, 1.0F) / 15.0F;
         float night = 1.0F - Math.clamp(skyLight, 0.0F, 1.0F);
         if (night <= 0.0F) return 0.0F;

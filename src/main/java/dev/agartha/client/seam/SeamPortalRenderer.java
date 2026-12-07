@@ -1,5 +1,8 @@
 package dev.agartha.client.seam;
 
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import java.util.Optional;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -28,7 +31,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -109,11 +111,11 @@ public final class SeamPortalRenderer {
             .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/seam_portal"))
             .withVertexShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/seam_portal"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/seam_portal"))
-            .withSampler("Sampler0")
-            .withSampler("Sampler1")
-            .withSampler("Sampler2")
-            .withSampler("Sampler3")
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .withBindGroupLayout(BindGroupLayout.builder()
+                    .withSampler("Sampler0").withSampler("Sampler1")
+                    .withSampler("Sampler2").withSampler("Sampler3").build())
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withCull(false)
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
             .build();
@@ -397,7 +399,7 @@ public final class SeamPortalRenderer {
             for (ShaftMesh mesh : chunk.meshes) {
                 Matrix4f shaft = shaftParameters(wall, mesh.light);
                 draws.add(new Draw(mesh, RenderSystem.getDynamicUniforms().writeTransform(
-                        event.getModelViewMatrix(), mesh.agartha ? agarthaColor : overworldColor, offset, shaft)));
+                        new Matrix4f(event.getModelViewMatrix()), mesh.agartha ? agarthaColor : overworldColor, offset, shaft)));
                 maxQuads = Math.max(maxQuads, mesh.quads);
             }
         }
@@ -409,15 +411,15 @@ public final class SeamPortalRenderer {
     private static void draw(Prepared prepared) {
         Minecraft minecraft = Minecraft.getInstance();
         TextureAtlas blocks = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-        var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = indices.getBuffer(prepared.maxQuads * 6);
         GpuSampler sampler = RenderSystem.getSamplerCache()
                 .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
         GpuSampler lightmapSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        RenderTarget target = minecraft.getMainRenderTarget();
+        RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "Agartha seam portal",
-                target.getColorTextureView(), OptionalInt.empty(),
+                target.getColorTextureView(), Optional.empty(),
                 target.getDepthTextureView(), OptionalDouble.empty())) {
             pass.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(pass);
@@ -430,8 +432,8 @@ public final class SeamPortalRenderer {
                 pass.setUniform("DynamicTransforms", draw.transform);
                 pass.bindTexture("Sampler0", day.getTextureView(), sampler);
                 pass.bindTexture("Sampler1", night.getTextureView(), sampler);
-                pass.setVertexBuffer(0, draw.mesh.buffer);
-                pass.drawIndexed(0, 0, draw.mesh.quads * 6, 1);
+                pass.setVertexBuffer(0, draw.mesh.buffer.slice());
+                pass.drawIndexed(draw.mesh.quads * 6, 1, 0, 0, 0);
             }
         }
     }
@@ -493,7 +495,7 @@ public final class SeamPortalRenderer {
                     ? PolarMawFeature.SMALL_OPENING_RADIUS : shaft.viewRadius();
             topRadius = top;
             try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(runs.size() * 4 * vertexSize)) {
-                BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int[] run : runs) {
                     int x0 = run[0], z = run[1], x1 = run[2];
                     builder.addVertex(x0, SeamTiles.TOP, z).setUv(centreU, centreV).setColor(bottom, topRadius, 0, 255);

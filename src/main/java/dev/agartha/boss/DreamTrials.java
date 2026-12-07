@@ -94,7 +94,7 @@ public final class DreamTrials implements AutoCloseable {
                     DreamArena.fill(level,origin,-2,0,-32,2,0,edge,Blocks.AIR);
                 }
                 for(int i=2;i<=3;i++) if(ticks>=130+i*10 && airAssembled<i) {
-                    DreamArena.airPlatform(level,origin,i,airSafe(i,patternSeed) ? Blocks.SMOOTH_QUARTZ : Blocks.LIGHT_BLUE_STAINED_GLASS);
+                    DreamArena.airPlatform(level,origin,i,airSafe(i,patternSeed) ? Blocks.SMOOTH_QUARTZ : Blocks.STAINED_GLASS.lightBlue());
                     airAssembled=i;
                 }
                 if(visualEffects) level.sendParticles(ParticleTypes.CLOUD,origin.getX()+.5,origin.getY()+2,origin.getZ()+gate,
@@ -111,12 +111,12 @@ public final class DreamTrials implements AutoCloseable {
                 } else {
                     int height=Math.min(4,ticks/15);
                     DreamArena.fill(level,origin,-1,1,-5,1,1+height,-5,
-                            stage.equals("water") ? Blocks.BLUE_STAINED_GLASS : Blocks.TINTED_GLASS);
+                            stage.equals("water") ? Blocks.STAINED_GLASS.blue() : Blocks.TINTED_GLASS);
                     if(stage.equals("mirror"))
                         DreamArena.mirrorPanel(level,origin,-4,3,0,Math.min(6,ticks/10),24,0);
                     if(stage.equals("water") && ticks>=30) {
                         if(ticks>=60) DreamArena.fill(level,origin,-2,0,-2,2,0,2,Blocks.WATER);
-                        DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-30)/6),-5,Blocks.BLUE_STAINED_GLASS);
+                        DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-30)/6),-5,Blocks.STAINED_GLASS.blue());
                         sound(level,origin,SoundEvents.AMBIENT_UNDERWATER_ENTER,1,.65F);
                     }
                 }
@@ -258,8 +258,8 @@ public final class DreamTrials implements AutoCloseable {
     static net.minecraft.world.level.block.Block airMaterialForPhase(int index,int visualState,int seed) {
         if(airSafe(index,seed)) return Blocks.SMOOTH_QUARTZ;
         return switch(visualState) {
-            case 0 -> Blocks.LIGHT_BLUE_STAINED_GLASS;
-            case 1 -> Blocks.RED_STAINED_GLASS;
+            case 0 -> Blocks.STAINED_GLASS.lightBlue();
+            case 1 -> Blocks.STAINED_GLASS.red();
             case 3 -> Blocks.BARRIER;
             default -> Blocks.AIR;
         };

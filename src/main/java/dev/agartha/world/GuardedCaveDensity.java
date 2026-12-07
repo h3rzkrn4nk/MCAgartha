@@ -18,10 +18,10 @@ public record GuardedCaveDensity(DensityFunction terrain, DensityFunction contin
         double caveThreshold, double landStart) implements DensityFunction {
     @SuppressWarnings("null") // DFU's generic codec getters do not declare nullness.
     static final MapCodec<GuardedCaveDensity> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("terrain").forGetter(GuardedCaveDensity::terrain),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("continents").forGetter(GuardedCaveDensity::continents),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("caves").forGetter(GuardedCaveDensity::caves),
-            DensityFunction.HOLDER_HELPER_CODEC.optionalFieldOf("boost", DensityFunctions.zero()).forGetter(GuardedCaveDensity::boost),
+            DensityFunction.CODEC.fieldOf("terrain").forGetter(GuardedCaveDensity::terrain),
+            DensityFunction.CODEC.fieldOf("continents").forGetter(GuardedCaveDensity::continents),
+            DensityFunction.CODEC.fieldOf("caves").forGetter(GuardedCaveDensity::caves),
+            DensityFunction.CODEC.optionalFieldOf("boost", DensityFunctions.zero()).forGetter(GuardedCaveDensity::boost),
             Codec.doubleRange(0, 10).optionalFieldOf("max_boost", 0.0).forGetter(GuardedCaveDensity::maxBoost),
             Codec.INT.fieldOf("min_y").forGetter(GuardedCaveDensity::minY),
             Codec.INT.fieldOf("max_y").forGetter(GuardedCaveDensity::maxY),
@@ -51,9 +51,9 @@ public record GuardedCaveDensity(DensityFunction terrain, DensityFunction contin
         provider.fillAllDirectly(output, this);
     }
 
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new GuardedCaveDensity(terrain.mapAll(visitor), continents.mapAll(visitor),
-                caves.mapAll(visitor), boost.mapAll(visitor), maxBoost, minY, maxY, minCover, caveThreshold, landStart));
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        return new GuardedCaveDensity(visitor.apply(terrain), visitor.apply(continents),
+                visitor.apply(caves), visitor.apply(boost), maxBoost, minY, maxY, minCover, caveThreshold, landStart);
     }
 
     @Override public double minValue() { return Math.min(-1.0, terrain.minValue()); }

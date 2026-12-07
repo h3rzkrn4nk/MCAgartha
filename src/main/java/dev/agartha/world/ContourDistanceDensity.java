@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
  */
 public record ContourDistanceDensity(DensityFunction input, int step, double limit, double cutoff, int grid) implements DensityFunction {
     static final MapCodec<ContourDistanceDensity> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(ContourDistanceDensity::input),
+            DensityFunction.CODEC.fieldOf("input").forGetter(ContourDistanceDensity::input),
             Codec.intRange(1, 16).optionalFieldOf("step", 2).forGetter(ContourDistanceDensity::step),
             Codec.doubleRange(1, 4096).optionalFieldOf("limit", 64.0).forGetter(ContourDistanceDensity::limit),
             // Field value beyond which the contour is certainly further than `limit` blocks
@@ -79,8 +79,8 @@ public record ContourDistanceDensity(DensityFunction input, int step, double lim
     }
 
     @Override public void fillArray(double[] output, ContextProvider provider) { provider.fillAllDirectly(output, this); }
-    @Override public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new ContourDistanceDensity(input.mapAll(visitor), step, limit, cutoff, grid));
+    @Override public DensityFunction mapChildren(Visitor visitor) {
+        return new ContourDistanceDensity(visitor.apply(input), step, limit, cutoff, grid);
     }
     @Override public double minValue() { return -limit; }
     @Override public double maxValue() { return limit; }

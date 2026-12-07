@@ -61,7 +61,7 @@ final class DreamHud {
         double worldX = Math.sin(time / 100.0);
         float intensity = runFraction() * (float) Math.abs(worldX) * (float) Math.sin((gust - 30) * Math.PI / 80);
         if (intensity < 0.01F || effects <= 0) return;
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         float direction = (float) (-Math.signum(worldX) * camera.leftVector().x());
         if (Math.abs(direction) < 0.15F) return;
         int w = graphics.guiWidth(), h = graphics.guiHeight();
@@ -107,7 +107,7 @@ final class DreamHud {
 
     static void status(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (DreamClient.blackedOut() || !DreamClient.hudVisible() || mc.player == null || mc.options.hideGui) return;
+        if (DreamClient.blackedOut() || !DreamClient.hudVisible() || mc.player == null || mc.gui.hud.isHidden()) return;
         DreamStatePayload state = DreamClient.snapshot();
         if (state.debug()) {
             var debugLines = mc.font.split(Component.literal("DREAM DEBUG • progression and costs not saved"),

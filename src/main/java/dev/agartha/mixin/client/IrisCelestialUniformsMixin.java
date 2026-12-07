@@ -64,7 +64,7 @@ public abstract class IrisCelestialUniformsMixin {
     }
 
     private static float agartha$angle(ClientLevel level) {
-        float skyLight = Minecraft.getInstance().gameRenderer.getMainCamera().attributeProbe()
+        float skyLight = Minecraft.getInstance().gameRenderer.mainCamera().attributeProbe()
             .getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_LEVEL, 1.0F) / 15.0F;
         return AgarthaSkyboxRenderer.shaderSunAngle(Math.floorMod(level.getOverworldClockTime(), 24_000L), skyLight);
     }

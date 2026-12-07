@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/bloomwillow_sign"
+    "facing=east": {
+      "model": "agartha:block/bloomwillow_wall_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "agartha:block/bloomwillow_wall_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "agartha:block/bloomwillow_wall_sign"
+    },
+    "facing=west": {
+      "model": "agartha:block/bloomwillow_wall_sign",
+      "y": 90
     }
   }
 }

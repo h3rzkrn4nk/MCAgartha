@@ -570,7 +570,7 @@ class DreamArenaTest {
             assertFalse(block.defaultBlockState().getCollisionShape(
                     net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO).isEmpty());
             hidden|=block==net.minecraft.world.level.block.Blocks.BARRIER;
-            visible|=block==net.minecraft.world.level.block.Blocks.LIGHT_BLUE_STAINED_GLASS;
+            visible|=block==net.minecraft.world.level.block.Blocks.STAINED_GLASS.lightBlue();
         }
         assertTrue(hidden && visible);
         assertEquals(2,DreamTrials.airVisualPhase(1,200,123,300));

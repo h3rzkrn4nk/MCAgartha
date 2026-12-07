@@ -125,11 +125,11 @@ public final class WayshrineScreen extends Screen {
     /** Client handler for {@link WayshrineStatusPayload}: opens or refreshes the dialog. */
     public static void onStatus(WayshrineStatusPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof WayshrineScreen screen && screen.pos.equals(payload.pos())) {
+        if (minecraft.gui.screen() instanceof WayshrineScreen screen && screen.pos.equals(payload.pos())) {
             if (!payload.present()) screen.onClose();
             else screen.update(payload);
-        } else if (payload.open() && payload.present() && minecraft.screen == null && minecraft.player != null) {
-            minecraft.setScreen(new WayshrineScreen(payload));
+        } else if (payload.open() && payload.present() && minecraft.gui.screen() == null && minecraft.player != null) {
+            minecraft.gui.setScreen(new WayshrineScreen(payload));
         }
     }
 
@@ -872,12 +872,13 @@ public final class WayshrineScreen extends Screen {
                 : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
         boolean canSave = data.prepared().size() >= 2;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
+            int rowHeight = slotHeight(data, i, inner);
             if (draw) {
                 List<Identifier> saved = data.slot(i);
                 boolean hovered = i == slotAt(mouseX, mouseY);
                 Identifier frame = !canSave && saved.isEmpty() ? CHOICE_DISABLED
                         : hovered ? CHOICE_HOVER : CHOICE;
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, left, y, inner, SLOT_ROW);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, left, y, inner, rowHeight);
                 graphics.text(font, String.valueOf(i + 1), left + 6, y + 4, saved.isEmpty() ? DISABLED : INK, false);
                 if (saved.isEmpty()) {
                     graphics.text(font, Component.translatable("screen.agartha.glyph_wheel.slot_empty"), left + 18, y + 4,
@@ -889,10 +890,16 @@ public final class WayshrineScreen extends Screen {
                         if (g != null) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, g.icon(), ix, y + 2, 12, 12);
                         ix += 14;
                     }
-                    graphics.text(font, Spells.spellName(saved), ix + 2, y + 4, INK, false);
+                    int nameX = ix + 2;
+                    List<FormattedCharSequence> lines = font.split(Spells.spellName(saved), left + inner - nameX - 4);
+                    int nameY = y + (rowHeight - lines.size() * 10) / 2;
+                    for (FormattedCharSequence line : lines) {
+                        graphics.text(font, line, nameX, nameY, INK, false);
+                        nameY += 10;
+                    }
                 }
             }
-            y += SLOT_ROW + SLOT_GAP;
+            y += rowHeight + SLOT_GAP;
         }
         y += 1;
         if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.slots_hint"), left, y, DISABLED, false);
@@ -903,11 +910,21 @@ public final class WayshrineScreen extends Screen {
         if (!status.lit() || tab != TAB_INSCRIBE || slotsTop < 0 || !inView(y)) return -1;
         int left = panelX + PAD, inner = WIDTH - 2 * PAD;
         if (x < left || x >= left + inner) return -1;
+        int rowY = slotsTop;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
-            int ry = slotsTop + i * (SLOT_ROW + SLOT_GAP);
-            if (y >= ry && y < ry + SLOT_ROW) return i;
+            int rowHeight = slotHeight(data(), i, inner);
+            if (y >= rowY && y < rowY + rowHeight) return i;
+            rowY += rowHeight + SLOT_GAP;
         }
         return -1;
+    }
+
+    private int slotHeight(VrilData data, int slot, int inner) {
+        List<Identifier> saved = data.slot(slot);
+        if (saved.isEmpty()) return SLOT_ROW;
+        int available = Math.max(1, inner - 17 - saved.size() * 14 - 2 - 4);
+        int lines = font.split(Spells.spellName(saved), available).size();
+        return Math.max(SLOT_ROW, lines * 10 + 4);
     }
 
     /** Saves the bound spell to {@code slot}. */

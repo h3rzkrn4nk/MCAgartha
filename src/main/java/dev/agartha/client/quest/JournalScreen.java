@@ -69,13 +69,13 @@ public final class JournalScreen extends Screen {
 
     /** Opens the journal and asks the server for its entries. */
     public static void open() {
-        Minecraft.getInstance().setScreen(new JournalScreen());
+        Minecraft.getInstance().gui.setScreen(new JournalScreen());
         ClientPacketDistributor.sendToServer(JournalRequestPayload.INSTANCE);
     }
 
     /** Client handler for {@link JournalPayload}. */
     public static void onPayload(JournalPayload payload) {
-        if (Minecraft.getInstance().screen instanceof JournalScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof JournalScreen screen) {
             screen.entries = payload.entries();
             screen.selectDefault();
         }

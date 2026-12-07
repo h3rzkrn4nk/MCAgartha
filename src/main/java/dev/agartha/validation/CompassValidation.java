@@ -40,6 +40,15 @@ final class CompassValidation {
         out.addProperty("search_ms", (System.nanoTime() - start) / 1_000_000L);
         out.addProperty("search_calls", calls);
         result.maw().ifPresent(p -> { JsonArray a = new JsonArray(); a.add(p.getX()); a.add(p.getZ()); out.add("nearest", a); });
+        out.addProperty("search_done", result.done());
+        // The compass's target must be a real Maw once its chunks generate.
+        result.maw().ifPresent(p -> {
+            int cx = p.getX() >> 4, cz = p.getZ() >> 4;
+            for (int gx = cx - 1; gx <= cx + 1; gx++) for (int gz = cz - 1; gz <= cz + 1; gz++)
+                level.getChunkSource().getChunk(gx, gz, ChunkStatus.FULL, true);
+            out.addProperty("nearest_generated", PolarMawFeature.hasGeneratedMaw(level, p.getX(), p.getZ()));
+            out.addProperty("nearest_distance", Math.sqrt(p.distToLowCornerSqr(origin.getX(), p.getY(), origin.getZ())));
+        });
         start = System.nanoTime();
         PolarMawLocator.nearest(level, origin);
         out.addProperty("cached_search_ms", (System.nanoTime() - start) / 1_000_000L);

@@ -4,7 +4,7 @@ import dev.agartha.Agartha;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilPath;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;

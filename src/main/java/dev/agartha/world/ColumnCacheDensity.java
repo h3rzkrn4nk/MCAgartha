@@ -19,7 +19,7 @@ public final class ColumnCacheDensity implements DensityFunction {
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> TYPES =
             DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, "agartha");
     private static final MapCodec<ColumnCacheDensity> MAP_CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument").forGetter((ColumnCacheDensity value) -> value.input),
+            DensityFunction.CODEC.fieldOf("argument").forGetter((ColumnCacheDensity value) -> value.input),
             com.mojang.serialization.Codec.STRING.optionalFieldOf("name", "").forGetter((ColumnCacheDensity value) -> value.name)
     ).apply(i, ColumnCacheDensity::new));
     private static final KeyDispatchDataCodec<ColumnCacheDensity> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
@@ -127,7 +127,8 @@ public final class ColumnCacheDensity implements DensityFunction {
         provider.fillAllDirectly(output, this);
     }
 
-    @Override public DensityFunction mapAll(Visitor visitor) {
+    /** 26.2: DensityFunction.mapAll walks the tree with one visitor and calls mapChildren on each node. */
+    @Override public DensityFunction mapChildren(Visitor visitor) {
         synchronized (mappings) {
             WeakReference<DensityFunction> reference = mappings.get(visitor);
             DensityFunction existing = reference == null ? null : reference.get();
@@ -135,7 +136,7 @@ public final class ColumnCacheDensity implements DensityFunction {
             // Map a shared input once for this visitor, BEFORE recursively
             // expanding it again through another holder. Each seed/chunk visitor
             // still gets a fresh cache; sharing never crosses mapping contexts.
-            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name));
+            DensityFunction mapped = new ColumnCacheDensity(visitor.apply(input), name);
             mappings.put(visitor, new WeakReference<>(mapped));
             return mapped;
         }

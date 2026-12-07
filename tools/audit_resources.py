@@ -103,9 +103,10 @@ for kind in ['recipe','loot_table']:
             if node.get('type')=='minecraft:item' and isinstance(node.get('name'),str): check(node['name'],'items',p.name)
             if isinstance(node.get('result'),dict) and isinstance(node['result'].get('id'),str): check(node['result']['id'],'items',p.name)
 for family in {**load(R/'wood_sets.json'),**load(R/'wood_sets_new_all.json')}:
-    path=f'assets/agartha/textures/entity/signs/{family}.png'
-    if not exists(path): fail(f'{family}: missing standing sign entity texture')
-    else:used.add(path)
+    # 26.2 draws the sign board as a block model; the edit screen has its own picture.
+    for path in [f'assets/agartha/textures/block/{family}_sign.png',f'assets/agartha/textures/gui/signs/{family}.png']:
+        if not exists(path): fail(f'{family}: missing sign texture {path}')
+        else:used.add(path)
     chest=f'assets/agartha/textures/entity/chest/{family}.png'
     if not exists(chest):fail(f'{family}: missing single chest entity texture')
     else:used.add(chest)
