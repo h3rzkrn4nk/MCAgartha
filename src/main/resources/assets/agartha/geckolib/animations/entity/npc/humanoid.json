@@ -175,6 +175,26 @@
           }
         }
       }
+    },
+    "misc.point": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.3,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              -90,
+              0,
+              0
+            ]
+          }
+        }
+      }
     }
   }
 }

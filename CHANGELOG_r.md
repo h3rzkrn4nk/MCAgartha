@@ -18,6 +18,31 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [1.1.0.1-alpha-prs] - 2026-12-07
+
+**Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: [Release Notes 1.1.0.1-alpha-prs](docs/releases/Release%20Notes%201.1.0.1-alpha-prs.md).
+
+### Added
+
+- Items dropped into a Polar Maw fall through it and land on the return platform on the other side:
+  - from the Overworld, the Agartha hub Maw
+  - on the way back, the thrower's own Overworld Maw, or the world spawn if they never came through one
+- Elder Ilsa (and the Keepers) turn and point toward the nearest Wayshrine when asked, while you talk and for about 10 seconds afterwards. A leyline node's Wayshrine counts too.
+- Passing the Trial of Fire earns the challenge advancement *Empedocles*.
+- Debug commands:
+  - `/agartha boss guardian trials pass <air|mirror|fire|water|all> [player]` marks trials passed, with their advancements.
+  - `/agartha boss guardian trials reset [player]` undoes them.
+
+### Changed
+
+- The dream HUD names the trials "Trial of Air", "Trial of Mirror", "Trial of Fire" and "Trial of Water" (was "Threshold Air" and so on).
+- Before your first crossing, the journal's first entry suggests exploring the polar regions or crafting a Polar Compass, instead of describing Agartha as already reached.
+
+### Fixed
+
+- The Guardian's body turns with its head, so in the collapsing threshold it always faces you.
+- Guarded hits on the Guardian spark and clang in every phase again. The deflect throttle kept the previous phase's timer, which silenced guarded hits for a long time after a phase change.
+
 ## [1.1.0.0-alpha-prs] - 2026-12-07
 
 **Pre-release snapshot of the `alpha` branch, built from the same source as GitHub development build `1.1.0.0-alpha-d`.** The previous public release was `alpha-0.2.2-dev`. This one brings the dream trials and the Guardian of the Threshold prototype. Private builds since 0.2.2 are rolled into this entry. Use a fresh world.

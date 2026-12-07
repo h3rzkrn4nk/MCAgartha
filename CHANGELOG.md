@@ -19,6 +19,20 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [1.1.0.1-alpha-p] - 2026-12-07
+
+Playtest fixes and additions: items through the Maw, Ilsa pointing the way, the Empedocles advancement and trial debug commands. Also in the 1.21.1 backport `1.1.0.1-alpha`. Checklist: [Unreleased fixes checklist](docs/testing/Unreleased%20Fixes%20Checklist.md).
+
+- Polar Maws: items dropped into a Maw fall through it and land on the return platform on the other side: the Agartha hub Maw from the Overworld, and on the way back the thrower's own Overworld Maw (the world spawn when the thrower never came down through a Maw).
+- Journal: before your first crossing, the first entry no longer describes Agartha as already reached. It suggests exploring the polar regions or crafting a Polar Compass.
+- Elder Ilsa (and the Keepers) point to the nearest Wayshrine: they turn and hold an arm out toward it while the conversation lasts and for about 10 seconds after it closes. Leyline node shrines count as well as Wayshrine sites.
+- Dreams: the HUD names the trials "Trial of Air", "Trial of Mirror", "Trial of Fire" and "Trial of Water" (was "Threshold Air" and so on).
+- Advancements: passing the Trial of Fire earns the challenge "Empedocles".
+- Debug: `/agartha boss guardian trials pass <air|mirror|fire|water|all> [player]` marks trials passed and awards their advancements, as a real pass would. `/agartha boss guardian trials reset [player]` marks every trial unpassed and takes those advancements back.
+- Guardian:
+  - The Guardian's body now turns with its head, so in the collapsing threshold it always faces you.
+  - Hits on a guarded Guardian spark and clang again after a phase change. The deflect throttle kept the old phase's timer, which silenced guarded hits for minutes in the forms phase and after debug phase jumps.
+
 ## [1.1.0.0-alpha-p] - 2026-12-07
 
 Playtest round on the dream trials and the Guardian fight, and shader-pack support for the Astral realm.

@@ -45,11 +45,17 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation INTERACT = RawAnimation.begin().thenPlay("misc.interact");
+    private static final RawAnimation POINT = RawAnimation.begin().thenPlay("misc.point");
+    /** How long an NPC keeps pointing after the conversation that asked for the way ends. */
+    static final int POINT_LINGER_TICKS = 200;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private Identifier profile = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "keeper");
     /** Game time until which the NPC stands still, facing whoever it talks to. */
     private long talkingUntil;
+    /** Game time until which the NPC points at {@link #pointYaw}; held while the conversation lasts. */
+    private long pointingUntil;
+    private float pointYaw;
 
     public VaelNpc(EntityType<? extends VaelNpc> type, Level level) {
         super(type, level);
@@ -109,7 +115,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
     }
 
     private boolean isTalking() {
-        return level().getGameTime() < talkingUntil;
+        return level().getGameTime() < talkingUntil || isPointing();
     }
 
     @Override
@@ -124,9 +130,40 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
         return InteractionResult.SUCCESS_SERVER;
     }
 
+    /** Turns toward ({@code x}, {@code z}) and holds an arm out that way while the conversation
+     *  lasts and for {@link #POINT_LINGER_TICKS} after it ends. */
+    public void pointAt(double x, double z) {
+        pointYaw = (float) (Math.toDegrees(Math.atan2(z - getZ(), x - getX())) - 90.0);
+        pointingUntil = Long.MAX_VALUE;
+        getNavigation().stop();
+        triggerAnim("interact", "point");
+    }
+
+    /** Lowers the arm at once (the player asked about something else). */
+    public void stopPointing() {
+        if (!isPointing()) return;
+        pointingUntil = 0;
+        stopTriggeredAnim("interact", "point");
+    }
+
+    private boolean isPointing() {
+        return level().getGameTime() < pointingUntil;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (pointingUntil != 0 && !isPointing()) stopPointing();
+        if (pointingUntil == Long.MAX_VALUE && !Dialogues.inConversation(this))
+            pointingUntil = level().getGameTime() + POINT_LINGER_TICKS;
+        if (isPointing()) {
+            // Override the look goals: body and head face the way she points.
+            setYRot(pointYaw);
+            setYBodyRot(pointYaw);
+            setYHeadRot(pointYaw);
+            setXRot(0);
+            return;
+        }
         if (isTalking() && level() instanceof ServerLevel level) {
             Player near = level.getNearestPlayer(this, 6.0);
             if (near != null) getLookControl().setLookAt(near);
@@ -175,7 +212,8 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<VaelNpc>("move", 4,
                 test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
         controllers.add(new AnimationController<VaelNpc>("interact", 2, test -> PlayState.STOP)
-                .triggerableAnim("greet", INTERACT));
+                .triggerableAnim("greet", INTERACT)
+                .triggerableAnim("point", POINT));
     }
 
     @Override

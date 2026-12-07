@@ -213,6 +213,8 @@ public final class GuardianFight {
         phase = normalize(selected);
         age = dodges = formsSeen = 0;
         phaseDodges=vulnerabilityTicks=0;
+        // age restarts, so the deflect throttle must too, or guarded hits stay silent for a while.
+        lastDeflect=-100;
         ticksWithoutPlatform=platformAge=0;
         outcome = "";
         extinguishFloor();
