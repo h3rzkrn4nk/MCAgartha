@@ -21,15 +21,21 @@ import java.util.List;
 /** Server-side, solo prototype. The session manager owns transfer and outcome settlement. */
 public final class GuardianFight {
     private static final String ASTRAL = "astral_trials", FORMS = "guardian_forms", FINAL = "collapsing_threshold";
-    private static final int FINAL_LIMIT = 2400;
+    /** Ticks over which the collapsing threshold's safe ring shrinks to its smallest size. */
+    private static final int COLLAPSE_SHRINK_TICKS = 2400;
     private static final int PHASE_EXPOSURE_TICKS=110;
     static final int PHASE_EXPOSURE_TICKS_FOR_TEST=PHASE_EXPOSURE_TICKS;
     private static final double ASTRAL_CURRENT_PUSH=.10;
     /** All Guardian damage to the player is scaled by this. */
     static final float DAMAGE_SCALE=.85F;
+    /** Added to every attack hit after scaling: half a heart, the same on every difficulty. */
+    static final float BONUS_DAMAGE=1F;
     private static final int FLOOR_FIRE_RADIUS=29;
-    /** Each of the three phases holds this much health (+160% over the original 56). */
-    static final float PHASE_HEALTH=146, MAX_HEALTH=PHASE_HEALTH*3;
+    static final float MAX_HEALTH=438;
+    /** Astral runs from full health to 75%, the forms to 45%, the collapsing threshold to the end. */
+    static final float FORMS_START=.75F, FINAL_START=.45F;
+    /** Below these shares of health the threshold volleys mix 1–2, then 2–3 random spells. */
+    static final float DESPERATE=.25F, LAST_STAND=.05F;
     /** Attack cycle lengths and telegraph durations, in ticks. */
     static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
     /** The astral current channels a little longer than the other attacks. */
@@ -39,7 +45,7 @@ public final class GuardianFight {
     /** Radius of one astral current, and how far extra currents sit from the first. */
     static final double ASTRAL_RADIUS=3.0, ASTRAL_EXTRA_MIN=5.0, ASTRAL_EXTRA_MAX=7.0;
     /** Telegraph looks; each attack reads differently. */
-    private enum Style { ASTRAL, SENTINEL, REFLECTION, WATER, COLLAPSE }
+    enum Style { ASTRAL, SENTINEL, REFLECTION, WATER, COLLAPSE }
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     /** After the intro the Guardian holds still this long before its first attack (3 s). */
     static final int START_GRACE=60;
@@ -75,12 +81,12 @@ public final class GuardianFight {
 
     // Pure mechanics hooks, kept package-visible for focused boundary tests.
     static float phaseHealth(String phase) {
-        return FINAL.equals(phase) ? PHASE_HEALTH : FORMS.equals(phase) ? PHASE_HEALTH*2 : MAX_HEALTH;
+        return FINAL.equals(phase) ? MAX_HEALTH*FINAL_START : FORMS.equals(phase) ? MAX_HEALTH*FORMS_START : MAX_HEALTH;
     }
 
     static String nextPhase(String phase, float health, int dodges, int formsSeen) {
-        if (ASTRAL.equals(phase) && health <= PHASE_HEALTH*2 && dodges >= 3) return FORMS;
-        if (FORMS.equals(phase) && health <= PHASE_HEALTH && (formsSeen & 7) == 7) return FINAL;
+        if (ASTRAL.equals(phase) && health <= phaseHealth(FORMS) && dodges >= 3) return FORMS;
+        if (FORMS.equals(phase) && health <= phaseHealth(FINAL) && (formsSeen & 7) == 7) return FINAL;
         return "";
     }
 
@@ -111,7 +117,7 @@ public final class GuardianFight {
     static double astralCurrentPush(int age) { return age/120%2==0?ASTRAL_CURRENT_PUSH:-ASTRAL_CURRENT_PUSH; }
 
     static float limitPhaseDamage(String phase, float health, float amount) {
-        float floor = ASTRAL.equals(phase) ? PHASE_HEALTH*2 : FORMS.equals(phase) ? PHASE_HEALTH : 0;
+        float floor = ASTRAL.equals(phase) ? phaseHealth(FORMS) : FORMS.equals(phase) ? phaseHealth(FINAL) : 0;
         return Math.max(0, Math.min(amount, health - floor));
     }
 
@@ -250,7 +256,8 @@ public final class GuardianFight {
         }
         age++;
         if(FINAL.equals(phase)) holdCenter(player);
-        else if(age%300==0 && vulnerabilityTicks==0) teleportGuardian(player,25);
+        // The Sentinel form teleports itself, between casts (see forms).
+        else if(age%300==0 && vulnerabilityTicks==0 && !sentinelForm()) teleportGuardian(player,25);
         if(!platforms.isEmpty() && ++platformAge>=PLATFORM_LIFETIME) clearPlatforms();
         syncAppearance();
         updateVulnerability(player);
@@ -357,6 +364,9 @@ public final class GuardianFight {
     private void forms(ServerPlayer player) {
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         int form = (age / 180) % 3;
+        // The Sentinel closes in: before most slams it reappears a few blocks from the player.
+        if (form == 0 && age % FORMS_CYCLE == 0 && level.getRandom().nextFloat() < SENTINEL_CLOSE_TELEPORT_CHANCE)
+            teleportNear(player);
         int cycleLength = form == 2 ? WATER_FORM_CYCLE : FORMS_CYCLE;
         int telegraph = form == 2 ? WATER_FORM_TELEGRAPH : FORMS_TELEGRAPH;
         int cycle = age % cycleLength;
@@ -366,12 +376,12 @@ public final class GuardianFight {
             cast(markedX, markedZ);
         }
         if (cycle > 0 && cycle <= telegraph)
-            telegraph(style, form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, form == 2 ? 4 : 3, cycle, telegraph);
+            telegraph(style, form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, formRadius(form), cycle, telegraph);
         if (cycle == telegraph) {
             formsSeen |= 1 << form;
             double x = form == 0 ? guardian.getX() : markedX, z = form == 0 ? guardian.getZ() : markedZ;
-            release(style, x, z, form == 2 ? 4 : 3);
-            if (Math.hypot(player.getX() - x, player.getZ() - z) < (form == 2 ? 4 : 3))
+            release(style, x, z, formRadius(form));
+            if (Math.hypot(player.getX() - x, player.getZ() - z) < formRadius(form))
                 strike(player, form == 0 ? 9 : 7.5F, x, z);
             else countDodge(player);
         }
@@ -380,19 +390,34 @@ public final class GuardianFight {
     }
 
     private void collapse(ServerPlayer player, double radius) {
-        if (age >= FINAL_LIMIT) { outcome = "threshold_timeout"; return; }
         double safe = collapseSafeRadius(age);
         int cycle = age % COLLAPSE_CYCLE;
         if(attacksPaused(phase,vulnerabilityTicks)) return;
         if (cycle == 1) {
-            markedX = player.getX(); markedZ = player.getZ();
-            cast(markedX, markedZ);
+            // Low on health the Guardian grows desperate: each volley mixes random spells, the
+            // first on the player and the rest a few blocks away, so there is always a way out.
+            int spells=volleySpells(guardian.getHealth()/MAX_HEALTH,level.getRandom());
+            volleyCount=Math.max(1,spells);
+            placeCurrents(player.getX(),player.getZ(),volleyCount,level.getRandom(),volley);
+            Style[] all=Style.values();
+            for(int i=0;i<volleyCount;i++) volleyStyles[i]=spells==0 ? Style.COLLAPSE : all[level.getRandom().nextInt(all.length)];
+            cast(player.getX(), player.getZ());
         }
-        if (cycle > 0 && cycle <= TELEGRAPH) telegraph(Style.COLLAPSE, markedX, markedZ, 4, cycle, TELEGRAPH);
+        if (cycle > 0 && cycle <= TELEGRAPH)
+            for(int i=0;i<volleyCount;i++)
+                telegraph(volleyStyles[i], volley[i][0], volley[i][1], spellRadius(volleyStyles[i]), cycle, TELEGRAPH);
         if (cycle == TELEGRAPH) {
-            release(Style.COLLAPSE, markedX, markedZ, 4);
-            if(Math.hypot(player.getX() - markedX, player.getZ() - markedZ) < 4) strike(player, 9, markedX, markedZ);
-            else countDodge(player);
+            boolean hit=false;
+            for(int i=0;i<volleyCount;i++) {
+                Style style=volleyStyles[i];
+                release(style, volley[i][0], volley[i][1], spellRadius(style));
+                if(!hit && Math.hypot(player.getX()-volley[i][0], player.getZ()-volley[i][1]) < spellRadius(style)) {
+                    hit=true;
+                    strike(player, spellDamage(style), volley[i][0], volley[i][1]);
+                    if(level==null || player.level()!=level) return;
+                }
+            }
+            if(!hit) countDodge(player);
         }
         if (age % 10 == 0) {
             ring(origin.getX() + 0.5, origin.getZ() + 0.5, safe);
@@ -400,6 +425,10 @@ public final class GuardianFight {
             if (radius > safe + .5) zoneBurn(player, radius);
         }
     }
+
+    private final double[][] volley=new double[3][2];
+    private final Style[] volleyStyles=new Style[3];
+    private int volleyCount=1;
 
     private void rollDodgeRequirement() {
         requiredDodges=rollDodgeRequirement(phase,level.getRandom());
@@ -505,17 +534,41 @@ public final class GuardianFight {
         }
     }
 
+    /** Sentinel slams around the Guardian itself, Reflection and water at the marked spot. */
+    static final double SENTINEL_RADIUS=5, REFLECTION_RADIUS=3, WATER_RADIUS=4;
+    static double formRadius(int form) { return form==0 ? SENTINEL_RADIUS : form==1 ? REFLECTION_RADIUS : WATER_RADIUS; }
+    static final float SENTINEL_CLOSE_TELEPORT_CHANCE=.6F;
+    static final double SENTINEL_CLOSE_MIN=4, SENTINEL_CLOSE_MAX=7;
+    private boolean sentinelForm() { return FORMS.equals(phase) && (age/180)%3==0; }
+
+    /** Reappears 4 to 7 blocks from the player, inside the arena, so the next slam threatens them. */
+    private void teleportNear(ServerPlayer player) {
+        if(vulnerabilityTicks>0) return;
+        for(int attempt=0;attempt<12;attempt++) {
+            double angle=level.getRandom().nextDouble()*Math.PI*2;
+            double distance=SENTINEL_CLOSE_MIN+level.getRandom().nextDouble()*(SENTINEL_CLOSE_MAX-SENTINEL_CLOSE_MIN);
+            double x=player.getX()+Math.cos(angle)*distance, z=player.getZ()+Math.sin(angle)*distance;
+            if(Math.hypot(x-origin.getX()-.5,z-origin.getZ()-.5)>DreamArena.GUARDIAN_RADIUS-4) continue;
+            placeGuardian(player,x,z);
+            return;
+        }
+    }
+
+    private void placeGuardian(ServerPlayer player,double x,double z) {
+        guardian.setPos(x,origin.getY()+1,z);
+        double dx=player.getX()-x,dz=player.getZ()-z;
+        float yaw=facingYaw(dx,dz);
+        guardian.setYRot(yaw);guardian.setYHeadRot(yaw);guardian.setYBodyRot(yaw);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,origin.getY()+2,z,24,.5,1,.5,.05);
+    }
+
     private void teleportGuardian(ServerPlayer player,double maxRadius) {
         for(int attempt=0;attempt<12;attempt++) {
             double x=origin.getX()+.5+level.getRandom().nextInt(-22,23);
             double z=origin.getZ()+.5+level.getRandom().nextInt(-22,23);
             if(Math.hypot(x-origin.getX()-.5,z-origin.getZ()-.5)>maxRadius
                     || Math.hypot(x-player.getX(),z-player.getZ())<6) continue;
-            guardian.setPos(x,origin.getY()+1,z);
-            double dx=player.getX()-x,dz=player.getZ()-z;
-            float yaw=facingYaw(dx,dz);
-            guardian.setYRot(yaw);guardian.setYHeadRot(yaw);guardian.setYBodyRot(yaw);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,origin.getY()+2,z,24,.5,1,.5,.05);
+            placeGuardian(player,x,z);
             return;
         }
     }
@@ -532,7 +585,7 @@ public final class GuardianFight {
     }
 
     /** Light level of the soft glow above each platform, so it can be found in the dark arena. */
-    static final int PLATFORM_LIGHT=6;
+    static final int PLATFORM_LIGHT=8;
     private final List<BlockPos> platformLights=new ArrayList<>();
 
     /** An invisible light just above the platform's center makes the glass and its edge glow slightly. */
@@ -546,10 +599,26 @@ public final class GuardianFight {
     }
 
     private void strike(ServerPlayer player, float damage, double x, double z) {
-        player.hurtServer(level, level.damageSources().magic(), damage*DAMAGE_SCALE);
+        player.hurtServer(level, level.damageSources().magic(), hitDamage(damage));
         if(player.level()!=level) return; // A defeat may already have returned the player home.
         double dx = player.getX() - x, dz = player.getZ() - z, len = Math.max(0.1, Math.hypot(dx, dz));
         push(player, dx / len * 0.35, dz / len * 0.35);
+    }
+
+    static float hitDamage(float base) { return base*DAMAGE_SCALE+BONUS_DAMAGE; }
+
+    /** How many spells one threshold volley casts at this share of health; 0 means the plain collapse mark. */
+    static int volleySpells(float healthShare,net.minecraft.util.RandomSource random) {
+        if(healthShare<LAST_STAND) return 2+random.nextInt(2);
+        if(healthShare<DESPERATE) return 1+random.nextInt(2);
+        return 0;
+    }
+    static double spellRadius(Style style) {
+        return switch(style) { case ASTRAL -> ASTRAL_RADIUS; case SENTINEL -> SENTINEL_RADIUS;
+            case REFLECTION -> REFLECTION_RADIUS; case WATER -> WATER_RADIUS; case COLLAPSE -> 4; };
+    }
+    static float spellDamage(Style style) {
+        return switch(style) { case ASTRAL -> 6F; case SENTINEL, COLLAPSE -> 9F; case REFLECTION, WATER -> 7.5F; };
     }
 
     private void push(ServerPlayer player, double x, double z) {
@@ -559,7 +628,7 @@ public final class GuardianFight {
 
     /** Safe radius of the collapsing threshold, shrinking from the arena edge to 8 blocks. */
     static double collapseSafeRadius(int age) {
-        return Math.max(8, DreamArena.GUARDIAN_RADIUS - 24.0 * age / FINAL_LIMIT);
+        return Math.max(8, DreamArena.GUARDIAN_RADIUS - 24.0 * age / COLLAPSE_SHRINK_TICKS);
     }
 
     private void zoneBurn(ServerPlayer player, double radius) {

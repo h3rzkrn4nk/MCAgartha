@@ -67,4 +67,20 @@ class DreamEncounterBoundsTest {
         assertTrue(chunks[3]>=((origin.getZ()+maxZ)>>4));
         assertTrue((chunks[2]-chunks[0]+1)*16<512,"adjacent slots cannot share forced chunks");
     }
+    @Test void returningPlayersLandOnGroundNeverInTheVoid() {
+        // A bed: the spot beside the saved position wins.
+        assertEquals(new BlockPos(10,64,10),DreamEncounterManager.landing(
+                at -> at.equals(new BlockPos(10,64,10)) || at.getY()==20,new BlockPos(10,64,10),-64,320));
+        // Started mid-air (creative flight at y 154): land on the first ground below, not at world spawn.
+        assertEquals(new BlockPos(0,70,0),DreamEncounterManager.landing(
+                at -> at.getY()==70 || at.getY()==40,new BlockPos(0,154,0),-64,320));
+        // Ground only off to the side of the column.
+        assertEquals(new BlockPos(2,30,-1),DreamEncounterManager.landing(
+                at -> at.equals(new BlockPos(2,30,-1)),new BlockPos(0,154,0),-64,320));
+        // Below everything (inside a cave under the floor): climb to the first ground above.
+        assertEquals(new BlockPos(0,90,0),DreamEncounterManager.landing(
+                at -> at.getY()==90,new BlockPos(0,-50,0),-64,320));
+        // No ground anywhere: no landing, so the caller falls back to the respawn point.
+        assertNull(DreamEncounterManager.landing(at -> false,new BlockPos(0,154,0),-64,320));
+    }
 }

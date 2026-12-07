@@ -56,6 +56,7 @@ public final class DreamClient {
                 event.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(DreamClient::journalAccess);
+        NeoForge.EVENT_BUS.addListener(DreamBubbleRenderer::submit);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::fog);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::fogColor);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DreamClient::camera);
@@ -95,6 +96,21 @@ public final class DreamClient {
     private static boolean computeDarkGuardianWorld() {
         return snapshot != null && inAstral() && token(snapshot.stage()).equals("guardian")
                 && !token(snapshot.state()).equals("result");
+    }
+    /** The water dream is on screen (intro or running), so its bubble shells are drawn. */
+    static boolean waterDreamVisible() {
+        if (snapshot == null || !inAstral() || !token(snapshot.stage()).equals("water")) return false;
+        String state = token(snapshot.state());
+        return state.equals("intro") || state.equals("running");
+    }
+    /** In the water dream's arena but not yet running: loading, or the intro. */
+    static boolean waterEntryLocked() {
+        return waterEntryLocked(snapshot == null ? "" : token(snapshot.stage()),
+                snapshot == null ? "" : token(snapshot.state()), inAstral());
+    }
+    static boolean waterEntryLocked(String stage, String state, boolean astral) {
+        return astral && stage.equals("water") && !state.equals("running") && !state.equals("result")
+                && !state.equals("closed") && !state.isEmpty();
     }
     static boolean trialIntro() {
         return snapshot != null && token(snapshot.state()).equals("intro")
@@ -337,8 +353,9 @@ public final class DreamClient {
         boolean water=active() && inAstral() && token(snapshot.stage()).equals("water");
         if (!inAstral() || event.getEntity() != Minecraft.getInstance().player) return;
         var input = event.getInput().keyPresses;
-        if (water && token(snapshot.state()).equals("intro")) {
-            // The water intro holds the player in place: no swimming until it ends.
+        if (waterEntryLocked()) {
+            // The water entry holds the player in place: no swimming from the teleport until the
+            // intro ends. Loading is not an active state, so this does not depend on active().
             event.getInput().keyPresses = Input.EMPTY;
             stopMirrorSprint();
             return;
@@ -362,14 +379,10 @@ public final class DreamClient {
             event.setFarPlaneDistance(GUARDIAN_FOG_END);
             return;
         }
-        if (!active() || !inAstral() || !visualEffectsEnabled()) return;
-        String stage = token(snapshot.stage());
-        if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
-            && !stage.equals("guardian")) return;
+        float range = dreamFogEnd();
+        if (range <= 0F) return;
         if (event.getType() != FogType.ATMOSPHERIC && event.getType() != FogType.WATER) return;
-        float range = stage.equals("mirror") ? mirrorFogRange(snapshot.phase()) : stage.equals("fire")
-                ? (token(snapshot.state()).equals("running") ? 12F + DreamHud.runFraction() * 28F : 48F)
-                : stage.equals("water") ? 28F - DreamHud.exposure() * 18F : 22F;
+        String stage = token(snapshot.stage());
         event.setNearPlaneDistance(stage.equals("mirror") ? 0.5F : 0F);
         event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), range));
         if (stage.equals("mirror") || stage.equals("guardian")) {
@@ -378,28 +391,70 @@ public final class DreamClient {
         }
     }
 
+    /**
+     * Where the dream's fog closes in, in blocks, or 0 when the dream adds no fog. Shader packs
+     * ignore vanilla fog, so they are given the same distance (see ShaderDreamFog).
+     */
+    public static float dreamFogEnd() {
+        if (darkGuardianWorld()) return GUARDIAN_FOG_END;
+        if (!active() || !inAstral() || !visualEffectsEnabled()) return 0F;
+        return switch (token(snapshot.stage())) {
+            case "mirror" -> mirrorFogRange(snapshot.phase());
+            case "fire" -> token(snapshot.state()).equals("running") ? 12F + DreamHud.runFraction() * 28F : 48F;
+            case "water" -> 28F - DreamHud.exposure() * 18F;
+            case "guardian" -> 22F;
+            default -> 0F;
+        };
+    }
+
+    /**
+     * The fog distance given to shader packs. Packs light the Astral realm with their bright purple
+     * End lighting, and only a strong Darkness uniform holds it back. The Mirror's first stretch
+     * (48 blocks of vanilla fog) was too weak for that, so packs get the corridor's closer fog there;
+     * the first mirror (24.5 blocks in) comes out of it as you walk up, like the later mirrors do.
+     */
+    public static float shaderFogEnd() {
+        float end = dreamFogEnd();
+        return mirrorStage() && snapshot.phase() <= 0 ? Math.min(end, SHADER_MIRROR_FIRST_FOG) : end;
+    }
+
+    /** Darkness light factor for shader packs: dims the pack's End lighting before the first mirror. */
+    public static float shaderLightDim() {
+        return mirrorStage() && snapshot.phase() <= 0 && dreamFogEnd() > 0F ? SHADER_MIRROR_FIRST_DIM : 0F;
+    }
+
+    /** Same as after the first mirror (17 blocks), where packs already look right; that stretch is
+     *  roofed (light 0) while this one is open to the sky (light 15), so the lighting is dimmed hard. */
+    static final float SHADER_MIRROR_FIRST_FOG = 17F, SHADER_MIRROR_FIRST_DIM = .65F;
+
+    private static boolean mirrorStage() {
+        return active() && inAstral() && token(snapshot.stage()).equals("mirror");
+    }
+
+    /** The dream's fog colour (0..1 RGB), or null when the dream adds no fog. */
+    public static float[] dreamFogColor() {
+        // Pure black, also with dream effects off: the sky is not drawn, so the background is this fog color.
+        if (darkGuardianWorld()) return new float[] {0F, 0F, 0F};
+        if (!active() || !inAstral() || !visualEffectsEnabled()) return null;
+        return switch (token(snapshot.stage())) {
+            case "fire" -> new float[] {0.16F, 0.09F, 0.055F};
+            case "water" -> new float[] {0.035F, 0.11F, 0.18F};
+            case "mirror", "guardian" -> new float[] {0.14F, 0.12F, 0.19F};
+            default -> null;
+        };
+    }
+
+    /** Longest particle life in the Guardian fight: past attacks clear quickly (falling water still lands). */
+    public static final int GUARDIAN_PARTICLE_LIFETIME = 24;
+    public static int guardianParticleLifetime(int lifetime) { return Math.min(lifetime, GUARDIAN_PARTICLE_LIFETIME); }
+
     /** The arena is 64 blocks across, so its far side stays clear of the black fog. */
     static final float GUARDIAN_FOG_START=40F, GUARDIAN_FOG_END=80F;
     static float mirrorFogRange(int phase) { return switch(Math.clamp(phase,0,2)) {case 0->48F;case 1->17F;default->10F;}; }
 
     private static void fogColor(ViewportEvent.ComputeFogColor event) {
-        if (darkGuardianWorld()) {
-            // Pure black, also with dream effects off: the sky is not drawn, so the background is this fog color.
-            event.setRed(0F);event.setGreen(0F);event.setBlue(0F);
-            return;
-        }
-        if (!active() || !inAstral() || !visualEffectsEnabled()) return;
-        String stage = token(snapshot.stage());
-        if (!stage.equals("mirror") && !stage.equals("water") && !stage.equals("fire")
-            && !stage.equals("guardian")) return;
-        if (stage.equals("fire")) {
-            event.setRed(0.16F);
-            event.setGreen(0.09F);
-            event.setBlue(0.055F);
-            return;
-        }
-        event.setRed(stage.equals("water") ? 0.035F : 0.14F);
-        event.setGreen(stage.equals("water") ? 0.11F : 0.12F);
-        event.setBlue(stage.equals("water") ? 0.18F : 0.19F);
+        float[] color = dreamFogColor();
+        if (color == null) return;
+        event.setRed(color[0]); event.setGreen(color[1]); event.setBlue(color[2]);
     }
 }

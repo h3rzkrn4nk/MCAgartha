@@ -34,4 +34,19 @@ class DreamClientTest {
         assertFalse(DreamClient.isGuardianHurtSound(
                 net.minecraft.resources.Identifier.withDefaultNamespace("entity.player.hurt")));
     }
+
+    @Test void waterEntryLocksMovementFromTheTeleportUntilTheRun() {
+        assertTrue(DreamClient.waterEntryLocked("water","preparing",true),"right after the teleport");
+        assertTrue(DreamClient.waterEntryLocked("water","intro",true));
+        assertFalse(DreamClient.waterEntryLocked("water","running",true));
+        assertFalse(DreamClient.waterEntryLocked("water","result",true));
+        assertFalse(DreamClient.waterEntryLocked("water","preparing",false),"not before the arena");
+        assertFalse(DreamClient.waterEntryLocked("fire","intro",true));
+    }
+    @Test void guardianParticlesFadeQuicklyAfterTheirAttack() {
+        assertEquals(24,DreamClient.guardianParticleLifetime(70),"end rods no longer linger");
+        assertEquals(12,DreamClient.guardianParticleLifetime(12),"short particles are unchanged");
+        // Falling water released 5-7 blocks up needs about 17 ticks to land.
+        assertTrue(DreamClient.GUARDIAN_PARTICLE_LIFETIME>=20,"falling water still reaches the floor");
+    }
 }

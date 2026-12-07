@@ -30,9 +30,18 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
     private static final String REFLECTION = dev.agartha.boss.DreamTrials.MIRROR_REFLECTION_PREFIX;
     private static final String SHADOW = dev.agartha.boss.DreamTrials.MIRROR_SHADOW_PREFIX;
     private final SkinRenderer wide, slim, corruptWide, corruptSlim, shadowWide, shadowSlim,
-            lastShadowWide, lastShadowSlim, roomShadowWide, roomShadowSlim;
+            lastShadowWide, lastShadowSlim, roomShadowWide, roomShadowSlim, shaderShadowWide, shaderShadowSlim,
+            shaderLastShadowWide, shaderLastShadowSlim;
     private final ItemModelResolver itemModels;
     static final int SHADOW_TINT = 0x1C2A1838;
+    /**
+     * The second mirror's shadow with a shader pack. Packs light entities from the block light, which
+     * is 0 in that corridor, and the faint dark trace vanished. With a pack the shadow is drawn at
+     * full light, in a lighter and less transparent violet.
+     */
+    static final int SHADER_SHADOW_TINT = 0x584A2E66;
+    /** The third mirror's shadow with a shader pack: it stands behind the reflection in the closest fog. */
+    static final int SHADER_LAST_SHADOW_TINT = 0x6A4A2E66;
     /** The last mirror's shadow stands behind the reflection, so it needs more presence to be seen. */
     static final int LAST_SHADOW_TINT = 0x4A22102E;
     /** Corrupted wall/roof figures: a dark violet trace. */
@@ -58,6 +67,10 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         lastShadowSlim = new SkinRenderer(context, true, LAST_SHADOW_TINT, true);
         roomShadowWide = new SkinRenderer(context, false, ROOM_SHADOW_TINT, true);
         roomShadowSlim = new SkinRenderer(context, true, ROOM_SHADOW_TINT, true);
+        shaderShadowWide = new SkinRenderer(context, false, SHADER_SHADOW_TINT, true);
+        shaderShadowSlim = new SkinRenderer(context, true, SHADER_SHADOW_TINT, true);
+        shaderLastShadowWide = new SkinRenderer(context, false, SHADER_LAST_SHADOW_TINT, true);
+        shaderLastShadowSlim = new SkinRenderer(context, true, SHADER_LAST_SHADOW_TINT, true);
     }
 
     private static final class State extends ArmorStandRenderState {
@@ -111,6 +124,13 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
     }
 
     static double reflectedCoordinate(double plane,double position) { return 2*plane-position; }
+    /**
+     * The second mirror's shadow stands in the corrupted window (offset = that window's center) and
+     * sways a little with the player, never further than the window's glass allows.
+     */
+    static double splitShadowX(double cellCenterX,double paneCenter,double ownerX) {
+        return cellCenterX + paneCenter + Math.clamp((ownerX - cellCenterX) * .2, -.5, .5);
+    }
     static double attachedSurfaceCoordinate(String surface,double plane,double cellCenter) {
         return surface.equals("x") && plane<cellCenter ? plane+.01 : plane-.01;
     }
@@ -152,7 +172,10 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         state.narrow = narrow;
         boolean lastPane = marker.surface().equals("z")
                 && Math.abs(marker.plane()-dev.agartha.boss.DreamTrials.mirrorPlane(2))<.01;
-        state.renderer = state.shadow ? lastPane ? (narrow ? lastShadowSlim : lastShadowWide) : (narrow ? shadowSlim : shadowWide)
+        boolean shaderPack = dev.agartha.client.compat.IrisSkyPipelines.shaderPackInUse();
+        state.renderer = state.shadow ? lastPane ? shaderPack ? (narrow ? shaderLastShadowSlim : shaderLastShadowWide)
+                        : (narrow ? lastShadowSlim : lastShadowWide)
+                : shaderPack ? (narrow ? shaderShadowSlim : shaderShadowWide) : (narrow ? shadowSlim : shadowWide)
                 : marker.corrupt() ? (narrow ? corruptSlim : corruptWide) : (narrow ? slim : wide);
         AvatarRenderState avatar = state.renderer.createRenderState();
         state.renderer.extractRenderState(player, avatar, partialTick);
@@ -183,7 +206,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         avatar.isSpectator = false;
         avatar.shadowRadius = 0;
         avatar.shadowPieces.clear();
-        avatar.lightCoords = state.lightCoords;
+        avatar.lightCoords = figureLight(state.shadow, shaderPack, DreamClient.shaderLightDim() > 0F, state.lightCoords);
         // A reflection uses the immediate local pose. A shadow uses its authoritative physical
         // position behind the player, then is reflected into the same panel rather than drawn behind us.
         var position = state.shadow ? entity.getPosition(partialTick) : player.getPosition(partialTick);
@@ -204,8 +227,7 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
         } else {
             var ownerPosition = player.getPosition(partialTick);
             double cellCenterX = Math.round(ownerPosition.x / 512.0) * 512.0 + 0.5;
-            // The side shadow stays inside its selected half of the single mirror.
-            state.x = cellCenterX + marker.offsetX() + Math.clamp(ownerPosition.x - cellCenterX, -0.8, 0.8);
+            state.x = splitShadowX(cellCenterX, marker.offsetX(), ownerPosition.x);
             state.y = position.y;
             state.z = reflectedCoordinate(marker.plane(),position.z);
         }
@@ -389,6 +411,16 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
     /** About 40% of wall/roof figures are drawn as the corrupted shadow. */
     static boolean roomFigureCorrupted(int seed) {
         return Math.floorMod(figureSeed(seed,7),5)<2;
+    }
+
+    /**
+     * Light for a mirror figure with a shader pack. Shadows are drawn at full light, which the pack
+     * would otherwise leave unlit in the dark corridor. Before the first mirror the pack's lighting
+     * is dimmed hard (see DreamClient#shaderLightDim), which made the reflection nearly invisible,
+     * so there every figure is drawn at full light.
+     */
+    static int figureLight(boolean shadow, boolean shaderPack, boolean shaderDimmed, int lightCoords) {
+        return shaderPack && (shadow || shaderDimmed) ? 0xF000F0 : lightCoords;
     }
 
     static int figureSeed(int motionSeed,int figure) {

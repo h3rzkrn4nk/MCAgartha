@@ -311,7 +311,7 @@ class DreamArenaTest {
     @Test void strayingWarnsBeforeItFails() {
         assertEquals(0,DreamTrials.waterStrayWarning(0),1e-9);
         assertEquals(0,DreamTrials.waterStrayWarning(DreamTrials.WATER_PATH_WARNING),1e-9);
-        assertTrue(DreamTrials.waterStrayWarning(6)>0 && DreamTrials.waterStrayWarning(6)<1);
+        assertTrue(DreamTrials.waterStrayWarning(15.5)>0 && DreamTrials.waterStrayWarning(15.5)<1);
         assertEquals(1,DreamTrials.waterStrayWarning(DreamTrials.WATER_PATH_REACH),1e-9);
         // The tube wall sits about 4 blocks out, so the warning only starts once you are past it.
         assertTrue(DreamTrials.WATER_PATH_WARNING>4 && DreamTrials.WATER_PATH_WARNING<DreamTrials.WATER_PATH_REACH);
@@ -335,7 +335,7 @@ class DreamArenaTest {
             double a=k*Math.PI/7,b=(k%3-1)*.6;
             double dx=Math.cos(a)*Math.cos(b),dy=Math.sin(b),dz=Math.sin(a)*Math.cos(b);
             boolean warned=false;
-            for(double d=0;d<40;d+=.2) {
+            for(double d=0;d<70;d+=.2) {
                 double x=start[0]+dx*d,y=start[1]+dy*d,z=start[2]+dz*d;
                 if(DreamTrials.waterOutside(x,y,z) || DreamTrials.waterSunk(y) || y>=0
                         || DreamTrials.touchingWaterPocket(x,y,z)) break;
@@ -363,18 +363,34 @@ class DreamArenaTest {
             }
         }
         for(int y=1;y>=-22;y--) assertFalse(DreamTrials.waterStrayed(0,y,0),"spawn dive at y="+y);
+        // The whole width before the paths is free to swim in.
+        for(int x=-110;x<=110;x+=10) assertFalse(DreamTrials.waterStrayed(x,-12,10),"start area at x="+x);
         assertFalse(DreamTrials.waterStrayed(0,DreamArena.WATER_PORTAL_Y,DreamArena.WATER_PORTAL_Z-12));
-        // Open water between the paths, above the tubes and far below them all end the attempt.
-        assertTrue(DreamTrials.waterStrayed(0,-24,150));
+        // The open ocean far from every path ends the attempt, but not within the reach of one.
         assertTrue(DreamTrials.waterStrayed(-110,-20,120));
         assertTrue(DreamTrials.waterStrayed(110,-20,120));
-        int strayed=0,samples=0;
+        int strayed=0,near=0,samples=0;
         for(int[][] route:java.util.Arrays.copyOf(DreamArena.WATER_CLEARANCE,DreamArena.WATER_ROUTE_COUNT))
             for(int i=2;i<route.length-1;i++) {
                 samples++;
-                if(DreamTrials.waterStrayed(route[i][0],route[i][1]+12,route[i][2])) strayed++;
+                if(DreamTrials.waterStrayed(route[i][0]+22,route[i][1],route[i][2])
+                        || DreamTrials.waterStrayed(route[i][0]-22,route[i][1],route[i][2])) strayed++;
+                if(!DreamTrials.waterStrayed(route[i][0]+12,route[i][1],route[i][2])) near++;
             }
-        assertTrue(strayed>samples*.9,"swimming 12 blocks above a path is off the path: "+strayed+"/"+samples);
+        assertTrue(strayed>samples*.8,"22 blocks beside a path is off the path: "+strayed+"/"+samples);
+        assertEquals(samples,near,"12 blocks beside a path is still within its reach");
+    }
+
+    @Test void pocketContactCountsTheStepCornersYouCanSee() {
+        // Contact follows the air blocks you see, including the outermost diagonal steps.
+        for(int[] pocket:DreamArena.WATER_POCKETS) {
+            int r=pocket[3],corner=-1;
+            for(int a=0;a<r;a++) if(DreamArena.waterPocketInterior(a,0,a,r)) corner=a;
+            double x=pocket[0]+corner+.5+.3, z=pocket[2]+corner+.5+.3;
+            assertTrue(DreamTrials.touchingWaterPocket(x,pocket[1],z),"corner of "+java.util.Arrays.toString(pocket));
+        }
+        // Contact never starts a full block early.
+        assertTrue(DreamTrials.WATER_POCKET_CONTACT_LEAD>0 && DreamTrials.WATER_POCKET_CONTACT_LEAD<.5);
     }
 
     @Test void waterPocketContactIncludesShellBeforeCollisionAndCenterLaneStaysOpen() {
@@ -389,8 +405,8 @@ class DreamArenaTest {
             for(int[] other:DreamArena.WATER_POCKETS) if(other!=pocket
                     && Math.hypot(Math.hypot(other[0]-pocket[0]-r,other[1]-pocket[1]),other[2]-pocket[2])<other[3]+2.5) alone=false;
             if(alone) assertFalse(DreamTrials.touchingWaterPocket(pocket[0]+r+.2,pocket[1],pocket[2]),"no contact a block early");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r,pocket[2]),"entering the top");
-            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-r-.8,pocket[2]),"head touching below");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]+r-.1,pocket[2]),"entering the top");
+            assertTrue(DreamTrials.touchingWaterPocket(pocket[0],pocket[1]-r-.7,pocket[2]),"head touching below");
         }
         int[][][] routes=DreamArena.waterRoutes(12345);
         int bounded=0,samples=0;
@@ -587,6 +603,25 @@ class DreamArenaTest {
         for(double offset:new double[]{-2.3,2.3}) for(double player:new double[]{-6,-2.3,0,2.3,6})
             assertTrue(Math.abs(DreamTrials.mirrorDisplayX(.5,player+.5,offset)-(.5+offset))<=.800001);
         assertEquals(4,DreamTrials.mirrorDisplayX(.5,4,0));
+    }
+
+    @Test void fireWallWaitsBrieflyThenChasesNearlyAtWalkingSpeed() {
+        // Grace: the wall holds 10 blocks behind the start.
+        assertEquals(-10,DreamTrials.fireFront(0),1e-9);
+        assertEquals(-10,DreamTrials.fireFront(DreamTrials.FIRE_FRONT_GRACE),1e-9);
+        // Continuous and always speeding up to its final pace (3.2 blocks/s), never past a walk (4.3).
+        double last=DreamTrials.fireFront(DreamTrials.FIRE_FRONT_GRACE),lastSpeed=0;
+        for(int t=DreamTrials.FIRE_FRONT_GRACE+1;t<1500;t++) {
+            double now=DreamTrials.fireFront(t),speed=now-last;
+            assertTrue(speed>=lastSpeed-1e-9 && speed<=DreamTrials.FIRE_FRONT_MAX_SPEED+1e-9,"t="+t);
+            last=now; lastSpeed=speed;
+        }
+        assertTrue(DreamTrials.FIRE_FRONT_MAX_SPEED*20<4.3);
+        // A walker who loses a few seconds to pits and the climb is in danger by the summit.
+        int summitTicks=0;
+        while(DreamTrials.fireFront(summitTicks)<DreamArena.FIRE_SUMMIT_Z) summitTicks++;
+        assertTrue(summitTicks<70*20,"the wall reaches the summit within about a minute: "+summitTicks);
+        assertTrue(summitTicks>DreamArena.FIRE_SUMMIT_Z/4.3*20+400,"a walker who loses time in pits still makes it");
     }
 
     @Test void fireCourseTapersToThreeBlocksAndParticlesThinWithTimeAndLostMovement() {

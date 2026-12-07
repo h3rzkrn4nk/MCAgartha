@@ -4,6 +4,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class DreamMirrorRendererTest {
+    @Test void shadowsStayVisibleUnderShaderPacks() {
+        assertEquals(0xF000F0, DreamMirrorRenderer.figureLight(true, true, false, 0));
+        assertEquals(0, DreamMirrorRenderer.figureLight(true, false, false, 0));
+        assertEquals(0x20, DreamMirrorRenderer.figureLight(false, true, false, 0x20));
+        // Before the first mirror the pack's light is dimmed, so the reflection is lit fully.
+        assertEquals(0xF000F0, DreamMirrorRenderer.figureLight(false, true, true, 0x20));
+        assertEquals(0x20, DreamMirrorRenderer.figureLight(false, false, true, 0x20));
+        assertTrue((DreamMirrorRenderer.SHADER_SHADOW_TINT >>> 24) > (DreamMirrorRenderer.SHADOW_TINT >>> 24) * 2);
+        assertTrue((DreamMirrorRenderer.SHADER_LAST_SHADOW_TINT >>> 24) > (DreamMirrorRenderer.LAST_SHADOW_TINT >>> 24));
+        assertTrue((DreamMirrorRenderer.SHADER_LAST_SHADOW_TINT & 0xFF) > (DreamMirrorRenderer.LAST_SHADOW_TINT & 0xFF));
+    }
+
     @Test void mainReflectionsMaintainEqualDistanceBehindEachMirrorPlane() {
         for(double plane:new double[]{24.5,64.5,112.5}) {
             for(double position:new double[]{.5,1,3,20,60,110}) {
@@ -35,6 +47,18 @@ class DreamMirrorRendererTest {
         assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.5,.5,80));
         assertTrue(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,81.0,.5,80));
         assertFalse(DreamMirrorRenderer.reflectionInsideFrame(112.5,-.5,80.6,.5,80));
+    }
+
+    @Test void secondMirrorShadowAlwaysStandsInsideTheCorruptedWindow() {
+        for(int corrupted:new int[]{-1,1}) {
+            double pane=dev.agartha.boss.DreamTrials.mirrorSplitPaneCenter(corrupted);
+            for(double player=-6;player<=6;player+=.25) {
+                double x=DreamMirrorRenderer.splitShadowX(.5,pane,player+.5);
+                assertTrue(DreamMirrorRenderer.reflectionInsideFrame(64.5,x,81,.5,80),
+                        "shadow hidden for corrupted side "+corrupted+" with the player at "+player);
+                assertEquals(corrupted,(int)Math.signum(x-.5),"shadow stays in the corrupted half");
+            }
+        }
     }
 
     @Test void aboutFortyPercentOfRoomFiguresAreCorrupted() {

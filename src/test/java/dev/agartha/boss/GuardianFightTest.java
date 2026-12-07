@@ -5,15 +5,34 @@ import org.junit.jupiter.api.Test;
 
 class GuardianFightTest {
     @Test void burstDamageCannotSkipObjectivesOrTheNextPhase() {
-        assertEquals(146, GuardianFight.limitPhaseDamage("astral_trials", 438, 1000));
-        assertEquals(0, GuardianFight.limitPhaseDamage("astral_trials", 292, 1000));
-        assertEquals("", GuardianFight.nextPhase("astral_trials", 292, 2, 0));
-        assertEquals("guardian_forms", GuardianFight.nextPhase("astral_trials", 292, 3, 0));
-        assertEquals(146, GuardianFight.limitPhaseDamage("guardian_forms", 292, 1000));
-        assertEquals(0, GuardianFight.limitPhaseDamage("guardian_forms", 146, 1000));
-        assertEquals("", GuardianFight.nextPhase("guardian_forms", 146, 3, 3));
-        assertEquals("collapsing_threshold", GuardianFight.nextPhase("guardian_forms", 146, 3, 7));
-        assertEquals(146, GuardianFight.limitPhaseDamage("collapsing_threshold", 146, 1000));
+        float forms=GuardianFight.phaseHealth("guardian_forms"),fin=GuardianFight.phaseHealth("collapsing_threshold");
+        // Astral 100–75%, forms 75–45%, collapsing threshold 45–0% of 438.
+        assertEquals(109.5F, GuardianFight.limitPhaseDamage("astral_trials", 438, 1000), .01);
+        assertEquals(0, GuardianFight.limitPhaseDamage("astral_trials", forms, 1000), .01);
+        assertEquals("", GuardianFight.nextPhase("astral_trials", forms, 2, 0));
+        assertEquals("guardian_forms", GuardianFight.nextPhase("astral_trials", forms, 3, 0));
+        assertEquals(131.4F, GuardianFight.limitPhaseDamage("guardian_forms", forms, 1000), .01);
+        assertEquals(0, GuardianFight.limitPhaseDamage("guardian_forms", fin, 1000), .01);
+        assertEquals("", GuardianFight.nextPhase("guardian_forms", fin, 3, 3));
+        assertEquals("collapsing_threshold", GuardianFight.nextPhase("guardian_forms", fin, 3, 7));
+        assertEquals(197.1F, GuardianFight.limitPhaseDamage("collapsing_threshold", fin, 1000), .01);
+    }
+
+    @Test void everyHitDealsOneMoreHeartAndLowHealthVolleysMixSpells() {
+        assertEquals(6*.85F+1, GuardianFight.hitDamage(6), .0001);
+        assertEquals(9*.85F+1, GuardianFight.hitDamage(9), .0001);
+        var random=net.minecraft.util.RandomSource.create(99);
+        var desperate=new java.util.HashSet<Integer>(); var last=new java.util.HashSet<Integer>();
+        for(int i=0;i<200;i++) {
+            assertEquals(0, GuardianFight.volleySpells(.26F, random), "a plain collapse mark above 25%");
+            desperate.add(GuardianFight.volleySpells(.2F, random));
+            last.add(GuardianFight.volleySpells(.04F, random));
+        }
+        assertEquals(java.util.Set.of(1,2), desperate);
+        assertEquals(java.util.Set.of(2,3), last);
+        for(var style:GuardianFight.Style.values())
+            assertTrue(GuardianFight.spellRadius(style)<GuardianFight.ASTRAL_EXTRA_MIN+GuardianFight.ASTRAL_RADIUS,
+                    "spells placed 5–7 blocks apart never cover every way out: "+style);
     }
 
     @Test void allPhasesRequireTheSelectedNumberOfDodges() {
@@ -37,14 +56,21 @@ class GuardianFightTest {
         assertTrue(GuardianFight.platformOverdue(GuardianFight.PLATFORM_GRACE+1));
         assertTrue(GuardianFight.PLATFORM_LIFETIME>=160);
         assertEquals(110,GuardianFight.PHASE_EXPOSURE_TICKS_FOR_TEST);
-        assertEquals(438,GuardianFight.phaseHealth("astral_trials"));
-        assertEquals(292,GuardianFight.phaseHealth("guardian_forms"));
-        assertEquals(146,GuardianFight.phaseHealth("collapsing_threshold"));
+        assertEquals(438,GuardianFight.phaseHealth("astral_trials"),.01);
+        assertEquals(328.5,GuardianFight.phaseHealth("guardian_forms"),.01);
+        assertEquals(197.1,GuardianFight.phaseHealth("collapsing_threshold"),.01);
         assertTrue(GuardianFight.TELEGRAPH>=20 && GuardianFight.ASTRAL_CYCLE<90 && GuardianFight.FORMS_CYCLE<60,
                 "the Guardian casts faster but still telegraphs for at least a second");
         assertTrue(GuardianFight.WATER_FORM_TELEGRAPH>GuardianFight.FORMS_TELEGRAPH
                 && GuardianFight.WATER_FORM_CYCLE>GuardianFight.FORMS_CYCLE && 180%GuardianFight.WATER_FORM_CYCLE==0,
                 "the rain winds up longer, leaves a wider gap and fits the 180-tick form window");
+        assertEquals(5,GuardianFight.formRadius(0),.0001,"the Sentinel slam reaches 5 blocks");
+        assertTrue(GuardianFight.formRadius(0)>GuardianFight.formRadius(1) && GuardianFight.formRadius(0)>GuardianFight.formRadius(2));
+        // The Sentinel lands close enough that its slam threatens a player who stands still.
+        assertTrue(GuardianFight.SENTINEL_CLOSE_MIN<GuardianFight.SENTINEL_RADIUS
+                && GuardianFight.SENTINEL_CLOSE_MAX>GuardianFight.SENTINEL_RADIUS);
+        assertTrue(GuardianFight.SENTINEL_CLOSE_TELEPORT_CHANCE>.5F);
+        assertTrue(GuardianFight.PLATFORM_LIGHT>=7 && GuardianFight.PLATFORM_LIGHT<GuardianFight.GLOW_LIGHT+1);
         assertEquals(32,GuardianFight.collapseSafeRadius(0),.0001);
         assertEquals(8,GuardianFight.collapseSafeRadius(100000),.0001);
     }

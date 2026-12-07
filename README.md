@@ -15,7 +15,7 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current version: **1.0.4.0-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+Current version: **1.1.0.0-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -94,7 +94,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 - Minecraft 26.1.2 is the current target.
 - Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
-- Alpha private builds start at `1.0.4.0-alpha-p`;   public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
+- Alpha private builds start at `1.1.0.0-alpha-p`;   public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
 - Public pre-release snapshots use `-prs`, for example `1.0.2.3-alpha-prs`.
 - General-purpose snapshots use `-s`, for example `1.0.2.3-alpha-s`.
 - Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
@@ -112,7 +112,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 Run `tools/tag_version.sh` after a committed build bump. It creates:
 
-- An exact annotated build tag containing the entire version, such as `v1.0.4.0-alpha-p`.
+- An exact annotated build tag containing the entire version, such as `v1.1.0.0-alpha-p`.
 
 The exact tag is immutable and can point to only one commit. Optional `--push` pushes the exact tag to `origin`; use `--remote <name>` to select another remote.
 
@@ -190,15 +190,15 @@ The benchmark history records full acceptance runs for releases and development 
 
 ### Benchmark snapshot
 
-Pre-Alpha 0.1.3 generated a median of **38.95 chunks/s** across 15 Agartha runs, up **9.5%** from 35.57 chunks/s on the preceding build. That is **92.2%** of the **42.24 chunks/s** vanilla Minecraft 26.1.2 baseline recorded in the five-pass suite. All 15 Agartha runs completed without warmup or measured chunk failures.
+Alpha 1.1.0.0 generated a median of **43.58 chunks/s** across 15 Agartha runs, **103.1%** of the **42.27 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same five-pass suite. All 30 runs completed without warmup or measured chunk failures.
 
-| Seed (five runs each) | Agartha median chunks/s | Recorded vanilla median chunks/s | Agartha / vanilla |
+| Seed (five runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 37.19 | 39.95 | 93.1% |
-| `24680` | 43.83 | 47.39 | 92.5% |
-| `37015` | 38.95 | 41.81 | 93.2% |
+| `12345` | 41.84 | 40.14 | 104.2% |
+| `24680` | 47.12 | 47.65 | 98.9% |
+| `37015` | 43.58 | 42.27 | 103.1% |
 
-Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+Noise had the highest generation-stage p95 at **14.39 ms**, below the 20 ms limit. Median per-run chunk p95 was **39.00 ms** for Agartha and **46.82 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.13 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-1100-alpha-p)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -217,6 +217,8 @@ The benchmark measured server-side world generation on Linux with an AMD Ryzen 5
 Tested with Complementary Reimagined. Glowing ores and waving textures work. The custom skybox, the correct day/night cycle and lighting, and the Maw portal **should** work in any shader pack; a few representative shader packs have been briefly tested.
 
 The fog of the Dreaming Deep, Dreaming Expanse, Azure Caverns, Mistwood and Foggy Hills reaches shader packs in each biome's own colour and distance, also with Distant Horizons. Packs that fade fog through the Darkness effect show it as a fade to black rather than the biome colour.
+
+The Astral realm of the dream trials keeps its own dark End sky (black in the Guardian fight) instead of the pack's End sky, and each trial's fog reaches the pack at about its own distance and colour. In the Mirror trial the pack's bright End lighting is dimmed before the first mirror.
 
 In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up to a little above eye level), with or without a shader pack; the Biome Fog setting turns it off.
 
@@ -246,7 +248,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-1.0.4.0-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-1.1.0.0-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 

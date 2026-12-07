@@ -118,6 +118,7 @@ public class AgarthaClient {
                 new AgarthaSkyboxRenderer(state)
             );
         }
+        event.registerSkyboxRenderer(dev.agartha.client.sky.AstralSkyRenderer.ID, new dev.agartha.client.sky.AstralSkyRenderer());
     }
 
     private static final boolean DISTANT_HORIZONS =

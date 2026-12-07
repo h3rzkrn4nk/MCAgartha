@@ -37,6 +37,8 @@ public final class DreamEncounterManager {
     private static final UUID NONE = new UUID(0,0);
     private static final Identifier FIRE_FATIGUE=Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"dream_fire_fatigue");
     private static final Identifier MIRROR_CREEP=Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"dream_mirror_creep");
+    /** Walking speed in the Mirror, as a fraction of normal: a careful walk, a little faster than sneaking (0.3). */
+    static final double MIRROR_SPEED=.45;
     private static final ResourceKey<Level> AGARTHA=ResourceKey.create(Registries.DIMENSION,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"agartha"));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -438,7 +440,7 @@ public final class DreamEncounterManager {
         } else speed.removeModifier(FIRE_FATIGUE);
         if(s.stage.equals("mirror"))
             speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    MIRROR_CREEP,-.7,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    MIRROR_CREEP,MIRROR_SPEED-1,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         else speed.removeModifier(MIRROR_CREEP);
     }
     private static void clearDreamMovement(ServerPlayer p) {
@@ -542,15 +544,26 @@ public final class DreamEncounterManager {
         try { level=p.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,Identifier.parse(d.originDimension))); }
         catch(Exception ignored) {}
         if(level==null || level.dimension().equals(ASTRAL)) level=p.level().getServer().overworld();
-        BlockPos start=BlockPos.containing(d.x,d.y,d.z); BlockPos safe=null;
-        for(int r=0;r<=4 && safe==null;r++) for(int dx=-r;dx<=r && safe==null;dx++)
-            for(int dz=-r;dz<=r && safe==null;dz++) for(int dy=2;dy>=-2;dy--) {
-                BlockPos at=start.offset(dx,dy,dz); level.getChunkAt(at);
-                if(safe(level,at)) { safe=at; break; }
-            }
+        // Prefer ground at or below where the player left (a debug start can be mid-air), then
+        // their own respawn point, then the world spawn. Each search loads its chunks first: an
+        // unloaded chunk reads as empty and once returned players into the void.
+        BlockPos safe=landing(level,BlockPos.containing(d.x,d.y,d.z));
         if(safe==null) {
-            level=p.level().getServer().overworld(); start=level.getRespawnData().pos();
-            safe=level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,start);
+            var respawn=p.getRespawnConfig();
+            ServerLevel bed=respawn==null ? null : p.level().getServer().getLevel(respawn.respawnData().dimension());
+            if(bed!=null && !bed.dimension().equals(ASTRAL)) {
+                BlockPos at=landing(bed,respawn.respawnData().pos());
+                if(at!=null) { level=bed; safe=at; }
+            }
+        }
+        if(safe==null) {
+            ServerLevel overworld=p.level().getServer().overworld();
+            BlockPos spawn=overworld.getRespawnData().pos(); BlockPos at=landing(overworld,spawn);
+            if(at==null) {
+                overworld.getChunk(spawn.getX()>>4,spawn.getZ()>>4);
+                at=overworld.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,spawn);
+            }
+            level=overworld; safe=at;
         }
         if(!p.teleportTo(level,safe.getX()+.5,safe.getY(),safe.getZ()+.5,Set.of(),d.yaw,d.pitch,true)) return;
         // Never carry dream/spell flight home. Creative/spectator retain only their native permission.
@@ -567,6 +580,30 @@ public final class DreamEncounterManager {
         clearDreamMovement(p); returnDroppedItems(p);
         if(!d.pendingDrops.isEmpty()) p.sendSystemMessage(Component.literal(
                 "Your dropped dream items are safe. Make inventory space to receive the remaining stacks."));
+    }
+    private static BlockPos landing(ServerLevel level,BlockPos start) {
+        return landing(at -> { level.getChunkAt(at); return safe(level,at); },start,level.getMinY(),level.getMaxY());
+    }
+    /**
+     * Where to put a returning player: a standing spot next to the saved position (a bed), else
+     * the first ground below it in the surrounding columns, else the first ground above it.
+     * Null when the area has no ground at all.
+     */
+    static BlockPos landing(java.util.function.Predicate<BlockPos> safe,BlockPos start,int minY,int maxY) {
+        for(int r=0;r<=4;r++) for(int dx=-r;dx<=r;dx++) for(int dz=-r;dz<=r;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=r) continue;
+            for(int dy=2;dy>=-2;dy--) { BlockPos at=start.offset(dx,dy,dz); if(at.getY()>minY && at.getY()<maxY-1 && safe.test(at)) return at; }
+        }
+        int top=Math.min(start.getY(),maxY-2);
+        for(int r=0;r<=2;r++) for(int dx=-r;dx<=r;dx++) for(int dz=-r;dz<=r;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=r) continue;
+            for(int y=top;y>minY;y--) { BlockPos at=new BlockPos(start.getX()+dx,y,start.getZ()+dz); if(safe.test(at)) return at; }
+        }
+        for(int r=0;r<=2;r++) for(int dx=-r;dx<=r;dx++) for(int dz=-r;dz<=r;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=r) continue;
+            for(int y=Math.max(top+1,minY+1);y<maxY-1;y++) { BlockPos at=new BlockPos(start.getX()+dx,y,start.getZ()+dz); if(safe.test(at)) return at; }
+        }
+        return null;
     }
     private static boolean safe(ServerLevel l,BlockPos at) {
         return l.getBlockState(at.below()).isFaceSturdy(l,at.below(),net.minecraft.core.Direction.UP)

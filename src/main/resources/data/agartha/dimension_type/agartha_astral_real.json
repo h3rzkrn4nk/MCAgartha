@@ -22,7 +22,8 @@
     "minecraft:visual/fog_color": "#1c2a4a",
     "minecraft:visual/sky_color": "#0b1530",
     "minecraft:visual/sky_light_color": "#8fa8e0",
-    "minecraft:visual/sky_light_factor": 0.25
+    "minecraft:visual/sky_light_factor": 0.25,
+    "neoforge:custom_skybox": "agartha:astral"
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:the_end",

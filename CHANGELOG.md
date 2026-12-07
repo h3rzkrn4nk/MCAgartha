@@ -24,6 +24,32 @@ Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `b
 
 Fourth build index gets incremented for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
 
+## [1.1.0.0-alpha-p] - 2026-12-07
+
+Playtest round on the dream trials and the Guardian fight, and shader-pack support for the Astral realm.
+
+- Dreams: returning from a dream always lands you on the ground. A debug dream started while flying, also in Agartha, used to send you to the overworld spawn, where an unloaded chunk read as empty and dropped you into the void. You now land on the first ground below where you started, then at your respawn point, then at the world spawn, with chunks loaded before each search.
+- Mirror: you walk a little faster (45% of normal speed, was 30%). The second mirror's shadow now stands in the middle of its corrupted window on either side; the two windows are not symmetric, and on one side it sat partly outside the glass. It sways only a little as you move.
+- Fire: the wall holds behind the start for about 3 seconds, then speeds up to about 3.2 blocks per second, reaching the summit after about 66 seconds. A player who walks the forest, sprints the volcano and falls into a few lava pits still arrives a few seconds ahead of it.
+- Water:
+  - Movement is locked from the teleport, while the arena is still preparing, until the intro ends, with no gap in between.
+  - Each bubble has a faint, smooth glassy shell, so the stepped water faces no longer read as its edge. With Sodium installed, the water around the bubbles is drawn as full blocks with flat walls, as it already was without Sodium.
+  - Touching a bubble ends the attempt as you visibly reach its air: contact follows the air blocks you see, stepped edges included, and counts a fraction of a block early to cover server lag.
+  - Straying is more forgiving: the warning starts 14.5 blocks from the nearest path and the attempt ends at 17. The open start area now spans the whole width of the ocean before the paths, down to the deep paths.
+- Guardian:
+  - Health is one pool of 438. Astral runs from full health to 75%, the forms to 45%, and the collapsing threshold to the end. The collapsing threshold has no time limit; its safe ring still shrinks.
+  - Desperation: below 25% health each threshold volley casts 1–2 random spells (any of the Guardian's attacks, each with its own telegraph), below 5% 2–3. The first lands on you, the others a few blocks away, so there is always a way out.
+  - The Sentinel form's slam covers a wider ring (radius 5), and before most slams the Guardian reappears 4–7 blocks from you.
+  - Every hit deals half a heart on top of the scaled damage, the same on every difficulty.
+  - Particles from past attacks live at most 24 ticks (about a second), so they no longer blur the next telegraph. Telegraph rings are re-sent and stay solid; the falling water still reaches the floor.
+- Shader packs (Iris):
+  - The Astral realm keeps its own sky instead of the pack's End sky, which showed a purple nebula and end flashes: the trials show the plain dark End sky and the Guardian fight a black void. It is drawn over the pack's finished frame, as the Agartha sky is.
+  - Each trial's fog (Mirror, Fire, Water, Guardian) is passed to the pack at about the same distance and colour as without shaders.
+  - Mirror: before the first mirror the pack's bright purple End lighting is dimmed and the fog closes in like the rest of the corridor, while your reflection stays fully lit. The second and third mirrors' shadows are drawn at full light in a lighter violet, so they no longer vanish in the dark corridor.
+  - Fixed: parts of a custom sky could drop out and let the pack's sky show through in patches with straight edges. The after-shaders sky now writes its depth per pixel instead of forcing it in the vertex shader, which broke for large faces reaching behind the camera.
+- Docs: the Guardian prototype playtest was merged into the [Guardian Alpha snapshot checklist](docs/testing/Guardian%20Alpha%20Snapshot%20Checklist.md), which is now the single acceptance list for the dream trials and the fight.
+- Validation: 5668 unit tests pass and the headless dream validation (seed 12345) passes. The shader-pack, Mirror, Fire pace and return-landing changes still need the in-game checks in the checklist.
+
 ## [1.0.4.0-alpha-p] - 2026-12-06
 
 - Dreams: the arena is built in the background while the dream offer is open, so accepting enters almost at once. Declining or letting the offer expire releases everything it had readied, and chunks left over from an interrupted offer are released on the next login.
@@ -107,7 +133,7 @@ Fourth build index gets incremented for each patch build. Public-releases may sk
 - Items tossed in any trial are saved with their components and returned on waking. Full-inventory remainders stay saved and return when space becomes available; temporary trial movement restrictions are cleared on exit.
 - Fixed a Fire-trial client crash caused by looking up the flame atlas using its texture path instead of its registered atlas ID.
 - The entire dry Fire path now burns with vanilla fire. Shallow lava pits have dry stepped exits and do not fail the trial. Fire/lava health damage and the vanilla player-burning animation are disabled; hurt sounds remain.
-- **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.** See [prototype notes](docs/releases/Guardian%20Prototype%20Notes.md) and [playtest](docs/testing/agartha-guardian-prototype-playtest.md).
+- **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.** See [prototype notes](docs/releases/Guardian%20Prototype%20Notes.md) and [playtest](docs/testing/Guardian%20Alpha%20Snapshot%20Checklist.md).
 
 ## Versioning change — 2026-12-06
 

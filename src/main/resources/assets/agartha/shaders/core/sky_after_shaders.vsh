@@ -11,9 +11,9 @@ out vec2 texCoord0;
 out vec4 vertexColor;
 
 void main() {
+    // Projected normally: forcing z = w breaks near-plane clipping of large faces that reach
+    // behind the camera. The fragment shader writes the clear depth instead.
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-    // The depth test accepts only pixels at the scene's clear depth.
-    gl_Position.z = gl_Position.w;
     texCoord0 = UV0;
     vertexColor = Color;
 }

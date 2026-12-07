@@ -1284,7 +1284,7 @@ Headless check `tools/validate_seed.py <seed> shrines 2 --structures` (`dev.agar
 
 ## Guardian boss prototype — 2026-12-05
 
-**Automated validation only; real-client survival, visual readability and live multiplayer acceptance remain pending.** Arenas and assets are placeholders. Run the [Guardian playtest](agartha-guardian-prototype-playtest.md) before closing Alpha milestone D.
+**Automated validation only; real-client survival, visual readability and live multiplayer acceptance remain pending.** Arenas and assets are placeholders. Run the [Guardian playtest](Guardian%20Alpha%20Snapshot%20Checklist.md) before closing Alpha milestone D.
 
 - Java 25 `./gradlew build`: **passed**, 37 suites / 5,590 tests, zero failures or errors. Includes progress serialization/defaults, attunement penalty invariants, arena geometry/resource codecs, Water gaze/input behavior, Guardian phase gates and content/journal data.
 - Dedicated-server `tools/validate_seed.py 12345 dreams 0 --skip-build --label guardian-final-validation`: **passed**. [Report](../../run/validation/guardian-final-validation_12345_20261205T084324Z/result.json), [server log](../../run/validation/guardian-final-validation_12345_20261205T084324Z/server.log).
@@ -1297,7 +1297,7 @@ Headless check `tools/validate_seed.py <seed> shrines 2 --structures` (`dev.agar
 - Java 25 `./gradlew build prepareWorldgenBenchmark`: **passed**, 38 suites / 5,594 tests, zero failures or errors. The 11 arena tests cover the extended Air route, conservative jump margins, collision-preserving visual phasing, strict Mirror gaze, continuous Fire ascent and near-lava descent threshold, Water effort/gaze/bounds and resource codecs. Additional checks cover expanded chunk envelopes and durable ticket ownership serialization.
 - Dedicated-server `tools/validate_seed.py 12345 dreams 0 --skip-build --label guardian-playtest-refinement`: **passed**. [Report](../../run/validation/guardian-playtest-refinement_12345_20261205T174026Z/result.json), [server log](../../run/validation/guardian-playtest-refinement_12345_20261205T174026Z/server.log).
 - All five arena build/intro/cleanup checks passed. Air's opening segment exists while its final segment remains unassembled; Fire's pass contains actual fire and its caldera throat is open above contained lava. Session simulation additionally confirms stale flight/gravity flags are cleared on return and pre-existing administrator-forced chunks survive cleanup.
-- Client title-only HUD, camera lock/turn, player-skin reflection and translucent shadow, dense fog, heat/light effects and sound intensity **still require real-client playtesting**. Automated geometry checks do not prove human traversal or Water balance. Follow the updated [manual checklist](agartha-guardian-prototype-playtest.md).
+- Client title-only HUD, camera lock/turn, player-skin reflection and translucent shadow, dense fog, heat/light effects and sound intensity **still require real-client playtesting**. Automated geometry checks do not prove human traversal or Water balance. Follow the updated [manual checklist](Guardian%20Alpha%20Snapshot%20Checklist.md).
 - Air's gate physically retreats during the opening only; an approach-triggered perspective/chasing-gate illusion is not implemented.
 
 ### Four-trial playtest round two — 2026-12-05
@@ -1307,7 +1307,7 @@ Headless check `tools/validate_seed.py <seed> shrines 2 --structures` (`dev.agar
 - Arena checks confirm a clear Fire intro spawn, adjacent left ocean/intact grassy right forest, open lava throat, sealed dry Water pockets and checkpoint-based Air assembly. Build/intro/clear timings were 19 / 57 / 602 / 2,957 / 11 ms for Air / Mirror / Fire / Water / Guardian respectively; these are synchronous smoke timings, not a live multiplayer performance acceptance result.
 - Real-server FakePlayer checks pass all three Mirror sections without early completion, corrupted-choice and present-shadow failures, sprint suppression, fatigue cleanup, and dropped-stack recovery in every trial. Named items and a damaged sword preserve components through save/reload; a full inventory keeps the remainder saved and retries exactly once after space opens. Existing penalty, flight, ticket-ownership, session-isolation and toggle checks still pass.
 - Item-component preservation is checked in the real-server harness: the FML unit-test environment has not bound item component defaults and cannot construct those fixtures safely. Empty recovery queues and old-save defaults remain covered by unit tests.
-- **Real-client acceptance remains pending:** immediate black entry/loading-screen coverage, Mirror skin/shadow visibility and timing, wind direction/intensity, thick Fire readability, ordinary Water traversal and lateral-current balance. Use the updated [playtest checklist](agartha-guardian-prototype-playtest.md), including inventory-full and disconnect/restart cases. No visual or human traversal pass is claimed by this validation.
+- **Real-client acceptance remains pending:** immediate black entry/loading-screen coverage, Mirror skin/shadow visibility and timing, wind direction/intensity, thick Fire readability, ordinary Water traversal and lateral-current balance. Use the updated [playtest checklist](Guardian%20Alpha%20Snapshot%20Checklist.md), including inventory-full and disconnect/restart cases. No visual or human traversal pass is claimed by this validation.
 
 ### Dream accept-rejection acknowledgement — 2026-12-05
 
@@ -1319,17 +1319,90 @@ Headless check `tools/validate_seed.py <seed> shrines 2 --structures` (`dev.agar
 
 - Client crash at 20:04:52 identified `DreamHud.fire` passing `minecraft:textures/atlas/blocks.png` to `AtlasManager.getAtlasOrThrow`. Corrected the lookup to `AtlasIds.BLOCKS` (`minecraft:blocks`); the sprite remains `block/fire_0`.
 - Java 25 `./gradlew build`: **passed**, 39 suites / 5,607 tests, zero failures or errors. The new atlas-ID/source-contract regression test passed. Inspection of the rebuilt jar's bytecode confirms the Fire HUD uses `AtlasIds.BLOCKS` at the failing lookup.
-- No live OpenGL render pass was exercised by these checks. Replace the installed development jar, restart the client and repeat the Fire HUD/resource-reload check in the [manual playtest](agartha-guardian-prototype-playtest.md).
+- No live OpenGL render pass was exercised by these checks. Replace the installed development jar, restart the client and repeat the Fire HUD/resource-reload check in the [manual playtest](Guardian%20Alpha%20Snapshot%20Checklist.md).
 
 ### Trial and Guardian retest fixes — 2026-12-06
 
 - Java 25 `./gradlew build prepareWorldgenBenchmark --offline`: **passed**. Regression tests cover contact-driven Air collapse, larger sealed Water spheres, Mirror depth and surface attachment, Guardian randomized dodge ranges in every phase, stronger currents and platform grace boundaries. Final `./gradlew assemble --offline`: **passed**, refreshing the mod and source jars after the server validator changes.
 - Dedicated-server `tools/validate_seed.py 12345 dreams 0 --label trial-retest`: **passed**. [Report](../../run/validation/trial-retest_12345_20261206T055229Z/result.json), [server log](../../run/validation/trial-retest_12345_20261206T055229Z/server.log). All five arena build/intro/cleanup checks passed. Added checks cover hilly Agartha forest wood, the reduced Mirror dimensions, radius-four pocket seals and the expanded transparent Guardian floor.
 - Session fixtures confirm untouched Air platforms remain visible, leaving pauses their contact timer, prolonged standing warns before actual collapse, and Water rejects sprinting. Existing Mirror progression, item recovery, penalty settlement, forced-chunk preservation and session-isolation checks pass. Updated stale smoke assertions to sample water outside the widened Fire route and use the configured pit length.
-- Wall and ceiling Mirror copies remain surface-attached; only the three main mirrors use player distance. Real-client visibility, audio balance, human traversal and Guardian combat/platform balance remain **pending** in the [manual checklist](agartha-guardian-prototype-playtest.md). The server fixture does not establish a visual or live multiplayer pass.
+- Wall and ceiling Mirror copies remain surface-attached; only the three main mirrors use player distance. Real-client visibility, audio balance, human traversal and Guardian combat/platform balance remain **pending** in the [manual checklist](Guardian%20Alpha%20Snapshot%20Checklist.md). The server fixture does not establish a visual or live multiplayer pass.
 
 ### Trial traversal and Guardian playtest adjustments — 2026-12-06
 
 - Java 25 `./gradlew build`: **passed** after the Air, Mirror, Water and Guardian tuning changes. Focused tests cover faster contact-based Air collapse, Air-only sprint restoration, Mirror reset delays and final-panel clipping, 64 randomized Water route seeds, current bounds, Guardian perimeter geometry and Guardian-only hunger drain.
 - Dedicated-server `tools/validate_seed.py 12345 dreams 0 --label guardian-prototype-final`: **passed** with the installed macOS Java 25. [Report](../../run/validation/guardian-prototype-final_12345_20261206T083950Z/result.json), [server log](../../run/validation/guardian-prototype-final_12345_20261206T083950Z/server.log). All five arena build/intro/cleanup checks and session simulations passed; Water waylights were present, the portal aperture remained clear, and the Guardian perimeter was built.
-- The headless check does not establish route readability, particle performance, floor-flame visibility, hunger/regen feel, or fall prevention in a live client. Those manual acceptance checks remain **pending** in the [Guardian playtest checklist](agartha-guardian-prototype-playtest.md).
+- The headless check does not establish route readability, particle performance, floor-flame visibility, hunger/regen feel, or fall prevention in a live client. Those manual acceptance checks remain **pending** in the [Guardian playtest checklist](Guardian%20Alpha%20Snapshot%20Checklist.md).
+
+### 1.1.0.0-alpha-p release checks — 2026-12-07
+
+- Java 25 `./gradlew build --offline`: **passed**, 46 suites / 5,668 tests, zero failures or errors. New tests cover the return landing (never in the void after a mid-air debug start), the ramped Fire wall pace, the half-heart Guardian bonus, short-lived Guardian particles, the Astral sky and shader dream fog, and Mirror figure lighting and shadow tints under shader packs.
+- Dedicated-server `tools/validate_seed.py 12345 dreams --skip-build --label release-1100`: **passed**. Water arena build/intro/clear 3,992 ms (1.0.3.3: about 4.4 s). [Report](../../run/validation/release-1100_12345_20261207T003908Z/result.json)
+- Five-pass worldgen benchmark `benchmark_20261207T000659Z_290854`: **passed**, pooled ratio 1.031 over 15 runs per build, highest stage p95 14.39 ms. [Benchmark history](Benchmark%20History.md#alpha-1100-alpha-p)
+- Shader-pack rendering (Astral sky, dream fog, Mirror lighting and shadows), the Fire wall pace, the faster Mirror walk and the return landing still need the in-game checks in the [Guardian Alpha snapshot checklist](Guardian%20Alpha%20Snapshot%20Checklist.md). Headless checks do not render.
+
+### Benchmark evidence benchmark_20261207T000659Z_290854
+
+Performance gate: {"eligible": true, "passed": true, "sample_passed": true, "agartha_to_vanilla_median_throughput": 1.0310118579414806, "minimum_ratio": 0.85, "maximum_stage_p95_ms": 20, "failing_runs": []}
+
+Commit: `ff4441b6b758f07eced897973cc8c855ed184e16`; historical replay: `338ece330bbdbbd9202bbff1e98668afcce0af1a`.
+Working tree status and exact source SHA-256 inventory: [environment.json](../../run/validation/benchmark_20261207T000659Z_290854/environment.json). Current work is an uncommitted development candidate.
+Official Minecraft 26.1.2 server SHA-256: `cd47e7c38328f64768fd17af8fcd8b22496b40b63d4ffee81e71ae059fedcb42`.
+NeoForge 26.1.2.129; Java: `openjdk version "25.0.5.1" 2026-11-17 LTS`.
+JVM flags: `-Xms4G -Xmx4G -XX:ActiveProcessorCount=4 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming`; CPU affinity: `[0, 1, 2, 3]`.
+CPU/RAM/disk, complete JVM commands, versions and cache policy are in the environment and per-run evidence.
+Warmup center (4096,4096); measured center (8192,4096); 33x33 chunks, sequential FULL completion.
+Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.
+Raw [summary.json](../../run/validation/benchmark_20261207T000659Z_290854/summary.json) and per-run server.log/time.txt/result.json remain gitignored.
+
+| Build | Metric | Median | Minimum | Maximum | Population stddev |
+| --- | --- | ---: | ---: | ---: | ---: |
+| vanilla | chunks_per_second | 42.2734 | 38.6653 | 52.3096 | 3.7846 |
+| vanilla | measured_wall_ms | 25760.8899 | 20818.3574 | 28164.8053 | 2061.7355 |
+| vanilla | average_chunk_ms | 23.6542 | 19.1157 | 25.8609 | 1.8931 |
+| vanilla | p95_chunk_ms | 46.8237 | 37.8574 | 50.9549 | 4.3403 |
+| vanilla | startup_wall_ms | 6083.0000 | 5898.0000 | 6759.0000 | 261.4454 |
+| vanilla | warmup_wall_ms | 27638.0794 | 25725.4079 | 30716.0269 | 1768.3853 |
+| vanilla | heap_peak_bytes | 3125856504.0000 | 3098180200.0000 | 3153844720.0000 | 14902870.6255 |
+| vanilla | heap_retained_delta_bytes | 320910952.0000 | 287491760.0000 | 331475016.0000 | 18440971.5554 |
+| agartha | chunks_per_second | 43.5844 | 41.3131 | 47.5078 | 2.1456 |
+| agartha | measured_wall_ms | 24986.0267 | 22922.5639 | 26359.6848 | 1177.4862 |
+| agartha | average_chunk_ms | 22.9432 | 21.0484 | 24.2038 | 1.0810 |
+| agartha | p95_chunk_ms | 38.9958 | 36.6313 | 40.1041 | 1.1999 |
+| agartha | startup_wall_ms | 7848.0000 | 7746.0000 | 8736.0000 | 304.3977 |
+| agartha | warmup_wall_ms | 26082.9408 | 24879.7930 | 26589.2362 | 553.9158 |
+| agartha | heap_peak_bytes | 3779156336.0000 | 3770513360.0000 | 3801297312.0000 | 11232209.5164 |
+| agartha | heap_retained_delta_bytes | 709807616.0000 | 685428040.0000 | 732100416.0000 | 17275189.0072 |
+
+| Build | Seed | Run | Chunks | Failed | chunks/s | Average ms | p95 ms | CPU user/system s | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| vanilla | 12345 | 1 | 1089 | 0 | 40.135 | 24.914 | 47.703 | 93.75/2.49 | 1:03.61 |
+| agartha | 12345 | 1 | 1089 | 0 | 41.837 | 23.900 | 39.226 | 92.3/3.27 | 1:00.49 |
+| vanilla | 12345 | 2 | 1089 | 0 | 40.152 | 24.904 | 47.193 | 91.49/2.35 | 1:01.53 |
+| vanilla | 12345 | 3 | 1089 | 0 | 38.665 | 25.861 | 50.955 | 96.73/2.53 | 1:05.28 |
+| vanilla | 12345 | 4 | 1089 | 0 | 41.798 | 23.922 | 49.609 | 88.05/2.55 | 0:59.17 |
+| vanilla | 12345 | 5 | 1089 | 0 | 40.000 | 24.998 | 47.973 | 93.03/2.59 | 1:02.57 |
+| vanilla | 24680 | 1 | 1089 | 0 | 46.984 | 21.282 | 38.733 | 89.82/2.57 | 1:01.13 |
+| vanilla | 24680 | 2 | 1089 | 0 | 52.310 | 19.116 | 37.857 | 83.36/2.39 | 0:55.83 |
+| vanilla | 24680 | 3 | 1089 | 0 | 48.399 | 20.660 | 39.270 | 88.14/2.28 | 0:58.83 |
+| vanilla | 24680 | 4 | 1089 | 0 | 47.169 | 21.199 | 39.667 | 89.3/2.33 | 1:00.57 |
+| vanilla | 24680 | 5 | 1089 | 0 | 47.651 | 20.984 | 38.910 | 87.53/2.21 | 0:59.11 |
+| vanilla | 37015 | 1 | 1089 | 0 | 41.923 | 23.852 | 45.657 | 86.79/2.33 | 0:59.06 |
+| vanilla | 37015 | 2 | 1089 | 0 | 42.515 | 23.520 | 46.824 | 86.33/2.33 | 0:58.72 |
+| vanilla | 37015 | 3 | 1089 | 0 | 42.273 | 23.654 | 46.927 | 87.85/2.24 | 0:58.98 |
+| vanilla | 37015 | 4 | 1089 | 0 | 41.642 | 24.013 | 48.059 | 86.93/2.3 | 0:58.95 |
+| vanilla | 37015 | 5 | 1089 | 0 | 42.450 | 23.556 | 45.695 | 86.33/2.26 | 0:58.18 |
+| agartha | 12345 | 2 | 1089 | 0 | 41.313 | 24.204 | 39.339 | 95.48/3.38 | 1:02.22 |
+| agartha | 12345 | 3 | 1089 | 0 | 41.617 | 24.027 | 39.500 | 94.95/3.32 | 1:01.86 |
+| agartha | 12345 | 4 | 1089 | 0 | 43.296 | 23.096 | 39.144 | 93.76/3.48 | 1:01.40 |
+| agartha | 12345 | 5 | 1089 | 0 | 42.918 | 23.299 | 38.712 | 92.61/3.27 | 1:00.00 |
+| agartha | 24680 | 1 | 1089 | 0 | 47.508 | 21.048 | 36.702 | 88.7/3.11 | 0:57.89 |
+| agartha | 24680 | 2 | 1089 | 0 | 47.310 | 21.136 | 36.664 | 88.96/3.16 | 0:58.09 |
+| agartha | 24680 | 3 | 1089 | 0 | 47.091 | 21.235 | 36.631 | 89.16/3.15 | 0:58.34 |
+| agartha | 24680 | 4 | 1089 | 0 | 46.468 | 21.519 | 37.085 | 91.04/3.08 | 0:58.93 |
+| agartha | 24680 | 5 | 1089 | 0 | 47.120 | 21.222 | 36.794 | 88.68/3.18 | 0:58.29 |
+| agartha | 37015 | 1 | 1089 | 0 | 43.855 | 22.802 | 38.914 | 90.15/3.09 | 0:58.77 |
+| agartha | 37015 | 2 | 1089 | 0 | 42.879 | 23.321 | 40.104 | 91.3/3.14 | 0:59.82 |
+| agartha | 37015 | 3 | 1089 | 0 | 44.171 | 22.638 | 39.326 | 90.74/3.21 | 0:58.56 |
+| agartha | 37015 | 4 | 1089 | 0 | 43.584 | 22.943 | 39.080 | 90.25/3.07 | 0:59.03 |
+| agartha | 37015 | 5 | 1089 | 0 | 43.105 | 23.198 | 38.996 | 90.75/3.23 | 0:59.57 |

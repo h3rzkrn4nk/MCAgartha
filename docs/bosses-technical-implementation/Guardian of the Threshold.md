@@ -1,6 +1,6 @@
 # Guardian of the Threshold: technical implementation
 
-Status: **Alpha prototype implemented; round-two verification and in-game acceptance pending**. This specification covers the four prerequisite dreams and the Guardian encounter in the [encounter design](../bosses/Guardian%20of%20the%20Threshold.md). Arenas, models and effects remain placeholders. Follow the [prototype playtest](../testing/agartha-guardian-prototype-playtest.md) before marking the Alpha milestone complete.
+Status: **Alpha prototype implemented; round-two verification and in-game acceptance pending**. This specification covers the four prerequisite dreams and the Guardian encounter in the [encounter design](../bosses/Guardian%20of%20the%20Threshold.md). Arenas, models and effects remain placeholders. Follow the [Guardian Alpha snapshot checklist](../testing/Guardian%20Alpha%20Snapshot%20Checklist.md) before marking the Alpha milestone complete.
 
 ## Implemented Alpha behavior
 
@@ -192,7 +192,7 @@ During trial play show only a top-centered title: no hints, timer or bar. Preser
 
 All intros assemble a memory fragment. Air’s gate physically retreats during the intro; it does not use a perspective illusion or an approach-triggered chase. DreamArena.introTicks sets Air to 180 ticks, facing the rear through tick 160 and turning forward during the last 20; the other trials to 60 ticks and turn forward during the last 20. Keep a safe supporting volume beneath the player until control returns. Intro camera turns must not trigger Mirror/Water rules. Geometry, checkpoint positions, gaze thresholds and timers belong in encounter data. Each trial is brief and completable with ordinary movement, no Path-specific glyph or equipment requirement.
 
-During trials, reject teleport, flight, mount summoning, block placement/breaking and movement-spell shortcuts at their server entry points. Disable sprinting in Mirror and apply sneak-equivalent 30% movement speed without setting crouch pose or eye height. Apply the intended progressive Fire slowdown. Suppress equipment/passive movement overrides that would skip traversal; clear active flight and Glide on return while preserving native creative mayfly. Normal accessibility camera settings must not change success criteria; reduced-motion presentation may replace camera tracks without skipping the server intro.
+During trials, reject teleport, flight, mount summoning, block placement/breaking and movement-spell shortcuts at their server entry points. Disable sprinting in Mirror and apply a careful 45% movement speed (a little faster than sneaking) without setting crouch pose or eye height. Apply the intended progressive Fire slowdown. Suppress equipment/passive movement overrides that would skip traversal; clear active flight and Glide on return while preserving native creative mayfly. Normal accessibility camera settings must not change success criteria; reduced-motion presentation may replace camera tracks without skipping the server intro.
 
 ### Air
 
@@ -253,9 +253,9 @@ Implemented prototype combat behavior: a motionless Iron Golem mesh uses phase-s
 | --- | --- | --- |
 | Astral trials | Stronger telegraphed currents; random groups of three glass platforms last 180 ticks. Standing on them blocks current pushes and resets floor exposure. After 240 ticks off platforms, take 3 magic damage every 40 ticks. Dodge 4–7 attacks to expose the core | Damage is blocked outside the exposure window; platforms remain reachable from the player's current position |
 | Guardian forms | Sentinel melee, ranged reflection and collapsing-water form; dodge 5–8 attacks to expose the core | Stable forms and clear telegraphs; all Paths can counter |
-| Collapsing threshold | Contract bounded safe zones; dodge 4–7 attacks to expose the core | Minimum safe radius eight blocks; fail cleanly on timeout |
+| Collapsing threshold | Contract bounded safe zones; dodge 4–7 attacks to expose the core. Below 25% health each volley casts 1–2 random telegraphed spells, below 5% 2–3; the first targets the player, the rest land a few blocks away | Minimum safe radius eight blocks; no time limit, the phase lasts until one side wins; a desperation volley always leaves a way out |
 
-Health, transition thresholds, attacks, damage, telegraph lengths and final deadline need explicit balance data; the narrative does not yet supply all values. No attack requires one specific Path, tier-3 ability or gear obtained after this encounter.
+Prototype balance: one 438-health pool; Astral runs to 75%, the forms to 45%, the collapsing threshold to the end. Hits are scaled by 0.85 and gain half a heart flat on every difficulty. The Sentinel slam has a 5-block radius, and before most slams the Guardian reappears 4–7 blocks from the player. Particles in the arena live at most 24 ticks. Telegraph lengths and the remaining attack values still need explicit balance data; the narrative does not yet supply all values. No attack requires one specific Path, tier-3 ability or gear obtained after this encounter.
 
 On victory, persist Guardian completion and grant the Astral Core entitlement once. Materialize the Core as a recoverable quest reward with claim state rather than relying solely on a floor drop that can be lost during transfer. An absent physical item must not relock an already-earned tier-3 entitlement. Full inventories and reconnects must not duplicate or destroy it. Fire the victory quest event once; stop future dream rolls for this player.
 

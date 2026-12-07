@@ -279,7 +279,7 @@ public final class DreamTrials implements AutoCloseable {
             silhouette.setPos(p.getX()+Math.sin(time)*1.3,p.getY()+Math.sin(time*.7)*.18,
                 p.getZ()-2.6+Math.cos(time*.55)*.5);
         else silhouette.setPos(p.getX()+Math.sin(p.tickCount*.04)*.7,p.getY(),p.getZ()-2);
-        identify(silhouette,p,MIRROR_SHADOW_PREFIX,mirrorMetadata(plane,mirrorPhase==1 ? -normalSide*2.3 : 0,true));
+        identify(silhouette,p,MIRROR_SHADOW_PREFIX,mirrorMetadata(plane,mirrorPhase==1 ? mirrorSplitPaneCenter(-normalSide) : 0,true));
     }
     private void mirrorPose(ArmorStand actor,ServerPlayer p,double plane,double offset,boolean corrupt) {
         actor.setPos(mirrorDisplayX(origin.getX()+.5,p.getX(),offset),p.getY(),2*plane-p.getZ());
@@ -377,6 +377,11 @@ public final class DreamTrials implements AutoCloseable {
     static String mirrorSurfaceMetadata(String surface,double plane,double scale,int motionSeed) {
         return Double.toString(plane)+":0:0:"+surface+":"+Double.toString(scale)+":"+motionSeed;
     }
+    /**
+     * Center of a split-mirror window relative to the room center. The left window's glass spans
+     * blocks -3..-2 (center -2.5) and the right window's 1..2 (center +1.5); they are not symmetric.
+     */
+    public static double mirrorSplitPaneCenter(int side) { return side<0 ? -2.5 : 1.5; }
     public static double mirrorPlane(int phase) {
         return switch(phase) {case 0 -> 24.5;case 1 -> 64.5;case 2 -> 112.5;default -> throw new IllegalArgumentException("Mirror phase");};
     }
@@ -596,7 +601,16 @@ public final class DreamTrials implements AutoCloseable {
         return DreamArena.firePitCell((int)Math.floor(x+.5),(int)Math.floor(z+.5));
     }
     static boolean belowFirePass(double feetY,double z) { return feetY<DreamArena.fireHeight((int)Math.floor(z))-.1; }
-    static double fireFront(int ticks) { return -10+ticks*.085; }
+    /** The wall holds behind the start for a short grace, then speeds up until it nearly matches a walk. */
+    static final int FIRE_FRONT_GRACE=60, FIRE_FRONT_RAMP=600;
+    static final double FIRE_FRONT_START=-10, FIRE_FRONT_MIN_SPEED=.10, FIRE_FRONT_MAX_SPEED=.16;
+    static double fireFront(int ticks) {
+        double t=Math.max(0,ticks-FIRE_FRONT_GRACE);
+        double gain=FIRE_FRONT_MAX_SPEED-FIRE_FRONT_MIN_SPEED;
+        if(t<=FIRE_FRONT_RAMP) return FIRE_FRONT_START+FIRE_FRONT_MIN_SPEED*t+gain*t*t/(2*FIRE_FRONT_RAMP);
+        return FIRE_FRONT_START+FIRE_FRONT_MIN_SPEED*FIRE_FRONT_RAMP+gain*FIRE_FRONT_RAMP/2
+                +FIRE_FRONT_MAX_SPEED*(t-FIRE_FRONT_RAMP);
+    }
     static int fireParticleCount(int ticks,double movement) {
         double time=1-.65*Math.min(1,Math.max(0,ticks/1800.0));
         double effort=ticks<80 ? 1 : Math.max(.25,Math.min(1,movement/.14));
@@ -677,17 +691,20 @@ public final class DreamTrials implements AutoCloseable {
             || z>DreamArena.WATER_END_Z-.5;
     }
     /**
-     * The bubbles wall each path in about 4 blocks from its center line. Slipping through a gap
-     * between them, or swimming over or under the tube, puts you past this reach and ends the
-     * attempt. The start area under the platform and the open water around the portal are exempt.
+     * The bubbles wall each path in about 4 blocks from its center line. Wandering well past them,
+     * 17 blocks from the nearest path (through a gap, or over or under the tube), ends the attempt;
+     * the warning starts 2.5 blocks before that. The start area under the platform and the open
+     * water around the portal are exempt.
      */
-    static final double WATER_PATH_REACH=7, WATER_PATH_WARNING=4.5, WATER_PORTAL_CHAMBER=11;
+    static final double WATER_PATH_REACH=17, WATER_PATH_WARNING=14.5, WATER_PORTAL_CHAMBER=11;
+    static final double WATER_START_AREA_END_Z=28, WATER_START_AREA_FLOOR=-30;
     /** Distance from the body's center to the nearest path, or 0 in the free start area and portal chamber. */
     static double waterOffPath(double x,double y,double z) {
-        // The start area under the platform, where you pick one of the four path openings. Distance
-        // grows smoothly from its edge, so leaving it also passes through the warning first.
-        double sx=Math.max(0,Math.abs(x)-30),sy=Math.max(0,-24-y),sz=Math.max(0,z-24);
-        double start=Math.sqrt(sx*sx+sy*sy+sz*sz);
+        // The start area: the whole width of the ocean before the paths begin, where you pick one
+        // of the four openings. Distance grows smoothly from its edge, so leaving it also passes
+        // through the warning first; past it only the paths are open.
+        double sy=Math.max(0,WATER_START_AREA_FLOOR-y),sz=Math.max(0,z-WATER_START_AREA_END_Z);
+        double start=Math.sqrt(sy*sy+sz*sz);
         // Only the small chamber around the portal halo is open water.
         double py=y-DreamArena.WATER_PORTAL_Y,pz=z-DreamArena.WATER_PORTAL_Z;
         double portal=Math.max(0,Math.sqrt(x*x+py*py+pz*pz)-WATER_PORTAL_CHAMBER);
@@ -735,21 +752,27 @@ public final class DreamTrials implements AutoCloseable {
     /** The ocean has no floor: past its bottom you fall out, and a few blocks below that the dream ends. */
     static boolean waterSunk(double y) { return y<DreamArena.WATER_BOTTOM_Y-3; }
     static boolean waterSurfaceFailure(double y,boolean dived) { return dived && y>=0; }
-    /** Outer reach of a pocket's barrier shell from the pocket's block center, plus a small margin. */
     /**
-     * The visible air ends half a block inside the pocket radius (its outermost air voxels reach r-0.5);
-     * contact counts just as the body meets that edge.
+     * The server sees the swimmer a tick or so after their screen does, and a fast swimmer covers
+     * about 0.3 blocks a tick. Contact counts 0.2 blocks before the body box reaches the air, so the
+     * attempt ends as the player sees themselves enter it rather than a moment after.
      */
-    static final double WATER_POCKET_CONTACT_MARGIN=-.4;
+    static final double WATER_POCKET_CONTACT_LEAD=.2;
     /**
-     * The swimmer's whole body (feet at y, 1.8 tall, .6 wide) against the pocket's outer surface, so
-     * touching a bubble from any side, including standing on top of it, ends the trial at once.
+     * True as soon as the swimmer's body (feet at y, 1.8 tall, .6 wide) overlaps any air block of a
+     * pocket. Exact to the blocks you see, including the stepped edges a sphere test would miss.
      */
     static boolean touchingWaterPocket(double x,double y,double z) {
+        double lead=WATER_POCKET_CONTACT_LEAD;
+        // Arena-relative x and z are measured from block centers; y from block bottoms.
+        int minX=(int)Math.floor(x-.3-lead+.5), maxX=(int)Math.ceil(x+.3+lead+.5)-1;
+        int minY=(int)Math.floor(y-lead), maxY=(int)Math.ceil(y+1.8+lead)-1;
+        int minZ=(int)Math.floor(z-.3-lead+.5), maxZ=(int)Math.ceil(z+.3+lead+.5)-1;
         for(int[] pocket:DreamArena.WATER_POCKETS) {
-            double cy=pocket[1]+.5;
-            double nx=Math.clamp(pocket[0],x-.3,x+.3),ny=Math.clamp(cy,y,y+1.8),nz=Math.clamp(pocket[2],z-.3,z+.3);
-            if(square(nx-pocket[0])+square(ny-cy)+square(nz-pocket[2])<=square(pocket[3]+WATER_POCKET_CONTACT_MARGIN)) return true;
+            int r=pocket[3];
+            if(Math.abs(x-pocket[0])>r+2 || Math.abs(y+.9-pocket[1])>r+3 || Math.abs(z-pocket[2])>r+2) continue;
+            for(int bx=minX;bx<=maxX;bx++) for(int by=minY;by<=maxY;by++) for(int bz=minZ;bz<=maxZ;bz++)
+                if(DreamArena.waterPocketInterior(bx-pocket[0],by-pocket[1],bz-pocket[2],r)) return true;
         }
         return false;
     }

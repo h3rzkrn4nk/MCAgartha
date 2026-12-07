@@ -29,7 +29,9 @@
     "client.SeamPortalLevelEndMixin",
     "client.WaterDreamFluidHeightMixin",
     "client.GuardianDarkLightmapMixin",
-    "client.GuardianBrightParticlesMixin"
+    "client.GuardianBrightParticlesMixin",
+    "client.GuardianShortParticlesMixin",
+    "client.SodiumWaterDreamFluidHeightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
