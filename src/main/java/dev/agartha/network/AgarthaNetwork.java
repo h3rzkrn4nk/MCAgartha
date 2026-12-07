@@ -43,6 +43,13 @@ public final class AgarthaNetwork {
                 JournalRequestPayload.TYPE,
                 JournalRequestPayload.STREAM_CODEC,
                 JournalRequestPayload::handle
+        ).playToClient(
+                DreamStatePayload.TYPE,
+                DreamStatePayload.STREAM_CODEC
+        ).playToServer(
+                DreamChoicePayload.TYPE,
+                DreamChoicePayload.STREAM_CODEC,
+                DreamChoicePayload::handle
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
     }

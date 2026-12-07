@@ -41,6 +41,13 @@ class VaelGearLookTest {
         }
     }
 
+    @Test void toolsAreHeldLikeTools() throws IOException {
+        for (String tool : List.of("vael_pickaxe", "vael_axe", "vael_shovel", "vael_hoe", "vael_sword"))
+            for (String variant : List.of(tool, tool + "_enchanted"))
+                assertEquals("minecraft:item/handheld", read(ASSETS.resolve("models/item/" + variant + ".json"))
+                        .get("parent").getAsString(), variant);
+    }
+
     @Test void wornTexturesHaveEnchantedTwins() {
         for (String texture : List.of("entity/equipment/humanoid/vael_robes", "entity/equipment/humanoid_leggings/vael_robes",
                 "entity/equipment/wings/vael_wings")) {

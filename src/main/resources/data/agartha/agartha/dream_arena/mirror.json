@@ -1,0 +1,98 @@
+{
+  "template": "agartha:dream/mirror",
+  "size": [
+    9,
+    9,
+    52
+  ],
+  "placeholder": true,
+  "spawn": {
+    "pos": [
+      4.5,
+      1,
+      3.5
+    ],
+    "yaw": 0
+  },
+  "forward_axis": [
+    0,
+    0,
+    1
+  ],
+  "rear": {
+    "box": [
+      1,
+      1,
+      0,
+      7,
+      7,
+      1
+    ],
+    "kind": "page_seal"
+  },
+  "mirror": {
+    "plane_z": 46,
+    "box": [
+      2,
+      1,
+      46,
+      6,
+      6,
+      46
+    ]
+  },
+  "goal": {
+    "box": [
+      2,
+      1,
+      44,
+      6,
+      6,
+      45
+    ],
+    "must_face": true
+  },
+  "monster": {
+    "pos": [
+      4.5,
+      1,
+      49.5
+    ],
+    "entity": "agartha:dream_silhouette",
+    "scale": 2.2
+  },
+  "fog": {
+    "start_z": 0,
+    "end_z": 40
+  },
+  "failure": {
+    "bounds": [
+      0,
+      0,
+      -1,
+      8,
+      8,
+      46
+    ],
+    "reasons": [
+      "turned_back",
+      "retreated",
+      "attacked_reflection"
+    ]
+  },
+  "intro": {
+    "camera_track": [
+      "entrance",
+      "mirror_rise",
+      "reflection"
+    ],
+    "safe_volume": [
+      3,
+      1,
+      2,
+      5,
+      3,
+      4
+    ]
+  }
+}

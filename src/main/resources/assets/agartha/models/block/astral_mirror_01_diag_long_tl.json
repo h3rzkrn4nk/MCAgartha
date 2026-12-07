@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "agartha:block/astral_mirror_01_diag_long_tl"
+  },
+  "render_type": "minecraft:translucent"
+}

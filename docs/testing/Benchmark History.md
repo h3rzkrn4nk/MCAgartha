@@ -28,6 +28,7 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.3 Duskwood build | 2026-12-04 | 15 (3 seeds × 5) | 42.24 | 35.57 | 0.842 | 47.97 | 3.88 GB | Failed preflight | Remaining samples completed separately. [Details](#pre-alpha-013-duskwood-optimization) |
 | Pre-Alpha 0.1.3 worldgen optimization | 2026-12-04 | 15 Agartha, 15 prior vanilla | 42.24 | 38.95 | 0.922 | 41.82 | 3.84 GB | Above thresholds using prior baseline | Reuse climate samples by column, skip dry sections in fluid activation and skip distant leyline checks. [Details](#pre-alpha-013-worldgen-optimization) |
 | Alpha 0.2.1 development build | 2026-12-04 | 6 (3 seeds × 2) | 45.06 | 43.01 | 0.954 | 38.92 | 3.78 GB | Passed | Wayshrines and cleared terraces at leyline nodes, with sparser vegetation just outside leylines. [Details](#alpha-021-development-build) |
+| Alpha 1.1.0.0-alpha-p | 2026-12-07 | 15 (3 seeds × 5) | 42.27 | 43.58 | 1.031 | 39.00 | 3.78 GB | Passed | Content prototype structures, the Guardian dreams and their Astral dimension, and the boss-fight work since 0.2.1. The dreams generate on demand in their own dimension, so the overworld workload is unchanged in kind. Agartha throughput rose 1.3% against the 0.2.1 two-pass run. [Details](#alpha-1100-alpha-p) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -186,3 +187,15 @@ The paired two-pass run `benchmark_20261204T131612Z_375257` measured the `alpha-
 | `37015` | 42.72 | 45.12 | 0.947× |
 
 The pooled throughput ratio was **0.954**, above the **0.85** minimum. The highest Agartha stage p95 was **15.25 ms** for noise on seed `37015`, pass 1, below the **20 ms** limit. Median per-run chunk p95 was **38.92 ms** for Agartha and **45.19 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.12 GB**, respectively.
+
+### Alpha 1.1.0.0-alpha-p
+
+The paired five-pass run `benchmark_20261207T000659Z_290854` measured the `1.1.0.0-alpha-p` working tree based on `ff4441b6` against a fresh vanilla Minecraft 26.1.2 baseline. Each of the 30 runs completed 1,089 warmup chunks and 1,089 measured chunks with zero failures. [Local benchmark report](../../run/validation/benchmark_20261207T000659Z_290854/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 41.84 | 40.14 | 1.042× |
+| `24680` | 47.12 | 47.65 | 0.989× |
+| `37015` | 43.58 | 42.27 | 1.031× |
+
+The pooled throughput ratio was **1.031**, above the **0.85** minimum, and the first five-pass run in which Agartha out-generates vanilla. The highest Agartha stage p95 was **14.39 ms** for noise on seed `12345`, pass 2, below the **20 ms** limit. Median per-run chunk p95 was **39.00 ms** for Agartha and **46.82 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.13 GB**, respectively. Agartha's runs were steady (41.3–47.5 chunks/s); vanilla varied more (38.7–52.3), so the pooled ratio carries more uncertainty than Agartha's own throughput.

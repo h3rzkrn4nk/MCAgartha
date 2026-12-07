@@ -134,7 +134,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             .withLocation(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "pipeline/" + name + (lods ? "_after_shaders_lod" : "_after_shaders")))
             .withVertexShader(shader)
             .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false));
-        if (lods) {
+        if (!lods) {
+            builder.withFragmentShader(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "core/sky_after_shaders_plain"));
+        } else {
             builder.withFragmentShader(shader)
                 .withUniform("Globals", UniformType.UNIFORM_BUFFER)
                 .withSampler("DhDepth")
@@ -158,14 +160,26 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         ProjectionType projectionType = RenderSystem.getProjectionType();
         try (IrisSkyDepth depth = IrisSkyDepth.open(irisPipeline)) {
             RenderSystem.setProjectionMatrix(pending.projection, pending.projectionType);
-            pending.renderer.drawSky(pending.camera, pending.modelView, pending.gameTime, pending.starAngle,
-                pending.starBrightness, depth.hasLods() ? AFTER_SHADERS_WITH_LODS : AFTER_SHADERS, depth);
+            pending.draw.draw(depth.hasLods() ? AFTER_SHADERS_WITH_LODS : AFTER_SHADERS, depth);
         } finally {
             RenderSystem.setProjectionMatrix(projection, projectionType);
         }
     }
 
-    private record SkyPipelines(RenderPipeline sky, RenderPipeline clouds, RenderPipeline additive) {
+    /**
+     * Queues a sky to be drawn over the shader pack's finished frame, on the pixels where no
+     * terrain was drawn: packs build their own sky in composite passes and would replace ours.
+     */
+    static void queueAfterShaders(AfterShadersSky draw) {
+        pendingSky = new PendingSky(draw, RenderSystem.getProjectionMatrixBuffer(), RenderSystem.getProjectionType());
+    }
+
+    @FunctionalInterface
+    interface AfterShadersSky {
+        void draw(SkyPipelines pipelines, IrisSkyDepth depth);
+    }
+
+    record SkyPipelines(RenderPipeline sky, RenderPipeline clouds, RenderPipeline additive) {
         void register(RegisterRenderPipelinesEvent event) {
             event.registerPipeline(sky);
             event.registerPipeline(clouds);
@@ -173,16 +187,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         }
     }
 
-    private record PendingSky(
-        AgarthaSkyboxRenderer renderer,
-        CameraRenderState camera,
-        Matrix4fc modelView,
-        long gameTime,
-        float starAngle,
-        float starBrightness,
-        GpuBufferSlice projection,
-        ProjectionType projectionType
-    ) {}
+    private record PendingSky(AfterShadersSky draw, GpuBufferSlice projection, ProjectionType projectionType) {}
 
     @Override
     public boolean renderSky(
@@ -200,9 +205,11 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         CameraRenderState camera = levelRenderState.cameraRenderState;
         if (IrisSkyPipelines.shaderPackInUse()) {
             if (camera.fogType == FogType.NONE) {
-                pendingSky = new PendingSky(this, camera, modelViewMatrix, levelRenderState.gameTime,
-                    skyRenderState.starAngle, skyRenderState.starBrightness, RenderSystem.getProjectionMatrixBuffer(),
-                    RenderSystem.getProjectionType());
+                long gameTime = levelRenderState.gameTime;
+                float starAngle = skyRenderState.starAngle, starBrightness = skyRenderState.starBrightness;
+                Matrix4f modelView = new Matrix4f(modelViewMatrix);
+                queueAfterShaders((pipelines, depth) ->
+                    drawSky(camera, modelView, gameTime, starAngle, starBrightness, pipelines, depth));
             }
         } else {
             drawSky(camera, modelViewMatrix, levelRenderState.gameTime, skyRenderState.starAngle,

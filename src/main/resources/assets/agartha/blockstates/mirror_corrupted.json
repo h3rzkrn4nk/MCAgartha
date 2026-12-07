@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/astral_mirror_corrupted",
+        "weight": 10
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_01_crack_long",
+        "weight": 2
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_02_crack_short",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_03_ticks_only",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_04_void_specks",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_05_sheen_anti",
+        "weight": 3
+      },
+      {
+        "model": "agartha:block/astral_mirror_corrupted_06_plain_violet",
+        "weight": 8
+      }
+    ]
+  }
+}

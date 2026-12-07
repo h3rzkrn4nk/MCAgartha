@@ -1,0 +1,274 @@
+{
+  "template": "agartha:dream/air",
+  "size": [
+    72,
+    40,
+    21
+  ],
+  "placeholder": true,
+  "spawn": {
+    "pos": [
+      6.5,
+      11,
+      10.5
+    ],
+    "yaw": -90
+  },
+  "rear": {
+    "box": [
+      0,
+      10,
+      9,
+      3,
+      14,
+      11
+    ],
+    "kind": "doorway_and_bridge"
+  },
+  "platforms": [
+    {
+      "id": "rear_bridge",
+      "kind": "retract",
+      "box": [
+        1,
+        10,
+        9,
+        3,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "start",
+      "kind": "stable",
+      "box": [
+        4,
+        10,
+        8,
+        8,
+        10,
+        12
+      ]
+    },
+    {
+      "id": "a1",
+      "kind": "stable",
+      "box": [
+        11,
+        11,
+        9,
+        13,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "a2",
+      "kind": "timed",
+      "box": [
+        16,
+        12,
+        9,
+        18,
+        12,
+        11
+      ]
+    },
+    {
+      "id": "a3",
+      "kind": "mist",
+      "box": [
+        21,
+        12,
+        9,
+        23,
+        12,
+        11
+      ]
+    },
+    {
+      "id": "rest1",
+      "kind": "rest",
+      "box": [
+        26,
+        13,
+        8,
+        30,
+        13,
+        12
+      ]
+    },
+    {
+      "id": "b1",
+      "kind": "timed",
+      "box": [
+        34,
+        14,
+        9,
+        36,
+        14,
+        11
+      ]
+    },
+    {
+      "id": "b2",
+      "kind": "stable",
+      "box": [
+        39,
+        15,
+        9,
+        41,
+        15,
+        11
+      ]
+    },
+    {
+      "id": "b3",
+      "kind": "mist",
+      "box": [
+        44,
+        15,
+        9,
+        45,
+        15,
+        10
+      ]
+    },
+    {
+      "id": "rest2",
+      "kind": "rest",
+      "box": [
+        48,
+        16,
+        8,
+        52,
+        16,
+        12
+      ]
+    },
+    {
+      "id": "c1",
+      "kind": "timed",
+      "box": [
+        56,
+        17,
+        9,
+        58,
+        17,
+        11
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "timed",
+      "box": [
+        61,
+        18,
+        9,
+        63,
+        18,
+        11
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "rest1",
+      "box": [
+        26,
+        14,
+        8,
+        30,
+        16,
+        12
+      ]
+    },
+    {
+      "id": "rest2",
+      "box": [
+        48,
+        17,
+        8,
+        52,
+        19,
+        12
+      ]
+    }
+  ],
+  "checkpoint_order": [
+    "rest1",
+    "rest2"
+  ],
+  "wind_lanes": [
+    {
+      "id": "w1",
+      "box": [
+        33,
+        13,
+        0,
+        46,
+        22,
+        20
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "lead_in_ticks": 30
+    },
+    {
+      "id": "w2",
+      "box": [
+        55,
+        16,
+        0,
+        64,
+        25,
+        20
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "lead_in_ticks": 30
+    }
+  ],
+  "goal": {
+    "box": [
+      69,
+      21,
+      9,
+      70,
+      24,
+      11
+    ]
+  },
+  "failure": {
+    "void_plane_y": 2,
+    "bounds": [
+      -4,
+      0,
+      -4,
+      75,
+      39,
+      24
+    ]
+  },
+  "intro": {
+    "camera_track": [
+      "start",
+      "rear_doorway",
+      "route"
+    ],
+    "safe_volume": [
+      4,
+      11,
+      8,
+      8,
+      13,
+      12
+    ]
+  }
+}

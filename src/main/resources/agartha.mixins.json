@@ -26,7 +26,12 @@
     "client.CustomSkyboxWithoutVanillaSkyMixin",
     "client.ClientChunkCacheProfilerMixin",
     "client.SectionCompilerProfilerMixin",
-    "client.SeamPortalLevelEndMixin"
+    "client.SeamPortalLevelEndMixin",
+    "client.WaterDreamFluidHeightMixin",
+    "client.GuardianDarkLightmapMixin",
+    "client.GuardianBrightParticlesMixin",
+    "client.GuardianShortParticlesMixin",
+    "client.SodiumWaterDreamFluidHeightMixin"
   ],
   "injectors": {
     "defaultRequire": 1

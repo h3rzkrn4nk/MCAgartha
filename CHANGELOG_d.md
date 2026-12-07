@@ -1,16 +1,104 @@
-# Changelog
+# Development Changelog
 
-All notable changes to Agartha: The Hollow Realm are listed here.
-Versions follow `0.x.y` (with an optional fourth build number, as in `0.1.3.0`) until 1.0;
-jar names include the Minecraft version. Development builds on the `alpha` branch are named
-`alpha-0.x.y-dev`.
+This public GitHub-facing changelog includes development (`d`), general snapshot (`s`), pre-release (`prs`) and stable (`r`) entries. It excludes private-only (`p`) entries.
 
-## [alpha-0.2.2-dev] 
+Versions use `major.minor.patch.build-stage-channel`. The stage is `alpha`, `beta` or `full`, and the major number follows it: 1 for Alpha, 2 for Beta, 3 for the first full release, then one more for each later major release. A higher number always means a newer version, whatever the stage or channel. The channel says where a build goes:
+
+- `p`: private build, never published.
+- `d`: development build, GitHub only.
+- `prs`: pre-release snapshot on GitHub, Modrinth and CurseForge, published before the first stable release of a major or minor version.
+- `r`: stable release on GitHub, Modrinth and CurseForge.
+- `s`: general snapshot that freezes one development state.
+
+Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-full-r`.
+
+The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
+
+## Versioning change — 2026-12-06
+
+Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
+
+## [1.1.0.0-alpha-prs] - 2026-12-07
+
+Pre-release snapshot for Modrinth and CurseForge, built from the same source as `1.1.0.0-alpha-d` below. Notes: [Release Notes 1.1.0.0-alpha-prs](docs/releases/Release%20Notes%201.1.0.0-alpha-prs.md).
+
+## [1.1.0.0-alpha-d] - 2026-12-07
+
+**Development build of the `alpha` branch, and the first build under the new version numbers.** The previous public build was `alpha-0.2.2-dev`. This one brings the dream trials and the Guardian of the Threshold prototype. Builds between the two were private and are rolled into this entry. Use a fresh world.
+
+**Version numbers** (see *Versioning change* above): `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins.
+
+### Added
+
+#### Guardian of the Threshold (prototype)
+
+- After Ilsa's Keeper chapter, ask her about the Guardian. Sleeping in an Overworld or Agartha bed with at least 140 current Vril and 30 available attunement then has a 25% chance per night to offer a dream, which you can accept or decline. The view blacks out until the Astral realm is ready.
+- Four dream trials, Air, Mirror, Fire and Water, are passed on separate nights before the Guardian appears. Passed trials persist.
+- Failing costs 5% of current Vril, 2 available attunement and 2% corruption, and returns you safely to your bed. Items dropped in a dream are returned on waking, kept until there is room if your inventory is full.
+
+<details>
+<summary><b>Spoilers:</b> the four dream trials (click to expand)</summary>
+
+- **Air:** platforms flicker and fall away while gusts strengthen over time. Sprinting works at normal speed.
+- **Mirror:** three mirrors in a dark corridor: cross your reflection, choose it over its corrupted shadow, then cross while the shadow fades. Reflections fill the walls and ceiling and hold items in the correct hand. You move at 45% speed and can't sprint.
+- **Fire:** outrun a wall of fire along a 175-block path through a forest and up a volcano with an obsidian trail. The intro lights the path from the far end towards you. The wall holds for about 3 s, then moves at about 3.2 blocks/s. Lava pits slow you but don't fail the trial, and fire and lava don't damage you.
+- **Water:** follow one of four silver lantern paths through a 240-block-wide, 44-block-deep ocean to a lit portal, against a gentle shifting current that you can always counter. Touching an air bubble or straying from the path ends the attempt: the warning starts at 14.5 blocks and you fail at 17. A rising chime and a silver trail lead you back. Swimming is equally fast in every direction.
+
+</details>
+
+<details>
+<summary><b>Spoilers:</b> the Guardian fight and its reward (click to expand)</summary>
+
+- **The fight:** one health pool of 438. *Astral* runs to 75%, *the forms* (including a slamming Sentinel) to 45%, and *the collapsing threshold* to the end, with a safe ring that shrinks and no time limit.
+  - The exposed blue core takes damage after a stagger, and hits on it flash red. Guarded hits spark and clang.
+  - Below 25% health each threshold volley adds 1–2 random spells, and below 5% it adds 2–3, each with its own telegraph.
+  - Stay off the platforms too long and the floor bursts into smokeless spirit fire until you reach one. Fire contact itself does no damage.
+  - The arena is nearly pitch dark with black fog beyond 40 blocks, and the Guardian's eyes, core and all particles glow.
+- Victory grants the Astral Core and a faction choice that you can recover later. Tier 3/4 magic is phase 6 content.
+
+</details>
+
+- **Journal → Dream status** shows progress and recovers pending rewards and choices.
+- Operator commands: `/agartha boss guardian start | phase | chance | conditions | status | stop | debug clear`. Debug dreams grant no progress and charge no costs. The server config exposes chance and costs under `guardian_prototype`.
+- `/agartha vril max <value>` sets maximum and current Vril for testing.
+
+#### Shader packs (Iris)
+
+- The Astral realm keeps its own sky (the dark End sky in trials, a black void for the Guardian) instead of the pack's End sky.
+- Each trial's fog is passed to the pack at the same distance and colour as without shaders.
+- Mirror: the corridor stays dark, while your reflection and the shadows stay visible.
+
+### Changed
+
+- Wayshrines: widening your well takes one click and no longer puts out the shrine. Each Path level-up grants 30 extra maximum Vril and puts out the shrine.
+- Spells: Shadow deals 9 magic damage (was 6) and Drain 6 (was 4).
+- The Hollowed deal 6 damage (was 4), and killing one grants 1 attunement.
+- Polar Maws are slightly more common in the Overworld and Agartha.
+- Polar Compass recipe: a compass surrounded by 8 snowballs (no packed ice).
+- The Vael sword and tools are held like tools in third person.
+
+### Fixed
+
+- Parts of a custom sky could drop out under shader packs and show the pack's sky in patches with straight edges.
+- Returning from a dream always lands you on solid ground.
+
+### Performance
+
+- World-generation benchmark (seeds 12345, 24680, 37015, five runs each): Agartha runs at 1.03× vanilla median chunk throughput, with chunk p95 at 39.0 ms (vanilla 46.8 ms). See [Benchmark History](docs/testing/Benchmark%20History.md).
+
+### Known issues
+
+- Dream arenas, the Guardian's model, effects and sounds are placeholders, as are the 0.2.2 structures and creature assets.
+- The dreams are built for one player. Multiplayer and party fights are not supported yet.
+- The dream trials have been checked only with Complementary Reimagined.
+- A fed spirit deer occasionally doesn't lead you to a Wayshrine site.
+
+## [alpha-0.2.2-dev] - 2026-12-05
 
 **Development build of the `alpha` branch.** It brings the content prototype (roadmap phase 5):
-a questslice of chapter 3 "The Keepers", the first creatures/mobs, two structures, the Wayfarer Path and two mounts. Structures are placeholders for now.
+chapter 3 "The Keepers", the first creatures, two structures, the Wayfarer Path and two mounts.
 It is still being playtested; use a fresh world. The magic guide
-([docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md)) covers the Wayfarer
+([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)) covers the Wayfarer
 Path and Glyph Scrolls.
 
 ### Added
@@ -104,7 +192,7 @@ Path and Glyph Scrolls.
 It is the first build of the `alpha` branch and includes everything from the unpublished
 0.2.0-alpha. It brings the Vril magic prototype (roadmap phase 4), which is still being
 playtested: numbers will change, and worlds from this build may not carry over. Use a fresh
-world. The full player guide is [docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md).
+world. The full player guide is [docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md).
 
 ### Added
 
@@ -196,7 +284,7 @@ world. The full player guide is [docs/general/Vril Magic System.md](docs/general
 
 - `/agartha vril` debug commands: `info`, `fill`, `attunement`, `awaken`, `tier`,
   `corruption`, `learn_all`, `reset`, `node`.
-- The magic system guide ([docs/general/Vril Magic System.md](docs/general/Vril%20Magic%20System.md)), and
+- The magic system guide ([docs/magic/Vril Magic System.md](docs/magic/Vril%20Magic%20System.md)), and
   planned designs for the Wayfarer's Satchel (a backpack spell) and Restore (an instant heal) in
   the design document.
 

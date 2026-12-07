@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "agartha:block/astral_mirror_12_cross_faint"
+  },
+  "render_type": "minecraft:translucent"
+}

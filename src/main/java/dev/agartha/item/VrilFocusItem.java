@@ -24,7 +24,8 @@ public final class VrilFocusItem extends Item {
         if (player instanceof ServerPlayer serverPlayer) {
             if (!Spells.cast(serverPlayer)) return InteractionResult.FAIL;
             // Each cast wears the focus; it breaks at the end of its durability.
-            serverPlayer.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, hand);
+            if (!dev.agartha.boss.DreamEncounterManager.inDream(serverPlayer))
+                serverPlayer.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, hand);
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;

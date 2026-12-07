@@ -2,6 +2,7 @@ package dev.agartha.client.vril;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.agartha.Agartha;
+import dev.agartha.client.dream.DreamClient;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.network.WayshrineStatusPayload;
 import dev.agartha.registry.AgarthaMagic;
@@ -106,7 +107,7 @@ public final class VrilClient {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) return;
         while (GLYPH_WHEEL.consumeClick()) {
-            if (minecraft.screen == null && !player.isSpectator()) {
+            if (minecraft.screen == null && !player.isSpectator() && DreamClient.glyphWheelAllowed()) {
                 minecraft.setScreen(new GlyphWheelScreen());
             }
         }

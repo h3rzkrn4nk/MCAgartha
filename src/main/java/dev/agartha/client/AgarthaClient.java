@@ -39,6 +39,7 @@ public class AgarthaClient {
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
         modBus.addListener(this::registerSkyboxes);
+        modBus.addListener(dev.agartha.client.dream.DreamFireParticle::register);
         modBus.addListener(CrossingParticleProvider::register);
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(VaelGearLook::register);
@@ -46,6 +47,7 @@ public class AgarthaClient {
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
+        dev.agartha.client.dream.DreamClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
@@ -116,6 +118,7 @@ public class AgarthaClient {
                 new AgarthaSkyboxRenderer(state)
             );
         }
+        event.registerSkyboxRenderer(dev.agartha.client.sky.AstralSkyRenderer.ID, new dev.agartha.client.sky.AstralSkyRenderer());
     }
 
     private static final boolean DISTANT_HORIZONS =

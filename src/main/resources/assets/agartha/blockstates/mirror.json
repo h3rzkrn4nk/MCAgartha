@@ -1,0 +1,74 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/astral_mirror",
+        "weight": 10
+      },
+      {
+        "model": "agartha:block/astral_mirror_01_diag_long_tl",
+        "weight": 2
+      },
+      {
+        "model": "agartha:block/astral_mirror_02_diag_short_mid",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_03_diag_short_corner",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_04_anti_long",
+        "weight": 2
+      },
+      {
+        "model": "agartha:block/astral_mirror_05_anti_short_a",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_06_anti_short_b",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_07_vertical_short",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_08_vertical_edge",
+        "weight": 3
+      },
+      {
+        "model": "agartha:block/astral_mirror_09_horizontal_short",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_10_horizontal_long",
+        "weight": 2
+      },
+      {
+        "model": "agartha:block/astral_mirror_11_double_short",
+        "weight": 5
+      },
+      {
+        "model": "agartha:block/astral_mirror_12_cross_faint",
+        "weight": 3
+      },
+      {
+        "model": "agartha:block/astral_mirror_13_plain_clear",
+        "weight": 8
+      },
+      {
+        "model": "agartha:block/astral_mirror_14_plain_glint",
+        "weight": 8
+      },
+      {
+        "model": "agartha:block/astral_mirror_15_plain_two_glints",
+        "weight": 8
+      },
+      {
+        "model": "agartha:block/astral_mirror_16_plain_dust",
+        "weight": 8
+      }
+    ]
+  }
+}

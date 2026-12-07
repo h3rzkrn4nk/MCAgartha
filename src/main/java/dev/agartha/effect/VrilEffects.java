@@ -37,6 +37,7 @@ public final class VrilEffects {
      */
     public static void tickGlide(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         net.minecraft.world.entity.player.Player player = event.getEntity();
+        if (player.level().dimension().equals(dev.agartha.boss.DreamEncounterManager.ASTRAL)) return;
         if (!player.hasEffect(AgarthaMagic.GLIDE) || player.onGround() || player.isInWater()
                 || player.isFallFlying() || player.getAbilities().flying || player.isPassenger()) {
             return;

@@ -236,7 +236,7 @@ def write_record(out, summary):
     lines = ["### Benchmark evidence " + out.name, "",
              "Performance gate: " + json.dumps(summary["performance_gate"]), "",
              f"Commit: `{environment['commit']}`; historical replay: `{BASELINE}`.",
-             "Working tree status and exact source SHA-256 inventory: [environment.json](../" +
+             "Working tree status and exact source SHA-256 inventory: [environment.json](../../" +
              str(out.relative_to(ROOT)) + "/environment.json). Current work is an uncommitted development candidate.",
              "Official Minecraft 26.1.2 server SHA-256: `" + environment["versions"]["sha256"] + "`.",
              "NeoForge 26.1.2.129; Java: `" + environment["java_version"].splitlines()[0] + "`.",
@@ -245,7 +245,7 @@ def write_record(out, summary):
              "Warmup center (4096,4096); measured center (8192,4096); " +
                  environment["measurement"]["shape"] + ", sequential FULL completion.",
              "Historical worldgen is untouched; the standalone agent measures it without the new profiler JSON extension.",
-             "Raw [summary.json](../" + str(out.relative_to(ROOT)) + "/summary.json) and per-run server.log/time.txt/result.json remain gitignored.",
+             "Raw [summary.json](../../" + str(out.relative_to(ROOT)) + "/summary.json) and per-run server.log/time.txt/result.json remain gitignored.",
              "", "| Build | Metric | Median | Minimum | Maximum | Population stddev |",
              "| --- | --- | ---: | ---: | ---: | ---: |"]
     if summary.get("incomplete_builds"):
@@ -265,7 +265,7 @@ def write_record(out, summary):
     block = "\n".join(lines) + "\n"
     (out / "record.md").write_text(block)
     if not environment["smoke"] and not environment.get("diagnostic"):
-        with (ROOT / "docs/agartha-validation-test-record.md").open("a") as record:
+        with (ROOT / "docs/testing/agartha-validation-test-record.md").open("a") as record:
             record.write("\n" + block)
 
 

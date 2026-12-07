@@ -182,6 +182,39 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.elder_ilsa.guardian_prototype"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/spirit_skiff"
+            }
+          ],
+          "actions": [
+            {
+              "type": "dream_unlock"
+            }
+          ],
+          "next": "guardian_prototype"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.guardian_status"
+          },
+          "when": [
+            {
+              "type": "advancement",
+              "id": "agartha:keepers/guardian_route"
+            }
+          ],
+          "actions": [
+            {
+              "type": "dream_status"
+            }
+          ]
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.elder_ilsa.report_path"
           },
           "when": [
@@ -396,6 +429,18 @@
           },
           "next": "staff"
         },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "guardian_prototype": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.guardian_prototype_explanation"
+      },
+      "choices": [
         {
           "text": {
             "translate": "dialogue.agartha.elder_ilsa.farewell"

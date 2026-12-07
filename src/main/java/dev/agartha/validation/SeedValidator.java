@@ -79,6 +79,10 @@ public final class SeedValidator {
             return;
         }
         MinecraftServer server = event.getServer();
+        if (spec.equals("dreams")) {
+            DreamPrototypeValidation.run(server);
+            return;
+        }
         ServerLevel level = server.getLevel(AGARTHA_LEVEL);
         if (level == null) {
             Agartha.LOGGER.error("[SeedValidator] agartha level not available; skipping validation");

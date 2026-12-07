@@ -22,7 +22,9 @@ public final class Journal {
     /** Chapter 3, "The Keepers", in story order. */
     public static final List<Identifier> CHAPTER = List.of(
             id("keepers/root"), id("keepers/meet_ilsa"), id("keepers/first_light"), id("keepers/choose_path"),
-            id("keepers/spiritwood_staff"), id("keepers/three_flames"), id("keepers/spirit_skiff"));
+            id("keepers/spiritwood_staff"), id("keepers/three_flames"), id("keepers/spirit_skiff"),
+            id("keepers/guardian_route"), id("keepers/guardian_air"), id("keepers/guardian_mirror"),
+            id("keepers/guardian_fire"), id("keepers/guardian_water"), id("keepers/guardian_victory"));
     static final Identifier THREE_FLAMES = id("keepers/three_flames");
     /** How many different Wayshrines "Three Flames" asks for (its advancement's {@code min}). */
     public static final int SHRINES_FOR_THREE_FLAMES = 3;

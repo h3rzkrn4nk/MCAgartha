@@ -92,10 +92,43 @@ class ContentPrototypeDataTest {
                 "the reward needs a Path, the staff and three Wayshrines (design §11)");
     }
 
+    @Test void guardianRouteRequiresSkiffAndOffersRecovery() throws IOException {
+        Dialogue ilsa = Dialogue.CODEC.parse(JsonOps.INSTANCE, json(DATA.resolve("agartha/dialogue/elder_ilsa.json")))
+                .getOrThrow(AssertionError::new);
+        var choices = ilsa.nodes().get("hub").choices();
+        var unlocks = choices.stream().filter(c -> c.actions().stream()
+                .anyMatch(a -> a instanceof DialogueAction.DreamUnlock)).toList();
+        assertEquals(1, unlocks.size());
+        assertTrue(unlocks.get(0).when().stream().anyMatch(c -> c instanceof DialogueCondition.AdvancementDone a
+                && !a.invert() && a.id().toString().equals("agartha:keepers/spirit_skiff")));
+        assertTrue(choices.stream().anyMatch(c -> c.actions().stream()
+                .anyMatch(a -> a instanceof DialogueAction.DreamStatus) && c.when().stream()
+                .anyMatch(condition -> condition instanceof DialogueCondition.AdvancementDone a
+                        && !a.invert() && a.id().toString().equals("agartha:keepers/guardian_route"))));
+    }
+
+    @Test void guardianJournalMilestonesMatchQuestEvents() throws IOException {
+        List<String> names = List.of("guardian_route", "guardian_air", "guardian_mirror", "guardian_fire", "guardian_water", "guardian_victory");
+        assertEquals(names, Journal.CHAPTER.subList(Journal.CHAPTER.size() - names.size(), Journal.CHAPTER.size())
+                .stream().map(id -> id.getPath().substring("keepers/".length())).toList());
+        String parent = "spirit_skiff";
+        for (int i = 0; i < names.size(); i++) {
+            JsonObject advancement = json(DATA.resolve("advancement/keepers/" + names.get(i) + ".json")).getAsJsonObject();
+            assertEquals("agartha:keepers/" + parent, advancement.get("parent").getAsString());
+            JsonObject criterion = advancement.getAsJsonObject("criteria").getAsJsonObject("completed");
+            assertEquals("agartha:quest", criterion.get("trigger").getAsString());
+            JsonObject conditions = criterion.getAsJsonObject("conditions");
+            assertEquals(i == 0 ? "guardian_route" : i == 5 ? "guardian_victory" : "guardian_trial", conditions.get("event").getAsString());
+            if (i > 0 && i < 5) assertEquals(i, conditions.get("value").getAsInt());
+            parent = names.get(i);
+        }
+    }
+
     @Test void questEventsAndAdvancementsAgree() throws IOException {
         // Events the code fires, plus the ones dialogue fires by name.
         Set<String> fired = new TreeSet<>(Set.of(QuestEvents.MET_ILSA, QuestEvents.PATH_AWAKENED,
-                QuestEvents.WAYSHRINE_KINDLED, QuestEvents.SKIFF_RECEIVED, QuestEvents.DEER_LED));
+                QuestEvents.WAYSHRINE_KINDLED, QuestEvents.SKIFF_RECEIVED, QuestEvents.DEER_LED,
+                "guardian_route", "guardian_trial", "guardian_victory"));
         Pattern event = Pattern.compile("\"event\"\\s*:\\s*\"([a-z_]+)\"");
         for (Path file : files(DATA.resolve("agartha/dialogue"), ".json")) {
             Matcher m = event.matcher(Files.readString(file));

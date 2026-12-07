@@ -1,0 +1,208 @@
+{
+  "template": "agartha:dream/fire",
+  "size": [
+    41,
+    46,
+    80
+  ],
+  "placeholder": true,
+  "spawn": {
+    "pos": [
+      20.5,
+      5,
+      2.5
+    ],
+    "yaw": 0
+  },
+  "rear": {
+    "box": [
+      15,
+      4,
+      0,
+      25,
+      9,
+      1
+    ],
+    "kind": "cracked_ground"
+  },
+  "checkpoints": [
+    {
+      "id": "pass_0",
+      "box": [
+        18,
+        5,
+        5,
+        22,
+        9,
+        14
+      ]
+    },
+    {
+      "id": "pass_1",
+      "box": [
+        18,
+        5,
+        15,
+        22,
+        9,
+        24
+      ]
+    },
+    {
+      "id": "pass_2",
+      "box": [
+        18,
+        5,
+        25,
+        22,
+        9,
+        34
+      ]
+    },
+    {
+      "id": "pass_3",
+      "box": [
+        18,
+        5,
+        35,
+        22,
+        9,
+        44
+      ]
+    },
+    {
+      "id": "ascent_0",
+      "box": [
+        18,
+        5,
+        45,
+        22,
+        18,
+        50
+      ]
+    },
+    {
+      "id": "ascent_1",
+      "box": [
+        18,
+        5,
+        51,
+        22,
+        18,
+        56
+      ]
+    },
+    {
+      "id": "ascent_2",
+      "box": [
+        18,
+        5,
+        57,
+        22,
+        18,
+        62
+      ]
+    },
+    {
+      "id": "ascent_3",
+      "box": [
+        18,
+        5,
+        63,
+        22,
+        18,
+        68
+      ]
+    }
+  ],
+  "checkpoint_order": [
+    "pass_0",
+    "pass_1",
+    "pass_2",
+    "pass_3",
+    "ascent_0",
+    "ascent_1",
+    "ascent_2",
+    "ascent_3"
+  ],
+  "failure_volumes": [
+    {
+      "reason": "forest",
+      "box": [
+        0,
+        5,
+        5,
+        16,
+        20,
+        49
+      ]
+    },
+    {
+      "reason": "water",
+      "box": [
+        24,
+        1,
+        5,
+        40,
+        20,
+        49
+      ]
+    }
+  ],
+  "fire_front": {
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "start_z": 0,
+    "end_z": 66
+  },
+  "summit": {
+    "box": [
+      16,
+      15,
+      64,
+      24,
+      17,
+      66
+    ],
+    "jump_deadline": true
+  },
+  "goal": {
+    "box": [
+      17,
+      4,
+      69,
+      23,
+      10,
+      75
+    ],
+    "kind": "descent"
+  },
+  "failure": {
+    "bounds": [
+      -2,
+      0,
+      -2,
+      42,
+      45,
+      81
+    ]
+  },
+  "intro": {
+    "camera_track": [
+      "ring_ignites",
+      "rear_cracks",
+      "pass_opens"
+    ],
+    "safe_volume": [
+      18,
+      5,
+      1,
+      22,
+      7,
+      4
+    ]
+  }
+}

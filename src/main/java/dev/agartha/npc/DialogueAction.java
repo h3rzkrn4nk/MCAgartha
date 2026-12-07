@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.agartha.quest.QuestEvents;
+import dev.agartha.boss.DreamEncounterManager;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -34,7 +35,9 @@ public sealed interface DialogueAction {
     Map<String, MapCodec<? extends DialogueAction>> TYPES = Map.of(
             "quest_event", QuestEvent.CODEC,
             "give_item", GiveItem.CODEC,
-            "point_to", PointTo.CODEC);
+            "point_to", PointTo.CODEC,
+            "dream_unlock", DreamUnlock.CODEC,
+            "dream_status", DreamStatus.CODEC);
 
     Codec<DialogueAction> CODEC = Codec.STRING
             .validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
@@ -60,6 +63,18 @@ public sealed interface DialogueAction {
         public void run(ServerPlayer player) {
             QuestEvents.fire(player, event, value);
         }
+    }
+
+    record DreamUnlock() implements DialogueAction {
+        static final MapCodec<DreamUnlock> CODEC = MapCodec.unit(new DreamUnlock());
+        @Override public String type() { return "dream_unlock"; }
+        @Override public void run(ServerPlayer player) { DreamEncounterManager.unlock(player); }
+    }
+
+    record DreamStatus() implements DialogueAction {
+        static final MapCodec<DreamStatus> CODEC = MapCodec.unit(new DreamStatus());
+        @Override public String type() { return "dream_status"; }
+        @Override public void run(ServerPlayer player) { DreamEncounterManager.requestStatus(player); }
     }
 
     record GiveItem(ItemStackTemplate item) implements DialogueAction {

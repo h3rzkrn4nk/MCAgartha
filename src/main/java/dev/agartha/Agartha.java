@@ -53,6 +53,7 @@ public class Agartha {
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
         modBus.addListener(dev.agartha.npc.NpcRegistries::register);
         dev.agartha.vril.VrilEvents.register();
+        dev.agartha.boss.DreamEncounterManager.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
         AgarthaWorldgenFeatures.FEATURES.register(modBus);

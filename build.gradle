@@ -3,7 +3,16 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141' // use the newest 2.x
 }
 
-version = project.findProperty('release_version') ?: mod_version
+def releaseNumber = project.findProperty('release_number') ?: '1.0.0.7'
+def releaseStage = project.findProperty('release_stage') ?: 'alpha'
+def releaseChannel = project.findProperty('release_channel') ?: 'd'
+if (!(releaseChannel in ['p', 'd', 'prs', 'r', 's'])) {
+    throw new GradleException("Unsupported release_channel '${releaseChannel}'. Use p, d, prs, r, or s.")
+}
+def buildVersion = "${releaseNumber}-${releaseStage}-${releaseChannel}"
+project.ext.mod_version = buildVersion
+project.ext.release_version = buildVersion
+version = buildVersion
 group = mod_group_id
 
 base {

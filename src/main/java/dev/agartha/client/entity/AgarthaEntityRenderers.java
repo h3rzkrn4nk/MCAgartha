@@ -32,6 +32,7 @@ public final class AgarthaEntityRenderers {
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        GuardianIronGolemRenderer.register(event);
         event.registerEntityRenderer(AgarthaEntities.SPIRIT_DEER.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<>(id("creature/spirit_deer")), id("textures/entity/creature/spirit_deer_glow.png"),
                 1.0F, 0.5F));
