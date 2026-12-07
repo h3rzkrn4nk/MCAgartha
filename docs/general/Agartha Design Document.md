@@ -917,7 +917,7 @@ Foxy generates metadata for Voxy at load time and extracts files to `.foxy/`, so
 - Declare dependency ranges for the 26.1 line, not an exact build ([as other mods do](https://github.com/Sablednah/MobHealth-NeoForge/releases/tag/v2.5.1)).
 - `main` targets 26.1.2; later versions use `port/<mc version>` branches. Expect sky and camera changes per version.
 - Pre-full-release versions use `major.minor.patch.index-stage-channel`; stages are `alpha`, `beta`, or `full`, and channels are `p` (private), `d` (public GitHub development), `prs` (public pre-release test build), `r` (official stable release), or `s` (general-purpose snapshot). A snapshot freezes a private source/build state, may skip private patch numbers, and should record the private commit/build identifier. Pre-Alpha history remains `0.1.x-pre-alpha`; jar names include the Minecraft version.
-- Versioning cutover: on 2026-12-06, build `1.0.0.1-alpha-d` became the current convention. Old `Alpha 0.2.3.x` maps to `1.0.y.z-alpha-d/prs/r/s`, old `0.2.4.x` maps to `1.1.y.z-alpha-d/prs/r/s`, and old `0.2.N.x` maps to `1.(N-3).y.z-alpha-d/prs/r/s`. Historical `alpha-0.2.1-dev` and `alpha-0.2.2-dev` labels are not rewritten.
+- Versioning change: the current scheme started on 2026-12-06 with private build `1.0.0.1`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier `alpha-0.2.1-dev` and `alpha-0.2.2-dev` keep their names.
 
 ## 17. Plan
 
@@ -935,7 +935,7 @@ Foxy generates metadata for Voxy at load time and extracts files to `.foxy/`, so
 | 8. Narrative and content | Complete all chapters, NPCs and dialogue, three bosses, and three endings | Planned |
 | 9. Release polish | Finish music and sound, shaders, balance, performance, texture polish, compatibility, modpack testing, documentation, and translation of player-facing text (UI, item and block names, dialogue, quests, and tooltips) | Planned |
 
-Releases: **Pre-Alpha** after phase 3, **Alpha** after phase 5, **Beta** across phases 6–8, and the first full release is `3.0.0.0-full-r`. Before each first official stage release, a `prs` pre-release snapshot may be published to GitHub, Modrinth and CurseForge for playtesting after final polish. Public Alpha is `1.0.0.0-alpha-r`; Beta release is `2.0.0.0-beta-r`. Subsequent major releases count upward and complete later content, including the final relic-glyph work ([release targets](../magic/Glyph%20Compendium.md#release-targets)). This development repo moved its `alpha` branch to `1.0.0.x-alpha-d` from the 2026-12-06 cutover; the public Alpha release follows phase 5.
+Releases: **Pre-Alpha** after phase 3, **Alpha** after phase 5, **Beta** across phases 6–8, and the first full release is `3.0.0.0-full-r`. Before each first official stage release, a `prs` pre-release snapshot may be published to GitHub, Modrinth and CurseForge for playtesting after final polish. The stable Alpha ships as `1.1.x.0-alpha-r` with a bumped patch number; Beta releases as `2.0.0.0-beta-r`. Subsequent major releases count upward and complete later content, including the final relic-glyph work ([release targets](../magic/Glyph%20Compendium.md#release-targets)). The `alpha` branch moved to the new scheme on 2026-12-06; the stable Alpha release follows phase 5.
 
 ### Sprints
 

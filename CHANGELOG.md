@@ -7,22 +7,17 @@ This repository uses audience-specific changelogs:
 - [CHANGELOG_r.md](CHANGELOG_r.md): public release history for Modrinth/CurseForge, including stable releases (`r`) and public pre-release snapshots (`prs`).
 
 
-Versions use `major.minor.patch.index-stage-channel`. The stages are `alpha`, `beta`, and `full`; channels are `p` for private builds, `d` for public GitHub development builds, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots. Higher number always means newer version, independent of stage and channel.
+Versions use `major.minor.patch.build-stage-channel`. The stage is `alpha`, `beta` or `full`, and the major number follows it: 1 for Alpha, 2 for Beta, 3 for the first full release, then one more for each later major release. A higher number always means a newer version, whatever the stage or channel. The channel says where a build goes:
 
-- Alpha private build: `1.x.y.z-alpha-p`
-- Alpha public GitHub development: `1.x.y.z-alpha-d`
-- Public Alpha stable release: `1.x.y.z-alpha-r`
-- Public Alpha pre-release snapshot: `1.0.2.3-alpha-prs`
-- Public Alpha general snapshot: `1.0.2.3-alpha-s`
-- Beta development: `2.x.y.z-beta-d`
-- Beta release: `2.x.y.z-beta-r`
-- Beta general snapshot: `2.x.y.z-beta-s`
-- Full development: `3.x.y.z-full-d`
-- First Full release: `3.x.y.z-full-r`
-- Full general snapshot: `3.x.y.z-full-s`
-- Each subsequent major release counting up: `4.x.y.z-full-d`
+- `p`: private build, never published.
+- `d`: development build, GitHub only.
+- `prs`: pre-release snapshot on GitHub, Modrinth and CurseForge, published before the first stable release of a major or minor version.
+- `r`: stable release on GitHub, Modrinth and CurseForge.
+- `s`: general snapshot that freezes one development state.
 
-Fourth build index gets incremented for each patch build. Public-releases may skip private patch/build numbers when publishing a release snapshot or full release, which preserves parity with the private development repository. Jar names include the Minecraft version.
+Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-full-r`.
+
+The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
 ## [1.1.0.0-alpha-p] - 2026-12-07
 
@@ -122,7 +117,7 @@ Playtest round on the dream trials and the Guardian fight, and shader-pack suppo
 
 ## [1.0.2.3-alpha-p] - 2026-12-06
 
-- **Versioning note:** `1.0.2.3-alpha-p` is a guestimate: the private build had been receiving many changes without disciplined commits or version bumps. From now on, every new patch/build index will be committed to GitHub at the time it is bumped, so private, public GitHub, pre-release and stable version records can be traced consistently.
+- **Versioning note:** `1.0.2.3-alpha-p` is a guesstimate: the private build had been receiving many changes without disciplined commits or version bumps. From now on, every new patch/build index will be committed to GitHub at the time it is bumped, so private, public GitHub, pre-release and stable version records can be traced consistently.
 - Sleep-triggered Guardian of the Threshold prototype: four prerequisite dream trials, a fixed-time Astral dimension, three boss phases, persistent progress, failure costs, safe returns, Astral Core entitlement and recoverable faction choice.
 - Ilsa prototype entry, journal Dream status, consent/result UI and operator `/agartha boss guardian` controls for stages, phases, chance and conditions.
 - Accepting a dream now blacks out the view immediately and keeps it covered until the Astral dimension is ready. Stale or rejected accepts receive an explicit reply so loading cannot stay black indefinitely; duplicate accepts do not cancel a valid encounter.
@@ -137,20 +132,9 @@ Playtest round on the dream trials and the Guardian fight, and shader-pack suppo
 
 ## Versioning change — 2026-12-06
 
-The version convention changed with development build `1.0.0.1-alpha-d` on 2026-12-06. Historical 0.2 Alpha development builds remain named exactly as they were published; they are not retroactively renamed.
+Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
-The old-to-new translation for future Alpha development is:
-
-- `Alpha 0.2.3.x` (which would have been the next release) becomes `1.0.y.z-alpha-p/d/prs/r/s`, preserving the private build index as `z`; for example, old `0.2.3.1` becomes `1.0.0.1-alpha-d`.
-- Public release repositories may publish `1.0.0.0-alpha-r`, distribute `1.0.2.3-alpha-prs` as a pre-release test build, or publish a general `1.0.2.3-alpha-s` snapshot, skipping private builds patch numbers.
-
-A pre-release snapshot (`prs`) is a public Modrinth/CurseForge/GitHub build published before the first official stable release of a major or minor version. A general snapshot (`s`) records a public-repository artifact built from a specific private development state and freezes or publishes that artifact as a general-purpose snapshot. Neither implies that every private patch build receives a public release. Its four-part number may skip private patch indexes or select a public milestone name; the private repository retains the exact source/build correspondence for each version, the public github repository only for development builds, (pre-release) snapshots, and release builds. Snapshot artifacts should include the private source commit or build identifier in release notes or jar metadata.
-
-General milestone progression then follows:
-
-- Alpha development/pre-release/stable/snapshot: `1.x.y.z-alpha-d/prs/r/s`
-- Beta development/pre-release/stable/snapshot: `2.x.y.z-beta-d/prs/r/s`
-- Full development/pre-release/stable/snapshot: `3.x.y.z-full-d/prs/r/s`, with each later major release counting upward.
+In this repository the new scheme started on 2026-12-06 with build `1.0.0.1`; all 1.0.x builds stayed private.
 
 ## [alpha-0.2.2-dev] - 2026-12-05
 

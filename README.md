@@ -15,7 +15,7 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current version: **1.1.0.0-alpha-p**, a private Alpha build. The public Alpha release variant is **1.0.0.0-alpha-r**. Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). Use [CHANGELOG_p.md](CHANGELOG_p.md) for the private full history, [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+Current version: **1.1.0.0-alpha**, published as the GitHub development build **1.1.0.0-alpha-d** and the Modrinth/CurseForge pre-release snapshot **1.1.0.0-alpha-prs** (same source). The previous public release was **Alpha 0.2.2** (`alpha-0.2.2-dev`). Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -94,18 +94,18 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 - Minecraft 26.1.2 is the current target.
 - Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
-- Alpha private builds start at `1.1.0.0-alpha-p`;   public GitHub development uses `-alpha-d`, public Alpha releases at `1.0.0.0-alpha-r`.
-- Public pre-release snapshots use `-prs`, for example `1.0.2.3-alpha-prs`.
-- General-purpose snapshots use `-s`, for example `1.0.2.3-alpha-s`.
+- Alpha builds use `1.x.y.z-alpha-<channel>`; the current build is `1.1.0.0-alpha` (`-p` private, `-d` on GitHub, `-prs` on Modrinth and CurseForge). The stable Alpha release will ship with a bumped patch number.
+- Public pre-release snapshots use `-prs`, for example `1.1.0.0-alpha-prs`.
+- General-purpose snapshots use `-s`, for example `1.1.0.0-alpha-s`.
 - Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
 - Full development starts at `3.0.0.1-full-d`; the first full release is `3.0.0.0-full-r`.
 - Channels: `p` for private builds, `d` for public GitHub development, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
 - `p` builds remain private; `d` builds go to public GitHub only; `prs` and `r` go to public GitHub for source/release plus Modrinth/CurseForge; `s` builds are general public or private snapshots and may be distributed when appropriate.
 - Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype and ends after its release gates; Beta spans magic completion through narrative completion; full release follows final polish.
 - Jar filenames include the Minecraft version and complete build identifier.
-- Version cutover occurred on 2026-12-06 with `1.0.0.1-alpha-d`. Historical `alpha-0.2.x-dev` names remain archival.
-- Old `Alpha 0.2.3.x` maps to `1.0.y.z-alpha-d/r`; old `Alpha 0.2.4.x` maps to `1.1.y.z-alpha-d/r`; in general, old `0.2.N.x` maps to `1.(N-3).y.z-alpha-d/r`.
-- A release snapshot may omit private development builds or skip private patch/build numbers while preserving milestone parity. It freezes one private source/build state for the public repository and should record the private commit/build identifier in its release notes or jar metadata.
+- The new scheme started on 2026-12-06 with private build `1.0.0.1`. Earlier `alpha-0.2.x-dev` releases keep their names.
+- `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins.
+- Public builds may skip build numbers that stayed private. A snapshot freezes one private source state and records its commit or build identifier in its release notes or jar metadata.
 - Later Minecraft releases use `port/<mc-version>` branches.
 
 ### Commit tagging
@@ -248,7 +248,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-1.1.0.0-alpha-p.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-1.1.0.0-alpha-d.jar` (the name follows `release_channel` in `gradle.properties`) into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
