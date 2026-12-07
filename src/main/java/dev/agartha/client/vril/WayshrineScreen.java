@@ -952,7 +952,12 @@ public final class WayshrineScreen extends Screen {
         List<Identifier> saved = data.slot(i);
         String key = String.valueOf(i + 1);
         List<Component> lines = new ArrayList<>();
-        if (!saved.isEmpty()) lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
+        if (!saved.isEmpty()) {
+            lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
+            for (Identifier id : saved) {
+                lines.add(Component.translatable(Spells.glyphKey(id) + ".desc").withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (data.prepared().size() >= 2) {
             lines.add(Component.translatable(saved.isEmpty() ? "screen.agartha.wayshrine.slot.save"
                     : "screen.agartha.wayshrine.slot.replace", key, Spells.spellName(data.prepared()))

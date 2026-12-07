@@ -131,9 +131,10 @@ final class VrilHud {
     private static void drawSpellStack(GuiGraphicsExtractor graphics, VrilData data, List<Identifier> ids,
             List<Glyph> spell, int x, int effectY, int iconSize, boolean framed, boolean lowVril) {
         Glyph effect = spell.get(1);
-        int effectX = x + (framed ? 2 : 0);
-        int drawnSize = framed ? iconSize - 4 : iconSize;
-        int drawnY = effectY + (framed ? 2 : 0);
+        int drawnSize = framed ? Math.min(QUICK_ICON, iconSize - 8) : Math.min(QUICK_ICON, iconSize);
+        int drawnOffset = (iconSize - drawnSize) / 2;
+        int effectX = x + drawnOffset;
+        int drawnY = effectY + drawnOffset;
         if (framed) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, effectY, iconSize, iconSize);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.icon(), effectX, drawnY, drawnSize, drawnSize);
         long remaining = data.cooldownUntil(ids.get(1)) - Minecraft.getInstance().level.getGameTime();
@@ -146,7 +147,7 @@ final class VrilHud {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, effectX, drawnY, drawnSize, drawnSize);
         }
         for (int i = 2; i < spell.size(); i++) {
-            int modifierY = effectY - (i - 1) * (QUICK_ICON + 2);
+            int modifierY = drawnY - (i - 1) * (QUICK_ICON + 2);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spell.get(i).icon(),
                     x + (iconSize - QUICK_ICON) / 2, modifierY, QUICK_ICON, QUICK_ICON);
         }

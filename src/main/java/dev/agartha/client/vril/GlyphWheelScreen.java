@@ -292,6 +292,9 @@ final class GlyphWheelScreen extends Screen {
             String key = String.valueOf(hovered + 1);
             if (!saved.isEmpty()) {
                 lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
+                for (Identifier id : saved) {
+                    lines.add(Component.translatable(Spells.glyphKey(id) + ".desc").withStyle(ChatFormatting.GRAY));
+                }
                 lines.add(Component.translatable("screen.agartha.glyph_wheel.slot.bind", key).withStyle(ChatFormatting.GRAY));
             }
             lines.add(Component.translatable("screen.agartha.glyph_wheel.slot.save_away").withStyle(ChatFormatting.DARK_GRAY));
