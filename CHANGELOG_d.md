@@ -18,6 +18,18 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. `1.1.0.0-alpha` was released only for Minecraft 26.1.2; on 1.21.1 its content ships in `1.1.0.1-alpha`, so this changelog has no `1.1.0.0` entries. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [1.1.0.2-alpha-prs — Minecraft 1.21.1] - 2026-12-07
+
+Pre-release snapshot of the 1.21.1 backport for Modrinth and CurseForge, built from the same source as `1.1.0.2-alpha-d` below. Notes: [Release Notes 1.1.0.2 - 1.21.1](docs/releases/Release%20Notes%201.1.0.2%20-%201.21.1.md).
+
+## [1.1.0.2-alpha-d — Minecraft 1.21.1] - 2026-12-07
+
+**Development build of the 1.21.1 backport.** A fix on top of `1.1.0.1-alpha`, with the same requirements: Minecraft 1.21.1, NeoForge 21.1.268, Java 21 and GeckoLib 4.9.6. Worlds from `1.1.0.1-alpha` carry over. Notes: [Release Notes 1.1.0.2 - 1.21.1](docs/releases/Release%20Notes%201.1.0.2%20-%201.21.1.md).
+
+### Fixed
+
+- Dreams are offered again on later nights. Skipping to night with `/time set night` reset the day count on 1.21.1, so every night set that way counted as the night already rolled and the dream was offered only once. Completing a sleep or setting the time now starts a new night; getting up and lying down again in the same night still gives no second roll.
+
 ## [1.1.0.1-alpha-prs — Minecraft 1.21.1] - 2026-12-07
 
 Pre-release snapshot of the 1.21.1 backport for Modrinth and CurseForge, built from the same source as `1.1.0.1-alpha-d` below. Notes: [Release Notes 1.1.0.1 - 1.21.1](docs/releases/Release%20Notes%201.1.0.1%20-%201.21.1.md).

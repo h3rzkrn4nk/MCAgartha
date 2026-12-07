@@ -215,7 +215,8 @@ public final class DreamEncounterManager {
             if(!p.isSleeping()) { SLEEPING.remove(p.getUUID()); return; }
             if(!SLEEPING.add(p.getUUID()) || !dreamSleepDimension(p.serverLevel().dimension())) return;
             DreamProgress d=progress(p);
-            long night=p.serverLevel().getServer().overworld().getDayTime()/24000;
+            ServerLevel overworld=p.serverLevel().getServer().overworld();
+            long night=nightKey(overworld.getGameTime(),overworld.getDayTime());
             if(d.lastSleep==night || !eligible(p)) return;
             d.lastSleep=night;
             if(options(p).chance && p.getRandom().nextDouble()>=dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get()) return;
@@ -449,6 +450,16 @@ public final class DreamEncounterManager {
         if(speed!=null) { speed.removeModifier(FIRE_FATIGUE); speed.removeModifier(MIRROR_CREEP); }
     }
     static double fireFatigue(int ticks) { return .45*Math.clamp(ticks/1800.0,0,1); }
+    /**
+     * Identifies the night being slept through: the game tick at which its day began. On 1.21.1,
+     * {@code /time set night} sets the day time to 13000, resetting the day count, so counting days
+     * made every such night look like the first and the dream was offered only once. This key
+     * stays fixed through one night (getting up and lying down again cannot re-roll), and moves
+     * when a sleep completes or the time is set or added.
+     */
+    static long nightKey(long gameTime,long dayTime) {
+        return gameTime-Math.floorMod(dayTime,24000L);
+    }
     static boolean dreamSleepDimension(ResourceKey<Level> dimension) {
         return dimension.equals(Level.OVERWORLD) || dimension.equals(AGARTHA);
     }

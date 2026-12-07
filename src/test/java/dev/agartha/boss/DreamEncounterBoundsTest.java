@@ -41,6 +41,19 @@ class DreamEncounterBoundsTest {
                 ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID,"agartha"))));
         assertFalse(DreamEncounterManager.dreamSleepDimension(DreamEncounterManager.ASTRAL));
     }
+    @Test void eachNightGetsItsOwnDreamRollEvenAfterTimeSetNight() {
+        // Lying down again later in the same night keeps the key: no re-roll.
+        long first=DreamEncounterManager.nightKey(50_000,13_000);
+        assertEquals(first,DreamEncounterManager.nightKey(50_400,13_400));
+        // Completing the sleep jumps the clock to morning: a new day, so the next night differs.
+        long morning=DreamEncounterManager.nightKey(50_401,24_000);
+        assertNotEquals(first,morning);
+        assertEquals(morning,DreamEncounterManager.nightKey(63_401,37_000));
+        // `/time set night` on 1.21.1 puts the day time back to 13000 (day count 0) every time.
+        long setNight=DreamEncounterManager.nightKey(51_000,13_000);
+        assertNotEquals(first,setNight);
+        assertNotEquals(setNight,DreamEncounterManager.nightKey(52_000,13_000));
+    }
     @Test void fireFatigueGrowsGraduallyAndRemainsTraversable() {
         assertEquals(0,DreamEncounterManager.fireFatigue(-20));
         assertEquals(0,DreamEncounterManager.fireFatigue(0));
