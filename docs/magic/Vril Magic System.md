@@ -1,6 +1,6 @@
 # Vril Magic System
 
-How magic works in Agartha as of `2.0.5.2-beta`. The first part is for players and playtesters; [For developers](#for-developers) at the end lists where each rule lives. All numbers are first-pass solo balance and will change.
+How magic works in Agartha as of `2.0.5.3-beta`. The first part is for players and playtesters; [For developers](#for-developers) at the end lists where each rule lives. All numbers are first-pass solo balance and will change.
 
 ## Contents
 
@@ -286,7 +286,7 @@ At a lit shrine, choose *Meditate* on the Rest tab, or crouch and use the shrine
 
 ## Magic in dreams
 
-Magic is mostly unavailable in the dream trials. Against the Guardian you can cast, at **1.3×** the usual Vril, and none regenerates while you dream.
+Magic is mostly unavailable in the dream trials. Against the Guardian you can cast, at **0.3×** the usual Vril (1.3× in 2.0.5.2), and none regenerates while you dream.
 
 ## A first hour
 

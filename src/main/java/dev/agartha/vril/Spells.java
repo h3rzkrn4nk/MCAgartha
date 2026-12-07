@@ -278,7 +278,7 @@ public final class Spells {
             return false;
         }
         // Glyphs that want a strong field (Power) still work outside one, at a higher cost.
-        // Dream trials are free; the Guardian fight costs more than the waking world.
+        // Dream trials are free; the Guardian fight costs less than the waking world.
         float dreamFactor = dev.agartha.boss.DreamEncounterManager.spellCostFactor(player);
         boolean free = player.getAbilities().instabuild || dreamFactor == 0F;
         String form = ids.get(0).getPath();

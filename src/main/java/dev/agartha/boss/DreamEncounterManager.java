@@ -91,8 +91,8 @@ public final class DreamEncounterManager {
         String effect=ids.size()>1 ? ids.get(1).getPath() : "";
         return s!=null && spellAllowed(s.stage,s.state,effect);
     }
-    /** Spells in the Guardian fight cost this much more Vril than in the waking world. */
-    public static final float GUARDIAN_VRIL_COST=1.3F;
+    /** Spells in the Guardian fight cost this share of their waking-world Vril (1.3 in 2.0.5.2). */
+    public static final float GUARDIAN_VRIL_COST=0.3F;
     /**
      * What a spell costs here, as a factor of its usual Vril: 1 outside a dream, {@link #GUARDIAN_VRIL_COST}
      * against the Guardian, and 0 in the trials (where only Dash is allowed, and free).

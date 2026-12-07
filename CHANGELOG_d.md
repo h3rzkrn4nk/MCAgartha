@@ -18,6 +18,14 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.5.3-beta-d] - 2026-12-07
+
+Replaces the `2.0.5.2-beta-d` files. Worlds carry over. Notes: [Release Notes 2.0.5.3-beta-d](docs/releases/Release%20Notes%202.0.5.3-beta-d.md).
+
+### Changed
+
+- Guardian fight: spells cost 0.3× their usual Vril (was 1.3×).
+
 ## [2.0.5.2-beta-d] - 2026-12-07
 
 **First Beta development build**, covering everything since `1.1.0.1-alpha`. Back up worlds before opening them. Notes: [Release Notes 2.0.5.2-beta-d](docs/releases/Release%20Notes%202.0.5.2-beta-d.md).

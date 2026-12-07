@@ -171,7 +171,7 @@ class GuardianFightTest {
         assertTrue(GuardianFight.START_GRACE>=40 && GuardianFight.START_GRACE<=80,"short: 2-4 seconds");
     }
 
-    @Test void guardianSpellsCostMoreAndTrialsStayFree() {
-        assertEquals(1.3F, DreamEncounterManager.GUARDIAN_VRIL_COST, 1e-6);
+    @Test void guardianSpellsCostLessAndTrialsStayFree() {
+        assertEquals(0.3F, DreamEncounterManager.GUARDIAN_VRIL_COST, 1e-6);
     }
 }

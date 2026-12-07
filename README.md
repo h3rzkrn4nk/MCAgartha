@@ -15,7 +15,7 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-26.1.2-<version>.jar` |
 
-Current version: **2.0.5.2-beta**, published as the GitHub development build **2.0.5.2-beta-d**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+Current version: **2.0.5.3-beta**, published as the GitHub development build **2.0.5.3-beta-d**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -37,7 +37,7 @@ Current implementation:
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
 - Vril magic (Beta, being playtested): a Spiritwood Staff and a glyph wheel (`C`), 67 glyphs, four Paths with five
   tiers, spell levels and Mastery, Wayshrines, meditation, Vril crystals, relic tablets and corruption. See the
-  [release notes](docs/releases/Release%20Notes%202.0.5.2-beta-d.md).
+  [release notes](docs/releases/Release%20Notes%202.0.5.3-beta-d.md).
 - Content prototype (alpha-0.2.2-dev, being playtested): chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff and the Vril Steed.
@@ -93,7 +93,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 
 - Minecraft 26.1.2 is the current target.
 - Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
-- Alpha builds use `1.x.y.z-alpha-<channel>` and Beta builds `2.x.y.z-beta-<channel>`; the current build is `2.0.5.2-beta` (`-p` private, `-d` on GitHub, `-prs` on Modrinth and CurseForge).
+- Alpha builds use `1.x.y.z-alpha-<channel>` and Beta builds `2.x.y.z-beta-<channel>`; the current build is `2.0.5.3-beta` (`-p` private, `-d` on GitHub, `-prs` on Modrinth and CurseForge).
 - Public pre-release snapshots use `-prs`, for example `1.1.0.0-alpha-prs`.
 - General-purpose snapshots use `-s`, for example `1.1.0.0-alpha-s`.
 - Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
@@ -247,7 +247,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 25: `./gradlew build`.
 2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-2.0.5.2-beta-d.jar` (the name follows `release_channel` in `gradle.properties`) into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-26.1.2-2.0.5.3-beta-d.jar` (the name follows `release_channel` in `gradle.properties`) into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
