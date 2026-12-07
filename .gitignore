@@ -2,4 +2,5 @@
 build/
 .vscode/
 releases/
+!docs/releases/
 .DS_Store
