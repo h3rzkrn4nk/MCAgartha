@@ -116,35 +116,50 @@ def convert_biomes() -> None:
 
 # ---------------------------------------------------------------- dimension type
 
+# Per dimension type: what 26.1 no longer stores (natural, raids), and the effects used when the
+# type names no neoforge:custom_skybox.
+DIMENSION_TYPES = {
+    "agartha": {"natural": True, "has_raids": True, "effects": "agartha:radiant"},
+    # The Astral realm (dreams and the Guardian fight): End-like.
+    "agartha_astral_real": {"natural": False, "has_raids": False, "effects": "agartha:astral"},
+}
+
+
 def convert_dimension_type() -> None:
-    path = DATA / "agartha" / "dimension_type" / "agartha.json"
-    old = load(path)
-    if "effects" in old and "attributes" not in old:
-        return
-    new = {
-        "ultrawarm": False,
-        "natural": True,
-        "piglin_safe": False,
-        "respawn_anchor_works": old.get("attributes", {}).get("minecraft:gameplay/respawn_anchor_works", False),
-        # Beds still set spawn; sleeping is refused by VrilEvents (26.1: bed_rule can_sleep never).
-        "bed_works": True,
-        "has_raids": True,
-        "has_skylight": old["has_skylight"],
-        "has_ceiling": old["has_ceiling"],
-        "coordinate_scale": old["coordinate_scale"],
-        "ambient_light": old["ambient_light"],
-        "logical_height": old["logical_height"],
-        "min_y": old["min_y"],
-        "height": old["height"],
-        "infiniburn": old["infiniburn"],
-        "monster_spawn_light_level": old["monster_spawn_light_level"],
-        "monster_spawn_block_light_limit": old["monster_spawn_block_light_limit"],
-        # AgarthaSkyboxRenderer.State; 26.1: neoforge:custom_skybox.
-        "effects": old.get("attributes", {}).get("neoforge:custom_skybox", "agartha:radiant"),
-    }
-    if old.get("has_fixed_time"):
-        new["fixed_time"] = old.get("fixed_time", 6000)
-    save(path, new)
+    for name, defaults in DIMENSION_TYPES.items():
+        path = DATA / "agartha" / "dimension_type" / f"{name}.json"
+        if not path.exists():
+            continue
+        old = load(path)
+        if "effects" in old and "attributes" not in old:
+            continue
+        attributes = old.get("attributes", {})
+        bed_rule = attributes.get("minecraft:gameplay/bed_rule", {})
+        new = {
+            "ultrawarm": False,
+            "natural": defaults["natural"],
+            "piglin_safe": False,
+            "respawn_anchor_works": attributes.get("minecraft:gameplay/respawn_anchor_works", False),
+            # 26.1 bed_rule: beds work unless they may never set spawn. Sleeping follows vanilla
+            # 1.21.1 (only when dark), as can_sleep "when_dark" did.
+            "bed_works": bed_rule.get("can_set_spawn", "always") != "never",
+            "has_raids": defaults["has_raids"],
+            "has_skylight": old["has_skylight"],
+            "has_ceiling": old["has_ceiling"],
+            "coordinate_scale": old["coordinate_scale"],
+            "ambient_light": old["ambient_light"],
+            "logical_height": old["logical_height"],
+            "min_y": old["min_y"],
+            "height": old["height"],
+            "infiniburn": old["infiniburn"],
+            "monster_spawn_light_level": old["monster_spawn_light_level"],
+            "monster_spawn_block_light_limit": old["monster_spawn_block_light_limit"],
+            # AgarthaSkyboxRenderer.State / AstralSkyRenderer; 26.1: neoforge:custom_skybox.
+            "effects": attributes.get("neoforge:custom_skybox", defaults["effects"]),
+        }
+        if old.get("has_fixed_time"):
+            new["fixed_time"] = old.get("fixed_time", 6000)
+        save(path, new)
 
 
 # ---------------------------------------------------------------- recipes
@@ -449,6 +464,19 @@ def convert_rituals() -> None:
         save(path, ritual)
 
 
+def convert_advancements() -> None:
+    """Advancement tab backgrounds: 26.1 names a texture id (agartha:gui/...); 1.21.1 reads a
+    full texture path (agartha:textures/gui/....png), otherwise the tab shows the missing texture."""
+    for path in sorted((DATA / "agartha" / "advancement").rglob("*.json")):
+        advancement = load(path)
+        display = advancement.get("display", {})
+        background = display.get("background")
+        if isinstance(background, str) and not background.endswith(".png"):
+            namespace, _, texture = background.rpartition(":")
+            display["background"] = f"{namespace or 'minecraft'}:textures/{texture}.png"
+        save(path, advancement)
+
+
 def convert_geckolib() -> None:
     # GeckoLib 4 scans geo/ and animations/; GeckoLib 5 moved both under geckolib/.
     for namespace in ASSETS.iterdir():
@@ -463,7 +491,7 @@ def convert_geckolib() -> None:
 
 
 STEPS = [convert_biomes, convert_dimension_type, convert_recipes, convert_atlases, convert_item_models,
-         convert_block_models, convert_worldgen, convert_rituals, convert_geckolib]
+         convert_block_models, convert_worldgen, convert_rituals, convert_advancements, convert_geckolib]
 
 
 def main() -> int:

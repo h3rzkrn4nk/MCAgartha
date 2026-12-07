@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class IrisNightDarknessMixin {
     @Inject(method = "getDarknessLightFactor()F", at = @At("RETURN"), cancellable = true, remap = false, require = 0)
     private void agartha$nightDarkness(CallbackInfoReturnable<Float> callback) {
-        float dim = ShaderNight.lightFactor();
+        float dim = Math.max(ShaderNight.lightFactor(), dev.agartha.client.compat.ShaderDreamFog.lightFactor());
         if (dim > callback.getReturnValueF()) callback.setReturnValue(dim);
     }
 }

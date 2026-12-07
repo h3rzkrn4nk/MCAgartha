@@ -47,6 +47,18 @@ public final class AgarthaNetwork {
                 JournalRequestPayload.TYPE,
                 JournalRequestPayload.STREAM_CODEC,
                 JournalRequestPayload::handle
+        ).playToClient(
+                DreamStatePayload.TYPE,
+                DreamStatePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.dream.DreamClient.receive(payload))
+        ).playToServer(
+                DreamChoicePayload.TYPE,
+                DreamChoicePayload.STREAM_CODEC,
+                DreamChoicePayload::handle
+        ).playToServer(
+                DreamInputPayload.TYPE,
+                DreamInputPayload.STREAM_CODEC,
+                DreamInputPayload::handle
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.LeylineClearing.onPayload(payload)));

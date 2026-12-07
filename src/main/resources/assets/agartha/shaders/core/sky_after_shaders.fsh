@@ -34,4 +34,6 @@ void main() {
         discard;
     }
     fragColor = color * ColorModulator;
+    // The depth test accepts only pixels at the scene's clear depth.
+    gl_FragDepth = 1.0;
 }

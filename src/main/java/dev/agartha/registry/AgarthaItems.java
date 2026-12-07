@@ -48,6 +48,8 @@ public final class AgarthaItems {
     public static void registerMaterials(net.neoforged.bus.api.IEventBus bus) { ARMOR_MATERIALS.register(bus); }
 
     public static final DeferredItem<Item> RAW_VAEL = ITEMS.registerSimpleItem("raw_vael");
+    /** Placeholder icon; permanent quest entitlement lives on DreamProgress, not this item. */
+    public static final DeferredItem<Item> ASTRAL_CORE = ITEMS.registerSimpleItem("astral_core", p -> p.stacksTo(1));
     public static final DeferredItem<Item> VAEL_INGOT = ITEMS.registerSimpleItem("vael_ingot");
     public static final DeferredItem<Item> COCONUT = ITEMS.registerSimpleItem("coconut");
     /** Split coconut: the edible half. Two come from one coconut. */

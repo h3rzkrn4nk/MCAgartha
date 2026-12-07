@@ -2,6 +2,7 @@ package dev.agartha.registry;
 
 import dev.agartha.Agartha;
 import com.mojang.serialization.MapCodec;
+import dev.agartha.boss.DreamFireBlock;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +49,23 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> AGARTHA_COBBLE_GREY = solid("agartha_cobble_grey", 2.0F);
     public static final DeferredBlock<Block> AGARTHA_COBBLE_BLUE_GREY = solid("agartha_cobble_blue_grey", 2.0F);
     public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
+    public static final DeferredBlock<DreamFireBlock> DREAM_FIRE = BLOCKS.registerBlock(
+            "dream_fire", DreamFireBlock::new, properties -> Properties.ofFullCopy(Blocks.FIRE));
+    public static final DeferredBlock<Block> MIRROR = BLOCKS.registerSimpleBlock("mirror",
+            properties -> properties.strength(0.3F).noOcclusion().sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> MIRROR_CORRUPTED = BLOCKS.registerSimpleBlock("mirror_corrupted",
+            properties -> properties.strength(0.3F).noOcclusion().sound(SoundType.GLASS));
+    public static final DeferredBlock<dev.agartha.boss.MirrorFrameBlock> MIRROR_FRAME = BLOCKS.registerBlock(
+            "mirror_frame",dev.agartha.boss.MirrorFrameBlock::new,
+            properties -> properties.strength(0.3F).noOcclusion().sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> MIRROR_FRAME_LEFT = mirrorFramePart("mirror_frame_left");
+    public static final DeferredBlock<Block> MIRROR_FRAME_RIGHT = mirrorFramePart("mirror_frame_right");
+    public static final DeferredBlock<Block> MIRROR_FRAME_TOP = mirrorFramePart("mirror_frame_top");
+    public static final DeferredBlock<Block> MIRROR_FRAME_BOTTOM = mirrorFramePart("mirror_frame_bottom");
+    public static final DeferredBlock<Block> MIRROR_FRAME_CORNER_BOTTOM_LEFT = mirrorFramePart("mirror_frame_corner_bottom_left");
+    public static final DeferredBlock<Block> MIRROR_FRAME_CORNER_BOTTOM_RIGHT = mirrorFramePart("mirror_frame_corner_bottom_right");
+    public static final DeferredBlock<Block> MIRROR_FRAME_CORNER_TOP_LEFT = mirrorFramePart("mirror_frame_corner_top_left");
+    public static final DeferredBlock<Block> MIRROR_FRAME_CORNER_TOP_RIGHT = mirrorFramePart("mirror_frame_corner_top_right");
     public static final DeferredBlock<dev.agartha.world.GeyserVentBlock> GEYSER_VENT = BLOCKS.registerBlock(
             "geyser_vent", dev.agartha.world.GeyserVentBlock::new,
             // On 1.21.1 a copied Properties keeps no loot key, so the block uses its own blocks/geyser_vent table.
@@ -175,6 +193,9 @@ public final class AgarthaBlocks {
     };
 
     static {
+        registerItem("mirror",MIRROR);
+        registerItem("mirror_corrupted",MIRROR_CORRUPTED);
+        registerItem("mirror_frame",MIRROR_FRAME);
         registerItem("vael_stone", VAEL_BRICKS);
         registerItem("vael_stone_cracked", VAEL_STONE_CRACKED);
         registerItem("vael_stone_mossy", VAEL_STONE_MOSSY);
@@ -259,6 +280,10 @@ public final class AgarthaBlocks {
 
     private static void registerItem(String name, Supplier<? extends Block> block) {
         ITEMS.registerSimpleBlockItem(name, block);
+    }
+    private static DeferredBlock<Block> mirrorFramePart(String name) {
+        return BLOCKS.registerSimpleBlock(name,
+                properties -> properties.strength(0.3F).noOcclusion().sound(SoundType.GLASS));
     }
 
     private static void registerOreBlocks() {

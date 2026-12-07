@@ -13,7 +13,7 @@
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false,
-    "background": "agartha:gui/quest_book/background_tile"
+    "background": "agartha:textures/gui/quest_book/background_tile.png"
   },
   "criteria": {
     "arrived": {

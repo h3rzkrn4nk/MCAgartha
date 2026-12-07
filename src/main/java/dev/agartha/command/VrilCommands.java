@@ -32,6 +32,9 @@ final class VrilCommands {
                 .then(Commands.literal("info").executes(c -> info(c.getSource())))
                 .then(Commands.literal("reset").executes(c -> reset(c.getSource())))
                 .then(Commands.literal("fill").executes(c -> fill(c.getSource())))
+                .then(Commands.literal("max")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 1000000))
+                                .executes(c -> max(c.getSource(), IntegerArgumentType.getInteger(c, "value")))))
                 .then(Commands.literal("corruption")
                         .then(Commands.argument("percent", IntegerArgumentType.integer(0, MAX_CORRUPTION_PERCENT))
                                 .executes(c -> corruption(c.getSource(), IntegerArgumentType.getInteger(c, "percent")))))
@@ -101,6 +104,25 @@ final class VrilCommands {
         VrilEvents.updateCorruptionEffect(player, data);
         Spells.sync(player);
         source.sendSuccess(() -> Component.translatable("commands.agartha.vril.corruption", percent), true);
+        return 1;
+    }
+
+    private static int max(CommandSourceStack source, int value) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData data = Spells.data(player);
+        int[] state=VrilBalance.maxVrilDebugState(value);
+        if(state[0]>0 || state[1]>0) {
+            int attunement=state[0];
+            int widenings=state[1];
+            data.setAttunement(attunement);
+            data.setWidenings(widenings);
+        } else {
+            data.setAttunement(0);
+            data.setWidenings(0);
+        }
+        data.setVril(value);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.max", value), true);
         return 1;
     }
 

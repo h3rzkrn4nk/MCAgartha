@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     private static final int RING_RADIUS = 7;
     /** Blocks east of the node centre where the ring's Wayshrine stands. */
-    static final int SHRINE_OFFSET = 3;
+    public static final int SHRINE_OFFSET = 3;
 
     public LeylineFeature() { super(NoneFeatureConfiguration.CODEC); }
 

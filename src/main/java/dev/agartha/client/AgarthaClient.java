@@ -40,12 +40,15 @@ public class AgarthaClient {
         modBus.addListener(AgarthaSkyboxRenderer::registerEffects);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerShaders);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
+        modBus.addListener(dev.agartha.client.sky.AstralSkyRenderer::registerEffects);
+        modBus.addListener(dev.agartha.client.dream.DreamFireParticle::register);
         modBus.addListener(CrossingParticleProvider::register);
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(LacedLeafTints::registerItems);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
+        dev.agartha.client.dream.DreamClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
@@ -55,6 +58,11 @@ public class AgarthaClient {
                     dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
                             .forEach(net.minecraft.client.renderer.Sheets::addWoodType);
                     AgarthaItemProperties.register();
+                    // 1.21.1: the dream fire reuses vanilla fire models, which carry no render_type;
+                    // only vanilla's own fire block is registered as cutout.
+                    net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                            dev.agartha.registry.AgarthaBlocks.DREAM_FIRE.get(),
+                            net.minecraft.client.renderer.RenderType.cutout());
                 }));
         modBus.addListener(AgarthaChestItemRenderer::register);
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers.class, VaelWingsLayer::addLayers);

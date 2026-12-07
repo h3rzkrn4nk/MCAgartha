@@ -22,6 +22,8 @@ public final class AgarthaParticles {
             PARTICLES.register("ash", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER =
             PARTICLES.register("ember", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DREAM_FIRE =
+            PARTICLES.register("dream_fire", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VRIL_RAIN =
             PARTICLES.register("vril_rain", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VRIL_SPLASH =

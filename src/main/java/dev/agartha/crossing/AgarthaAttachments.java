@@ -28,6 +28,10 @@ public final class AgarthaAttachments {
                             .serialize(com.mojang.serialization.Codec.STRING, s -> !s.isEmpty())
                             .copyOnDeath().build());
 
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.boss.DreamProgress>> DREAM =
+            ATTACHMENTS.register("dream", () -> AttachmentType.serializable(dev.agartha.boss.DreamProgress::new)
+                    .copyOnDeath().build());
+
     private AgarthaAttachments() {
     }
 }

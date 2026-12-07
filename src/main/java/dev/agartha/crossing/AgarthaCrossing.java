@@ -30,6 +30,7 @@ import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,6 +43,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
@@ -95,6 +97,82 @@ public final class AgarthaCrossing {
         NeoForge.EVENT_BUS.addListener(AgarthaCrossing::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(AgarthaCrossing::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(AgarthaCrossing::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(AgarthaCrossing::onEntityTick);
+    }
+
+    /** Items falling through a Maw, held in place while their destination loads. */
+    private static final Set<UUID> FALLING_ITEMS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Items dropped into a Maw fall through it like a player and land on the opposite return
+     *  platform: the Agartha hub Maw from the Overworld, the thrower's own Maw on the way back. */
+    private static void onEntityTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ItemEntity item) || item.isRemoved()
+                || !(item.level() instanceof ServerLevel level) || FALLING_ITEMS.contains(item.getUUID())) {
+            return;
+        }
+        boolean overworld = level.dimension().equals(Level.OVERWORLD);
+        if (!overworld && !level.dimension().equals(AGARTHA_LEVEL)) {
+            return;
+        }
+        double minY = level.getMinBuildHeight();
+        if (item.getY() > minY + MAW_CROSSING_START || item.getY() < minY - 32) {
+            return;
+        }
+        if (item.isNoGravity() && isSeamOpening(level, item.blockPosition())) {
+            // Held when the server stopped mid-transfer: let it fall again.
+            item.setNoGravity(false);
+            return;
+        }
+        if (item.onGround() || item.getDeltaMovement().y >= 0.0 || !isSeamOpening(level, item.blockPosition())) {
+            return;
+        }
+        ServerLevel target = level.getServer().getLevel(overworld ? AGARTHA_LEVEL : Level.OVERWORLD);
+        if (target == null) {
+            return;
+        }
+        BlockPos returnPoint = overworld ? null : itemReturnPoint(item, target);
+        BlockPos region;
+        try {
+            region = overworld ? findAgarthaMaw(target) : returnPoint != null ? returnPoint
+                    : ((PrimaryLevelData) target.getServer().getWorldData()).getSpawnPos();
+        } catch (RuntimeException error) {
+            Agartha.LOGGER.error("Failed to find the Maw destination of a falling item", error);
+            return;
+        }
+        UUID id = item.getUUID();
+        FALLING_ITEMS.add(id);
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        WorldgenWarmup.warmRegion(target, region, WARMUP_RADIUS, "maw_item_region")
+                .whenComplete((ignored, error) -> target.getServer().execute(() -> {
+                    FALLING_ITEMS.remove(id);
+                    if (item.isRemoved()) return;
+                    item.setNoGravity(false);
+                    if (error != null) return;
+                    try {
+                        BlockPos landing = overworld ? prepareAgarthaMaw(target)
+                                : returnPoint != null
+                                        ? PolarMawFeature.ensureReturnPlatform(target, returnPoint.getX(), returnPoint.getZ())
+                                                .orElseGet(() -> findSafeSurface(target, returnPoint))
+                                        : findSafeSurface(target, region);
+                        if (landing == null) return;
+                        item.setDeltaMovement(Vec3.ZERO);
+                        item.resetFallDistance();
+                        item.teleportTo(target, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
+                                Set.of(), item.getYRot(), 0.0F);
+                    } catch (RuntimeException failure) {
+                        Agartha.LOGGER.error("Failed to move an item through the Maw", failure);
+                    }
+                }));
+    }
+
+    /** The Overworld Maw of an item's thrower, if they came down through one. */
+    private static BlockPos itemReturnPoint(ItemEntity item, ServerLevel overworld) {
+        if (!(item.getOwner() instanceof ServerPlayer thrower)) return null;
+        CrossingAttachment data = thrower.getExistingData(AgarthaAttachments.CROSSING).orElse(null);
+        if (data == null || !data.hasReturnPoint() || !data.returnToMawPlatform()
+                || overworld != resolveReturnLevel(thrower, data)) return null;
+        return BlockPos.containing(data.returnX(), data.returnY(), data.returnZ());
     }
 
     private static void sendCancel(ServerPlayer player, CrossingAttachment data) {

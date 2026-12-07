@@ -57,6 +57,7 @@ public final class VrilEvents {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) return;
+        if (dev.agartha.boss.DreamEncounterManager.inDream(player)) return;
         VrilData data = Spells.data(player);
         if (data.meditating()) tickMeditation(player, data);
         if (player.tickCount % INTERVAL != 0) return;

@@ -28,4 +28,14 @@ class DataLayoutTest {
             assertEquals(List.of(), legacy);
         }
     }
+
+    @Test void returnPlatformPadsDropNothingSinceTheyRespawn() throws java.io.IOException {
+        var loot=com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of(
+                System.getProperty("agartha.resources","src/main/resources"),"data/agartha/loot_table/blocks/seam_ring_rim.json"))).getAsJsonObject();
+        var pool=loot.getAsJsonArray("pools").get(0).getAsJsonObject();
+        var condition=pool.getAsJsonArray("conditions").get(0).getAsJsonObject();
+        org.junit.jupiter.api.Assertions.assertEquals("minecraft:block_state_property",condition.get("condition").getAsString());
+        org.junit.jupiter.api.Assertions.assertEquals("false",condition.getAsJsonObject("properties").get("is_pad").getAsString(),
+                "only a rim the player placed drops itself; the return platform pad is rebuilt and drops nothing");
+    }
 }

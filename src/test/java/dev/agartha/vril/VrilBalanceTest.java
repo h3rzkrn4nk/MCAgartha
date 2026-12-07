@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,6 +14,19 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class VrilBalanceTest {
+    @Test void vrilDebugCommandStateMatchesTheRequestedMax() {
+        assertArrayEquals(new int[]{0,0},VrilBalance.maxVrilDebugState(50));
+        assertArrayEquals(new int[]{50,0},VrilBalance.maxVrilDebugState(55));
+        assertArrayEquals(new int[]{0,1},VrilBalance.maxVrilDebugState(60));
+        assertArrayEquals(new int[]{90,1},VrilBalance.maxVrilDebugState(69));
+        assertArrayEquals(new int[]{0,5},VrilBalance.maxVrilDebugState(100));
+    }
+
+    @Test void tierUpGrants30VrilAndWideningStaysSeparate() {
+        assertEquals(3,VrilBalance.LEVEL_UP_FREE_WIDENINGS);
+        assertEquals(30,VrilBalance.VRIL_PER_WIDENING*VrilBalance.LEVEL_UP_FREE_WIDENINGS);
+    }
+
     @Test void capacityGrowsWithAttunementWithoutACap() {
         assertEquals(50F, VrilBalance.maxVril(0));
         assertEquals(50.1F, VrilBalance.maxVril(1));

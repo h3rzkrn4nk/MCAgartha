@@ -62,7 +62,7 @@ public final class Dialogues {
             close(player);
             return;
         }
-        for (DialogueAction action : node.actions()) action.run(player);
+        for (DialogueAction action : node.actions()) action.run(player, npc);
         List<Integer> shown = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
         for (int i = 0; i < node.choices().size() && shown.size() < Dialogue.Node.MAX_CHOICES; i++) {
@@ -105,12 +105,21 @@ public final class Dialogues {
             show(player, npc, profile.get(), dialogue.get(), session.dialogue, session.node);
             return;
         }
-        for (DialogueAction action : choice.actions()) action.run(player);
+        // Asking about something else lowers the arm (unless the new answer points again). A
+        // closing choice such as "Farewell" leaves it up, to linger after the dialogue ends.
+        if (choice.next().isPresent()) npc.stopPointing();
+        for (DialogueAction action : choice.actions()) action.run(player, npc);
         if (choice.next().isPresent()) {
             show(player, npc, profile.get(), dialogue.get(), session.dialogue, choice.next().get());
         } else {
             close(player);
         }
+    }
+
+    /** Whether a player is still in conversation with {@code npc}. */
+    static boolean inConversation(VaelNpc npc) {
+        for (Session session : SESSIONS.values()) if (session.npcId == npc.getId()) return true;
+        return false;
     }
 
     private static void close(ServerPlayer player) {

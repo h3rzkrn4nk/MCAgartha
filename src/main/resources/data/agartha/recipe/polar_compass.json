@@ -5,17 +5,14 @@
     "C": {
       "item": "minecraft:compass"
     },
-    "P": {
-      "item": "minecraft:packed_ice"
-    },
     "S": {
       "item": "minecraft:snowball"
     }
   },
   "pattern": [
-    "SPS",
-    "PCP",
-    "SPS"
+    "SSS",
+    "SCS",
+    "SSS"
   ],
   "result": {
     "id": "agartha:polar_compass"

@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle 9.1+, ModDevGradle. Singleplayer first.
 
-**Alpha 0.2.2 for Minecraft 1.21.1 is the first backport build of Agartha.** It ports the Alpha 0.2.2 development content from `alpha` commit `3b65bae`. Read the [1.21.1 release notes](docs/releases/Release%20Notes%200.2.2%20-%201.21.1.md) for content, compatibility changes and known limitations.
+**Alpha 1.1.0.1 for Minecraft 1.21.1 is the second backport build of Agartha.** It ports the 1.1.0.0-alpha content from `main` (the dream trials and the Guardian of the Threshold prototype, on top of Alpha 0.2.2), with playtest fixes. Read the [1.21.1 release notes](docs/releases/Release%20Notes%201.1.0.1%20-%201.21.1.md) for content, compatibility changes and known limitations.
 
 Development prioritizes **Minecraft 26.1.2**. Backports will release only at larger milestones, with approximately **1–2 builds per major release phase** (Alpha, Beta, the 1.0 release, and similar milestones). Expect backports to lag behind ongoing development; this is a milestone release schedule, not a build-for-build update schedule.
 
@@ -23,7 +23,7 @@ Automated testing has been performed for this backport, and core mechanics have 
 | `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
 | `build` | Jar named `agartha-1.21.1-<version>.jar` |
 
-Current version: **Alpha 0.2.2 dev** (`alpha-0.2.2-dev`), a development build on the `1.21.1-port` branch, not yet released. Latest pre-release: **Alpha 0.2.1 dev** (`alpha-0.2.1-dev`, GitHub only; [release notes](docs/releases/Release%20Notes%200.2.1.md)). Latest public release: **Pre-Alpha 0.1.3** (`0.1.3.0-pre-alpha`). See the [changelog](CHANGELOG.md).
+Current version: **1.1.0.1-alpha** backported to Minecraft 1.21.1 on the `1.21.1-port` branch: the GitHub development build **1.1.0.1-alpha-d** and the Modrinth/CurseForge pre-release snapshot **1.1.0.1-alpha-prs** (`1.1.0.1-alpha-p` in private builds). On Minecraft 26.1.2 the same content is published as the GitHub development build **1.1.0.0-alpha-d** and the Modrinth/CurseForge pre-release snapshot **1.1.0.0-alpha-prs**. The previous 1.21.1 backport was **Alpha 0.2.2** (`alpha-0.2.2-dev`). Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -46,10 +46,13 @@ Current implementation:
 - Vril magic prototype (since the alpha-0.2.1-dev pre-release, being playtested): a Spiritwood Staff and a glyph
   wheel (`C`), eight glyphs, the Keeper and Hollow Paths, attunement, the Kindling ritual at leyline-node
   Wayshrines, shrine meditation, Vril crystals, and the first corruption stage. See the [design document](docs/general/Agartha%20Design%20Document.md#6-vril-magic)
-  and the [magic system guide](docs/general/Vril%20Magic%20System.md).
+  and the [magic system guide](docs/magic/Vril%20Magic%20System.md).
 - Content prototype (alpha-0.2.2-dev, being playtested): chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff and the Vril Steed.
+- Unreleased [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md): sleep-triggered
+  Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold. Functional core
+  mechanics with **placeholder arenas/assets**; in-game acceptance remains pending.
 
 Current limitations:
 
@@ -98,10 +101,34 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 ## Version numbering
 
 - Minecraft 26.1.2 is the primary development target; this branch is the Minecraft 1.21.1 backport.
-- Backports release only at larger milestones: approximately 1–2 builds per major release phase, such as Alpha, Beta and 1.0.
-- Pre-1.0 releases use `0.x.y` (with an optional fourth build number, as in `0.1.3.0`); jar filenames include the Minecraft version.
-- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype (this development repo versions the `alpha` branch as 0.2.x from phase 4; the public Alpha release follows phase 5); Beta spans magic completion through narrative completion; 1.0 follows release polish.
+- Backports release only at larger milestones: approximately 1–2 builds per major release phase, such as Alpha, Beta and full release. Backports may lag behind the current development branch.
+- Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
+- Alpha builds use `1.x.y.z-alpha-<channel>`; the current build is `1.1.0.0-alpha` (`-p` private, `-d` on GitHub, `-prs` on Modrinth and CurseForge). The stable Alpha release will ship with a bumped patch number.
+- Public pre-release snapshots use `-prs`, for example `1.1.0.0-alpha-prs`.
+- General-purpose snapshots use `-s`, for example `1.1.0.0-alpha-s`.
+- Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
+- Full development starts at `3.0.0.1-full-d`; the first full release is `3.0.0.0-full-r`.
+- Channels: `p` for private builds, `d` for public GitHub development, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
+- `p` builds remain private; `d` builds go to public GitHub only; `prs` and `r` go to public GitHub for source/release plus Modrinth/CurseForge; `s` builds are general public or private snapshots and may be distributed when appropriate.
+- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype and ends after its release gates; Beta spans magic completion through narrative completion; full release follows final polish.
+- Jar filenames include the Minecraft version and complete build identifier.
+- The new scheme started on 2026-12-06 with private build `1.0.0.1`. Earlier `alpha-0.2.x-dev` releases keep their names.
+- `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins.
+- Public builds may skip build numbers that stayed private. A snapshot freezes one private source state and records its commit or build identifier in its release notes or jar metadata.
 - Later Minecraft releases use `port/<mc-version>` branches.
+
+### Commit tagging
+
+Run `tools/tag_version.sh` after a committed build bump. It creates:
+
+- An exact annotated build tag containing the entire version, such as `v1.1.0.0-alpha-p`.
+
+The exact tag is immutable and can point to only one commit. Optional `--push` pushes the exact tag to `origin`; use `--remote <name>` to select another remote.
+
+```bash
+./tools/tag_version.sh
+./tools/tag_version.sh --push
+```
 
 ## Explore Agartha
 
@@ -172,15 +199,15 @@ The benchmark history records full acceptance runs for releases and development 
 
 ### Benchmark snapshot
 
-Pre-Alpha 0.1.3 generated a median of **38.95 chunks/s** across 15 Agartha runs, up **9.5%** from 35.57 chunks/s on the preceding build. That is **92.2%** of the **42.24 chunks/s** vanilla Minecraft 26.1.2 baseline recorded in the five-pass suite. All 15 Agartha runs completed without warmup or measured chunk failures.
+Alpha 1.1.0.0 generated a median of **43.58 chunks/s** across 15 Agartha runs, **103.1%** of the **42.27 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same five-pass suite. All 30 runs completed without warmup or measured chunk failures.
 
-| Seed (five runs each) | Agartha median chunks/s | Recorded vanilla median chunks/s | Agartha / vanilla |
+| Seed (five runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 37.19 | 39.95 | 93.1% |
-| `24680` | 43.83 | 47.39 | 92.5% |
-| `37015` | 38.95 | 41.81 | 93.2% |
+| `12345` | 41.84 | 40.14 | 104.2% |
+| `24680` | 47.12 | 47.65 | 98.9% |
+| `37015` | 43.58 | 42.27 | 103.1% |
 
-Noise had the highest generation-stage p95 at **15.23 ms**, below the 20 ms limit. Median per-run chunk p95 was **41.82 ms** for Agartha and **46.53 ms** for the recorded vanilla baseline. Median sampled heap peaks were **3.84 GB** and **3.12 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+Noise had the highest generation-stage p95 at **14.39 ms**, below the 20 ms limit. Median per-run chunk p95 was **39.00 ms** for Agartha and **46.82 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.13 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-1100-alpha-p)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -222,6 +249,8 @@ Tested with Complementary Reimagined. Glowing ores and waving textures work. The
 
 The fog of the Dreaming Deep, Dreaming Expanse, Azure Caverns, Mistwood and Foggy Hills reaches shader packs in each biome's own colour and distance, also with Distant Horizons. Packs that fade fog through the Darkness effect show it as a fade to black rather than the biome colour.
 
+The Astral realm of the dream trials keeps its own dark End sky (black in the Guardian fight) instead of the pack's End sky, and each trial's fog reaches the pack at about its own distance and colour. In the Mirror trial the pack's bright End lighting is dimmed before the first mirror.
+
 In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up to a little above eye level), with or without a shader pack; the Biome Fog setting turns it off.
 
 ### Worldgen screenshots
@@ -250,7 +279,7 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 ## Load a packaged test build
 1. Build with Java 21: `./gradlew build`.
 2. Create a separate Minecraft 1.21.1 instance with NeoForge 21.1.268, and configure its launcher to use Java 21.
-3. Copy `build/libs/agartha-1.21.1-alpha-0.2.2-dev.jar` into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
+3. Copy `build/libs/agartha-1.21.1-1.1.0.1-alpha-p.jar` (the name follows `release_channel` in `gradle.properties`) into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
 4. Install [GeckoLib 4.9.6 for NeoForge 1.21.1](https://modrinth.com/mod/geckolib/version/k7D9pAsm) in the same `mods` folder. The Fabric build is not compatible.
 5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
 
@@ -268,9 +297,9 @@ No LOD mod compatibility is confirmed for this backport build.
 
 
 ## Branches
-`main` and `alpha` target Minecraft 26.1.2, which remains the development priority. `alpha` holds the Alpha magic and content prototypes on top of `main`; its development builds are published only as GitHub pre-releases (first: `alpha-0.2.1-dev`).
+`main` targets Minecraft 26.1.2, which remains the development priority.
 
-`1.21.1-port` holds the first backport, Alpha 0.2.2 for Minecraft 1.21.1. Backports will receive milestone builds only, approximately 1–2 per major release phase (Alpha, Beta, 1.0, etc.). Later Minecraft ports use `port/<mc version>` branches.
+`1.21.1-port` holds the Minecraft 1.21.1 backport, currently 1.1.0.1-alpha (first backport: Alpha 0.2.2). It merges `main` and converts the result with `tools/port_to_1_21_1.py`. Backports receive milestone builds only, approximately 1–2 per major release phase (Alpha, Beta, full release). Later Minecraft ports use `port/<mc version>` branches.
 
 ## Contributing
 

@@ -55,6 +55,7 @@ public class Agartha {
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
         modBus.addListener(dev.agartha.npc.NpcRegistries::register);
         dev.agartha.vril.VrilEvents.register();
+        dev.agartha.boss.DreamEncounterManager.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
         AgarthaWorldgenFeatures.FEATURES.register(modBus);
@@ -70,7 +71,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
-        NeoForge.EVENT_BUS.addListener(Agartha::onSleep);
+        NeoForge.EVENT_BUS.addListener(Agartha::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
         dev.agartha.effect.HealingWater.register();
@@ -98,16 +99,14 @@ public class Agartha {
     }
 
     /**
-     * Beds in Agartha set the spawn point but never let a player sleep (26.1: bed_rule
-     * can_set_spawn always, can_sleep never). Vanilla has already set the spawn point by the
-     * time this fires, so only the sleep itself is refused, with vanilla's "no_sleep" message.
+     * 1.21.1: Agartha reads the overworld clock through derived level data, which ignores
+     * setDayTime, so sleeping through the night there never ended it: every later sleep was the
+     * same night, with no new dream roll. On 26.1 the shared world clock advances instead.
      */
-    private static void onSleep(net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent event) {
-        if (!event.getLevel().dimension().equals(AGARTHA_LEVEL)) return;
-        var problem = event.getProblem();
-        if (problem == null || problem == net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_SAFE) {
-            event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
-        }
+    private static void onSleepFinished(net.neoforged.neoforge.event.level.SleepFinishedTimeEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !level.dimension().location().equals(ResourceLocation.fromNamespaceAndPath(MOD_ID, "agartha"))) return;
+        level.getServer().overworld().setDayTime(event.getNewTime());
     }
 
     private static void onMonsterSpawn(FinalizeSpawnEvent event) {

@@ -166,12 +166,14 @@ public final class Spells {
         }
         if (!cast(player, ids)) return false;
         player.swing(hand, true);
-        player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, LivingEntity.getSlotForHand(hand));
+        if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
+            player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, LivingEntity.getSlotForHand(hand));
         return true;
     }
 
     /** Casts {@code ids} (a spell the player knows) with a focus. Returns whether it went off. */
     private static boolean cast(ServerPlayer player, List<ResourceLocation> ids) {
+        if (!dev.agartha.boss.DreamEncounterManager.canCastSpell(player, ids)) return false;
         ServerLevel level = player.serverLevel();
         VrilData data = data(player);
         long now = level.getGameTime();
@@ -197,7 +199,7 @@ public final class Spells {
             }
         }
         // Glyphs that want a strong field (Power) still work outside one, at a higher cost.
-        boolean free = player.getAbilities().instabuild;
+        boolean free = player.getAbilities().instabuild || dev.agartha.boss.DreamEncounterManager.inDream(player);
         float cost = SpellGrammar.cost(spell, VrilField.strength(level, player.blockPosition()));
         // Short of Vril, the spell draws the rest from the caster's own self: each missing point
         // becomes corruption, and what corruption can no longer hold (at its cap) is paid in health.
@@ -429,6 +431,7 @@ public final class Spells {
             player.giveExperienceLevels(-levels);
         }
         data.setTier(path, next);
+        data.setWidenings(data.widenings() + VrilBalance.LEVEL_UP_FREE_WIDENINGS);
         player.sendSystemMessage(Component.translatable("message.agartha.path.tier." + path.getSerializedName(), next));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
                 0.8F, 1.1F);

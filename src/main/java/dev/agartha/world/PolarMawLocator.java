@@ -98,7 +98,7 @@ public final class PolarMawLocator {
         long seed = level.getSeed();
         int rate = chance(level);
         // Earlier placement rates: Maws already generated in older worlds are still found.
-        int[] previousRates = level.dimension().equals(AGARTHA) ? new int[] {1600, 400, 356} : new int[] {1440, 360, 320};
+        int[] previousRates = level.dimension().equals(AGARTHA) ? new int[] {1400, 350, 312} : new int[] {1260, 315, 280};
         int originX = from.getX() >> 4, originZ = from.getZ() >> 4;
         BlockPos best = null;
         long bestDistance = Long.MAX_VALUE, nearestUnknown = Long.MAX_VALUE;

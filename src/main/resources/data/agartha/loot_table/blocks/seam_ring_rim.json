@@ -1,1 +1,1 @@
-{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"agartha:seam_ring_rim"}]}]}
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"agartha:seam_ring_rim"}],"conditions":[{"condition":"minecraft:block_state_property","block":"agartha:seam_ring_rim","properties":{"is_pad":"false"}}]}]}

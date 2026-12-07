@@ -71,7 +71,7 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
     /** The same, drawn at the far plane against a depth test of EQUAL, with optional LOD
      *  depth masks (shaders/core/sky_after_shaders). */
     private static ShaderInstance afterShadersShader;
-    private static PendingSky pendingSky;
+    private static AfterShadersSky pendingSky;
 
     private static VertexBuffer domeBuffer;
     /** The shore dome with vertex alpha fading out toward the zenith, and the cap drawn
@@ -167,8 +167,8 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         Frame frame = new Frame(camera.getPosition(), camera.getBlockPosition(), new Matrix4f(modelViewMatrix),
             new Matrix4f(projectionMatrix), level.getGameTime(), level.getDayTime());
         if (IrisSkyPipelines.shaderPackInUse()) {
-            if (camera.getFluidInCamera() == FogType.NONE && afterShadersShader != null) {
-                pendingSky = new PendingSky(this, frame);
+            if (camera.getFluidInCamera() == FogType.NONE) {
+                queueAfterShaders((shader, depth) -> drawSky(frame, shader, depth));
             }
         } else {
             drawSky(frame, skyShader, null);
@@ -183,7 +183,7 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
     }
 
     public static void renderAfterShaders(Object irisPipeline) {
-        PendingSky pending = pendingSky;
+        AfterShadersSky pending = pendingSky;
         clearPendingSky();
         if (pending == null || afterShadersShader == null) {
             return;
@@ -194,18 +194,28 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         depth.bind(afterShadersShader);
         RenderSystem.depthFunc(GL11.GL_EQUAL);
         try {
-            pending.renderer.drawSky(pending.frame, afterShadersShader, depth);
+            pending.draw(afterShadersShader, depth);
         } finally {
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
         }
     }
 
+    /**
+     * Queues a sky to be drawn over the shader pack's finished frame, on the pixels where no
+     * terrain was drawn: packs build their own sky in composite passes and would replace ours.
+     */
+    static void queueAfterShaders(AfterShadersSky draw) {
+        if (afterShadersShader != null) pendingSky = draw;
+    }
+
+    @FunctionalInterface
+    interface AfterShadersSky {
+        void draw(ShaderInstance shader, IrisSkyDepth depth);
+    }
+
     /** What one frame's sky needs, captured when the level asks for it. */
     private record Frame(Vec3 cameraPos, BlockPos cameraBlock, Matrix4f modelView, Matrix4f projection,
                          long gameTime, long dayTime) {
-    }
-
-    private record PendingSky(AgarthaSkyboxRenderer renderer, Frame frame) {
     }
 
     // ------------------------------------------------------------------ drawing

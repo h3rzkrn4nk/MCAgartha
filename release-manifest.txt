@@ -1,0 +1,8 @@
+version=1.1.0.1-alpha-d
+minecraft=1.21.1
+stage=alpha
+channel=d
+jar=agartha-1.21.1-1.1.0.1-alpha-d.jar
+jar_sha256=60524bc966027e31c6afac62c12a9cf8afffbde6a603619834da089640b01a76
+private_commit=e536af9fcb6dd8d21b8e7870ca84a45ba20cf09e
+private_branch=1.21.1-port

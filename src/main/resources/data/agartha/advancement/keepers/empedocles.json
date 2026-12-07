@@ -1,0 +1,27 @@
+{
+  "parent": "agartha:keepers/guardian_fire",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.empedocles.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.empedocles.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "guardian_trial",
+        "value": 3
+      }
+    }
+  }
+}
