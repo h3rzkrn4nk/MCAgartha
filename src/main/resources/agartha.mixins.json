@@ -29,6 +29,7 @@
     "client.SeamPortalLevelEndMixin",
     "client.WaterDreamFluidHeightMixin",
     "client.GuardianDarkLightmapMixin",
+    "client.ShadowsightLightmapMixin",
     "client.GuardianBrightParticlesMixin",
     "client.GuardianShortParticlesMixin",
     "client.SodiumWaterDreamFluidHeightMixin"

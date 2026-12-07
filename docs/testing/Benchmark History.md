@@ -29,6 +29,7 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.3 worldgen optimization | 2026-12-04 | 15 Agartha, 15 prior vanilla | 42.24 | 38.95 | 0.922 | 41.82 | 3.84 GB | Above thresholds using prior baseline | Reuse climate samples by column, skip dry sections in fluid activation and skip distant leyline checks. [Details](#pre-alpha-013-worldgen-optimization) |
 | Alpha 0.2.1 development build | 2026-12-04 | 6 (3 seeds × 2) | 45.06 | 43.01 | 0.954 | 38.92 | 3.78 GB | Passed | Wayshrines and cleared terraces at leyline nodes, with sparser vegetation just outside leylines. [Details](#alpha-021-development-build) |
 | Alpha 1.1.0.0-alpha-p | 2026-12-07 | 15 (3 seeds × 5) | 42.27 | 43.58 | 1.031 | 39.00 | 3.78 GB | Passed | Content prototype structures, the Guardian dreams and their Astral dimension, and the boss-fight work since 0.2.1. The dreams generate on demand in their own dimension, so the overworld workload is unchanged in kind. Agartha throughput rose 1.3% against the 0.2.1 two-pass run. [Details](#alpha-1100-alpha-p) |
+| Beta 2.0.4.0-beta-p (quick test) | 2026-12-07 | 6 (3 seeds × 2) | 42.06 | 40.55 | 0.964 | 41.6 | 3.78 GB | Passed | Quick two-pass test after minor biome worldgen edits, not a full acceptance run: flatter terrain with gentler slopes (flat land about 31% → 41%), smaller Ominous Woods, Sunscorch Scrub and Hot Springs, larger Verdant Canopy and Plains. Evidence `benchmark_20261207T174728Z_450313` (run on the changes later committed as `bb78fb38`). |
 
 ### Pre-Alpha 0.1.0 release build
 

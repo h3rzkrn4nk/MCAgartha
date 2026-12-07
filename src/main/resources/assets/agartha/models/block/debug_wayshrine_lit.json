@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/debug_wayshrine_top_lit",
+    "side": "agartha:block/debug_wayshrine_side_lit"
+  }
+}

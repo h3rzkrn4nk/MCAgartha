@@ -1,0 +1,16 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 2,
+  "cost": 18,
+  "magnitude": 6,
+  "corruption": 0.02,
+  "cooldown": 400,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:rune"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_silence"
+}

@@ -18,7 +18,12 @@ import net.minecraft.resources.Identifier;
  * @param ritualProgress the running Kindling's progress, 0..1; 0 when none runs
  * @param meditationCooldown ticks until this player may meditate again
  * @param meditationTicks ticks this player has meditated here so far; -1 when not meditating here
- * @param kindlingsLeft how many more times this shrine can ever be kindled
+ * @param kindlingsLeft how many more times this shrine can ever be kindled; -1 while its limit is
+ *                      not yet rolled (it is rolled at its first Kindling, once per offered item);
+ *                      {@link #UNLIMITED} for the creative-only Debug Wayshrine
+ * @param tierGates which high tiers the player has unlocked: bit 0 tier 4 (the Guardian beaten),
+ *                  bit {@code 1 + path ordinal} tier 5 for that Path (the faction choice)
+ * @param offeringCount how many items lie in the bowl
  */
 public record WayshrineStatusPayload(
         BlockPos pos,
@@ -39,8 +44,20 @@ public record WayshrineStatusPayload(
         boolean fieldOk,
         int meditationCooldown,
         int meditationTicks,
-        int kindlingsLeft
+        int kindlingsLeft,
+        int tierGates,
+        int offeringCount
 ) implements CustomPacketPayload {
+    /** {@link #kindlingsLeft} of a shrine that never runs out (the most the stream carries). */
+    public static final int UNLIMITED = 63;
+
+    public boolean guardianTierOpen() {
+        return (tierGates & 1) != 0;
+    }
+
+    public boolean factionTierOpen(dev.agartha.vril.VrilPath path) {
+        return (tierGates & (1 << (1 + path.ordinal()))) != 0;
+    }
     public static final Type<WayshrineStatusPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_status"));
 
@@ -49,7 +66,7 @@ public record WayshrineStatusPayload(
 
     public static WayshrineStatusPayload gone(BlockPos pos) {
         return new WayshrineStatusPayload(pos, false, false, false, false, false, false, 0F, 0, 0, 0, 0, 0F,
-                List.of(), false, false, 0, -1, 0);
+                List.of(), false, false, 0, -1, 0, 0, 0);
     }
 
     private static void encode(FriendlyByteBuf buf, WayshrineStatusPayload p) {
@@ -67,7 +84,9 @@ public record WayshrineStatusPayload(
         p.offeringItems.forEach(buf::writeIdentifier);
         buf.writeVarInt(p.meditationCooldown);
         buf.writeVarInt(p.meditationTicks + 1);
-        buf.writeVarInt(p.kindlingsLeft);
+        buf.writeVarInt(p.kindlingsLeft + 1);
+        buf.writeVarInt(p.tierGates);
+        buf.writeVarInt(p.offeringCount);
     }
 
     private static WayshrineStatusPayload decode(FriendlyByteBuf buf) {
@@ -77,16 +96,19 @@ public record WayshrineStatusPayload(
         int candles = buf.readVarInt(), candlesNeeded = buf.readVarInt();
         int crystals = buf.readVarInt(), crystalsNeeded = buf.readVarInt();
         float vrilCost = buf.readFloat();
-        int offeringCount = Math.min(buf.readVarInt(), 8);
-        List<Identifier> offeringItems = new java.util.ArrayList<>(offeringCount);
-        for (int i = 0; i < offeringCount; i++) offeringItems.add(buf.readIdentifier());
+        int itemCount = Math.min(buf.readVarInt(), 8);
+        List<Identifier> offeringItems = new java.util.ArrayList<>(itemCount);
+        for (int i = 0; i < itemCount; i++) offeringItems.add(buf.readIdentifier());
         int cooldown = buf.readVarInt();
         int meditationTicks = buf.readVarInt() - 1;
-        int kindlingsLeft = Math.min(buf.readVarInt(), 64);
+        int kindlingsLeft = Math.min(buf.readVarInt(), 64) - 1;
+        int tierGates = buf.readVarInt();
+        int offeringCount = Math.min(buf.readVarInt(), 64);
         return new WayshrineStatusPayload(pos, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
                 (flags & 8) != 0, (flags & 16) != 0, (flags & 32) != 0, ritualProgress,
                 Math.min(candles, 64), Math.min(candlesNeeded, 64), Math.min(crystals, 64), Math.min(crystalsNeeded, 64),
-                vrilCost, List.copyOf(offeringItems), (flags & 64) != 0, (flags & 128) != 0, cooldown, meditationTicks, kindlingsLeft);
+                vrilCost, List.copyOf(offeringItems), (flags & 64) != 0, (flags & 128) != 0, cooldown, meditationTicks, kindlingsLeft,
+                tierGates, offeringCount);
     }
 
     @Override

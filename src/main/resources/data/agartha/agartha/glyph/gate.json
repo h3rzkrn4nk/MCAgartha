@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 4,
+  "cost": 50,
+  "magnitude": 20,
+  "cooldown": 6000,
+  "forms": [
+    "agartha:touch"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_portal"
+}

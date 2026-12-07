@@ -16,7 +16,7 @@ def main():
     p.add_argument('seed',type=int);p.add_argument('biomes');p.add_argument('radius',type=int,nargs='?',default=2)
     p.add_argument('search_radius',type=int,nargs='?',default=24000)
     p.add_argument('--resources',type=Path,help='Disposable processed resource tree for controlled before/after comparisons')
-    p.add_argument('--leylines',action='store_true',help='Also survey vegetation on and off a leyline near a forested node');p.add_argument('--deepwheat',action='store_true',help='Also count natural deepwheat and grow test crops');p.add_argument('--crust',action='store_true',help='Also check the Overworld Crustglass floor and Crustglass-hole cave landings');p.add_argument('--structures',action='store_true',help='Also find, generate and check the phase 5 structures and place Elder Ilsa');p.add_argument('--skip-build',action='store_true');p.add_argument('--label',default='phases')
+    p.add_argument('--leylines',action='store_true',help='Also survey vegetation on and off a leyline near a forested node');p.add_argument('--deepwheat',action='store_true',help='Also count natural deepwheat and grow test crops');p.add_argument('--crust',action='store_true',help='Also check the Overworld Crustglass floor and Crustglass-hole cave landings');p.add_argument('--structures',action='store_true',help='Also find, generate and check the phase 5 structures and place Elder Ilsa');p.add_argument('--surface-census',action='store_true',help='Report surface biome shares and land flatness (climate only, no chunks)');p.add_argument('--census-radius',type=int,default=4096);p.add_argument('--skip-build',action='store_true');p.add_argument('--label',default='phases')
     args=p.parse_args()
     env=dict(os.environ);env.setdefault('JAVA_HOME','/home/lucas/.local/jdks/temurin-25')
     env['PATH']=env['JAVA_HOME']+'/bin:'+env['PATH']
@@ -35,6 +35,7 @@ def main():
     if args.deepwheat: flags.append('-Dagartha.validate.deepwheat=true')
     if args.crust: flags.append('-Dagartha.validate.crust=true')
     if args.structures: flags.append('-Dagartha.validate.structures=true')
+    if args.surface_census: flags += ['-Dagartha.validate.surface_census=true',f'-Dagartha.validate.census_radius={args.census_radius}']
     if args.resources:
         flags.append('-Dfml.modFolders=agartha%%'+str(ROOT/'build/classes/java/main')+':agartha%%'+str(args.resources.resolve()))
     command[split:split]=flags
@@ -47,6 +48,7 @@ def main():
     d=json.loads(report.read_text())
     if d['seed']!=args.seed:raise RuntimeError('Seed mismatch')
     print('Report:',report,flush=True)
+    if 'surface_census' in d: print(json.dumps(d['surface_census'],indent=1),flush=True)
     for name,row in d['biomes'].items():print(name,row.get('found'),row.get('position'),row.get('canopy_survey',{}),flush=True)
 
 if __name__=='__main__':main()

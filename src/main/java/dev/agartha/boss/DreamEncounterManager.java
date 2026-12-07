@@ -91,6 +91,17 @@ public final class DreamEncounterManager {
         String effect=ids.size()>1 ? ids.get(1).getPath() : "";
         return s!=null && spellAllowed(s.stage,s.state,effect);
     }
+    /** Spells in the Guardian fight cost this much more Vril than in the waking world. */
+    public static final float GUARDIAN_VRIL_COST=1.3F;
+    /**
+     * What a spell costs here, as a factor of its usual Vril: 1 outside a dream, {@link #GUARDIAN_VRIL_COST}
+     * against the Guardian, and 0 in the trials (where only Dash is allowed, and free).
+     */
+    public static float spellCostFactor(ServerPlayer p) {
+        if(!inDream(p)) return 1F;
+        Session s=SESSIONS.get(p.getUUID());
+        return s!=null && "guardian".equals(s.stage) ? GUARDIAN_VRIL_COST : 0F;
+    }
     static boolean spellAllowed(String stage,String state,String effect) {
         if(!"running".equals(state)) return false;
         if("guardian".equals(stage)) return true;
@@ -217,7 +228,7 @@ public final class DreamEncounterManager {
             long night=p.level().getOverworldClockTime()/24000;
             if(d.lastSleep==night || !eligible(p)) return;
             d.lastSleep=night;
-            if(options(p).chance && p.getRandom().nextDouble()>=dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get()) return;
+            if(options(p).chance && p.getRandom().nextDouble()>=dreamChance(p)) return;
             s=new Session(d.next(),!options(p).chance||!options(p).conditions);
             s.visualEffects=options(p).visualEffects;
             BlockPos bed=p.getSleepingPos().orElse(p.blockPosition());
@@ -263,7 +274,16 @@ public final class DreamEncounterManager {
                     if(p.isFallFlying()) p.stopFallFlying();
                     if(p.isPassenger()) p.stopRiding();
                     String result=s.trials!=null?s.trials.tick(p,s.ticks):s.fight.tick(p,s.ticks);
-                    if(!result.isEmpty()) { finish(p,result.equals("success"),result,false); break; }
+                    if(!result.isEmpty()) {
+                        boolean passed=result.equals("success");
+                        String shown=result;
+                        if(!passed && s.trials!=null) {
+                            // The player only learns that the trial failed, never which rule broke it.
+                            Agartha.LOGGER.debug("Dream trial {} failed for {}: {}",s.stage,p.getUUID(),result);
+                            shown=DreamTrials.failureText(s.stage)+(s.debug?" (Debug: "+result+")":"");
+                        }
+                        finish(p,passed,shown,false); break;
+                    }
                     if(s.trials!=null && DreamTrials.hasTimeLimit(s.stage) && s.ticks>DreamBalance.TRIAL_LIMIT) {
                         finish(p,false,"The memory faded before you passed.",false); break;
                     }
@@ -304,7 +324,10 @@ public final class DreamEncounterManager {
             if(!id.equals(FACTION_OFFERS.get(p.getUUID())) || !progress(p).victory || !progress(p).faction.isEmpty()) return;
             progress(p).faction=new String[]{"keeper","hollow","wayfarer","seeker"}[choice-2];
             FACTION_OFFERS.remove(p.getUUID()); QuestEvents.fire(p,"guardian_faction",choice-1);
-            p.sendSystemMessage(Component.literal("Your "+progress(p).faction+" tier-4 entitlement is recorded. Full tiers arrive in phase 6."));
+            p.sendSystemMessage(Component.translatable("message.agartha.faction.chosen",
+                    Component.translatable("screen.agartha.wayshrine.path."+progress(p).faction)));
+            // The faction's own glyph (Dawn, Void Collapse, Rift or Truesight) comes with the choice.
+            dev.agartha.vril.Spells.grantUnlocked(p);
             snapshot(p,NONE,"closed","guardian","",0,false); return;
         }
         Session s=SESSIONS.get(p.getUUID());
@@ -448,6 +471,12 @@ public final class DreamEncounterManager {
         if(speed!=null) { speed.removeModifier(FIRE_FATIGUE); speed.removeModifier(MIRROR_CREEP); }
     }
     static double fireFatigue(int ticks) { return .45*Math.clamp(ticks/1800.0,0,1); }
+    /** Tonight's dream chance: the configured base, raised by meditating on recent days. */
+    public static double dreamChance(ServerPlayer p) {
+        long today=p.level().getServer().overworld().getGameTime()/24000L;
+        int days=dev.agartha.vril.Spells.data(p).meditationDaysWithin(today,dev.agartha.vril.VrilBalance.DREAM_MEDITATION_WINDOW);
+        return dev.agartha.vril.VrilBalance.dreamChance(dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get(),days);
+    }
     static boolean dreamSleepDimension(ResourceKey<Level> dimension) {
         return dimension.equals(Level.OVERWORLD) || dimension.equals(AGARTHA);
     }
@@ -680,7 +709,7 @@ public final class DreamEncounterManager {
                 +"\nSaved dropped stacks: "+d.pendingDrops.size()
                 +"\nRoute: "+d.route+"; needs 140 current Vril / 30 available attunement"
                 +"\nVictory: "+d.victory+"; Core claimed: "+d.coreClaimed+"; faction: "+(d.faction.isEmpty()?"pending":d.faction)
-                +"\nRandom chance "+(o.chance?"ON ("+Math.round(dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get()*100)+"%)":"OFF (guaranteed offer)")+"; conditions "+(o.conditions?"ON":"OFF")
+                +"\nRandom chance "+(o.chance?"ON ("+Math.round(dreamChance(p)*100)+"% tonight, meditation included)":"OFF (guaranteed offer)")+"; conditions "+(o.conditions?"ON":"OFF")
                 +"; dream effects "+(o.visualEffects?"ON":"OFF")
                 +"\nSession: "+(s==null?"none":s.id+" / "+s.stage+" / "+s.state+" / debug="+s.debug+(s.fight==null?"":" / "+s.fight.phase()));
     }

@@ -23,6 +23,14 @@ public final class AgarthaCreativeTabs {
             .displayItems((parameters, output) -> {
                 AgarthaBlocks.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 AgarthaItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                // A Relic Tablet for each glyph no shrine teaches (relics, Leyline, the faction glyphs).
+                parameters.holders().lookup(dev.agartha.vril.VrilRegistries.GLYPH).ifPresent(glyphs ->
+                        glyphs.listElements()
+                                .filter(h -> h.value().learnedFrom() != dev.agartha.vril.Glyph.Source.SHRINE
+                                        && h.value().learnedFrom() != dev.agartha.vril.Glyph.Source.AWAKENING)
+                                .map(h -> h.key().identifier())
+                                .sorted()
+                                .forEach(id -> output.accept(dev.agartha.vril.RelicTabletItem.of(AgarthaMagic.RELIC_TABLET.get(), id))));
             })
             .build());
 

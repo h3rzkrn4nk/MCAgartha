@@ -47,7 +47,7 @@ public record Glyph(
     public static final Codec<Glyph> CODEC = RecordCodecBuilder.create(i -> i.group(
             Kind.CODEC.fieldOf("kind").forGetter(Glyph::kind),
             VrilPath.CODEC.optionalFieldOf("path", VrilPath.NONE).forGetter(Glyph::path),
-            Codec.intRange(0, 4).optionalFieldOf("tier", 0).forGetter(Glyph::tier),
+            Codec.intRange(0, VrilBalance.MAX_TIER).optionalFieldOf("tier", 0).forGetter(Glyph::tier),
             Codec.floatRange(0, 1000).optionalFieldOf("cost", 0F).forGetter(Glyph::cost),
             Codec.floatRange(0, 10).optionalFieldOf("cost_multiplier", 1F).forGetter(Glyph::costMultiplier),
             Codec.floatRange(0, 1000).optionalFieldOf("magnitude", 0F).forGetter(Glyph::magnitude),
@@ -64,11 +64,15 @@ public record Glyph(
     public enum Source implements StringRepresentable {
         /** On awakening any Path. */
         AWAKENING("awakening"),
-        /** At a kindled Wayshrine, at random among the unlearned glyphs of the caster's awakened
-         *  Paths (any tier; castable from {@link Glyph#tier}). Learning one puts the shrine to sleep. */
+        /** At a kindled Wayshrine, at random among the unlearned glyphs of the caster's active Paths
+         *  that their tiers already allow ({@link Glyph#tier}). Learning one puts the shrine to sleep. */
         SHRINE("shrine"),
         /** On the first visit to a leyline node. */
-        LEYLINE_NODE("leyline_node");
+        LEYLINE_NODE("leyline_node"),
+        /** From a Relic Tablet, found in ruins: one unlearned relic glyph at random. */
+        RELIC("relic"),
+        /** The faction choice after the Guardian of the Threshold: the chosen Path's tier 5 glyph. */
+        FACTION("faction");
 
         public static final Codec<Source> CODEC = StringRepresentable.fromEnum(Source::values);
 

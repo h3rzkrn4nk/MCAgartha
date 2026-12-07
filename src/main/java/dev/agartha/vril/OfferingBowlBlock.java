@@ -70,6 +70,18 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
+        // A shrine still to roll its limit takes more of the same offering: each is one more roll.
+        if (!bowl.offering().isEmpty() && !bowl.running() && ItemStack.isSameItemSameComponents(bowl.offering(), stack)
+                && bowl.offering().getCount() < bowl.capacity()) {
+            if (!level.isClientSide() && bowl.addToOffering(stack)) {
+                stack.consume(1, player);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.agartha.ritual.offering_added", bowl.offering().getCount(), bowl.capacity()));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Full or busy: let the held item act normally rather than fall through to taking the offering.
         if (!bowl.offering().isEmpty() || bowl.running()) return InteractionResult.PASS;
         if (!level.isClientSide()) {

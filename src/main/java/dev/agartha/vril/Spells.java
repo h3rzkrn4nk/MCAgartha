@@ -31,16 +31,26 @@ import org.jspecify.annotations.Nullable;
  * Server-side Vril casting (design §6, §15.6). The client only sends glyph ids
  * ({@link dev.agartha.network.PrepareSpellPayload}); everything is validated here.
  *
- * <p>Forms and effects are implemented by glyph id path: forms {@code self} and
- * {@code projectile}; effects {@code light}, {@code heal}, {@code ward}, {@code shadow} and
+ * <p>Forms and effects are implemented by glyph id path: forms {@code self},
+ * {@code projectile}, {@code touch} and {@code ring}; effects {@code light}, {@code heal}, {@code ward}, {@code shadow} and
  * {@code drain}, and the Wayfarer's {@code dash}, {@code glide}, {@code satchel} and
  * {@code steed} (Self only). A glyph registered by data without an implementation is refused,
  * never cast.
  */
 public final class Spells {
-    public static final Set<String> FORMS = Set.of("self", "projectile");
+    public static final Set<String> FORMS = Set.of("self", "projectile", "touch", "ring", "cone", "beam", "rune");
     public static final Set<String> EFFECTS = Set.of("light", "heal", "ward", "shadow", "drain",
-            "dash", "glide", "satchel", "steed");
+            "dash", "glide", "satchel", "steed",
+            // Phase 6 (GlyphEffects)
+            "restore", "grow", "barrier", "cleanse", "bless", "last_light", "dawn",
+            "devour", "fear", "silence", "blast", "hollow_step", "thrall", "void_collapse", "shadowsight",
+            "stride", "push", "waterstride", "hover", "recall", "homeward", "rift",
+            "sense", "mark", "remembrance", "reveal", "far_eye", "gate", "dispel", "truesight",
+            "edge", "frost", "ember", "tidebreath", "slumber",
+            // Every Path's damage Effect, and the Hollow's Shadowstep
+            "radiance", "windcut", "truestrike", "shadowstep");
+    /** Forms with their own Mastery perks ({@link Mastery}); the rest use the generic ranks. */
+    static final Set<String> MASTERED_FORMS = Set.of("self", "projectile", "touch", "ring");
     /** Ward reaches allies within this many blocks of a self-cast. */
     private static final double WARD_RING_RADIUS = 4.0;
 
@@ -55,7 +65,7 @@ public final class Spells {
         player.syncData(AgarthaAttachments.VRIL);
     }
 
-    private static Optional<Registry<Glyph>> glyphs(ServerLevel level) {
+    static Optional<Registry<Glyph>> glyphs(ServerLevel level) {
         return level.registryAccess().lookup(VrilRegistries.GLYPH);
     }
 
@@ -63,6 +73,17 @@ public final class Spells {
         List<SpellGrammar.Entry> entries = new ArrayList<>(ids.size());
         for (Identifier id : ids) entries.add(new SpellGrammar.Entry(id, registry.getValue(id)));
         return entries;
+    }
+
+    /** Whether every Modifier in {@code ids} (Form, Effect, then Modifiers) changes something about the spell. */
+    public static boolean modifiersApply(List<Identifier> ids) {
+        if (ids.size() < 2) return true;
+        for (int i = 2; i < ids.size(); i++) {
+            if (!GlyphEffects.modifierApplies(ids.get(0).getPath(), ids.get(1).getPath(), ids.get(i).getPath())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether Java implements this form/effect pair. */
@@ -106,12 +127,45 @@ public final class Spells {
         if (problem == SpellGrammar.Problem.NONE && !implemented(ids.get(0), ids.get(1))) {
             problem = SpellGrammar.Problem.DOES_NOT_BIND;
         }
+        if (problem == SpellGrammar.Problem.NONE && !modifiersApply(ids)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.spell.invalid.modifier_does_not_apply"));
+            return false;
+        }
+        if (problem == SpellGrammar.Problem.NONE) {
+            String refusal = refusal(data(player), entries.stream().map(SpellGrammar.Entry::glyph).toList());
+            if (refusal != null) {
+                player.sendOverlayMessage(Component.translatable(refusal));
+                return false;
+            }
+        }
         if (problem != SpellGrammar.Problem.NONE) {
             player.sendOverlayMessage(Component.translatable(
                     "message.agartha.spell.invalid." + problem.name().toLowerCase(java.util.Locale.ROOT)));
             return false;
         }
         return true;
+    }
+
+    /** Whether a learned glyph can be used now: its Path is active (quieted Paths are sealed) and
+     *  at the glyph's tier. Forms, Modifiers and Pathless Effects need any active Path. */
+    public static boolean usable(VrilData data, Glyph glyph) {
+        if (glyph.path() == VrilPath.NONE) {
+            // Pathless glyphs with a tier (Edge) need some active Path at that tier.
+            return data.active(VrilPath.NONE) && (glyph.tier() == 0
+                    || data.activePaths().stream().mapToInt(data::tier).max().orElse(0) >= glyph.tier());
+        }
+        return data.active(glyph.path()) && data.tier(glyph.path()) >= glyph.tier();
+    }
+
+    /** The message key refusing {@code spell}, or null if every glyph is usable now. */
+    static @Nullable String refusal(VrilData data, List<Glyph> spell) {
+        for (Glyph g : spell) {
+            if (g.path() != VrilPath.NONE && data.quieted(g.path())) return "message.agartha.spell.sealed";
+        }
+        for (Glyph g : spell) {
+            if (!usable(data, g)) return "message.agartha.spell.tier_locked";
+        }
+        return null;
     }
 
     /** "Self · Light · Power": the spell's glyph names. */
@@ -182,32 +236,79 @@ public final class Spells {
                 && dev.agartha.entity.VrilSteed.dismissAll(level, player) > 0) {
             return true;
         }
-        if (ids.size() >= 2 && now < data.cooldownUntil(ids.get(1))) return false;
+        // Casting Shadowstep while it lasts ends it early: no Vril, no cooldown.
+        if (ids.size() >= 2 && ids.get(1).getPath().equals("shadowstep") && ids.get(1).getNamespace().equals(dev.agartha.Agartha.MOD_ID)
+                && player.hasEffect(AgarthaMagic.SHADOWSTEP)) {
+            player.removeEffect(AgarthaMagic.SHADOWSTEP);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, player.getX(), player.getY() + 1, player.getZ(),
+                    16, 0.3, 0.5, 0.3, 0.02);
+            return true;
+        }
+        // The Hollowed burn-out: no magic at all until it passes, not even by overdrawing.
+        if (data.burntOut() && !player.getAbilities().instabuild) {
+            long left = Math.max(0L, data.burnoutUntil() - now);
+            player.sendOverlayMessage(Component.translatable("message.agartha.burnout.cast", (left + 1199) / 1200));
+            return false;
+        }
         Optional<Registry<Glyph>> registry = glyphs(level);
         if (registry.isEmpty()) return false;
         List<SpellGrammar.Entry> entries = resolve(registry.get(), ids);
+        // Dash 10 keeps a second charge: a cast on cooldown may spend it instead.
+        boolean spare = false;
+        if (ids.size() >= 2 && now < data.cooldownUntil(ids.get(1))) {
+            if (!SpellLevels.spareCharge(data, ids.get(1), now,
+                    SpellGrammar.cooldown(entries.stream().map(SpellGrammar.Entry::glyph).toList()))) {
+                return false;
+            }
+            spare = true;
+        }
         SpellGrammar.Problem problem = SpellGrammar.check(entries, data.glyphs());
         if (problem != SpellGrammar.Problem.NONE || !implemented(ids.get(0), ids.get(1))) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.unbound"));
             return false;
         }
+        if (!modifiersApply(ids)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.spell.invalid.modifier_does_not_apply"));
+            return false;
+        }
         List<Glyph> spell = entries.stream().map(SpellGrammar.Entry::glyph).toList();
-        for (Glyph g : spell) {
-            if (g.path() != VrilPath.NONE && data.tier(g.path()) < g.tier()) {
-                player.sendOverlayMessage(Component.translatable("message.agartha.spell.tier_locked"));
-                return false;
-            }
+        String refusal = refusal(data, spell);
+        if (refusal != null) {
+            player.sendOverlayMessage(Component.translatable(refusal));
+            return false;
         }
         // Glyphs that want a strong field (Power) still work outside one, at a higher cost.
-        boolean free = player.getAbilities().instabuild || dev.agartha.boss.DreamEncounterManager.inDream(player);
-        float cost = SpellGrammar.cost(spell, VrilField.strength(level, player.blockPosition()));
+        // Dream trials are free; the Guardian fight costs more than the waking world.
+        float dreamFactor = dev.agartha.boss.DreamEncounterManager.spellCostFactor(player);
+        boolean free = player.getAbilities().instabuild || dreamFactor == 0F;
+        String form = ids.get(0).getPath();
+        String effect = ids.get(1).getPath();
+        int mods = SpellCast.modsOf(ids.subList(2, ids.size()));
+        float field = VrilField.strength(level, player.blockPosition());
+        // Touch and Rune need something within reach, Rift a line, and so on: refused before anything is spent.
+        String why = GlyphEffects.refusal(player, form, effect, mods, field);
+        if (why != null) {
+            player.sendOverlayMessage(Component.translatable(why));
+            return false;
+        }
+        float cost = SpellLevels.cost(data, form, effect, SpellGrammar.cost(spell, field));
+        cost *= Mastery.cost(data, ids.get(0), ids.get(1));
+        // Corruption: Hollow casts get cheaper as it deepens, Keeper casts dearer (Corruption.md).
+        VrilPath effectPath = spell.get(1).path();
+        cost *= VrilBalance.corruptionCost(effectPath, data.stage());
+        if (data.active(VrilPath.HOLLOW)) cost *= VrilBalance.hollowStrain(data.corruption());
+        cost *= dreamFactor;
+        // Leyline: cheaper the stronger the line underfoot.
+        if ((mods & SpellCast.MOD_LEYLINE) != 0) cost *= 1F - 0.6F * field;
+        // A Beam pays for its first pulse here and the rest while it channels.
+        if (form.equals("beam")) cost *= BeamChannels.PULSE_COST;
         // Short of Vril, the spell draws the rest from the caster's own self: each missing point
         // becomes corruption, and what corruption can no longer hold (at its cap) is paid in health.
         float overdraw = free ? 0F : Math.max(0F, cost - data.vril());
         if (!free) {
             data.setVril(data.vril() - (cost - overdraw));
             if (overdraw > 0F) {
-                VrilBalance.Overdraw paid = VrilBalance.overdraw(overdraw, data.corruption());
+                VrilBalance.Overdraw paid = VrilBalance.overdraw(overdraw, data.corruption(), data.active(VrilPath.HOLLOW));
                 data.addCorruption(paid.corruption());
                 level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS,
                         1.0F, 0.7F);
@@ -222,47 +323,74 @@ public final class Spells {
             }
         }
         float magnitude = SpellGrammar.magnitude(spell);
-        String form = ids.get(0).getPath();
-        String effect = ids.get(1).getPath();
-        if (form.equals("projectile")) {
-            SpellBolt bolt = new SpellBolt(level, player, effect, magnitude);
-            bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0F, 1.6F, 0F);
-            level.addFreshEntity(bolt);
+        magnitude *= Mastery.strength(data, ids.get(0), ids.get(1));
+        magnitude *= VrilBalance.corruptionStrength(effectPath, data.stage());
+        // Spell levels: each level past the first of the Form and of the Effect adds a little.
+        magnitude *= SpellLevels.strength(data.spellLevel(ids.get(0))) * SpellLevels.strength(data.spellLevel(ids.get(1)));
+        if ((mods & SpellCast.MOD_LEYLINE) != 0 && field >= 0.9F) magnitude *= 1.25F;
+        SpellCast sc = new SpellCast(level, player, player.getUUID(), form, effect, magnitude, mods);
+        castBurst(level, player, effect);
+        if (sc.has(SpellCast.MOD_DELAY) && !form.equals("projectile") && !form.equals("beam")
+                && !GlyphEffects.SELF_ONLY.contains(effect)) {
+            // Delay: the spell goes off three seconds later (a Projectile delays where it lands).
+            level.sendParticles(particleFor(effect), player.getX(), player.getY() + 1, player.getZ(), 28, 0.3, 0.5, 0.3, 0);
+            SpellScheduler.after(level, 60, () -> GlyphEffects.deliver(sc));
         } else {
-            applySelf(level, player, effect, magnitude);
+            GlyphEffects.deliver(sc);
+        }
+        if (form.equals("beam")) BeamChannels.price(player, free ? 0F : cost);
+        if (sc.has(SpellCast.MOD_ECHO) && !form.equals("beam") && !GlyphEffects.SELF_ONLY.contains(effect)) {
+            // Echo: the spell repeats a second later at half strength, for free.
+            SpellScheduler.after(level, sc.has(SpellCast.MOD_DELAY) ? 80 : 20,
+                    () -> GlyphEffects.deliver(sc.withMagnitude(sc.magnitude() * 0.5F)));
         }
         if (!free) {
-            float corruption = SpellGrammar.corruption(spell);
-            if (VrilBalance.strained(data.vril(), data.maxVril())) corruption += VrilBalance.STRAIN_CORRUPTION;
+            float corruption = SpellGrammar.corruption(spell) * SpellLevels.corruptionFactor(data, effect);
+            if (effectPath == VrilPath.HOLLOW) corruption *= VrilBalance.HOLLOW_CORRUPTION_FACTOR;
+            if (sc.inverted()) corruption += 0.01F;
+            if (VrilBalance.strained(data.vril(), data.maxVril()) && !SpellLevels.forgiveStrain(data, form, now)) {
+                corruption += VrilBalance.STRAIN_CORRUPTION;
+            }
             data.addCorruption(corruption);
         }
-        data.setCooldownUntil(ids.get(1), now + SpellGrammar.cooldown(spell));
+        // Recall sets its own cooldown when it carries the caster home (GlyphEffects); the Steed
+        // has none, so it can be called again as soon as it fades.
+        if (!spare && !effect.equals("recall") && !effect.equals("steed")) {
+            float cooldown = SpellGrammar.cooldown(spell);
+            if (sc.has(SpellCast.MOD_FOCUS)) cooldown *= 0.75F;
+            if (sc.has(SpellCast.MOD_QUICKEN)) cooldown *= 0.5F;
+            cooldown *= Mastery.cooldown(data, ids.get(0), ids.get(1)) * SpellLevels.cooldownFactor(data, effect);
+            data.setCooldownUntil(ids.get(1), now + Math.max(VrilBalance.MIN_CAST_COOLDOWN, Math.round(cooldown)));
+        }
         sync(player);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                effect.equals("shadow") || effect.equals("drain") ? SoundEvents.EVOKER_CAST_SPELL
+                GlyphEffects.nature(effect, sc.inverted()) == GlyphEffects.Nature.HARMFUL ? SoundEvents.EVOKER_CAST_SPELL
                         : SoundEvents.AMETHYST_BLOCK_RESONATE,
                 SoundSource.PLAYERS, 0.7F, 1.2F + level.getRandom().nextFloat() * 0.2F);
         return true;
     }
 
-    private static void applySelf(ServerLevel level, ServerPlayer player, String effect, float magnitude) {
+    static void applySelf(ServerLevel level, ServerPlayer player, String effect, float magnitude) {
         switch (effect) {
             case "light" -> {
                 // One Lantern Glow per caster: a recast replaces the old light.
                 level.getEntitiesOfClass(VrilLight.class, player.getBoundingBox().inflate(16.0),
                         light -> light.follows(player.getUUID())).forEach(Entity::discard);
-                int duration = seconds(magnitude);
-                level.addFreshEntity(VrilLight.following(level, player, duration));
+                int duration = SpellLevels.selfDuration(player, seconds(magnitude));
+                VrilLight light = VrilLight.following(level, player, duration);
+                light.setBright(SpellLevels.has(player, "light", SpellLevels.FIRST_SPECIAL));
+                level.addFreshEntity(light);
                 // Replaced, not extended: a recast's glow lasts as long as its new light.
                 player.removeEffect(AgarthaMagic.LANTERN_GLOW);
                 player.addEffect(new MobEffectInstance(AgarthaMagic.LANTERN_GLOW, duration, 0, false, false, true));
             }
-            case "heal" -> heal(player, magnitude);
-            case "dash" -> dash(player, magnitude);
+            case "heal" -> heal(player, player, magnitude);
+            case "dash" -> dash(level, player, magnitude);
             case "glide" -> {
-                int duration = seconds(magnitude);
+                int duration = SpellLevels.selfDuration(player, seconds(magnitude));
                 player.removeEffect(AgarthaMagic.GLIDE);
-                player.addEffect(new MobEffectInstance(AgarthaMagic.GLIDE, duration, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(AgarthaMagic.GLIDE, duration, SpellLevels.glideAmplifier(player),
+                        false, false, true));
             }
             case "satchel" -> Satchel.open(player);
             case "steed" -> dev.agartha.entity.VrilSteed.summon(level, player);
@@ -270,44 +398,82 @@ public final class Spells {
                 int duration = seconds(magnitude);
                 for (LivingEntity ally : level.getEntitiesOfClass(LivingEntity.class,
                         player.getBoundingBox().inflate(WARD_RING_RADIUS), e -> e == player || isAlly(player, e))) {
-                    ward(ally, duration);
+                    ward(player, ally, ally == player ? SpellLevels.selfDuration(player, duration) : duration);
                 }
             }
             default -> { }
         }
         level.sendParticles(particleFor(effect), player.getX(), player.getY() + 1.0, player.getZ(),
-                16, 0.4, 0.6, 0.4, 0.02);
+                32, 0.4, 0.6, 0.4, 0.03);
+        // A ring rising around the feet.
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI * 2 / 16;
+            level.sendParticles(particleFor(effect), player.getX() + Math.cos(a) * 0.7, player.getY() + 0.1,
+                    player.getZ() + Math.sin(a) * 0.7, 0, 0, 0.12, 0, 1.0);
+        }
+    }
+
+    /** Every cast that goes off: a spray of the effect's particles from the casting hand toward
+     *  where the caster looks, and a few motes spiralling around the hand. */
+    static void castBurst(ServerLevel level, ServerPlayer player, String effect) {
+        Vec3 look = player.getLookAngle();
+        Vec3 side = new Vec3(-look.z, 0, look.x);
+        if (side.lengthSqr() > 1.0E-6) side = side.normalize();
+        int arm = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
+        Vec3 hand = player.getEyePosition().add(look.scale(0.7)).add(side.scale(0.35 * arm)).add(0, -0.35, 0);
+        var particle = particleFor(effect);
+        for (int i = 0; i < 14; i++) {
+            // count 0: the offsets are a direction and the speed scales it.
+            level.sendParticles(particle, hand.x, hand.y, hand.z, 0,
+                    look.x + (level.getRandom().nextDouble() - 0.5) * 0.6, look.y + (level.getRandom().nextDouble() - 0.5) * 0.6,
+                    look.z + (level.getRandom().nextDouble() - 0.5) * 0.6, 0.25);
+        }
+        for (int i = 0; i < 10; i++) {
+            double a = i * Math.PI * 2 / 10;
+            level.sendParticles(particle, hand.x + Math.cos(a) * 0.25, hand.y + Math.sin(a) * 0.25, hand.z + Math.sin(a) * 0.25,
+                    1, 0.02, 0.02, 0.02, 0.01);
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, hand.x, hand.y, hand.z, 4, 0.1, 0.1, 0.1, 0.02);
     }
 
     /** A spell bolt's payload reaching {@code target} (null when it hit a block or expired). */
     public static void applyBolt(ServerLevel level, Entity bolt, @Nullable LivingEntity owner, String effect,
             float magnitude, @Nullable LivingEntity target, Vec3 at) {
         switch (effect) {
-            case "light" -> level.addFreshEntity(VrilLight.fixed(level, at, seconds(magnitude)));
-            case "heal" -> { if (target != null) heal(target, magnitude); }
-            case "ward" -> { if (target != null) ward(target, seconds(magnitude)); }
+            case "light" -> {
+                VrilLight light = VrilLight.fixed(level, at, seconds(magnitude));
+                light.setBright(SpellLevels.has(owner, "light", SpellLevels.FIRST_SPECIAL));
+                level.addFreshEntity(light);
+                SpellLevels.lightBolt(level, bolt, owner, target);
+            }
+            case "heal" -> { if (target != null) heal(owner, target, magnitude); }
+            case "ward" -> { if (target != null) ward(owner, target, seconds(magnitude)); }
             case "shadow" -> {
-                if (target != null) target.hurtServer(level, level.damageSources().indirectMagic(bolt, owner), magnitude);
+                if (target != null) {
+                    SpellLevels.markShadowKill(owner, target);
+                    target.hurtServer(level, level.damageSources().indirectMagic(bolt, owner),
+                            SpellLevels.shadow(owner, target, magnitude));
+                }
             }
             case "drain" -> {
                 if (target != null) {
                     float before = target.getHealth();
                     target.hurtServer(level, level.damageSources().indirectMagic(bolt, owner), magnitude);
-                    float dealt = Math.max(0F, before - target.getHealth());
-                    if (owner != null && dealt > 0F) owner.heal(dealt);
+                    SpellLevels.drain(owner, target, Math.max(0F, before - target.getHealth()));
                 }
             }
             default -> { }
         }
-        level.sendParticles(particleFor(effect), at.x, at.y, at.z, 12, 0.25, 0.25, 0.25, 0.02);
+        level.sendParticles(particleFor(effect), at.x, at.y, at.z, 28, 0.3, 0.3, 0.3, 0.04);
     }
 
     /** Air-dash: launches the caster where they look, on the ground or in the air. The launch
      *  replaces most of their current motion and forgives the fall so far. */
-    private static void dash(ServerPlayer player, float magnitude) {
+    private static void dash(ServerLevel level, ServerPlayer player, float magnitude) {
         double speed = Math.min(magnitude, VrilBalance.DASH_MAX_SPEED);
         Vec3 look = player.getLookAngle();
-        double rise = Math.clamp(look.y * speed, -VrilBalance.DASH_MAX_RISE * 0.5, VrilBalance.DASH_MAX_RISE);
+        double maxRise = SpellLevels.dashRise(player);
+        double rise = Math.clamp(look.y * speed, -VrilBalance.DASH_MAX_RISE * 0.5, maxRise);
         // A dash along the ground still lifts a little, so it clears a step instead of scraping.
         if (player.onGround()) rise = Math.max(rise, 0.3);
         Vec3 horizontal = new Vec3(look.x, 0, look.z);
@@ -315,21 +481,84 @@ public final class Spells {
         player.setDeltaMovement(player.getDeltaMovement().scale(0.2).add(horizontal.x, rise, horizontal.z));
         player.hurtMarked = true; // sends the new motion to the client, which moves the player
         player.resetFallDistance();
+        SpellLevels.dashShove(level, player, horizontal, speed * 4);
     }
 
     /** Heals {@code amount} health over time: Mending heals 1 per {@link VrilEffects.Mending#INTERVAL} ticks. */
-    private static void heal(LivingEntity target, float amount) {
-        int interval = VrilEffects.Mending.INTERVAL;
+    private static void heal(@Nullable LivingEntity caster, LivingEntity target, float amount) {
+        if (caster == target && caster instanceof ServerPlayer p) amount *= VrilBalance.selfHealFactor(data(p).stage());
+        int amplifier = SpellLevels.mendingAmplifier(caster);
+        int interval = VrilEffects.Mending.INTERVAL >> amplifier;
         int ticks = Math.max(interval, Math.round(amount * interval));
-        target.addEffect(new MobEffectInstance(AgarthaMagic.MENDING, ticks, 0));
+        target.addEffect(new MobEffectInstance(AgarthaMagic.MENDING, ticks, amplifier));
+        SpellLevels.afterHeal(caster, target);
     }
 
-    private static void ward(LivingEntity target, int duration) {
-        target.addEffect(new MobEffectInstance(AgarthaMagic.WARD, duration, 0));
+    private static void ward(@Nullable LivingEntity caster, LivingEntity target, int duration) {
+        target.addEffect(new MobEffectInstance(AgarthaMagic.WARD, duration, SpellLevels.wardAmplifier(caster, target)));
+    }
+
+    /** Where a Touch lands: the living thing under the crosshair, or (for Light) the block face. */
+    private record TouchHit(@Nullable LivingEntity target, Vec3 at) {}
+
+    /** A plain Touch of a shipped Effect (GlyphEffects found what it reaches). */
+    static void touchPlain(ServerLevel level, ServerPlayer player, String effect, float magnitude,
+            @Nullable LivingEntity target, Vec3 at) {
+        touch(level, player, effect, magnitude, new TouchHit(target, at));
+    }
+
+    /** Touch: the payload lands on what the caster reaches. Touch 10 shares half a beneficial
+     *  Touch on an ally with the caster, and strengthens it. */
+    private static void touch(ServerLevel level, ServerPlayer player, String effect, float magnitude, TouchHit hit) {
+        float strength = magnitude * SpellLevels.touchStrength(player);
+        applyBolt(level, player, player, effect, strength, hit.target(), hit.at());
+        if (hit.target() != null && hit.target() != player && beneficial(effect) && !effect.equals("light")
+                && isAlly(player, hit.target())
+                && SpellLevels.has(player, "touch", SpellLevels.SECOND_SPECIAL)) {
+            applyBolt(level, player, player, effect, strength * 0.5F, player, player.position());
+        }
+    }
+
+    /**
+     * Ring: a pulse around the caster. Beneficial Effects reach the caster and allies; harmful ones
+     * every other living thing; Light leaves one light at the caster.
+     */
+    public static void ring(ServerLevel level, ServerPlayer player, String effect, float magnitude, double radius) {
+        if (effect.equals("light")) {
+            applyBolt(level, player, player, effect, magnitude, null, player.position().add(0, 1.2, 0));
+        } else {
+            boolean helps = beneficial(effect);
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                    player.getBoundingBox().inflate(radius),
+                    e -> e.isAlive() && !e.isSpectator() && e.distanceTo(player) <= radius
+                            && (helps ? e == player || isAlly(player, e) : e != player && !isAlly(player, e)))) {
+                applyBolt(level, player, player, effect, magnitude, target, target.position().add(0, target.getBbHeight() / 2, 0));
+            }
+        }
+        int points = Math.max(32, (int) Math.round(radius * 12));
+        for (int i = 0; i < points; i++) {
+            double a = i * Math.PI * 2 / points;
+            level.sendParticles(particleFor(effect), player.getX() + Math.cos(a) * radius, player.getY() + 0.3,
+                    player.getZ() + Math.sin(a) * radius, 2, 0.05, 0.15, 0.05, 0.01);
+            // A second, inner ring sweeping outward.
+            level.sendParticles(particleFor(effect), player.getX() + Math.cos(a) * 0.8, player.getY() + 0.5,
+                    player.getZ() + Math.sin(a) * 0.8, 0, Math.cos(a), 0.05, Math.sin(a), 0.3);
+        }
+    }
+
+    /** Effects that help what they reach (Ring includes the caster; Touch II shares them). */
+    static boolean beneficial(String effect) {
+        return effect.equals("heal") || effect.equals("ward") || effect.equals("light");
+    }
+
+    /** Effects that hurt what they hit: a mastered Projectile pierces with these. */
+    static boolean harmful(String effect) {
+        return effect.equals("shadow") || effect.equals("drain");
     }
 
     /** Other players count as allies unless teams set them apart; tamed animals if the caster owns them. */
-    private static boolean isAlly(ServerPlayer caster, LivingEntity entity) {
+    static boolean isAlly(ServerPlayer caster, LivingEntity entity) {
+        if (Thralls.ownedBy(entity, caster)) return true;
         if (entity instanceof Player other) {
             return !other.isSpectator() && (caster.getTeam() == null || caster.isAlliedTo(other));
         }
@@ -344,8 +573,12 @@ public final class Spells {
         return switch (effect) {
             case "light" -> AgarthaMagic.SPELL_LIGHT.get();
             case "heal" -> AgarthaMagic.SPELL_HEAL.get();
-            case "ward", "dash", "glide", "steed" -> AgarthaMagic.SPELL_WARD.get();
-            case "satchel" -> AgarthaMagic.SPELL_LIGHT.get();
+            case "ward", "dash", "glide", "steed", "barrier", "stride", "push", "waterstride", "hover", "recall",
+                    "homeward", "rift", "gate", "dispel", "tidebreath", "sense", "far_eye" -> AgarthaMagic.SPELL_WARD.get();
+            case "satchel", "dawn", "last_light", "bless", "cleanse", "reveal", "mark", "remembrance", "truesight",
+                    "ember", "edge", "radiance", "truestrike" -> AgarthaMagic.SPELL_LIGHT.get();
+            case "windcut" -> AgarthaMagic.SPELL_WARD.get();
+            case "restore", "grow", "frost", "slumber" -> AgarthaMagic.SPELL_HEAL.get();
             default -> AgarthaMagic.SPELL_SHADOW.get();
         };
     }
@@ -362,7 +595,13 @@ public final class Spells {
             boolean qualifies = switch (g.learnedFrom()) {
                 case AWAKENING -> data.awakened(VrilPath.NONE);
                 case SHRINE -> false; // taught one at a time at a kindled Wayshrine (learnAtShrine)
-                case LEYLINE_NODE -> data.visitedNodeCount() > 0 && data.awakened(VrilPath.NONE);
+                // The Leyline modifier at the third node visited (the first, for a Seeker).
+                case LEYLINE_NODE -> data.awakened(VrilPath.NONE) && (data.visitedNodeCount() >= VrilBalance.SEEKER_NODES
+                        || (data.awakened(VrilPath.SEEKER) && data.visitedNodeCount() >= 1));
+                case RELIC -> false; // read from a Relic Tablet (learnRelic)
+                // The chosen faction's Path glyph (Dawn, Void Collapse, Rift or Truesight), once chosen.
+                case FACTION -> dev.agartha.boss.DreamEncounterManager.progress(player)
+                        .factionTierUnlocked(g.path().getSerializedName());
             };
             Identifier id = holder.key().identifier();
             if (qualifies && data.learn(id)) {
@@ -373,11 +612,105 @@ public final class Spells {
         sync(player);
     }
 
-    /** Awakens a Path (first time only), with its message and glyphs. */
+    /** Awakens a Path (first time only), with its message and glyphs. Ignores the two-Path limit
+     *  (the debug command); the shrine dialog uses {@link #awaken(ServerPlayer, VrilPath, VrilPath)}. */
     public static void awaken(ServerPlayer player, VrilPath path) {
         VrilData data = data(player);
         if (data.awakened(path)) return;
+        // Debug and story awakenings still keep the two-Path limit: the lowest other Path goes quiet.
+        if (path != VrilPath.NONE && !data.roomForPath()) {
+            VrilPath lowest = null;
+            for (VrilPath p : data.activePaths()) if (lowest == null || data.tier(p) < data.tier(lowest)) lowest = p;
+            if (lowest != null) {
+                data.quiet(lowest);
+                endLasting(player, lowest);
+            }
+        }
         data.awaken(path);
+        announceAwakening(player, path);
+    }
+
+    /**
+     * Awakens {@code path} at a shrine. With two Paths already active, {@code quiet} names the one
+     * to seal first; without room and without a valid {@code quiet}, nothing happens.
+     */
+    public static boolean awaken(ServerPlayer player, VrilPath path, VrilPath quiet) {
+        VrilData data = data(player);
+        if (path == VrilPath.NONE || data.awakened(path)) return false;
+        if (path == VrilPath.SEEKER && !seekerReady(player, data)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.path.seeker_nodes",
+                    VrilBalance.SEEKER_NODES, data.visitedNodeCount()));
+            return false;
+        }
+        if (!makeRoom(player, quiet)) return false;
+        data.awaken(path);
+        announceAwakening(player, path);
+        return true;
+    }
+
+    /** The Seeker Path wakes only for one who has walked the lines: {@link VrilBalance#SEEKER_NODES} nodes. */
+    public static boolean seekerReady(Player player, VrilData data) {
+        return player.getAbilities().instabuild || data.visitedNodeCount() >= VrilBalance.SEEKER_NODES;
+    }
+
+    /** Reopens a quieted Path, sealing {@code quiet} first when two are active. The caller puts
+     *  the shrine to sleep: reopening costs that shrine's light. */
+    public static boolean reopen(ServerPlayer player, VrilPath path, VrilPath quiet) {
+        VrilData data = data(player);
+        if (!data.quieted(path) || !makeRoom(player, quiet)) return false;
+        data.reopen(path);
+        player.sendSystemMessage(Component.translatable("message.agartha.path.reopened",
+                Component.translatable("screen.agartha.wayshrine.path." + path.getSerializedName())));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS,
+                0.6F, 1.2F);
+        sync(player);
+        return true;
+    }
+
+    /** Makes an active Path the primary one; the caller puts the shrine to sleep. */
+    public static boolean makePrimary(ServerPlayer player, VrilPath path) {
+        VrilData data = data(player);
+        if (data.primary() == path || !data.setPrimary(path)) return false;
+        player.sendSystemMessage(Component.translatable("message.agartha.path.primary",
+                Component.translatable("screen.agartha.wayshrine.path." + path.getSerializedName())));
+        sync(player);
+        return true;
+    }
+
+    /** Ensures there is room for another active Path, quieting {@code quiet} if needed. */
+    private static boolean makeRoom(ServerPlayer player, VrilPath quiet) {
+        VrilData data = data(player);
+        if (data.roomForPath()) return true;
+        if (quiet == VrilPath.NONE || !data.active(quiet)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.path.limit"));
+            return false;
+        }
+        data.quiet(quiet);
+        endLasting(player, quiet);
+        player.sendSystemMessage(Component.translatable("message.agartha.path.quieted",
+                Component.translatable("screen.agartha.wayshrine.path." + quiet.getSerializedName())));
+        return true;
+    }
+
+    /** A quieted Path's lasting spells end at once: its glows, wards, glides and steeds. */
+    public static void endLasting(ServerPlayer player, VrilPath path) {
+        switch (path) {
+            case KEEPER -> {
+                player.removeEffect(AgarthaMagic.LANTERN_GLOW);
+                player.removeEffect(AgarthaMagic.WARD);
+                player.removeEffect(AgarthaMagic.MENDING);
+                player.level().getEntitiesOfClass(VrilLight.class, player.getBoundingBox().inflate(16.0),
+                        light -> light.follows(player.getUUID())).forEach(Entity::discard);
+            }
+            case WAYFARER -> {
+                player.removeEffect(AgarthaMagic.GLIDE);
+                dev.agartha.entity.VrilSteed.dismissAll(player.level(), player);
+            }
+            default -> { }
+        }
+    }
+
+    private static void announceAwakening(ServerPlayer player, VrilPath path) {
         player.sendSystemMessage(Component.translatable("message.agartha.path.awakened." + path.getSerializedName()));
         dev.agartha.quest.QuestEvents.pathAwakened(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
@@ -415,11 +748,25 @@ public final class Spells {
 
     // ---- Wayshrine progression (the caller checks the player is at a kindled shrine) ----
 
+    /** Why {@code path} can't go to tier {@code next} beyond its price, as a message key, or null.
+     *  Tier 4 needs the Guardian of the Threshold beaten; tier 5 the faction choice for this Path. */
+    public static @Nullable String tierGate(VrilData data, dev.agartha.boss.DreamProgress dream, VrilPath path, int next) {
+        if (data.quieted(path)) return "message.agartha.path.tier.quieted";
+        if (next == VrilBalance.GUARDIAN_TIER && !dream.guardianTierUnlocked()) return "message.agartha.path.tier.needs_guardian";
+        if (next == VrilBalance.FACTION_TIER && !dream.factionTierUnlocked(path.getSerializedName())) return "message.agartha.path.tier.needs_faction";
+        return null;
+    }
+
     /** Raises an awakened Path one tier, paying its attunement and experience levels. */
     public static boolean levelUp(ServerPlayer player, VrilPath path) {
         VrilData data = data(player);
         int next = data.tier(path) + 1;
         if (path == VrilPath.NONE || !data.awakened(path) || next > VrilBalance.MAX_TIER) return false;
+        String gate = tierGate(data, dev.agartha.boss.DreamEncounterManager.progress(player), path, next);
+        if (gate != null && !player.getAbilities().instabuild) {
+            player.sendOverlayMessage(Component.translatable(gate));
+            return false;
+        }
         int attunement = VrilBalance.tierUpAttunement(next), levels = VrilBalance.tierUpLevels(next);
         boolean free = player.getAbilities().instabuild;
         if (!free && (data.availableAttunement() < attunement || player.experienceLevel < levels)) {
@@ -432,6 +779,7 @@ public final class Spells {
         }
         data.setTier(path, next);
         data.setWidenings(data.widenings() + VrilBalance.LEVEL_UP_FREE_WIDENINGS);
+        if (next >= 2) insight(player, VrilBalance.HIGH_TIER_INSIGHT);
         player.sendSystemMessage(Component.translatable("message.agartha.path.tier." + path.getSerializedName(), next));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
                 0.8F, 1.1F);
@@ -474,8 +822,9 @@ public final class Spells {
         for (Map.Entry<Identifier, Glyph> holder : glyphs.entrySet()) {
             Glyph g = holder.getValue();
             Identifier id = holder.getKey();
-            // Pathless shrine glyphs (the Forms) are open to anyone with a Path awakened.
-            if (g.learnedFrom() == Glyph.Source.SHRINE && data.awakened(g.path())
+            // Pathless shrine glyphs (the Forms) are open to anyone with a Path awakened. A shrine only
+            // teaches what the player's tiers already let them cast: a Path's higher glyphs wait for it.
+            if (g.learnedFrom() == Glyph.Source.SHRINE && data.active(g.path()) && usable(data, g)
                     && !data.glyphs().contains(id)) {
                 pool.add(id);
             }
@@ -497,17 +846,18 @@ public final class Spells {
     public static List<Identifier> lessonPool(Map<Identifier, Glyph> glyphs, VrilData data) {
         List<Identifier> pool = shrineGlyphs(glyphs, data);
         java.util.function.Function<Identifier, Glyph> glyph = glyphs::get;
-        // Effects of the player's Paths castable at their tiers now, known or not.
+        // Effects of the player's Paths castable at their tiers now, known or a shrine could teach
+        // them (relic Effects aren't taught here, so they don't steer the first lessons).
         List<Map.Entry<Identifier, Glyph>> castable = glyphs.entrySet().stream()
-                .filter(e -> e.getValue().kind() == Glyph.Kind.EFFECT && data.awakened(e.getValue().path())
-                        && data.tier(e.getValue().path()) >= e.getValue().tier())
+                .filter(e -> e.getValue().kind() == Glyph.Kind.EFFECT && usable(data, e.getValue())
+                        && (e.getValue().learnedFrom() == Glyph.Source.SHRINE || data.glyphs().contains(e.getKey())))
                 .toList();
         List<Identifier> knownForms = data.glyphs().stream()
                 .filter(id -> glyph.apply(id) != null && glyph.apply(id).kind() == Glyph.Kind.FORM).toList();
         List<Identifier> step;
         if (knownForms.isEmpty()) {
             step = pool.stream().filter(id -> glyph.apply(id).kind() == Glyph.Kind.FORM
-                    && castable.stream().anyMatch(e -> binds(e.getValue(), id))).toList();
+                    && usable(data, glyph.apply(id)) && castable.stream().anyMatch(e -> binds(e.getValue(), id))).toList();
         } else if (castable.stream().noneMatch(e -> data.glyphs().contains(e.getKey())
                 && knownForms.stream().anyMatch(f -> binds(e.getValue(), f)))) {
             step = pool.stream().filter(id -> castable.stream().anyMatch(e -> e.getKey().equals(id)
@@ -549,6 +899,60 @@ public final class Spells {
         return id;
     }
 
+    /** A Relic Tablet: one unlearned relic glyph at random. Returns it, or null (and says why). */
+    public static @Nullable Identifier learnRelic(ServerPlayer player) {
+        Optional<Registry<Glyph>> registry = glyphs(player.level());
+        if (registry.isEmpty()) return null;
+        VrilData data = data(player);
+        if (!data.awakened(VrilPath.NONE)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.unreadable"));
+            return null;
+        }
+        List<Identifier> pool = relicPool(asMap(registry.get()), data);
+        if (pool.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.relic.nothing"));
+            return null;
+        }
+        Identifier id = pool.get(player.getRandom().nextInt(pool.size()));
+        data.learn(id);
+        player.sendSystemMessage(Component.translatable("message.agartha.relic.learned",
+                Component.translatable(glyphKey(id))));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
+                0.8F, 0.8F);
+        sync(player);
+        return id;
+    }
+
+    /** A tablet that names {@code id}: teaches that glyph (any glyph, whatever its usual source). */
+    public static @Nullable Identifier learnFromTablet(ServerPlayer player, Identifier id) {
+        Optional<Registry<Glyph>> registry = glyphs(player.level());
+        if (registry.isEmpty() || registry.get().getValue(id) == null) return null;
+        VrilData data = data(player);
+        if (!data.awakened(VrilPath.NONE)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.glyph_scroll.unreadable"));
+            return null;
+        }
+        if (!data.learn(id)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.relic.known", Component.translatable(glyphKey(id))));
+            return null;
+        }
+        player.sendSystemMessage(Component.translatable("message.agartha.relic.learned", Component.translatable(glyphKey(id))));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
+                0.8F, 0.8F);
+        sync(player);
+        return id;
+    }
+
+    /** Unlearned relic glyphs, sorted. */
+    public static List<Identifier> relicPool(Map<Identifier, Glyph> glyphs, VrilData data) {
+        List<Identifier> pool = new java.util.ArrayList<>();
+        for (Map.Entry<Identifier, Glyph> e : glyphs.entrySet()) {
+            if (e.getValue().learnedFrom() == Glyph.Source.RELIC && !data.glyphs().contains(e.getKey())) pool.add(e.getKey());
+        }
+        pool.sort(null);
+        return pool;
+    }
+
     public static @Nullable Identifier learnAtShrine(ServerPlayer player) {
         Optional<Registry<Glyph>> registry = glyphs(player.level());
         if (registry.isEmpty()) return null;
@@ -569,5 +973,68 @@ public final class Spells {
                 Component.translatable(glyphKey(id))));
         sync(player);
         return id;
+    }
+
+    // ---- Insight and glyph mastery ----
+
+    /** Grants Insight, spent on glyph mastery at a lit shrine. */
+    public static void insight(ServerPlayer player, int amount) {
+        if (amount <= 0) return;
+        VrilData data = data(player);
+        data.addInsight(amount);
+        player.sendSystemMessage(Component.translatable("message.agartha.insight.gained", amount, data.availableInsight()));
+        sync(player);
+    }
+
+    /** Why {@code glyph} can't rise to its next mastery rank, as a message key, or null if it can
+     *  (price aside). Forms and Effects have ranks; Modifiers don't. */
+    public static @Nullable String masteryGate(VrilData data, Identifier id, @Nullable Glyph glyph) {
+        if (glyph == null || glyph.kind() == Glyph.Kind.MODIFIER) return "message.agartha.mastery.no_ranks";
+        if (!data.glyphs().contains(id)) return "message.agartha.mastery.unknown";
+        int next = data.mastery(id) + 1;
+        if (next > VrilBalance.MAX_MASTERY) return "message.agartha.mastery.max";
+        if (glyph.path() != VrilPath.NONE && data.quieted(glyph.path())) return "message.agartha.spell.sealed";
+        int tier = glyph.path() == VrilPath.NONE
+                ? data.activePaths().stream().mapToInt(data::tier).max().orElse(0)
+                : data.tier(glyph.path());
+        if (tier < VrilBalance.masteryTier(next)) return "message.agartha.mastery.needs_tier";
+        return null;
+    }
+
+    /** Buys the next mastery rank of a known Form or Effect with Insight. */
+    public static boolean buyMastery(ServerPlayer player, Identifier id, int choiceOrdinal) {
+        Optional<Registry<Glyph>> registry = glyphs(player.level());
+        if (registry.isEmpty()) return false;
+        VrilData data = data(player);
+        Glyph glyph = registry.get().getValue(id);
+        Mastery.Choice[] options = Mastery.Choice.values();
+        if (choiceOrdinal < 0 || choiceOrdinal >= options.length) return false;
+        Mastery.Choice choice = options[choiceOrdinal];
+        String gate = masteryGate(data, id, glyph);
+        if (gate != null) {
+            int rank = Math.min(VrilBalance.MAX_MASTERY, data.mastery(id) + 1);
+            player.sendOverlayMessage(Component.translatable(gate, Component.translatable(glyphKey(id)),
+                    VrilBalance.masteryTier(rank), Component.translatable("enchantment.level." + rank)));
+            return false;
+        }
+        if (!Mastery.eligibleChoices(data, id, glyph).contains(choice)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.mastery.choice_invalid"));
+            return false;
+        }
+        int next = data.mastery(id) + 1;
+        boolean free = player.getAbilities().instabuild;
+        if (!free && !data.spendInsight(VrilBalance.masteryInsight(next))) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.mastery.cannot_afford",
+                    VrilBalance.masteryInsight(next)));
+            return false;
+        }
+        if (!data.addMasteryChoice(id, choice)) return false;
+        player.sendSystemMessage(Component.translatable("message.agartha.mastery.raised",
+            Component.translatable(glyphKey(id)), Component.translatable("enchantment.level." + next),
+            Component.translatable("screen.agartha.wayshrine.mastery.choice." + choice.getSerializedName())));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
+                0.8F, 1.3F);
+        sync(player);
+        return true;
     }
 }

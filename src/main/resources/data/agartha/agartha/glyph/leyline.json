@@ -1,0 +1,6 @@
+{
+  "kind": "modifier",
+  "cost_multiplier": 1.0,
+  "learned_from": "leyline_node",
+  "icon": "agartha:glyph/modifier_leyline"
+}

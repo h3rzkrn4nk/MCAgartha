@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 4,
+  "cost": 30,
+  "magnitude": 60,
+  "corruption": 0.04,
+  "cooldown": 1800,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_bind"
+}

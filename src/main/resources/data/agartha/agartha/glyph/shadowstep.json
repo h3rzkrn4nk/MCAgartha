@@ -1,0 +1,14 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 1,
+  "cost": 12,
+  "magnitude": 1,
+  "corruption": 0.01,
+  "cooldown": 200,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_shadowstep"
+}

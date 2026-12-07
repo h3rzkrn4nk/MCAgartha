@@ -18,6 +18,37 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.5.2-beta-d] - 2026-12-07
+
+**First Beta development build**, covering everything since `1.1.0.1-alpha`. Back up worlds before opening them. Notes: [Release Notes 2.0.5.2-beta-d](docs/releases/Release%20Notes%202.0.5.2-beta-d.md).
+
+### Added
+
+- Magic: all 67 glyphs (7 Forms, 48 Effects, 12 Modifiers), including the new Forms Touch, Ring, Beam, Rune and Cone, and the Modifiers Focus, Duration, Radius, Range, Linger, Split, Invert, Leyline, Echo, Delay and Quicken.
+- The Seeker Path, awakened after visiting 3 leyline nodes.
+- Primary and secondary Paths: at most two are active, and a quieted Path keeps its progress.
+- Five Path tiers. Tier 4 needs the Guardian victory, tier 5 the faction choice.
+- Spell levels 1–10, bought with experience at Wayshrines, with specials at levels 5 and 10.
+- Mastery ranks (Strength, Cooldown or Cost) bought with Insight.
+- Passive Vril from the primary Path, and the Hollow's Hunger (Vril from kills).
+- Corruption up to 100% with stage effects and the burn-out.
+- Vael Relic Tablets for rare glyphs, and a faction glyph for each Path.
+- Wayshrine tabs for Spell levels, Mastery and Progress.
+- Creative-only Debug Wayshrine and a Relic Tablet for each rare glyph.
+- Advancement *A Land Down Under*; it and *Empedocles* grant Insight.
+- Debug commands: `/agartha vril quiet|reopen|primary <path>`, `level <glyph> <1-10>`, `insight <n>` and `mastery <glyph> <rank>`.
+
+### Changed
+
+- Glyph wheel: one ring per active Path, only castable glyphs, and only Modifiers that apply.
+- Saved spells are kept for each pair of Paths.
+- HUD: new spell layout, key bindings on quick-cast slots, and numbers in the Vril and corruption bars.
+- Wayshrines: lessons only teach glyphs your tiers can cast; a never-kindled shrine takes up to five offerings and keeps the best lifetime; levelling up asks for confirmation.
+- Dreams: recent meditation raises the chance of a Guardian dream. The trials have changed, and a failed trial no longer says why.
+- Guardian: 745 health (was 438), spells cost 1.3× Vril in the fight, new low-health thresholds, and one hit can't skip a phase.
+- World generation: flatter land with gentler slopes; smaller Ominous Woods, Sunscorch Scrub and Hot Springs; larger Verdant Canopy and Plains. New chunks only.
+- Elder Ilsa's Wayshrine stays marked until you kindle your first shrine.
+
 ## [1.1.0.1-alpha-prs] - 2026-12-07
 
 Pre-release snapshot for Modrinth and CurseForge, built from the same source as `1.1.0.1-alpha-d` below. Notes: [Release Notes 1.1.0.1-alpha-prs](docs/releases/Release%20Notes%201.1.0.1-alpha-prs.md).

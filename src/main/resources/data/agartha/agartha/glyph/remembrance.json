@@ -1,0 +1,12 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 1,
+  "cost": 10,
+  "cooldown": 600,
+  "forms": [
+    "agartha:touch"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_remembrance"
+}

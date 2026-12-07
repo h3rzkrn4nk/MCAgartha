@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 2,
+  "cost": 30,
+  "magnitude": 1,
+  "cooldown": 12000,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_homeward"
+}

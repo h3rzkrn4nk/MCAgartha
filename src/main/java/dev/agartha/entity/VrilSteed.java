@@ -51,6 +51,10 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID owner;
+    /** Steed 5: it runs on water as on the ground. Synced, because the rider's client moves it. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> WATER_WALKER =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     private float playerJumpPendingScale;
     private boolean jumping;
 
@@ -80,6 +84,8 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         steed.owner = player.getUUID();
         steed.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
         steed.yHeadRot = steed.yBodyRot = player.getYRot();
+        dev.agartha.vril.SpellLevels.steedSummoned(steed, player);
+        steed.entityData.set(WATER_WALKER, dev.agartha.vril.SpellLevels.steedWalksOnWater(player));
         if (!level.addFreshEntity(steed)) return;
         player.startRiding(steed);
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), steed.getX(), steed.getY() + 0.8, steed.getZ(),
@@ -108,6 +114,22 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         return false;
     }
 
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WATER_WALKER, false);
+    }
+
+    public boolean walksOnWater() {
+        return entityData.get(WATER_WALKER);
+    }
+
+    /** Steed 5: water holds it up like ground. */
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) {
+        return walksOnWater() && fluid.is(net.minecraft.tags.FluidTags.WATER);
+    }
+
     public @Nullable UUID owner() {
         return owner;
     }
@@ -122,6 +144,12 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     public void tick() {
         super.tick();
         if (onGround()) jumping = false;
+        // A water-walking steed that slipped under the surface bobs back up onto it.
+        if (walksOnWater() && isInWater()) {
+            Vec3 m = getDeltaMovement();
+            setDeltaMovement(m.x, Math.max(m.y, 0.12), m.z);
+            if (level().getFluidState(blockPosition().above()).isEmpty()) jumping = false;
+        }
         if (level() instanceof ServerLevel server) {
             // A steed loaded with its rider (who logged out riding it) has no summoner: it fades at once.
             if (owner == null || tickCount % 20 == 0) upkeep(server);
@@ -160,7 +188,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         }
         if (player.getAbilities().instabuild) return;
         VrilData data = Spells.data(player);
-        if (!data.spend(VrilBalance.STEED_UPKEEP_PER_SECOND)) {
+        if (!data.spend(dev.agartha.vril.SpellLevels.steedUpkeep(player))) {
             data.setVril(0F);
             Spells.sync(player);
             fade(player);

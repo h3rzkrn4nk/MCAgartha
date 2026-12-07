@@ -1,0 +1,18 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 2,
+  "cost": 24,
+  "magnitude": 4,
+  "cooldown": 120,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:beam",
+    "agartha:rune"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_restore"
+}

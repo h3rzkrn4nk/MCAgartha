@@ -56,13 +56,55 @@ class VrilBalanceTest {
         assertEquals(0, VrilBalance.tierUpAttunement(VrilBalance.MAX_TIER + 1));
     }
 
-    @Test void corruptionNeverReachesStageTwo() {
+    @Test void corruptionRunsToOneHundredPercent() {
         float c = 0F;
         for (int i = 0; i < 1000; i++) c = VrilBalance.addCorruption(c, 0.05F);
-        assertEquals(VrilBalance.CORRUPTION_CAP, c, 1e-6);
-        assertEquals(1, VrilBalance.stage(c));
-        assertTrue(c < 0.5F);
+        assertEquals(1F, c, 1e-6);
+        assertEquals(4, VrilBalance.stage(c), "100% is Hollowed");
         assertEquals(0F, VrilBalance.addCorruption(0.1F, -1F));
+    }
+
+    @Test void theBurnOutHoldsVrilAtZeroAndDropsCorruptionToNinety() {
+        VrilData d = new VrilData();
+        d.setCorruption(1F);
+        d.burnOut(12000L);
+        assertTrue(d.burntOut());
+        assertEquals(0F, d.vril());
+        assertEquals(VrilBalance.BURNOUT_CORRUPTION, d.corruption(), 1e-6);
+        d.setVril(40F);
+        assertEquals(0F, d.vril(), "no Vril comes back while it lasts");
+        d.endBurnout();
+        d.setVril(40F);
+        assertEquals(40F, d.vril(), 1e-6);
+    }
+
+    @Test void aHollowPaysMoreInsteadOfBurningOut() {
+        assertEquals(1F, VrilBalance.hollowStrain(0.5F), 1e-6);
+        assertEquals(1F, VrilBalance.hollowStrain(0.75F), 1e-6, "nothing extra up to Hollowing");
+        assertEquals(1.25F, VrilBalance.hollowStrain(0.875F), 1e-6);
+        assertEquals(1.5F, VrilBalance.hollowStrain(1F), 1e-6, "half again at 100%");
+    }
+
+    @Test void hollowKillsGiveVrilBySize() {
+        assertEquals(1F, VrilBalance.hollowKillVril(4F), 1e-6, "a chicken");
+        assertEquals(2.5F, VrilBalance.hollowKillVril(10F), 1e-6, "a cow");
+        assertEquals(5F, VrilBalance.hollowKillVril(20F), 1e-6, "a zombie");
+        assertEquals(10F, VrilBalance.hollowKillVril(300F), 1e-6, "capped");
+    }
+
+    @Test void hollowCastsGrowCheaperAndStrongerKeeperCastsDearer() {
+        assertEquals(1F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 0));
+        assertEquals(0.9F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 1));
+        assertEquals(0.8F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 2));
+        assertEquals(0.65F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 3));
+        assertEquals(1.15F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 2));
+        assertEquals(1.3F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 3));
+        assertEquals(1.1F, VrilBalance.corruptionCost(VrilPath.KEEPER, 2));
+        assertEquals(1.25F, VrilBalance.corruptionCost(VrilPath.KEEPER, 3));
+        assertEquals(1F, VrilBalance.corruptionStrength(VrilPath.KEEPER, 3));
+        assertEquals(1F, VrilBalance.corruptionCost(VrilPath.WAYFARER, 3));
+        assertEquals(0.5F, VrilBalance.selfHealFactor(3));
+        assertEquals(1F, VrilBalance.selfHealFactor(2));
     }
 
     @Test void stagesFollowTheDesignThresholds() {
@@ -112,6 +154,11 @@ class VrilBalanceTest {
         VrilBalance.Overdraw split = VrilBalance.overdraw(25F, VrilBalance.CORRUPTION_CAP - 0.04F);
         assertEquals(0.04F, split.corruption(), 1e-5);
         assertEquals(3F, split.damage(), 1e-3);
+        // A Hollow's body bears it better: half the damage, the same corruption.
+        VrilBalance.Overdraw hollow = VrilBalance.overdraw(25F, VrilBalance.CORRUPTION_CAP, true);
+        assertEquals(2.5F, hollow.damage(), 1e-4);
+        assertEquals(0.1F, VrilBalance.overdraw(25F, 0F, true).corruption(), 1e-5);
+        assertEquals(1.5F, VrilBalance.HOLLOW_CORRUPTION_FACTOR, 1e-6);
     }
 
     @Test void shrinesHaveALimitedNumberOfKindlings() {
@@ -128,11 +175,12 @@ class VrilBalanceTest {
         assertFalse(VrilBalance.strained(10F, 100));
     }
 
-    @Test void meditationCleansesExactlyOneStage() {
-        VrilData d = new VrilData();
-        d.setCorruption(VrilBalance.CORRUPTION_CAP);
-        d.setCorruption(d.corruption() - VrilBalance.MEDITATION_CLEANSE);
-        assertEquals(0, d.stage());
+    @Test void meditationCleansesAStageThenOnlySoothesFromMarked() {
+        assertEquals(0.24F, VrilBalance.afterMeditation(0.49F), 1e-6);
+        assertEquals(0F, VrilBalance.afterMeditation(0.1F));
+        assertEquals(0.55F, VrilBalance.afterMeditation(0.6F), 1e-6);
+        assertEquals(0.5F, VrilBalance.afterMeditation(0.52F), 1e-6, "never below Marked");
+        assertEquals(0.85F, VrilBalance.afterMeditation(0.9F), 1e-6);
     }
 
     @Test void wardFactor() {
@@ -170,6 +218,11 @@ class VrilBalanceTest {
         d.prepare(List.of(self, light));
         d.setCooldownUntil(light, 4242L);
         d.setSlot(2, List.of(self, light));
+        d.setAvailableInsight(8);
+        assertTrue(d.spendInsight(VrilBalance.masteryInsight(1)));
+        assertTrue(d.addMasteryChoice(light, Mastery.Choice.COOLDOWN));
+        assertTrue(d.spendInsight(VrilBalance.masteryInsight(2)));
+        assertTrue(d.addMasteryChoice(light, Mastery.Choice.STRENGTH));
 
         d.recordKindling();
         d.recordKindling();
@@ -194,7 +247,88 @@ class VrilBalanceTest {
         assertEquals(4242L, copy.cooldownUntil(light));
         assertEquals(0L, copy.cooldownUntil(self), "only Effects cool down");
         assertEquals(List.of(self, light), copy.slot(2));
+        assertEquals(8, copy.insight());
+        assertEquals(5, copy.availableInsight());
+        assertEquals(2, copy.mastery(light));
+        assertEquals(Mastery.Choice.COOLDOWN, copy.masteryChoice(light, 1));
+        assertEquals(Mastery.Choice.STRENGTH, copy.masteryChoice(light, 2));
+        assertEquals(1, copy.masteryCount(light, Mastery.Choice.COOLDOWN));
         for (int i : new int[] {0, 1, 3, 4}) assertEquals(List.of(), copy.slot(i));
+    }
+
+    @Test void masteryChoicesAreEligibleAndNeverSpecial() {
+        VrilData data = new VrilData();
+        Identifier lightId = Identifier.fromNamespaceAndPath("agartha", "light");
+        Identifier restoreId = Identifier.fromNamespaceAndPath("agartha", "restore");
+        Glyph light = new Glyph(Glyph.Kind.EFFECT, VrilPath.KEEPER, 1, 8, 1, 120, 1, 0, 20, List.of(), 0,
+                Glyph.Source.SHRINE, Identifier.fromNamespaceAndPath("agartha", "glyph/effect_light"));
+        Glyph restore = new Glyph(Glyph.Kind.EFFECT, VrilPath.KEEPER, 1, 24, 1, 4, 1, 0, 10, List.of(), 0,
+                Glyph.Source.SHRINE, Identifier.fromNamespaceAndPath("agartha", "glyph/effect_restore"));
+        data.learn(lightId);
+        data.learn(restoreId);
+
+        assertTrue(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.STRENGTH));
+        assertTrue(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.COOLDOWN));
+        assertTrue(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.COST));
+        assertFalse(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.SPECIAL));
+        assertFalse(Mastery.eligibleChoices(data, restoreId, restore).contains(Mastery.Choice.COOLDOWN));
+        assertFalse(Mastery.eligibleChoices(data, restoreId, restore).contains(Mastery.Choice.SPECIAL));
+
+        // Light's 1 s cooldown: ×0.7 gives 14 ticks, then 10, the floor.
+        assertTrue(data.addMasteryChoice(lightId, Mastery.Choice.COOLDOWN));
+        assertTrue(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.COOLDOWN));
+        assertTrue(data.addMasteryChoice(lightId, Mastery.Choice.COOLDOWN));
+        assertFalse(Mastery.eligibleChoices(data, lightId, light).contains(Mastery.Choice.COOLDOWN));
+
+        data.setMastery(restoreId, 3);
+        assertEquals(Mastery.Choice.STRENGTH, data.masteryChoice(restoreId, 1));
+        assertEquals(Mastery.Choice.COOLDOWN, data.masteryChoice(restoreId, 2));
+        assertEquals(Mastery.Choice.COST, data.masteryChoice(restoreId, 3));
+    }
+
+    @Test void quickCastSlotsFollowActivePathConfigurationAndPersist() {
+        VrilData data = new VrilData();
+        Identifier self = Identifier.fromNamespaceAndPath("agartha", "self");
+        Identifier light = Identifier.fromNamespaceAndPath("agartha", "light");
+        Identifier projectile = Identifier.fromNamespaceAndPath("agartha", "projectile");
+        Identifier shadow = Identifier.fromNamespaceAndPath("agartha", "shadow");
+        List<Identifier> keeperSpell = List.of(self, light);
+        List<Identifier> dualPathSpell = List.of(projectile, shadow);
+
+        data.awaken(VrilPath.KEEPER);
+        data.setSlot(0, keeperSpell);
+        data.awaken(VrilPath.WAYFARER);
+        assertEquals(List.of(), data.slot(0), "a new Path pair starts from the legacy/default slots");
+        data.setSlot(0, dualPathSpell);
+
+        data.quiet(VrilPath.WAYFARER);
+        assertEquals(keeperSpell, data.slot(0));
+        data.reopen(VrilPath.WAYFARER);
+        assertEquals(dualPathSpell, data.slot(0));
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        VrilData.STREAM_CODEC.encode(buf, data);
+        VrilData synced = VrilData.STREAM_CODEC.decode(buf);
+        assertEquals(dualPathSpell, synced.slot(0));
+        synced.quiet(VrilPath.WAYFARER);
+        assertEquals(keeperSpell, synced.slot(0));
+
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        data.serialize(output);
+        VrilData saved = new VrilData();
+        saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        assertEquals(dualPathSpell, saved.slot(0));
+        saved.quiet(VrilPath.WAYFARER);
+        assertEquals(keeperSpell, saved.slot(0));
+    }
+
+    @Test void eachPurchasedPathTierAwardsInsight() {
+        VrilData data = new VrilData();
+        data.setTier(VrilPath.KEEPER, 4);
+        data.setTier(VrilPath.WAYFARER, 2);
+        assertEquals(4, Insight.tierInsight(data));
     }
 
     @Test void satchelGrowsNineSlotsATier() {
@@ -202,7 +336,7 @@ class VrilBalanceTest {
         assertEquals(9, VrilBalance.satchelSlots(1));
         assertEquals(18, VrilBalance.satchelSlots(2));
         assertEquals(27, VrilBalance.satchelSlots(3));
-        assertEquals(VrilBalance.SATCHEL_MAX_SLOTS, VrilBalance.satchelSlots(9));
+        assertEquals(VrilBalance.satchelSlots(VrilBalance.MAX_TIER), VrilBalance.satchelSlots(9), "tiers stop at the last");
         assertEquals(0, VrilBalance.satchelSlots(-1));
         assertTrue(VrilBalance.satchelSlots(VrilBalance.MAX_TIER) <= VrilBalance.SATCHEL_MAX_SLOTS);
     }
@@ -211,6 +345,11 @@ class VrilBalanceTest {
         VrilData d = new VrilData();
         d.awaken(VrilPath.WAYFARER);
         d.setTier(VrilPath.WAYFARER, 2);
+        Identifier mastered = Identifier.fromNamespaceAndPath("agartha", "dash");
+        d.addInsight(4);
+        assertTrue(d.spendInsight(VrilBalance.masteryInsight(1)));
+        assertTrue(d.addMasteryChoice(mastered, Mastery.Choice.SPECIAL));
+        d.setSpellLevel(mastered, 6);
         assertTrue(d.awakened(VrilPath.WAYFARER));
         assertTrue(d.awakened(VrilPath.NONE), "any awake Path opens the pathless glyphs");
         assertFalse(d.awakened(VrilPath.KEEPER));
@@ -236,9 +375,29 @@ class VrilBalanceTest {
                 net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
         assertEquals(2, saved.tier(VrilPath.WAYFARER));
         assertEquals(3, saved.kindledShrineCount());
+        assertEquals(4, saved.insight());
+        assertEquals(4, saved.availableInsight(), "the retired Special rank is refunded at load");
+        assertEquals(0, saved.mastery(mastered));
+        assertEquals(1, saved.takeRefundedInsight());
+        assertEquals(0, saved.takeRefundedInsight(), "reported once");
+        assertEquals(6, saved.spellLevel(mastered));
 
         d.reset();
         assertEquals(0, d.tier(VrilPath.WAYFARER));
         assertEquals(0, d.kindledShrineCount());
+    }
+
+    @Test void seekerBiomesRaiseMaxVrilForGood() {
+        VrilData d = new VrilData();
+        float before = d.maxVril();
+        d.addDiscoveryVril(VrilBalance.SEEKER_BIOME_MAX_VRIL);
+        d.addDiscoveryVril(VrilBalance.SEEKER_BIOME_MAX_VRIL);
+        assertEquals(before + 2 * VrilBalance.SEEKER_BIOME_MAX_VRIL, d.maxVril(), 1e-5);
+        assertEquals(2 * VrilBalance.SEEKER_BIOME_MAX_VRIL, d.discoveryVril(), 1e-5);
+    }
+
+    @Test void aBoundThrallIsMendedToAtLeast65Percent() {
+        assertEquals(13F, dev.agartha.vril.Thralls.boundHealth(4F, 20F), 1e-5);
+        assertEquals(18F, dev.agartha.vril.Thralls.boundHealth(18F, 20F), 1e-5);
     }
 }

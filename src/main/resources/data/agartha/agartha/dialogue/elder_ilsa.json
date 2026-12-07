@@ -103,7 +103,8 @@
           "actions": [
             {
               "type": "point_to",
-              "structures": "#agartha:wayshrine_sites"
+              "structures": "#agartha:wayshrine_sites",
+              "mark": true
             }
           ],
           "next": "pointed"
@@ -133,7 +134,8 @@
           "actions": [
             {
               "type": "point_to",
-              "structures": "#agartha:wayshrine_sites"
+              "structures": "#agartha:wayshrine_sites",
+              "mark": true
             }
           ],
           "next": "pointed"
@@ -308,7 +310,8 @@
           "actions": [
             {
               "type": "point_to",
-              "structures": "#agartha:wayshrine_sites"
+              "structures": "#agartha:wayshrine_sites",
+              "mark": true
             }
           ],
           "next": "pointed"
@@ -350,7 +353,8 @@
           "actions": [
             {
               "type": "point_to",
-              "structures": "#agartha:wayshrine_sites"
+              "structures": "#agartha:wayshrine_sites",
+              "mark": true
             }
           ],
           "next": "pointed"

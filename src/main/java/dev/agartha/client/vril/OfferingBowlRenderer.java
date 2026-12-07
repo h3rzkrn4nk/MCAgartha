@@ -17,7 +17,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws the offering lying in an Offering Bowl: the actual item, flat in the bowl like an item
- * on a campfire, turned a little per bowl so neighbouring bowls don't look identical.
+ * on a campfire, turned a little per bowl so neighbouring bowls don't look identical. A bowl
+ * holding several of its offering (up to five, before a shrine's first Kindling) shows each one,
+ * fanned around the bowl's floor.
  */
 public final class OfferingBowlRenderer implements BlockEntityRenderer<OfferingBowlBlockEntity, OfferingBowlRenderer.State> {
     private final ItemModelResolver items;
@@ -29,6 +31,7 @@ public final class OfferingBowlRenderer implements BlockEntityRenderer<OfferingB
     public static final class State extends BlockEntityRenderState {
         final ItemStackRenderState item = new ItemStackRenderState();
         float yaw;
+        int count;
     }
 
     @Override
@@ -43,18 +46,24 @@ public final class OfferingBowlRenderer implements BlockEntityRenderer<OfferingB
         int seed = (int) bowl.getBlockPos().asLong();
         items.updateForTopItem(state.item, bowl.offering(), ItemDisplayContext.FIXED, bowl.getLevel(), null, seed);
         state.yaw = Math.floorMod(seed * 37, 360);
+        state.count = Math.clamp(bowl.offering().getCount(), 0, dev.agartha.vril.VrilBalance.MAX_OFFERING);
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state.item.isEmpty()) return;
-        pose.pushPose();
-        // Lying flat on the bowl's floor (1 px up), inside its 4 px rim.
-        pose.translate(0.5F, 1.6F / 16F, 0.5F);
-        pose.mulPose(Axis.YP.rotationDegrees(state.yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(90F));
-        pose.scale(0.4F, 0.4F, 0.4F);
-        state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
-        pose.popPose();
+        if (state.item.isEmpty() || state.count <= 0) return;
+        for (int i = 0; i < state.count; i++) {
+            pose.pushPose();
+            // Lying flat on the bowl's floor (1 px up), inside its 4 px rim; each further item lies
+            // a hair higher, so overlapping ones don't flicker.
+            pose.translate(0.5F, (1.6F + i * 0.15F) / 16F, 0.5F);
+            pose.mulPose(Axis.YP.rotationDegrees(state.yaw + i * 360F / state.count));
+            if (state.count > 1) pose.translate(0F, 0F, 0.09F);
+            pose.mulPose(Axis.XP.rotationDegrees(90F));
+            float scale = state.count > 1 ? 0.3F : 0.4F;
+            pose.scale(scale, scale, scale);
+            state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
     }
 }

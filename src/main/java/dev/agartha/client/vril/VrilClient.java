@@ -58,6 +58,15 @@ public final class VrilClient {
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class,
                 event -> event.register(AgarthaMagic.SATCHEL_MENU.get(), SatchelScreen::new));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
+        // Far Eye: looking through the eye, the mouse still turns the view (the body stays put).
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, event -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player != null && mc.getCameraEntity() instanceof dev.agartha.entity.SpellEye) {
+                float partial = (float) event.getPartialTick();
+                event.setYaw(mc.player.getViewYRot(partial));
+                event.setPitch(mc.player.getViewXRot(partial));
+            }
+        });
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
@@ -70,6 +79,8 @@ public final class VrilClient {
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                 Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "corruption_overlay"), VrilHud::renderCorruptionOverlay);
+        event.registerAbove(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "corruption_overlay"),
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "shadowstep_overlay"), VrilHud::renderShadowstepOverlay);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL,
                 Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_meters"), VrilHud::renderMeters);
         event.registerAbove(VanillaGuiLayers.HOTBAR,
@@ -87,6 +98,11 @@ public final class VrilClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(AgarthaMagic.SPELL_BOLT.get(), NoopRenderer::new);
         event.registerEntityRenderer(AgarthaMagic.VRIL_LIGHT.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.SPELL_RUNE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.SPELL_ZONE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.SPELL_BARRIER.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.SPELL_GATE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.SPELL_EYE.get(), NoopRenderer::new);
         event.registerBlockEntityRenderer(AgarthaMagic.OFFERING_BOWL_ENTITY.get(), OfferingBowlRenderer::new);
     }
 
@@ -100,6 +116,35 @@ public final class VrilClient {
     private static void spell(RegisterParticleProvidersEvent event, SimpleParticleType type, int color, int fade) {
         event.registerSpriteSet(type, sprites -> (t, level, x, y, z, xd, yd, zd, random) ->
                 new SpellParticle(level, x, y, z, xd, yd, zd, sprites, random, color, fade));
+    }
+
+    /** Hover holds the caster in the air (jump rises, sneak sinks); Waterstride walks on water. */
+    private static void moveWithGlyphs(Minecraft minecraft, LocalPlayer player) {
+        if (player.isSpectator() || player.getAbilities().flying) return;
+        net.minecraft.world.phys.Vec3 m = player.getDeltaMovement();
+        var hover = player.getEffect(AgarthaMagic.HOVER);
+        var stride = player.getEffect(AgarthaMagic.WATERSTRIDE);
+        if (hover != null) {
+            double vy = minecraft.options.keyJump.isDown() ? 0.2 : minecraft.options.keyShift.isDown() ? -0.2 : 0.0;
+            // Hover 10 (amplifier 1): quicker across, up to a sprint.
+            double across = hover.getAmplifier() >= 1 && Math.hypot(m.x, m.z) < 0.28 ? 1.12 : 1.0;
+            player.setDeltaMovement(m.x * across, vy, m.z * across);
+            player.resetFallDistance();
+        } else if (stride != null && !minecraft.options.keyShift.isDown()) {
+            net.minecraft.core.BlockPos below = net.minecraft.core.BlockPos.containing(player.getX(), player.getY() - 0.1,
+                    player.getZ());
+            // Waterstride 10 (amplifier 1) holds on lava too.
+            var fluid = minecraft.level.getFluidState(below);
+            boolean water = (fluid.is(net.minecraft.tags.FluidTags.WATER)
+                    || (stride.getAmplifier() >= 1 && fluid.is(net.minecraft.tags.FluidTags.LAVA)))
+                    && minecraft.level.getFluidState(below.above()).isEmpty();
+            if (water && m.y <= 0 && player.getY() - below.getY() < 1.2) {
+                player.setDeltaMovement(m.x, 0, m.z);
+                player.setPos(player.getX(), below.getY() + 1.0, player.getZ());
+                player.setOnGround(true);
+                player.resetFallDistance();
+            }
+        }
     }
 
     private static void tick() {
@@ -122,12 +167,15 @@ public final class VrilClient {
                 }
             }
         }
+        moveWithGlyphs(minecraft, player);
         if (!AgarthaConfig.corruptionEffects() || !player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
             whisperIn = 400;
             return;
         }
         if (--whisperIn <= 0) {
-            whisperIn = 600 + player.getRandom().nextInt(1200);
+            // Whispers come every 30–90 s while Touched or Marked, every 15–40 s from Hollowing on.
+            whisperIn = player.getData(dev.agartha.crossing.AgarthaAttachments.VRIL).stage() >= 3
+                    ? 300 + player.getRandom().nextInt(500) : 600 + player.getRandom().nextInt(1200);
             minecraft.level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(),
                     AgarthaMagic.CORRUPTION_WHISPER.get(), SoundSource.AMBIENT, 0.35F,
                     1.2F + player.getRandom().nextFloat() * 0.2F, false);

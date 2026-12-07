@@ -1,0 +1,16 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 1,
+  "cost": 8,
+  "magnitude": 60,
+  "cooldown": 200,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:ring",
+    "agartha:rune"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_stride"
+}

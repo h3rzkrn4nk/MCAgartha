@@ -26,8 +26,10 @@ public final class VrilFocusItem extends Item {
             // Each cast wears the focus; it breaks at the end of its durability.
             if (!dev.agartha.boss.DreamEncounterManager.inDream(serverPlayer))
                 serverPlayer.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, hand);
+            // The server swings the arm (for everyone, the caster included) only when the spell went off.
             return InteractionResult.SUCCESS_SERVER;
         }
-        return InteractionResult.SUCCESS;
+        // The client can't tell whether the cast will go off, so it doesn't swing on its own.
+        return InteractionResult.CONSUME;
     }
 }

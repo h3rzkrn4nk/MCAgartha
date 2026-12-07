@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 5,
+  "cost": 60,
+  "magnitude": 1000,
+  "cooldown": 1200,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "faction",
+  "icon": "agartha:glyph/effect_rift"
+}

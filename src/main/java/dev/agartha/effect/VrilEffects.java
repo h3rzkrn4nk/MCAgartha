@@ -48,7 +48,11 @@ public final class VrilEffects {
         }
         if (!player.isLocalPlayer()) return;
         net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
-        if (motion.y >= -dev.agartha.vril.VrilBalance.GLIDE_FALL_SPEED) return;
+        // The effect's amplifier is the caster's Glide Mastery rank.
+        int rank = player.getEffect(AgarthaMagic.GLIDE).getAmplifier();
+        double fall = dev.agartha.vril.SpellLevels.glideFallSpeed(rank, player.isShiftKeyDown());
+        double maxDrift = dev.agartha.vril.SpellLevels.glideMaxDrift(rank);
+        if (motion.y >= -fall) return;
         net.minecraft.world.phys.Vec3 look = player.getLookAngle();
         double lx = look.x, lz = look.z, len = Math.sqrt(lx * lx + lz * lz);
         double dx = motion.x, dz = motion.z;
@@ -57,11 +61,11 @@ public final class VrilEffects {
             dz += lz / len * dev.agartha.vril.VrilBalance.GLIDE_DRIFT;
         }
         double across = Math.sqrt(dx * dx + dz * dz);
-        if (across > dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT) {
-            dx *= dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT / across;
-            dz *= dev.agartha.vril.VrilBalance.GLIDE_MAX_DRIFT / across;
+        if (across > maxDrift) {
+            dx *= maxDrift / across;
+            dz *= maxDrift / across;
         }
-        player.setDeltaMovement(dx, -dev.agartha.vril.VrilBalance.GLIDE_FALL_SPEED, dz);
+        player.setDeltaMovement(dx, -fall, dz);
         player.resetFallDistance();
     }
 

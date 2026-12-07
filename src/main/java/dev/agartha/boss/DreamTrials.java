@@ -32,8 +32,12 @@ public final class DreamTrials implements AutoCloseable {
     static final double MIRROR_RETREAT_DISTANCE = 1.1;
     public static final float WATER_DOWN_PITCH = 48;
     public static final int WATER_EXPOSURE_LIMIT = 90;
-    /** Per-tick lateral push; with the 0.92 damping it drifts at most ~0.06 blocks/tick, below swim speed. */
-    static final double WATER_CURRENT_MAX = .010;
+    /**
+     * Per-tick lateral push at the start; with the 0.85 drag it drifts at most ~0.07 blocks/tick, well
+     * below swim speed. It grows with distance to {@link #WATER_CURRENT_END} where the calm release begins:
+     * a drift of ~0.33 blocks/tick (capped at 0.32), slightly faster than swimming (~0.30).
+     */
+    static final double WATER_CURRENT_MAX = .010, WATER_CURRENT_END = .05;
     public static final int FIRE_SUMMIT_WAIT = 180;
     private final String stage;
     private final BlockPos origin;
@@ -50,7 +54,7 @@ public final class DreamTrials implements AutoCloseable {
     public int mirrorPhase() { return mirrorPhase; }
     public int normalSide() { return normalSide; }
     public boolean shadowAbsent() { return mirrorPhase==2 && mirrorShadowAbsent(mirrorTicks,patternSeed); }
-    public static final int WATER_RELEASE_Z=264, WATER_GOAL_Z=DreamArena.WATER_PORTAL_Z;
+    public static final int WATER_RELEASE_Z=DreamArena.WATER_PORTAL_Z-28, WATER_GOAL_Z=DreamArena.WATER_PORTAL_Z;
 
     private Vec3 previous;
     private int checkpoint, turnTicks, retreatTicks, exposure, summitTicks;
@@ -228,22 +232,30 @@ public final class DreamTrials implements AutoCloseable {
     }
     static int airPlatformLifetime(int index,int seed) { return 26+Math.floorMod(index*7349+seed,9); }
     static int airWarningTicks() { return 10; }
+    /** Safe rests: the first is platform 4, then every 4 to 6 platforms. */
     static int airNextSafe(int index,int seed) {
-        int next=index==0 ? 3 : index;
-        if(index>0) next+=2+Math.floorMod(seed+index*31,3);
+        int next=index==0 ? 4 : index;
+        if(index>0) next+=4+Math.floorMod(seed+index*31,3);
         return Math.min(next,DreamArena.AIR.length-1);
     }
     static boolean airSafe(int index,int seed) {
         if(index==0 || index==DreamArena.AIR.length-1) return true;
-        int safe=3;
+        int safe=4;
         while(safe<index) safe=airNextSafe(safe,seed);
         return safe==index;
     }
+    /** Ticks an intermediate platform shows itself in each of its cycles; the rest of the time it is unseen. */
+    static final int AIR_GLIMPSE_TICKS=12;
+    /** Each intermediate platform's own cycle, 50 to 80 ticks. */
+    static int airGlimpsePeriod(int index,int seed) { return 50+Math.floorMod(seed+index*17,31); }
+    /**
+     * An intermediate platform is solid but unseen (barrier) most of the time and glimpsed only
+     * briefly in each cycle; safe rests stay visible.
+     */
     static int airVisualPhase(int index,int standingTicks,int seed,int worldTicks) {
         int physical=airPlatformPhase(index,standingTicks,seed);
         if(physical!=0 || airSafe(index,seed)) return physical;
-        int interval=16+Math.floorMod(seed+index*17,23);
-        return Math.floorMod((worldTicks+index*71+seed)/interval,5)==0 ? 3 : 0;
+        return Math.floorMod(worldTicks+index*71+seed,airGlimpsePeriod(index,seed))<AIR_GLIMPSE_TICKS ? 0 : 3;
     }
 
     static net.minecraft.world.level.block.Block airMaterial(int index,int ticks) {
@@ -392,6 +404,20 @@ public final class DreamTrials implements AutoCloseable {
         return MIRROR_RESET_MIN_TICKS+random.nextInt(MIRROR_RESET_MAX_TICKS-MIRROR_RESET_MIN_TICKS+1);
     }
     static boolean mirrorShadowAbsent(int ticks,int seed) { return Math.floorMod(ticks+Math.floorMod(seed,200),200)>=140; }
+    /**
+     * The mirror the player must walk through in the second test. A Hollow-primary player follows
+     * the corrupted reflection instead: the Hollow walks with its shadow, not away from it.
+     */
+    static int mirrorSide(int normalSide,dev.agartha.vril.VrilPath primary) {
+        return primary==dev.agartha.vril.VrilPath.HOLLOW ? -normalSide : normalSide;
+    }
+    /**
+     * Whether the last mirror can be crossed now. Normally only while the shadow is away (the gap);
+     * a Hollow-primary player crosses only while the shadow walks with them.
+     */
+    static boolean mirrorCrossingOpen(boolean shadowAbsent,dev.agartha.vril.VrilPath primary) {
+        return primary==dev.agartha.vril.VrilPath.HOLLOW ? !shadowAbsent : shadowAbsent;
+    }
     static boolean correctMirrorChoice(double x,int side) { return Math.abs(x-side*2.3)<=1.4; }
     static String mirrorCrossing(int phase,double x,double z,int side,boolean absent) {
         double crossing=mirrorPlane(phase)-1.5;
@@ -423,7 +449,9 @@ public final class DreamTrials implements AutoCloseable {
             present(p);
             return "";
         }
-        if(movement.horizontalDistance()<.015 && (mirrorPhase!=2 || !shadowAbsent())) {
+        dev.agartha.vril.VrilPath primary=dev.agartha.vril.Spells.data(p).primary();
+        boolean crossingOpen=mirrorCrossingOpen(shadowAbsent(),primary);
+        if(movement.horizontalDistance()<.015 && (mirrorPhase!=2 || !crossingOpen)) {
             if(mirrorTicks>=nextMirrorFootstep) {
                 if(mirrorFootstepsRemaining==0) mirrorFootstepsRemaining=1+p.level().getRandom().nextInt(6);
                 mirrorFootstep(p);
@@ -460,7 +488,12 @@ public final class DreamTrials implements AutoCloseable {
         if(mirrorPhase>0 && mirrorTicks%(soundInterval*2)==0)
             sound(p.level(),p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,soundVolume*.7F,.45F);
         if(z>=crossing && mirrorFacing(p.getYRot())) {
-            String crossed=mirrorCrossing(mirrorPhase,x,z,normalSide,shadowAbsent());
+            boolean hollow=primary==dev.agartha.vril.VrilPath.HOLLOW;
+            String crossed=mirrorCrossing(mirrorPhase,x,z,mirrorSide(normalSide,primary),crossingOpen);
+            if(hollow && crossed.equals("You entered the corrupted reflection."))
+                crossed="You turned from your shadow. The Hollow walks through the darkened glass.";
+            if(hollow && crossed.equals("The shadow crossed with you."))
+                crossed="You crossed without your shadow. The Hollow never leaves it behind.";
             if(!crossed.equals("advance")) return crossed;
             int oldPlane=(int)Math.floor(mirrorPlane(mirrorPhase));
             DreamArena.fill(p.level(),origin,-4,0,oldPlane,3,6,oldPlane,Blocks.AIR);
@@ -639,8 +672,8 @@ public final class DreamTrials implements AutoCloseable {
         if(waterSurfaceFailure(y,waterSurfaceFailArmed)) return "You reached the surface before the submerged portal.";
         Input input=p.getLastClientInput();
         exposure=nextExposure(exposure,p.getXRot());
-        if(waterPhase==0 && z>=64) waterPhase=1;
-        double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed);
+        if(waterPhase==0 && z>=WATER_DESCENT_Z) waterPhase=1;
+        double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed)*waterCurrentScale(z);
         if(waterPhase==1) {
             descentTicks++;
             // No hidden depth requirement: the shallow routes must reach an open portal too.
@@ -777,6 +810,13 @@ public final class DreamTrials implements AutoCloseable {
         return false;
     }
     private static double square(double value) { return value*value; }
+    /** Where the first pull downward begins. */
+    static final int WATER_DESCENT_Z=51;
+    /** How much stronger the current is at {@code z}: 1 at the start, rising evenly to the release. */
+    static double waterCurrentScale(double z) {
+        double t=Math.clamp(z/WATER_RELEASE_Z,0,1);
+        return 1+t*(WATER_CURRENT_END/WATER_CURRENT_MAX-1);
+    }
     static double waterCurrent(int ticks) { return waterCurrent(ticks,0); }
     static double waterCurrent(int ticks,int seed) {
         int step=Math.floorDiv(ticks,18);
@@ -875,6 +915,19 @@ public final class DreamTrials implements AutoCloseable {
     static boolean attackFails(String stage) { return stage.equals("mirror"); }
     public void cleanup(ServerLevel level) { close(); }
     public float exposure() { return exposure/(float)WATER_EXPOSURE_LIMIT; }
+    /**
+     * What a player is told when a trial fails: one vague line per trial, so the rules stay theirs
+     * to work out. The exact reason is logged, and shown only in debug attempts.
+     */
+    public static String failureText(String stage) {
+        return switch(stage) {
+            case "air" -> "The sky gave way beneath you.";
+            case "mirror" -> "The mirror would not let you through.";
+            case "fire" -> "The fire took the dream from you.";
+            case "water" -> "The deep let go of you.";
+            default -> "The dream slipped away.";
+        };
+    }
     private String finish(String outcome) { result=outcome; close(); return result; }
     @Override public void close() {
         if(reflection!=null) reflection.discard();

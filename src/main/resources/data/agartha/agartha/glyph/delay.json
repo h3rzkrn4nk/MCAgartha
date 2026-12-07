@@ -1,0 +1,6 @@
+{
+  "kind": "modifier",
+  "cost_multiplier": 0.8,
+  "learned_from": "relic",
+  "icon": "agartha:glyph/modifier_delay"
+}

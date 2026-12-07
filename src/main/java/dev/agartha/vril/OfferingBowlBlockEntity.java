@@ -52,9 +52,31 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     }
 
     public void setOffering(ItemStack stack) {
-        offering = stack.copyWithCount(Math.min(1, stack.getCount()));
+        offering = stack.copyWithCount(Math.min(VrilBalance.MAX_OFFERING, stack.getCount()));
         updateFilled();
         setChanged();
+    }
+
+    /** How many items this bowl takes: several only on an unkindled Wayshrine whose limit is still
+     *  to be rolled (each item is one more roll); one everywhere else. */
+    public int capacity() {
+        if (level == null) return 1;
+        BlockState below = level.getBlockState(worldPosition.below());
+        return below.getBlock() instanceof WayshrineBlock && !WayshrineBlock.unlimited(below)
+                && !WayshrineBlock.limitRolled(below)
+                ? VrilBalance.MAX_OFFERING : 1;
+    }
+
+    /** Adds one more of the same item to the offering; returns whether it fitted. */
+    public boolean addToOffering(ItemStack stack) {
+        if (offering.isEmpty() || running() || offering.getCount() >= capacity()
+                || !ItemStack.isSameItemSameComponents(offering, stack)) {
+            return false;
+        }
+        offering.grow(1);
+        updateFilled();
+        setChanged();
+        return true;
     }
 
     public ItemStack takeOffering() {
@@ -110,6 +132,10 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             return false;
         }
         VrilData data = Spells.data(player);
+        if (data.burntOut() && !player.getAbilities().instabuild) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.burnout.ritual"));
+            return false;
+        }
         if (!player.getAbilities().instabuild && !data.spend(r.vrilCost())) {
             player.sendOverlayMessage(Component.translatable("message.agartha.ritual.no_vril",
                     Math.round(r.vrilCost())));
@@ -183,8 +209,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     /** The translation key of what the circle lacks, or null if the ritual can run. */
     private @Nullable String check(ServerLevel serverLevel, Ritual r) {
         if (r.result() == Ritual.Result.KINDLE_WAYSHRINE) {
-            BlockState below = WayshrineBlock.rolled(serverLevel, worldPosition.below());
-            if (!below.is(AgarthaMagic.WAYSHRINE.get())) return "message.agartha.ritual.needs_wayshrine";
+            BlockState below = serverLevel.getBlockState(worldPosition.below());
+            if (!(below.getBlock() instanceof WayshrineBlock)) return "message.agartha.ritual.needs_wayshrine";
             if (below.getValue(WayshrineBlock.LIT)) return "message.agartha.ritual.already_lit";
             if (WayshrineBlock.kindlingsLeft(below) == 0) {
                 return "message.agartha.ritual.shrine_exhausted";
@@ -259,7 +285,12 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         }
         if (r.result() == Ritual.Result.KINDLE_WAYSHRINE) {
             BlockPos shrine = worldPosition.below();
-            BlockState below = WayshrineBlock.rolled(serverLevel, shrine);
+            boolean firstRoll = !WayshrineBlock.limitRolled(serverLevel.getBlockState(shrine));
+            int rolls = Math.max(1, offering.getCount());
+            BlockState below = WayshrineBlock.rollLimit(serverLevel, shrine, rolls);
+            if (firstRoll && rolls > 1 && !WayshrineBlock.unlimited(below)) {
+                player.sendSystemMessage(Component.translatable("message.agartha.ritual.offering_rolls", rolls));
+            }
             int kindlings = Math.min(VrilBalance.MAX_KINDLINGS_PER_SHRINE, below.getValue(WayshrineBlock.KINDLINGS) + 1);
             serverLevel.setBlock(shrine, below.setValue(WayshrineBlock.LIT, true)
                     .setValue(WayshrineBlock.KINDLINGS, kindlings), 3);
@@ -269,7 +300,9 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             serverLevel.playSound(null, shrine, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
             Spells.onKindling(player, r.attunement(), serverLevel, shrine);
             int left = VrilBalance.kindlingsLeft(kindlings, below.getValue(WayshrineBlock.LIMIT));
-            player.sendSystemMessage(left == 0
+            if (WayshrineBlock.unlimited(below)) {
+                player.sendSystemMessage(Component.translatable("message.agartha.ritual.kindlings_unlimited"));
+            } else player.sendSystemMessage(left == 0
                     ? Component.translatable("message.agartha.ritual.last_kindling")
                     : Component.translatable("message.agartha.ritual.kindlings_left", left));
         }

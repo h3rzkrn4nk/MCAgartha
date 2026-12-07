@@ -31,11 +31,13 @@ public final class GuardianFight {
     /** Added to every attack hit after scaling: half a heart, the same on every difficulty. */
     static final float BONUS_DAMAGE=1F;
     private static final int FLOOR_FIRE_RADIUS=29;
-    static final float MAX_HEALTH=438;
+    /** 438 until 2.0.5.2, raised by 70% when spells began to cost Vril in the fight again. */
+    static final float MAX_HEALTH=745;
     /** Astral runs from full health to 75%, the forms to 45%, the collapsing threshold to the end. */
     static final float FORMS_START=.75F, FINAL_START=.45F;
-    /** Below these shares of health the threshold volleys mix 1–2, then 2–3 random spells. */
-    static final float DESPERATE=.25F, LAST_STAND=.05F;
+    /** At or below these shares of health the threshold volleys mix 1–2, then 2–3 random spells. Each is
+     *  also a threshold a hit can't pass: the hit stops there and the exposure window ends. */
+    static final float DESPERATE=.30F, LAST_STAND=.12F;
     /** Attack cycle lengths and telegraph durations, in ticks. */
     static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
     /** The astral current channels a little longer than the other attacks. */
@@ -116,16 +118,36 @@ public final class GuardianFight {
     }
     static double astralCurrentPush(int age) { return age/120%2==0?ASTRAL_CURRENT_PUSH:-ASTRAL_CURRENT_PUSH; }
 
+    /** The health a hit can't take the Guardian below in this phase: the next phase's start, or in the
+     *  collapsing threshold the next of the desperate and last-stand thresholds, then 0. */
+    static float phaseFloor(String phase, float health) {
+        if (ASTRAL.equals(phase)) return phaseHealth(FORMS);
+        if (FORMS.equals(phase)) return phaseHealth(FINAL);
+        for (float share : new float[] {DESPERATE, LAST_STAND}) {
+            if (health > MAX_HEALTH * share + .01F) return MAX_HEALTH * share;
+        }
+        return 0;
+    }
+
     static float limitPhaseDamage(String phase, float health, float amount) {
-        float floor = ASTRAL.equals(phase) ? phaseHealth(FORMS) : FORMS.equals(phase) ? phaseHealth(FINAL) : 0;
-        return Math.max(0, Math.min(amount, health - floor));
+        return Math.max(0, Math.min(amount, health - phaseFloor(phase, health)));
+    }
+
+    /** Whether a hit of {@code amount} reaches the next threshold (no overkill: it stops there). */
+    static boolean reachesThreshold(String phase, float health, float amount) {
+        float floor = phaseFloor(phase, health);
+        return floor > 0 && amount >= health - floor;
     }
 
     public float limitedDamage(Entity entity, float amount) {
         if (!owns(entity) || guardian == null) return amount;
         if(!phaseDamageAllowed(phase,vulnerabilityTicks)) return 0;
-        if(amount>0) exposureHit=true;
-        return limitPhaseDamage(phase, guardian.getHealth(), amount);
+        float health = guardian.getHealth();
+        float dealt = limitPhaseDamage(phase, health, amount);
+        if(dealt>0) exposureHit=true;
+        // Reaching a threshold ends the exposure at once: the next stretch needs its own dodges.
+        if(dealt>0 && dodgeGated(phase) && reachesThreshold(phase, health, amount)) endExposure();
+        return dealt;
     }
 
     private int lastDeflect=-100;
@@ -281,12 +303,22 @@ public final class GuardianFight {
             vulnerabilityTicks=40;
             return;
         }
-        if(vulnerabilityTicks==0) {
-            phaseDodges=0;
-            rollDodgeRequirement();
-            sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,1.6F,1.4F);
-            level.sendParticles(ParticleTypes.END_ROD,guardian.getX(),guardian.getY()+1.4,guardian.getZ(),40,.9,1.2,.9,.08);
-        }
+        if(vulnerabilityTicks==0) closeExposure();
+    }
+
+    /** Ends the exposure window now (a hit reached a threshold). */
+    private void endExposure() {
+        if(vulnerabilityTicks<=0) return;
+        vulnerabilityTicks=0;
+        closeExposure();
+    }
+
+    /** The Guardian guards again: dodges count from zero toward a new requirement. */
+    private void closeExposure() {
+        phaseDodges=0;
+        rollDodgeRequirement();
+        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,1.6F,1.4F);
+        level.sendParticles(ParticleTypes.END_ROD,guardian.getX(),guardian.getY()+1.4,guardian.getZ(),40,.9,1.2,.9,.08);
     }
 
     private void countDodge(ServerPlayer player) {
@@ -611,8 +643,8 @@ public final class GuardianFight {
 
     /** How many spells one threshold volley casts at this share of health; 0 means the plain collapse mark. */
     static int volleySpells(float healthShare,net.minecraft.util.RandomSource random) {
-        if(healthShare<LAST_STAND) return 2+random.nextInt(2);
-        if(healthShare<DESPERATE) return 1+random.nextInt(2);
+        if(healthShare<=LAST_STAND) return 2+random.nextInt(2);
+        if(healthShare<=DESPERATE) return 1+random.nextInt(2);
         return 0;
     }
     static double spellRadius(Style style) {

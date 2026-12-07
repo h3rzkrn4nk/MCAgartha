@@ -1,0 +1,12 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 1,
+  "cost": 4,
+  "cooldown": 40,
+  "forms": [
+    "agartha:touch"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_devour"
+}

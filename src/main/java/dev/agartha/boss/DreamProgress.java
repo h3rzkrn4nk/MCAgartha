@@ -31,8 +31,8 @@ public final class DreamProgress implements ValueIOSerializable {
         return "guardian";
     }
     public boolean active() { return !session.isEmpty(); }
-    public boolean tierThreeUnlocked() { return victory; }
-    public boolean tierFourUnlocked(String path) { return victory && !faction.isEmpty() && faction.equals(path); }
+    public boolean guardianTierUnlocked() { return victory; }
+    public boolean factionTierUnlocked(String path) { return victory && !faction.isEmpty() && faction.equals(path); }
 
     @Override public void serialize(ValueOutput o) {
         o.putInt("version", 1); o.putBoolean("route", route); o.putBoolean("victory", victory);

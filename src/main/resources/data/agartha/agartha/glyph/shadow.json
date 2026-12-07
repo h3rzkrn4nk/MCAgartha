@@ -7,7 +7,12 @@
   "corruption": 0.02,
   "cooldown": 20,
   "forms": [
-    "agartha:projectile"
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:beam",
+    "agartha:rune",
+    "agartha:cone"
   ],
   "learned_from": "shrine",
   "icon": "agartha:glyph/effect_shadow"

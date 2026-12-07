@@ -1,0 +1,14 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 4,
+  "cost": 40,
+  "magnitude": 60,
+  "cooldown": 6000,
+  "forms": [
+    "agartha:self",
+    "agartha:touch"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_last_light"
+}

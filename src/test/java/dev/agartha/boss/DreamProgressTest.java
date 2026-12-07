@@ -35,8 +35,8 @@ class DreamProgressTest {
         assertEquals(14, saved.food); assertEquals(3, saved.saturation); assertEquals(250, saved.air);
         assertTrue(saved.flying && saved.mayfly && saved.noGravity); assertEquals(3, saved.slot);
         assertEquals(d.forcedChunks,saved.forcedChunks);
-        assertTrue(saved.tierThreeUnlocked()); assertTrue(saved.tierFourUnlocked("keeper"));
-        assertFalse(saved.tierFourUnlocked("hollow"));
+        assertTrue(saved.guardianTierUnlocked()); assertTrue(saved.factionTierUnlocked("keeper"));
+        assertFalse(saved.factionTierUnlocked("hollow"));
     }
 
     @Test void oldSavesAndTrialOrderingHaveSafeDefaults() {

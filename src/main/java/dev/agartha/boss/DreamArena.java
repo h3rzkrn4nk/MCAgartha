@@ -19,7 +19,7 @@ public final class DreamArena {
     public static final int[][] FIRE_PITS={{-1,28,3},{1,57,3},{-1,94,3},{1,123,3}};
     public static final int FIRE_PIT_WIDTH=2;
     public static final int[][] AIR = airRoute();
-    public static final int WATER_BOTTOM_Y=-44, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=292;
+    public static final int WATER_BOTTOM_Y=-44, WATER_PORTAL_Y=-18, WATER_PORTAL_Z=234;
     public static final int WATER_HALF_WIDTH=120, WATER_END_Z=WATER_PORTAL_Z+8;
     /** Typical pocket radius; generated pockets range from MIN to MAX. Each pocket is {x,y,z,radius}. */
     public static final int WATER_POCKET_RADIUS=6, WATER_POCKET_MIN_RADIUS=4, WATER_POCKET_MAX_RADIUS=8;
@@ -401,7 +401,7 @@ public final class DreamArena {
         for(int route=0;route<routes.length;route++) {
             java.util.Random random=new java.util.Random(seed+route*0x9E3779B97F4A7C15L);
             boolean reachesPortal=route<routes.length-1;
-            int endZ=reachesPortal ? WATER_PORTAL_Z : 176+random.nextInt(57);
+            int endZ=reachesPortal ? WATER_PORTAL_Z : 141+random.nextInt(46);
             int lane=WATER_ROUTE_LANES[route],depth=WATER_ROUTE_DEPTHS[route];
             java.util.ArrayList<int[]> points=new java.util.ArrayList<>();
             int[] start=WATER_ROUTE_STARTS[route%WATER_ROUTE_STARTS.length];
@@ -410,7 +410,7 @@ public final class DreamArena {
             while(z<endZ) {
                 int nextZ=Math.min(endZ,z+12+random.nextInt(10));
                 int remaining=endZ-nextZ,nextX,nextY;
-                if(reachesPortal && remaining<72) {
+                if(reachesPortal && remaining<WATER_ROUTE_APPROACH) {
                     nextX=approach(x,0,30)+(remaining>0 ? random.nextInt(-3,4) : 0);
                     nextY=approach(y,WATER_PORTAL_Y,9)+(remaining>0 ? random.nextInt(-2,3) : 0);
                 } else {
@@ -433,7 +433,7 @@ public final class DreamArena {
     }
 
     /** Routes join for the portal approach; crossings there are expected and not counted. */
-    static final int WATER_ROUTE_CONVERGENCE_Z=WATER_PORTAL_Z-72;
+    static final int WATER_ROUTE_APPROACH=58, WATER_ROUTE_CONVERGENCE_Z=WATER_PORTAL_Z-WATER_ROUTE_APPROACH;
 
     /**
      * Crossings of route i with the others, seen from above, outside the shared start fan and the

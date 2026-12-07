@@ -32,7 +32,8 @@ public final class Satchel {
     /** Opens the caster's Satchel, if their Path and corruption allow it. */
     public static void open(ServerPlayer player) {
         VrilData data = Spells.data(player);
-        int slots = VrilBalance.satchelSlots(data.tier(VrilPath.WAYFARER));
+        // Its Wayfarer tier's rows, and one more row for each Satchel special (spell levels 5 and 10).
+        int slots = SpellLevels.satchelSlots(data);
         if (slots <= 0) return; // the cast already checked the tier; nothing to open
         if (!open(data)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.satchel.closed"));

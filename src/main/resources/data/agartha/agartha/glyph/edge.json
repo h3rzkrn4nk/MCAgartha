@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "none",
+  "tier": 2,
+  "cost": 12,
+  "magnitude": 3,
+  "cooldown": 300,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:ring"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_edge"
+}

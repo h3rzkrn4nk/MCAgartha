@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 5,
+  "cost": 90,
+  "magnitude": 30,
+  "corruption": 0.15,
+  "cooldown": 2400,
+  "forms": [
+    "agartha:projectile",
+    "agartha:rune"
+  ],
+  "learned_from": "faction",
+  "icon": "agartha:glyph/effect_void_collapse"
+}

@@ -14,6 +14,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
+    public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_EFFECTS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
     public static final ModConfigSpec.DoubleValue DREAM_CHANCE;
     public static final ModConfigSpec.DoubleValue DREAM_VRIL_COST;
@@ -57,6 +58,11 @@ public final class AgarthaConfig {
                 .comment("Violet sparks rising from leylines and their node wells.")
                 .translation("agartha.configuration.leyline_sparks")
                 .define("leyline_sparks", true);
+        HIDE_UNBOUND_EFFECTS = builder
+                .comment("Glyph wheel: hide Effects that don't bind with the chosen Form instead of showing them locked.",
+                        "Also toggled on a kindled Wayshrine's Inscribe tab.")
+                .translation("agartha.configuration.hide_unbound_effects")
+                .define("hide_unbound_effects", false);
         builder.pop();
         SPEC = builder.build();
 
@@ -113,6 +119,15 @@ public final class AgarthaConfig {
 
     public static boolean leylineSparks() {
         return LEYLINE_SPARKS.get();
+    }
+
+    public static boolean hideUnboundEffects() {
+        return HIDE_UNBOUND_EFFECTS.get();
+    }
+
+    public static void setHideUnboundEffects(boolean hide) {
+        HIDE_UNBOUND_EFFECTS.set(hide);
+        HIDE_UNBOUND_EFFECTS.save();
     }
 
     public static boolean debugCrossingBlock() {

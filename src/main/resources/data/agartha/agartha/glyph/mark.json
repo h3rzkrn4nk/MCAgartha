@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 1,
+  "cost": 2,
+  "magnitude": 60,
+  "cooldown": 20,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:beam"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_mark"
+}

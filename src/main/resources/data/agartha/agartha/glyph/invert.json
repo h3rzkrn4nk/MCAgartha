@@ -1,0 +1,6 @@
+{
+  "kind": "modifier",
+  "cost_multiplier": 1.2,
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/modifier_invert"
+}
