@@ -42,8 +42,8 @@ Current implementation:
   How the magic works is described in the [Vril Magic System guide](docs/magic/Vril%20Magic%20System.md).
 - Structures (11 of 37 planned): Vael Wayshrine sites, Hollowed shrine ruins, Wayfarer and Seeker camps, Abandoned
   Vael Outposts, leyline node rings, Polar Maws, the dream arenas, and new in 2.0.7.0 the floating Seeker Observatory,
-  the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights).
-  Most containers in the new structures are still empty, and the floating ones need a way to fly.
+  the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights, credited as per their planetminecraft site).
+  Most containers in the new structures are still empty, and the player needs a way to fly up to the floating ones.
 - Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff and the Vril Steed.
@@ -66,6 +66,7 @@ Subject to change:
 - Biome/worldgen/cave finetuning
 - Tree types
 - Vanilla Biomes fleshing out worldgen may or may not stay/get replaced/customized
+- Current story slice Dialogue
 
 
 ## Planned content
