@@ -8,22 +8,11 @@ NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 - Required: [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC)
 - Optional: **Curios API** 15.0.0+26.1.2. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand. Agartha works without it.
 
-Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`. With cheats enabled, `/agartha tp`, `/agartha find <biome>`, `/agartha find leyline` (or `leyline_node`, `leyline_far`) and `/agartha find polar_maw` help with testing.
+Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`.
 
-## First run
-1. Generate the wrapper if `gradlew` is missing: `gradle wrapper --gradle-version 9.1.0`
-   (or copy it from the 26.1.1 MDK).
-2. The baseline GeckoLib version is pinned in `gradle.properties`; fill the optional extra mod versions there only when using `-PwithExtras=true`.
-3. `./gradlew runClient` (add `-PwithExtras=true` for Sodium, FTB Quests, Jade, JEI).
+## Current version
 
-## Tasks
-| Task | Purpose |
-| --- | --- |
-| `runClient` | Daily driver, vanilla renderer |
-| `runData` | Datagen into `src/generated/resources` (committed; CI fails on a diff) |
-| `build` | Jar named `agartha-26.1.2-<version>.jar` |
-
-Current version: **2.0.7.0-beta**, published as the GitHub development build **2.0.7.0-beta-d**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+**2.0.7.0-beta**, published as the GitHub development build **2.0.7.0-beta-d**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -58,7 +47,7 @@ Current implementation:
 - Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff and the Vril Steed.
-- [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md) (Beta, being playtested): sleep-triggered
+- [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md) (Beta, being playtested): sleep-triggered after completing Ilsa's Quest slice.
   Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold, which unlocks the fourth Path tier.
   Functional core mechanics with **placeholder arenas/assets**.
 
@@ -101,15 +90,13 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure.
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
 | 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
-| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere | In progress: implemented; in-game verification and tuning remain |
+| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere | In progress: all except dreaming ocean biome implemented; in-game verification and tuning remain |
 | 4. Magic prototype | Attunement, glyph UI, first Paths and ritual, corruption, solo balance | Done: extended in phase 6 |
 | 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Done |
 | 6. Magic implementation | All four Paths, remaining magic and progression, multiplayer, and balance | In progress: shrines for every Path, rituals, focuses and lesson dreams are in; quest-gated progression, multiplayer and balance remain |
 | 7. Structures | Planned structures, loot, and biome landmarks | In progress: 11 of 37 structures |
-| 8. Narrative and content | NPCs, then quests and the story, bosses and three endings, replacing placeholder text from phase 5 | Started: Guardian boss prototype |
+| 8. Narrative and content | NPCs, then quests and the story, bosses and three endings, replacing placeholder text from phase 5 | Planned |
 | 9. Release polish | Audio, balance, performance, textures, compatibility, modpacks, documentation, and translations | Planned |
-
-[Documentation](docs/README.md) · [TODO](docs/planning/TODO.md) · [Planned content](docs/structures/PLANNED.md) · [Ideas](docs/planning/IDEAS.md) · [Lore](docs/story/LORE.md) · [Issues](docs/planning/ISSUES.md)
 
 ## Version numbering
 
@@ -216,21 +203,9 @@ The Astral realm of the dream trials keeps its own dark End sky (black in the Gu
 
 In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up to a little above eye level), with or without a shader pack; the Biome Fog setting turns it off.
 
-### Other tools
-
-Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/generators/). Run them when changing the resources they own.
-
-- `dev/generators/generate_recipe_advancements.py` writes the hidden advancements that put each recipe in the recipe book once the player picks up a key ingredient, and removes ones for deleted recipes. Run it after adding, renaming or removing a recipe; `./gradlew test` fails if one is missing.
-- `dev/generators/generate_leyline_trees.py` writes the larger, more laced `_large` shapes that trees grow into on leylines. Run it after changing a laced tree.
-- `dev/generators/generate_vril_crystal_end.py` draws Vril crystal's top and bottom face (the side vein as a +) from its side texture.
-- `dev/generators/generate_crop_foods.py` draws the Deepwheat, Deepwheat Seeds, Deep Bread and Coconut Half item textures.
-- `tools/validate_seed.py <seed> <biome> [radius] [search radius]` surveys a biome in a disposable headless world. `--leylines` adds vegetation on and off a leyline around a forested node and at the point furthest from the lines; `--deepwheat` counts wild deepwheat and grows test crops; `--crust` checks the Overworld's Crustglass floor and the cave landings for falls through it.
-- `tools/feature_order.py --check` (or `--write`) keeps biome feature lists in an order compatible with vanilla. Minecraft refuses to load the dimension if two biomes list shared features in contradicting orders. Run it after editing a biome's features. It needs one Gradle build first, for the patched Minecraft JAR.
-
 ## LOD mod support
 Distant Horizons is tested and validated with and without Complementary Reimagined shaders.
 No other LOD mod support is implemented or tested yet.
-
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
