@@ -46,6 +46,17 @@ public class WayshrineBlock extends Block {
         return false;
     }
 
+    /** Which faction's shrine this is: the Wayshrine itself, or a Hollow Altar, Waystone or Star
+     *  Lens, which share its states, limits and dialog. */
+    public ShrineType shrineType() {
+        return ShrineType.WAYSHRINE;
+    }
+
+    /** The kind of shrine in {@code state}, or null if it is no shrine. */
+    public static @org.jspecify.annotations.Nullable ShrineType typeOf(BlockState state) {
+        return state.getBlock() instanceof WayshrineBlock shrine ? shrine.shrineType() : null;
+    }
+
     /** Whether the shrine in {@code state} never runs out of Kindlings. */
     public static boolean unlimited(BlockState state) {
         return state.getBlock() instanceof WayshrineBlock shrine && shrine.unlimited();

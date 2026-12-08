@@ -42,8 +42,32 @@ public record Glyph(
         List<Identifier> forms,
         float minField,
         Source learnedFrom,
-        Identifier icon
+        Identifier icon,
+        String shrine
 ) {
+    /** {@link #shrine} default: taught at the shrine of the glyph's own Path, any shrine if Pathless. */
+    public static final String DEFAULT_SHRINE = "";
+    /** {@link #shrine}: taught at every shrine (the core Forms and Power). */
+    public static final String ANY_SHRINE = "any";
+    /** {@link #shrine}: taught at no shrine (scrolls, fragments, NPCs and quests only). */
+    public static final String NO_SHRINE = "none";
+
+    public Glyph(Kind kind, VrilPath path, int tier, float cost, float costMultiplier, float magnitude,
+            float magnitudeMultiplier, float corruption, int cooldown, List<Identifier> forms, float minField,
+            Source learnedFrom, Identifier icon) {
+        this(kind, path, tier, cost, costMultiplier, magnitude, magnitudeMultiplier, corruption, cooldown, forms,
+                minField, learnedFrom, icon, DEFAULT_SHRINE);
+    }
+
+    /** Whether a lit shrine of {@code type} teaches this glyph as a lesson (Shrines.md, "What each
+     *  shrine teaches"). Only shrine-sourced glyphs are lessons at all. */
+    public boolean taughtAt(ShrineType type) {
+        if (learnedFrom != Source.SHRINE || NO_SHRINE.equals(shrine)) return false;
+        if (ANY_SHRINE.equals(shrine)) return true;
+        if (!shrine.isEmpty()) return type.getSerializedName().equals(shrine);
+        return path == VrilPath.NONE || ShrineType.of(path) == type;
+    }
+
     public static final Codec<Glyph> CODEC = RecordCodecBuilder.create(i -> i.group(
             Kind.CODEC.fieldOf("kind").forGetter(Glyph::kind),
             VrilPath.CODEC.optionalFieldOf("path", VrilPath.NONE).forGetter(Glyph::path),
@@ -57,7 +81,8 @@ public record Glyph(
             Identifier.CODEC.listOf().optionalFieldOf("forms", List.of()).forGetter(Glyph::forms),
             Codec.floatRange(0, 1).optionalFieldOf("min_field", 0F).forGetter(Glyph::minField),
             Source.CODEC.fieldOf("learned_from").forGetter(Glyph::learnedFrom),
-            Identifier.CODEC.fieldOf("icon").forGetter(Glyph::icon)
+            Identifier.CODEC.fieldOf("icon").forGetter(Glyph::icon),
+            Codec.STRING.optionalFieldOf("shrine", DEFAULT_SHRINE).forGetter(Glyph::shrine)
     ).apply(i, Glyph::new));
 
     /** How a caster learns a glyph. */
@@ -72,7 +97,11 @@ public record Glyph(
         /** From a Relic Tablet, found in ruins: one unlearned relic glyph at random. */
         RELIC("relic"),
         /** The faction choice after the Guardian of the Threshold: the chosen Path's tier 5 glyph. */
-        FACTION("faction");
+        FACTION("faction"),
+        /** A lesson dream of the glyph's Path, never a shrine ({@code DreamLessons}). */
+        DREAM("dream"),
+        /** A deed done after awakening the glyph's Path ({@link Deeds}). */
+        DEED("deed");
 
         public static final Codec<Source> CODEC = StringRepresentable.fromEnum(Source::values);
 

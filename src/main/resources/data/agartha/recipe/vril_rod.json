@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "agartha:vril_crystal",
+    "S": "minecraft:stick",
+    "P": "agartha:spiritwood_planks"
+  },
+  "pattern": [
+    "C",
+    "S",
+    "P"
+  ],
+  "result": {
+    "id": "agartha:vril_rod"
+  }
+}

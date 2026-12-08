@@ -152,6 +152,14 @@ public final class AgarthaBlocks {
             AgeSevenCropBlock::new,
             properties -> properties.noCollision().instabreak().sound(SoundType.CROP)
     );
+    /** Nine deepwheat bound up: the Deep's hay bale (vanilla's properties and sounds). */
+    public static final DeferredBlock<DeepwheatBaleBlock> DEEPWHEAT_BALE = BLOCKS.registerBlock(
+            "deepwheat_bale",
+            DeepwheatBaleBlock::new,
+            properties -> properties.mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE)
+                    .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BANJO)
+                    .strength(0.5F).sound(SoundType.GRASS)
+    );
     /** Plants deepwheat; also what a crop drops alongside the harvested deepwheat. */
     public static final DeferredItem<BlockItem> DEEPWHEAT_SEEDS = ITEMS.registerItem(
             "deepwheat_seeds",
@@ -228,7 +236,11 @@ public final class AgarthaBlocks {
         registerItem("healing_herbs", HEALING_HERBS);
         registerItem("giant_fern", GIANT_FERN);
         registerItem("dreamroot", DREAMROOT);
-        registerItem("lanternfruit", LANTERNFRUIT);
+        registerItem("deepwheat_bale", DEEPWHEAT_BALE);
+        // Lanternfruit is eaten as well as planted: +6 Vril on top of its food (Focuses and Items.md).
+        ITEMS.registerItem("lanternfruit", p -> new net.minecraft.world.item.BlockItem(LANTERNFRUIT.get(),
+                p.useBlockDescriptionPrefix().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2F)
+                        .alwaysEdible().build())));
         registerOreBlocks();
     }
 

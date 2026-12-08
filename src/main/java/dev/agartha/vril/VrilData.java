@@ -94,6 +94,33 @@ public final class VrilData implements ValueIOSerializable {
     private final LinkedHashSet<Long> exploredChunks = new LinkedHashSet<>();
     private final Set<String> exploredBiomes = new LinkedHashSet<>();
     private final Set<Long> exploredStructures = new LinkedHashSet<>();
+    /** Standing with each {@link Faction}, by ordinal, {@link Faction#MIN} to {@link Faction#MAX}. */
+    private final int[] standing = new int[Faction.values().length];
+    /** Blocks travelled in Agartha since the last Waymarking, and whether there has been one. */
+    private float travelled;
+    private boolean waymarked;
+    /** Game time each ritual (by id) is ready again for this player. */
+    private final Map<String, Long> ritualCooldowns = new LinkedHashMap<>();
+    /** Hollow Calm (Communion at a fed altar): game time it ends. */
+    private long hollowCalmUntil;
+    /** Vril foods and the Vril tonic: game time the next one gives Vril. */
+    private long vrilFoodReadyAt;
+    /** The Vril Gauntlet's loadout: {@link VrilBalance#GAUNTLET_LOADOUT} spells, set at a shrine. */
+    private final List<List<Identifier>> gauntlet = new ArrayList<>(List.of(List.of(), List.of(), List.of()));
+    /** Elder Ilsa's The Unbinding done: the Cleansing ritual works from Hollowing on. */
+    private boolean unbound;
+    /** The form the Steed glyph calls (Binding ritual): 0 stag, 1 cat, 2 serpent. */
+    private int steedForm;
+    /** Whether a wisp is bound to this player (Binding ritual). */
+    private boolean wisp;
+    /** Vael sites whose carvings a Seeker (tier 2, Lore-reader) has read, by start chunk. */
+    private final Set<Long> loreSites = new LinkedHashSet<>();
+    /** Deed counters ({@link Deeds}): ores mined by kind ("ore/coal"), world chests opened ("chests"). */
+    private final Map<String, Integer> deeds = new LinkedHashMap<>();
+    /** Server-only, never saved: ticks spent crouching for Line-sense, and held with the Hollowbone Charm. */
+    private transient int lineSenseTicks;
+    private transient int charmTicks;
+
     /** Server-only, never saved: Insight refunded at load for retired Special mastery ranks, to
      *  tell the player once they log in. */
     private transient int refundedInsight;
@@ -583,6 +610,28 @@ public final class VrilData implements ValueIOSerializable {
         return glyphs.add(glyph);
     }
 
+    /** Forgets one glyph (a lesson dream's borrowed glyphs); clears the prepared spell if it used it. */
+    public boolean forget(Identifier glyph) {
+        if (!glyphs.remove(glyph)) return false;
+        if (prepared.contains(glyph)) prepared.clear();
+        return true;
+    }
+
+    /** A deed counter ({@link Deeds}); 0 when never counted. */
+    public int deed(String key) {
+        return deeds.getOrDefault(key, 0);
+    }
+
+    /** Adds one to a deed counter and returns the new count. */
+    public int countDeed(String key) {
+        return deeds.merge(key, 1, Integer::sum);
+    }
+
+    public void setDeed(String key, int value) {
+        if (value <= 0) deeds.remove(key);
+        else deeds.put(key, value);
+    }
+
     public void forgetAll() {
         glyphs.clear();
         prepared.clear();
@@ -604,6 +653,11 @@ public final class VrilData implements ValueIOSerializable {
 
     public void setCooldownUntil(Identifier effect, long gameTime) {
         cooldowns.put(effect, gameTime);
+    }
+
+    /** A copy of every Effect's ready-again time (Hindsight keeps these). */
+    public java.util.Map<Identifier, Long> cooldownsCopy() {
+        return java.util.Map.copyOf(cooldowns);
     }
 
     public void clearCooldowns() {
@@ -737,7 +791,126 @@ public final class VrilData implements ValueIOSerializable {
         exploredStructures.clear();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, List.of());
         spellSlotProfiles.clear();
+        java.util.Arrays.fill(standing, 0);
+        travelled = 0F;
+        waymarked = false;
+        ritualCooldowns.clear();
+        hollowCalmUntil = 0L;
+        vrilFoodReadyAt = 0L;
+        for (int i = 0; i < gauntlet.size(); i++) gauntlet.set(i, List.of());
+        unbound = false;
+        steedForm = 0;
+        wisp = false;
+        loreSites.clear();
+        deeds.clear();
         stopMeditation();
+    }
+
+    // ---- Factions, rituals and items ----
+
+    public int standing(Faction faction) {
+        return standing[faction.ordinal()];
+    }
+
+    public void setStanding(Faction faction, int value) {
+        standing[faction.ordinal()] = Math.clamp(value, Faction.MIN, Faction.MAX);
+    }
+
+    /** Standing with the faction {@code path} answers to; 0 for {@link VrilPath#NONE}. */
+    public int standing(VrilPath path) {
+        Faction f = Faction.of(path);
+        return f == null ? 0 : standing(f);
+    }
+
+    public float travelled() {
+        return travelled;
+    }
+
+    public void travel(float blocks) {
+        travelled = Math.min(1_000_000F, travelled + Math.max(0F, blocks));
+    }
+
+    public boolean waymarked() {
+        return waymarked;
+    }
+
+    /** A Waymarking completed: the road counter starts again. */
+    public void markWay() {
+        waymarked = true;
+        travelled = 0F;
+    }
+
+    public long ritualReadyAt(String ritual) {
+        return ritualCooldowns.getOrDefault(ritual, 0L);
+    }
+
+    public void setRitualReadyAt(String ritual, long gameTime) {
+        ritualCooldowns.put(ritual, gameTime);
+    }
+
+    public long hollowCalmUntil() {
+        return hollowCalmUntil;
+    }
+
+    public void setHollowCalmUntil(long gameTime) {
+        hollowCalmUntil = gameTime;
+    }
+
+    public long vrilFoodReadyAt() {
+        return vrilFoodReadyAt;
+    }
+
+    public void setVrilFoodReadyAt(long gameTime) {
+        vrilFoodReadyAt = gameTime;
+    }
+
+    public List<Identifier> gauntletSpell(int slot) {
+        return slot >= 0 && slot < gauntlet.size() ? gauntlet.get(slot) : List.of();
+    }
+
+    public void setGauntletSpell(int slot, List<Identifier> spell) {
+        if (slot >= 0 && slot < gauntlet.size()) gauntlet.set(slot, List.copyOf(spell));
+    }
+
+    public boolean unbound() {
+        return unbound;
+    }
+
+    public void setUnbound(boolean value) {
+        unbound = value;
+    }
+
+    public int steedForm() {
+        return steedForm;
+    }
+
+    public void setSteedForm(int form) {
+        steedForm = Math.clamp(form, 0, 2);
+    }
+
+    public boolean wisp() {
+        return wisp;
+    }
+
+    public void setWisp(boolean value) {
+        wisp = value;
+    }
+
+    /** Records a Vael site read by a Lore-reader; returns whether it is new. */
+    public boolean readLore(long site) {
+        return loreSites.add(site);
+    }
+
+    /** One more interval spent crouching for Line-sense; returns the total, or resets it to 0. */
+    public int lineSense(boolean crouching) {
+        lineSenseTicks = crouching ? lineSenseTicks + 1 : 0;
+        return lineSenseTicks;
+    }
+
+    /** One more second holding the Hollowbone Charm; returns the total, or resets it to 0. */
+    public int charmHeld(boolean held) {
+        charmTicks = held ? charmTicks + 1 : 0;
+        return charmTicks;
     }
 
     // ---- Saved spells ----
@@ -759,27 +932,38 @@ public final class VrilData implements ValueIOSerializable {
         return copy;
     }
 
-    /** Active Paths define a dual-wield loadout; ordering does not create a second profile. */
-    private String spellSlotProfileKey() {
-        return String.join("+", activePaths().stream().map(VrilPath::getSerializedName).sorted().toList());
+    /**
+     * Each focus kind keeps its own saved spells, and within a kind each set of active Paths its
+     * own loadout (ordering does not create a second profile). The Spiritwood Staff's profiles
+     * are keyed by the Paths alone, as all saved spells were before focuses had their own; the
+     * other kinds are prefixed ("rod@keeper+seeker") and start empty.
+     */
+    private String spellSlotProfileKey(dev.agartha.item.VrilFocusItem.Kind focus) {
+        String paths = String.join("+", activePaths().stream().map(VrilPath::getSerializedName).sorted().toList());
+        return focus == dev.agartha.item.VrilFocusItem.Kind.STAFF ? paths
+                : focus.name().toLowerCase(java.util.Locale.ROOT) + "@" + paths;
     }
 
-    private List<List<Identifier>> selectedSpellSlots() {
-        String key = spellSlotProfileKey();
+    private static final List<List<Identifier>> NO_SLOTS = emptySlots();
+
+    private List<List<Identifier>> selectedSpellSlots(dev.agartha.item.VrilFocusItem.Kind focus) {
+        String key = spellSlotProfileKey(focus);
+        if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) return spellSlotProfiles.getOrDefault(key, NO_SLOTS);
         return key.isEmpty() ? slots : spellSlotProfiles.getOrDefault(key, slots);
     }
 
-    /** The spell saved in {@code slot} (0-based); empty when none. */
-    public List<Identifier> slot(int slot) {
-        List<List<Identifier>> selected = selectedSpellSlots();
+    /** The spell {@code focus} has saved in {@code slot} (0-based); empty when none. */
+    public List<Identifier> slot(dev.agartha.item.VrilFocusItem.Kind focus, int slot) {
+        List<List<Identifier>> selected = selectedSpellSlots(focus);
         return slot >= 0 && slot < SPELL_SLOTS ? selected.get(slot) : List.of();
     }
 
-    public void setSlot(int slot, List<Identifier> glyphs) {
+    public void setSlot(dev.agartha.item.VrilFocusItem.Kind focus, int slot, List<Identifier> glyphs) {
         if (slot < 0 || slot >= SPELL_SLOTS) return;
-        String key = spellSlotProfileKey();
-        List<List<Identifier>> selected = key.isEmpty() ? slots
-                : spellSlotProfiles.computeIfAbsent(key, ignored -> copySlots(slots));
+        String key = spellSlotProfileKey(focus);
+        List<List<Identifier>> selected;
+        if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) selected = spellSlotProfiles.computeIfAbsent(key, ignored -> emptySlots());
+        else selected = key.isEmpty() ? slots : spellSlotProfiles.computeIfAbsent(key, ignored -> copySlots(slots));
         selected.set(slot, List.copyOf(glyphs));
     }
 
@@ -840,6 +1024,31 @@ public final class VrilData implements ValueIOSerializable {
         ValueOutput.TypedOutputList<String> biomeList = output.list("explored_biomes", Codec.STRING);
         exploredBiomes.forEach(biomeList::add);
         output.store("explored_structures", Codec.LONG_STREAM, exploredStructures.stream().mapToLong(Long::longValue));
+        output.store("standing", STANDING_CODEC, standingMap());
+        output.putFloat("travelled", travelled);
+        output.putBoolean("waymarked", waymarked);
+        output.store("ritual_cooldowns", RITUAL_COOLDOWNS_CODEC, Map.copyOf(ritualCooldowns));
+        output.putLong("hollow_calm_until", hollowCalmUntil);
+        output.putLong("vril_food_ready_at", vrilFoodReadyAt);
+        ValueOutput.TypedOutputList<List<Identifier>> gauntletList = output.list("gauntlet", Identifier.CODEC.listOf());
+        gauntlet.forEach(gauntletList::add);
+        output.putBoolean("unbound", unbound);
+        output.putInt("steed_form", steedForm);
+        output.putBoolean("wisp", wisp);
+        output.store("lore_sites", Codec.LONG_STREAM, loreSites.stream().mapToLong(Long::longValue));
+        output.store("deeds", DEEDS_CODEC, Map.copyOf(deeds));
+    }
+
+    private static final Codec<Map<String, Integer>> DEEDS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
+
+    private static final Codec<Map<Faction, Integer>> STANDING_CODEC =
+            Codec.unboundedMap(Faction.CODEC, Codec.intRange(Faction.MIN, Faction.MAX));
+    private static final Codec<Map<String, Long>> RITUAL_COOLDOWNS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG);
+
+    private Map<Faction, Integer> standingMap() {
+        Map<Faction, Integer> map = new java.util.EnumMap<>(Faction.class);
+        for (Faction f : Faction.values()) if (standing[f.ordinal()] != 0) map.put(f, standing[f.ordinal()]);
+        return map;
     }
 
     private static final Codec<java.util.Map<Identifier, Integer>> SPELL_LEVELS_CODEC =
@@ -918,6 +1127,26 @@ public final class VrilData implements ValueIOSerializable {
         remembered.clear();
         input.listOrEmpty("remembered", Codec.LONG).stream().forEach(remembered::add);
         voidScarUntil = input.getLongOr("void_scar_until", 0L);
+        java.util.Arrays.fill(standing, 0);
+        input.read("standing", STANDING_CODEC).ifPresent(m -> m.forEach(this::setStanding));
+        travelled = Math.max(0F, input.getFloatOr("travelled", 0F));
+        waymarked = input.getBooleanOr("waymarked", false);
+        ritualCooldowns.clear();
+        input.read("ritual_cooldowns", RITUAL_COOLDOWNS_CODEC).ifPresent(ritualCooldowns::putAll);
+        hollowCalmUntil = input.getLongOr("hollow_calm_until", 0L);
+        vrilFoodReadyAt = input.getLongOr("vril_food_ready_at", 0L);
+        List<List<Identifier>> savedGauntlet = input.listOrEmpty("gauntlet", Identifier.CODEC.listOf()).stream().toList();
+        for (int i = 0; i < gauntlet.size(); i++) {
+            gauntlet.set(i, i < savedGauntlet.size() && savedGauntlet.get(i).size() <= SpellGrammar.MAX_LENGTH
+                    ? List.copyOf(savedGauntlet.get(i)) : List.of());
+        }
+        unbound = input.getBooleanOr("unbound", false);
+        steedForm = Math.clamp(input.getIntOr("steed_form", 0), 0, 2);
+        wisp = input.getBooleanOr("wisp", false);
+        loreSites.clear();
+        input.read("lore_sites", Codec.LONG_STREAM).ifPresent(a -> a.forEach(loreSites::add));
+        deeds.clear();
+        input.read("deeds", DEEDS_CODEC).ifPresent(m -> m.forEach(this::setDeed));
         enforcePathLimit();
         stopMeditation();
     }
@@ -987,6 +1216,18 @@ public final class VrilData implements ValueIOSerializable {
         });
         buf.writeVarLong(d.burnoutUntil);
         buf.writeFloat(d.discoveryVril);
+        for (int v : d.standing) buf.writeVarInt(v - Faction.MIN);
+        for (List<Identifier> spell : d.gauntlet) {
+            buf.writeVarInt(spell.size());
+            spell.forEach(buf::writeIdentifier);
+        }
+        buf.writeVarInt(d.steedForm);
+        buf.writeVarLong(d.hollowCalmUntil);
+        buf.writeFloat(d.travelled);
+        buf.writeBoolean(d.waymarked);
+        // Elder Ilsa's marked Wayshrine: the client draws its glow from any distance.
+        buf.writeLong(d.shrineMark);
+        buf.writeBoolean(d.shrineMarkFound);
     }
 
     private static VrilData read(RegistryFriendlyByteBuf buf) {
@@ -1064,6 +1305,21 @@ public final class VrilData implements ValueIOSerializable {
         for (int i = 0; i < levelCount; i++) d.setSpellLevel(buf.readIdentifier(), buf.readVarInt());
         d.burnoutUntil = Math.max(0L, buf.readVarLong());
         d.discoveryVril = Math.max(0F, buf.readFloat());
+        for (int i = 0; i < d.standing.length; i++) {
+            d.standing[i] = Math.clamp(buf.readVarInt() + Faction.MIN, Faction.MIN, Faction.MAX);
+        }
+        for (int i = 0; i < d.gauntlet.size(); i++) {
+            int size = buf.readVarInt();
+            if (size > SpellGrammar.MAX_LENGTH) throw new IllegalArgumentException("Gauntlet spell too long: " + size);
+            List<Identifier> spell = new ArrayList<>(size);
+            for (int j = 0; j < size; j++) spell.add(buf.readIdentifier());
+            d.gauntlet.set(i, List.copyOf(spell));
+        }
+        d.steedForm = Math.clamp(buf.readVarInt(), 0, 2);
+        d.hollowCalmUntil = buf.readVarLong();
+        d.travelled = Math.max(0F, buf.readFloat());
+        d.waymarked = buf.readBoolean();
+        d.setShrineMark(buf.readLong(), buf.readBoolean());
         return d;
     }
 }

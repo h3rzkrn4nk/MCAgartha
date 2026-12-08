@@ -18,6 +18,61 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.6.2-beta-d] - 2026-12-08
+
+A shrine for each Path, seven new rituals, Path passives, faction standing, new focuses and the Vril Gauntlet, lesson dreams and deeds. Covers everything since `2.0.5.3-beta-d`. Back up worlds before opening them; the new shrine sites appear only in unvisited chunks. Notes: [Release Notes 2.0.6.2-beta-d](docs/releases/Release%20Notes%202.0.6.2-beta-d.md).
+
+### Added
+
+- Shrines: the Hollow Altar (woken by the Feeding), the Wayfarers' Waystone (the Waymarking) and the Seekers' Star Lens (the Alignment), each with a used-up form (Sated Altar, Fallen Waystone, Clouded Lens).
+- Generated sites for them: the Hollowed shrine ruin, the Wayfarer camp and the Seeker camp, each with its ritual circle set out and a cache holding the offering.
+- Resting per shrine: Communion (Hollow Altar), Respite with "Rest here" (Waystone) and Study with waypoints (Star Lens). Every lit shrine refills Vril on rest.
+- Rituals (bowl, circle within 3 blocks, offering, then a staff):
+  - Feeding (wakes a Hollow Altar): 2 Hollowbone Shards or 1 Echo Shard, 4 unlit candles, 2 Dead Vael Roots, corrupted ground, 20 Vril and 4 health; adds 5% corruption.
+  - Waymarking (wakes a Waystone): a Feather or Spirit Hide, 4 lit lanterns, 1,000 blocks travelled, 25 Vril.
+  - Alignment (wakes a Star Lens): Moonglass or a Glyph Fragment, 4 candles, 1 crystal, 1 amethyst cluster, open sky, lens turned to the Black Sun, 30 Vril.
+  - Cleansing (−25% corruption, once a day): lit Wayshrine, 4 Lanternfruit and 1 Moonglass, 4 candles, 2 crystals, 40 Vril.
+  - Binding (wisp companion or Vril Steed form): lit Wayshrine, Spirit Bloom, Ender Pearl or Spiritwood Sapling, 4 candles, 1 crystal, 30 Vril. Steed forms need Wayfarer tier 2.
+  - Unlearning (returns all Insight; the shrine goes dormant): lit Wayshrine, 1 Dreamroot and 1 Sunshard, 4 candles, 2 crystals, 40 Vril.
+  - Rain (Vril rain for 5 minutes, once a day): on a leyline, 2 Dreamroot and a water bucket, 6 candles, 2 crystals, 60 Vril.
+  - Return (Dream Door to the other side for 60 s): within 64 blocks of a Maw, 1 Crustglass and 1 Dreamroot, 4 candles, 1 crystal, 50 Vril. With a bed in the circle and Wayfarer or Seeker tier 4, it leads to your spawn point for 80 Vril.
+  - Sigil-making (one Turning Sigil): near a leyline node in Agartha, 1 Crustglass and 1 Rimeshard, 4 candles, 2 crystals, 40 Vril.
+  - Rekindling (restores an Exhausted Wayshrine; Keeper tier 5): 1 Sunshard, 8 candles, 3 crystals, 100 Vril.
+- Path passives at tiers 1, 2, 4 and 5 for every Path.
+- Faction standing with the Keepers, Hollowed, Wayfarers and Seekers (Hostile to Revered): it changes Effect costs, gates some lessons, and at Hostile closes the faction's shrine.
+- Lesson dreams that teach Shadowsight, Hollow Step, Light, Dash, Glide and Far Eye.
+- Deeds that teach Truesight (now tier 2) and Reveal.
+- Hindsight, the Seeker faction glyph: steps you back 1 second at level 1, up to 9 at level 9. Level 5 resets the cooldowns of spells cast in between; level 10 refunds the Vril spent in between and can mark a moment (sneak-cast) to return to within 30 seconds.
+- Focuses: Vril Rod (one Modifier), Moonglass Staff (three Modifiers, longer Beams) and Hollowbone Focus.
+- Vril Gauntlet: three spells set at a lit shrine's Inscribe tab, cast with Quick Cast 1–3 while no focus is in either hand. It can be worn in the off hand or, with the optional Curios API, in a Curios hands slot.
+- Items: Glyph Chisel, Glyph Fragments, Vril Lantern, Hollowbone Lantern, Hollowbone Charm, Moonglass, Moonglass Dust, Sunshard and Rimeshard.
+- Brews: Keepers' Draught, Mist Tea, Seeker's Salve, Dreamroot Tonic and Vril Tonic. Vril foods: Lanternfruit, Dried Lanternfruit and Choir Bread.
+- Deepwheat Bale: a hay bale from nine deepwheat; it breaks back into nine and feeds horses and llamas.
+- The Spirit Skiff can dive at Wayfarer tier 2.
+- Vril crystals on a leyline slowly regrow their charge.
+- Debug commands: `/agartha boss guardian start lesson_<path>`, `/agartha vril standing <faction> <value>`, `/agartha vril rain start|stop [radius]` and `/agartha vril unbound true|false`.
+
+### Changed
+
+- Each shrine awakens and deepens its own Path and teaches its own glyphs. The Wayshrine still awakens any Path for a player who has none.
+- Each kind of focus keeps its own five saved spells; existing saved spells move to the Spiritwood Staff.
+- With a focus in the main hand, left click casts saved spell 1 instead of attacking or breaking blocks. Right click still casts the bound spell.
+- The glyph wheel needs a focus to hand (lesson dreams excepted) and closes when the focus goes.
+- The separate Gauntlet 1–3 key bindings are removed.
+- A Keeper learns Invert at the Wayshrine right after Heal. Glyph Scrolls can teach Invert.
+- With the Hollow as primary Path, you sleep only by day, until nightfall.
+- Choosing the Seeker faction grants Hindsight instead of Truesight.
+- Elder Ilsa's marked Wayshrine glows through the terrain from any distance.
+- The Wayfarer camp, Hollowed shrine ruin, Abandoned Vael Outpost and Seeker camp were rebuilt by hand.
+- The Debug Wayshrine teaches every glyph you don't know yet.
+- Lesson dreams show their own name instead of the Guardian's title and trial progress.
+
+### Known issues
+
+- From 75% corruption, Cleansing needs the Unbinding quest, which isn't in the game yet.
+- Apart from waking a shrine, nothing in game lists the rituals.
+- The rebuilt Abandoned Vael Outpost's cache holds fixed items, without the outpost's record book or Deepwheat seeds.
+
 ## [2.0.5.3-beta-d] - 2026-12-07
 
 Replaces the `2.0.5.2-beta-d` files. Worlds carry over. Notes: [Release Notes 2.0.5.3-beta-d](docs/releases/Release%20Notes%202.0.5.3-beta-d.md).

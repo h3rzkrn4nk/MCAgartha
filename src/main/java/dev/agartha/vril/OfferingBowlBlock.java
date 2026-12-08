@@ -65,27 +65,30 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return InteractionResult.PASS;
         if (stack.is(AgarthaMagic.VRIL_FOCUS)) {
+            dev.agartha.item.VrilFocusItem.Kind kind = dev.agartha.item.VrilFocusItem.kindOf(stack);
+            if (kind != null && !kind.rituals()) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.agartha.ritual.focus_cannot"));
+                }
+                return InteractionResult.SUCCESS;
+            }
             if (player instanceof ServerPlayer serverPlayer && bowl.tryBegin(serverPlayer)) {
                 stack.hurtAndBreak(VrilBalance.STAFF_RITUAL_WEAR, serverPlayer, hand);
             }
             return InteractionResult.SUCCESS;
         }
-        // A shrine still to roll its limit takes more of the same offering: each is one more roll.
-        if (!bowl.offering().isEmpty() && !bowl.running() && ItemStack.isSameItemSameComponents(bowl.offering(), stack)
-                && bowl.offering().getCount() < bowl.capacity()) {
-            if (!level.isClientSide() && bowl.addToOffering(stack)) {
-                stack.consume(1, player);
-                if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.agartha.ritual.offering_added", bowl.offering().getCount(), bowl.capacity()));
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
-        // Full or busy: let the held item act normally rather than fall through to taking the offering.
-        if (!bowl.offering().isEmpty() || bowl.running()) return InteractionResult.PASS;
+        // The bowl takes up to four kinds of offering (Cleansing asks for two), several of each; a
+        // shrine still to roll its limit takes up to five of its offering, each one more roll.
+        if (bowl.running()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            bowl.setOffering(stack.consumeAndReturn(1, player));
+            int now = bowl.add(stack);
+            if (now == 0) return InteractionResult.PASS;
+            stack.consume(1, player);
+            if (now > 1 && player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.agartha.ritual.offering_added", now, bowl.capacity()));
+            }
         }
         return InteractionResult.SUCCESS;
     }

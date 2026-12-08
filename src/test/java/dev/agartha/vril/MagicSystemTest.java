@@ -387,11 +387,23 @@ class MagicSystemTest {
 
     // ---- Phase 6: the whole Glyph Compendium ----
 
+    @Test void hindsightReachesBackASecondPerLevelUpToNine() {
+        assertEquals(1, Hindsight.seconds(1));
+        assertEquals(5, Hindsight.seconds(5));
+        assertEquals(9, Hindsight.seconds(9));
+        assertEquals(9, Hindsight.seconds(10), "level 10 adds its special, not a tenth second");
+        assertTrue(Hindsight.MARK_SECONDS > Hindsight.MAX_SECONDS, "a marked moment reaches further than the plain rewind");
+        assertTrue(GlyphEffects.SELF_ONLY.contains("hindsight"));
+        assertTrue(GlyphEffects.MOVEMENT.contains("hindsight"), "Delay never holds Hindsight back");
+        assertTrue(Mastery.NO_STRENGTH.contains("hindsight"));
+        assertTrue(GlyphOrder.SEEKER.contains("hindsight"));
+    }
+
     @Test void everyCompendiumFormAndEffectIsImplemented() {
         for (String form : List.of("self", "projectile", "touch", "ring", "cone", "beam", "rune")) {
             assertTrue(Spells.FORMS.contains(form), form);
         }
-        assertEquals(48, Spells.EFFECTS.size(), "9 shipped Effects, 33 from phase 6, then Radiance, Windcut, Truestrike, Shadowstep, Homeward and Shadowsight");
+        assertEquals(49, Spells.EFFECTS.size(), "9 shipped Effects, 33 from phase 6, then Radiance, Windcut, Truestrike, Shadowstep, Homeward, Shadowsight and Hindsight");
         assertTrue(Spells.EFFECTS.containsAll(GlyphEffects.INVERTIBLE));
         assertTrue(Spells.EFFECTS.containsAll(GlyphEffects.SELF_ONLY));
         assertTrue(Spells.EFFECTS.containsAll(GlyphEffects.BLOCK_EFFECTS));

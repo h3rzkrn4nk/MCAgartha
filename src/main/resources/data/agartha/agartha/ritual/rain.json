@@ -1,0 +1,24 @@
+{
+  "offering_all": [
+    {
+      "item": "agartha:dreamroot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:water_bucket",
+      "count": 1
+    }
+  ],
+  "candles": 6,
+  "crystals": 2,
+  "min_leyline": 0.5,
+  "vril_cost": 60,
+  "duration": 300,
+  "attunement": 5,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 24000
+  },
+  "focus": "any",
+  "result": "rain"
+}

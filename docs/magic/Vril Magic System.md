@@ -126,7 +126,9 @@ Each tier-up adds 30 maximum Vril and 1 Insight. The faction choice also grants 
 | **Glyph Scroll** | A free lesson. Found at Vael Wayshrine sites; Elder Ilsa gives you one |
 | **Vael Relic Tablet** | A relic glyph, which no shrine teaches. Found at Vael Wayshrine sites and abandoned outposts |
 | **Leyline node** | The Leyline modifier, at your third node (your first as a Seeker) |
-| **Faction choice** | Dawn, Void Collapse, Rift or Truesight |
+| **Faction choice** | Dawn, Void Collapse or Rift |
+| **Lesson dream** | Shadowsight, Hollow Step, Light, Dash, Glide and Far Eye: a dream of their Path, sometimes dreamt in sleep once your tier allows them. Failing costs nothing |
+| **Deed** (after awakening the Seeker) | Truesight: mine three of each ore. Reveal: open twenty world chests |
 
 ## Building and casting spells
 
@@ -217,7 +219,7 @@ A spell is **Form, then Effect, then up to two different Modifiers**.
 | **Reveal** | 2 | 16 | 8 s | Shrine | Self, Touch, Projectile | Shows containers and spawners nearby, or what a chest or creature holds. Inverted: Conceal. |
 | **Dispel** | 4 | 22 | 8 s | Shrine | Touch, Projectile, Ring, Beam, Cone | Undoes Agartha magic: effects, runes, zones, barriers, thralls, steeds. |
 | **Gate** | 4 | 50 | 5 min | Shrine | Touch | Touch a lit shrine you kindled: a gate opens to another one, both ways, for a short while. |
-| **Truesight** | 5 | 10 | 1 min | Faction | Self | A short ping that outlines ores, chests and barrels through the stone around you. |
+| **Truesight** | 2 | 10 | 1 min | Deed | Self | A short ping that outlines ores, chests and barrels through the stone around you. |
 
 ### Effects of no Path
 
@@ -314,7 +316,7 @@ Under `/agartha vril`; they need operator permission and act on you.
 | `mastery <glyph> <rank>`, `mastery reset` | Set or clear Mastery |
 | `node` | Show the nearest leyline node |
 
-The creative menu also has a **Debug Wayshrine** (never runs out or goes dark) and a Relic Tablet for each glyph no shrine teaches.
+The creative menu also has a **Debug Wayshrine** (never runs out or goes dark, and its lessons draw from every glyph you don't know yet, whatever its usual source, Path, tier or standing) and a Relic Tablet for each glyph no shrine teaches.
 
 ## For developers
 

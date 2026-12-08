@@ -34,13 +34,31 @@ public final class VrilClient {
     /** Opens the journal (chapter goals and discoveries). */
     public static final KeyMapping JOURNAL = new KeyMapping("key.agartha.journal",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
-    /** Cast saved spell 1-5 straight away with the focus in hand; unbound by default. */
+    /** Cast saved spell 1-5 straight away with the focus in hand; unbound by default. With no focus
+     *  in hand but a Vril Gauntlet worn, keys 1-3 cast the Gauntlet's loadout instead. */
     public static final KeyMapping[] QUICK_CAST = new KeyMapping[dev.agartha.vril.VrilData.SPELL_SLOTS];
     static {
         for (int i = 0; i < QUICK_CAST.length; i++) {
             QUICK_CAST[i] = new KeyMapping("key.agartha.quick_cast_" + (i + 1), InputConstants.Type.KEYSYM,
                     InputConstants.UNKNOWN.getValue(), CATEGORY);
         }
+    }
+
+    /** Whether the next left click with a focus may cast (reset when the button is let go). */
+    private static boolean focusAttackArmed = true;
+
+    /** A focus in the main hand: left click casts saved spell 1 instead of attacking or mining
+     *  (right click casts the bound spell, {@link dev.agartha.item.VrilFocusItem#use}). */
+    private static void focusAttack(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (!event.isAttack() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || player == null
+                || player.isSpectator() || !player.getMainHandItem().is(AgarthaMagic.VRIL_FOCUS)) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (!focusAttackArmed || minecraft.screen != null) return;
+        focusAttackArmed = false;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new dev.agartha.network.QuickCastPayload(0));
     }
 
     /** Ticks until the next whisper while Touched. */
@@ -58,6 +76,9 @@ public final class VrilClient {
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class,
                 event -> event.register(AgarthaMagic.SATCHEL_MENU.get(), SatchelScreen::new));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
+        NeoForge.EVENT_BUS.addListener(ShrineMarkRenderer::submit);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered.class,
+                VrilClient::focusAttack);
         // Far Eye: looking through the eye, the mouse still turns the view (the body stays put).
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, event -> {
             var mc = net.minecraft.client.Minecraft.getInstance();
@@ -102,6 +123,7 @@ public final class VrilClient {
         event.registerEntityRenderer(AgarthaMagic.SPELL_ZONE.get(), NoopRenderer::new);
         event.registerEntityRenderer(AgarthaMagic.SPELL_BARRIER.get(), NoopRenderer::new);
         event.registerEntityRenderer(AgarthaMagic.SPELL_GATE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AgarthaMagic.DREAM_DOOR.get(), NoopRenderer::new);
         event.registerEntityRenderer(AgarthaMagic.SPELL_EYE.get(), NoopRenderer::new);
         event.registerBlockEntityRenderer(AgarthaMagic.OFFERING_BOWL_ENTITY.get(), OfferingBowlRenderer::new);
     }
@@ -153,7 +175,13 @@ public final class VrilClient {
         if (player == null || minecraft.level == null) return;
         while (GLYPH_WHEEL.consumeClick()) {
             if (minecraft.screen == null && !player.isSpectator() && DreamClient.glyphWheelAllowed()) {
-                minecraft.setScreen(new GlyphWheelScreen());
+                // A focus must be to hand; a lesson dream lends its glyphs without one.
+                if (dev.agartha.item.VrilFocusItem.hasFocus(player) || DreamClient.lessonGlyphs() != null) {
+                    minecraft.setScreen(new GlyphWheelScreen());
+                } else {
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.agartha.glyph_wheel.no_focus"));
+                }
             }
         }
         while (JOURNAL.consumeClick()) {
@@ -167,7 +195,12 @@ public final class VrilClient {
                 }
             }
         }
+        // Left click with a focus casts once per press, not again each tick it is held.
+        if (!minecraft.options.keyAttack.isDown()) focusAttackArmed = true;
         moveWithGlyphs(minecraft, player);
+        DoubleJump.tick(minecraft, player);
+        dev.agartha.entity.SpiritSkiff.clientDiveInput = !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff) ? 0
+                : minecraft.options.keySprint.isDown() ? -1 : minecraft.options.keyJump.isDown() ? 1 : 0;
         if (!AgarthaConfig.corruptionEffects() || !player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
             whisperIn = 400;
             return;

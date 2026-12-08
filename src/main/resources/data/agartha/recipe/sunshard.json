@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:magma_block",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "agartha:sunshard"
+  }
+}

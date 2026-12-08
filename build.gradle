@@ -117,6 +117,9 @@ sourceSets.main.resources {
 dependencies {
     // Only hard dependency. Packages live under com.geckolib since 5.5.
     implementation "maven.modrinth:geckolib:${geckolib_version}"
+    // Optional: Curios (the Vril Gauntlet in a hands slot). Only CuriosCompat touches it, and only when loaded.
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    if (project.findProperty('withCurios') == 'true') runtimeOnly "maven.modrinth:curios:${curios_version}"
 
     // Dev-client extras, never compiled against. Voxy, Foxy and Iris stay in the LOD instance.
     if (project.findProperty('withExtras') == 'true') {
@@ -152,7 +155,7 @@ tasks.withType(ProcessResources).configureEach {
             minecraft_version: minecraft_version, neoforge_version: neoforge_version,
             mod_loader_range : mod_loader_range, mod_id: mod_id, mod_name: mod_name,
             mod_version      : mod_version, mod_license: mod_license, mod_authors: mod_authors,
-            geckolib_range   : geckolib_range
+            geckolib_range   : geckolib_range, curios_range: curios_range
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/neoforge.mods.toml']) {

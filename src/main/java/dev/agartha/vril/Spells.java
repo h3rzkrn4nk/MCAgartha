@@ -1,5 +1,7 @@
 package dev.agartha.vril;
 
+import dev.agartha.item.VrilFocusItem;
+
 import dev.agartha.effect.VrilEffects;
 
 import dev.agartha.crossing.AgarthaAttachments;
@@ -45,7 +47,7 @@ public final class Spells {
             "restore", "grow", "barrier", "cleanse", "bless", "last_light", "dawn",
             "devour", "fear", "silence", "blast", "hollow_step", "thrall", "void_collapse", "shadowsight",
             "stride", "push", "waterstride", "hover", "recall", "homeward", "rift",
-            "sense", "mark", "remembrance", "reveal", "far_eye", "gate", "dispel", "truesight",
+            "sense", "mark", "remembrance", "reveal", "far_eye", "gate", "dispel", "truesight", "hindsight",
             "edge", "frost", "ember", "tidebreath", "slumber",
             // Every Path's damage Effect, and the Hollow's Shadowstep
             "radiance", "windcut", "truestrike", "shadowstep");
@@ -101,21 +103,23 @@ public final class Spells {
         player.sendOverlayMessage(Component.translatable("message.agartha.spell.prepared", spellName(ids)));
     }
 
-    /** Saves a spell to one of the glyph wheel's slots (0-based); an empty spell clears the slot. Only
-     *  within {@link VrilBalance#SHRINE_SAVE_RADIUS} of a kindled Wayshrine. */
+    /** Saves a spell to one of the held focus's slots (0-based; a Spiritwood Staff's when none is
+     *  held); an empty spell clears the slot. Only within {@link VrilBalance#SHRINE_SAVE_RADIUS} of a kindled Wayshrine. */
     public static void saveSlot(ServerPlayer player, int slot, List<Identifier> ids) {
         if (slot < 0 || slot >= VrilData.SPELL_SLOTS) return;
         // Spells are inscribed (or wiped) only at a kindled Wayshrine; binding a saved one works anywhere.
-        if (!VrilField.nearKindledShrine(player.level(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
+        if (!VrilField.nearLitShrine(player.level(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.save_needs_shrine"));
             return;
         }
         if (!ids.isEmpty() && !valid(player, ids)) return;
-        data(player).setSlot(slot, ids);
+        VrilFocusItem.Kind focus = VrilFocusItem.slotKind(player);
+        data(player).setSlot(focus, slot, ids);
         sync(player);
+        Component focusName = Component.translatable(focus.nameKey());
         player.sendOverlayMessage(ids.isEmpty()
-                ? Component.translatable("message.agartha.spell.slot_cleared", slot + 1)
-                : Component.translatable("message.agartha.spell.saved", slot + 1, spellName(ids)));
+                ? Component.translatable("message.agartha.spell.slot_cleared_focus", focusName, slot + 1)
+                : Component.translatable("message.agartha.spell.saved_focus", focusName, slot + 1, spellName(ids)));
     }
 
     /** Whether {@code ids} is a spell the player can bind; if not, tells them why. */
@@ -186,13 +190,46 @@ public final class Spells {
 
     /** Casts the player's prepared spell with a focus. Returns whether a spell went off. */
     public static boolean cast(ServerPlayer player) {
+        return cast(player, VrilFocusItem.Kind.STAFF);
+    }
+
+    /** Casts the player's prepared spell with a focus of {@code focus}. */
+    public static boolean cast(ServerPlayer player, VrilFocusItem.Kind focus) {
         VrilData data = data(player);
         if (data.prepared().isEmpty()) {
             player.sendOverlayMessage(Component.translatable(data.awakened(VrilPath.NONE)
                     ? "message.agartha.spell.none_prepared" : "message.agartha.spell.unawakened"));
             return false;
         }
-        return cast(player, data.prepared());
+        return cast(player, data.prepared(), focus);
+    }
+
+    /** The Vril Gauntlet: casts loadout spell {@code slot} (0-based) with the Gauntlet worn in the
+     *  off hand or a Curios slot, whatever the main hand holds. Wears the Gauntlet like a cast wears a focus. */
+    public static boolean castGauntlet(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= VrilBalance.GAUNTLET_LOADOUT) return false;
+        dev.agartha.item.VrilGauntletItem.Worn gauntlet = dev.agartha.item.VrilGauntletItem.worn(player);
+        if (gauntlet == null) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.not_worn"));
+            return false;
+        }
+        List<Identifier> ids = data(player).gauntletSpell(slot);
+        if (ids.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.empty", slot + 1));
+            return false;
+        }
+        if (!cast(player, ids, VrilFocusItem.Kind.GAUNTLET)) return false;
+        player.swing(net.minecraft.world.InteractionHand.OFF_HAND, true);
+        if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
+            dev.agartha.item.VrilGauntletItem.wear(player, gauntlet, VrilBalance.STAFF_CAST_WEAR);
+        return true;
+    }
+
+    /** The focus the cast now under way is made with (read by {@link BeamChannels#start}). */
+    private static VrilFocusItem.Kind castingWith = VrilFocusItem.Kind.STAFF;
+
+    static VrilFocusItem.Kind castingWith() {
+        return castingWith;
     }
 
     /**
@@ -209,16 +246,27 @@ public final class Spells {
         net.minecraft.world.InteractionHand hand = player.getMainHandItem().is(AgarthaMagic.VRIL_FOCUS)
                 ? net.minecraft.world.InteractionHand.MAIN_HAND
                 : player.getOffhandItem().is(AgarthaMagic.VRIL_FOCUS) ? net.minecraft.world.InteractionHand.OFF_HAND : null;
-        if (hand == null) {
+        // A lesson dream lends its spells to quick cast, focus or none.
+        boolean lesson = hand == null && dev.agartha.boss.DreamLessons.castsWithoutFocus(player);
+        // No focus in hand but a Vril Gauntlet worn: quick cast 1-3 cast the Gauntlet's loadout.
+        if (hand == null && !lesson && slot < VrilBalance.GAUNTLET_LOADOUT
+                && dev.agartha.item.VrilGauntletItem.worn(player) != null) {
+            return castGauntlet(player, slot);
+        }
+        if (hand == null && !lesson) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.needs_focus"));
             return false;
         }
-        List<Identifier> ids = data.slot(slot);
+        // Each focus kind has its own saved spells; a lesson dream casts without one, from the staff's.
+        VrilFocusItem.Kind focus = lesson ? VrilFocusItem.Kind.STAFF : VrilFocusItem.kindOf(player.getItemInHand(hand));
+        if (focus == null || focus == VrilFocusItem.Kind.GAUNTLET) focus = VrilFocusItem.Kind.STAFF;
+        List<Identifier> ids = data.slot(focus, slot);
         if (ids.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.slot_empty", slot + 1));
             return false;
         }
-        if (!cast(player, ids)) return false;
+        if (lesson) return cast(player, ids, VrilFocusItem.Kind.STAFF);
+        if (!cast(player, ids, focus)) return false;
         player.swing(hand, true);
         if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
             player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, hand);
@@ -226,7 +274,7 @@ public final class Spells {
     }
 
     /** Casts {@code ids} (a spell the player knows) with a focus. Returns whether it went off. */
-    private static boolean cast(ServerPlayer player, List<Identifier> ids) {
+    private static boolean cast(ServerPlayer player, List<Identifier> ids, VrilFocusItem.Kind focus) {
         if (!dev.agartha.boss.DreamEncounterManager.canCastSpell(player, ids)) return false;
         ServerLevel level = player.level();
         VrilData data = data(player);
@@ -271,6 +319,17 @@ public final class Spells {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.invalid.modifier_does_not_apply"));
             return false;
         }
+        // Each focus holds so many Modifiers (Focuses and Items.md); the Gauntlet casts no Beams or Runes.
+        int modifierCount = ids.size() - 2;
+        if (modifierCount > focus.slots()) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.spell.focus_slots", focus.slots()));
+            return false;
+        }
+        if (focus == VrilFocusItem.Kind.GAUNTLET
+                && (ids.get(0).getPath().equals("beam") || ids.get(0).getPath().equals("rune"))) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.form"));
+            return false;
+        }
         List<Glyph> spell = entries.stream().map(SpellGrammar.Entry::glyph).toList();
         String refusal = refusal(data, spell);
         if (refusal != null) {
@@ -286,6 +345,11 @@ public final class Spells {
         int mods = SpellCast.modsOf(ids.subList(2, ids.size()));
         float field = VrilField.strength(level, player.blockPosition());
         // Touch and Rune need something within reach, Rift a line, and so on: refused before anything is spent.
+        // Hindsight 10: casting while sneaking marks the moment to return to; free, and no cooldown.
+        if (effect.equals(Hindsight.GLYPH) && Hindsight.marks(player)) {
+            Hindsight.mark(player);
+            return true;
+        }
         String why = GlyphEffects.refusal(player, form, effect, mods, field);
         if (why != null) {
             player.sendOverlayMessage(Component.translatable(why));
@@ -295,9 +359,17 @@ public final class Spells {
         cost *= Mastery.cost(data, ids.get(0), ids.get(1));
         // Corruption: Hollow casts get cheaper as it deepens, Keeper casts dearer (Corruption.md).
         VrilPath effectPath = spell.get(1).path();
-        cost *= VrilBalance.corruptionCost(effectPath, data.stage());
+        // The Embrace (Hollow 5): the corruption discount goes one stage deeper.
+        boolean embrace = effectPath == VrilPath.HOLLOW && data.activeTier(VrilPath.HOLLOW) >= 5;
+        cost *= embrace ? VrilBalance.embraceCost(data.stage()) : VrilBalance.corruptionCost(effectPath, data.stage());
         if (data.active(VrilPath.HOLLOW)) cost *= VrilBalance.hollowStrain(data.corruption());
         cost *= dreamFactor;
+        // Faction standing: the Effect's Path's faction makes it cheaper or dearer.
+        cost *= Standing.costFactor(data, effectPath);
+        if (effectPath == VrilPath.HOLLOW && HollowItems.charmWorn(player)) cost *= VrilBalance.CHARM_HOLLOW_COST;
+        if (focus == VrilFocusItem.Kind.GAUNTLET) cost *= VrilBalance.GAUNTLET_COST;
+        // Gatewright (Seeker 4).
+        if (effect.equals("gate") && data.activeTier(VrilPath.SEEKER) >= 4) cost *= VrilBalance.GATEWRIGHT_COST;
         // Leyline: cheaper the stronger the line underfoot.
         if ((mods & SpellCast.MOD_LEYLINE) != 0) cost *= 1F - 0.6F * field;
         // A Beam pays for its first pulse here and the rest while it channels.
@@ -308,7 +380,10 @@ public final class Spells {
         if (!free) {
             data.setVril(data.vril() - (cost - overdraw));
             if (overdraw > 0F) {
-                VrilBalance.Overdraw paid = VrilBalance.overdraw(overdraw, data.corruption(), data.active(VrilPath.HOLLOW));
+                // Hollow tolerance (Hollow 4): each missing point corrupts a little less.
+                VrilBalance.Overdraw paid = VrilBalance.overdraw(overdraw, data.corruption(), data.active(VrilPath.HOLLOW),
+                        data.activeTier(VrilPath.HOLLOW) >= 4 ? VrilBalance.HOLLOW_TOLERANCE_OVERDRAW
+                                : VrilBalance.OVERDRAW_CORRUPTION_PER_VRIL);
                 data.addCorruption(paid.corruption());
                 level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS,
                         1.0F, 0.7F);
@@ -324,12 +399,14 @@ public final class Spells {
         }
         float magnitude = SpellGrammar.magnitude(spell);
         magnitude *= Mastery.strength(data, ids.get(0), ids.get(1));
-        magnitude *= VrilBalance.corruptionStrength(effectPath, data.stage());
+        magnitude *= embrace ? VrilBalance.embraceStrength(data.stage()) : VrilBalance.corruptionStrength(effectPath, data.stage());
         // Spell levels: each level past the first of the Form and of the Effect adds a little.
         magnitude *= SpellLevels.strength(data.spellLevel(ids.get(0))) * SpellLevels.strength(data.spellLevel(ids.get(1)));
         if ((mods & SpellCast.MOD_LEYLINE) != 0 && field >= 0.9F) magnitude *= 1.25F;
+        magnitude = dev.agartha.boss.DreamLessons.magnitude(player, effect, magnitude);
         SpellCast sc = new SpellCast(level, player, player.getUUID(), form, effect, magnitude, mods);
         castBurst(level, player, effect);
+        castingWith = focus;
         if (sc.has(SpellCast.MOD_DELAY) && !form.equals("projectile") && !form.equals("beam")
                 && !GlyphEffects.SELF_ONLY.contains(effect)) {
             // Delay: the spell goes off three seconds later (a Projectile delays where it lands).
@@ -347,6 +424,10 @@ public final class Spells {
         if (!free) {
             float corruption = SpellGrammar.corruption(spell) * SpellLevels.corruptionFactor(data, effect);
             if (effectPath == VrilPath.HOLLOW) corruption *= VrilBalance.HOLLOW_CORRUPTION_FACTOR;
+            // Hollow Calm (Communion at a fed altar): Hollow casts corrupt half as much for a while.
+            if (effectPath == VrilPath.HOLLOW && data.hollowCalmUntil() > now) corruption *= VrilBalance.HOLLOW_CALM_FACTOR;
+            // The Bone Focus's second Modifier slot is paid in corruption.
+            if (focus == VrilFocusItem.Kind.BONE && modifierCount >= 2) corruption += VrilBalance.BONE_FOCUS_CORRUPTION;
             if (sc.inverted()) corruption += 0.01F;
             if (VrilBalance.strained(data.vril(), data.maxVril()) && !SpellLevels.forgiveStrain(data, form, now)) {
                 corruption += VrilBalance.STRAIN_CORRUPTION;
@@ -360,8 +441,10 @@ public final class Spells {
             if (sc.has(SpellCast.MOD_FOCUS)) cooldown *= 0.75F;
             if (sc.has(SpellCast.MOD_QUICKEN)) cooldown *= 0.5F;
             cooldown *= Mastery.cooldown(data, ids.get(0), ids.get(1)) * SpellLevels.cooldownFactor(data, effect);
+            cooldown = dev.agartha.boss.DreamLessons.cooldown(player, form, effect, cooldown);
             data.setCooldownUntil(ids.get(1), now + Math.max(VrilBalance.MIN_CAST_COOLDOWN, Math.round(cooldown)));
         }
+        if (effectPath == VrilPath.HOLLOW && !free) Standing.onHollowCast(player);
         sync(player);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 GlyphEffects.nature(effect, sc.inverted()) == GlyphEffects.Nature.HARMFUL ? SoundEvents.EVOKER_CAST_SPELL
@@ -376,7 +459,9 @@ public final class Spells {
                 // One Lantern Glow per caster: a recast replaces the old light.
                 level.getEntitiesOfClass(VrilLight.class, player.getBoundingBox().inflate(16.0),
                         light -> light.follows(player.getUUID())).forEach(Entity::discard);
-                int duration = SpellLevels.selfDuration(player, seconds(magnitude));
+                // The Keeper's lesson dream holds the light to exactly its ten seconds.
+                int duration = dev.agartha.boss.DreamLessons.keeperLesson(player) ? seconds(magnitude)
+                        : SpellLevels.selfDuration(player, seconds(magnitude));
                 VrilLight light = VrilLight.following(level, player, duration);
                 light.setBright(SpellLevels.has(player, "light", SpellLevels.FIRST_SPECIAL));
                 level.addFreshEntity(light);
@@ -574,7 +659,7 @@ public final class Spells {
             case "light" -> AgarthaMagic.SPELL_LIGHT.get();
             case "heal" -> AgarthaMagic.SPELL_HEAL.get();
             case "ward", "dash", "glide", "steed", "barrier", "stride", "push", "waterstride", "hover", "recall",
-                    "homeward", "rift", "gate", "dispel", "tidebreath", "sense", "far_eye" -> AgarthaMagic.SPELL_WARD.get();
+                    "homeward", "rift", "gate", "dispel", "tidebreath", "sense", "far_eye", "hindsight" -> AgarthaMagic.SPELL_WARD.get();
             case "satchel", "dawn", "last_light", "bless", "cleanse", "reveal", "mark", "remembrance", "truesight",
                     "ember", "edge", "radiance", "truestrike" -> AgarthaMagic.SPELL_LIGHT.get();
             case "windcut" -> AgarthaMagic.SPELL_WARD.get();
@@ -599,9 +684,11 @@ public final class Spells {
                 case LEYLINE_NODE -> data.awakened(VrilPath.NONE) && (data.visitedNodeCount() >= VrilBalance.SEEKER_NODES
                         || (data.awakened(VrilPath.SEEKER) && data.visitedNodeCount() >= 1));
                 case RELIC -> false; // read from a Relic Tablet (learnRelic)
-                // The chosen faction's Path glyph (Dawn, Void Collapse, Rift or Truesight), once chosen.
+                // The chosen faction's Path glyph (Dawn, Void Collapse, Rift or Hindsight), once chosen.
                 case FACTION -> dev.agartha.boss.DreamEncounterManager.progress(player)
                         .factionTierUnlocked(g.path().getSerializedName());
+                case DREAM -> false; // taught by a lesson dream (dev.agartha.boss.DreamLessons)
+                case DEED -> Deeds.done(data, holder.key().identifier().getPath());
             };
             Identifier id = holder.key().identifier();
             if (qualifies && data.learn(id)) {
@@ -811,6 +898,15 @@ public final class Spells {
         return shrineGlyphs(asMap(registry), data);
     }
 
+    /** The glyphs a shrine of {@code shrine} could teach (every shrine's for null). */
+    public static List<Identifier> shrineGlyphs(Registry<Glyph> registry, VrilData data, @Nullable ShrineType shrine) {
+        return shrineGlyphs(asMap(registry), data, shrine);
+    }
+
+    public static List<Identifier> lessonPool(Registry<Glyph> registry, VrilData data, @Nullable ShrineType shrine) {
+        return lessonPool(asMap(registry), data, shrine);
+    }
+
     private static Map<Identifier, Glyph> asMap(Registry<Glyph> registry) {
         Map<Identifier, Glyph> map = new java.util.HashMap<>();
         registry.listElements().forEach(h -> map.put(h.key().identifier(), h.value()));
@@ -818,6 +914,13 @@ public final class Spells {
     }
 
     public static List<Identifier> shrineGlyphs(Map<Identifier, Glyph> glyphs, VrilData data) {
+        return shrineGlyphs(glyphs, data, null);
+    }
+
+    /** The glyphs a shrine of {@code shrine} could teach this player; every shrine's for null
+     *  (scrolls, and the {@code shrines.wayshrine_teaches_all} option). */
+    public static List<Identifier> shrineGlyphs(Map<Identifier, Glyph> glyphs, VrilData data,
+            @Nullable ShrineType shrine) {
         List<Identifier> pool = new java.util.ArrayList<>();
         for (Map.Entry<Identifier, Glyph> holder : glyphs.entrySet()) {
             Glyph g = holder.getValue();
@@ -825,12 +928,39 @@ public final class Spells {
             // Pathless shrine glyphs (the Forms) are open to anyone with a Path awakened. A shrine only
             // teaches what the player's tiers already let them cast: a Path's higher glyphs wait for it.
             if (g.learnedFrom() == Glyph.Source.SHRINE && data.active(g.path()) && usable(data, g)
-                    && !data.glyphs().contains(id)) {
+                    && !data.glyphs().contains(id) && (shrine == null ? !Glyph.NO_SHRINE.equals(g.shrine())
+                            : g.taughtAt(shrine)) && standingAllows(data, id)) {
                 pool.add(id);
             }
         }
         pool.sort(null);
         return pool;
+    }
+
+    /** What the creative-only Debug Wayshrine teaches: every glyph the player doesn't know, whatever
+     *  its usual source (shrine, relic, dream, deed, faction, leyline), Path, tier or standing. */
+    public static List<Identifier> debugGlyphs(Registry<Glyph> registry, VrilData data) {
+        return debugGlyphs(asMap(registry), data);
+    }
+
+    public static List<Identifier> debugGlyphs(Map<Identifier, Glyph> glyphs, VrilData data) {
+        List<Identifier> pool = new java.util.ArrayList<>();
+        for (Identifier id : glyphs.keySet()) if (!data.glyphs().contains(id)) pool.add(id);
+        pool.sort(null);
+        return pool;
+    }
+
+    /** Glyphs a faction keeps until it trusts the player (Paths and Progression, "Faction standing"). */
+    private static final Map<String, Map.Entry<Faction, Faction.Level>> STANDING_GATES = Map.of(
+            "hollow_step", Map.entry(Faction.HOLLOWED, Faction.Level.TRUSTED),
+            "hover", Map.entry(Faction.WAYFARERS, Faction.Level.NEUTRAL),
+            "gate", Map.entry(Faction.SEEKERS, Faction.Level.TRUSTED),
+            "cleanse", Map.entry(Faction.KEEPERS, Faction.Level.NEUTRAL));
+
+    /** Whether this player's standing lets a shrine teach {@code id}. */
+    public static boolean standingAllows(VrilData data, Identifier id) {
+        var gate = STANDING_GATES.get(id.getPath());
+        return gate == null || Standing.level(data, gate.getKey()).ordinal() >= gate.getValue().ordinal();
     }
 
     /**
@@ -844,7 +974,11 @@ public final class Spells {
     }
 
     public static List<Identifier> lessonPool(Map<Identifier, Glyph> glyphs, VrilData data) {
-        List<Identifier> pool = shrineGlyphs(glyphs, data);
+        return lessonPool(glyphs, data, null);
+    }
+
+    public static List<Identifier> lessonPool(Map<Identifier, Glyph> glyphs, VrilData data, @Nullable ShrineType shrine) {
+        List<Identifier> pool = shrineGlyphs(glyphs, data, shrine);
         java.util.function.Function<Identifier, Glyph> glyph = glyphs::get;
         // Effects of the player's Paths castable at their tiers now, known or a shrine could teach
         // them (relic Effects aren't taught here, so they don't steer the first lessons).
@@ -862,11 +996,19 @@ public final class Spells {
                 && knownForms.stream().anyMatch(f -> binds(e.getValue(), f)))) {
             step = pool.stream().filter(id -> castable.stream().anyMatch(e -> e.getKey().equals(id)
                     && knownForms.stream().anyMatch(f -> binds(e.getValue(), f)))).toList();
+        } else if (data.active(VrilPath.KEEPER) && pool.contains(INVERT) && data.glyphs().stream().anyMatch(id ->
+                glyph.apply(id) != null && glyph.apply(id).path() == VrilPath.KEEPER
+                        && GlyphEffects.INVERTIBLE.contains(id.getPath()))) {
+            // A Keeper learns Invert early, right after their first invertible Effect: Heal turns to Wither,
+            // the Keeper's first way to hurt.
+            step = List.of(INVERT);
         } else {
             step = List.of();
         }
         return step.isEmpty() ? pool : step;
     }
+
+    private static final Identifier INVERT = Identifier.fromNamespaceAndPath(dev.agartha.Agartha.MOD_ID, "invert");
 
     private static boolean binds(Glyph effect, Identifier form) {
         return effect.forms().isEmpty() || effect.forms().contains(form);
@@ -954,17 +1096,34 @@ public final class Spells {
     }
 
     public static @Nullable Identifier learnAtShrine(ServerPlayer player) {
+        return learnAtShrine(player, null);
+    }
+
+    /** What a lesson at a shrine of {@code shrine} costs this player: more at Distrusted standing. */
+    public static int lessonPrice(VrilData data, @Nullable ShrineType shrine) {
+        return shrine != null && Standing.level(data, shrine.faction()) == Faction.Level.DISTRUSTED
+                ? VrilBalance.DISTRUSTED_LESSON_ATTUNEMENT : VrilBalance.LESSON_ATTUNEMENT;
+    }
+
+    /** A lesson at a lit shrine of {@code shrine} (null: any glyph a shrine teaches). */
+    public static @Nullable Identifier learnAtShrine(ServerPlayer player, @Nullable ShrineType shrine) {
+        return learnAtShrine(player, shrine, false);
+    }
+
+    /** A lesson at a lit shrine; {@code debug} (the Debug Wayshrine) draws from {@link #debugGlyphs}. */
+    public static @Nullable Identifier learnAtShrine(ServerPlayer player, @Nullable ShrineType shrine, boolean debug) {
         Optional<Registry<Glyph>> registry = glyphs(player.level());
         if (registry.isEmpty()) return null;
         VrilData data = data(player);
-        List<Identifier> pool = lessonPool(registry.get(), data);
+        List<Identifier> pool = debug ? debugGlyphs(asMap(registry.get()), data) : lessonPool(asMap(registry.get()), data,
+                shrine == null || dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() ? null : shrine);
         if (pool.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.nothing_to_learn"));
             return null;
         }
-        if (!player.getAbilities().instabuild && !data.spendAttunement(VrilBalance.LESSON_ATTUNEMENT)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.lesson.cannot_afford",
-                    VrilBalance.LESSON_ATTUNEMENT));
+        int price = lessonPrice(data, shrine);
+        if (!player.getAbilities().instabuild && !data.spendAttunement(price)) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.wayshrine.lesson.cannot_afford", price));
             return null;
         }
         Identifier id = pool.get(player.getRandom().nextInt(pool.size()));

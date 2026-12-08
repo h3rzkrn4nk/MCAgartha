@@ -4,7 +4,8 @@ import dev.agartha.Agartha;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,10 @@ import net.minecraft.resources.Identifier;
  * @param tierGates which high tiers the player has unlocked: bit 0 tier 4 (the Guardian beaten),
  *                  bit {@code 1 + path ordinal} tier 5 for that Path (the faction choice)
  * @param offeringCount how many items lie in the bowl
+ * @param shrine the {@link dev.agartha.vril.ShrineType} ordinal: the dialog's colours, name and rest action
+ * @param standing the player's standing with the shrine's faction, −100..100
+ * @param rows the waking ritual's checklist rows beyond the Kindling's (unlit candles, lanterns,
+ *             roots, open sky, the lens, the road travelled, the blood price)
  */
 public record WayshrineStatusPayload(
         BlockPos pos,
@@ -46,8 +51,18 @@ public record WayshrineStatusPayload(
         int meditationTicks,
         int kindlingsLeft,
         int tierGates,
-        int offeringCount
+        int offeringCount,
+        int shrine,
+        int standing,
+        List<Row> rows
 ) implements CustomPacketPayload {
+    /** One checklist row: its text, and 0 pending, 1 met, 2 not met. */
+    public record Row(net.minecraft.network.chat.Component label, int state) {}
+
+    public dev.agartha.vril.ShrineType shrineType() {
+        return dev.agartha.vril.ShrineType.byOrdinal(shrine);
+    }
+
     /** {@link #kindlingsLeft} of a shrine that never runs out (the most the stream carries). */
     public static final int UNLIMITED = 63;
 
@@ -61,15 +76,15 @@ public record WayshrineStatusPayload(
     public static final Type<WayshrineStatusPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "wayshrine_status"));
 
-    public static final StreamCodec<FriendlyByteBuf, WayshrineStatusPayload> STREAM_CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, WayshrineStatusPayload> STREAM_CODEC =
             StreamCodec.of(WayshrineStatusPayload::encode, WayshrineStatusPayload::decode);
 
     public static WayshrineStatusPayload gone(BlockPos pos) {
         return new WayshrineStatusPayload(pos, false, false, false, false, false, false, 0F, 0, 0, 0, 0, 0F,
-                List.of(), false, false, 0, -1, 0, 0, 0);
+                List.of(), false, false, 0, -1, 0, 0, 0, 0, 0, List.of());
     }
 
-    private static void encode(FriendlyByteBuf buf, WayshrineStatusPayload p) {
+    private static void encode(RegistryFriendlyByteBuf buf, WayshrineStatusPayload p) {
         buf.writeBlockPos(p.pos);
         int flags = (p.open ? 1 : 0) | (p.present ? 2 : 0) | (p.lit ? 4 : 0) | (p.kindling ? 8 : 0)
                 | (p.bowl ? 16 : 0) | (p.offering ? 32 : 0) | (p.needsField ? 64 : 0) | (p.fieldOk ? 128 : 0);
@@ -87,9 +102,18 @@ public record WayshrineStatusPayload(
         buf.writeVarInt(p.kindlingsLeft + 1);
         buf.writeVarInt(p.tierGates);
         buf.writeVarInt(p.offeringCount);
+        buf.writeVarInt(p.shrine);
+        buf.writeVarInt(p.standing - dev.agartha.vril.Faction.MIN);
+        buf.writeVarInt(Math.min(p.rows.size(), MAX_ROWS));
+        for (Row row : p.rows.subList(0, Math.min(p.rows.size(), MAX_ROWS))) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, row.label());
+            buf.writeByte(row.state());
+        }
     }
 
-    private static WayshrineStatusPayload decode(FriendlyByteBuf buf) {
+    private static final int MAX_ROWS = 8;
+
+    private static WayshrineStatusPayload decode(RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
         int flags = buf.readUnsignedByte();
         float ritualProgress = buf.readFloat();
@@ -104,11 +128,18 @@ public record WayshrineStatusPayload(
         int kindlingsLeft = Math.min(buf.readVarInt(), 64) - 1;
         int tierGates = buf.readVarInt();
         int offeringCount = Math.min(buf.readVarInt(), 64);
+        int shrine = buf.readVarInt();
+        int standing = buf.readVarInt() + dev.agartha.vril.Faction.MIN;
+        int rowCount = Math.min(buf.readVarInt(), MAX_ROWS);
+        List<Row> rows = new java.util.ArrayList<>(rowCount);
+        for (int i = 0; i < rowCount; i++) {
+            rows.add(new Row(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readUnsignedByte()));
+        }
         return new WayshrineStatusPayload(pos, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
                 (flags & 8) != 0, (flags & 16) != 0, (flags & 32) != 0, ritualProgress,
                 Math.min(candles, 64), Math.min(candlesNeeded, 64), Math.min(crystals, 64), Math.min(crystalsNeeded, 64),
                 vrilCost, List.copyOf(offeringItems), (flags & 64) != 0, (flags & 128) != 0, cooldown, meditationTicks, kindlingsLeft,
-                tierGates, offeringCount);
+                tierGates, offeringCount, shrine, standing, List.copyOf(rows));
     }
 
     @Override

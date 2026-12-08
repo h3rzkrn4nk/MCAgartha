@@ -5,7 +5,7 @@
   "cost": 8,
   "magnitude": 120,
   "cooldown": 20,
-  "learned_from": "shrine",
+  "learned_from": "dream",
   "icon": "agartha:glyph/effect_light",
   "forms": [
     "agartha:self",

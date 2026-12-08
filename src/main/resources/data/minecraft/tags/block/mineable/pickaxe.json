@@ -78,6 +78,14 @@
     "agartha:seam_ring_rim",
     "agartha:maw_standing_stone",
     "agartha:hollowed_stone",
-    "agartha:floating_stone"
+    "agartha:floating_stone",
+    "agartha:hollow_altar",
+    "agartha:waystone",
+    "agartha:star_lens",
+    "agartha:sated_altar",
+    "agartha:fallen_waystone",
+    "agartha:clouded_lens",
+    "agartha:vril_lantern",
+    "agartha:hollowbone_lantern"
   ]
 }

@@ -109,6 +109,11 @@ public final class AgarthaEntityRenderers {
             if (entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing()) {
                 return (color & 0x00FFFFFF) | 0x70000000;
             }
+            // The Binding's Steed forms: the cat amber, the serpent sea-green.
+            if (entity instanceof dev.agartha.entity.VrilSteed steed && steed.form() != 0) {
+                int tint = steed.form() == 1 ? 0xFFFFC890 : 0xFF90F0D8;
+                return net.minecraft.util.ARGB.multiply(color, tint);
+            }
             return color;
         }
 

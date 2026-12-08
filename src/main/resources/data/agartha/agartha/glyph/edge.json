@@ -11,5 +11,6 @@
     "agartha:ring"
   ],
   "learned_from": "shrine",
-  "icon": "agartha:glyph/effect_edge"
+  "icon": "agartha:glyph/effect_edge",
+  "shrine": "hollow_altar"
 }

@@ -18,8 +18,8 @@ public final class Mastery {
     /** Glyphs whose ranks were Special perks before choices were stored (2.0.0–2.0.2). */
     static final java.util.Set<String> LEGACY_SPECIAL_GLYPHS = java.util.Set.of("self", "projectile", "touch", "ring",
             "light", "heal", "ward", "shadow", "drain", "dash", "glide", "satchel", "steed", "shadowstep");
-    /** Effects whose strength changes nothing (Recall, Rift and Homeward carry the caster, whatever their magnitude). */
-    static final java.util.Set<String> NO_STRENGTH = java.util.Set.of("recall", "rift", "homeward");
+    /** Effects whose strength changes nothing (Recall, Rift, Homeward and Hindsight carry the caster, whatever their magnitude). */
+    static final java.util.Set<String> NO_STRENGTH = java.util.Set.of("recall", "rift", "homeward", "hindsight");
 
     public enum Choice implements StringRepresentable {
         STRENGTH("strength"), COOLDOWN("cooldown"), COST("cost"),

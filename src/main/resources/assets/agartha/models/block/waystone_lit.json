@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/waystone_top_lit",
+    "side": "agartha:block/waystone_side_lit"
+  }
+}

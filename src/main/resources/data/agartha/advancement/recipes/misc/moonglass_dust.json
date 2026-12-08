@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:moonglass_dust"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_moonglass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:moonglass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moonglass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:moonglass_dust"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:vril_gauntlet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vael_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vael_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_vril_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vril_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sunshard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:sunshard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vael_ingot",
+      "has_vril_crystal",
+      "has_sunshard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:vril_gauntlet"
+    ]
+  }
+}

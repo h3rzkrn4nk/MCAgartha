@@ -21,7 +21,8 @@ final class BossCommands {
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         var guardian = Commands.literal("guardian");
         var start = Commands.literal("start");
-        for (String stage : new String[]{"air", "mirror", "fire", "water", "guardian"}) {
+        for (String stage : new String[]{"air", "mirror", "fire", "water", "guardian", "lesson_hollow", "lesson_hollow_step",
+                "lesson_keeper", "lesson_wayfarer", "lesson_seeker"}) {
             start.then(targets(Commands.literal(stage), p -> DreamEncounterManager.debugStart(p, stage), "start " + stage));
         }
         var phase = Commands.literal("phase");

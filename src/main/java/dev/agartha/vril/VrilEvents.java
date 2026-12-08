@@ -37,6 +37,7 @@ public final class VrilEvents {
         NeoForge.EVENT_BUS.addListener(VrilEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(VrilEvents::onRightClickBlock);
         PassiveVril.register();
+        NeoForge.EVENT_BUS.addListener(VrilRain::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             // Saves that made the faction choice before its glyph came with it get the glyph now.
             if (e.getEntity() instanceof ServerPlayer p) Spells.grantUnlocked(p);
@@ -95,6 +96,7 @@ public final class VrilEvents {
             }
         }
         updateCorruptionEffect(player, data);
+        WispCompanion.ensure(player);
         if (changed) Spells.sync(player);
     }
 
@@ -103,7 +105,7 @@ public final class VrilEvents {
      *  two refill it. Leylines add nothing. Vril drawn from a crystal wears its charge down. */
     private static boolean regenerate(ServerPlayer player, ServerLevel level, VrilData data) {
         boolean hard = level.getDifficulty() == Difficulty.HARD;
-        boolean shrine = VrilField.nearKindledShrine(level, player.blockPosition());
+        boolean shrine = VrilField.shrineRegenerates(level, player.blockPosition(), data.active(VrilPath.HOLLOW));
         BlockPos crystal = VrilCrystalBlock.nearestCharged(level, player.blockPosition());
         float gain = VrilBalance.regenPerTick(hard, shrine, crystal != null) * INTERVAL;
         if (gain <= 0F) return false;
@@ -245,13 +247,20 @@ public final class VrilEvents {
 
         long now = level.getGameTime();
         data.stopMeditation();
-        data.setMeditationReadyAt(now + VrilBalance.MEDITATION_COOLDOWN);
+        // Shrinewarden (Keeper 2): rest comes back twice as fast.
+        data.setMeditationReadyAt(now + (data.activeTier(VrilPath.KEEPER) >= 2
+                ? VrilBalance.SHRINEWARDEN_COOLDOWN : VrilBalance.MEDITATION_COOLDOWN));
         // Regular meditation draws the dreams (the Guardian of the Threshold's trials).
         data.recordMeditationDay(now / 24000L);
-        // From Marked on, meditation only soothes (−5%, never below 50%).
-        data.setCorruption(VrilBalance.afterMeditation(data.corruption()));
-        updateCorruptionEffect(player, data);
-        player.sendSystemMessage(Component.translatable("message.agartha.meditation.complete"));
+        ShrineType type = WayshrineBlock.typeOf(state);
+        if (type == null || type == ShrineType.WAYSHRINE) {
+            // From Marked on, meditation only soothes (−5%, never below 50%).
+            data.setCorruption(VrilBalance.afterMeditation(data.corruption()));
+            updateCorruptionEffect(player, data);
+            player.sendSystemMessage(Component.translatable("message.agartha.meditation.complete"));
+        } else {
+            ShrineRest.complete(player, level, shrine, type, data);
+        }
         level.playSound(null, shrine, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.3F);
         meditationComplete(level, player);
         if (data.meditationAttunementDue(now)) {

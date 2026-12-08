@@ -217,7 +217,7 @@ class VrilBalanceTest {
         d.learn(light);
         d.prepare(List.of(self, light));
         d.setCooldownUntil(light, 4242L);
-        d.setSlot(2, List.of(self, light));
+        d.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2, List.of(self, light));
         d.setAvailableInsight(8);
         assertTrue(d.spendInsight(VrilBalance.masteryInsight(1)));
         assertTrue(d.addMasteryChoice(light, Mastery.Choice.COOLDOWN));
@@ -229,10 +229,13 @@ class VrilBalanceTest {
         d.visitNode(3, -4);
         d.visitNode(5, 7);
         d.visitNode(-1, 2);
+        d.setShrineMark(net.minecraft.core.BlockPos.asLong(120, 64, -300), true);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         VrilData.STREAM_CODEC.encode(buf, d);
         VrilData copy = VrilData.STREAM_CODEC.decode(buf);
         assertEquals(0, buf.readableBytes());
+        assertEquals(net.minecraft.core.BlockPos.asLong(120, 64, -300), copy.shrineMark(), "the client draws Ilsa's mark");
+        assertTrue(copy.shrineMarkFound());
         assertEquals(128.5F, copy.vril());
         assertEquals(128.5F, copy.maxVril());
         assertEquals(85, copy.attunement());
@@ -246,14 +249,14 @@ class VrilBalanceTest {
         assertEquals(List.of(self, light), copy.prepared());
         assertEquals(4242L, copy.cooldownUntil(light));
         assertEquals(0L, copy.cooldownUntil(self), "only Effects cool down");
-        assertEquals(List.of(self, light), copy.slot(2));
+        assertEquals(List.of(self, light), copy.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2));
         assertEquals(8, copy.insight());
         assertEquals(5, copy.availableInsight());
         assertEquals(2, copy.mastery(light));
         assertEquals(Mastery.Choice.COOLDOWN, copy.masteryChoice(light, 1));
         assertEquals(Mastery.Choice.STRENGTH, copy.masteryChoice(light, 2));
         assertEquals(1, copy.masteryCount(light, Mastery.Choice.COOLDOWN));
-        for (int i : new int[] {0, 1, 3, 4}) assertEquals(List.of(), copy.slot(i));
+        for (int i : new int[] {0, 1, 3, 4}) assertEquals(List.of(), copy.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, i));
     }
 
     @Test void masteryChoicesAreEligibleAndNeverSpecial() {
@@ -296,22 +299,22 @@ class VrilBalanceTest {
         List<Identifier> dualPathSpell = List.of(projectile, shadow);
 
         data.awaken(VrilPath.KEEPER);
-        data.setSlot(0, keeperSpell);
+        data.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, keeperSpell);
         data.awaken(VrilPath.WAYFARER);
-        assertEquals(List.of(), data.slot(0), "a new Path pair starts from the legacy/default slots");
-        data.setSlot(0, dualPathSpell);
+        assertEquals(List.of(), data.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0), "a new Path pair starts from the legacy/default slots");
+        data.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, dualPathSpell);
 
         data.quiet(VrilPath.WAYFARER);
-        assertEquals(keeperSpell, data.slot(0));
+        assertEquals(keeperSpell, data.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
         data.reopen(VrilPath.WAYFARER);
-        assertEquals(dualPathSpell, data.slot(0));
+        assertEquals(dualPathSpell, data.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
 
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         VrilData.STREAM_CODEC.encode(buf, data);
         VrilData synced = VrilData.STREAM_CODEC.decode(buf);
-        assertEquals(dualPathSpell, synced.slot(0));
+        assertEquals(dualPathSpell, synced.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
         synced.quiet(VrilPath.WAYFARER);
-        assertEquals(keeperSpell, synced.slot(0));
+        assertEquals(keeperSpell, synced.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
 
         var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
                 net.minecraft.util.ProblemReporter.DISCARDING);
@@ -319,9 +322,45 @@ class VrilBalanceTest {
         VrilData saved = new VrilData();
         saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
                 net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
-        assertEquals(dualPathSpell, saved.slot(0));
+        assertEquals(dualPathSpell, saved.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
         saved.quiet(VrilPath.WAYFARER);
-        assertEquals(keeperSpell, saved.slot(0));
+        assertEquals(keeperSpell, saved.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0));
+    }
+
+    @Test void eachFocusKindKeepsItsOwnSavedSpells() {
+        var STAFF = dev.agartha.item.VrilFocusItem.Kind.STAFF;
+        var ROD = dev.agartha.item.VrilFocusItem.Kind.ROD;
+        var BONE = dev.agartha.item.VrilFocusItem.Kind.BONE;
+        VrilData data = new VrilData();
+        Identifier self = Identifier.fromNamespaceAndPath("agartha", "self");
+        List<Identifier> staffSpell = List.of(self, Identifier.fromNamespaceAndPath("agartha", "heal"));
+        List<Identifier> rodSpell = List.of(self, Identifier.fromNamespaceAndPath("agartha", "dash"));
+        data.awaken(VrilPath.KEEPER);
+        data.setSlot(STAFF, 0, staffSpell);
+        assertEquals(List.of(), data.slot(ROD, 0), "another kind starts empty, not with the staff's spells");
+        data.setSlot(ROD, 0, rodSpell);
+        assertEquals(staffSpell, data.slot(STAFF, 0));
+        assertEquals(rodSpell, data.slot(ROD, 0));
+        assertEquals(List.of(), data.slot(BONE, 0));
+        data.awaken(VrilPath.WAYFARER);
+        assertEquals(List.of(), data.slot(ROD, 0), "within a kind, each Path set still has its own loadout");
+        data.quiet(VrilPath.WAYFARER);
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        VrilData.STREAM_CODEC.encode(buf, data);
+        VrilData synced = VrilData.STREAM_CODEC.decode(buf);
+        synced.quiet(VrilPath.WAYFARER);
+        assertEquals(rodSpell, synced.slot(ROD, 0));
+        assertEquals(staffSpell, synced.slot(STAFF, 0));
+
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        data.serialize(output);
+        VrilData saved = new VrilData();
+        saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        assertEquals(rodSpell, saved.slot(ROD, 0));
+        assertEquals(staffSpell, saved.slot(STAFF, 0));
     }
 
     @Test void eachPurchasedPathTierAwardsInsight() {

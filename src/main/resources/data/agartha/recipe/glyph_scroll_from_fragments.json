@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:glyph_fragment",
+    "agartha:glyph_fragment",
+    "agartha:glyph_fragment"
+  ],
+  "result": {
+    "id": "agartha:glyph_scroll",
+    "components": {
+      "minecraft:custom_data": {
+        "glyph": "agartha:invert",
+        "from_fragments": true
+      }
+    }
+  }
+}

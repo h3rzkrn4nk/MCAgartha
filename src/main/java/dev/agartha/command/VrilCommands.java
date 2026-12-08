@@ -63,7 +63,33 @@ final class VrilCommands {
                                         .executes(c -> spellLevel(c.getSource(), IdentifierArgument.getId(c, "glyph"),
                                                 IntegerArgumentType.getInteger(c, "level"))))))
                 .then(Commands.literal("learn_all").executes(c -> learnAll(c.getSource())))
-                .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())));
+                .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())))
+                .then(Commands.literal("standing").then(Commands.literal("keepers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.KEEPERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("hollowed")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.HOLLOWED,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("wayfarers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.WAYFARERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("seekers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.SEEKERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("rain")
+                        .then(Commands.literal("start").executes(c -> rain(c.getSource(), dev.agartha.vril.VrilBalance.RAIN_RADIUS))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 256))
+                                        .executes(c -> rain(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
+                        .then(Commands.literal("stop").executes(c -> rainStop(c.getSource(), dev.agartha.vril.VrilBalance.RAIN_SPACING))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 4096))
+                                        .executes(c -> rainStop(c.getSource(), IntegerArgumentType.getInteger(c, "radius"))))))
+                .then(Commands.literal("unbound")
+                        .then(Commands.literal("true").executes(c -> unbound(c.getSource(), true)))
+                        .then(Commands.literal("false").executes(c -> unbound(c.getSource(), false))));
     }
 
     /** One sub-command per awakenable Path: {@code awaken <path>} or {@code tier <path> <tier>}. */
@@ -177,6 +203,37 @@ final class VrilCommands {
         Spells.data(player).reset();
         Spells.sync(player);
         source.sendSuccess(() -> Component.translatable("commands.agartha.vril.reset"), true);
+        return 1;
+    }
+
+    private static int standing(CommandSourceStack source, dev.agartha.vril.Faction faction, int value)
+            throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        dev.agartha.vril.Standing.set(player, faction, value);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.standing",
+                Component.translatable("faction.agartha." + faction.getSerializedName()), value,
+                Component.translatable(VrilBalance.standingLevel(value).key())), true);
+        return 1;
+    }
+
+    private static int rain(CommandSourceStack source, int radius) {
+        dev.agartha.vril.VrilRain.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()),
+                VrilBalance.RAIN_TICKS, radius);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.rain.start", radius), true);
+        return 1;
+    }
+
+    private static int rainStop(CommandSourceStack source, int radius) {
+        int n = dev.agartha.vril.VrilRain.stop(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.rain.stop", n), true);
+        return n;
+    }
+
+    private static int unbound(CommandSourceStack source, boolean value) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setUnbound(value);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.unbound." + value), true);
         return 1;
     }
 

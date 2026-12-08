@@ -17,7 +17,7 @@ public final class GlyphOrder {
     public static final List<String> WAYFARER = List.of("dash", "glide", "satchel", "stride", "windcut", "steed", "push",
             "waterstride", "hover", "recall", "homeward", "rift");
     public static final List<String> SEEKER = List.of("sense", "mark", "truestrike", "remembrance", "reveal", "far_eye",
-            "gate", "dispel", "truesight");
+            "gate", "dispel", "truesight", "hindsight");
     public static final List<String> PATHLESS = List.of("edge", "frost", "ember", "tidebreath", "slumber");
     public static final List<String> MODIFIERS = List.of("power", "focus", "duration", "radius", "range", "linger",
             "split", "invert", "leyline", "echo", "delay", "quicken");

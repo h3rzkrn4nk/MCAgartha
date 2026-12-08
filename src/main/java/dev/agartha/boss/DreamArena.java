@@ -137,6 +137,7 @@ public final class DreamArena {
             |Block.UPDATE_SUPPRESS_DROPS|Block.UPDATE_SKIP_ON_PLACE;
     /** Relative inclusive bounds; the manager derives acquisition and release from this same data. */
     public static int[] bounds(String stage) {
+        if(DreamLessons.isLesson(stage)) return LessonArenas.bounds(stage);
         return switch(stage) {
             case "air" -> new int[]{-24,0,-40,24,16,154};
             case "mirror" -> new int[]{-7,0,-8,7,7,230};
@@ -167,6 +168,11 @@ public final class DreamArena {
     }
 
     public static void build(ServerLevel level, int slot, String stage) {
+        if (DreamLessons.of(stage).isPresent()) {
+            clear(level, slot, stage);
+            LessonArenas.build(level, origin(slot), stage);
+            return;
+        }
         if (!java.util.Set.of("air", "mirror", "fire", "water", "guardian").contains(stage))
             throw new IllegalArgumentException("Unknown dream stage: " + stage);
         BlockPos o = origin(slot);

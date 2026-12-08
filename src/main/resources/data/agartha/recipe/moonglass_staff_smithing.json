@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "category": "equipment",
+  "template": "agartha:vril_crystal",
+  "base": "agartha:spiritwood_staff",
+  "addition": "agartha:moonglass",
+  "result": {
+    "id": "agartha:moonglass_staff"
+  }
+}

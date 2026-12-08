@@ -65,6 +65,13 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
         forward = up && !down;
     }
 
+    /** The rower's dive input, set by the client each tick: −1 dive (sprint key), +1 rise (jump), 0 hold. */
+    public static int clientDiveInput;
+    /** Whether this client is steering the Skiff under water (Deep skiff). */
+    private boolean diving;
+    /** Inside the boat's own tick, where a boat under water throws its riders off. */
+    private boolean boatTick;
+
     @Override
     public void tick() {
         // The rower's client moves the Skiff; the wisp's pull is part of that motion.
@@ -72,7 +79,14 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
             setDeltaMovement(getDeltaMovement().add(
                     Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * WISP_PULL, 0.0, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * WISP_PULL));
         }
-        super.tick();
+        boatTick = true;
+        try {
+            super.tick();
+        } finally {
+            boatTick = false;
+        }
+        if (level().isClientSide() && isLocalInstanceAuthoritative() && isVehicle()) dive();
+        if (level() instanceof ServerLevel server && isUnderWater() && isVehicle()) underwater(server);
         if (level() instanceof ServerLevel server && tickCount % 40 == 0 && isSuperseded(server)) {
             dismiss(server);
             return;
@@ -81,6 +95,77 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
             level().addParticle(AgarthaMagic.SPELL_LIGHT.get(), getRandomX(0.8), getY() + 0.6, getRandomZ(0.8),
                     0.0, 0.01, 0.0);
         }
+    }
+
+    /** Deep skiff (Wayfarer 2): the rower's client steers it down and up under water. Diving needs
+     *  3 blocks of water below and Vril; out of Vril, it floats back up on its own. */
+    private void dive() {
+        if (!(getControllingPassenger() instanceof Player rower)) return;
+        dev.agartha.vril.VrilData data = rower.getData(AgarthaAttachments.VRIL);
+        boolean able = data.activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2
+                && (data.vril() > 0F || rower.getAbilities().instabuild);
+        int input = clientDiveInput;
+        if (!diving) {
+            if (input < 0 && able && isInWater() && !isInLava() && waterBelow() >= dev.agartha.vril.VrilBalance.SKIFF_DIVE_MIN_DEPTH) {
+                diving = true;
+            } else return;
+        }
+        if (!isInWater() && !isUnderWater()) {
+            diving = false;
+            return;
+        }
+        double vy = !able ? 0.06 : input < 0 ? -0.06 : input > 0 ? 0.08 : 0.0;
+        if (vy > 0 && !isUnderWater()) {
+            diving = false; // surfaced
+            return;
+        }
+        double speed = forward ? 0.12 * dev.agartha.vril.VrilBalance.SKIFF_DIVE_SPEED : 0.0;
+        net.minecraft.world.phys.Vec3 push = new net.minecraft.world.phys.Vec3(
+                Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * speed, vy + 0.03, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * speed);
+        move(net.minecraft.world.entity.MoverType.SELF, push);
+        if (random.nextInt(3) == 0) {
+            level().addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE, getRandomX(1.0), getY() + 1.2,
+                    getRandomZ(1.0), 0, 0.05, 0);
+        }
+    }
+
+    /** Blocks of water straight below the Skiff. */
+    private int waterBelow() {
+        int n = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos p = blockPosition().mutable();
+        for (int i = 0; i < 8; i++) {
+            if (!level().getFluidState(p.move(0, -1, 0)).is(net.minecraft.tags.FluidTags.WATER)) break;
+            n++;
+        }
+        return n;
+    }
+
+    /** Server side of a dive: its riders breathe in the Skiff's air bubble, and the bound player
+     *  pays 0.5 Vril a second. */
+    private void underwater(ServerLevel server) {
+        for (var e : getPassengers()) e.setAirSupply(e.getMaxAirSupply());
+        if (tickCount % 20 != 0 || owner == null) return;
+        Player player = server.getServer().getPlayerList().getPlayer(owner);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && !sp.getAbilities().instabuild) {
+            dev.agartha.vril.VrilData data = dev.agartha.vril.Spells.data(sp);
+            data.setVril(Math.max(0F, data.vril() - dev.agartha.vril.VrilBalance.SKIFF_DIVE_VRIL_PER_SECOND));
+            dev.agartha.vril.Spells.sync(sp);
+        }
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, getX(), getY() + 1.0, getZ(),
+                4, 0.8, 0.6, 0.8, 0.02);
+    }
+
+    /** A diving Skiff keeps its riders (a boat under water would throw them off). */
+    @Override
+    public void ejectPassengers() {
+        if (boatTick && isUnderWater() && !isRemoved() && owner != null && level() instanceof ServerLevel server) {
+            Player player = server.getServer().getPlayerList().getPlayer(owner);
+            if (player != null && (dev.agartha.vril.Spells.data(player).vril() > 0F || player.getAbilities().instabuild)
+                    && dev.agartha.vril.Spells.data(player).activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2) {
+                return;
+            }
+        }
+        super.ejectPassengers();
     }
 
     /** Broken: the wisp flies off and nothing drops. The binding calls a new Skiff. */

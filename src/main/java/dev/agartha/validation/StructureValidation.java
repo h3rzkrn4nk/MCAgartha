@@ -37,12 +37,18 @@ final class StructureValidation {
         out.addProperty("hub_maw", hub.toShortString());
         BlockPos ilsa = KeeperCamp.placeIfNeeded(level);
         out.addProperty("ilsa_home", ilsa == null ? "none" : ilsa.toShortString());
-        out.add("vael_wayshrine_site", check(level, hub, "vael_wayshrine_site", true));
-        out.add("abandoned_vael_outpost", check(level, hub, "abandoned_vael_outpost", false));
+        out.add("vael_wayshrine_site", check(level, hub, "vael_wayshrine_site", AgarthaMagic.WAYSHRINE.get()));
+        out.add("abandoned_vael_outpost", check(level, hub, "abandoned_vael_outpost", null));
+        // Phase 6 faction shrine sites: the shrine with its bowl, and the waking ritual's circle set out.
+        out.add("hollow_shrine_ruin", check(level, hub, "hollow_shrine_ruin", AgarthaMagic.HOLLOW_ALTAR.get()));
+        out.add("wayfarer_camp", check(level, hub, "wayfarer_camp", AgarthaMagic.WAYSTONE.get()));
+        out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
         return out;
     }
 
-    private static JsonObject check(ServerLevel level, BlockPos hub, String name, boolean shrine) {
+    private static JsonObject check(ServerLevel level, BlockPos hub, String name,
+            net.minecraft.world.level.block.@Nullable Block shrineBlock) {
+        boolean shrine = shrineBlock != null;
         JsonObject out = new JsonObject();
         JsonArray problems = new JsonArray();
         ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name));
@@ -77,7 +83,7 @@ final class StructureValidation {
         @Nullable BlockPos shrineAt = null;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             var state = level.getBlockState(pos);
-            if (state.is(AgarthaMagic.WAYSHRINE.get())) { wayshrines++; shrineAt = pos.immutable(); }
+            if (shrine && state.is(shrineBlock)) { wayshrines++; shrineAt = pos.immutable(); }
             if (state.is(AgarthaMagic.OFFERING_BOWL.get())) bowls++;
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof RandomizableContainer container && container.getLootTable() != null) lootCaches++;
@@ -86,10 +92,25 @@ final class StructureValidation {
         out.addProperty("offering_bowls", bowls);
         out.addProperty("loot_caches", lootCaches);
         if (shrine) {
-            if (wayshrines != 1) problems.add("expected 1 wayshrine, found " + wayshrines);
+            if (wayshrines != 1) problems.add("expected 1 shrine, found " + wayshrines);
             if (bowls != 1) problems.add("expected 1 offering bowl, found " + bowls);
             if (shrineAt != null && !level.getBlockState(shrineAt.above()).is(AgarthaMagic.OFFERING_BOWL.get())) {
-                problems.add("offering bowl is not on the wayshrine");
+                problems.add("offering bowl is not on the shrine");
+            }
+            if (shrineAt != null) {
+                var circle = dev.agartha.vril.OfferingBowlBlockEntity.circle(level, shrineAt.above());
+                out.addProperty("circle", circle.toString());
+                if (shrineBlock == AgarthaMagic.HOLLOW_ALTAR.get() && (circle.unlitCandles() < 4 || circle.roots() < 2
+                        || circle.candles() > 0)) problems.add("the Feeding's circle is not set out");
+                if (shrineBlock == AgarthaMagic.WAYSTONE.get() && circle.lanterns() < 4) {
+                    problems.add("the Waymarking's lanterns are not set out");
+                }
+                if (shrineBlock == AgarthaMagic.STAR_LENS.get() && (circle.unlitCandles() < 4 || circle.crystals() < 1)) {
+                    problems.add("the Alignment's circle is not set out");
+                }
+                if (shrineBlock == AgarthaMagic.STAR_LENS.get() && !level.canSeeSky(shrineAt.above(2))) {
+                    problems.add("the Star Lens can't see the sky");
+                }
             }
         }
         if (lootCaches < 1) problems.add("no loot cache");

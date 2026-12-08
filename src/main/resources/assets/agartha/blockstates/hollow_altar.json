@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "agartha:block/hollow_altar"
+    },
+    "lit=true": {
+      "model": "agartha:block/hollow_altar_lit"
+    }
+  }
+}

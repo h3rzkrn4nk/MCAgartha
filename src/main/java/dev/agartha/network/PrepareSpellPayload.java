@@ -39,7 +39,13 @@ public record PrepareSpellPayload(List<Identifier> glyphs) implements CustomPack
     }
 
     public static void handle(PrepareSpellPayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) Spells.prepare(player, payload.glyphs());
+        if (!(context.player() instanceof ServerPlayer player)) return;
+        // The glyph wheel draws only with a focus to hand (a lesson dream lends its spells without one).
+        if (!dev.agartha.item.VrilFocusItem.hasFocus(player) && !dev.agartha.boss.DreamLessons.castsWithoutFocus(player)) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.agartha.glyph_wheel.no_focus"));
+            return;
+        }
+        Spells.prepare(player, payload.glyphs());
     }
 
     @Override

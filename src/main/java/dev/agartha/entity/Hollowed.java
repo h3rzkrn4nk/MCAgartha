@@ -78,7 +78,9 @@ public final class Hollowed extends Monster implements GeoEntity {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         // A player in the Hollowed burn-out (100% corruption) is one of them for a while: left alone unless they strike.
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !(target instanceof Player p && dev.agartha.vril.Spells.data(p).burntOut())));
+                (target, level) -> !(target instanceof Player p && (dev.agartha.vril.Spells.data(p).burntOut()
+                        // The Embrace (Hollow 5): the Hollowed take this one for kin until struck.
+                        || dev.agartha.vril.Spells.data(p).activeTier(dev.agartha.vril.VrilPath.HOLLOW) >= 5))));
     }
 
     @Override

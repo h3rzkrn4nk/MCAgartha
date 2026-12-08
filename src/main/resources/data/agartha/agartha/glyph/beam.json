@@ -3,5 +3,6 @@
   "cost": 3,
   "tier": 2,
   "learned_from": "shrine",
-  "icon": "agartha:glyph/form_beam"
+  "icon": "agartha:glyph/form_beam",
+  "shrine": "hollow_altar"
 }

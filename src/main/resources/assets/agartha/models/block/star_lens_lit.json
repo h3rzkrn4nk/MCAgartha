@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "agartha:block/star_lens_side_lit",
+    "side": "agartha:block/star_lens_back",
+    "top": "agartha:block/star_lens_top_lit"
+  }
+}

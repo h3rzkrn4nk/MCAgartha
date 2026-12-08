@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat",
+    "agartha:deepwheat"
+  ],
+  "result": {
+    "id": "agartha:deepwheat_bale"
+  }
+}

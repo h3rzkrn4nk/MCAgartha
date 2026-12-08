@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:glyph_scroll_from_fragments"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_glyph_fragment": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:glyph_fragment"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glyph_fragment"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:glyph_scroll_from_fragments"
+    ]
+  }
+}

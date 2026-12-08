@@ -12,7 +12,8 @@
     "ChunkGeneratorStructureStateMixin",
     "ChunkGeneratorDecorationStepMixin",
     "ConfiguredFeatureVegetationMixin",
-    "PlacedFeatureLeylineMixin"
+    "PlacedFeatureLeylineMixin",
+    "LootTableTriggerMixin"
   ],
   "client": [
     "client.DebugEntryLightMixin",

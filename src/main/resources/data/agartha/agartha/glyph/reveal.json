@@ -10,6 +10,6 @@
     "agartha:touch",
     "agartha:projectile"
   ],
-  "learned_from": "shrine",
+  "learned_from": "deed",
   "icon": "agartha:glyph/effect_reveal"
 }

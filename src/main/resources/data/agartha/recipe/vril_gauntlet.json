@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "V": "agartha:vael_ingot",
+    "C": "agartha:vril_crystal",
+    "S": "agartha:sunshard"
+  },
+  "pattern": [
+    "VCV",
+    "VSV",
+    " C "
+  ],
+  "result": {
+    "id": "agartha:vril_gauntlet"
+  }
+}

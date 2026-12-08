@@ -44,12 +44,23 @@ public final class Wayshrines {
         }
         BlockState state = player.level().getBlockState(pos);
         boolean lit = state.getValue(WayshrineBlock.LIT);
+        ShrineType type = ((WayshrineBlock) state.getBlock()).shrineType();
+        VrilData data = Spells.data(player);
         VrilPath path = pathOf(action.path());
         VrilPath quiet = pathOf(action.quiet());
+        boolean creative = player.getAbilities().instabuild;
         switch (action.action()) {
             case WayshrineActionPayload.MEDITATE -> { if (lit) VrilEvents.startMeditation(player, pos, true); }
+            case WayshrineActionPayload.REST_HERE -> {
+                if (lit && type == ShrineType.WAYSTONE) ShrineRest.restHere(player, pos);
+            }
             case WayshrineActionPayload.AWAKEN -> {
-                if (lit && path != VrilPath.NONE) Spells.awaken(player, path, quiet);
+                if (lit && path != VrilPath.NONE) {
+                    if (!awakens(type, path, data) && !creative) {
+                        player.sendOverlayMessage(Component.translatable("message.agartha.shrine.wrong_path",
+                                Component.translatable(ShrineType.of(path).key())));
+                    } else Spells.awaken(player, path, quiet);
+                }
             }
             case WayshrineActionPayload.REOPEN -> {
                 if (lit && Spells.reopen(player, path, quiet)) {
@@ -64,18 +75,38 @@ public final class Wayshrines {
                 }
             }
             case WayshrineActionPayload.MASTERY -> {
-                if (lit) Spells.buyMastery(player, action.glyph(), action.path());
+                if (lit) {
+                    String refusal = creative ? null : masteryRefusal(player, type, action.glyph());
+                    if (refusal != null) player.sendOverlayMessage(Component.translatable(refusal));
+                    else Spells.buyMastery(player, action.glyph(), action.path());
+                }
             }
             case WayshrineActionPayload.SPELL_LEVEL -> {
                 if (lit) SpellLevels.buy(player, action.glyph());
             }
             case WayshrineActionPayload.LEVEL_UP -> {
-                if (lit && Spells.levelUp(player, path)) {
-                    VrilEvents.stopSeatedMeditation(player, pos);
-                    if (!sleep(player, pos, state)) player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.tier_spent"));
+                if (lit) {
+                    String refusal = creative ? null : tierRefusal(type, path, data);
+                    if (refusal != null) {
+                        player.sendOverlayMessage(Component.translatable(refusal, Component.translatable(ShrineType.of(path).key())));
+                    } else if (Spells.levelUp(player, path)) {
+                        VrilEvents.stopSeatedMeditation(player, pos);
+                        if (path == VrilPath.HOLLOW && data.tier(VrilPath.HOLLOW) == 2) {
+                            Standing.change(player, Faction.HOLLOWED, VrilBalance.STANDING_HOLLOW_TIER_TWO);
+                            Standing.change(player, Faction.KEEPERS, VrilBalance.STANDING_HOLLOW_TIER_TWO_KEEPERS);
+                            Spells.sync(player);
+                        }
+                        if (!sleep(player, pos, state)) player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.tier_spent"));
+                    }
                 }
             }
-            case WayshrineActionPayload.LEARN -> { if (lit) learn(player, pos, state); }
+            case WayshrineActionPayload.LEARN -> {
+                if (lit) {
+                    if (type == ShrineType.WAYSHRINE && data.stage() >= 3 && !creative) {
+                        player.sendOverlayMessage(Component.translatable("message.agartha.shrine.keepers_distrust"));
+                    } else learn(player, pos, state, type);
+                }
+            }
             case WayshrineActionPayload.WIDEN -> {
                 if (lit) Spells.widen(player);
             }
@@ -90,20 +121,44 @@ public final class Wayshrines {
         sendStatus(player, pos, false);
     }
 
+    /** Whether a shrine of {@code type} awakens {@code path} for this player: its own Path; the
+     *  Wayshrine also any Path for one who has none yet (so the first hour works for every Path). */
+    public static boolean awakens(ShrineType type, VrilPath path, VrilData data) {
+        if (dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() || type.path() == path) return true;
+        return type == ShrineType.WAYSHRINE && VrilPath.AWAKENABLE.stream().noneMatch(data::awakened);
+    }
+
+    /** Why a Path's tier can't be bought at a shrine of {@code type}, as a message key, or null. */
+    public static @org.jspecify.annotations.Nullable String tierRefusal(ShrineType type, VrilPath path, VrilData data) {
+        if (type == ShrineType.WAYSHRINE && data.stage() >= 3) return "message.agartha.shrine.keepers_distrust";
+        if (dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() || type.path() == path) return null;
+        return "message.agartha.shrine.tier_elsewhere";
+    }
+
+    /** Why a mastery rank for {@code glyph} can't be bought here: only the shrine's own Path's
+     *  glyphs and Pathless ones. */
+    private static @org.jspecify.annotations.Nullable String masteryRefusal(ServerPlayer player, ShrineType type, Identifier glyph) {
+        if (dev.agartha.config.AgarthaConfig.wayshrineTeachesAll()) return null;
+        Glyph g = player.level().registryAccess().lookupOrThrow(VrilRegistries.GLYPH).getValue(glyph);
+        if (g == null || g.path() == VrilPath.NONE || g.path() == type.path()) return null;
+        return "message.agartha.shrine.mastery_elsewhere";
+    }
+
     private static VrilPath pathOf(int ordinal) {
         return ordinal > 0 && ordinal < VrilPath.values().length ? VrilPath.values()[ordinal] : VrilPath.NONE;
     }
 
     /** Teaches a random glyph, then the shrine sleeps until it is kindled again. */
-    private static void learn(ServerPlayer player, BlockPos pos, BlockState state) {
-        if (Spells.learnAtShrine(player) == null) return; // it said why
+    private static void learn(ServerPlayer player, BlockPos pos, BlockState state, ShrineType type) {
+        // The Debug Wayshrine teaches any glyph not yet known, whatever its usual source.
+        if (Spells.learnAtShrine(player, type, WayshrineBlock.unlimited(state)) == null) return; // it said why
         if (!sleep(player, pos, state)) player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.spent"));
     }
 
     /** Puts a lit shrine back to dormant, with smoke and a fading tone. A shrine with no Kindlings
      *  left becomes an Exhausted Wayshrine instead; returns whether it did (the caller's own
      *  "needs a new offering" message would then be wrong). */
-    private static boolean sleep(ServerPlayer player, BlockPos pos, BlockState state) {
+    static boolean sleep(ServerPlayer player, BlockPos pos, BlockState state) {
         ServerLevel level = player.level();
         // The creative-only Debug Wayshrine never goes out.
         if (WayshrineBlock.unlimited(state)) {
@@ -128,7 +183,7 @@ public final class Wayshrines {
                 || WayshrineBlock.kindlingsLeft(state) > 0) {
             return false;
         }
-        level.setBlock(pos, AgarthaMagic.EXHAUSTED_WAYSHRINE.get().defaultBlockState(), 3);
+        level.setBlock(pos, AgarthaMagic.usedUp(((WayshrineBlock) state.getBlock()).shrineType()).defaultBlockState(), 3);
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.0F, 0.5F);
         level.playSound(null, pos, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
         double x = pos.getX() + 0.5, y = pos.getY() + 1.1, z = pos.getZ() + 0.5;
@@ -147,6 +202,13 @@ public final class Wayshrines {
         if (!inReach(player, pos)) return WayshrineStatusPayload.gone(pos);
         ServerLevel level = player.level();
         BlockState shrineState = level.getBlockState(pos);
+        ShrineType type = ((WayshrineBlock) shrineState.getBlock()).shrineType();
+        VrilData data = Spells.data(player);
+        // At Hostile standing the faction's shrine opens no dialog.
+        if (Standing.shunned(data, type) && !player.getAbilities().instabuild) {
+            if (open) player.sendOverlayMessage(Component.translatable("message.agartha.shrine.shunned"));
+            return WayshrineStatusPayload.gone(pos);
+        }
         boolean lit = shrineState.getValue(WayshrineBlock.LIT);
         int kindlingsLeft = WayshrineBlock.unlimited(shrineState) ? WayshrineStatusPayload.UNLIMITED
                 : shrineState.getValue(WayshrineBlock.LIMIT) == 0 ? -1 : WayshrineBlock.kindlingsLeft(shrineState);
@@ -155,33 +217,109 @@ public final class Wayshrines {
         for (VrilPath path : VrilPath.AWAKENABLE) {
             if (dream.factionTierUnlocked(path.getSerializedName())) gates |= 1 << (1 + path.ordinal());
         }
-        VrilData data = Spells.data(player);
         long now = level.getGameTime();
         int cooldown = (int) Math.max(0L, data.meditationReadyAt() - now);
         boolean meditatingHere = data.meditating() && data.meditationShrine() == pos.asLong();
         int meditationTicks = meditatingHere ? data.meditationTicks() : -1;
+        int standing = data.standing(type.faction());
         if (lit) {
             return new WayshrineStatusPayload(pos, open, true, true, false, false, false, 0F, 0, 0, 0, 0, 0F,
-                    List.of(), false, false, cooldown, meditationTicks, kindlingsLeft, gates, 0);
+                    List.of(), false, false, cooldown, meditationTicks, kindlingsLeft, gates, 0,
+                    type.ordinal(), standing, List.of());
         }
 
-        Optional<Ritual> kindling = level.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements()
+        Ritual.Focus focus = Ritual.Focus.waking(type);
+        Optional<Ritual> waking = level.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements()
+                .sorted(java.util.Comparator.comparing(h -> h.key().identifier().toString()))
                 .map(Holder.Reference::value)
-                .filter(r -> r.result() == Ritual.Result.KINDLE_WAYSHRINE).findFirst();
-        Ritual r = kindling.orElse(null);
+                .filter(r -> r.result() == Ritual.Result.KINDLE_WAYSHRINE && r.extra().focus() == focus).findFirst();
+        Ritual r = waking.orElse(null);
         BlockPos bowlPos = pos.above();
         OfferingBowlBlockEntity bowl = level.getBlockEntity(bowlPos) instanceof OfferingBowlBlockEntity b ? b : null;
-        boolean offeringOk = bowl != null && r != null && r.offering().test(bowl.offering());
+        // Any waking ritual of this shrine the bowl's offering answers (the Feeding has two).
+        if (bowl != null) {
+            Optional<Ritual> offered = level.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements()
+                    .map(Holder.Reference::value)
+                    .filter(x -> x.result() == Ritual.Result.KINDLE_WAYSHRINE && x.extra().focus() == focus
+                            && x.offeringMatches(bowl.stacks())).findFirst();
+            if (offered.isPresent()) r = offered.get();
+        }
+        boolean offeringOk = bowl != null && r != null && r.offeringMatches(bowl.stacks());
         OfferingBowlBlockEntity.Circle circle = OfferingBowlBlockEntity.circle(level, bowlPos);
-        List<Identifier> offeringItems = r == null ? List.of()
-                : r.offering().items().map(Holder::value).map(BuiltInRegistries.ITEM::getKey).limit(8).toList();
+        List<Identifier> offeringItems = r == null || r.offering().isEmpty() ? List.of()
+                : r.offering().get().items().map(Holder::value).map(BuiltInRegistries.ITEM::getKey).limit(8).toList();
+        if (r != null && bowl == null) {
+            // The other waking rituals of this shrine offer other things: list them too (Echo Shard).
+            List<Identifier> more = new java.util.ArrayList<>(offeringItems);
+            level.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements().map(Holder.Reference::value)
+                    .filter(x -> x.result() == Ritual.Result.KINDLE_WAYSHRINE && x.extra().focus() == focus)
+                    .flatMap(x -> x.offering().stream()).flatMap(o -> o.items().map(Holder::value))
+                    .map(BuiltInRegistries.ITEM::getKey).filter(id -> !more.contains(id)).forEach(more::add);
+            offeringItems = more.stream().limit(8).toList();
+        }
         boolean needsField = r != null && r.minLeyline() > 0F;
         boolean fieldOk = !needsField || VrilField.strength(level, bowlPos) >= r.minLeyline();
+        float cost = r == null ? 0F : bowl != null ? bowl.vrilCost(level, r, data) : r.vrilCost();
         return new WayshrineStatusPayload(pos, open, true, false, r != null, bowl != null, offeringOk,
                 bowl != null && bowl.running() ? Math.max(0.001F, bowl.progress(level)) : 0F,
                 circle.candles(), r == null ? 0 : r.candles(),
                 circle.crystals(), r == null ? 0 : r.crystals(),
-                r == null ? 0F : r.vrilCost(), offeringItems, needsField, fieldOk, cooldown, meditationTicks, kindlingsLeft,
-                gates, bowl == null ? 0 : bowl.offering().getCount());
+                cost, offeringItems, needsField, fieldOk, cooldown, meditationTicks, kindlingsLeft,
+                gates, bowl == null ? 0 : bowl.stacks().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum(),
+                type.ordinal(), standing, r == null ? List.of() : rows(level, pos, shrineState, r, circle, data, bowl != null));
+    }
+
+    /** The waking ritual's checklist rows beyond the Kindling's own (the screen draws those). */
+    private static List<WayshrineStatusPayload.Row> rows(ServerLevel level, BlockPos shrine, BlockState state, Ritual r,
+            OfferingBowlBlockEntity.Circle circle, VrilData data, boolean bowl) {
+        List<WayshrineStatusPayload.Row> rows = new java.util.ArrayList<>();
+        Ritual.Extra x = r.extra();
+        BlockPos bowlPos = shrine.above();
+        if (x.candlesUnlit() > 0) {
+            rows.add(row(Component.translatable("screen.agartha.wayshrine.check.unlit_candles",
+                    circle.unlitCandles(), x.candlesUnlit()), circle.unlitCandles() >= x.candlesUnlit() && circle.candles() == 0));
+        }
+        if (x.lanterns() > 0) {
+            rows.add(row(Component.translatable("screen.agartha.wayshrine.check.lanterns", circle.lanterns(), x.lanterns()),
+                    circle.lanterns() >= x.lanterns()));
+        }
+        for (Ritual.BlockPart part : x.extraBlocks()) {
+            int have = 0;
+            for (BlockPos p : BlockPos.betweenClosed(bowlPos.offset(-Ritual.RADIUS, -2, -Ritual.RADIUS),
+                    bowlPos.offset(Ritual.RADIUS, 3, Ritual.RADIUS))) {
+                if (level.getBlockState(p).is(part.block())) have++;
+            }
+            Component name = part.block().stream().findFirst().map(h -> h.value().getName()).orElse(Component.literal("?"));
+            rows.add(row(Component.translatable("screen.agartha.wayshrine.check.blocks", name, have, part.count()),
+                    have >= part.count()));
+        }
+        if (x.minCorruptionField() > 0F) {
+            float field = Math.max(VrilField.corruptionField(level, bowlPos),
+                    circle.roots() >= 2 ? VrilBalance.FEEDING_MIN_CORRUPTION_FIELD : 0F);
+            rows.add(row(Component.translatable("screen.agartha.wayshrine.check.corruption_field"),
+                    field >= x.minCorruptionField()));
+        }
+        if (x.healthCost() > 0F) {
+            rows.add(new WayshrineStatusPayload.Row(Component.translatable("screen.agartha.wayshrine.check.blood",
+                    Math.round(x.healthCost())), 0));
+        }
+        if (x.travel() > 0F) {
+            boolean ok = !data.waymarked() || data.travelled() >= x.travel();
+            rows.add(row(data.waymarked()
+                    ? Component.translatable("screen.agartha.wayshrine.check.travel",
+                            Math.min(Math.round(data.travelled()), Math.round(x.travel())), Math.round(x.travel()))
+                    : Component.translatable("screen.agartha.wayshrine.check.travel_first"), ok));
+        }
+        if (x.openSky()) {
+            rows.add(row(Component.translatable("screen.agartha.wayshrine.check.sky"), level.canSeeSky(bowlPos.above())));
+        }
+        if (x.aligned() && state.getBlock() instanceof StarLensBlock) {
+            rows.add(row(StarLensBlock.hint(state, shrine), StarLensBlock.aligned(state, shrine)));
+        }
+        return rows;
+    }
+
+    private static WayshrineStatusPayload.Row row(Component label, boolean ok) {
+        return new WayshrineStatusPayload.Row(label, ok ? 1 : 2);
     }
 }

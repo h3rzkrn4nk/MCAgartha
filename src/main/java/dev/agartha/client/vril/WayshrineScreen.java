@@ -137,7 +137,7 @@ public final class WayshrineScreen extends Screen {
     private List<Choice> choices = List.of();
 
     private WayshrineScreen(WayshrineStatusPayload status) {
-        super(Component.translatable("block.agartha.wayshrine"));
+        super(Component.translatable(status.shrineType().key()));
         this.pos = status.pos();
         this.status = status;
     }
@@ -200,7 +200,8 @@ public final class WayshrineScreen extends Screen {
     private List<Identifier> glyphsLeft() {
         if (minecraft.level == null) return List.of();
         return minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH)
-                .map(r -> Spells.shrineGlyphs(r, data())).orElse(List.of())
+                .map(r -> debugShrine() ? Spells.debugGlyphs(r, data()) : Spells.shrineGlyphs(r, data(), teachingShrine()))
+                .orElse(List.of())
                 .stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
@@ -208,7 +209,35 @@ public final class WayshrineScreen extends Screen {
     private List<Identifier> shrineGlyphs() {
         if (minecraft.level == null) return List.of();
         return minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH)
-                .map(r -> Spells.lessonPool(r, data())).orElse(List.of());
+                .map(r -> debugShrine() ? Spells.debugGlyphs(r, data()) : Spells.lessonPool(r, data(), teachingShrine()))
+                .orElse(List.of());
+    }
+
+    /** The creative-only Debug Wayshrine (never runs out): it teaches every glyph. */
+    private boolean debugShrine() {
+        return status.kindlingsLeft() == dev.agartha.network.WayshrineStatusPayload.UNLIMITED;
+    }
+
+    /** The shrine whose glyphs the Learn tab offers; null (every shrine's) under the old-behaviour option. */
+    private dev.agartha.vril.@Nullable ShrineType teachingShrine() {
+        return dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() ? null : status.shrineType();
+    }
+
+    /** A per-shrine variant of {@code key} ({@code key.<shrine>}) when the language has one. */
+    private String shrineKey(String key) {
+        dev.agartha.vril.ShrineType type = status.shrineType();
+        if (type == dev.agartha.vril.ShrineType.WAYSHRINE) return key;
+        String variant = key + "." + type.getSerializedName();
+        return net.minecraft.client.resources.language.I18n.exists(variant) ? variant : key;
+    }
+
+    private ItemStack shrineIcon() {
+        return new ItemStack(switch (status.shrineType()) {
+            case HOLLOW_ALTAR -> AgarthaMagic.HOLLOW_ALTAR_ITEM.get();
+            case WAYSTONE -> AgarthaMagic.WAYSTONE_ITEM.get();
+            case STAR_LENS -> AgarthaMagic.STAR_LENS_ITEM.get();
+            default -> AgarthaMagic.WAYSHRINE_ITEM.get();
+        });
     }
 
     @Override
@@ -385,6 +414,19 @@ public final class WayshrineScreen extends Screen {
             list.add(new Choice(Component.translatable(hide ? "screen.agartha.wayshrine.wheel.unbound_hidden"
                     : "screen.agartha.wayshrine.wheel.unbound_shown"), true,
                     () -> dev.agartha.config.AgarthaConfig.setHideUnboundEffects(!hide)));
+            // The Vril Gauntlet's three spells: the prepared spell goes into a slot (one Modifier, no Beam or Rune).
+            if (minecraft.player != null && dev.agartha.item.VrilGauntletItem.owned(minecraft.player)) {
+                VrilData data = data();
+                for (int i = 0; i < VrilBalance.GAUNTLET_LOADOUT; i++) {
+                    int slot = i;
+                    List<Identifier> held = data.gauntletSpell(slot);
+                    list.add(new Choice(Component.translatable(held.isEmpty() ? "screen.agartha.wayshrine.gauntlet.set"
+                            : "screen.agartha.wayshrine.gauntlet.replace", slot + 1, held.isEmpty() ? Component.empty() : Spells.spellName(held)),
+                            !data.prepared().isEmpty(), () -> net.neoforged.neoforge.client.network.ClientPacketDistributor
+                                    .sendToServer(new dev.agartha.network.VrilActionPayload(
+                                            dev.agartha.network.VrilActionPayload.SET_GAUNTLET, slot))));
+                }
+            }
         }
         if (status.lit() && tab == TAB_GLYPH) {
             boolean canPay = data().availableAttunement() >= VrilBalance.LESSON_ATTUNEMENT
@@ -396,13 +438,17 @@ public final class WayshrineScreen extends Screen {
         if (status.lit() && tab == TAB_REST) {
             int cooldown = cooldownTicks();
             if (meditating()) {
-                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.meditating"), false, () -> {}));
+                list.add(new Choice(Component.translatable(shrineKey("screen.agartha.wayshrine.meditating")), false, () -> {}));
             } else if (cooldown > 0) {
                 list.add(new Choice(Component.translatable("screen.agartha.wayshrine.rested", (cooldown + 19) / 20),
                         false, () -> {}));
             } else {
-                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.meditate"), true,
+                list.add(new Choice(Component.translatable(shrineKey("screen.agartha.wayshrine.meditate")), true,
                         () -> send(pos, WayshrineActionPayload.MEDITATE)));
+            }
+            if (status.shrineType() == dev.agartha.vril.ShrineType.WAYSTONE) {
+                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.rest_here"), true,
+                        () -> send(pos, WayshrineActionPayload.REST_HERE)));
             }
             // Putting the flame out costs a new offering to undo, so it asks for a second click.
             boolean confirming = extinguishArmedUntil > age;
@@ -438,7 +484,10 @@ public final class WayshrineScreen extends Screen {
         }
         for (VrilPath path : PATHS) {
             if (!data.awakened(path)) {
-                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.path.awaken", pathName(path)), true,
+                boolean here = dev.agartha.vril.Wayshrines.awakens(status.shrineType(), path, data);
+                list.add(new Choice(Component.translatable(here ? "screen.agartha.wayshrine.path.awaken"
+                        : "screen.agartha.wayshrine.path.awaken_elsewhere", pathName(path),
+                        Component.translatable(dev.agartha.vril.ShrineType.of(path).key())), here,
                         () -> choosePath(data, path, false)));
             } else if (data.quieted(path)) {
                 list.add(new Choice(Component.translatable("screen.agartha.wayshrine.path.reopen", pathName(path)), true,
@@ -804,7 +853,7 @@ public final class WayshrineScreen extends Screen {
             graphics.pose().pushMatrix();
             graphics.pose().translate(left + 4, y + 4);
             graphics.pose().scale(2F, 2F);
-            graphics.fakeItem(new ItemStack(AgarthaMagic.WAYSHRINE_ITEM.get()), 0, 0);
+            graphics.fakeItem(shrineIcon(), 0, 0);
             graphics.pose().popMatrix();
             graphics.text(font, title, left + 48, y + 8, INK, false);
             graphics.text(font, stateLine(), left + 48, y + 22, status.lit() ? KINDLED : MUTED, false);
@@ -815,8 +864,8 @@ public final class WayshrineScreen extends Screen {
         boolean intro = !status.lit() || (tab != TAB_PATH && tab != TAB_INSCRIBE && tab != TAB_LEVEL
                 && tab != TAB_MASTERY && tab != TAB_SPELLS);
         if (intro) {
-            y = paragraph(graphics, Component.translatable(!status.lit() ? "screen.agartha.wayshrine.dormant.text"
-                    : tab == TAB_REST ? "screen.agartha.wayshrine.lit.text"
+            y = paragraph(graphics, Component.translatable(!status.lit() ? shrineKey("screen.agartha.wayshrine.dormant.text")
+                    : tab == TAB_REST ? shrineKey("screen.agartha.wayshrine.lit.text")
                     : "screen.agartha.wayshrine." + TAB_NAMES[tab] + ".text", VrilBalance.LESSON_ATTUNEMENT), left, y,
                     inner, MUTED, draw);
             y += 2;
@@ -848,7 +897,7 @@ public final class WayshrineScreen extends Screen {
         }
         if (meditating()) {
             float progress = Math.clamp((status.meditationTicks() + age) / (float) VrilBalance.MEDITATION_TICKS, 0F, 1F);
-            y = progressRow(graphics, left, y, inner, Component.translatable("screen.agartha.wayshrine.meditating"),
+            y = progressRow(graphics, left, y, inner, Component.translatable(shrineKey("screen.agartha.wayshrine.meditating")),
                     progress, draw);
         }
         y += 2;
@@ -1333,6 +1382,15 @@ public final class WayshrineScreen extends Screen {
             y += ROW;
         }
         y += 2;
+        for (dev.agartha.vril.Faction faction : dev.agartha.vril.Faction.values()) {
+            int value = data.standing(faction);
+            Component line = Component.translatable("screen.agartha.wayshrine.progress.standing",
+                    Component.translatable("faction.agartha." + faction.getSerializedName()),
+                    Component.translatable(VrilBalance.standingLevel(value).key()), value);
+            if (draw) graphics.text(font, line, left, y + 2, faction == status.shrineType().faction() ? INK : MUTED, false);
+            y += 12;
+        }
+        y += 2;
         List<Map.Entry<Identifier, Glyph>> glyphs = allGlyphs();
         long known = glyphs.stream().filter(e -> data.glyphs().contains(e.getKey())).count();
         if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.progress.glyphs", known,
@@ -1417,8 +1475,10 @@ public final class WayshrineScreen extends Screen {
             if (data.glyphs().contains(icon.id())) {
                 lines.add(Component.translatable("screen.agartha.wayshrine.progress.known").withStyle(ChatFormatting.GREEN));
             } else {
-                lines.add(Component.translatable("screen.agartha.wayshrine.progress.source."
-                        + g.learnedFrom().getSerializedName()).withStyle(ChatFormatting.YELLOW));
+                String source = "screen.agartha.wayshrine.progress.source." + g.learnedFrom().getSerializedName();
+                // Each deed is its own: name it.
+                if (g.learnedFrom() == Glyph.Source.DEED) source += "." + icon.id().getPath();
+                lines.add(Component.translatable(source).withStyle(ChatFormatting.YELLOW));
             }
             graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
             return;
@@ -1444,18 +1504,21 @@ public final class WayshrineScreen extends Screen {
             y = paragraph(graphics, Component.translatable("screen.agartha.wayshrine.slots.none_bound"), left, y, inner,
                     BAD, draw);
         }
+        // Each focus kind keeps its own saved spells: these are the held focus's.
+        y = paragraph(graphics, Component.translatable("screen.agartha.wayshrine.slots.focus",
+                Component.translatable(focus().nameKey())), left, y, inner, INK, draw);
         y += 3;
         if (draw) slotsTop = y;
         Optional<Registry<Glyph>> registry = minecraft.level == null ? Optional.empty()
                 : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
         boolean canSave = data.prepared().size() >= 2;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
-            List<net.minecraft.util.FormattedCharSequence> nameLines = slotNameLines(data.slot(i), inner);
+            List<net.minecraft.util.FormattedCharSequence> nameLines = slotNameLines(data.slot(focus(), i), inner);
             int rowHeight = Math.max(SLOT_ROW, nameLines.size() * 9 + 7);
             if (draw) {
                 slotRowTop[i] = y;
                 slotRowHeight[i] = rowHeight;
-                List<Identifier> saved = data.slot(i);
+                List<Identifier> saved = data.slot(focus(), i);
                 boolean hovered = i == slotAt(mouseX, mouseY);
                 Identifier frame = !canSave && saved.isEmpty() ? CHOICE_DISABLED
                         : hovered ? CHOICE_HOVER : CHOICE;
@@ -1493,6 +1556,12 @@ public final class WayshrineScreen extends Screen {
         return -1;
     }
 
+    /** Whose saved spells the Inscribe tab lists and saves into: the held focus's. */
+    private dev.agartha.item.VrilFocusItem.Kind focus() {
+        return minecraft.player == null ? dev.agartha.item.VrilFocusItem.Kind.STAFF
+                : dev.agartha.item.VrilFocusItem.slotKind(minecraft.player);
+    }
+
     /** Saves the bound spell to {@code slot}. */
     private void saveSlot(int slot) {
         List<Identifier> bound = data().prepared();
@@ -1502,7 +1571,7 @@ public final class WayshrineScreen extends Screen {
     }
 
     private void clearSlot(int slot) {
-        if (data().slot(slot).isEmpty()) return;
+        if (data().slot(focus(), slot).isEmpty()) return;
         click();
         ClientPacketDistributor.sendToServer(new SaveSpellPayload(slot, List.of()));
     }
@@ -1515,7 +1584,7 @@ public final class WayshrineScreen extends Screen {
         int i = slotAt(mouseX, mouseY);
         if (i < 0) return;
         VrilData data = data();
-        List<Identifier> saved = data.slot(i);
+        List<Identifier> saved = data.slot(focus(), i);
         String key = String.valueOf(i + 1);
         List<Component> lines = new ArrayList<>();
         if (!saved.isEmpty()) {
@@ -1543,10 +1612,11 @@ public final class WayshrineScreen extends Screen {
                     BAD, draw);
         }
         if (status.kindlingsLeft() == 0 && status.ritualProgress() <= 0F) {
-            return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.exhausted"), left, y, inner,
+            return paragraph(graphics, Component.translatable(shrineKey("screen.agartha.wayshrine.exhausted")), left, y, inner,
                     BAD, draw);
         }
-        if (draw) graphics.text(font, Component.translatable("screen.agartha.wayshrine.kindling"), left, y, INK, false);
+        if (draw) graphics.text(font, Component.translatable(shrineKey("screen.agartha.wayshrine.kindling")), left, y, INK,
+                false);
         y += 12;
         if (status.kindlingsLeft() < 0) {
             // The first Kindling rolls this shrine's lifetime once per item in the bowl and keeps the best.
@@ -1554,7 +1624,7 @@ public final class WayshrineScreen extends Screen {
                     Math.max(1, status.offeringCount()), VrilBalance.MAX_OFFERING), left, y, inner, KINDLED, draw) + 4;
         }
         if (status.ritualProgress() > 0F) {
-            y = progressRow(graphics, left, y, inner, Component.translatable("screen.agartha.wayshrine.ritual_running"),
+            y = progressRow(graphics, left, y, inner, Component.translatable(shrineKey("screen.agartha.wayshrine.ritual_running")),
                     status.ritualProgress(), draw);
             return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.ritual_running.text"), left,
                     y + 2, inner, MUTED, draw);
@@ -1606,7 +1676,12 @@ public final class WayshrineScreen extends Screen {
             y = checkRow(graphics, left, y, inner, enough ? SUCCESS : FAILURE,
                     Component.translatable("screen.agartha.wayshrine.vril", Math.round(status.vrilCost())), 0, 0, draw);
         }
-        return paragraph(graphics, Component.translatable("screen.agartha.wayshrine.hint"), left, y + 2, inner,
+        // The faction shrines' own checks (unlit candles, lanterns, roots, travel, sky, the lens), from the server.
+        for (WayshrineStatusPayload.Row row : status.rows()) {
+            y = checkRow(graphics, left, y, inner, row.state() == 1 ? SUCCESS : row.state() == 2 ? FAILURE : PENDING,
+                    row.label(), 0, 0, draw);
+        }
+        return paragraph(graphics, Component.translatable(shrineKey("screen.agartha.wayshrine.hint")), left, y + 2, inner,
                 MUTED, draw);
     }
 

@@ -18,7 +18,15 @@ public abstract class GuardianDarkLightmapMixin {
     @Inject(method = "extract", at = @At("RETURN"))
     private void agartha$darkGuardianWorld(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
         // Only freshly extracted values are dimmed; skipped frames keep the dimmed ones.
-        if (!state.needsUpdate || !DreamClient.darkGuardianWorld()) return;
+        if (!state.needsUpdate) return;
+        if (DreamClient.darkLessonWorld()) {
+            // The lesson labyrinths are pitch black: only block light (Light) and night vision (Shadowsight) see.
+            state.skyFactor = 0F;
+            state.ambientColor = new Vector3f(0F, 0F, 0F);
+            state.brightness = 0F;
+            return;
+        }
+        if (!DreamClient.darkGuardianWorld()) return;
         state.skyFactor *= .12F;
         state.ambientColor = new Vector3f(state.ambientColor).mul(.15F);
         state.blockFactor *= .8F;

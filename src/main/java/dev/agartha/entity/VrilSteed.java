@@ -55,6 +55,10 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> WATER_WALKER =
             net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
                     net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    /** The form the Binding gave it: 0 stag, 1 cat, 2 serpent (synced, for its colour). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FORM =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
     private float playerJumpPendingScale;
     private boolean jumping;
 
@@ -85,7 +89,17 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         steed.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
         steed.yHeadRot = steed.yBodyRot = player.getYRot();
         dev.agartha.vril.SpellLevels.steedSummoned(steed, player);
-        steed.entityData.set(WATER_WALKER, dev.agartha.vril.SpellLevels.steedWalksOnWater(player));
+        int form = dev.agartha.vril.Spells.data(player).steedForm();
+        steed.entityData.set(FORM, form);
+        // The serpent runs on water; the cat is quicker and leaps higher (the Binding, Rituals.md).
+        steed.entityData.set(WATER_WALKER, dev.agartha.vril.SpellLevels.steedWalksOnWater(player)
+                || form == dev.agartha.vril.RitualResults.SERPENT);
+        if (form == dev.agartha.vril.RitualResults.CAT) {
+            var speed = steed.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.setBaseValue(speed.getBaseValue() * 1.15);
+            var jump = steed.getAttribute(Attributes.JUMP_STRENGTH);
+            if (jump != null) jump.setBaseValue(jump.getBaseValue() * 1.2);
+        }
         if (!level.addFreshEntity(steed)) return;
         player.startRiding(steed);
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), steed.getX(), steed.getY() + 0.8, steed.getZ(),
@@ -118,6 +132,11 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(WATER_WALKER, false);
+        builder.define(FORM, 0);
+    }
+
+    public int form() {
+        return entityData.get(FORM);
     }
 
     public boolean walksOnWater() {
@@ -187,6 +206,8 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             return;
         }
         if (player.getAbilities().instabuild) return;
+        // Leyline stride (Wayfarer 5): the Steed runs free on a leyline.
+        if (player instanceof ServerPlayer sp && dev.agartha.vril.PathPassives.freeSteed(sp)) return;
         VrilData data = Spells.data(player);
         if (!data.spend(dev.agartha.vril.SpellLevels.steedUpkeep(player))) {
             data.setVril(0F);

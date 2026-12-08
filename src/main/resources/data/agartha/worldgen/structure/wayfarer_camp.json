@@ -1,0 +1,12 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/wayfarer_camp",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:wayfarer_camp",
+  "footprint": 13,
+  "max_slope": 3,
+  "leylines": "on_line",
+  "leyline_margin": 4
+}

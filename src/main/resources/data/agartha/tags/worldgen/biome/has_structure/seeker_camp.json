@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:alpine_meadows",
+    "agartha:cloudbreak_highlands",
+    "agartha:crystal_highlands",
+    "agartha:frost_heath",
+    "agartha:frostspire_ranges",
+    "agartha:jagged_peaks",
+    "agartha:inland_jagged_peaks",
+    "agartha:windswept_hills",
+    "agartha:windward_steppe",
+    "agartha:plains"
+  ]
+}

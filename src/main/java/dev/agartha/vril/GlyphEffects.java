@@ -73,9 +73,9 @@ public final class GlyphEffects {
     public static final Set<String> INVERTIBLE = Set.of("light", "heal", "ward", "restore", "grow", "cleanse", "bless",
             "stride", "shadow", "drain", "fear", "dash", "push", "sense", "mark", "reveal", "frost", "ember");
     public static final Set<String> SELF_ONLY = Set.of("dash", "glide", "satchel", "steed", "hover", "recall", "homeward", "rift",
-            "hollow_step", "far_eye", "truesight", "shadowstep");
+            "hollow_step", "far_eye", "truesight", "shadowstep", "hindsight");
     /** Movement Effects: Delay never applies to them. */
-    public static final Set<String> MOVEMENT = Set.of("dash", "glide", "hover", "rift", "hollow_step", "recall", "homeward");
+    public static final Set<String> MOVEMENT = Set.of("dash", "glide", "hover", "rift", "hollow_step", "recall", "homeward", "hindsight");
     /** Effects a Touch may land on a block with. */
     public static final Set<String> BLOCK_EFFECTS = Set.of("light", "grow", "mark", "devour", "reveal", "remembrance",
             "gate", "barrier");
@@ -270,6 +270,10 @@ public final class GlyphEffects {
                 }
                 case "homeward" -> {
                     String why = homewardRefusal(player);
+                    if (why != null) return why;
+                }
+                case Hindsight.GLYPH -> {
+                    String why = Hindsight.refusal(player);
                     if (why != null) return why;
                 }
                 default -> { }
@@ -569,6 +573,7 @@ public final class GlyphEffects {
             case "homeward" -> homeward(p);
             case "shadowstep" -> shadowstep(cast, p);
             case "rift" -> rift(cast, p);
+            case Hindsight.GLYPH -> Hindsight.cast(p);
             case "far_eye" -> farEye(cast, p);
             case "truesight" -> truesight(cast, p);
             case "barrier" -> {
@@ -1169,7 +1174,9 @@ public final class GlyphEffects {
 
     /** Devour 5: half as much Vril again from everything; 10: it no longer corrupts. */
     private static float devourGain(ServerPlayer c, float gain) {
-        return gain * (five(c, "devour") ? 1.5F : 1F);
+        float g = gain * (five(c, "devour") ? 1.5F : 1F);
+        VrilItemEvents.devoured(c, g);
+        return g;
     }
 
     private static float devourCorruption(ServerPlayer c, float corruption) {
@@ -1804,6 +1811,9 @@ public final class GlyphEffects {
 
     /** Far Eye's point: the waypoint or kindled shrine (same dimension, within 1,000) most in line with the look. */
     static @Nullable Vec3 farEyeTarget(ServerPlayer p) {
+        // The Seeker's lesson dream: straight above the labyrinth.
+        Vec3 lesson = dev.agartha.boss.DreamLessons.visionPoint(p);
+        if (lesson != null) return lesson;
         ServerLevel level = p.level();
         VrilData data = Spells.data(p);
         List<BlockPos> points = new ArrayList<>();
@@ -1841,7 +1851,8 @@ public final class GlyphEffects {
                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false));
             }
         }
-        GlyphEvents.startVision(p, point.add(0, 3, 0), ticks);
+        if (dev.agartha.boss.DreamLessons.visionPoint(p) != null) GlyphEvents.startVision(p, point, ticks, 90F);
+        else GlyphEvents.startVision(p, point.add(0, 3, 0), ticks);
     }
 
     static final double FAR_EYE_GLOW_RADIUS = 24;
@@ -1851,7 +1862,7 @@ public final class GlyphEffects {
     /** Truesight's ping: how far it sees through stone, and how long the outlines hold, before and
      *  after level 5; level 10's lasting sight re-pings every {@link #TRUESIGHT_REPING} ticks. */
     public static final int TRUESIGHT_RADIUS = 16, TRUESIGHT_RADIUS_LEVELLED = 32;
-    public static final int TRUESIGHT_PING = 15, TRUESIGHT_PING_LEVELLED = 15 * 20, TRUESIGHT_REPING = 3 * 20;
+    public static final int TRUESIGHT_PING = 8, TRUESIGHT_PING_LEVELLED = 15 * 20, TRUESIGHT_REPING = 3 * 20;
 
     /**
      * Truesight: a short ping that outlines ores, chests and barrels through the stone around the

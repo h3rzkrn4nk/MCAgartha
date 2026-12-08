@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "agartha:vril_rod",
+    "agartha:hollowbone_shard",
+    "agartha:hollowbone_shard"
+  ],
+  "result": {
+    "id": "agartha:bone_focus"
+  }
+}

@@ -1,8 +1,8 @@
-version=2.0.5.3-beta-d
+version=2.0.6.2-beta-d
 minecraft=26.1.2
 stage=beta
 channel=d
-jar=agartha-26.1.2-2.0.5.3-beta-d.jar
-jar_sha256=3ea12b84ba8fb614e77b1b2e5a578e4e7cbb07763ddcdcfd6c5c9c50593ea9aa
-private_commit=5d8c8aa358e3076ef9db999b5715b10979bdc6f7
-private_branch=feature/magic-system
+jar=agartha-26.1.2-2.0.6.2-beta-d.jar
+jar_sha256=6d4d1b72a287729e393323ea4151805870a5fefacbfbe4af6a4313e4cac90151
+private_commit=9b1305e2b1be8c2f3f04d8e2e7dfa055e704da6d
+private_branch=main

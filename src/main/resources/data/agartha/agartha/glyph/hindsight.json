@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 5,
+  "cost": 60,
+  "magnitude": 1,
+  "cooldown": 1200,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "faction",
+  "icon": "agartha:glyph/effect_hindsight"
+}

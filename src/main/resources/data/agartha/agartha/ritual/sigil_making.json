@@ -1,0 +1,20 @@
+{
+  "offering_all": [
+    {
+      "item": "agartha:crustglass",
+      "count": 1
+    },
+    {
+      "item": "agartha:rimeshard",
+      "count": 1
+    }
+  ],
+  "candles": 4,
+  "crystals": 2,
+  "min_leyline": 0.9,
+  "vril_cost": 40,
+  "duration": 200,
+  "attunement": 5,
+  "focus": "node",
+  "result": "make_sigil"
+}

@@ -1,0 +1,13 @@
+{
+  "offering": [
+    "minecraft:feather",
+    "agartha:spirit_hide"
+  ],
+  "lanterns": 4,
+  "travel": 1000,
+  "vril_cost": 25,
+  "duration": 100,
+  "attunement": 10,
+  "focus": "waystone_dormant",
+  "result": "kindle_wayshrine"
+}

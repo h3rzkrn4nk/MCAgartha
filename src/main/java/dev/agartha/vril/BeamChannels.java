@@ -41,6 +41,7 @@ public final class BeamChannels {
         final Item focus;
         float pulseCost;
         int left = PULSES - 1;
+        double reachBonus;
         long next;
 
         Channel(SpellCast cast, ServerPlayer player, Item focus, long next) {
@@ -64,9 +65,14 @@ public final class BeamChannels {
     /** Starts a channel: the first pulse goes off now (already paid by the cast). */
     public static void start(SpellCast cast, ServerPlayer p) {
         stop(p.getUUID());
-        Channel channel = new Channel(cast, p, p.getMainHandItem().getItem(), cast.level().getGameTime() + INTERVAL);
-        // Beam 10: a longer channel.
-        if (SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL)) channel.left = PULSES_LEVELLED - 1;
+        dev.agartha.item.VrilFocusItem.Kind kind = Spells.castingWith();
+        // The channel holds while the focus it was cast with stays in hand (an off-hand Rod too).
+        net.minecraft.world.item.Item focus = p.getMainHandItem().is(dev.agartha.registry.AgarthaMagic.VRIL_FOCUS)
+                ? p.getMainHandItem().getItem() : p.getOffhandItem().getItem();
+        Channel channel = new Channel(cast, p, focus, cast.level().getGameTime() + INTERVAL);
+        channel.reachBonus = kind.beamReach();
+        // Beam 10: a longer channel. The Rod channels 2 s at most.
+        channel.left = kind.beamPulses(SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL) ? PULSES_LEVELLED : PULSES) - 1;
         CHANNELS.put(p.getUUID(), channel);
         AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
         // Beam 5: the caster walks at full speed while channelling.
@@ -124,7 +130,7 @@ public final class BeamChannels {
         ServerPlayer p = c.player;
         SpellCast cast = c.cast;
         ServerLevel level = cast.level();
-        double reach = (REACH + (SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL) ? REACH_LEVELLED_BONUS : 0))
+        double reach = (REACH + c.reachBonus + (SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL) ? REACH_LEVELLED_BONUS : 0))
                 * (cast.has(SpellCast.MOD_RANGE) ? 2 : 1);
         Vec3 eye = p.getEyePosition();
         Vec3 end = eye.add(p.getViewVector(1F).scale(reach));

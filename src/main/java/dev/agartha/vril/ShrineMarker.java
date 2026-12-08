@@ -13,7 +13,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * The Wayshrine Elder Ilsa points a new player to stays marked until they kindle a shrine: up
  * close the shrine glows with an outline through the ground (as Sense outlines things), and from
- * farther off a column of light rises over it. Ilsa's {@code point_to} actions set the mark.
+ * farther off a column of light rises over it. Ilsa's {@code point_to} actions set the mark. The
+ * mark is synced, and the client also draws a glow and a column over it through the terrain from
+ * any distance ({@code dev.agartha.client.vril.ShrineMarkRenderer}).
  */
 public final class ShrineMarker {
     /** Within this many blocks the shrine itself glows; beyond, up to {@link #BEAM_RANGE}, a beam shows. */
@@ -34,6 +36,7 @@ public final class ShrineMarker {
         VrilData data = Spells.data(player);
         if (data.kindledShrineCount() > 0 || !player.level().dimension().equals(VrilField.AGARTHA)) return;
         if (data.shrineMark() != pos.asLong()) data.setShrineMark(pos.asLong(), false);
+        Spells.sync(player);
         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.agartha.shrine_mark.set"));
     }
 
@@ -43,6 +46,7 @@ public final class ShrineMarker {
         if (data.shrineMark() == VrilData.NO_SHRINE_MARK) return;
         if (data.kindledShrineCount() > 0) {
             data.setShrineMark(VrilData.NO_SHRINE_MARK, false);
+            Spells.sync(p);
             return;
         }
         ServerLevel level = p.level();
@@ -54,12 +58,14 @@ public final class ShrineMarker {
         boolean loaded = level.isLoaded(pos);
         if (data.shrineMarkFound() && loaded && !level.getBlockState(pos).is(AgarthaMagic.WAYSHRINE.get())) {
             data.setShrineMark(pos.asLong(), false); // moved or broken: look again
+            Spells.sync(p);
         }
         if (!data.shrineMarkFound() && loaded && distance <= OUTLINE_RANGE && p.tickCount % SEARCH_INTERVAL < INTERVAL) {
             BlockPos shrine = find(level, pos);
             if (shrine != null) {
                 data.setShrineMark(shrine.asLong(), true);
                 pos = shrine;
+                Spells.sync(p);
             }
         }
         if (data.shrineMarkFound() && loaded && distance <= OUTLINE_RANGE) {

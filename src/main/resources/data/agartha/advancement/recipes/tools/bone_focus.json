@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:bone_focus"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vril_rod": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vril_rod"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_hollowbone_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:hollowbone_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vril_rod",
+      "has_hollowbone_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:bone_focus"
+    ]
+  }
+}

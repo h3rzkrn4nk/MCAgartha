@@ -28,7 +28,8 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
  *   <li>dry: no water over the footprint's centre or corners;</li>
  *   <li>leylines: {@code leylines: "avoid"} needs zero leyline strength over the footprint plus
  *       {@code leyline_margin} blocks (abandoned sites, §15.7); {@code "avoid_nodes"} only keeps
- *       out of node pools, where the Standing Stone Rings will stand.</li>
+ *       out of node pools, where the Standing Stone Rings will stand; {@code "on_line"} needs a
+ *       leyline under the centre, away from the nodes (Wayfarer camps, between two nodes).</li>
  * </ul>
  *
  * The template's bottom layer replaces the surface block (start height -1 on the heightmap), and
@@ -36,7 +37,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
  */
 public final class VaelSiteStructure extends Structure {
     public enum LeylineRule implements net.minecraft.util.StringRepresentable {
-        IGNORE("ignore"), AVOID("avoid"), AVOID_NODES("avoid_nodes");
+        IGNORE("ignore"), AVOID("avoid"), AVOID_NODES("avoid_nodes"), ON_LINE("on_line");
 
         public static final Codec<LeylineRule> CODEC = net.minecraft.util.StringRepresentable.fromEnum(LeylineRule::values);
         private final String name;
@@ -51,13 +52,17 @@ public final class VaelSiteStructure extends Structure {
         }
     }
 
+    /** The leyline strength an {@code on_line} site needs under its centre. */
+    static final double ON_LINE_STRENGTH = 0.25;
+
     public static final MapCodec<VaelSiteStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
             Codec.intRange(1, 48).fieldOf("footprint").forGetter(s -> s.footprint),
             Codec.intRange(0, 16).optionalFieldOf("max_slope", 3).forGetter(s -> s.maxSlope),
             LeylineRule.CODEC.optionalFieldOf("leylines", LeylineRule.IGNORE).forGetter(s -> s.leylines),
-            Codec.intRange(0, 32).optionalFieldOf("leyline_margin", 4).forGetter(s -> s.leylineMargin)
+            Codec.intRange(0, 32).optionalFieldOf("leyline_margin", 4).forGetter(s -> s.leylineMargin),
+            Codec.intRange(0, 8).optionalFieldOf("sink", 0).forGetter(s -> s.sink)
     ).apply(i, VaelSiteStructure::new));
 
     private final Holder<StructureTemplatePool> startPool;
@@ -66,17 +71,20 @@ public final class VaelSiteStructure extends Structure {
     private final int maxSlope;
     private final LeylineRule leylines;
     private final int leylineMargin;
+    /** How many layers of the template lie below the surface layer (the Hollowed ruin is sunk 2). */
+    private final int sink;
     private final JigsawStructure jigsaw;
 
     public VaelSiteStructure(StructureSettings settings, Holder<StructureTemplatePool> startPool, int footprint,
-            int maxSlope, LeylineRule leylines, int leylineMargin) {
+            int maxSlope, LeylineRule leylines, int leylineMargin, int sink) {
         super(settings);
         this.startPool = startPool;
         this.footprint = footprint;
         this.maxSlope = maxSlope;
         this.leylines = leylines;
         this.leylineMargin = leylineMargin;
-        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-1)), false,
+        this.sink = sink;
+        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-1 - sink)), false,
                 Heightmap.Types.WORLD_SURFACE_WG);
     }
 
@@ -109,11 +117,12 @@ public final class VaelSiteStructure extends Structure {
         }
         if (leylines == LeylineRule.IGNORE) return true;
         Leylines lines = Leylines.forSeed(seed);
-        if (leylines == LeylineRule.AVOID_NODES) {
+        if (leylines == LeylineRule.AVOID_NODES || leylines == LeylineRule.ON_LINE) {
             Leylines.Node node = lines.nearestNode(x0, z0);
             double dx = node.x() - x0, dz = node.z() - z0;
             double keepOut = Leylines.NODE_RADIUS + footprint + leylineMargin;
-            return dx * dx + dz * dz > keepOut * keepOut;
+            if (dx * dx + dz * dz <= keepOut * keepOut) return false;
+            return leylines == LeylineRule.AVOID_NODES || lines.strength(x0, z0) >= ON_LINE_STRENGTH;
         }
         // AVOID: no leyline strength anywhere over the footprint and its margin (4-block grid).
         int reach = footprint + leylineMargin;

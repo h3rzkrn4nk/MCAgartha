@@ -42,6 +42,8 @@ public record WayshrineActionPayload(BlockPos pos, int action, int path, int qui
     public static final int MASTERY = 10;
     /** Raise {@link #glyph}'s spell level by one, paid in experience levels. */
     public static final int SPELL_LEVEL = 11;
+    /** Respite's second button at a marked Waystone: set the respawn point here. */
+    public static final int REST_HERE = 12;
 
     public WayshrineActionPayload(BlockPos pos, int action) {
         this(pos, action, 0);

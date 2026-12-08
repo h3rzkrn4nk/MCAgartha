@@ -277,12 +277,17 @@ public final class GlyphEvents {
 
     /** Far Eye: the caster's sight moves to {@code point} for {@code ticks}; sneaking ends it. */
     static void startVision(ServerPlayer p, Vec3 point, int ticks) {
+        startVision(p, point, ticks, 30F);
+    }
+
+    /** Far Eye's vision from {@code point}, looking down at {@code pitch} degrees. */
+    static void startVision(ServerPlayer p, Vec3 point, int ticks, float pitch) {
         ServerLevel level = p.level();
         SpellEye eye = AgarthaMagic.SPELL_EYE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (eye == null) return;
         eye.setPos(point.x, point.y, point.z);
         eye.setYRot(p.getYRot());
-        eye.setXRot(30F);
+        eye.setXRot(pitch);
         eye.setup(new SpellCast(level, p, p.getUUID(), "self", "far_eye", 0F, 0), 0F, ticks);
         level.addFreshEntity(eye);
         CompoundTag tag = new CompoundTag();

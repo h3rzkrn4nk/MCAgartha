@@ -45,12 +45,23 @@ class GlyphDataTest {
     private static final java.util.Set<String> WAYFARER_GLYPHS = java.util.Set.of("dash", "glide", "satchel", "steed",
             "stride", "push", "waterstride", "hover", "recall", "homeward", "rift", "windcut");
 
+    @Test void debugWayshrineTeachesEveryUnknownGlyph() throws IOException {
+        Map<Identifier, Glyph> glyphs = glyphs();
+        VrilData data = new VrilData();
+        assertEquals(glyphs.size(), Spells.debugGlyphs(glyphs, data).size(), "no Path, tier or source needed");
+        for (String name : List.of("hindsight", "cone", "shadowsight", "truesight", "leyline")) {
+            assertTrue(Spells.debugGlyphs(glyphs, data).contains(glyph(name)), name);
+        }
+        data.learn(glyph("hindsight"));
+        assertFalse(Spells.debugGlyphs(glyphs, data).contains(glyph("hindsight")), "nothing already known");
+    }
+
     @Test void prototypeShipsSixToEightGlyphsPlusTheWayfarers() throws IOException {
         Map<Identifier, Glyph> glyphs = glyphs();
         long core = glyphs.values().stream().filter(g -> g.path() != VrilPath.WAYFARER).count();
-        // Phase 4 shipped 8; phase 6 grows toward the 1.0 set of 55 (Glyph Compendium).
-        assertTrue(core >= 6 && core <= 55, "between the phase 4 set and the 1.0 set, found " + core);
-        assertEquals(67, glyphs.size(), "the whole Glyph Compendium: 7 Forms, 48 Effects, 12 Modifiers");
+        // Phase 4 shipped 8; phase 6 grows toward the 1.0 set of 56 (Glyph Compendium).
+        assertTrue(core >= 6 && core <= 56, "between the phase 4 set and the 1.0 set, found " + core);
+        assertEquals(68, glyphs.size(), "the whole Glyph Compendium: 7 Forms, 49 Effects, 12 Modifiers");
         java.util.Set<String> wayfarer = new java.util.TreeSet<>();
         glyphs.forEach((id, g) -> { if (g.path() == VrilPath.WAYFARER) wayfarer.add(id.getPath()); });
         assertEquals(new java.util.TreeSet<>(WAYFARER_GLYPHS), wayfarer);
@@ -151,35 +162,42 @@ class GlyphDataTest {
         assertEquals(List.of(glyph("shadow")), Spells.lessonPool(glyphs, hollow));
         hollow.learn(glyph("shadow"));
         // A shrine teaches only what the Path's tier allows: Drain, Fear, Beam and Edge wait for tier 2.
+        // Invert is the Wayshrine's (so a scroll can teach it too), and Shadowsight comes only in the
+        // Hollow's lesson dream.
         assertEquals(ids("devour", "duration", "focus", "invert", "linger", "power", "radius", "range", "ring", "rune",
-                "self", "shadowsight", "shadowstep", "split", "touch"), Spells.lessonPool(glyphs, hollow));
+                "self", "shadowstep", "split", "touch"), Spells.lessonPool(glyphs, hollow));
+        assertFalse(Spells.lessonPool(glyphs, hollow, ShrineType.HOLLOW_ALTAR).contains(glyph("invert")));
 
-        // Keeper: any Form first, then Light or Heal (Ward is tier 2).
+        // Keeper: any Form first, then Heal (Ward is tier 2; Light is dreamt).
         VrilData keeper = new VrilData();
         keeper.awaken(VrilPath.KEEPER);
         assertEquals(List.of(glyph("projectile"), glyph("ring"), glyph("rune"), glyph("self"), glyph("touch")),
                 Spells.lessonPool(glyphs, keeper));
         keeper.learn(glyph("self"));
-        assertEquals(List.of(glyph("heal"), glyph("light")), Spells.lessonPool(glyphs, keeper));
-        keeper.learn(glyph("light"));
-        assertEquals(ids("duration", "focus", "heal", "invert", "linger", "power", "projectile", "radiance", "radius",
+        assertEquals(List.of(glyph("heal")), Spells.lessonPool(glyphs, keeper));
+        keeper.learn(glyph("heal"));
+        // Then Invert, early: Heal inverted is Wither, a Keeper's first way to hurt.
+        assertEquals(List.of(glyph("invert")), Spells.lessonPool(glyphs, keeper));
+        assertEquals(List.of(glyph("invert")), Spells.lessonPool(glyphs, keeper, ShrineType.WAYSHRINE));
+        keeper.learn(glyph("invert"));
+        assertEquals(ids("duration", "focus", "linger", "power", "projectile", "radiance", "radius",
                 "range", "ring", "rune", "split", "touch"), Spells.lessonPool(glyphs, keeper));
+        assertFalse(Spells.lessonPool(glyphs, keeper).contains(glyph("light")), "Light is learned in a dream");
         keeper.setTier(VrilPath.KEEPER, VrilBalance.MAX_TIER);
         assertFalse(Spells.lessonPool(glyphs, keeper).contains(glyph("dawn")), "Dawn comes only with the faction choice");
         assertTrue(Spells.lessonPool(glyphs, keeper).contains(glyph("cleanse")), "tier 4 glyphs open at tier 4");
 
         // Wayfarer: most Wayfarer Effects are cast on yourself; Stride also reaches others by Touch,
-        // Ring or Rune. Then a tier 1 Effect (the Steed waits for tier 2), then anything left.
+        // Ring or Rune. Then a tier 1 Effect (the Steed waits for tier 2; Dash and Glide are dreamt), then anything left.
         VrilData wayfarer = new VrilData();
         wayfarer.awaken(VrilPath.WAYFARER);
         assertEquals(List.of(glyph("projectile"), glyph("ring"), glyph("rune"), glyph("self"), glyph("touch")),
                 Spells.lessonPool(glyphs, wayfarer));
         wayfarer.learn(glyph("self"));
-        assertEquals(List.of(glyph("dash"), glyph("glide"), glyph("satchel"), glyph("stride")),
-                Spells.lessonPool(glyphs, wayfarer));
-        wayfarer.learn(glyph("dash"));
-        assertEquals(ids("duration", "focus", "glide", "invert", "linger", "power", "projectile", "radius", "range",
-                "ring", "rune", "satchel", "split", "stride", "touch", "windcut"), Spells.lessonPool(glyphs, wayfarer));
+        assertEquals(List.of(glyph("satchel"), glyph("stride")), Spells.lessonPool(glyphs, wayfarer));
+        wayfarer.learn(glyph("satchel"));
+        assertEquals(ids("duration", "focus", "invert", "linger", "power", "projectile", "radius", "range",
+                "ring", "rune", "split", "stride", "touch", "windcut"), Spells.lessonPool(glyphs, wayfarer));
 
         // Seeker: Mark and Truestrike bind Touch, Projectile or Beam (tier 2); Sense, Self or Ring.
         VrilData seeker = new VrilData();

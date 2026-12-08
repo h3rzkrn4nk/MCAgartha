@@ -10,6 +10,8 @@ class DreamClientTest {
             assertFalse(DreamClient.glyphWheelAllowed(true,"air","running"));
             assertFalse(DreamClient.glyphWheelAllowed(true,"guardian","intro"));
             assertTrue(DreamClient.glyphWheelAllowed(true,"guardian","running"));
+            assertTrue(DreamClient.glyphWheelAllowed(true,"lesson_keeper","running"));
+            assertFalse(DreamClient.glyphWheelAllowed(true,"lesson_keeper","intro"));
         }
 
     @Test void mirrorFogDensifiesAfterEachReflection() {

@@ -126,12 +126,15 @@ final class GlyphWheelScreen extends Screen {
                 : drawn.size() == 1 ? Glyph.Kind.EFFECT : Glyph.Kind.MODIFIER;
         boolean hideUnbound = kind == Glyph.Kind.EFFECT && dev.agartha.config.AgarthaConfig.hideUnboundEffects();
         List<Option> found = new ArrayList<>();
-        if (drawn.size() < SpellGrammar.MAX_LENGTH) {
+        // A lesson dream offers only what it lends.
+        java.util.Set<String> lesson = dev.agartha.client.dream.DreamClient.lessonGlyphs();
+        if (drawn.size() < dev.agartha.item.VrilFocusItem.maxLength(minecraft.player)) {
             for (Holder.Reference<Glyph> holder : registry.get().listElements().toList()) {
                 Identifier id = holder.key().identifier();
                 Glyph g = holder.value();
                 if (g.kind() != kind || !data.glyphs().contains(id) || drawn.contains(id)
                         || !Spells.usable(data, g)) continue;
+                if (lesson != null && !(id.getNamespace().equals(dev.agartha.Agartha.MOD_ID) && lesson.contains(id.getPath()))) continue;
                 boolean binds = kind != Glyph.Kind.EFFECT || g.forms().isEmpty() || g.forms().contains(drawn.get(0));
                 if (hideUnbound && !binds) continue;
                 // Only Modifiers that change something about this Form and Effect.
@@ -222,6 +225,13 @@ final class GlyphWheelScreen extends Screen {
     @Override
     public void tick() {
         heldTicks++;
+        // The focus went (dropped, swapped away, taken off): the wheel closes with it, drawing nothing.
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && !dev.agartha.item.VrilFocusItem.hasFocus(player)
+                && dev.agartha.client.dream.DreamClient.lessonGlyphs() == null) {
+            drawn.clear();
+            onClose();
+        }
     }
 
     // ---- Input ----
@@ -333,9 +343,15 @@ final class GlyphWheelScreen extends Screen {
 
     // ---- Saved spells ----
 
+    /** Whose saved spells the wheel lists: the held focus's (each focus kind has its own). */
+    private dev.agartha.item.VrilFocusItem.Kind focus() {
+        return minecraft.player == null ? dev.agartha.item.VrilFocusItem.Kind.STAFF
+                : dev.agartha.item.VrilFocusItem.slotKind(minecraft.player);
+    }
+
     /** Binds the spell saved in {@code slot} and closes the wheel. */
     private void bindSlot(int slot) {
-        List<Identifier> saved = data().slot(slot);
+        List<Identifier> saved = data().slot(focus(), slot);
         if (saved.size() < 2 || slotRefusal(saved) != null) return;
         ClientPacketDistributor.sendToServer(new PrepareSpellPayload(List.copyOf(saved)));
         onClose();
@@ -381,10 +397,11 @@ final class GlyphWheelScreen extends Screen {
         VrilData data = data();
         int x = slotsX(), y = slotsY();
         int hovered = slotAt(mouseX, mouseY);
-        graphics.centeredText(font, Component.translatable("screen.agartha.glyph_wheel.slots"), x + ROW_WIDTH / 2,
+        graphics.centeredText(font, Component.translatable("screen.agartha.glyph_wheel.slots_focus",
+                Component.translatable(focus().nameKey())), x + ROW_WIDTH / 2,
                 y - 12, 0xFFF3E7C4);
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
-            List<Identifier> saved = data.slot(i);
+            List<Identifier> saved = data.slot(focus(), i);
             int ry = y + i * (ROW_HEIGHT + ROW_GAP);
             Identifier frame = saved.isEmpty() ? SLOT_ROW_EMPTY : i == hovered ? SLOT_ROW_HOVER : SLOT_ROW;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, x, ry, ROW_WIDTH, ROW_HEIGHT);
@@ -409,7 +426,7 @@ final class GlyphWheelScreen extends Screen {
                 height - 14, 0xFF9FB0AC);
         if (hovered >= 0) {
             List<Component> lines = new ArrayList<>();
-            List<Identifier> saved = data.slot(hovered);
+            List<Identifier> saved = data.slot(focus(), hovered);
             String key = String.valueOf(hovered + 1);
             if (!saved.isEmpty()) {
                 lines.add(Spells.spellName(saved).copy().withStyle(ChatFormatting.GOLD));
@@ -510,7 +527,7 @@ final class GlyphWheelScreen extends Screen {
         return Component.translatable(switch (drawn.size()) {
             case 0 -> "screen.agartha.glyph_wheel.step.form";
             case 1 -> "screen.agartha.glyph_wheel.step.effect";
-            default -> drawn.size() < SpellGrammar.MAX_LENGTH && !options.isEmpty()
+            default -> drawn.size() < dev.agartha.item.VrilFocusItem.maxLength(minecraft.player) && !options.isEmpty()
                     ? "screen.agartha.glyph_wheel.step.modifier" : "screen.agartha.glyph_wheel.step.bind";
         });
     }

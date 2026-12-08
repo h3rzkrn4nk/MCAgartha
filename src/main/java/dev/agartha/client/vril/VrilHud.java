@@ -144,7 +144,8 @@ final class VrilHud {
 
         int quickEffectY = effectY + 6;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
-            List<Identifier> ids = data.slot(i);
+            // The held focus's own saved spells (a Spiritwood Staff's when none is held).
+            List<Identifier> ids = data.slot(dev.agartha.item.VrilFocusItem.slotKind(player), i);
             List<Glyph> quickCast = resolveSpell(ids, registry.get());
             if (quickCast.size() < 2) continue;
             int x = quickX + i * quickIcon;

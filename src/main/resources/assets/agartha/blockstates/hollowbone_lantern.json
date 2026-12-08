@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "agartha:block/hollowbone_lantern"
+    },
+    "hanging=true": {
+      "model": "agartha:block/hollowbone_lantern_hanging"
+    }
+  }
+}

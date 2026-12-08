@@ -480,15 +480,31 @@ public final class AgarthaCrossing {
         if (item != AgarthaBlocks.TURNING_SIGIL.get() && item != AgarthaBlocks.RISING_STAIR.get()) {
             return;
         }
-        boolean used = player.level().dimension().equals(AGARTHA_LEVEL)
-                ? returnToEntry(player, player.getData(AgarthaAttachments.CROSSING), false)
-                : player.level().dimension().equals(Level.OVERWORLD)
-                        && enterAgartha(player, player.getData(AgarthaAttachments.CROSSING), false);
+        // The Turning Sigil only turns inside a ritual circle: lit candles around the one who holds it.
+        if (item == AgarthaBlocks.TURNING_SIGIL.get() && !player.getAbilities().instabuild
+                && dev.agartha.vril.OfferingBowlBlockEntity.circle(player.level(), player.blockPosition()).candles()
+                        < dev.agartha.vril.VrilBalance.SIGIL_CANDLES) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.turning_sigil.needs_circle",
+                    dev.agartha.vril.VrilBalance.SIGIL_CANDLES));
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            event.setCanceled(true);
+            return;
+        }
+        boolean used = crossFromHere(player);
         if (used) {
             event.getItemStack().shrink(1);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             event.setCanceled(true);
         }
+    }
+
+    /** Starts a crossing to the other dimension from where {@code player} stands, landing at the
+     *  paired Maw (the Turning Sigil, the Rising Stair and the Return ritual's Dream Door). */
+    public static boolean crossFromHere(ServerPlayer player) {
+        CrossingAttachment data = player.getData(AgarthaAttachments.CROSSING);
+        return player.level().dimension().equals(AGARTHA_LEVEL)
+                ? returnToEntry(player, data, false)
+                : player.level().dimension().equals(Level.OVERWORLD) && enterAgartha(player, data, false);
     }
 
     private static void onDebugBlockUse(PlayerInteractEvent.RightClickBlock event) {

@@ -10,7 +10,8 @@ import net.minecraft.resources.Identifier;
  * then up to {@link #MAX_MODIFIERS} distinct Modifiers. Pure: glyph data is passed in.
  */
 public final class SpellGrammar {
-    public static final int MAX_MODIFIERS = 2;
+    /** The most any focus holds (the Moonglass Staff); each focus sets its own ({@link dev.agartha.item.VrilFocusItem.Kind}). */
+    public static final int MAX_MODIFIERS = 3;
     public static final int MAX_LENGTH = 2 + MAX_MODIFIERS;
 
     public enum Problem {

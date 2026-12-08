@@ -12,6 +12,7 @@ import dev.agartha.vril.OfferingBowlBlock;
 import dev.agartha.vril.OfferingBowlBlockEntity;
 import dev.agartha.vril.WayshrineBlock;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,6 +59,9 @@ public final class AgarthaMagic {
     private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, Agartha.MOD_ID);
 
+    /** Dead Vael Roots, as the Feeding's circle counts them. */
+    public static final TagKey<net.minecraft.world.level.block.Block> DEAD_VAEL_ROOTS_TAG = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "dead_vael_roots"));
     /** Items that act as a Vril focus (cast spells, begin rituals). */
     public static final TagKey<Item> VRIL_FOCUS =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_focus"));
@@ -82,8 +86,56 @@ public final class AgarthaMagic {
             AgarthaBlocks.BLOCKS.registerBlock("debug_wayshrine", dev.agartha.vril.DebugWayshrineBlock::new,
                     properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).noLootTable()
                             .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 14 : 0));
+    /** The three faction shrines (Shrines.md), sharing the Wayshrine's states, limits and dialog. */
+    public static final DeferredBlock<dev.agartha.vril.HollowAltarBlock> HOLLOW_ALTAR = AgarthaBlocks.BLOCKS.registerBlock(
+            "hollow_altar", dev.agartha.vril.HollowAltarBlock::new,
+            properties -> properties.strength(2.5F, 6.0F).sound(SoundType.BONE_BLOCK).requiresCorrectToolForDrops()
+                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 9 : 0));
+    public static final DeferredBlock<dev.agartha.vril.WaystoneBlock> WAYSTONE = AgarthaBlocks.BLOCKS.registerBlock(
+            "waystone", dev.agartha.vril.WaystoneBlock::new,
+            properties -> properties.strength(3.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 12 : 0));
+    public static final DeferredBlock<dev.agartha.vril.StarLensBlock> STAR_LENS = AgarthaBlocks.BLOCKS.registerBlock(
+            "star_lens", dev.agartha.vril.StarLensBlock::new,
+            properties -> properties.strength(3.0F, 6.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()
+                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 15 : 0));
+    public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> SATED_ALTAR = usedUp("sated_altar",
+            dev.agartha.vril.ShrineType.HOLLOW_ALTAR, SoundType.BONE_BLOCK);
+    public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> FALLEN_WAYSTONE = usedUp("fallen_waystone",
+            dev.agartha.vril.ShrineType.WAYSTONE, SoundType.STONE);
+    public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> CLOUDED_LENS = usedUp("clouded_lens",
+            dev.agartha.vril.ShrineType.STAR_LENS, SoundType.COPPER);
+
+    private static DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> usedUp(String name,
+            dev.agartha.vril.ShrineType type, SoundType sound) {
+        return AgarthaBlocks.BLOCKS.registerBlock(name, p -> new dev.agartha.vril.ExhaustedWayshrineBlock(p, type),
+                properties -> properties.strength(3.0F, 6.0F).sound(sound).requiresCorrectToolForDrops().noOcclusion());
+    }
+
+    /** The used-up form of a shrine of {@code type}. */
+    public static net.minecraft.world.level.block.Block usedUp(dev.agartha.vril.ShrineType type) {
+        return switch (type) {
+            case WAYSHRINE -> EXHAUSTED_WAYSHRINE.get();
+            case HOLLOW_ALTAR -> SATED_ALTAR.get();
+            case WAYSTONE -> FALLEN_WAYSTONE.get();
+            case STAR_LENS -> CLOUDED_LENS.get();
+        };
+    }
+
     public static final DeferredItem<BlockItem> WAYSHRINE_ITEM =
             AgarthaBlocks.ITEMS.registerSimpleBlockItem("wayshrine", WAYSHRINE);
+    public static final DeferredItem<BlockItem> HOLLOW_ALTAR_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("hollow_altar", HOLLOW_ALTAR);
+    public static final DeferredItem<BlockItem> WAYSTONE_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("waystone", WAYSTONE);
+    public static final DeferredItem<BlockItem> STAR_LENS_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("star_lens", STAR_LENS);
+    public static final DeferredItem<BlockItem> SATED_ALTAR_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("sated_altar", SATED_ALTAR);
+    public static final DeferredItem<BlockItem> FALLEN_WAYSTONE_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("fallen_waystone", FALLEN_WAYSTONE);
+    public static final DeferredItem<BlockItem> CLOUDED_LENS_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("clouded_lens", CLOUDED_LENS);
     public static final DeferredItem<BlockItem> EXHAUSTED_WAYSHRINE_ITEM =
             AgarthaBlocks.ITEMS.registerSimpleBlockItem("exhausted_wayshrine", EXHAUSTED_WAYSHRINE);
     public static final DeferredItem<BlockItem> DEBUG_WAYSHRINE_ITEM =
@@ -143,6 +195,11 @@ public final class AgarthaMagic {
     public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.SpellGate>> SPELL_GATE =
             ENTITIES.register("spell_gate", id -> EntityType.Builder.<dev.agartha.entity.SpellGate>of(
                     dev.agartha.entity.SpellGate::new, MobCategory.MISC).sized(1.2F, 2.2F).clientTrackingRange(8)
+                    .updateInterval(20).fireImmune().build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** The Return ritual's Dream Door. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.DreamDoor>> DREAM_DOOR =
+            ENTITIES.register("dream_door", id -> EntityType.Builder.<dev.agartha.entity.DreamDoor>of(
+                    dev.agartha.entity.DreamDoor::new, MobCategory.MISC).sized(1.0F, 2.2F).clientTrackingRange(8)
                     .updateInterval(20).fireImmune().build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.SpellEye>> SPELL_EYE =
             ENTITIES.register("spell_eye", id -> EntityType.Builder.<dev.agartha.entity.SpellEye>of(
@@ -207,11 +264,24 @@ public final class AgarthaMagic {
 
     public static final DeferredHolder<PoiType, PoiType> KINDLED_WAYSHRINE_POI = POI_TYPES.register(
             "kindled_wayshrine",
-            () -> new PoiType(java.util.stream.Stream.concat(
+            () -> new PoiType(Stream.concat(
                             WAYSHRINE.get().getStateDefinition().getPossibleStates().stream(),
-                            DEBUG_WAYSHRINE.get().getStateDefinition().getPossibleStates().stream())
+                            Stream.concat(DEBUG_WAYSHRINE.get().getStateDefinition().getPossibleStates().stream(),
+                                    STAR_LENS.get().getStateDefinition().getPossibleStates().stream()))
                     .filter(state -> state.getValue(WayshrineBlock.LIT))
                     .collect(Collectors.toUnmodifiableSet()), 0, 1));
+    /** A marked Waystone: +0.9 Vril/s for everyone within 16 blocks, but no Vril field. */
+    public static final DeferredHolder<PoiType, PoiType> MARKED_WAYSTONE_POI = POI_TYPES.register(
+            "marked_waystone", () -> new PoiType(litStates(WAYSTONE.get()), 0, 1));
+    /** A fed Hollow Altar: a corruption field, and regeneration for Hollow casters only. */
+    public static final DeferredHolder<PoiType, PoiType> FED_ALTAR_POI = POI_TYPES.register(
+            "fed_altar", () -> new PoiType(litStates(HOLLOW_ALTAR.get()), 0, 1));
+
+    private static java.util.Set<net.minecraft.world.level.block.state.BlockState> litStates(
+            net.minecraft.world.level.block.Block block) {
+        return block.getStateDefinition().getPossibleStates().stream()
+                .filter(state -> state.getValue(WayshrineBlock.LIT)).collect(Collectors.toUnmodifiableSet());
+    }
 
     // ---- Spell particles (textures and definitions under assets/agartha/particles) ----
 
@@ -243,6 +313,7 @@ public final class AgarthaMagic {
         POI_TYPES.register(modBus);
         PARTICLES.register(modBus);
         MENUS.register(modBus);
+        AgarthaVrilItems.register(modBus);
         VrilEffects.register();
         dev.agartha.vril.SpellLevels.register();
         dev.agartha.vril.SpellScheduler.register();
@@ -252,5 +323,7 @@ public final class AgarthaMagic {
         dev.agartha.vril.Thralls.register();
         dev.agartha.vril.BeamChannels.register();
         dev.agartha.vril.Insight.register();
+        dev.agartha.vril.VrilItemEvents.register();
+        dev.agartha.vril.PathPassives.register();
     }
 }

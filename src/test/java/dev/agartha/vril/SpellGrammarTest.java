@@ -23,6 +23,9 @@ class SpellGrammarTest {
     private static final Glyph G_POWER = new Glyph(Glyph.Kind.MODIFIER, VrilPath.NONE, 0, 0, 1.6F, 0, 1.75F, 0, 0,
             List.of(), VrilBalance.STRONG_MAGIC_FIELD, Glyph.Source.SHRINE, id("glyph/x"));
 
+    /** More distinct Modifiers, to reach the length limit (three Modifiers, the Moonglass Staff's). */
+    private static final List<Identifier> EXTRA_MODIFIERS = List.of(id("radius"), id("range"), id("focus"));
+
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("agartha", path);
     }
@@ -35,12 +38,13 @@ class SpellGrammarTest {
 
     private static SpellGrammar.Entry e(Identifier id) {
         Glyph g = id.equals(SELF) ? G_SELF : id.equals(PROJECTILE) ? G_PROJECTILE : id.equals(HEAL) ? G_HEAL
-                : id.equals(SHADOW) ? G_SHADOW : id.equals(POWER) ? G_POWER : null;
+                : id.equals(SHADOW) ? G_SHADOW : id.equals(POWER) || EXTRA_MODIFIERS.contains(id) ? G_POWER : null;
         return new SpellGrammar.Entry(id, g);
     }
 
     private static SpellGrammar.Problem check(Identifier... ids) {
         Set<Identifier> known = new HashSet<>(List.of(SELF, PROJECTILE, HEAL, SHADOW, POWER));
+        known.addAll(EXTRA_MODIFIERS);
         return SpellGrammar.check(Arrays.stream(ids).map(SpellGrammarTest::e).toList(), known);
     }
 
@@ -55,7 +59,9 @@ class SpellGrammarTest {
         assertEquals(SpellGrammar.Problem.EFFECT_SECOND, check(SELF, PROJECTILE));
         assertEquals(SpellGrammar.Problem.MODIFIERS_LAST, check(SELF, HEAL, SHADOW));
         assertEquals(SpellGrammar.Problem.DUPLICATE_MODIFIER, check(SELF, HEAL, POWER, POWER));
-        assertEquals(SpellGrammar.Problem.TOO_LONG, check(SELF, HEAL, POWER, POWER, POWER));
+        assertEquals(SpellGrammar.Problem.NONE, check(SELF, HEAL, POWER, EXTRA_MODIFIERS.get(0), EXTRA_MODIFIERS.get(1)));
+        assertEquals(SpellGrammar.Problem.TOO_LONG, check(SELF, HEAL, POWER, EXTRA_MODIFIERS.get(0),
+                EXTRA_MODIFIERS.get(1), EXTRA_MODIFIERS.get(2)));
     }
 
     @Test void bindingAndKnowledge() {

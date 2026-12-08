@@ -3,5 +3,6 @@
   "cost_multiplier": 0.75,
   "magnitude_multiplier": 0.75,
   "learned_from": "shrine",
-  "icon": "agartha:glyph/modifier_focus"
+  "icon": "agartha:glyph/modifier_focus",
+  "shrine": "waystone"
 }

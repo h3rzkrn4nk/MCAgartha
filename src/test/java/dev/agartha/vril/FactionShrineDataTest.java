@@ -1,0 +1,211 @@
+package dev.agartha.vril;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.Test;
+
+/** Phase 6 data: the new rituals, the faction shrines, standing, and the assets they need. */
+class FactionShrineDataTest {
+    private static final Path RESOURCES = Path.of(System.getProperty("agartha.resources", "src/main/resources"));
+    private static final Path DATA = RESOURCES.resolve("data/agartha");
+    private static final Path ASSETS = RESOURCES.resolve("assets/agartha");
+
+    private static JsonObject json(Path path) throws IOException {
+        return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    }
+
+    private static Map<String, JsonObject> rituals() throws IOException {
+        Map<String, JsonObject> out = new LinkedHashMap<>();
+        try (Stream<Path> files = Files.list(DATA.resolve("agartha/ritual"))) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                out.put(f.getFileName().toString().replace(".json", ""), json(f));
+            }
+        }
+        return out;
+    }
+
+    private static JsonObject lang() throws IOException {
+        return json(ASSETS.resolve("lang/en_us.json"));
+    }
+
+    /** Item ids named by an ingredient: a string, a list of strings, or a #tag (skipped). */
+    private static List<String> items(JsonElement ingredient) {
+        List<String> out = new ArrayList<>();
+        if (ingredient.isJsonArray()) ingredient.getAsJsonArray().forEach(e -> out.addAll(items(e)));
+        else if (ingredient.isJsonPrimitive() && !ingredient.getAsString().startsWith("#")) out.add(ingredient.getAsString());
+        return out;
+    }
+
+    private static boolean itemExists(String id) {
+        if (id.startsWith("minecraft:")) return true;
+        return Files.exists(ASSETS.resolve("items/" + id.substring("agartha:".length()) + ".json"));
+    }
+
+    @Test void everyRitualDecodesItsEnumsAndNamesRealItems() throws IOException {
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, JsonObject> e : rituals().entrySet()) {
+            JsonObject r = e.getValue();
+            String name = e.getKey();
+            Ritual.Result.CODEC.parse(JsonOps.INSTANCE, r.get("result")).ifError(err -> problems.add(name + ": result"));
+            if (r.has("focus")) {
+                Ritual.Focus.CODEC.parse(JsonOps.INSTANCE, r.get("focus")).ifError(err -> problems.add(name + ": focus"));
+            }
+            if (r.has("requires")) {
+                Ritual.Requires.CODEC.parse(JsonOps.INSTANCE, r.get("requires")).ifError(err -> problems.add(name + ": requires"));
+            }
+            if (r.has("cooldown")) {
+                Ritual.Cooldown.CODEC.parse(JsonOps.INSTANCE, r.get("cooldown")).ifError(err -> problems.add(name + ": cooldown"));
+            }
+            assertTrue(r.has("offering") || r.has("offering_all"), name + " asks an offering");
+            List<String> ids = new ArrayList<>();
+            if (r.has("offering")) ids.addAll(items(r.get("offering")));
+            if (r.has("offering_all")) r.getAsJsonArray("offering_all").forEach(p -> ids.addAll(items(p.getAsJsonObject().get("item"))));
+            for (String id : ids) if (!itemExists(id)) problems.add(name + ": no item " + id);
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    @Test void everyResultAndShrineHasARitual() throws IOException {
+        Set<Ritual.Result> results = EnumSet.noneOf(Ritual.Result.class);
+        Set<Ritual.Focus> wakings = EnumSet.noneOf(Ritual.Focus.class);
+        for (JsonObject r : rituals().values()) {
+            Ritual.Result result = Ritual.Result.CODEC.parse(JsonOps.INSTANCE, r.get("result")).getOrThrow();
+            results.add(result);
+            if (result == Ritual.Result.KINDLE_WAYSHRINE) {
+                wakings.add(r.has("focus") ? Ritual.Focus.CODEC.parse(JsonOps.INSTANCE, r.get("focus")).getOrThrow()
+                        : Ritual.Focus.WAYSHRINE_DORMANT);
+            }
+        }
+        assertEquals(EnumSet.allOf(Ritual.Result.class), results, "every ritual result is used");
+        for (ShrineType type : ShrineType.values()) {
+            assertTrue(wakings.contains(Ritual.Focus.waking(type)), type + " has a waking ritual");
+        }
+    }
+
+    @Test void rituals_matchTheirDocumentedNumbers() throws IOException {
+        Map<String, JsonObject> r = rituals();
+        assertEquals(12, r.size(), "Kindling, the three wakings (Feeding twice), and the seven rituals");
+        assertEquals(4, r.get("feeding").get("candles_unlit").getAsInt());
+        assertEquals(1000, r.get("waymarking").get("travel").getAsInt());
+        assertTrue(r.get("alignment").get("aligned").getAsBoolean());
+        assertEquals("keeper", r.get("rekindling").getAsJsonObject("requires").get("path").getAsString());
+        assertEquals(5, r.get("rekindling").getAsJsonObject("requires").get("tier").getAsInt());
+        assertEquals(60, r.get("rain").get("vril_cost").getAsInt());
+        assertEquals("near_maw", r.get("return").get("focus").getAsString());
+        assertEquals("node", r.get("sigil_making").get("focus").getAsString());
+    }
+
+    @Test void messagesAndNamesHaveEnglish() throws IOException {
+        JsonObject lang = lang();
+        List<String> missing = new ArrayList<>();
+        for (Ritual.Focus f : Ritual.Focus.values()) if (!lang.has(f.key())) missing.add(f.key());
+        for (ShrineType t : ShrineType.values()) if (!lang.has(t.key())) missing.add(t.key());
+        for (Faction f : Faction.values()) {
+            String key = "faction.agartha." + f.getSerializedName();
+            if (!lang.has(key)) missing.add(key);
+        }
+        for (Faction.Level l : Faction.Level.values()) if (!lang.has(l.key())) missing.add(l.key());
+        for (String shrine : List.of("hollow_altar", "waystone", "star_lens")) {
+            for (String part : List.of("kindling", "meditate", "dormant.text", "lit.text", "hint")) {
+                String key = "screen.agartha.wayshrine." + part + "." + shrine;
+                if (!lang.has(key)) missing.add(key);
+            }
+        }
+        for (String potion : List.of("keepers_draught", "mist_tea", "seekers_salve", "dreamroot_tonic", "vril_tonic")) {
+            String key = "item.minecraft.potion.effect." + potion;
+            if (!lang.has(key)) missing.add(key);
+        }
+        assertEquals(List.of(), missing);
+    }
+
+    @Test void newBlocksAndItemsHaveModelsTexturesAndNames() throws IOException {
+        JsonObject lang = lang();
+        List<String> missing = new ArrayList<>();
+        for (String block : List.of("hollow_altar", "waystone", "star_lens", "sated_altar", "fallen_waystone",
+                "clouded_lens", "vril_lantern", "hollowbone_lantern")) {
+            if (!Files.exists(ASSETS.resolve("blockstates/" + block + ".json"))) missing.add("blockstate " + block);
+            if (!Files.exists(ASSETS.resolve("items/" + block + ".json"))) missing.add("item " + block);
+            if (!Files.exists(DATA.resolve("loot_table/blocks/" + block + ".json"))) missing.add("loot " + block);
+            if (!lang.has("block.agartha." + block)) missing.add("lang " + block);
+        }
+        for (String item : List.of("moonglass", "moonglass_dust", "sunshard", "rimeshard", "vril_rod", "moonglass_staff",
+                "bone_focus", "vril_gauntlet", "glyph_chisel", "glyph_fragment", "hollowbone_charm", "dried_lanternfruit",
+                "choir_bread")) {
+            if (!Files.exists(ASSETS.resolve("items/" + item + ".json"))) missing.add("item " + item);
+            if (!Files.exists(ASSETS.resolve("textures/item/" + item + ".png"))) missing.add("texture " + item);
+            if (!lang.has("item.agartha." + item)) missing.add("lang " + item);
+        }
+        assertEquals(List.of(), missing);
+    }
+
+    @Test void factionShrineSitesHaveTemplatesAndCaches() throws IOException {
+        for (String site : List.of("hollow_shrine_ruin", "wayfarer_camp", "seeker_camp")) {
+            assertTrue(Files.exists(DATA.resolve("structure/" + site + "/" + site + ".nbt")), site);
+            assertTrue(Files.exists(DATA.resolve("loot_table/chests/" + site + ".json")), site);
+            JsonObject structure = json(DATA.resolve("worldgen/structure/" + site + ".json"));
+            dev.agartha.world.structure.VaelSiteStructure.LeylineRule.CODEC
+                    .parse(JsonOps.INSTANCE, structure.get("leylines")).getOrThrow();
+            assertTrue(Files.exists(DATA.resolve("worldgen/structure_set/" + site + ".json")), site);
+        }
+        assertEquals(2, json(DATA.resolve("worldgen/structure/hollow_shrine_ruin.json")).get("sink").getAsInt());
+    }
+
+    @Test void eachShrineTeachesItsOwnPath() throws IOException {
+        Map<Identifier, Glyph> glyphs = new LinkedHashMap<>();
+        try (Stream<Path> files = Files.list(DATA.resolve("agartha/glyph"))) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                glyphs.put(Identifier.fromNamespaceAndPath("agartha", f.getFileName().toString().replace(".json", "")),
+                        Glyph.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Files.readString(f))).getOrThrow());
+            }
+        }
+        for (Map.Entry<Identifier, Glyph> e : glyphs.entrySet()) {
+            Glyph g = e.getValue();
+            if (g.learnedFrom() != Glyph.Source.SHRINE || !g.shrine().isEmpty()) continue;
+            if (g.path() == VrilPath.NONE) continue;
+            ShrineType own = ShrineType.of(g.path());
+            assertTrue(g.taughtAt(own), e.getKey() + " at its own shrine");
+            for (ShrineType other : ShrineType.values()) {
+                if (other != own) assertFalse(g.taughtAt(other), e.getKey() + " not at " + other);
+            }
+        }
+        assertFalse(glyphs.get(Identifier.fromNamespaceAndPath("agartha", "invert")).taughtAt(ShrineType.HOLLOW_ALTAR),
+                "Invert is no Hollow Altar's to teach");
+        assertTrue(glyphs.get(Identifier.fromNamespaceAndPath("agartha", "invert")).taughtAt(ShrineType.WAYSHRINE),
+                "the Wayshrine teaches Keepers Invert early");
+        assertTrue(glyphs.get(Identifier.fromNamespaceAndPath("agartha", "beam")).taughtAt(ShrineType.HOLLOW_ALTAR));
+        assertTrue(glyphs.get(Identifier.fromNamespaceAndPath("agartha", "range")).taughtAt(ShrineType.STAR_LENS));
+    }
+
+    @Test void standingLevelsAndCostsRunInOrder() {
+        assertEquals(Faction.Level.NEUTRAL, VrilBalance.standingLevel(0));
+        assertEquals(Faction.Level.REVERED, VrilBalance.standingLevel(100));
+        assertEquals(Faction.Level.HOSTILE, VrilBalance.standingLevel(-100));
+        float last = Float.MAX_VALUE;
+        for (int s = -100; s <= 100; s += 5) {
+            float cost = VrilBalance.standingCost(s);
+            assertTrue(cost <= last, "cost never rises with standing (" + s + ")");
+            last = cost;
+        }
+        VrilData data = new VrilData();
+        data.setStanding(Faction.SEEKERS, 100);
+        assertTrue(Standing.costFactor(data, VrilPath.SEEKER) < 1F);
+        assertEquals(1F, Standing.costFactor(data, VrilPath.KEEPER), 1e-6);
+    }
+}
