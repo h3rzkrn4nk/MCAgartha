@@ -22,6 +22,8 @@ Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have
 
 Three new structures, a taller sky and world generation at vanilla speed. Back up worlds before opening them: the build limit rises to Y 767. New structures appear only in unvisited chunks. Notes: [Release Notes 2.0.7.0-beta-d](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).
 
+**Update, same day:** the jar was replaced to stop the Jungle Temple hanging in the air on slopes. Temples already generated stay as they are.
+
 ### Added
 
 - Castle in the Sky: a megastructure (388 × 304 × 389) floating 280 blocks above Verdant Canopy, about one per 12,000 × 12,000 blocks. Built by theio25 ([Planet Minecraft](https://www.planetminecraft.com/project/laputa-castle-in-the-sky-4457295/)), used with permission.

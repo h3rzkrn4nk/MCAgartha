@@ -45,6 +45,7 @@ final class StructureValidation {
         out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
         out.add("seeker_observatory", floating(level, hub, "seeker_observatory"));
         out.add("jungle_temple", check(level, hub, "jungle_temple", null));
+        out.add("jungle_temple_footing", footing(level, "jungle_temple", 8));
         out.add("census", census(level));
         out.add("castle_in_the_sky", castle(level, hub));
         return out;
@@ -151,6 +152,46 @@ final class StructureValidation {
             }
             out.addProperty(name, found);
         }
+        return out;
+    }
+
+    /** Generates up to {@code count} sites of a grounded structure and looks for air under their bottom
+     *  layer. */
+    private static JsonObject footing(ServerLevel level, String name, int count) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray(), sites = new JsonArray();
+        out.add("problems", problems);
+        out.add("sites", sites);
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(
+                Registries.STRUCTURE_SET, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name))).value();
+        Structure structure = set.structures().getFirst().structure().value();
+        var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+        int cells = 256 / placement.spacing(), found = 0;
+        for (int i = -cells - 1; i <= cells && found < count; i++) {
+            for (int j = -cells - 1; j <= cells && found < count; j++) {
+                var chunk = placement.getPotentialStructureChunk(level.getSeed(), i * placement.spacing(), j * placement.spacing());
+                var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+                        source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level,
+                        structure.biomes()::contains);
+                if (structure.findValidGenerationPoint(context).isEmpty()) continue;
+                for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) level.getChunk(chunk.x() + dx, chunk.z() + dz);
+                StructureStart start = level.getChunk(chunk.x(), chunk.z()).getStartForStructure(structure);
+                if (start == null || !start.isValid()) continue;
+                found++;
+                BoundingBox box = start.getPieces().getFirst().getBoundingBox();
+                int gaps = 0;
+                for (int x = box.minX(); x <= box.maxX(); x++) {
+                    for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                        if (level.getBlockState(new BlockPos(x, box.minY() - 1, z)).canBeReplaced()) gaps++;
+                    }
+                }
+                sites.add(box.minX() + "," + box.minY() + "," + box.minZ() + " gaps=" + gaps);
+                if (gaps > 0) problems.add(gaps + " columns float at " + box.minX() + "," + box.minZ());
+            }
+        }
+        if (found == 0) problems.add("no site to check");
         return out;
     }
 

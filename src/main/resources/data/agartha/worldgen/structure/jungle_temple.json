@@ -8,5 +8,6 @@
   "footprint": 34,
   "max_slope": 7,
   "leylines": "avoid_nodes",
-  "leyline_margin": 4
+  "leyline_margin": 4,
+  "grounded": true
 }

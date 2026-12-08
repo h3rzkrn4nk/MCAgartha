@@ -1,5 +1,6 @@
 package dev.agartha.world.structure;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -8,6 +9,10 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -44,6 +49,11 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
  * The template's bottom layer replaces the surface block ({@code sink} layers lower for a sunken
  * site), and the structure's terrain adaptation fills or clears around it.
  *
+ * <p>A large site ({@code grounded: true}, the Jungle Temple) is wider than one height sample can
+ * speak for. Its ground is read under the template's actual outline, its bottom layer sits at the
+ * lowest ground found (cut into the slope where the ground is higher), and {@link #afterPlace} fills
+ * any dip left between the samples, so no part of it hangs in the air.
+ *
  * <p>Nothing is left on top of a site: it generates in the last decoration step, after trees and
  * plants, and everything above its bottom layer is cleared before the template is set again
  * ({@link #afterPlace}), so cells a template leaves empty become air.
@@ -75,7 +85,8 @@ public final class VaelSiteStructure extends Structure {
             Codec.intRange(0, 16).optionalFieldOf("max_slope", 3).forGetter(s -> s.maxSlope),
             LeylineRule.CODEC.optionalFieldOf("leylines", LeylineRule.IGNORE).forGetter(s -> s.leylines),
             Codec.intRange(0, 32).optionalFieldOf("leyline_margin", 4).forGetter(s -> s.leylineMargin),
-            Codec.intRange(0, 8).optionalFieldOf("sink", 0).forGetter(s -> s.sink)
+            Codec.intRange(0, 8).optionalFieldOf("sink", 0).forGetter(s -> s.sink),
+            Codec.BOOL.optionalFieldOf("grounded", false).forGetter(s -> s.grounded)
     ).apply(i, VaelSiteStructure::new));
 
     private final Holder<StructureTemplatePool> startPool;
@@ -86,10 +97,16 @@ public final class VaelSiteStructure extends Structure {
     private final int leylineMargin;
     /** How many layers of the template lie below the surface layer (the Hollowed ruin is sunk 2). */
     private final int sink;
+    private final boolean grounded;
     private final JigsawStructure jigsaw;
 
+    /** Spacing of the ground samples under a grounded site's outline. */
+    private static final int GROUND_STEP = 4;
+    /** The deepest dip a grounded site's foundation fills. */
+    private static final int FOUNDATION_DEPTH = 24;
+
     public VaelSiteStructure(StructureSettings settings, Holder<StructureTemplatePool> startPool, int footprint,
-            int maxSlope, LeylineRule leylines, int leylineMargin, int sink) {
+            int maxSlope, LeylineRule leylines, int leylineMargin, int sink, boolean grounded) {
         super(settings);
         this.startPool = startPool;
         this.footprint = footprint;
@@ -97,6 +114,7 @@ public final class VaelSiteStructure extends Structure {
         this.leylines = leylines;
         this.leylineMargin = leylineMargin;
         this.sink = sink;
+        this.grounded = grounded;
         this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-sink)), false,
                 Heightmap.Types.WORLD_SURFACE_WG);
     }
@@ -111,13 +129,46 @@ public final class VaelSiteStructure extends Structure {
                 x0, z0)) {
             return Optional.empty();
         }
-        return jigsaw.findGenerationPoint(context);
+        Optional<GenerationStub> stub = jigsaw.findGenerationPoint(context);
+        return grounded ? stub.flatMap(s -> ground(context, s)) : stub;
+    }
+
+    /** Moves a grounded site's pieces down to the lowest ground under their outline, or refuses it. */
+    private Optional<GenerationStub> ground(GenerationContext context, GenerationStub stub) {
+        // The biome first: the samples below are far dearer, and most candidates are elsewhere.
+        BlockPos at = stub.position();
+        if (!context.validBiome().test(context.chunkGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(at.getX()),
+                QuartPos.fromBlock(at.getY()), QuartPos.fromBlock(at.getZ()), context.randomState().sampler()))) {
+            return Optional.empty();
+        }
+        StructurePiecesBuilder pieces = stub.getPiecesBuilder();
+        BoundingBox box = pieces.getBoundingBox();
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (int x = box.minX(); ; x = Math.min(x + GROUND_STEP, box.maxX())) {
+            for (int z = box.minZ(); ; z = Math.min(z + GROUND_STEP, box.maxZ())) {
+                int surface = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
+                        context.heightAccessor(), context.randomState());
+                int floor = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
+                        context.heightAccessor(), context.randomState());
+                if (surface != floor) return Optional.empty();
+                min = Math.min(min, surface);
+                max = Math.max(max, surface);
+                if (max - min > maxSlope) return Optional.empty();
+                if (z == box.maxZ()) break;
+            }
+            if (x == box.maxX()) break;
+        }
+        // The surface height is the first free block: the bottom layer replaces the block under it.
+        int drop = min - 1 - sink - box.minY();
+        pieces.offsetPiecesVertically(drop);
+        return Optional.of(new GenerationStub(at.above(drop), Either.right(pieces)));
     }
 
     /** The leyline rule first: it is arithmetic, while each terrain sample walks the noise. */
     private boolean acceptable(ChunkGenerator generator, LevelHeightAccessor heights, RandomState random, long seed,
             int x0, int z0) {
-        return leylinesAllow(seed, x0, z0) && groundFits(generator, heights, random, x0, z0);
+        // A grounded site reads its ground under its real outline instead, once that is known.
+        return leylinesAllow(seed, x0, z0) && (grounded || groundFits(generator, heights, random, x0, z0));
     }
 
     private boolean leylinesAllow(long seed, int x0, int z0) {
@@ -181,6 +232,21 @@ public final class VaelSiteStructure extends Structure {
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk,
                     new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ()));
+            if (grounded) foundation(level, box, chunkBox);
+        }
+    }
+
+    /** Fills the air, water and plants under a grounded site down to solid ground. */
+    private static void foundation(WorldGenLevel level, BoundingBox box, BoundingBox chunkBox) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(box.minX(), chunkBox.minX()); x <= Math.min(box.maxX(), chunkBox.maxX()); x++) {
+            for (int z = Math.max(box.minZ(), chunkBox.minZ()); z <= Math.min(box.maxZ(), chunkBox.maxZ()); z++) {
+                for (int y = box.minY() - 1; y >= box.minY() - FOUNDATION_DEPTH; y--) {
+                    BlockState state = level.getBlockState(pos.set(x, y, z));
+                    if (!state.canBeReplaced() && !state.is(BlockTags.LEAVES)) break;
+                    level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
+                }
+            }
         }
     }
 

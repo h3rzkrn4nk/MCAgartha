@@ -4,6 +4,8 @@
 
 > **Pre-release.** A Beta development build for playtesting, published on GitHub only.
 
+> **Update, 2026-12-08:** the jar was replaced. The Jungle Temple no longer hangs in the air on slopes: it sits at the lowest ground beneath it and is cut into the higher side. Temples already generated stay as they are. Download the jar again; worlds carry over.
+
 **The first big structures, a taller sky and faster world generation.** For the shrines, rituals and lesson dreams, see the [2.0.6.2 release notes](https://github.com/h3rzkrn4nk/MCAgartha/blob/v2.0.6.2-beta-d/docs/releases/Release%20Notes%202.0.6.2-beta-d.md).
 
 > **Back up your worlds first.** Agartha's build limit rises from Y 383 to Y 767. Worlds from `2.0.6.3` open with the taller sky, and existing terrain stays as it is. The new structures appear only in chunks you haven't visited yet.
