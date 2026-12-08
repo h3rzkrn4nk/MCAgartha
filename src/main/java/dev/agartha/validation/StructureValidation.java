@@ -43,7 +43,85 @@ final class StructureValidation {
         out.add("hollow_shrine_ruin", check(level, hub, "hollow_shrine_ruin", AgarthaMagic.HOLLOW_ALTAR.get()));
         out.add("wayfarer_camp", check(level, hub, "wayfarer_camp", AgarthaMagic.WAYSTONE.get()));
         out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
+        out.add("seeker_observatory", floating(level, hub, "seeker_observatory"));
+        out.add("jungle_temple", check(level, hub, "jungle_temple", null));
         out.add("census", census(level));
+        out.add("castle_in_the_sky", castle(level, hub));
+        return out;
+    }
+
+    /** Castle in the Sky: the sites that would stand within 16,384 blocks of the origin, and the one
+     *  nearest the hub generated in full, all its tiles in place and floating clear of the ground. */
+    private static JsonObject castle(ServerLevel level, BlockPos hub) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray();
+        out.add("problems", problems);
+        Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(
+                Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "castle_in_the_sky"))).orElse(null);
+        if (holder == null || !(holder.value() instanceof dev.agartha.world.structure.TiledSiteStructure castle)) {
+            problems.add("structure not registered");
+            return out;
+        }
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        JsonArray standing = new JsonArray();
+        net.minecraft.world.level.ChunkPos nearest = null;
+        int candidates = 0;
+        for (var centre : castle.centres(level.getSeed(), -1024, -1024, 1023, 1023)) {
+            candidates++;
+            var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+                    source.randomState(), level.getStructureManager(), level.getSeed(), castle.firstTile(centre), level,
+                    castle.biomes()::contains);
+            if (castle.findValidGenerationPoint(context).isEmpty()) continue;
+            standing.add(centre.getMiddleBlockX() + "," + centre.getMiddleBlockZ());
+            if (nearest == null || centre.getMiddleBlockPosition(0).distSqr(hub.atY(0))
+                    < nearest.getMiddleBlockPosition(0).distSqr(hub.atY(0))) nearest = centre;
+        }
+        out.addProperty("candidates_in_32768_square", candidates);
+        out.add("standing_in_32768_square", standing);
+        if (nearest == null) {
+            problems.add("no castle stands within 16,384 blocks of the origin");
+            return out;
+        }
+        var corner = castle.firstTile(nearest);
+        int minX = corner.getMinBlockX(), minZ = corner.getMinBlockZ();
+        int maxX = minX + castle.sizeX() - 1, maxZ = minZ + castle.sizeZ() - 1;
+        for (int x = minX >> 4; x <= maxX >> 4; x++) {
+            for (int z = minZ >> 4; z <= maxZ >> 4; z++) level.getChunk(x, z);
+        }
+        StructureStart first = level.getChunk(corner.x(), corner.z()).getStartForStructure(castle);
+        if (first == null || !first.isValid()) {
+            problems.add("no tile start in chunk " + corner.x() + "," + corner.z());
+            return out;
+        }
+        int minY = first.getBoundingBox().minY(), maxY = minY + castle.sizeY() - 1;
+        out.addProperty("bounds", minX + "," + minY + "," + minZ + " .. " + maxX + "," + maxY + "," + maxZ);
+        long blocks = 0;
+        int starts = 0, highestGround = 0;
+        for (int cx = corner.x(); (cx - corner.x()) * 16 < castle.sizeX(); cx++) {
+            for (int cz = corner.z(); (cz - corner.z()) * 16 < castle.sizeZ(); cz++) {
+                StructureStart start = level.getChunk(cx, cz).getStartForStructure(castle);
+                if (start != null && start.isValid()) starts++;
+            }
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+            if (!level.getBlockState(pos).isAir()) blocks++;
+        }
+        for (int x = minX; x <= maxX; x += 8) {
+            for (int z = minZ; z <= maxZ; z += 8) {
+                int y = minY - 1;
+                while (y > 0 && !natural(level, new BlockPos(x, y, z))) y--;
+                highestGround = Math.max(highestGround, y);
+            }
+        }
+        out.addProperty("tile_starts", starts);
+        out.addProperty("blocks", blocks);
+        out.addProperty("highest_ground", highestGround);
+        out.addProperty("air_under", minY - 1 - highestGround);
+        // The template holds 3,385,785 blocks; far fewer means tiles were left out.
+        if (blocks < 3_380_000) problems.add("only " + blocks + " blocks");
+        if (maxY > level.getMaxY()) problems.add("above the build height");
+        if (minY - 1 - highestGround < 8) problems.add("it does not float clear of the ground");
         return out;
     }
 
@@ -53,7 +131,8 @@ final class StructureValidation {
         var source = level.getChunkSource();
         var generator = source.getGenerator();
         var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-        for (String name : new String[] {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp"}) {
+        for (String name : new String[] {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp",
+                "seeker_observatory", "jungle_temple"}) {
             var set = sets.getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,
                     Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name))).value();
             Structure structure = set.structures().getFirst().structure().value();
@@ -108,18 +187,23 @@ final class StructureValidation {
         }
         BoundingBox box = start.getBoundingBox();
         out.addProperty("bounds", box.minX() + "," + box.minY() + "," + box.minZ() + " .. " + box.maxX() + "," + box.maxY() + "," + box.maxZ());
-        int wayshrines = 0, bowls = 0, lootCaches = 0;
+        int wayshrines = 0, bowls = 0, lootCaches = 0, fires = 0, signs = 0;
         @Nullable BlockPos shrineAt = null;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             var state = level.getBlockState(pos);
             if (shrine && state.is(shrineBlock)) { wayshrines++; shrineAt = pos.immutable(); }
             if (state.is(AgarthaMagic.OFFERING_BOWL.get())) bowls++;
+            if (state.is(net.minecraft.world.level.block.Blocks.FIRE)) fires++;
+            if (state.is(net.minecraft.tags.BlockTags.ALL_SIGNS)) signs++;
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof RandomizableContainer container && container.getLootTable() != null) lootCaches++;
         }
         out.addProperty("wayshrines", wayshrines);
         out.addProperty("offering_bowls", bowls);
         out.addProperty("loot_caches", lootCaches);
+        out.addProperty("signs", signs);
+        // Loose fire would spread to the site's leaves and the woods around it.
+        if (fires > 0) problems.add(fires + " fire blocks");
         if (shrine) {
             if (wayshrines != 1) problems.add("expected 1 shrine, found " + wayshrines);
             if (bowls != 1) problems.add("expected 1 offering bowl, found " + bowls);
@@ -164,6 +248,52 @@ final class StructureValidation {
         }
         if (lootCaches < 1) problems.add("no loot cache");
         out.add("problems", problems);
+        return out;
+    }
+
+    /** A structure in the sky: it generates whole, within the build height, with air under it. */
+    private static JsonObject floating(ServerLevel level, BlockPos hub, String name) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray();
+        out.add("problems", problems);
+        Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(
+                Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name))).orElse(null);
+        var found = holder == null ? null : level.getChunkSource().getGenerator()
+                .findNearestMapStructure(level, HolderSet.direct(holder), hub, 256, false);
+        if (found == null) {
+            problems.add("none within 256 chunks of the hub Maw");
+            return out;
+        }
+        int cx = found.getFirst().getX() >> 4, cz = found.getFirst().getZ() >> 4;
+        StructureStart start = level.getChunk(cx, cz).getStartForStructure(holder.value());
+        if (start == null || !start.isValid()) {
+            problems.add("no structure start in chunk " + cx + "," + cz);
+            return out;
+        }
+        BoundingBox box = start.getPieces().getFirst().getBoundingBox();
+        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) level.getChunk(x, z);
+        }
+        out.addProperty("bounds", box.minX() + "," + box.minY() + "," + box.minZ() + " .. " + box.maxX() + "," + box.maxY() + "," + box.maxZ());
+        int blocks = 0, highestGround = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getBlockState(pos).isAir()) blocks++;
+        }
+        // The ground under it: the first natural stone or soil below the structure's lowest layer.
+        for (int x = box.minX(); x <= box.maxX(); x += 4) {
+            for (int z = box.minZ(); z <= box.maxZ(); z += 4) {
+                int y = box.minY() - 1;
+                while (y > 0 && !natural(level, new BlockPos(x, y, z))) y--;
+                highestGround = Math.max(highestGround, y);
+            }
+        }
+        out.addProperty("blocks", blocks);
+        out.addProperty("highest_ground", highestGround);
+        out.addProperty("air_under", box.minY() - 1 - highestGround);
+        // The template holds 71,000 blocks; far fewer means chunks were left out.
+        if (blocks < 70_000) problems.add("only " + blocks + " blocks");
+        if (box.maxY() > level.getMaxY()) problems.add("above the build height");
+        if (box.minY() - 1 - highestGround < 4) problems.add("it does not float clear of the ground");
         return out;
     }
 

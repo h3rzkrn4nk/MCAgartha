@@ -36,20 +36,24 @@ public final class BenchmarkWorkload {
         int radius = Integer.getInteger("agartha.benchmark.radius", 16);
         if (radius < 0 || radius > 16) throw new IllegalArgumentException("benchmark radius must be 0..16");
         int requested = (2 * radius + 1) * (2 * radius + 1);
+        // Dev only: measure another area (default 8192, 4096), e.g. one with a rare structure in it.
+        int measureX = Integer.getInteger("agartha.benchmark.measure_x", 8192);
+        int measureZ = Integer.getInteger("agartha.benchmark.measure_z", 4096);
         report.put("radius_chunks", radius);
         report.put("warmup_center_chunk_x", 4096);
-        report.put("measure_center_chunk_x", 8192);
+        report.put("measure_center_chunk_x", measureX);
+        report.put("measure_center_chunk_z", measureZ);
         report.put("center_chunk_z", 4096);
         report.put("measured_chunks_requested", requested);
         long warmStart = System.nanoTime();
         List<Long> warm = new ArrayList<>();
-        int warmFailures = generate(source, getChunk, full, 4096, radius, warm);
+        int warmFailures = generate(source, getChunk, full, 4096, 4096, radius, warm);
         report.put("warmup_wall_ms", elapsed(warmStart));
         report.put("warmup_chunks", warm.size());
         report.put("warmup_failed_chunks", warmFailures);
         // FULL may generate neighboring chunks, so leave thousands of chunks between regions.
-        for (int x = 8192 - radius; x <= 8192 + radius; x++) {
-            for (int z = 4096 - radius; z <= 4096 + radius; z++) {
+        for (int x = measureX - radius; x <= measureX + radius; x++) {
+            for (int z = measureZ - radius; z <= measureZ + radius; z++) {
                 if (getChunk.invoke(source, x, z, full, false) != null)
                     throw new IllegalStateException("Measured chunk already loaded: " + x + "," + z);
             }
@@ -85,7 +89,7 @@ public final class BenchmarkWorkload {
         startProfiler.run();
         long begin = System.nanoTime();
         try {
-            failures = generate(source, getChunk, full, 8192, radius, times);
+            failures = generate(source, getChunk, full, measureX, measureZ, radius, times);
             wall = elapsed(begin);
         } finally {
             stopProfiler.run();
@@ -131,11 +135,11 @@ public final class BenchmarkWorkload {
         if (Boolean.getBoolean("agartha.benchmark.discard")) Runtime.getRuntime().halt(0);
     }
 
-    private static int generate(Object source, Method getChunk, Object full, int center, int radius,
+    private static int generate(Object source, Method getChunk, Object full, int centerX, int centerZ, int radius,
                                 List<Long> times) {
         int failures = 0;
-        for (int x = center - radius; x <= center + radius; x++) {
-            for (int z = 4096 - radius; z <= 4096 + radius; z++) {
+        for (int x = centerX - radius; x <= centerX + radius; x++) {
+            for (int z = centerZ - radius; z <= centerZ + radius; z++) {
                 long begin = System.nanoTime();
                 try {
                     if (getChunk.invoke(source, x, z, full, true) == null)

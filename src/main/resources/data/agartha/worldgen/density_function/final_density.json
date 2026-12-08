@@ -3,7 +3,7 @@
   "terrain": "agartha:land_height",
   "continents": "agartha:cached_continentalness",
   "caves": {
-    "type": "minecraft:noise",
+    "type": "agartha:staged_noise",
     "noise": "agartha:cave_chambers",
     "xz_scale": 0.8,
     "y_scale": 0.8

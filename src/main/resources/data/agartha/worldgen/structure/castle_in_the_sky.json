@@ -1,0 +1,16 @@
+{
+  "type": "agartha:tiled_site",
+  "biomes": "#agartha:has_structure/castle_in_the_sky",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "tiles": "agartha:castle_in_the_sky",
+  "size_x": 388,
+  "size_y": 304,
+  "size_z": 389,
+  "spacing": 256,
+  "separation": 96,
+  "salt": 1937261483,
+  "hover": 280,
+  "min_gap": 16
+}

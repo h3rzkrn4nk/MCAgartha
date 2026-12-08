@@ -23,6 +23,22 @@
     },
     {
       "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:black_candle",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
       "conditions": [
         {
           "condition": "minecraft:random_chance",
@@ -38,7 +54,7 @@
             {
               "function": "minecraft:set_book_cover",
               "title": "Scratched on Bone",
-              "author": "\u2014"
+              "author": "—"
             },
             {
               "function": "minecraft:set_written_book_pages",

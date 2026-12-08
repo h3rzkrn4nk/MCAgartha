@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "agartha:jungle-temple-1/jungle-temple-1",
+        "processors": "agartha:jungle_temple",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

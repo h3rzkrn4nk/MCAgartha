@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.agartha.world.Leylines;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -113,20 +114,13 @@ public final class VaelSiteStructure extends Structure {
         return jigsaw.findGenerationPoint(context);
     }
 
+    /** The leyline rule first: it is arithmetic, while each terrain sample walks the noise. */
     private boolean acceptable(ChunkGenerator generator, LevelHeightAccessor heights, RandomState random, long seed,
             int x0, int z0) {
-        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
-        int[][] samples = {{0, 0}, {-footprint, -footprint}, {footprint, -footprint}, {-footprint, footprint},
-                {footprint, footprint}};
-        for (int[] s : samples) {
-            int x = x0 + s[0], z = z0 + s[1];
-            int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
-            int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
-            if (surface != floor) return false; // water (or another fluid) over the ground
-            min = Math.min(min, surface);
-            max = Math.max(max, surface);
-            if (max - min > maxSlope) return false;
-        }
+        return leylinesAllow(seed, x0, z0) && groundFits(generator, heights, random, x0, z0);
+    }
+
+    private boolean leylinesAllow(long seed, int x0, int z0) {
         if (leylines == LeylineRule.IGNORE) return true;
         Leylines lines = Leylines.forSeed(seed);
         if (leylines == LeylineRule.AVOID_NODES || leylines == LeylineRule.ON_LINE) {
@@ -146,6 +140,23 @@ public final class VaelSiteStructure extends Structure {
         return true;
     }
 
+    private boolean groundFits(ChunkGenerator generator, LevelHeightAccessor heights, RandomState random,
+            int x0, int z0) {
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        int[][] samples = {{0, 0}, {-footprint, -footprint}, {footprint, -footprint}, {-footprint, footprint},
+                {footprint, footprint}};
+        for (int[] s : samples) {
+            int x = x0 + s[0], z = z0 + s[1];
+            int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+            int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
+            if (surface != floor) return false; // water (or another fluid) over the ground
+            min = Math.min(min, surface);
+            max = Math.max(max, surface);
+            if (max - min > maxSlope) return false;
+        }
+        return true;
+    }
+
     /** How far above a site's top its columns are cleared, enough for a tree's crown. */
     static final int CLEAR_ABOVE = 24;
 
@@ -153,6 +164,9 @@ public final class VaelSiteStructure extends Structure {
     public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
             RandomSource random, BoundingBox chunkBox, ChunkPos chunk, PiecesContainer pieces) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        // What floats overhead was meant to be there: the clearing leaves it alone.
+        List<BoundingBox> floating = structures.startsForStructure(chunk, s -> s instanceof FloatingSiteStructure || s instanceof TiledSiteStructure)
+                .stream().flatMap(start -> start.getPieces().stream()).map(StructurePiece::getBoundingBox).toList();
         for (StructurePiece piece : pieces.pieces()) {
             BoundingBox box = piece.getBoundingBox();
             if (!box.intersects(chunkBox)) continue;
@@ -160,13 +174,19 @@ public final class VaelSiteStructure extends Structure {
             for (int x = Math.max(box.minX(), chunkBox.minX()); x <= Math.min(box.maxX(), chunkBox.maxX()); x++) {
                 for (int z = Math.max(box.minZ(), chunkBox.minZ()); z <= Math.min(box.maxZ(), chunkBox.maxZ()); z++) {
                     for (int y = box.minY() + 1; y <= top; y++) {
-                        if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                        if (level.getBlockState(pos.set(x, y, z)).isAir() || inAny(floating, pos)) continue;
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
                 }
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk,
                     new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ()));
         }
+    }
+
+    private static boolean inAny(List<BoundingBox> boxes, BlockPos pos) {
+        for (BoundingBox box : boxes) if (box.isInside(pos)) return true;
+        return false;
     }
 
     @Override

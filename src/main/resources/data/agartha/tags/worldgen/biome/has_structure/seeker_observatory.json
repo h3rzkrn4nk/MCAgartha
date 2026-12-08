@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:cloudbreak_highlands",
+    "agartha:crystal_highlands",
+    "agartha:jagged_peaks",
+    "agartha:inland_jagged_peaks"
+  ]
+}

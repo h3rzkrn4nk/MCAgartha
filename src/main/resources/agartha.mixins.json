@@ -13,6 +13,8 @@
     "ChunkGeneratorDecorationStepMixin",
     "ConfiguredFeatureVegetationMixin",
     "PlacedFeatureLeylineMixin",
+    "NormalNoiseAccessor",
+    "PerlinNoiseAccessor",
     "LootTableTriggerMixin"
   ],
   "client": [

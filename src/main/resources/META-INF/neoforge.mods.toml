@@ -8,7 +8,12 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 logoFile = "assets/agartha/textures/icon/agartha.png"
-description = '''Agartha: The Hollow Realm.'''
+credits = "Castle in the Sky built by theio25; Jungle Temple built by BlockyNights."
+description = '''Agartha: The Hollow Realm.
+
+Structure builds used with credit:
+- Castle in the Sky: built by theio25, Laputa: Castle in the Sky (planetminecraft.com/project/laputa-castle-in-the-sky-4457295), used with permission.
+- Jungle Temple: built by BlockyNights, Jungle Temple (planetminecraft.com/project/jungle-temple-3623375).'''
 
 [[mixins]]
 config = "agartha.mixins.json"

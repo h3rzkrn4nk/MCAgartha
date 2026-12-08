@@ -234,7 +234,7 @@ public final class AgarthaCommands {
                                         StringArgumentType.getString(context, "biome")
                                 )))
                         .then(Commands.argument("x", DoubleArgumentType.doubleArg(-30_000_000, 30_000_000))
-                                .then(Commands.argument("y", DoubleArgumentType.doubleArg(0, 383))
+                                .then(Commands.argument("y", DoubleArgumentType.doubleArg(0, 767))
                                         .then(Commands.argument("z", DoubleArgumentType.doubleArg(-30_000_000, 30_000_000))
                                                 .executes(context -> teleport(
                                                         context.getSource(),

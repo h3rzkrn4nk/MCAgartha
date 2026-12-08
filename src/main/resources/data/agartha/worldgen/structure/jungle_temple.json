@@ -1,0 +1,12 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/jungle_temple",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:jungle_temple",
+  "footprint": 34,
+  "max_slope": 7,
+  "leylines": "avoid_nodes",
+  "leyline_margin": 4
+}

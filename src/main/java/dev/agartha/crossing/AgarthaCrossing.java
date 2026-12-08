@@ -1236,7 +1236,9 @@ public final class AgarthaCrossing {
     }
 
     private static BlockPos locateAgarthaMaw(ServerLevel level) {
-        BlockPos origin = new BlockPos(0, level.getMinY() + level.getHeight() / 2, 0);
+        // Y 192, the middle of the 384-block terrain: kept when the build limit rose to 511, so every
+        // world still finds the same Maw.
+        BlockPos origin = new BlockPos(0, level.getMinY() + 192, 0);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(
                 holder -> holder.is(FROSTSPIRE),
                 origin,

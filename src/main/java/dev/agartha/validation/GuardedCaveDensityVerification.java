@@ -1,10 +1,14 @@
 package dev.agartha.validation;
 
 import dev.agartha.world.GuardedCaveDensity;
+import dev.agartha.world.StagedNoiseDensity;
 import java.util.Random;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 /** Dev benchmark preflight: compares against the original vanilla range-choice graph. */
 public final class GuardedCaveDensityVerification {
@@ -46,6 +50,57 @@ public final class GuardedCaveDensityVerification {
         if (terrain.calls != 1 || continents.calls != 0 || caves.calls != 0)
             throw new AssertionError("Unnecessary density evaluation outside cave band");
         System.out.println("Guarded cave density: " + comparisons + " exact comparisons passed");
+        verifyStagedNoise();
+    }
+
+    /** The staged cave noise against plain sampling: every value it finishes is bit-identical, it
+     *  stops only where no cave can open, and the guarded density built on it matches exactly. */
+    private static void verifyStagedNoise() {
+        var parameters = new NormalNoise.NoiseParameters(-5, 1.0, 0.7, 0.45, 0.2); // agartha:cave_chambers
+        var normal = NormalNoise.create(RandomSource.create(20261208L), parameters);
+        var staged = new StagedNoiseDensity(new DensityFunction.NoiseHolder(Holder.direct(parameters), normal), 0.8, 0.8);
+        if (!staged.staged()) throw new AssertionError("Staged noise cannot read the octaves");
+        var plain = new Plain(staged);
+        var terrain = new Input();
+        var continents = new Input();
+        var boost = new Input();
+        var optimized = new GuardedCaveDensity(terrain, continents, staged, boost, 0.5, 5, 90, 15, .62, -.32);
+        var reference = new GuardedCaveDensity(terrain, continents, plain, boost, 0.5, 5, 90, 15, .62, -.32);
+        var random = new Random(777);
+        long stopped = 0, comparisons = 0;
+        for (int i = 0; i < 2_000_000; i++) {
+            int x = random.nextInt(2_000_000) - 1_000_000, y = random.nextInt(100), z = random.nextInt(2_000_000) - 1_000_000;
+            var context = new DensityFunction.SinglePointContext(x, y, z);
+            double exact = normal.getValue(x * 0.8, y * 0.8, z * 0.8);
+            if (Double.doubleToLongBits(exact) != Double.doubleToLongBits(staged.compute(context)))
+                throw new AssertionError("Staged noise compute differs at " + x + "," + y + "," + z);
+            boost.value = random.nextInt(4) == 0 ? 0.0 : random.nextDouble() * 0.5;
+            double result = staged.valueOrBelow(context, .62, 0.5, boost);
+            if (result == Double.NEGATIVE_INFINITY) {
+                stopped++;
+                if (exact >= .62 || exact + boost.value >= .62)
+                    throw new AssertionError("Staged noise stopped where a cave opens at " + x + "," + y + "," + z);
+            } else if (Double.doubleToLongBits(result) != Double.doubleToLongBits(exact)) {
+                throw new AssertionError("Staged noise value differs at " + x + "," + y + "," + z);
+            }
+            terrain.value = random.nextDouble() * 120 - 20;
+            continents.value = random.nextDouble() * 2 - 1;
+            if (Double.doubleToLongBits(reference.compute(context)) != Double.doubleToLongBits(optimized.compute(context)))
+                throw new AssertionError("Guarded density with staged noise differs at " + x + "," + y + "," + z);
+            comparisons += 3;
+        }
+        System.out.println("Staged cave noise: " + comparisons + " exact comparisons passed, stopped early at "
+                + (100 * stopped / 2_000_000) + "% of samples");
+    }
+
+    /** The staged noise seen as a plain function, so the guarded density takes its ordinary path. */
+    private record Plain(StagedNoiseDensity noise) implements DensityFunction.SimpleFunction {
+        @Override public double compute(FunctionContext context) { return noise.compute(context); }
+        @Override public double minValue() { return noise.minValue(); }
+        @Override public double maxValue() { return noise.maxValue(); }
+        @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+            throw new UnsupportedOperationException("Verification input is not serialized");
+        }
     }
 
     private static void compare(DensityFunction reference, DensityFunction optimized, int y) {

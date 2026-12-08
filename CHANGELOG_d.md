@@ -18,6 +18,27 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.7.0-beta-d] - 2026-12-08
+
+Three new structures, a taller sky and world generation at vanilla speed. Back up worlds before opening them: the build limit rises to Y 767. New structures appear only in unvisited chunks. Notes: [Release Notes 2.0.7.0-beta-d](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).
+
+### Added
+
+- Castle in the Sky: a megastructure (388 × 304 × 389) floating 280 blocks above Verdant Canopy, about one per 12,000 × 12,000 blocks. Built by theio25 ([Planet Minecraft](https://www.planetminecraft.com/project/laputa-castle-in-the-sky-4457295/)), used with permission.
+- Jungle Temple in Verdant Canopy and Sparse Jungle, with two loot chests. Built by BlockyNights ([Planet Minecraft](https://www.planetminecraft.com/project/jungle-temple-3623375/)).
+- Seeker Observatory floating 64 blocks above Cloudbreak Highlands, Crystal Highlands and Jagged Peaks.
+
+### Changed
+
+- The mod menu credits the builders of the Castle in the Sky and the Jungle Temple.
+- Agartha's build limit is Y 767 (was 383). Terrain is unchanged; the extra height is sky. `/agartha` teleport accepts Y up to 767.
+- World generation runs at about vanilla speed (1.007× in the benchmark at the new height), with terrain bit-identical.
+- Chunks around a Castle in the Sky generate about 12% slower than the same area without one.
+
+### Fixed
+
+- Hollowed shrine ruin, Wayfarer camp and Abandoned Vael Outpost caches roll their loot tables again; the Hollowed ruin always holds the two black candles the Feeding needs.
+
 ## [2.0.6.3-beta-d] - 2026-12-08
 
 Shrines are no longer buried and are much more common, and three lesson dreams are fixed. Worlds carry over; the shrine changes appear only in unvisited chunks. Notes: [Release Notes 2.0.6.3-beta-d](docs/releases/Release%20Notes%202.0.6.3-beta-d.md).
