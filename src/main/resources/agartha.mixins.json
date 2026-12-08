@@ -17,6 +17,7 @@
   ],
   "client": [
     "client.DebugEntryLightMixin",
+    "client.FreeEyeMixin",
     "client.IrisCelestialUniformsMixin",
     "client.IrisDistantHorizonsDefinesMixin",
     "client.IrisBiomeFogColorMixin",

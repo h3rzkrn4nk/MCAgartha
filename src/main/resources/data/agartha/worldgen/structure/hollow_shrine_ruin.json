@@ -1,8 +1,8 @@
 {
   "type": "agartha:vael_site",
   "biomes": "#agartha:has_structure/hollow_shrine_ruin",
-  "step": "surface_structures",
-  "terrain_adaptation": "beard_thin",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
   "spawn_overrides": {},
   "start_pool": "agartha:hollow_shrine_ruin",
   "footprint": 11,

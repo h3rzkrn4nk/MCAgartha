@@ -453,6 +453,10 @@ public final class DreamSessionValidation {
         check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(List.of(self, glyph("dash"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).equals(List.of(self, glyph("glide"))),
                 "Dash and Glide are bound to quick cast 1 and 2");
         check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).equals(List.of(self, glyph("dash"))), "every focus kind gets the lesson's quick casts");
+        wv.prepare(List.of(self, glyph("glide")));
+        check(Spells.cast(way), "Glide casts in the Wayfarer lesson");
+        var glide = way.getEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
+        check(glide != null && glide.isAmbient(), "the lesson's Glide is the kind that carries in a dream");
         way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + .5); tick(way);
         check(DreamEncounterManager.inDream(way) && way.getY() > o.getY(), "a fall from the start floor only puts you back");
         way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + 45); tick(way);
@@ -478,9 +482,20 @@ public final class DreamSessionValidation {
                         "the Hollow Step labyrinth is walled off");
                 check(pv.glyphs().contains(glyph("hollow_step")) && pv.glyphs().contains(glyph("shadowsight")),
                         "the Hollow Step lesson lends both Effects");
+                int exit = LessonArenas.exitZ(stage);
+                p.setPos(o.getX() + .5, o.getY() + 1, o.getZ() + exit - 3.5);
+                p.setYRot(0F); p.setXRot(45F); // facing the far wall, looking down at the floor
+                check(Spells.cast(p), "Hollow Step casts in its lesson");
+                check(p.getZ() >= o.getZ() + exit, "and carries through the far wall, even looking down: " + (p.getZ() - o.getZ()));
             } else check(LessonArenas.reachable(astral, o, stage), stage + " has a way out");
-            if (stage.equals("lesson_seeker")) check(dev.agartha.boss.DreamLessons.visionPoint(p) != null,
-                    "Far Eye looks down on the Seeker's labyrinth");
+            if (stage.equals("lesson_seeker")) {
+                check(dev.agartha.boss.DreamLessons.visionPoint(p) != null, "Far Eye looks down on the Seeker's labyrinth");
+                var before = p.position();
+                check(Spells.cast(p), "Far Eye casts in the Seeker lesson");
+                check(p.position().equals(before) && p.getCamera() == p,
+                        "the sleeper's body stays where it was, free to walk: " + before + " " + p.position() + " " + (p.getCamera() == p));
+                check(p.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "and glows to be seen from above");
+            }
             DreamEncounterManager.stopDebug(p);
             check(!pv.glyphs().contains(glyph("far_eye")) && !pv.glyphs().contains(glyph("hollow_step")),
                     "a stopped lesson takes back what it lent");

@@ -80,12 +80,13 @@ public final class VrilClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered.class,
                 VrilClient::focusAttack);
         // Far Eye: looking through the eye, the mouse still turns the view (the body stays put).
+        // The Seeker lesson's eye looks straight down instead, turning with the walker beneath it.
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, event -> {
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player != null && mc.getCameraEntity() instanceof dev.agartha.entity.SpellEye) {
+            if (mc.player != null && mc.getCameraEntity() instanceof dev.agartha.entity.SpellEye eye) {
                 float partial = (float) event.getPartialTick();
                 event.setYaw(mc.player.getViewYRot(partial));
-                event.setPitch(mc.player.getViewXRot(partial));
+                event.setPitch(eye.freeBody() ? 90F : mc.player.getViewXRot(partial));
             }
         });
     }

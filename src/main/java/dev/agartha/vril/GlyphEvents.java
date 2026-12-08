@@ -1,6 +1,7 @@
 package dev.agartha.vril;
 
 import dev.agartha.entity.SpellEye;
+import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -283,12 +285,8 @@ public final class GlyphEvents {
     /** Far Eye's vision from {@code point}, looking down at {@code pitch} degrees. */
     static void startVision(ServerPlayer p, Vec3 point, int ticks, float pitch) {
         ServerLevel level = p.level();
-        SpellEye eye = AgarthaMagic.SPELL_EYE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        SpellEye eye = eye(p, point, ticks, pitch);
         if (eye == null) return;
-        eye.setPos(point.x, point.y, point.z);
-        eye.setYRot(p.getYRot());
-        eye.setXRot(pitch);
-        eye.setup(new SpellCast(level, p, p.getUUID(), "self", "far_eye", 0F, 0), 0F, ticks);
         level.addFreshEntity(eye);
         CompoundTag tag = new CompoundTag();
         tag.putDouble("x", p.getX());
@@ -301,10 +299,43 @@ public final class GlyphEvents {
         p.setCamera(eye);
     }
 
+    private static @Nullable SpellEye eye(ServerPlayer p, Vec3 point, int ticks, float pitch) {
+        SpellEye eye = AgarthaMagic.SPELL_EYE.get().create(p.level(), EntitySpawnReason.MOB_SUMMONED);
+        if (eye == null) return null;
+        eye.setPos(point.x, point.y, point.z);
+        eye.setYRot(p.getYRot());
+        eye.setXRot(pitch);
+        eye.setup(new SpellCast(p.level(), p, p.getUUID(), "self", "far_eye", 0F, 0), 0F, ticks);
+        return eye;
+    }
+
+    /**
+     * The Seeker lesson's Far Eye: only the caster's sight moves, to straight above {@code point}.
+     * The body stays where it is and keeps walking, glowing so it can be followed from up there.
+     * The server's camera is left alone, because that would carry the body to the eye.
+     */
+    static void startFreeVision(ServerPlayer p, Vec3 point, int ticks) {
+        if (p.getPersistentData().contains(VISION)) endVision(p);
+        SpellEye eye = eye(p, point, ticks, 90F);
+        if (eye == null) return;
+        eye.freeTheBody();
+        p.level().addFreshEntity(eye);
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("free", true);
+        tag.putLong("until", p.level().getGameTime() + ticks);
+        tag.putString("eye", eye.getUUID().toString());
+        p.getPersistentData().put(VISION, tag);
+        p.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false));
+        p.connection.send(new ClientboundSetCameraPacket(eye));
+    }
+
     private static void tickVision(ServerPlayer p) {
         CompoundTag tag = p.getPersistentData().getCompoundOrEmpty(VISION);
         if (tag.isEmpty()) return;
-        boolean over = p.getCamera() == p || p.level().getGameTime() >= tag.getLongOr("until", 0L);
+        boolean free = tag.getBooleanOr("free", false);
+        // A free vision also ends with the lesson it belongs to.
+        boolean over = (free ? p.isShiftKeyDown() || dev.agartha.boss.DreamLessons.visionPoint(p) == null
+                : p.getCamera() == p) || p.level().getGameTime() >= tag.getLongOr("until", 0L);
         if (over) endVision(p);
     }
 
@@ -318,6 +349,11 @@ public final class GlyphEvents {
         if (!eyeId.isEmpty()) {
             Entity eye = p.level().getEntity(java.util.UUID.fromString(eyeId));
             if (eye != null) eye.discard();
+        }
+        if (tag.getBooleanOr("free", false)) {
+            p.removeEffect(MobEffects.GLOWING);
+            p.connection.send(new ClientboundSetCameraPacket(p));
+            return;
         }
         p.setInvulnerable(false);
         if (tag.contains("x")) {

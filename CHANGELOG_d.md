@@ -18,6 +18,21 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.6.3-beta-d] - 2026-12-08
+
+Shrines are no longer buried and are much more common, and three lesson dreams are fixed. Worlds carry over; the shrine changes appear only in unvisited chunks. Notes: [Release Notes 2.0.6.3-beta-d](docs/releases/Release%20Notes%202.0.6.3-beta-d.md).
+
+### Changed
+
+- Shrine sites generate more often (spacing/separation in chunks): Vael Wayshrine 20/6 → 14/5, Hollowed shrine ruin 50/25 → 14/5, Wayfarer camp 24/8 → 5/2, Seeker camp 40/14 → 22/8.
+- Seeker lesson: Far Eye moves only your view. You keep walking, glowing, and sneak to end it.
+- Hollow Step lesson: the labyrinth has glass walls, and Hollow Step is never refused there. It steps level wherever you look.
+
+### Fixed
+
+- Shrine sites generating buried, or with trees and terrain in or over them.
+- Glide doing nothing in the Wayfarer lesson.
+
 ## [2.0.6.2-beta-d] - 2026-12-08
 
 A shrine for each Path, seven new rituals, Path passives, faction standing, new focuses and the Vril Gauntlet, lesson dreams and deeds. Covers everything since `2.0.5.3-beta-d`. Back up worlds before opening them; the new shrine sites appear only in unvisited chunks. Notes: [Release Notes 2.0.6.2-beta-d](docs/releases/Release%20Notes%202.0.6.2-beta-d.md).

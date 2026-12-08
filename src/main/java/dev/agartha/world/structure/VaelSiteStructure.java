@@ -5,7 +5,15 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.agartha.world.Leylines;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -32,8 +40,12 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
  *       leyline under the centre, away from the nodes (Wayfarer camps, between two nodes).</li>
  * </ul>
  *
- * The template's bottom layer replaces the surface block (start height -1 on the heightmap), and
- * the structure's terrain adaptation fills or clears around it.
+ * The template's bottom layer replaces the surface block ({@code sink} layers lower for a sunken
+ * site), and the structure's terrain adaptation fills or clears around it.
+ *
+ * <p>Nothing is left on top of a site: it generates in the last decoration step, after trees and
+ * plants, and everything above its bottom layer is cleared before the template is set again
+ * ({@link #afterPlace}), so cells a template leaves empty become air.
  */
 public final class VaelSiteStructure extends Structure {
     public enum LeylineRule implements net.minecraft.util.StringRepresentable {
@@ -84,7 +96,7 @@ public final class VaelSiteStructure extends Structure {
         this.leylines = leylines;
         this.leylineMargin = leylineMargin;
         this.sink = sink;
-        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-1 - sink)), false,
+        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-sink)), false,
                 Heightmap.Types.WORLD_SURFACE_WG);
     }
 
@@ -132,6 +144,29 @@ public final class VaelSiteStructure extends Structure {
             }
         }
         return true;
+    }
+
+    /** How far above a site's top its columns are cleared, enough for a tree's crown. */
+    static final int CLEAR_ABOVE = 24;
+
+    @Override
+    public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
+            RandomSource random, BoundingBox chunkBox, ChunkPos chunk, PiecesContainer pieces) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (StructurePiece piece : pieces.pieces()) {
+            BoundingBox box = piece.getBoundingBox();
+            if (!box.intersects(chunkBox)) continue;
+            int top = Math.min(level.getMaxY(), box.maxY() + CLEAR_ABOVE);
+            for (int x = Math.max(box.minX(), chunkBox.minX()); x <= Math.min(box.maxX(), chunkBox.maxX()); x++) {
+                for (int z = Math.max(box.minZ(), chunkBox.minZ()); z <= Math.min(box.maxZ(), chunkBox.maxZ()); z++) {
+                    for (int y = box.minY() + 1; y <= top; y++) {
+                        if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+            piece.postProcess(level, structures, generator, random, chunkBox, chunk,
+                    new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ()));
+        }
     }
 
     @Override

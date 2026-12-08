@@ -260,7 +260,10 @@ public final class GlyphEffects {
             switch (effect) {
                 case "hollow_step" -> {
                     Vec3 step = hollowStep(player, HOLLOW_STEP_REACH, (mods & SpellCast.MOD_RANGE) != 0);
-                    if (step == null) return "message.agartha.spell.light_holds";
+                    // In its lesson dream the cast is never refused; with nowhere to land, it stays put.
+                    if (step == null && !dev.agartha.boss.DreamLessons.stepLesson(player)) {
+                        return "message.agartha.spell.light_holds";
+                    }
                 }
                 case "rift" -> {
                     if (riftTarget(player) == null) return "message.agartha.spell.no_rift";
@@ -1525,12 +1528,15 @@ public final class GlyphEffects {
     }
 
     /** Hollow Step's landing: the farthest dark, free spot up to {@code distance} ahead, through at most
-     *  two solid blocks; null when there is none (or every free spot is lit). */
+     *  two solid blocks; null when there is none (or every free spot is lit). Its lesson dream is
+     *  forgiving: the step goes level wherever the caster looks, light never holds them, and a wall
+     *  met at a slant may count as up to four blocks. */
     static @Nullable Vec3 hollowStep(ServerPlayer p, float distance, boolean range) {
         // Hollow Step 5 reaches half as far again; 10 steps into lit places as well.
         double max = distance * (five(p, "hollow_step") ? 1.5 : 1.0) * (range ? 1.3 : 1.0);
-        boolean anyLight = ten(p, "hollow_step");
-        Vec3 look = p.getLookAngle();
+        boolean lesson = dev.agartha.boss.DreamLessons.stepLesson(p);
+        boolean anyLight = lesson || ten(p, "hollow_step");
+        Vec3 look = lesson ? Vec3.directionFromRotation(0F, p.getYRot()) : p.getLookAngle();
         ServerLevel level = p.level();
         Vec3 feet = p.position();
         int solid = 0;
@@ -1542,7 +1548,7 @@ public final class GlyphEffects {
             if (!pos.equals(last)) {
                 last = pos;
                 if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
-                    if (++solid > 2) break;
+                    if (++solid > (lesson ? 4 : 2)) break;
                     continue;
                 }
             }
@@ -1851,7 +1857,7 @@ public final class GlyphEffects {
                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false));
             }
         }
-        if (dev.agartha.boss.DreamLessons.visionPoint(p) != null) GlyphEvents.startVision(p, point, ticks, 90F);
+        if (dev.agartha.boss.DreamLessons.visionPoint(p) != null) GlyphEvents.startFreeVision(p, point, ticks);
         else GlyphEvents.startVision(p, point.add(0, 3, 0), ticks);
     }
 

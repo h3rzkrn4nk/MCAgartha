@@ -34,11 +34,14 @@ public final class VrilEffects {
      * Glide, each tick on both sides. A player moves themselves, so the client slows the fall of
      * its own player and drifts them where they look; the server, which never sees that motion
      * change, forgives the fall instead. Grounded, swimming, flying or riding gliders are left alone.
+     * In the Astral only a Glide cast in the Wayfarer lesson (marked ambient) carries.
      */
     public static void tickGlide(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         net.minecraft.world.entity.player.Player player = event.getEntity();
-        if (player.level().dimension().equals(dev.agartha.boss.DreamEncounterManager.ASTRAL)) return;
-        if (!player.hasEffect(AgarthaMagic.GLIDE) || player.onGround() || player.isInWater()
+        var glide = player.getEffect(AgarthaMagic.GLIDE);
+        if (glide == null || player.level().dimension().equals(dev.agartha.boss.DreamEncounterManager.ASTRAL)
+                && !glide.isAmbient()) return;
+        if (player.onGround() || player.isInWater()
                 || player.isFallFlying() || player.getAbilities().flying || player.isPassenger()) {
             return;
         }
@@ -49,7 +52,7 @@ public final class VrilEffects {
         if (!player.isLocalPlayer()) return;
         net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
         // The effect's amplifier is the caster's Glide Mastery rank.
-        int rank = player.getEffect(AgarthaMagic.GLIDE).getAmplifier();
+        int rank = glide.getAmplifier();
         double fall = dev.agartha.vril.SpellLevels.glideFallSpeed(rank, player.isShiftKeyDown());
         double maxDrift = dev.agartha.vril.SpellLevels.glideMaxDrift(rank);
         if (motion.y >= -fall) return;

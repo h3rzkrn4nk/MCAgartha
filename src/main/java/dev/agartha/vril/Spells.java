@@ -475,7 +475,8 @@ public final class Spells {
                 int duration = SpellLevels.selfDuration(player, seconds(magnitude));
                 player.removeEffect(AgarthaMagic.GLIDE);
                 player.addEffect(new MobEffectInstance(AgarthaMagic.GLIDE, duration, SpellLevels.glideAmplifier(player),
-                        false, false, true));
+                        // Ambient marks the one Glide that works in a dream: the Wayfarer lesson's.
+                        dev.agartha.boss.DreamLessons.wayfarerLesson(player), false, true));
             }
             case "satchel" -> Satchel.open(player);
             case "steed" -> dev.agartha.entity.VrilSteed.summon(level, player);

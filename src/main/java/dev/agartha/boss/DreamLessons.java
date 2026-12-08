@@ -183,6 +183,16 @@ public final class DreamLessons {
         return KEEPER.stage().equals(DreamEncounterManager.runningStage(p));
     }
 
+    /** Whether {@code p} is in the running Hollow Step lesson. */
+    public static boolean stepLesson(ServerPlayer p) {
+        return HOLLOW_STEP.stage().equals(DreamEncounterManager.runningStage(p));
+    }
+
+    /** Whether {@code p} is in the running Wayfarer lesson. */
+    public static boolean wayfarerLesson(ServerPlayer p) {
+        return WAYFARER.stage().equals(DreamEncounterManager.runningStage(p));
+    }
+
     /** The spell's strength, overridden in a lesson (the Keeper's Light lasts ten seconds). */
     public static float magnitude(ServerPlayer p, String effect, float magnitude) {
         return effect.equals("light") && keeperLesson(p) ? KEEPER_LIGHT_SECONDS : magnitude;

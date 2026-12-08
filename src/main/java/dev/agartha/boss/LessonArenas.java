@@ -142,7 +142,8 @@ public final class LessonArenas {
         boolean seeker = stage.equals(DreamLessons.SEEKER.stage());
         boolean step = stage.equals(DreamLessons.HOLLOW_STEP.stage());
         boolean keeper = stage.equals(DreamLessons.KEEPER.stage());
-        Block wall = seeker ? Blocks.STONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS;
+        // The Hollow Step labyrinth is walled in glass, so each step can be seen before it is taken.
+        Block wall = seeker ? Blocks.STONE_BRICKS : step ? Blocks.GLASS : Blocks.POLISHED_BLACKSTONE_BRICKS;
         Block shell = seeker ? Blocks.STONE_BRICKS : Blocks.BLACKSTONE;
         Block floor = seeker ? Blocks.SMOOTH_STONE : Blocks.BLACKSTONE;
         int s = m.shell(), h = m.height();
@@ -165,8 +166,8 @@ public final class LessonArenas {
             }
         }
         // The far wall is two blocks thick. The exit passage lies behind it.
-        DreamArena.fill(level, o, m.x0(), 1, m.zEnd() + 1, m.xEnd(), h, m.zEnd() + 1, step ? Blocks.OBSIDIAN : wall);
-        if (step) DreamArena.fill(level, o, m.x0(), 1, m.zEnd(), m.xEnd(), h, m.zEnd(), Blocks.OBSIDIAN);
+        DreamArena.fill(level, o, m.x0(), 1, m.zEnd() + 1, m.xEnd(), h, m.zEnd() + 1, wall);
+        if (step) DreamArena.fill(level, o, m.x0(), 1, m.zEnd(), m.xEnd(), h, m.zEnd(), wall);
         air(level, o, m.x0() + 1, m.stripZ0(), m.xEnd() - 1, m.stripZ1(), h);
         Block goal = seeker ? Blocks.GOLD_BLOCK : keeper ? Blocks.SHROOMLIGHT : Blocks.SCULK;
         DreamArena.fill(level, o, m.x0() + 1, 0, m.stripZ0(), m.xEnd() - 1, 0, m.stripZ1(), goal);
@@ -289,7 +290,7 @@ public final class LessonArenas {
             case "lesson_hollow_step" -> "The way out lies behind the far wall. Step through it.";
             case "lesson_keeper" -> "Darkness all around. Make light, and find the way out.";
             case "lesson_wayfarer" -> "Quick cast 1 is Dash, 2 is Glide. Try them, then cross to the gold.";
-            case "lesson_seeker" -> "Look down on the labyrinth with Far Eye, and find the way out.";
+            case "lesson_seeker" -> "Cast Far Eye to see yourself from above, and walk to the way out.";
             default -> "Follow the dream forward.";
         };
     }

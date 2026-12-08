@@ -7,8 +7,12 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 40,
-    "separation": 14,
-    "salt": 1702224059
+    "spacing": 22,
+    "separation": 8,
+    "salt": 1702224059,
+    "exclusion_zone": {
+      "other_set": "agartha:vael_wayshrine_site",
+      "chunk_count": 2
+    }
   }
 }

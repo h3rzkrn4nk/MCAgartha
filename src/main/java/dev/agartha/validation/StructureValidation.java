@@ -43,6 +43,35 @@ final class StructureValidation {
         out.add("hollow_shrine_ruin", check(level, hub, "hollow_shrine_ruin", AgarthaMagic.HOLLOW_ALTAR.get()));
         out.add("wayfarer_camp", check(level, hub, "wayfarer_camp", AgarthaMagic.WAYSTONE.get()));
         out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
+        out.add("census", census(level));
+        return out;
+    }
+
+    /** How many of each shrine site would generate within 4,096 blocks of the origin (no chunks made). */
+    private static JsonObject census(ServerLevel level) {
+        JsonObject out = new JsonObject();
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        for (String name : new String[] {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp"}) {
+            var set = sets.getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,
+                    Identifier.fromNamespaceAndPath(Agartha.MOD_ID, name))).value();
+            Structure structure = set.structures().getFirst().structure().value();
+            var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+            int cells = 256 / placement.spacing(), found = 0;
+            for (int i = -cells - 1; i <= cells; i++) {
+                for (int j = -cells - 1; j <= cells; j++) {
+                    var chunk = placement.getPotentialStructureChunk(level.getSeed(), i * placement.spacing(), j * placement.spacing());
+                    if (Math.abs(chunk.x()) >= 256 || Math.abs(chunk.z()) >= 256
+                            || !placement.isStructureChunk(source.getGeneratorState(), chunk.x(), chunk.z())) continue;
+                    var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+                            source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level,
+                            structure.biomes()::contains);
+                    if (structure.findValidGenerationPoint(context).isPresent()) found++;
+                }
+            }
+            out.addProperty(name, found);
+        }
         return out;
     }
 
@@ -113,8 +142,34 @@ final class StructureValidation {
                 }
             }
         }
+        // Where the ground around the site lies, as layers above the template's bottom layer.
+        StringBuilder ground = new StringBuilder();
+        int mx = (box.minX() + box.maxX()) / 2, mz = (box.minZ() + box.maxZ()) / 2;
+        BoundingBox piece = start.getPieces().getFirst().getBoundingBox();
+        for (int[] o : new int[][] {{piece.minX() - 2, mz}, {piece.maxX() + 2, mz}, {mx, piece.minZ() - 2}, {mx, piece.maxZ() + 2}}) {
+            level.getChunk(o[0] >> 4, o[1] >> 4);
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, o[0], o[1]) - 1;
+            while (y > piece.minY() - 8 && !natural(level, new BlockPos(o[0], y, o[1]))) y--;
+            ground.append(y - piece.minY()).append(' ');
+        }
+        out.addProperty("ground_around", ground.toString().trim());
+        if (shrineAt != null) {
+            JsonArray above = new JsonArray();
+            for (int dy = 2; dy <= 24; dy++) {
+                var st = level.getBlockState(shrineAt.above(dy));
+                if (!st.isAir()) above.add("+" + dy + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()));
+            }
+            out.add("above_shrine", above);
+            if (!above.isEmpty() && shrineBlock != AgarthaMagic.STAR_LENS.get()) problems.add("something is on top of the shrine");
+        }
         if (lootCaches < 1) problems.add("no loot cache");
         out.add("problems", problems);
         return out;
+    }
+
+    /** Ground, as opposed to the trees and plants standing on it. */
+    private static boolean natural(ServerLevel level, BlockPos pos) {
+        var st = level.getBlockState(pos);
+        return st.isSolidRender() && !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES);
     }
 }
