@@ -2,6 +2,14 @@
 
 NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 
+## Requirements
+
+- Minecraft 26.1.2, NeoForge 26.1.2.129, Java 25
+- Required: [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC)
+- Optional: **Curios API** 15.0.0+26.1.2. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand. Agartha works without it.
+
+Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`. With cheats enabled, `/agartha tp`, `/agartha find <biome>`, `/agartha find leyline` (or `leyline_node`, `leyline_far`) and `/agartha find polar_maw` help with testing.
+
 ## First run
 1. Generate the wrapper if `gradlew` is missing: `gradle wrapper --gradle-version 9.1.0`
    (or copy it from the 26.1.1 MDK).
@@ -19,11 +27,12 @@ Current version: **2.0.7.0-beta**, published as the GitHub development build **2
 
 ## Current State
 
-Agartha is playable as a Beta development build. The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, and debug commands for travel and validation.
+Agartha is playable as a Beta development build (**2.0.7.0-beta-d**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
 
-- Dimension, crossing, Maw generation, return attachment, and companion/elytra transfer paths
+- Dimension, crossing, Maw generation, return attachment, and companion/elytra transfer paths. Agartha's build limit is
+  Y 767: terrain uses the lower 384 blocks, the rest is sky for floating structures
 - Polar Compass that points to the nearest Polar Maw, and Vael tool, armour, smelting and wood recipes.
   Vael axes, hoes and shovels support their vanilla right-click actions.
 - Winged Vael Chestplate (a Vael chestplate crafted with an elytra), and enchanted Vael gear that glows
@@ -35,24 +44,32 @@ Current implementation:
 - Fixed-position Black Sun sky with the vanilla day/night light cycle and optional reduced-motion-compatible crossing visuals
 - Biome resources, flora, ores, structures, and generated terrain resources under active development
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
-- Vril magic (Beta, being playtested): a Spiritwood Staff and a glyph wheel (`C`), 68 glyphs, four Paths with five
-  tiers, spell levels and Mastery, Wayshrines, meditation, Vril crystals, relic tablets and corruption. See the
-  [release notes](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).
-- Structures: shrine sites and camps for each Path, the floating Seeker Observatory and Castle in the Sky, and the
-  Jungle Temple; 11 of 37 planned structures are in.
-- Content prototype (alpha-0.2.2-dev, being playtested): chapter 3 "The Keepers" with Elder Ilsa and a
+- Vril magic (Beta, being playtested): a Spiritwood Staff and a glyph wheel (`C`), 68 glyphs, four Paths (Keeper,
+  Hollow, Wayfarer, Seeker) with five tiers, spell levels and Mastery, meditation, Vril crystals, relic tablets and corruption. Each Path has its own
+  shrine (Wayshrine, Hollow Altar, Waystone, Star Lens) woken by a ritual, with seven more rituals, Path passives,
+  faction standing, focuses including the Vril Gauntlet, and lesson dreams. See the
+  [2.0.6.2 release notes](docs/releases/Release%20Notes%202.0.6.2-beta-d.md) and the
+  [2.0.7.0 release notes](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).
+  How the magic works is described in the [Vril Magic System guide](docs/magic/Vril%20Magic%20System.md).
+- Structures (11 of 37 planned): Vael Wayshrine sites, Hollowed shrine ruins, Wayfarer and Seeker camps, Abandoned
+  Vael Outposts, leyline node rings, Polar Maws, the dream arenas, and new in 2.0.7.0 the floating Seeker Observatory,
+  the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights).
+  Most containers in the new structures are still empty, and the floating ones need a way to fly.
+- Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff and the Vril Steed.
-- Unreleased [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md): sleep-triggered
-  Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold. Functional core
-  mechanics with **placeholder arenas/assets**; in-game acceptance remains pending.
+- [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md) (Beta, being playtested): sleep-triggered
+  Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold, which unlocks the fourth Path tier.
+  Functional core mechanics with **placeholder arenas/assets**.
 
 Current limitations:
 
 - In-game verification of all biome, cave, ocean, and Maw combinations is incomplete
-- Multiplayer support exists for individual crossing but completely untested, not a priority yet
+- Multiplayer support exists for individual crossing but completely untested, not a priority yet; the dreams are built for one player
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
-- Alpha saves and worlds may require fresh generation after updates
+- Beta saves and worlds may require fresh generation after updates; back up worlds before updating. New structures
+  appear only in chunks that haven't been generated yet
+- Factions, NPCs beyond Elder Ilsa, quests and the story beyond a short slice of chapter 3 are not in the game yet
 
 Subject to change:
 
@@ -64,16 +81,19 @@ Subject to change:
 
 ## Planned content
 
-Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The design targets:
+Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure.
 
-- 56 Agartha biomes, cave and surface systems, Maws, the Threshold crossing
-- overworld story to guide the player into the new dimension (abandonded explorer camps, logs, new materials, polar compass).
-- magic system, three Paths, rituals, attunement, and staged corruption
-- mounts, new creatures/enemies, the first structure and quest chapter, then the remaining magic and progression systems
-- 8 to 10 structure types, 6 core NPCs, 3 bosses, three endings, and 30 to 40 spell glyphs at launch
-- Spirit Skiffs, Lantern Drifters, Steeds, Rune-Carpets, a Great Sky-Whale, and Rising Stairs
-- Vael Ore gear, Lanternfruit farming and more Deepwheat recipes, crafting, ritual items, lore tablets, and faction reputation
-- Final original music and custom sound design, shaders, balance, performance optimization, compatibility, multiplayer testing, modpack testing, documentation, and translation
+| Area | In the game now | Still planned |
+| --- | --- | --- |
+| World | 56 Agartha biomes, caves, leylines, Maws, the Threshold crossing | Dreaming Ocean, more terrain and cave tuning |
+| Overworld story | Polar Maws and the Polar Compass | Explorer camps, logs and clues that lead you there |
+| Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, the remaining progression that depends on quests |
+| Structures | 11 of 37 | The other 26, including a settlement for each of the four factions |
+| Story and NPCs | Elder Ilsa and a short slice of chapter 3, faction standing | The factions and their people, the remaining chapters, three endings |
+| Bosses | Guardian of the Threshold (prototype) | 4 to 5 bosses planned |
+| Creatures and travel | Spirit deer, the Hollowed, Vril Steed, Spirit Skiff | More creatures and enemies, Lantern Drifters, Rune-Carpets, a Great Sky-Whale, Rising Stairs |
+| Gear and farming | Vael gear, Deepwheat, Coconuts, relic tablets | Lanternfruit farming, more recipes and lore tablets |
+| Polish | First world-generation optimization | Final music and sound, textures, shaders, compatibility, multiplayer and modpack testing, translation |
 
 ## Development roadmap
 
@@ -81,46 +101,27 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure. The 
 | --- | --- | --- |
 | 1. Prototype | Maw entry and playable surface | Done |
 | 2. Vertical slice | Sky, Maws, and three playable biomes (attunement moved to phase 4) | Done |
-| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere  in a somewhat final stage  | In progress |
-| 4. Magic prototype | Attunement, glyph UI, two Paths, one ritual, corruption stage one, and solo balance | In progress: implemented, in-game playtest and solo balance pending |
-| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Planned |
-| 6. Magic implementation | Remaining magic and progression, multiplayer, and balance | Planned |
-| 7. Structures | Planned structures, loot, and biome landmarks | Planned |
-| 8. Narrative and content | Remaining chapters, NPC dialogue, three bosses, and three endings, replacing/reworking placeholder text from phase 5 | Planned |
-| 9. Release polish | Audio, balance, performance, replacing/reworking textures, compatibility, modpacks, documentation, and translations | Planned |
+| 3. World and biomes | All biomes, climate, terrain, features, caves, ocean fill, and Maw atmosphere | In progress: implemented; in-game verification and tuning remain |
+| 4. Magic prototype | Attunement, glyph UI, first Paths and ritual, corruption, solo balance | Done: extended in phase 6 |
+| 5. Content prototype | Mount, representative creatures, one structure, and a playable quest slice | Done |
+| 6. Magic implementation | All four Paths, remaining magic and progression, multiplayer, and balance | In progress: shrines for every Path, rituals, focuses and lesson dreams are in; quest-gated progression, multiplayer and balance remain |
+| 7. Structures | Planned structures, loot, and biome landmarks | In progress: 11 of 37 structures |
+| 8. Narrative and content | NPCs, then quests and the story, bosses and three endings, replacing placeholder text from phase 5 | Started: Guardian boss prototype |
+| 9. Release polish | Audio, balance, performance, textures, compatibility, modpacks, documentation, and translations | Planned |
 
 [Documentation](docs/README.md) · [TODO](docs/planning/TODO.md) · [Planned content](docs/structures/PLANNED.md) · [Ideas](docs/planning/IDEAS.md) · [Lore](docs/story/LORE.md) · [Issues](docs/planning/ISSUES.md)
 
 ## Version numbering
 
-- Minecraft 26.1.2 is the current target.
-- Use `major.minor.patch.index-stage-channel`; increment the fourth index for development patch builds.
-- Alpha builds use `1.x.y.z-alpha-<channel>` and Beta builds `2.x.y.z-beta-<channel>`; the current build is `2.0.7.0-beta` (`-p` private, `-d` on GitHub, `-prs` on Modrinth and CurseForge).
-- Public pre-release snapshots use `-prs`, for example `1.1.0.0-alpha-prs`.
-- General-purpose snapshots use `-s`, for example `1.1.0.0-alpha-s`.
-- Beta development starts at `2.0.0.1-beta-d`; Beta releases at `2.0.0.0-beta-r`.
-- Full development starts at `3.0.0.1-full-d`; the first full release is `3.0.0.0-full-r`.
-- Channels: `p` for private builds, `d` for public GitHub development, `prs` for public pre-release test builds, `r` for official stable releases, and `s` for general-purpose snapshots.
-- `p` builds remain private; `d` builds go to public GitHub only; `prs` and `r` go to public GitHub for source/release plus Modrinth/CurseForge; `s` builds are general public or private snapshots and may be distributed when appropriate.
-- Pre-Alpha begins during the world and biome phase; Alpha follows the content prototype and ends after its release gates; Beta spans magic completion through narrative completion; full release follows final polish.
-- Jar filenames include the Minecraft version and complete build identifier.
-- The new scheme started on 2026-12-06 with private build `1.0.0.1`. Earlier `alpha-0.2.x-dev` releases keep their names.
-- `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins.
-- Public builds may skip build numbers that stayed private. A snapshot freezes one private source state and records its commit or build identifier in its release notes or jar metadata.
-- Later Minecraft releases use `port/<mc-version>` branches.
+Versions are `major.minor.patch.build-stage-channel`, for example `2.0.7.0-beta-d`. Alpha is `1.x`, Beta `2.x`, the full release starts at `3.0`. A higher number is always newer.
 
-### Commit tagging
-
-Run `tools/tag_version.sh` after a committed build bump. It creates:
-
-- An exact annotated build tag containing the entire version, such as `v1.1.0.0-alpha-p`.
-
-The exact tag is immutable and can point to only one commit. Optional `--push` pushes the exact tag to `origin`; use `--remote <name>` to select another remote.
-
-```bash
-./tools/tag_version.sh
-./tools/tag_version.sh --push
-```
+| Channel | Meaning |
+| --- | --- |
+| `-d` | Development build, GitHub only |
+| `-prs` | Pre-release on GitHub, Modrinth and CurseForge |
+| `-r` | Stable release on GitHub, Modrinth and CurseForge |
+| `-s` | Snapshot of one development state |
+| `-p` | Private build, not published |
 
 ## Explore Agartha
 
@@ -171,7 +172,7 @@ Vanilla monsters are blocked from spawning automatically in Agartha, including f
 A Polar Maw is the main route beneath the ice. Rare, widely spaced Maws generate in cold Overworld regions and are marked by a dim blue entrance, and an open shaft down to the seam. The Maw crossing is currently somewhat polished (should only need sound design, small placement tweaks and minor behavior tweaks).
 
 1. *Planned:* find abandoned explorer camps in the Overworld that point toward the poles.
-2. Craft a **Polar Compass** (a compass surrounded by 4 packed ice and 4 snowballs) and follow it to the nearest Polar Maw within 4,096 blocks. It spins when no Maw is that close, which is common: Maws are very rare (see below). Inside Agartha it points to the Maw hub, your way home.
+2. Craft a **Polar Compass** (a compass surrounded by 8 snowballs) and follow it to the nearest Polar Maw within 4,096 blocks. It spins when no Maw is that close, which is common: Maws are very rare (see the end of this section). Inside Agartha it points to the Maw hub, your way home.
 
 3. Enter the Maw or use Elytra and firework rockets to descend toward the Crustglass iris.
 4. Cross the trigger layer beneath the return platform. The fall slows, the Threshold fills with mist and drifting light, and the camera turns before you arrive in Agartha.
@@ -183,35 +184,27 @@ You can also cross by mining through the world floor, which is Crustglass in bot
 
 The public crossing supports reduced-motion settings and multiplayer. Players cross individually, and tamed companions remain with them.
 
+Polar Maw candidates are chosen from the world seed so the Polar Compass can find them before their chunks generate. The Overworld checks one chunk in 23,040 for natural Maws (roughly one Maw for every 16 snowy biome areas) in snowy and icy land biomes. Agartha checks one chunk in 23,040 for natural Maws in the Frostspire Ranges, as rare as the Overworld. Terrain, village, and spawn-distance checks still apply where relevant. `/agartha find polar_maw` searches nearby loaded chunks, and the Polar Compass also finds unexplored Maws.
+
 ## Performance
 
-Agartha is in Alpha, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
+Agartha is in Beta, so generation cost, memory use, render performance, and large-world behavior will vary as biomes, structures, entities, magic, and networking are completed.
 There will be additional optimization work done before the full release, this section is just to prevent excessive performance degradation.
 The benchmark history records full acceptance runs for releases and development builds.
 
 ### Benchmark snapshot
 
-Alpha 1.1.0.0 generated a median of **43.58 chunks/s** across 15 Agartha runs, **103.1%** of the **42.27 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same five-pass suite. All 30 runs completed without warmup or measured chunk failures.
+Beta 2.0.7.0 generated a median of **43.82 chunks/s** across 6 Agartha runs, **100.7%** of the **43.52 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same two-pass suite, with the build limit at Y 767 and all current structures. All 12 runs completed without warmup or measured chunk failures.
 
-| Seed (five runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
+| Seed (two runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 41.84 | 40.14 | 104.2% |
-| `24680` | 47.12 | 47.65 | 98.9% |
-| `37015` | 43.58 | 42.27 | 103.1% |
+| `12345` | 40.61 | 42.29 | 96.0% |
+| `24680` | 49.70 | 49.37 | 100.7% |
+| `37015` | 43.82 | 41.75 | 105.0% |
 
-Noise had the highest generation-stage p95 at **14.39 ms**, below the 20 ms limit. Median per-run chunk p95 was **39.00 ms** for Agartha and **46.82 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.13 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-1100-alpha-p)
+Noise had the highest generation-stage p95 at **12.88 ms**, below the 20 ms limit. Median per-run chunk p95 was **39.85 ms** for Agartha and **45.48 ms** for vanilla. Median sampled heap peaks were **3.83 GB** and **3.12 GB**, respectively. The last five-pass suite, before the build limit rose, measured **104.7%**. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2070-plus-jungle-temple-build-limit-y-767)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
-
-### To Test Performance on your setup
-
-- Create a fresh world for terrain and world-generation tests; existing chunks will not be regenerated.
-- Add render distance and simulation distance gradually. Custom terrain and cave systems can be more expensive than vanilla generation.
-- Use the vanilla renderer for baseline testing. Sodium and the optional extras can be added with `-PwithExtras=true`, but the full LOD stack is a separate test setup.
-- LOD testing is isolated under `tools/lod-instance/` and is not bundled into normal builds. Voxy, Foxy, Iris, and their pinned dependencies are not runtime dependencies of Agartha. LOD work has not started yet.
-- Run `tools/benchmark_worldgen.sh --smoke` for a quick benchmark smoke check, or `tools/benchmark_worldgen.sh --full` for the canonical headless world-generation suite. Add `--repetitions N` to `--full` to run each seed N times (default 3) and reduce run-to-run variance. Java 25 and a sufficiently provisioned machine are required.
-- Full acceptance runs are recorded in [the benchmark history](docs/testing/Benchmark%20History.md).
-- Run `./gradlew test` for the biome-generation test suite in `src/test/` (part of `./gradlew build`; about 10 seconds). It checks the dimension's climate entries and biome files, feature order across biomes, and biome selection: the ocean, coast and inland bands, the cave layers, the extreme-terrain guards, the temperature fallback and the coast cliff margin. It also loads every recipe with the game's codec, checks that ingredients and results exist, that no two crafting recipes share the same inputs, and that every recipe has a recipe-book unlock advancement (run `dev/generators/generate_recipe_advancements.py` after adding, renaming or removing a recipe). It runs on the real data files without starting a world, so run it after every biome or climate change.
 
 ## Shaderpacks
 
@@ -223,18 +216,6 @@ The Astral realm of the dream trials keeps its own dark End sky (black in the Gu
 
 In Agartha's hazy biomes the sky near the horizon fades into the fog colour (up to a little above eye level), with or without a shader pack; the Biome Fog setting turns it off.
 
-### Worldgen screenshots
-
-Run this from a graphical desktop with Java 25 to generate 24 named PNGs in `SampleScreenshots/`. The vanilla, Complementary Reimagined, and Distant Horizons plus Complementary Reimagined modes each pick eight biomes and capture them across day and night. Each mode uses its own random seed to choose and generate the biomes. The seed is recorded in its PNGs. The profiles disable Minecraft's vanilla clouds and Complementary's cloud layer while retaining Agartha's custom sky.
-
-```bash
-tools/sample_screenshots.py --instance /path/to/26.1.2/minecraft
-```
-
-Use the Minecraft game directory containing the NeoForge Iris, Sodium, and Distant Horizons JARs in `mods/` and the Complementary Reimagined ZIP in `shaderpacks/`. The script starts temporary single-player clients. It waits for the chunks in view to load and for their terrain meshes to be built. The Distant Horizons profile also waits for generated terrain data within its 20-chunk radius. Use `--seed` once per selected mode to replay particular worlds, or add `--mode vanilla --only inland_jagged_peaks` for a single test capture.
-
-To shrink captures for upload sites with a size limit, run `tools/compress_screenshots.py SampleScreenshots/`. It keeps each file as a PNG just under 2 MB and copies the originals to a backup folder first. It requires Pillow. Use `--dry-run` to preview the changes.
-
 ### Other tools
 
 Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/generators/). Run them when changing the resources they own.
@@ -245,21 +226,6 @@ Scripts that regenerate checked-in resources live in [`dev/generators/`](dev/gen
 - `dev/generators/generate_crop_foods.py` draws the Deepwheat, Deepwheat Seeds, Deep Bread and Coconut Half item textures.
 - `tools/validate_seed.py <seed> <biome> [radius] [search radius]` surveys a biome in a disposable headless world. `--leylines` adds vegetation on and off a leyline around a forested node and at the point furthest from the lines; `--deepwheat` counts wild deepwheat and grows test crops; `--crust` checks the Overworld's Crustglass floor and the cave landings for falls through it.
 - `tools/feature_order.py --check` (or `--write`) keeps biome feature lists in an order compatible with vanilla. Minecraft refuses to load the dimension if two biomes list shared features in contradicting orders. Run it after editing a biome's features. It needs one Gradle build first, for the patched Minecraft JAR.
-
-## Load a packaged test build
-1. Build with Java 25: `./gradlew build`.
-2. Create a separate Minecraft 26.1.2 instance with NeoForge 26.1.2.129, and configure its launcher to use Java 25.
-3. Copy `build/libs/agartha-26.1.2-2.0.7.0-beta-d.jar` (the name follows `release_channel` in `gradle.properties`) into that instance's `mods` folder. Use the regular `.jar`, not the `-sources.jar`.
-4. Install [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) in the same `mods` folder. The Fabric build is not compatible.
-5. Launch the instance and create a fresh world for terrain tests. Existing chunks will not be regenerated.
-
-6. Enable cheats (or use a game-master account) to run `/agartha tp`, `/agartha find <biome>` for any Agartha biome, `/agartha find leyline`, `leyline_node` or `leyline_far`, or `/agartha find polar_maw` after exploring nearby Overworld terrain.
-
-Agartha's client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`.
-
-Polar Maw candidates are chosen from the world seed so the Polar Compass can find them before their chunks generate. The Overworld checks one chunk in 23,040 for natural Maws (roughly one Maw for every 16 snowy biome areas) in snowy and icy land biomes. Agartha checks one chunk in 23,040 for natural Maws in the Frostspire Ranges, as rare as the Overworld. Terrain, village, and spawn-distance checks still apply where relevant. `/agartha find polar_maw` searches nearby loaded chunks, and the Polar Compass also finds unexplored Maws.
-
-For the official launcher, use the launcher's game directory `mods` folder (typically `~/Library/Application Support/minecraft/mods` on macOS, `%AppData%\.minecraft\mods` on Windows, or `~/.minecraft/mods` on Linux). For Prism Launcher or another multi-instance launcher, use that instance's own `mods` folder.
 
 ## LOD mod support
 Distant Horizons is tested and validated with and without Complementary Reimagined shaders.
