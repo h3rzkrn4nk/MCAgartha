@@ -440,7 +440,7 @@ public final class DreamSessionValidation {
         DreamEncounterManager.stopDebug(keeper);
         report.addProperty("lesson_keeper_teaches_light", true);
 
-        // The Wayfarer: Dash and Glide on quick cast 1 and 2, falls from the start floor reset, a fall
+        // The Wayfarer: Dash and Glide on saved spells 1 and 2, falls from the start floor reset, a fall
         // from the course fails and gives every slot and glyph back.
         Sleeper way = fixture(server, fixtures);
         VrilData wv = Spells.data(way);
@@ -451,7 +451,7 @@ public final class DreamSessionValidation {
         enter(way);
         o = DreamArena.origin(DreamEncounterManager.progress(way).slot);
         check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(List.of(self, glyph("dash"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).equals(List.of(self, glyph("glide"))),
-                "Dash and Glide are bound to quick cast 1 and 2");
+                "Dash and Glide are bound to saved spells 1 and 2");
         check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).equals(List.of(self, glyph("dash"))), "every focus kind gets the lesson's quick casts");
         wv.prepare(List.of(self, glyph("glide")));
         check(Spells.cast(way), "Glide casts in the Wayfarer lesson");
@@ -516,7 +516,7 @@ public final class DreamSessionValidation {
         String equipped = dev.agartha.compat.CuriosCompat.equip(p, "hands", stack);
         check(equipped.isEmpty(), "players have a Curios hands slot: " + equipped);
         var worn = dev.agartha.item.VrilGauntletItem.worn(p);
-        check(worn != null && !worn.offHand(), "a Gauntlet in a hands slot is worn");
+        check(worn != null && worn.curiosSlot(), "a Gauntlet in a hands slot is worn");
         check(dev.agartha.item.VrilGauntletItem.owned(p), "a Gauntlet in a hands slot counts for the Inscribe tab");
         check(dev.agartha.vril.Spells.castGauntlet(p, 0), "the Curios Gauntlet casts its spell");
         check(dev.agartha.compat.CuriosCompat.stack(p, stack.getItem()).getDamageValue() == dev.agartha.vril.VrilBalance.STAFF_CAST_WEAR,

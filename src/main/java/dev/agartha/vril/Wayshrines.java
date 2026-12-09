@@ -56,10 +56,11 @@ public final class Wayshrines {
             }
             case WayshrineActionPayload.AWAKEN -> {
                 if (lit && path != VrilPath.NONE) {
-                    if (!awakens(type, path, data) && !creative) {
+                    boolean debug = WayshrineBlock.unlimited(state);
+                    if (!awakens(type, path, data, debug) && !creative) {
                         player.sendOverlayMessage(Component.translatable("message.agartha.shrine.wrong_path",
                                 Component.translatable(ShrineType.of(path).key())));
-                    } else Spells.awaken(player, path, quiet);
+                    } else Spells.awaken(player, path, quiet, debug);
                 }
             }
             case WayshrineActionPayload.REOPEN -> {
@@ -122,9 +123,10 @@ public final class Wayshrines {
     }
 
     /** Whether a shrine of {@code type} awakens {@code path} for this player: its own Path; the
-     *  Wayshrine also any Path for one who has none yet (so the first hour works for every Path). */
-    public static boolean awakens(ShrineType type, VrilPath path, VrilData data) {
-        if (dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() || type.path() == path) return true;
+     *  Wayshrine also any Path for one who has none yet (so the first hour works for every Path);
+     *  the creative-only Debug Wayshrine ({@code debug}) every Path. */
+    public static boolean awakens(ShrineType type, VrilPath path, VrilData data, boolean debug) {
+        if (debug || dev.agartha.config.AgarthaConfig.wayshrineTeachesAll() || type.path() == path) return true;
         return type == ShrineType.WAYSHRINE && VrilPath.AWAKENABLE.stream().noneMatch(data::awakened);
     }
 

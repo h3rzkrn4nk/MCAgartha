@@ -115,7 +115,8 @@ public final class DreamLessons {
         for (String glyph : lesson.effects()) lend(data, d, glyph);
         for (String glyph : lesson.forms()) lend(data, d, glyph);
         if (lesson == WAYFARER) {
-            // Quick cast 1 and 2 are Dash and Glide for this dream only, whichever focus is held.
+            // Saved spells 1 and 2 (left click and the first quick-cast key) are Dash and Glide for
+            // this dream only, whichever focus is held; a focus anywhere in the hotbar is enough.
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
                 data.setSlot(focus, 0, List.of(id("self"), id("dash")));
                 data.setSlot(focus, 1, List.of(id("self"), id("glide")));
@@ -210,8 +211,9 @@ public final class DreamLessons {
         return LessonArenas.seekerView(DreamEncounterManager.progress(p).slot);
     }
 
-    /** Whether the running lesson lets {@code p} quick cast without a focus in hand. */
+    /** Whether the running lesson lets {@code p} cast without a focus in hand: it needs one
+     *  somewhere in the hotbar instead. */
     public static boolean castsWithoutFocus(ServerPlayer p) {
-        return isLesson(DreamEncounterManager.runningStage(p));
+        return isLesson(DreamEncounterManager.runningStage(p)) && VrilFocusItem.inHotbar(p);
     }
 }

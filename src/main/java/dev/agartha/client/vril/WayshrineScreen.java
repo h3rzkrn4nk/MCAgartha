@@ -115,6 +115,8 @@ public final class WayshrineScreen extends Screen {
     private @Nullable VrilPath pendingPath;
     /** Whether {@link #pendingPath} is a reopening (rather than an awakening). */
     private boolean pendingReopen;
+    /** The Inscribe tab's Gauntlet menu is open: pick which of its spells the prepared spell replaces. */
+    private boolean gauntletMenu;
     /** The glyph selected on the Mastery tab, or null. */
     private @Nullable Identifier masteryGlyph;
     /** The upgrade selected for confirmation, or null while choosing. */
@@ -409,23 +411,17 @@ public final class WayshrineScreen extends Screen {
                         wideningAffordable(data), () -> send(pos, WayshrineActionPayload.WIDEN)));
             }
         }
-        if (status.lit() && tab == TAB_INSCRIBE) {
+        if (status.lit() && tab == TAB_INSCRIBE && gauntletMenu) {
+            gauntletChoices(list, data());
+        } else if (status.lit() && tab == TAB_INSCRIBE) {
             boolean hide = dev.agartha.config.AgarthaConfig.hideUnboundEffects();
             list.add(new Choice(Component.translatable(hide ? "screen.agartha.wayshrine.wheel.unbound_hidden"
                     : "screen.agartha.wayshrine.wheel.unbound_shown"), true,
                     () -> dev.agartha.config.AgarthaConfig.setHideUnboundEffects(!hide)));
-            // The Vril Gauntlet's three spells: the prepared spell goes into a slot (one Modifier, no Beam or Rune).
+            // The Vril Gauntlet's three spells: one entry opens a menu of its slots.
             if (minecraft.player != null && dev.agartha.item.VrilGauntletItem.owned(minecraft.player)) {
-                VrilData data = data();
-                for (int i = 0; i < VrilBalance.GAUNTLET_LOADOUT; i++) {
-                    int slot = i;
-                    List<Identifier> held = data.gauntletSpell(slot);
-                    list.add(new Choice(Component.translatable(held.isEmpty() ? "screen.agartha.wayshrine.gauntlet.set"
-                            : "screen.agartha.wayshrine.gauntlet.replace", slot + 1, held.isEmpty() ? Component.empty() : Spells.spellName(held)),
-                            !data.prepared().isEmpty(), () -> net.neoforged.neoforge.client.network.ClientPacketDistributor
-                                    .sendToServer(new dev.agartha.network.VrilActionPayload(
-                                            dev.agartha.network.VrilActionPayload.SET_GAUNTLET, slot))));
-                }
+                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.gauntlet.open"),
+                        !data().prepared().isEmpty(), () -> gauntletMenu = true));
             }
         }
         if (status.lit() && tab == TAB_GLYPH) {
@@ -484,7 +480,7 @@ public final class WayshrineScreen extends Screen {
         }
         for (VrilPath path : PATHS) {
             if (!data.awakened(path)) {
-                boolean here = dev.agartha.vril.Wayshrines.awakens(status.shrineType(), path, data);
+                boolean here = dev.agartha.vril.Wayshrines.awakens(status.shrineType(), path, data, debugShrine());
                 list.add(new Choice(Component.translatable(here ? "screen.agartha.wayshrine.path.awaken"
                         : "screen.agartha.wayshrine.path.awaken_elsewhere", pathName(path),
                         Component.translatable(dev.agartha.vril.ShrineType.of(path).key())), here,
@@ -500,6 +496,28 @@ public final class WayshrineScreen extends Screen {
                         true, () -> send(pos, WayshrineActionPayload.PRIMARY, path)));
             }
         }
+    }
+
+    /** The Gauntlet menu: the prepared spell goes into one of its three slots (one Modifier, no Beam
+     *  or Rune; the server says if it doesn't fit), or back out. */
+    private void gauntletChoices(List<Choice> list, VrilData data) {
+        if (minecraft.player == null || !dev.agartha.item.VrilGauntletItem.owned(minecraft.player) || data.prepared().isEmpty()) {
+            gauntletMenu = false;
+            return;
+        }
+        for (int i = 0; i < VrilBalance.GAUNTLET_LOADOUT; i++) {
+            int slot = i;
+            List<Identifier> held = data.gauntletSpell(slot);
+            list.add(new Choice(held.isEmpty()
+                    ? Component.translatable("screen.agartha.wayshrine.gauntlet.slot_empty", slot + 1)
+                    : Component.translatable("screen.agartha.wayshrine.gauntlet.slot_replace", slot + 1, Spells.spellName(held)),
+                    true, () -> {
+                        gauntletMenu = false;
+                        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                                new dev.agartha.network.VrilActionPayload(dev.agartha.network.VrilActionPayload.SET_GAUNTLET, slot));
+                    }));
+        }
+        list.add(new Choice(Component.translatable("screen.agartha.wayshrine.path.cancel"), true, () -> gauntletMenu = false));
     }
 
     private void choosePath(VrilData data, VrilPath path, boolean reopen) {
@@ -813,6 +831,7 @@ public final class WayshrineScreen extends Screen {
         extinguishArmedUntil = 0;
         deepenArmed = null;
         pendingPath = null;
+        gauntletMenu = false;
         if (selected != TAB_MASTERY) {
             masteryGlyph = null;
             masteryChoice = null;

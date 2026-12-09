@@ -45,7 +45,8 @@
       "minecraft:ore_coal_lower",
       "minecraft:ore_iron_middle",
       "minecraft:ore_gold_lower",
-      "minecraft:ore_redstone"
+      "minecraft:ore_redstone",
+      "agartha:blue_ice_veins"
     ],
     [],
     [

@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * outside. Pathless Effects sit in a column on the left. Within a ring, glyphs keep Glyph
  * Compendium order ({@link GlyphOrder}), so every Effect two Paths can cast has a place.
  *
- * <p>Beside the wheel sit {@link VrilData#SPELL_SLOTS} saved spells: 1-5 (or a click) binds one
+ * <p>Beside the wheel sit {@link VrilData#SPELL_SLOTS} saved spells: 1-6 (or a click) binds one
  * at once, anywhere. Spells are saved to the slots in a kindled Wayshrine's dialog
  * ({@link WayshrineScreen}).
  */
@@ -228,7 +228,8 @@ final class GlyphWheelScreen extends Screen {
         // The focus went (dropped, swapped away, taken off): the wheel closes with it, drawing nothing.
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if (player != null && !dev.agartha.item.VrilFocusItem.hasFocus(player)
-                && dev.agartha.client.dream.DreamClient.lessonGlyphs() == null) {
+                && (dev.agartha.client.dream.DreamClient.lessonGlyphs() == null
+                        || !dev.agartha.item.VrilFocusItem.inHotbar(player))) {
             drawn.clear();
             onClose();
         }

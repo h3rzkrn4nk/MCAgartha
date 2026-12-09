@@ -34,9 +34,14 @@ public final class VrilClient {
     /** Opens the journal (chapter goals and discoveries). */
     public static final KeyMapping JOURNAL = new KeyMapping("key.agartha.journal",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
-    /** Cast saved spell 1-5 straight away with the focus in hand; unbound by default. With no focus
-     *  in hand but a Vril Gauntlet worn, keys 1-3 cast the Gauntlet's loadout instead. */
-    public static final KeyMapping[] QUICK_CAST = new KeyMapping[dev.agartha.vril.VrilData.SPELL_SLOTS];
+    /** The Agartha action key: special actions on Agartha things. Held in a Spirit Skiff, it dives
+     *  (Deep skiff, Wayfarer 2); jump rises. */
+    public static final KeyMapping ACTION = new KeyMapping("key.agartha.action",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+    /** Cast saved spell 2-6 straight away with the focus in hand (left click casts spell 1); unbound
+     *  by default. With no focus in hand but a Vril Gauntlet worn, the first three cast the Gauntlet's
+     *  loadout instead. The ids stay quick_cast_1-5 so existing bindings carry over. */
+    public static final KeyMapping[] QUICK_CAST = new KeyMapping[dev.agartha.vril.VrilData.SPELL_SLOTS - 1];
     static {
         for (int i = 0; i < QUICK_CAST.length; i++) {
             QUICK_CAST[i] = new KeyMapping("key.agartha.quick_cast_" + (i + 1), InputConstants.Type.KEYSYM,
@@ -53,7 +58,10 @@ public final class VrilClient {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (!event.isAttack() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || player == null
-                || player.isSpectator() || !player.getMainHandItem().is(AgarthaMagic.VRIL_FOCUS)) return;
+                || player.isSpectator()) return;
+        // A lesson dream casts with a focus anywhere in the hotbar, whatever is in hand.
+        boolean lesson = DreamClient.lessonGlyphs() != null && dev.agartha.item.VrilFocusItem.inHotbar(player);
+        if (!lesson && !player.getMainHandItem().is(AgarthaMagic.VRIL_FOCUS)) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (!focusAttackArmed || minecraft.screen != null) return;
@@ -95,6 +103,7 @@ public final class VrilClient {
         event.registerCategory(CATEGORY);
         event.register(GLYPH_WHEEL);
         event.register(JOURNAL);
+        event.register(ACTION);
         for (KeyMapping key : QUICK_CAST) event.register(key);
     }
 
@@ -107,6 +116,10 @@ public final class VrilClient {
                 Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_meters"), VrilHud::renderMeters);
         event.registerAbove(VanillaGuiLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "prepared_spell"), VrilHud::renderPreparedSpell);
+        event.registerAbove(VanillaGuiLayers.EFFECTS,
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "effect_timers"), dev.agartha.client.EffectTimers::render);
+        event.registerAbove(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "prepared_spell"),
+                Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "spell_effect_timers"), VrilHud::renderSpellEffects);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
@@ -176,8 +189,9 @@ public final class VrilClient {
         if (player == null || minecraft.level == null) return;
         while (GLYPH_WHEEL.consumeClick()) {
             if (minecraft.screen == null && !player.isSpectator() && DreamClient.glyphWheelAllowed()) {
-                // A focus must be to hand; a lesson dream lends its glyphs without one.
-                if (dev.agartha.item.VrilFocusItem.hasFocus(player) || DreamClient.lessonGlyphs() != null) {
+                // A focus must be to hand; a lesson dream lends its glyphs with one anywhere in the hotbar.
+                if (dev.agartha.item.VrilFocusItem.hasFocus(player)
+                        || DreamClient.lessonGlyphs() != null && dev.agartha.item.VrilFocusItem.inHotbar(player)) {
                     minecraft.setScreen(new GlyphWheelScreen());
                 } else {
                     player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
@@ -192,7 +206,7 @@ public final class VrilClient {
             while (QUICK_CAST[i].consumeClick()) {
                 if (minecraft.screen == null && !player.isSpectator()) {
                     net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
-                            new dev.agartha.network.QuickCastPayload(i));
+                            new dev.agartha.network.QuickCastPayload(i + 1));
                 }
             }
         }
@@ -201,7 +215,7 @@ public final class VrilClient {
         moveWithGlyphs(minecraft, player);
         DoubleJump.tick(minecraft, player);
         dev.agartha.entity.SpiritSkiff.clientDiveInput = !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff) ? 0
-                : minecraft.options.keySprint.isDown() ? -1 : minecraft.options.keyJump.isDown() ? 1 : 0;
+                : ACTION.isDown() ? -1 : minecraft.options.keyJump.isDown() ? 1 : 0;
         if (!AgarthaConfig.corruptionEffects() || !player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
             whisperIn = 400;
             return;

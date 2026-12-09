@@ -18,6 +18,42 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.7.1-beta-s] - 2026-12-09
+
+Snapshot for the public release: `2.0.7.0-beta-d` plus the changes below. Its notes cover everything since `1.1.0.1-alpha-prs`: [Release Notes 2.0.7.1-beta-s](docs/releases/Release%20Notes%202.0.7.1-beta-s.md). New features generate only in unvisited chunks; the new volcano spacing changes terrain in unvisited chunks.
+
+### Added
+
+- Agartha cobble (grey and blue-grey) crafts a furnace, a brewing stand and the six stone tools (sword, pickaxe, axe, shovel, hoe, spear), like cobblestone. Both are in the `minecraft:stone_crafting_materials` and `minecraft:stone_tool_materials` item tags.
+- Magma block veins in Volcano, Ember Basin, Volcanic Cliffs and Volcanic Beach, so magma blocks for the Sunshard recipe are found in Agartha.
+- Blue ice veins in Frost Heath, Frostspire Ranges, Snowy Cliffs, Auroral Den and Icy Seas, for the Rimeshard recipe. Blue ice needs Silk Touch, as in vanilla.
+- Rare sugar cane springs: a one-block spring with sugar cane on its banks, in warm and temperate land biomes (Plains, Forest, Birch Forest, Lush Forest, Mystic Grove, Woodland Edge, Windward Steppe, Savanna, Tropics, Sparse Jungle, Verdant Canopy, Sadistic Swamp, Mangrove Swamp, Hot Springs, Sunscorch Scrub, Foggy Hills, Alpine Meadows). Vanilla's shoreline cane almost never generated in Agartha.
+- An Agartha Action key (default V) in the controls, for special actions on Agartha things. In a Spirit Skiff, hold it to dive.
+- Effect timers: a spell's own effect (Glide, Ward, Light's glow, Heal's Mending and the like) shows its time left directly above that spell beside the hotbar; Agartha effects whose spell is not on the HUD, and brews, show their icon and time left left of the prepared spell. Other status effects show their time left on their top-right icon. The last 10 seconds turn red.
+- Cooldowns beside the hotbar: the prepared spell and each quick-cast spell (or Gauntlet spell) show their seconds left on the spell's icon, with a tenth under ten seconds.
+- Six saved spells per focus: left click casts saved spell 1 (marked with a small mouse above it on the HUD) and the five quick-cast keys now cast saved spells 2-6; existing key bindings carry over. The Gauntlet's three spells stay on the first three quick-cast keys. The glyph wheel and the shrine's Inscribe tab bind and save with 1-6.
+- A Spirit Skiff under water carries a visible air bubble around itself and its riders, with a soft glow inside it that really lights the riders and the water around (block light 12), and keeps it when they get out.
+
+### Changed
+
+- Lesson dreams need a focus somewhere in the hotbar instead of none at all: with one there, the glyph wheel opens and left click and the quick-cast keys cast whatever is in hand. The Wayfarer lesson's Dash is on left click and Glide on the first quick-cast key.
+- Spirit Skiff speed: about 15 blocks a second forwards on water (was 12) and about 4 backwards (was 1). Under water it moves twice as fast forwards and can back up; it dives at about 7 blocks a second and rises at about 6.
+- Diving in the Spirit Skiff costs 2 Vril a second (was 0.5, which base regeneration cancelled out, so Vril never drained).
+- Out of Vril under water, the Spirit Skiff throws its riders off where they are; the same happens if the bound player loses Deep skiff or logs out. An empty Skiff under water hovers in place instead of sinking, so they can swim back in.
+- The Spirit Skiff makes no rowing sound: the wisp pulls it.
+- The creative-only Debug Wayshrine is always lit (no Kindling needed) and awakens any Path, the Seeker without visiting leyline nodes. One placed dormant earlier lights itself when used. Kindling rituals on it are refused as "already lit".
+- Shrine Inscribe tab: one "Set prepared spell to Gauntlet" entry opens a menu of the Gauntlet's three spells (replacing the three separate entries).
+- Vril Gauntlet: with no other focus in either hand, the HUD beside the hotbar shows its three spells (it showed the Spiritwood Staff's five). It also counts when held in the main hand, not only the off hand or a Curios slot.
+- Fewer volcanoes: cones sit on a 512-block grid (was 352), about half as many.
+- The ground around the Jungle Temple is levelled for 8 blocks: next to the walls it is within a block of the floor, then rises or falls a block per block.
+
+### Fixed
+
+- The Spirit Skiff dives. The boat's own buoyancy outpulled the dive, so it never went under. Dive is now on the Agartha Action key (was Sprint); Jump rises.
+- A Spirit Skiff under water still dives and rises after leaving and rejoining the world, whether the player stayed seated or had got out; an empty one keeps hovering.
+- A player can get back into a Spirit Skiff under water (a boat refuses riders while submerged).
+- Lanternfruit Great Tree leaves, Spiritwood grove leaves and Dreambloom grove leaves are in the leaves tags (they were in none), so they count as leaves for tools, worldgen and checks.
+
 ## [2.0.7.0-beta-d] - 2026-12-08
 
 Three new structures, a taller sky and world generation at vanilla speed. Back up worlds before opening them: the build limit rises to Y 767. New structures appear only in unvisited chunks. Notes: [Release Notes 2.0.7.0-beta-d](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).

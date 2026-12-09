@@ -33,6 +33,8 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Beta 2.0.6.3 plus unreleased changes | 2026-12-08 | 15 (3 seeds × 5) | 44.59 | 38.47 | 0.863 | 44.70 | 3.77 GB | Passed (margin 0.013) | Faction shrine sites, their higher frequency and the floating Seeker Observatory since the last benchmark. Structure-start time rose from about 0.10 to 1.25 s per run. [Details](#beta-2063-plus-unreleased-changes) |
 | Beta 2.0.6.3 plus worldgen optimization | 2026-12-08 | 15 (3 seeds × 5) | 43.69 | 45.74 | 1.047 | 37.91 | 3.78 GB | Passed | Shrine sites test leylines before sampling terrain; cave noise stops after its coarse octaves where no cave can open; grid columns of the land surface are shared between chunks. Terrain is bit-identical. Every seed at or above 0.99×. [Details](#beta-2063-worldgen-optimization) |
 | Beta 2.0.6.3 plus Castle in the Sky | 2026-12-08 | 9 (3 seeds × 3) | 41.54 | 43.89 | 1.057 | 40.49 | 3.82 GB | Passed | Build limit raised to Y 511 (terrain unchanged), Seeker Observatory higher and rarer, Castle in the Sky as 32 × 32 tiles (`agartha:tiled_site`) offered every even chunk. Stage times match the optimization run within noise. [Details](#beta-2063-plus-castle-in-the-sky) |
+| Beta 2.0.7.0 plus Jungle Temple (quick test) | 2026-12-08 | 6 (3 seeds × 2) | 43.52 | 43.82 | 1.007 | 39.85 | 3.83 GB | Passed | Build limit raised to Y 767, rebuilt Castle in the Sky, Jungle Temple. [Details](#beta-2070-plus-jungle-temple-build-limit-y-767) |
+| Beta 2.0.7.1-beta-s | 2026-12-09 | 18 (3 seeds × 6) | 46.18 | 45.91 | 0.994 | 38.66 | 3.82 GB | Passed | Magma and blue ice veins, rare sugar cane springs, fewer volcano cones (cell 352 → 512), Jungle Temple terrain skirt, plus non-worldgen changes (Spirit Skiff, HUD, six saved spells). [Details](#beta-2071-beta-s) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -290,3 +292,15 @@ The two-pass run `benchmark_20261208T203000Z_64213` measured the working tree on
 | `37015` | 43.82 | 41.75 | 1.050× |
 
 The pooled throughput ratio was **1.007**, down from 1.057 at Y 511: the taller world samples biomes for more sections above the terrain. The highest Agartha stage p95 was **12.88 ms**. Median heap peak was 3.83 GB. The Jungle Temple's site check adds no measurable structure-start time.
+
+### Beta 2.0.7.1-beta-s
+
+The six-pass run `benchmark_20261209T112423Z_117160` measured the working tree on `87899bfb` before the 2.0.7.1 release commit. All 36 runs completed with zero warmup or measured chunk failures. [Local benchmark report](../../run/validation/benchmark_20261209T112423Z_117160/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 41.43 | 42.32 | 0.979× |
+| `24680` | 51.29 | 49.49 | 1.036× |
+| `37015` | 45.91 | 45.08 | 1.018× |
+
+The pooled throughput ratio was **0.994** (the preflight sample measured 0.975). The highest Agartha stage p95 was noise at **13.33 ms** (median across runs 11.79 ms); features peaked at 9.28 ms. Median heap peak was 3.82 GB. The new magma and blue ice veins and sugar cane springs, and the Jungle Temple skirt, add no measurable cost against the 2.0.7.0 two-pass run (1.007).

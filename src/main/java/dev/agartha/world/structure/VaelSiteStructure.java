@@ -232,8 +232,53 @@ public final class VaelSiteStructure extends Structure {
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk,
                     new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ()));
-            if (grounded) foundation(level, box, chunkBox);
+            if (grounded) {
+                foundation(level, box, chunkBox);
+                skirt(level, box, chunkBox);
+            }
         }
+    }
+
+    /** How far out from a grounded site the ground is reshaped. */
+    static final int SKIRT = 8;
+
+    /** Levels the ground around a grounded site: a column {@code d} blocks out may stand at most
+     *  {@code d} above or below the site's base, so the ground next to the walls is within a block
+     *  of the floor and rises or falls one block per block from there. Higher ground is cut away
+     *  (and what grew on it), lower ground filled with dirt; both are turfed. Each column is shaped
+     *  by the chunk holding the nearest point of the site, so every column is done once and the
+     *  writes stay within a block of that chunk.
+     */
+    private static void skirt(WorldGenLevel level, BoundingBox box, BoundingBox chunkBox) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int base = box.minY();
+        for (int x = box.minX() - SKIRT; x <= box.maxX() + SKIRT; x++) {
+            for (int z = box.minZ() - SKIRT; z <= box.maxZ() + SKIRT; z++) {
+                int nx = Math.clamp(x, box.minX(), box.maxX()), nz = Math.clamp(z, box.minZ(), box.maxZ());
+                int d = Math.max(Math.abs(x - nx), Math.abs(z - nz));
+                if (d == 0 || nx < chunkBox.minX() || nx > chunkBox.maxX() || nz < chunkBox.minZ() || nz > chunkBox.maxZ()) continue;
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                int ground = top;
+                while (ground > base - FOUNDATION_DEPTH && !isGround(level.getBlockState(pos.set(x, ground, z)))) ground--;
+                if (!level.getFluidState(pos.set(x, ground + 1, z)).isEmpty()) continue; // leave water alone
+                int high = base + d, low = base - d;
+                if (ground > high) {
+                    for (int y = top; y > high; y--) {
+                        if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    level.setBlock(pos.set(x, high, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                } else if (ground < low) {
+                    for (int y = ground; y < low; y++) level.setBlock(pos.set(x, y, z), Blocks.DIRT.defaultBlockState(), 2);
+                    level.setBlock(pos.set(x, low, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    /** Solid terrain: not air, plants, leaves, logs or fluid. */
+    private static boolean isGround(BlockState state) {
+        return !state.isAir() && !state.canBeReplaced() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)
+                && state.getFluidState().isEmpty();
     }
 
     /** Fills the air, water and plants under a grounded site down to solid ground. */

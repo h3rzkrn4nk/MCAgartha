@@ -108,6 +108,16 @@ public final class VrilFocusItem extends Item {
                 || VrilGauntletItem.worn(player) != null;
     }
 
+    /** Whether a focus (or a Vril Gauntlet) is anywhere in the hotbar or the off hand, or a Gauntlet is
+     *  worn: what a lesson dream asks for instead of a focus in hand. */
+    public static boolean inHotbar(Player player) {
+        for (int i = 0; i < net.minecraft.world.entity.player.Inventory.getSelectionSize(); i++) {
+            net.minecraft.world.item.ItemStack stack = player.getInventory().getItem(i);
+            if (kindOf(stack) != null || stack.getItem() instanceof VrilGauntletItem) return true;
+        }
+        return hasFocus(player);
+    }
+
     /** Every focus kind that keeps its own saved spells (the Gauntlet has its loadout instead). */
     public static final java.util.List<Kind> SAVING = java.util.List.of(Kind.STAFF, Kind.ROD, Kind.MOONGLASS, Kind.BONE);
 

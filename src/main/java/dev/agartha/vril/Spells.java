@@ -204,8 +204,8 @@ public final class Spells {
         return cast(player, data.prepared(), focus);
     }
 
-    /** The Vril Gauntlet: casts loadout spell {@code slot} (0-based) with the Gauntlet worn in the
-     *  off hand or a Curios slot, whatever the main hand holds. Wears the Gauntlet like a cast wears a focus. */
+    /** The Vril Gauntlet: casts loadout spell {@code slot} (0-based) with the Gauntlet equipped in
+     *  either hand or a Curios slot. Wears the Gauntlet like a cast wears a focus. */
     public static boolean castGauntlet(ServerPlayer player, int slot) {
         if (slot < 0 || slot >= VrilBalance.GAUNTLET_LOADOUT) return false;
         dev.agartha.item.VrilGauntletItem.Worn gauntlet = dev.agartha.item.VrilGauntletItem.worn(player);
@@ -219,7 +219,7 @@ public final class Spells {
             return false;
         }
         if (!cast(player, ids, VrilFocusItem.Kind.GAUNTLET)) return false;
-        player.swing(net.minecraft.world.InteractionHand.OFF_HAND, true);
+        player.swing(gauntlet.hand() != null ? gauntlet.hand() : net.minecraft.world.InteractionHand.OFF_HAND, true);
         if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
             dev.agartha.item.VrilGauntletItem.wear(player, gauntlet, VrilBalance.STAFF_CAST_WEAR);
         return true;
@@ -248,10 +248,11 @@ public final class Spells {
                 : player.getOffhandItem().is(AgarthaMagic.VRIL_FOCUS) ? net.minecraft.world.InteractionHand.OFF_HAND : null;
         // A lesson dream lends its spells to quick cast, focus or none.
         boolean lesson = hand == null && dev.agartha.boss.DreamLessons.castsWithoutFocus(player);
-        // No focus in hand but a Vril Gauntlet worn: quick cast 1-3 cast the Gauntlet's loadout.
-        if (hand == null && !lesson && slot < VrilBalance.GAUNTLET_LOADOUT
+        // No focus in either hand but a Vril Gauntlet equipped (a hand or Curios): the first three
+        // quick-cast keys (saved spells 2-4) cast its loadout.
+        if (hand == null && !lesson && slot >= 1 && slot - 1 < VrilBalance.GAUNTLET_LOADOUT
                 && dev.agartha.item.VrilGauntletItem.worn(player) != null) {
-            return castGauntlet(player, slot);
+            return castGauntlet(player, slot - 1);
         }
         if (hand == null && !lesson) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.needs_focus"));
@@ -723,9 +724,15 @@ public final class Spells {
      * to seal first; without room and without a valid {@code quiet}, nothing happens.
      */
     public static boolean awaken(ServerPlayer player, VrilPath path, VrilPath quiet) {
+        return awaken(player, path, quiet, false);
+    }
+
+    /** As {@link #awaken(ServerPlayer, VrilPath, VrilPath)}; at the Debug Wayshrine ({@code debug})
+     *  the Seeker needs no leyline nodes. */
+    public static boolean awaken(ServerPlayer player, VrilPath path, VrilPath quiet, boolean debug) {
         VrilData data = data(player);
         if (path == VrilPath.NONE || data.awakened(path)) return false;
-        if (path == VrilPath.SEEKER && !seekerReady(player, data)) {
+        if (path == VrilPath.SEEKER && !debug && !seekerReady(player, data)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.path.seeker_nodes",
                     VrilBalance.SEEKER_NODES, data.visitedNodeCount()));
             return false;

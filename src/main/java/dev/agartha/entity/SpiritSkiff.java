@@ -34,13 +34,17 @@ import org.jspecify.annotations.Nullable;
  * the wisp and drops nothing.
  */
 public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
-    /** Extra pull the wisp adds each tick on water while the rower presses forward (a boat adds 0.04). */
-    public static final float WISP_PULL = 0.02F;
+    /** Extra pull the wisp adds each tick on water while the rower presses forward (a boat adds 0.04,
+     *  so the Skiff tops out near 15 blocks a second against a boat's 8). */
+    public static final float WISP_PULL = 0.035F;
+    /** Extra pull backwards (a boat adds 0.005 in reverse, about 1 block a second; the Skiff about 4). */
+    public static final float WISP_PULL_BACK = 0.015F;
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("misc.idle");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID owner;
     private boolean forward;
+    private boolean backward;
 
     public SpiritSkiff(EntityType<? extends SpiritSkiff> type, Level level) {
         super(type, level, () -> AgarthaEntities.SPIRIT_SKIFF_ITEM.get());
@@ -63,30 +67,45 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     public void setInput(boolean left, boolean right, boolean up, boolean down) {
         super.setInput(left, right, up, down);
         forward = up && !down;
+        backward = down && !up;
     }
 
-    /** The rower's dive input, set by the client each tick: −1 dive (sprint key), +1 rise (jump), 0 hold. */
+    /** The rower's dive input, set by the client each tick: −1 dive (Agartha action key), +1 rise (jump), 0 hold. */
     public static int clientDiveInput;
     /** Whether this client is steering the Skiff under water (Deep skiff). */
     private boolean diving;
     /** Inside the boat's own tick, where a boat under water throws its riders off. */
     private boolean boatTick;
+    /** Block light of the bubble's glow: it lights the riders and the water around them. */
+    public static final int BUBBLE_LIGHT = 12;
+    /** The waterlogged light block the bubble keeps at its riders' seat (server side; saved). */
+    private net.minecraft.core.@Nullable BlockPos lightPos;
 
     @Override
     public void tick() {
         // The rower's client moves the Skiff; the wisp's pull is part of that motion.
-        if (level().isClientSide() && isLocalInstanceAuthoritative() && forward && isVehicle() && isInWater()) {
+        if (level().isClientSide() && isLocalInstanceAuthoritative() && (forward || backward) && isVehicle() && isInWater()) {
+            float pull = forward ? WISP_PULL : -WISP_PULL_BACK;
             setDeltaMovement(getDeltaMovement().add(
-                    Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * WISP_PULL, 0.0, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * WISP_PULL));
+                    Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * pull, 0.0, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * pull));
         }
+        // An empty Skiff under water hovers where it is (a boat would sink), so a thrown-off rider can swim back in.
+        // Read the water directly: right after loading, the entity's own under-water flag isn't set yet.
+        boolean hover = !isVehicle() && hullSubmerged() && isLocalInstanceAuthoritative();
+        double hoverY = getY();
         boatTick = true;
         try {
             super.tick();
         } finally {
             boatTick = false;
         }
+        if (hover && !isRemoved() && !isVehicle() && hullSubmerged()) {
+            setPos(getX(), hoverY, getZ());
+            setDeltaMovement(getDeltaMovement().multiply(0.8, 0.0, 0.8));
+        }
         if (level().isClientSide() && isLocalInstanceAuthoritative() && isVehicle()) dive();
         if (level() instanceof ServerLevel server && isUnderWater() && isVehicle()) underwater(server);
+        if (level() instanceof ServerLevel && !isRemoved()) bubbleLight();
         if (level() instanceof ServerLevel server && tickCount % 40 == 0 && isSuperseded(server)) {
             dismiss(server);
             return;
@@ -97,7 +116,8 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
         }
     }
 
-    /** Deep skiff (Wayfarer 2): the rower's client steers it down and up under water. Diving needs
+    /** Deep skiff (Wayfarer 2): the rower's client steers it down (Agartha action key) and up (jump)
+     *  under water. Diving needs
      *  3 blocks of water below and Vril; out of Vril, it floats back up on its own. */
     private void dive() {
         if (!(getControllingPassenger() instanceof Player rower)) return;
@@ -106,7 +126,10 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
                 && (data.vril() > 0F || rower.getAbilities().instabuild);
         int input = clientDiveInput;
         if (!diving) {
-            if (input < 0 && able && isInWater() && !isInLava() && waterBelow() >= dev.agartha.vril.VrilBalance.SKIFF_DIVE_MIN_DEPTH) {
+            // Already under water (the world was reloaded, or the rower climbed back in after one):
+            // the dive carries on; the flag lives only on this client and isn't saved.
+            if (isUnderWater() || input < 0 && able && isInWater() && !isInLava()
+                    && waterBelow() >= dev.agartha.vril.VrilBalance.SKIFF_DIVE_MIN_DEPTH) {
                 diving = true;
             } else return;
         }
@@ -114,19 +137,79 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
             diving = false;
             return;
         }
-        double vy = !able ? 0.06 : input < 0 ? -0.06 : input > 0 ? 0.08 : 0.0;
+        // The boat's own float keeps lifting it (up to ~0.035 a tick at the surface, ~0.005 below),
+        // which a gentle push never beat: the Skiff bobbed and never went under. While diving it
+        // carries no vertical speed of its own; the dive sets the climb or sink outright.
+        double vy = !able ? 0.15 : input < 0 ? -0.35 : input > 0 ? 0.30 : -0.005;
         if (vy > 0 && !isUnderWater()) {
             diving = false; // surfaced
             return;
         }
-        double speed = forward ? 0.12 * dev.agartha.vril.VrilBalance.SKIFF_DIVE_SPEED : 0.0;
+        net.minecraft.world.phys.Vec3 motion = getDeltaMovement();
+        setDeltaMovement(motion.x, 0.0, motion.z);
+        double speed = 0.12 * dev.agartha.vril.VrilBalance.SKIFF_DIVE_SPEED * (forward ? 1.0 : backward ? -0.5 : 0.0);
         net.minecraft.world.phys.Vec3 push = new net.minecraft.world.phys.Vec3(
-                Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * speed, vy + 0.03, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * speed);
+                Mth.sin(-getYRot() * Mth.DEG_TO_RAD) * speed, vy, Mth.cos(getYRot() * Mth.DEG_TO_RAD) * speed);
         move(net.minecraft.world.entity.MoverType.SELF, push);
         if (random.nextInt(3) == 0) {
             level().addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE, getRandomX(1.0), getY() + 1.2,
                     getRandomZ(1.0), 0, 0.05, 0);
         }
+    }
+
+    /** The bubble's real light: while the hull is under water, an invisible waterlogged light block
+     *  sits in the still water at the riders' seat (or the hull's own block), moving with the Skiff.
+     *  It turns back into water when the Skiff surfaces, moves on, or is removed. The new light goes
+     *  in before the old one goes out, so moving doesn't flicker. */
+    private void bubbleLight() {
+        net.minecraft.core.BlockPos at = hullSubmerged() ? lightSpot() : null;
+        if (at != null && at.equals(lightPos)) return;
+        net.minecraft.core.BlockPos old = lightPos;
+        lightPos = null;
+        if (at != null) {
+            level().setBlock(at, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, BUBBLE_LIGHT)
+                    .setValue(net.minecraft.world.level.block.LightBlock.WATERLOGGED, true), 3);
+            lightPos = at.immutable();
+        }
+        if (old != null) restoreWater(old);
+    }
+
+    /** The seat's block, else the hull's: still water (a source block) or the light already there. */
+    private net.minecraft.core.@Nullable BlockPos lightSpot() {
+        net.minecraft.core.BlockPos seat = net.minecraft.core.BlockPos.containing(getX(), getY() + 1.0, getZ());
+        for (net.minecraft.core.BlockPos spot : new net.minecraft.core.BlockPos[]{seat, blockPosition()}) {
+            if (spot.equals(lightPos)) return spot;
+            var state = level().getBlockState(spot);
+            if (state.is(net.minecraft.world.level.block.Blocks.WATER) && state.getFluidState().isSource()) return spot;
+        }
+        return null;
+    }
+
+    /** Turns this Skiff's light block back into still water. */
+    private void restoreWater(net.minecraft.core.BlockPos pos) {
+        var state = level().getBlockState(pos);
+        if (state.is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+            level().setBlock(pos, state.getValue(net.minecraft.world.level.block.LightBlock.WATERLOGGED)
+                    ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                    : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+    }
+
+    /** Destroyed, dismissed or broken: the light goes with it. Unloading keeps it (its position is saved). */
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        if (!level().isClientSide() && reason.shouldDestroy() && lightPos != null) {
+            restoreWater(lightPos);
+            lightPos = null;
+        }
+        super.onRemoval(reason);
+    }
+
+    /** Whether water stands above the Skiff's hull, read from the blocks rather than the entity's flags. */
+    private boolean hullSubmerged() {
+        return level().getFluidState(net.minecraft.core.BlockPos.containing(getX(), getY() + getBbHeight() + 0.1, getZ()))
+                .is(net.minecraft.tags.FluidTags.WATER);
     }
 
     /** Blocks of water straight below the Skiff. */
@@ -141,8 +224,16 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     }
 
     /** Server side of a dive: its riders breathe in the Skiff's air bubble, and the bound player
-     *  pays 0.5 Vril a second. */
+     *  pays {@link dev.agartha.vril.VrilBalance#SKIFF_DIVE_VRIL_PER_SECOND} Vril a second. When the
+     *  bound player runs out of Vril (or loses Deep skiff, or is gone), the bubble bursts and the
+     *  riders are thrown off where they are. */
     private void underwater(ServerLevel server) {
+        if (!ownerCanDive(server)) {
+            ejectPassengers();
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, getX(), getY() + 1.0, getZ(),
+                    30, 0.9, 0.7, 0.9, 0.05);
+            return;
+        }
         for (var e : getPassengers()) e.setAirSupply(e.getMaxAirSupply());
         if (tickCount % 20 != 0 || owner == null) return;
         Player player = server.getServer().getPlayerList().getPlayer(owner);
@@ -155,17 +246,44 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
                 4, 0.8, 0.6, 0.8, 0.02);
     }
 
-    /** A diving Skiff keeps its riders (a boat under water would throw them off). */
+    /** Whether the bound player is online, has Deep skiff (Wayfarer 2) and Vril left (or is in creative). */
+    private boolean ownerCanDive(ServerLevel server) {
+        if (owner == null) return false;
+        Player player = server.getServer().getPlayerList().getPlayer(owner);
+        if (player == null) return false;
+        dev.agartha.vril.VrilData data = dev.agartha.vril.Spells.data(player);
+        return (data.vril() > 0F || player.getAbilities().instabuild)
+                && data.activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2;
+    }
+
+    /** A diving Skiff keeps its riders (a boat under water would throw them off) while its owner can dive. */
     @Override
     public void ejectPassengers() {
-        if (boatTick && isUnderWater() && !isRemoved() && owner != null && level() instanceof ServerLevel server) {
-            Player player = server.getServer().getPlayerList().getPlayer(owner);
-            if (player != null && (dev.agartha.vril.Spells.data(player).vril() > 0F || player.getAbilities().instabuild)
-                    && dev.agartha.vril.Spells.data(player).activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2) {
-                return;
-            }
-        }
+        if (boatTick && isUnderWater() && !isRemoved() && level() instanceof ServerLevel server && ownerCanDive(server)) return;
         super.ejectPassengers();
+    }
+
+    /** A boat under water for 3 seconds refuses riders; a Skiff takes them back under water. */
+    @Override
+    public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand,
+            net.minecraft.world.phys.Vec3 at) {
+        net.minecraft.world.InteractionResult result = super.interact(player, hand, at);
+        if (result != net.minecraft.world.InteractionResult.PASS || player.isSecondaryUseActive() || !isInWater()
+                || !canAddPassenger(player)) return result;
+        if (level().isClientSide()) return net.minecraft.world.InteractionResult.SUCCESS;
+        return player.startRiding(this) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS;
+    }
+
+    /** A boat takes no riders while its hull is under water; the Skiff does, so a diver can get back in. */
+    @Override
+    protected boolean canAddPassenger(net.minecraft.world.entity.Entity passenger) {
+        return getPassengers().size() < getMaxPassengers();
+    }
+
+    /** The wisp pulls the Skiff: no oars, so no rowing sound. */
+    @Override
+    protected net.minecraft.sounds.@Nullable SoundEvent getPaddleSound() {
+        return null;
     }
 
     /** Broken: the wisp flies off and nothing drops. The binding calls a new Skiff. */
@@ -194,6 +312,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
+        output.storeNullable("light_pos", net.minecraft.core.BlockPos.CODEC, lightPos);
     }
 
     @Override
@@ -201,6 +320,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
         super.readAdditionalSaveData(input);
         Optional<UUID> saved = input.read("owner", UUIDUtil.CODEC);
         owner = saved.orElse(null);
+        lightPos = input.read("light_pos", net.minecraft.core.BlockPos.CODEC).orElse(null);
     }
 
     // ---- GeckoLib ----

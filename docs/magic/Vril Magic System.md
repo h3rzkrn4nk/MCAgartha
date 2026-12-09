@@ -123,7 +123,7 @@ Passives work while their Path is active.
 | Tier | Keeper | Hollow | Wayfarer | Seeker |
 | --- | --- | --- | --- | --- |
 | 1 | **Hearthkeeper:** the Kindling costs 20 Vril | **Hunger:** kills restore Vril | **Light step:** a quarter less fall damage | **Line-sense:** crouch 2 s for a spark trail to the nearest living node |
-| 2 | **Shrinewarden:** you can rest again twice as soon | **Eyes of the Understory:** night vision in dim light | **Deep skiff:** the Spirit Skiff dives (sprint down, jump up), drawing Vril | **Lore-reader:** 1 attunement the first time you enter each Vael site |
+| 2 | **Shrinewarden:** you can rest again twice as soon | **Eyes of the Understory:** night vision in dim light | **Deep skiff:** the Spirit Skiff dives (hold the Agartha Action key, default V, to go down; jump to come up), drawing Vril | **Lore-reader:** 1 attunement the first time you enter each Vael site |
 | 4 | **Sun-touched:** 15% more damage to the Hollowed and corrupted | **Hollow tolerance:** casting short of Vril corrupts less | **Double jump**, for 2 Vril | **Gatewright:** Gate costs a quarter less |
 | 5 | **Rekindling:** the ritual, and shrines you wake first roll their limit twice | **The Embrace:** the Hollowed leave you alone unless struck; corruption's Hollow bonuses go one stage further | **Leyline stride:** 20% faster on a leyline, where the Steed costs nothing | **True cartography:** Line-sense reaches 2,048 blocks and tells the shrine's state |
 
@@ -184,7 +184,7 @@ You cast through a focus. The glyph wheel opens only with one to hand.
 | **Moonglass Staff** | Spiritwood Staff, Moonglass and a Vril crystal at a smithing table | 3 | Starts rituals; Beams reach 4 blocks farther. Durability 500 |
 | **Vril Rod** | Vril crystal, stick, Spiritwood planks | 1 | One-handed; Beams last 2 s. No rituals. Durability 150 |
 | **Hollowbone Focus** | A Vril Rod and two Hollowbone Shards | 2 | Using both adds 0.5% corruption a cast. Beams last 2 s. No rituals. Durability 200 |
-| **Vril Gauntlet** | Vael ingots, Vril crystals and a Sunshard | 1 | Worn in the off hand, or a **Curios** hands slot if Curios API is installed. Holds three spells at 10% extra cost. No Beams, Runes or rituals. Durability 800 |
+| **Vril Gauntlet** | Vael ingots, Vril crystals and a Sunshard | 1 | Held in either hand, or a **Curios** hands slot if Curios API is installed. Holds three spells at 10% extra cost. No Beams, Runes or rituals. Durability 800 |
 
 **Repair:** Spiritwood Staff, Vril Rod and Gauntlet with Vril crystal; Moonglass Staff with Moonglass; Hollowbone Focus with Hollowbone Shards.
 
@@ -195,7 +195,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 - **Hold `C`**, hover glyphs and release, or **tap `C`** to keep the wheel open (left-click adds, right-click undoes, Enter confirms). Each active Path has its own ring.
 - **With a focus in your main hand**, right click casts the spell bound on the wheel and left click casts saved spell 1. Left click doesn't attack or break blocks while you hold one.
 - **Saved spells:** inscribe up to five at a lit shrine. Each kind of focus keeps its own five, for each pair of active Paths. Bind them with `1`–`5` in the wheel, or set *Quick Cast* keys in Controls to cast them at once.
-- **Gauntlet:** with no focus in either hand, *Quick Cast 1–3* cast its three spells.
+- **Gauntlet:** with no focus in either hand, *Quick Cast 1–3* cast its three spells, and the HUD beside the hotbar shows them.
 - **Cooldowns:** a recast of the same Effect waits; other Effects don't.
 - **Cost** is the Form's plus the Effect's, times each Modifier's factor.
 - **Wear:** a cast takes 1 durability, a ritual 5.
@@ -413,7 +413,7 @@ Under `/agartha vril`; they need operator permission and act on you.
 
 `/agartha boss guardian start lesson_hollow|lesson_hollow_step|lesson_keeper|lesson_wayfarer|lesson_seeker` starts a lesson dream.
 
-The creative menu also has a **Debug Wayshrine** (never runs out or goes dark, and its lessons draw from every glyph you don't know yet, whatever its usual source, Path, tier or standing) and a Relic Tablet for each glyph no shrine teaches.
+The creative menu also has a **Debug Wayshrine** (always lit, no Kindling needed; awakens any Path, the Seeker without leyline nodes; never runs out or goes dark, and its lessons draw from every glyph you don't know yet, whatever its usual source, Path, tier or standing) and a Relic Tablet for each glyph no shrine teaches.
 
 ## For developers
 

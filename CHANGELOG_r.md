@@ -18,6 +18,37 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.7.1-beta-s] - 2026-12-09
+
+**Beta snapshot, the first public build since `1.1.0.1-alpha-prs`**, built from GitHub development build `2.0.7.0-beta-d` plus fixes. Back up worlds before opening them; new terrain and structures appear only in unvisited chunks. Notes: [Release Notes 2.0.7.1-beta-s](docs/releases/Release%20Notes%202.0.7.1-beta-s.md).
+
+### Added
+
+- Magic: 68 glyphs (7 Forms, 49 Effects, 12 Modifiers), a fourth Path (the Seeker), five tiers, spell levels 1–10, Mastery, passive Vril, Path passives, faction standing and corruption up to 100% with burn-out.
+- Shrines for every Path (Hollow Altar, Waystone, Star Lens) and eleven rituals; Hollowed shrine ruins, Wayfarer camps and Seeker camps to find them at.
+- Focuses (Vril Rod, Moonglass Staff, Hollowbone Focus) and the Vril Gauntlet, wearable in a Curios hands slot with the optional Curios API.
+- Lesson dreams and deeds that teach glyphs; Vael Relic Tablets, Glyph Chisel, Glyph Fragments and Glyph Scrolls.
+- Structures: Seeker Observatory, Jungle Temple (by BlockyNights) and Castle in the Sky (by theio25).
+- Items: Moonglass, Sunshard, Rimeshard, lanterns, brews, Vril foods, Hollowbone Charm and Deepwheat Bale.
+- Agartha cobble crafts a furnace, a brewing stand and stone tools, like cobblestone.
+- Magma block veins in volcanic biomes, blue ice veins in icy biomes, and rare sugar cane springs in warm and temperate land biomes.
+- An Agartha Action key (default V); a Spirit Skiff dives while it is held (Wayfarer tier 2), with an air bubble around its riders, for 2 Vril a second.
+- Effect timers: a spell's effect shows its time left above that spell beside the hotbar, cooldowns show on the spell icons, and other status-effect icons show their time left.
+- Six saved spells per focus: left click casts spell 1, the five quick-cast keys cast 2-6. Lesson dreams need a focus in the hotbar.
+
+### Changed
+
+- Agartha's build limit is Y 767 (was 383); terrain is unchanged.
+- Flatter land; smaller Ominous Woods, Sunscorch Scrub and Hot Springs; larger Verdant Canopy and Plains.
+- Guardian: 745 health, changed trials, and a Path-dependent dream; tier 4 needs its defeat.
+- Vael Wayshrine sites are more common, and the shrine sites were rebuilt and no longer generate buried.
+- The Spirit Skiff is faster and makes no rowing sound.
+- About half as many volcanoes.
+
+### Fixed
+
+- Lanternfruit Great Tree leaves and the Spiritwood and Dreambloom grove leaves count as leaves.
+
 ## [1.1.0.1-alpha-prs] - 2026-12-07
 
 **Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: [Release Notes 1.1.0.1-alpha-prs](docs/releases/Release%20Notes%201.1.0.1-alpha-prs.md).

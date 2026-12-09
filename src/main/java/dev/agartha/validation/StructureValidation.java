@@ -187,8 +187,33 @@ final class StructureValidation {
                         if (level.getBlockState(new BlockPos(x, box.minY() - 1, z)).canBeReplaced()) gaps++;
                     }
                 }
-                sites.add(box.minX() + "," + box.minY() + "," + box.minZ() + " gaps=" + gaps);
+                // The ring just outside the walls: its ground should be within a block of the base.
+                int worst = 0, steep = 0;
+                for (int x = box.minX() - 1; x <= box.maxX() + 1; x++) {
+                    for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z++) {
+                        if (x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ()) continue;
+                        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                        while (y > box.minY() - 30) {
+                            var state = level.getBlockState(new BlockPos(x, y, z));
+                            if (!state.isAir() && !state.canBeReplaced() && !state.is(net.minecraft.tags.BlockTags.LEAVES)
+                                    && !state.is(net.minecraft.tags.BlockTags.LOGS) && state.getFluidState().isEmpty()) break;
+                            y--;
+                        }
+                        int diff = Math.abs(y - box.minY());
+                        worst = Math.max(worst, diff);
+                        if (diff > 1) {
+                            steep++;
+                            var at = new BlockPos(x, y + 1, z);
+                            problems.add("edge " + x + "," + z + ": ground " + y + " vs base " + box.minY() + ", above it "
+                                    + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(at).getBlock())
+                                    + ", ground " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(at.below()).getBlock()));
+                        }
+                    }
+                }
+                sites.add(box.minX() + "," + box.minY() + "," + box.minZ() + " gaps=" + gaps + " edge_worst=" + worst + " edge_steep=" + steep);
                 if (gaps > 0) problems.add(gaps + " columns float at " + box.minX() + "," + box.minZ());
+                if (steep > 0) problems.add(steep + " edge columns more than 1 block off the base at " + box.minX() + "," + box.minZ()
+                        + " (worst " + worst + ")");
             }
         }
         if (found == 0) problems.add("no site to check");

@@ -12,11 +12,11 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-**2.0.7.0-beta**, published as the GitHub development build **2.0.7.0-beta-d**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+**2.0.7.1-beta**, published on GitHub as the snapshot **2.0.7.1-beta-s**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
-Agartha is playable as a Beta development build (**2.0.7.0-beta-d**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
+Agartha is playable as a Beta snapshot (**2.0.7.1-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -37,8 +37,7 @@ Current implementation:
   Hollow, Wayfarer, Seeker) with five tiers, spell levels and Mastery, meditation, Vril crystals, relic tablets and corruption. Each Path has its own
   shrine (Wayshrine, Hollow Altar, Waystone, Star Lens) woken by a ritual, with seven more rituals, Path passives,
   faction standing, focuses including the Vril Gauntlet, and lesson dreams. See the
-  [2.0.6.2 release notes](docs/releases/Release%20Notes%202.0.6.2-beta-d.md) and the
-  [2.0.7.0 release notes](docs/releases/Release%20Notes%202.0.7.0-beta-d.md).
+  [2.0.7.1 release notes](docs/releases/Release%20Notes%202.0.7.1-beta-s.md), which cover everything since 1.1.0.1-alpha.
   How the magic works is described in the [Vril Magic System guide](docs/magic/Vril%20Magic%20System.md).
 - Structures (11 of 37 planned): Vael Wayshrine sites, Hollowed shrine ruins, Wayfarer and Seeker camps, Abandoned
   Vael Outposts, leyline node rings, Polar Maws, the dream arenas, and new in 2.0.7.0 the floating Seeker Observatory,
@@ -46,7 +45,7 @@ Current implementation:
   Most containers in the new structures are still empty, and the player needs a way to fly up to the floating ones.
 - Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
-  Wayfarer Path, the Spirit Skiff and the Vril Steed.
+  Wayfarer Path, the Spirit Skiff (which dives at Wayfarer tier 2: hold the Agartha Action key, `V`) and the Vril Steed.
 - [Guardian boss prototype](docs/releases/Guardian%20Prototype%20Notes.md) (Beta, being playtested): sleep-triggered after completing Ilsa's Quest slice.
   Air, Mirror, Fire and Water trials followed by the Guardian of the Threshold, which unlocks the fourth Path tier.
   Functional core mechanics with **placeholder arenas/assets**.
@@ -182,15 +181,15 @@ The benchmark history records full acceptance runs for releases and development 
 
 ### Benchmark snapshot
 
-Beta 2.0.7.0 generated a median of **43.82 chunks/s** across 6 Agartha runs, **100.7%** of the **43.52 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same two-pass suite, with the build limit at Y 767 and all current structures. All 12 runs completed without warmup or measured chunk failures.
+Beta 2.0.7.1 generated a median of **45.91 chunks/s** across 18 Agartha runs, **99.4%** of the **46.18 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same six-pass suite, with the build limit at Y 767 and all current structures. All 36 runs completed without warmup or measured chunk failures.
 
-| Seed (two runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
+| Seed (six runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 40.61 | 42.29 | 96.0% |
-| `24680` | 49.70 | 49.37 | 100.7% |
-| `37015` | 43.82 | 41.75 | 105.0% |
+| `12345` | 41.43 | 42.32 | 97.9% |
+| `24680` | 51.29 | 49.49 | 103.6% |
+| `37015` | 45.91 | 45.08 | 101.8% |
 
-Noise had the highest generation-stage p95 at **12.88 ms**, below the 20 ms limit. Median per-run chunk p95 was **39.85 ms** for Agartha and **45.48 ms** for vanilla. Median sampled heap peaks were **3.83 GB** and **3.12 GB**, respectively. The last five-pass suite, before the build limit rose, measured **104.7%**. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2070-plus-jungle-temple-build-limit-y-767)
+Noise had the highest generation-stage p95 at **13.33 ms**, below the 20 ms limit. Median per-run chunk p95 was **38.66 ms** for Agartha and **43.23 ms** for vanilla. Median sampled heap peaks were **3.82 GB** and **3.12 GB**, respectively. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2071-beta-s)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 

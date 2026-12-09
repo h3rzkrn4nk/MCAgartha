@@ -49,7 +49,8 @@
       "minecraft:ore_gravel",
       "minecraft:ore_coal_upper",
       "minecraft:ore_iron_upper",
-      "minecraft:ore_copper"
+      "minecraft:ore_copper",
+      "agartha:blue_ice_veins"
     ],
     [],
     [

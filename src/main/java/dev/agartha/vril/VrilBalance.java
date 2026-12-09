@@ -494,8 +494,8 @@ public final class VrilBalance {
     /** A block gets a random tick about every 1,365 game ticks at the default rate: ~17.6 a day. */
     public static final float CRYSTAL_REGROW_CHANCE = 1F / 17.6F;
     /** Spirit Skiff diving: Vril a second, speed under water, and the shallowest water it dives in. */
-    public static final float SKIFF_DIVE_VRIL_PER_SECOND = 0.5F;
-    public static final double SKIFF_DIVE_SPEED = 0.7;
+    public static final float SKIFF_DIVE_VRIL_PER_SECOND = 2.0F;
+    public static final double SKIFF_DIVE_SPEED = 1.4;
     public static final int SKIFF_DIVE_MIN_DEPTH = 3;
 
     /** The Vril a crystal regrows on a random tick, as a chance, by the field it stands in. */

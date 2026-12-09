@@ -29,6 +29,7 @@ public final class AgarthaEntityRenderers {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(AgarthaEntityRenderers::registerRenderers);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkiffBubbleRenderer::submit);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

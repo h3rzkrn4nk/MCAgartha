@@ -53,7 +53,7 @@ public final class SeedValidator {
         Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
     private static final Set<String> SIGNATURE_PATHS = Set.of(
-        "water", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
+        "water", "sugar_cane", "magma_block", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
         "amethyst_cluster", "amethyst_block",
         "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud",
         "obsidian", "crying_obsidian",

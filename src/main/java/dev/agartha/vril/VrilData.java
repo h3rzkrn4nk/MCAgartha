@@ -916,7 +916,7 @@ public final class VrilData implements ValueIOSerializable {
     // ---- Saved spells ----
 
     /** How many spells the glyph wheel can save (keys 1 to 5). */
-    public static final int SPELL_SLOTS = 5;
+    public static final int SPELL_SLOTS = 6;
 
     private static List<List<Identifier>> emptySlots() {
         List<List<Identifier>> list = new ArrayList<>(SPELL_SLOTS);
