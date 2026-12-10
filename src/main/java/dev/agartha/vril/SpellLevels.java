@@ -207,7 +207,7 @@ public final class SpellLevels {
     static final String WARD_REPEL_TAG = "agartha.ward_repel";
     static final String MENDING_ABSORB = "agartha.mending_absorb";
 
-    /** Shadowsight: how much of full Night Vision's brightness it gives at level 1; it rises evenly to
+    /** Shadowsight: how much of full Night Vision's brightness it gives at level 1; it rises quadratically to
      *  35% of full Night Vision at level 10. */
     public static final float SHADOWSIGHT_BASE_SIGHT = 0.06F;
     public static final float SHADOWSIGHT_MAX_SIGHT = 0.35F;
@@ -215,7 +215,8 @@ public final class SpellLevels {
     /** Shadowsight's night-vision strength (0..1) for spell {@code level}. */
     public static float shadowsightIntensity(int level) {
         int l = Math.clamp(level, 1, MAX_LEVEL);
-        return SHADOWSIGHT_BASE_SIGHT + (SHADOWSIGHT_MAX_SIGHT - SHADOWSIGHT_BASE_SIGHT) * (l - 1) / (MAX_LEVEL - 1);
+        float progress = (l - 1F) / (MAX_LEVEL - 1F);
+        return SHADOWSIGHT_BASE_SIGHT + (SHADOWSIGHT_MAX_SIGHT - SHADOWSIGHT_BASE_SIGHT) * progress * progress;
     }
 
     /** Shadowstep's length in ticks at {@code rank}, before Duration. */

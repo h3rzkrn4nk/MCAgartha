@@ -553,6 +553,8 @@ class MagicSystemTest {
         assertEquals(GlyphEffects.Nature.BENEFICIAL, GlyphEffects.nature("shadowsight", false));
         assertEquals(0.06F, SpellLevels.shadowsightIntensity(1), 1e-6, "only a little at level 1");
         assertEquals(0.35F, SpellLevels.shadowsightIntensity(10), 1e-6, "35 percent at level 10");
+        assertEquals(0.06F + 0.29F * 16F / 81F, SpellLevels.shadowsightIntensity(5), 1e-6);
+        assertTrue(SpellLevels.shadowsightIntensity(9) < 0.06F + 0.29F * 8F / 9F);
         for (int l = 2; l <= 10; l++) {
             assertTrue(SpellLevels.shadowsightIntensity(l) > SpellLevels.shadowsightIntensity(l - 1), "every level sees further");
         }
