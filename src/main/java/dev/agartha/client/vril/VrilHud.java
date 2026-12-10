@@ -135,7 +135,7 @@ final class VrilHud {
         // Use the same framed slot for the prepared spell, left click and every quick cast.
         // Fit five quick-cast slots into the space to the right of the hotbar at narrow GUI scales.
         int quickIcon = Math.min(SLOT, Math.max(12, (graphics.guiWidth() - quickX - 4) / 5));
-        int quickGap = Math.min(4, Math.max(0, (graphics.guiWidth() - quickX - 4 - quickIcon * 5) / 4));
+        int quickGap = Math.min(1, Math.max(0, (graphics.guiWidth() - quickX - 4 - quickIcon * 5) / 4));
         int quickStride = quickIcon + quickGap;
         List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
         int preparedX = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
