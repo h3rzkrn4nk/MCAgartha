@@ -127,6 +127,13 @@ public final class DreamLessons {
                 data.setSlot(focus, 1, preparedSpell);
                 data.setSlot(focus, 2, List.of(id("self"), id("glide")));
             }
+        } else if (lesson == HOLLOW_STEP) {
+            preparedSpell = List.of(id("self"), id("hollow_step"));
+            for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+                data.setSlot(focus, 0, List.of(id("self"), id("shadowsight")));
+                data.setSlot(focus, 1, preparedSpell);
+                data.setSlot(focus, 2, List.of(id("self"), id("shadowsight")));
+            }
         } else {
             preparedSpell = List.of(id(lesson.forms().getFirst()), id(lesson.effects().getLast()));
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {

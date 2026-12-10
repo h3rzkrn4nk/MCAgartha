@@ -18,6 +18,18 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.7.4-beta-s] - 2026-12-10
+
+Snapshot for Minecraft 1.21.1. [Full release notes](docs/releases/Release%20Notes%202.0.7.4-beta-s.md)
+
+- Hollow tier 2: Vampyrism removes 0.5 percentage points of corruption per creature kill, replacing passive Night Vision.
+- Active Hollow halves natural health regeneration in either Path slot.
+- Hollowbone Focus Bloodletting: Agartha Action (V), 5 hearts for 5 percentage points of corruption, 30-second cooldown, with sound and particle feedback.
+- Shadowsight scales from 6% brightness at level 1 to 35% at level 10; Hollow lessons have a 25% minimum. Cooldown exceeds effect duration by at least 5 seconds.
+- Dark Hollow lessons; Shadowsight on left click/saved slot 1 and Quick Cast 3 in the Hollow Step lesson.
+- Revised vanilla and shader midnight lighting, with Shadowsight integration. Smooth dusk/dawn transitions, corrected Hollow sleep and preserved lesson UI lighting.
+- Added focus, crafting and brewing recipes to the magic guide.
+
 ## [2.0.7.3-beta-s] - 2026-12-10
 
 Beta snapshot for Minecraft 1.21.1, covering changes since `1.1.0.2-alpha-prs`. [Full release notes](docs/releases/Release%20Notes%202.0.7.3-beta-s.md)

@@ -70,7 +70,22 @@ public final class AstralSkyRenderer extends DimensionSpecialEffects {
         float block = LightTexture.getBrightness(level.dimensionType(), pixelX) * blockLightRedFlicker;
         if (!lesson) block *= 0.8F;
         colors.set(block, block * ((block * 0.6F + 0.4F) * 0.6F + 0.4F), block * (block * block * 0.6F + 0.4F));
-        if (lesson) return;
+        if (lesson) {
+            // Remove the dimension's ambient floor; Shadowsight restores visibility explicitly.
+            float light = pixelX / 15F;
+            light = light / (4F - 3F * light);
+            colors.set(light, light, light);
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
+            if (sight != null) {
+                float strength = dev.agartha.vril.SpellLevels.shadowsightIntensity(sight.getAmplifier() + 1);
+                if (!sight.isInfiniteDuration()) strength *= Math.clamp((sight.getDuration() - partialTicks) / 30F, 0F, 1F);
+                colors.lerp(new Vector3f(1F, 1F, 1F), strength);
+            } else if (player != null && player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)) {
+                colors.set(1F, 1F, 1F);
+            }
+            return;
+        }
         Vector3f sky = new Vector3f(skyDarken, skyDarken, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
         colors.add(sky.mul(skyLight * 0.12F));
         colors.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F * 0.15F);

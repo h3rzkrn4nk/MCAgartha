@@ -15,11 +15,11 @@ import net.minecraft.world.level.LightLayer;
  * of the open sky, so caves and daytime are unchanged.
  */
 public final class ShaderNight {
-    /** Light multiplier at midnight is (1 - NIGHT_DIM)^2, about 0.25. */
-    private static final float NIGHT_DIM = 0.50F;
+    /** Near-black shader lighting at midnight: (1 - NIGHT_DIM)^2 = 0.0004. */
+    private static final float NIGHT_DIM = 0.98F;
     /** Darkness fog (Complementary: exp(-(d * 0.075 * f)^4)) reaches ~95% black here, as a
      *  fraction of the far terrain distance (Distant Horizons or vanilla render distance). */
-    private static final float BLACK_AT = 0.85F;
+    private static final float BLACK_AT = 0.45F;
     private static final ResourceLocation AGARTHA = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha");
     private static MethodHandle dhEnabled, dhDistance;
     private static boolean resolved;
@@ -27,7 +27,15 @@ public final class ShaderNight {
     private ShaderNight() {}
 
     public static float lightFactor() {
-        return NIGHT_DIM * nightUnderSky();
+        float dim = NIGHT_DIM * nightUnderSky();
+        var player = Minecraft.getInstance().player;
+        var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
+        if (sight != null) {
+            float strength = dev.agartha.vril.SpellLevels.shadowsightIntensity(sight.getAmplifier() + 1);
+            if (!sight.isInfiniteDuration()) strength *= Math.clamp(sight.getDuration() / 30F, 0F, 1F);
+            dim = Math.min(dim, 1F - (float) Math.sqrt(strength));
+        }
+        return dim;
     }
 
     public static float fogFactor() {
@@ -42,11 +50,11 @@ public final class ShaderNight {
         var level = minecraft.level;
         if (level == null || !level.dimension().location().equals(AGARTHA)) return 0.0F;
         var camera = minecraft.gameRenderer.getMainCamera();
-        // Sky light level the sun gives now: 15 at noon, lower as the sky darkens.
-        float skyLight = (15 - level.getSkyDarken()) / 15.0F;
-        float night = 1.0F - Math.clamp(skyLight, 0.0F, 1.0F);
+        // Reach full darkening by midnight rather than after the timeline's 19000 keyframe.
+        float night = dev.agartha.world.AgarthaTimeline.nightDarkness(level.getDayTime());
         if (night <= 0.0F) return 0.0F;
-        return night * level.getBrightness(LightLayer.SKY, camera.getBlockPosition()) / 15.0F;
+        float block = level.getBrightness(LightLayer.BLOCK, camera.getBlockPosition()) / 15F;
+        return night * (1F - block) * level.getBrightness(LightLayer.SKY, camera.getBlockPosition()) / 15.0F;
     }
 
     private static float farDistance() {

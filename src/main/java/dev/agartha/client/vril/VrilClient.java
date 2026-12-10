@@ -187,6 +187,14 @@ public final class VrilClient {
                 }
             }
         }
+        while (ACTION.consumeClick()) {
+            if (minecraft.screen == null && !player.isSpectator()
+                    && !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff)) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new dev.agartha.network.VrilActionPayload(
+                                dev.agartha.network.VrilActionPayload.BLOODLETTING, 0));
+            }
+        }
         while (JOURNAL.consumeClick()) {
             if (minecraft.screen == null) dev.agartha.client.quest.JournalScreen.open();
         }

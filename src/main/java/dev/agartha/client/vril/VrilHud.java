@@ -1,6 +1,7 @@
 package dev.agartha.client.vril;
 
 import dev.agartha.Agartha;
+import dev.agartha.client.gui.GuiTextures;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.item.VrilFocusItem;
@@ -376,14 +377,11 @@ final class VrilHud {
         drawOverlay(graphics, overlay, alpha);
     }
     private static void drawOverlay(GuiGraphics graphics, ResourceLocation overlay, int alpha) {
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         graphics.setColor(1F, 1F, 1F, alpha / 255F);
         try {
-            graphics.blit(overlay, 0, 0, 0, 0, graphics.guiWidth(), graphics.guiHeight(), 256, 256, 256, 256);
+            GuiTextures.blit(graphics, overlay, 0, 0, graphics.guiWidth(), graphics.guiHeight(), 256, 256);
         } finally {
             graphics.setColor(1F, 1F, 1F, 1F);
-            com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         }
     }
 }

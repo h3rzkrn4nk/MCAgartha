@@ -158,7 +158,7 @@ public final class GlyphEffects {
      *  lifted and kept off while it lasts; 10: hostile mobs nearby glow for a while. */
     private static void shadowsight(SpellCast cast, @Nullable LivingEntity caster, LivingEntity t, float strength) {
         boolean five = five(caster, "shadowsight");
-        int d = ticks(strength, cast) * (five ? 2 : 1);
+        int d = shadowsightDuration(cast, caster);
         // Its own effect, not Night Vision: the amplifier carries the spell level, and the client
         // brightens the dark only that much (a little at level 1, as much as Night Vision at 10).
         int level = Math.clamp(SpellLevels.level(caster, "shadowsight"), 1, SpellLevels.MAX_LEVEL);
@@ -221,6 +221,10 @@ public final class GlyphEffects {
     static boolean hollowed(LivingEntity e) {
         String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
         return path.contains("hollow") || path.contains("corrupt");
+    }
+
+    static int shadowsightDuration(SpellCast cast, @Nullable LivingEntity caster) {
+        return ticks(cast.magnitude(), cast) * (five(caster, "shadowsight") ? 2 : 1);
     }
 
     private static int ticks(float seconds, SpellCast cast) {

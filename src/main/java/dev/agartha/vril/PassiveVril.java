@@ -43,7 +43,11 @@ public final class PassiveVril {
         if (!(event.getEntity() instanceof net.minecraft.world.entity.Mob dead) || dead.level().isClientSide()) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) return;
         VrilData data = Spells.data(killer);
-        if (!data.active(VrilPath.HOLLOW) || data.vril() >= data.maxVril()) return;
+        if (!data.active(VrilPath.HOLLOW)) return;
+        // Vampyrism works even when Hunger cannot restore any more Vril.
+        if (data.activeTier(VrilPath.HOLLOW) >= 2) {
+            data.addCorruption(-VrilBalance.VAMPYRISM_KILL_CLEANSE);
+        }
         float gain = VrilBalance.hollowKillVril(dead.getMaxHealth());
         data.setVril(data.vril() + gain);
         if (dead.level() instanceof ServerLevel level) {

@@ -15,6 +15,17 @@ import org.junit.jupiter.api.Test;
 /** AgarthaTimeline rebuilds the day_dusk timeline (26.1 data, kept as the source of truth) in
  *  code, since 1.21.1 has no timelines. These checks hold its keyframes to the JSON. */
 class AgarthaTimelineTest {
+    @Test void nightDarknessHasSmoothSharedDuskAndDawn() {
+        assertEquals(0F, AgarthaTimeline.nightDarkness(10000));
+        assertEquals(.5F, AgarthaTimeline.nightDarkness(14000));
+        assertEquals(1F, AgarthaTimeline.nightDarkness(18000));
+        assertEquals(1F, AgarthaTimeline.nightDarkness(21000));
+        assertEquals(.5F, AgarthaTimeline.nightDarkness(22500));
+        assertEquals(0F, AgarthaTimeline.nightDarkness(24000));
+        assertEquals(AgarthaTimeline.nightDarkness(14000), AgarthaTimeline.nightDarkness(38000));
+        assertTrue(AgarthaTimeline.nightDarkness(10001) < .000001F);
+        assertTrue(AgarthaTimeline.nightDarkness(23999) < .000001F);
+    }
     private static final Path RESOURCES = Path.of(System.getProperty("agartha.resources"));
 
     private static JsonObject track(String name) throws IOException {

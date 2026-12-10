@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * client has already made (it owns its own movement).
  */
 public record VrilActionPayload(int action, int arg) implements CustomPacketPayload {
-    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2;
+    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3;
 
     public static final Type<VrilActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vril_action"));
@@ -37,8 +37,43 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
             case SET_GAUNTLET -> setGauntlet(player, payload.arg());
             case DOUBLE_JUMP -> doubleJump(player);
+            case BLOODLETTING -> bloodletting(player);
             default -> { }
         }
+    }
+
+    private static void bloodletting(ServerPlayer player) {
+        var focus = dev.agartha.registry.AgarthaVrilItems.BONE_FOCUS.get();
+        if (!player.getMainHandItem().is(focus) && !player.getOffhandItem().is(focus)) return;
+        if (!player.isAlive() || player.getHealth() <= VrilBalance.BLOODLETTING_HEALTH) return;
+        VrilData data = Spells.data(player);
+        var key = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "bloodletting");
+        long now = player.level().getGameTime();
+        if (data.corruption() <= 0 || data.cooldownUntil(key) > now) return;
+        player.setHealth(player.getHealth() - VrilBalance.BLOODLETTING_HEALTH);
+        data.addCorruption(-VrilBalance.BLOODLETTING_CLEANSE);
+        data.setCooldownUntil(key, now + VrilBalance.BLOODLETTING_COOLDOWN);
+        var level = (net.minecraft.server.level.ServerLevel) player.level();
+        // setHealth does not trigger vanilla's damage animation or personal hurt sound.
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket(player));
+        player.swing(player.getMainHandItem().is(focus)
+                ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND, true);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.PLAYER_HURT),
+                net.minecraft.sounds.SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 1F, 0.75F, level.random.nextLong()));
+        level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, true,
+                player.getX(), player.getEyeY() - 0.2, player.getZ(), 20, 0.35, 0.15, 0.35, 0.05);
+        level.sendParticles(player, Spells.particleFor("drain"), true,
+                player.getX(), player.getEyeY() - 0.2, player.getZ(), 30, 0.4, 0.2, 0.4, 0.03);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR,
+                player.getX(), player.getY() + 1, player.getZ(), 16, 0.35, 0.4, 0.35, 0.1);
+        level.sendParticles(Spells.particleFor("drain"),
+                player.getX(), player.getY() + 1, player.getZ(), 24, 0.45, 0.5, 0.45, 0.03);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_HURT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.75F);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.65F);
+        Spells.sync(player);
     }
 
     private static void setGauntlet(ServerPlayer player, int slot) {

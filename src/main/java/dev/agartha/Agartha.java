@@ -74,7 +74,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
-        NeoForge.EVENT_BUS.addListener(Agartha::onSleepFinished);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Agartha::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
         dev.agartha.effect.HealingWater.register();

@@ -78,7 +78,13 @@ public final class HollowSleep {
         // Not gated on isDay(): the deep-sleep tick can land just past the (light-based) dusk edge,
         // and a day-sleeper is only ever asleep by day, so the anyMatch below is the real guard.
         if (level.players().stream().anyMatch(p -> p.isSleeping() && daySleeper(p))) {
-            e.setTimeAddition(NIGHTFALL);
+            e.setTimeAddition(nextNightfall(level.getDayTime()));
         }
+    }
+
+    /** SleepFinishedTimeEvent expects an absolute time, never an offset within day zero. */
+    static long nextNightfall(long currentTime) {
+        long target = currentTime - Math.floorMod(currentTime, 24000L) + NIGHTFALL;
+        return target > currentTime ? target : target + 24000L;
     }
 }

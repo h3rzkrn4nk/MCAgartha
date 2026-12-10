@@ -10,6 +10,14 @@ package dev.agartha.world;
 public final class AgarthaTimeline {
     public static final int PERIOD_TICKS = 24_000;
 
+    /** Smooth dusk and dawn, with full darkness from midnight through the late night. */
+    public static float nightDarkness(long ticks) {
+        long time = Math.floorMod(ticks, PERIOD_TICKS);
+        float dusk = Math.clamp((time - 10000F) / 8000F, 0F, 1F);
+        float dawn = Math.clamp((24000F - time) / 3000F, 0F, 1F);
+        return dusk * dusk * (3F - 2F * dusk) * dawn * dawn * (3F - 2F * dawn);
+    }
+
     private static final int[] LIGHT_TICKS = {0, 10_000, 16_000, 19_000};
     /** gameplay/sky_light_level: the share of full sky light (15) the sun gives. */
     private static final float[] SKY_LIGHT_LEVEL = {1.0F, 1.0F, 0.2F, 0.0F};

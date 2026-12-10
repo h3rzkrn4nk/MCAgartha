@@ -1,8 +1,8 @@
-version=2.0.7.3-beta-s
+version=2.0.7.4-beta-s
 minecraft=1.21.1
 stage=beta
 channel=s
-jar=agartha-1.21.1-2.0.7.3-beta-s.jar
-jar_sha256=535dfe60d84c76e0974b25fb956116347bdf4c231367684977b788b816b956df
-private_commit=33a15be3e8618da16d151c5892ab812584fef60e
+jar=agartha-1.21.1-2.0.7.4-beta-s.jar
+jar_sha256=0715f2fb67026a651f0e255bdf7cb8a6f9791930e918099b52fb72890592a866
+private_commit=362934d1ae4814a7d11ee665cd9d5c2ac8663c0d
 private_branch=1.21.1-port

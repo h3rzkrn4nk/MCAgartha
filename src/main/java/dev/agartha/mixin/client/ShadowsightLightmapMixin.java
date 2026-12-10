@@ -31,6 +31,7 @@ public abstract class ShadowsightLightmapMixin {
         if (!sight.isInfiniteDuration()) {
             intensity *= Math.clamp((sight.getDuration() - partialTicks) / 30F, 0F, 1F);
         }
-        return Math.max(vanilla, intensity);
+        // Applied once to the finished lightmap instead, avoiding vanilla normalization.
+        return vanilla;
     }
 }

@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
+    "HollowRegenerationMixin",
     "ChunkMapProfilerMixin",
     "ChunkStepProfilerMixin",
     "ServerChunkCacheProfilerMixin",
@@ -21,6 +22,7 @@
     "LootTableTriggerMixin"
   ],
   "client": [
+    "client.IrisShadowsightMixin",
     "client.DebugScreenLightMixin",
     "client.FreeEyeMixin",
     "client.IrisCelestialUniformsMixin",
