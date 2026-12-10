@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 
 /**
- * The Hollow as primary Path turns the sleeper's day around: they sleep only while it is light,
+ * An active Hollow Path turns the sleeper's day around: they sleep only while it is light,
  * and a day's sleep carries the world on to nightfall. Dreams come on any sleep
  * ({@link dev.agartha.boss.DreamEncounterManager}), so theirs come by day. 1.21.1 has no
  * per-biome bed rule (every bed follows the sun), so there is nothing to leave alone.
@@ -33,7 +33,7 @@ public final class HollowSleep {
     }
 
     public static boolean daySleeper(Player player) {
-        return Spells.data(player).primary() == VrilPath.HOLLOW;
+        return Spells.data(player).active(VrilPath.HOLLOW);
     }
 
     private static void canStart(CanPlayerSleepEvent e) {
@@ -41,7 +41,7 @@ public final class HollowSleep {
         if (!daySleeper(p)) return;
         Level level = e.getLevel();
         Player.BedSleepingProblem problem = e.getProblem();
-        if (!level.isDay()) {
+        if (!daytime(level)) {
             // Night is the Hollow's waking time. Other problems (too far, obstructed) still speak first.
             if (problem == null) {
                 e.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
@@ -68,7 +68,16 @@ public final class HollowSleep {
             return;
         }
         // Awake at dusk: the reverse of the vanilla sleeper, who is woken by daylight.
-        e.setContinueSleeping(p.serverLevel().isDay());
+        e.setContinueSleeping(daytime(p.serverLevel()));
+    }
+
+    private static boolean daytime(Level level) {
+        return !level.dimensionType().hasFixedTime() && daytime(level.getDayTime());
+    }
+
+    /** Clock-based sleep eligibility must not depend on cached sky brightness or weather. */
+    static boolean daytime(long time) {
+        return Math.floorMod(time, 24000L) < 12000L;
     }
 
     private static void finished(SleepFinishedTimeEvent e) {

@@ -31,6 +31,10 @@ Snapshot update from **2.0.7.3-beta-s**, dated 10 December 2026.
 
 ## Guide
 
+- Daytime sleep requires an active Hollow Path in either slot. Quieted Hollow uses normal nighttime sleep.
+
+- Hollow sleep eligibility now follows the clock rather than cached sky brightness, so daytime and noon permit sleep regardless of weather or lighting updates.
+
 - Fixed crouch-right-clicking a dormant Star Lens with an empty main hand being skipped in 1.21.1, including when the off hand holds an item. The lens now turns for alignment.
 
 - Added focus recipes, magic crafting recipes and all five brewing recipes to the Vril Magic System guide, including how to obtain Mist Tea.
