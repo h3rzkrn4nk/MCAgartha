@@ -22,14 +22,27 @@ Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have
 
 ## [2.0.7.3-beta-s] - 2026-12-10
 
-Snapshot for Minecraft 1.21.1. This port moves from public `1.1.0.2-alpha-prs` to the Beta feature set; see [2.0.7.3 release notes](docs/releases/Release%20Notes%202.0.7.3-beta-s.md) and the [2.0.7.1 Beta overview](docs/releases/Release%20Notes%202.0.7.1-beta-s.md).
+Beta snapshot for Minecraft 1.21.1, covering changes since `1.1.0.2-alpha-prs`. [Full release notes](docs/releases/Release%20Notes%202.0.7.3-beta-s.md)
 
-- Includes four Paths, 68 glyphs, Path tiers, progression and mastery, corruption and standing, shrines and rituals, lesson dreams, focuses and the Vril Gauntlet, plus the Beta worldgen and Spirit Skiff additions.
-- Meditation raises lesson and Guardian dream chances; lesson dreams require an available focus, with operator overrides.
-- Wayfarer lesson: Glide is on left click and Quick Cast 3; Dash is prepared and on Quick Cast 2.
-- Fixed spell HUD vertical alignment, the third-person player skin while diving, wheel scaling, shrine terrain, ritual loading, crop/render layers and Curios compatibility.
-- Darkened midnight lighting; Waymarking now counts travelled distance and banks extra progress.
-- Three repetitions on each of three seeds: vanilla 35.07 chunks/s, Agartha 34.82 chunks/s (0.993 ratio), passed; the completed vanilla samples were reused and only Agartha was rerun.
+### HUD and sky
+
+- Spell slots share outlines, a baseline and tighter spacing. Input markers sit above duration timers, and standalone effects sit to the left of both mouse spell slots.
+- With no casting focus in hand, prepared and saved spell slots stay visible during cooldowns. Casting inputs hide until a focus is held, with exceptions for usable lesson and Gauntlet slots.
+- A red X marks spells that require an inactive or quieted Path.
+- The skybox horizon stays fixed as you jump, climb or fly. The Black Sun is drawn closer and appears larger in the sky and in Polar Maw views.
+
+### Gameplay and world
+
+- Brings the port to Beta with four Paths, 68 glyphs, four shrines, eleven rituals, lesson dreams, new focuses, six new structures and an Agartha build limit of Y 767.
+- Spirit Skiff riders stay seated when diving. The port also fixes five multi-item rituals, crop and transparent block rendering, the glyph-wheel background and optional Curios support.
+- In the Wayfarer lesson, Glide is on left click and Quick Cast 3. Dash is bound to right click and Quick Cast 2.
+- Recent meditation raises lesson and Guardian dream chances, and nights skipped by sleeping count toward meditation history. Lesson dreams require an available focus, with operator overrides.
+- Shrine sites are grounded more reliably in new chunks. Waymarking counts travel in Agartha and banks distance beyond the 1,000 blocks used by later rituals.
+- Midnight is darker, and glyph-wheel slots scale to avoid overlap.
+
+### Performance
+
+- The three-pass benchmark generated 34.82 Agartha chunks/s against 35.07 vanilla chunks/s (99.3%). Both gates passed using nine new Agartha samples and the existing vanilla samples.
 
 ## [2.0.7.1-beta-s] - 2026-12-09
 

@@ -18,6 +18,30 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [2.0.7.3-beta-s] - 2026-12-10
+
+Beta snapshot for Minecraft 1.21.1, covering changes since `1.1.0.2-alpha-prs`. [Full release notes](docs/releases/Release%20Notes%202.0.7.3-beta-s.md)
+
+### HUD and sky
+
+- Spell slots share outlines, a baseline and tighter spacing. Input markers sit above duration timers, and standalone effects sit to the left of both mouse spell slots.
+- With no casting focus in hand, prepared and saved spell slots stay visible during cooldowns. Casting inputs hide until a focus is held, with exceptions for usable lesson and Gauntlet slots.
+- A red X marks spells that require an inactive or quieted Path.
+- The skybox horizon stays fixed as you jump, climb or fly. The Black Sun is drawn closer and appears larger in the sky and in Polar Maw views.
+
+### Gameplay and world
+
+- Brings the port to Beta with four Paths, 68 glyphs, four shrines, eleven rituals, lesson dreams, new focuses, six new structures and an Agartha build limit of Y 767.
+- Spirit Skiff riders stay seated when diving. The port also fixes five multi-item rituals, crop and transparent block rendering, the glyph-wheel background and optional Curios support.
+- In the Wayfarer lesson, Glide is on left click and Quick Cast 3. Dash is bound to right click and Quick Cast 2.
+- Recent meditation raises lesson and Guardian dream chances, and nights skipped by sleeping count toward meditation history. Lesson dreams require an available focus, with operator overrides.
+- Shrine sites are grounded more reliably in new chunks. Waymarking counts travel in Agartha and banks distance beyond the 1,000 blocks used by later rituals.
+- Midnight is darker, and glyph-wheel slots scale to avoid overlap.
+
+### Performance
+
+- The three-pass benchmark generated 34.82 Agartha chunks/s against 35.07 vanilla chunks/s (99.3%). Both gates passed using nine new Agartha samples and the existing vanilla samples.
+
 ## [2.0.7.1-beta-s] - 2026-12-09
 
 **Beta snapshot, the first public build since `1.1.0.1-alpha-prs`**, built from GitHub development build `2.0.7.0-beta-d` plus fixes. Back up worlds before opening them; new terrain and structures appear only in unvisited chunks. Notes: [Release Notes 2.0.7.1-beta-s](docs/releases/Release%20Notes%202.0.7.1-beta-s.md).
