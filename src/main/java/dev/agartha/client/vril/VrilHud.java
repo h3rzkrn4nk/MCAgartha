@@ -166,7 +166,10 @@ final class VrilHud {
             int x = leftClick ? preparedX - quickIcon - 4 : quickX + (i - 1) * quickStride;
             int y = effectY;
             int stackTop = spellStackTop(y, quickIcon, quickCast.size(), true);
-            boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, y, quickIcon, true, false);
+            boolean lowVril = !player.getAbilities().instabuild
+                    && data.vril() + 1.0E-4F < SpellGrammar.cost(quickCast,
+                            dev.agartha.client.LeylineClearing.strength());
+            boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, y, quickIcon, true, lowVril);
             // The key label sits on top of the stack; an active effect's time takes that place and lifts it a line.
             // The active-effect timer already occupies the line immediately above the spell stack.
             // Keep the key label (and click marker) on its own line above that timer.
