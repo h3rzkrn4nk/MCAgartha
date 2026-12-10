@@ -51,16 +51,13 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static final int ISLAND_COUNT = 8;
     private static final int DOME_INDEX_COUNT = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS * 6;
     private static final float SKY_RADIUS = 512.0F;
-    private static final float SUN_DISTANCE = 480.0F;
+    private static final float SUN_DISTANCE = 360.0F;
     private static final float SUN_DISC_WIDTH = 154.0F;
     /** Fixed eastward tilt from overhead. Match SUN_TILT_DEGREES in seam_panoramas.py. */
     public static final float SUN_TILT_DEGREES = 18.0F;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
-    /** Minimum angle (radians) of the far shore's painted horizon below eye level, so the
-     *  seam stays behind near terrain even on the ground. */
-    private static final float SHORE_BASE_DIP = (float) Math.toRadians(1.5);
-    /** Largest downward shift of the shore dome, as a fraction of its radius. */
-    private static final float SHORE_MAX_DROP = 0.7F;
+    /** Fixed downward shift as a fraction of the dome radius to hide the shore seam. */
+    private static final float SHORE_DIP = (float) Math.tan(Math.toRadians(1.5));
     private static final Vector3f ZERO = new Vector3f();
     private static final Matrix4f IDENTITY = new Matrix4f();
     private static final Map<String, Identifier> TEXTURE_IDS = new HashMap<>();
@@ -107,7 +104,6 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private final Vector3f sunDirection = sunRotation.transform(new Vector3f(0.0F, 0.0F, 1.0F));
     private float cycleRed = 1, cycleGreen = 1, cycleBlue = 1;
     /** This frame's downward shift of the shore dome (blocks at sky scale). */
-    private float shoreDrop;
 
     public AgarthaSkyboxRenderer(State state) {
         this.state = state;
@@ -234,7 +230,6 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         float starryShoreAlpha = clampedStarAlpha * clampedStarAlpha * (3.0F - 2.0F * clampedStarAlpha);
         ensureBuffers();
         ensureIndexBuffer();
-        shoreDrop = shoreDrop(minecraft, camera);
 
         AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(
             minecraft.level,
@@ -485,8 +480,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         return writeTransform(red, green, blue, alpha);
     }
 
-    /** A dome transform for the far shore and its horizon haze, shifted down by this
-     *  frame's {@link #shoreDrop} so the painted horizon sits where real terrain ends. */
+    /** A fixed, camera-centred dome for the far shore and its horizon haze. */
     private GpuBufferSlice shoreTransform(
         Matrix4fc modelViewMatrix,
         float radius,
@@ -498,23 +492,10 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     ) {
         // Only directions matter for the sky, so shrink the lowered sphere to keep its far
         // side within the original radius (inside the far clip plane); the dip is unchanged.
-        float drop = shoreDrop / SKY_RADIUS;
-        float scaled = radius / (1.0F + drop);
-        transform.set(modelViewMatrix).translate(0.0F, -scaled * drop, 0.0F)
+        float scaled = radius / (1.0F + SHORE_DIP);
+        transform.set(modelViewMatrix).translate(0.0F, -scaled * SHORE_DIP, 0.0F)
             .rotateY(rotation).scale(scaled);
         return writeTransform(red, green, blue, alpha);
-    }
-
-    /** How far to lower the shore dome. Seen from altitude, rendered terrain ends below eye
-     *  level, at about atan(height above sea level / render distance). A camera-centred
-     *  dome keeps its painted horizon at eye level, so from high up the far shore floated
-     *  above the real terrain's edge. Lowering the dome by R*tan(dip) puts its horizon
-     *  ring at that same dip angle; a small base dip keeps the seam hidden on the ground. */
-    private static float shoreDrop(Minecraft minecraft, CameraRenderState camera) {
-        double altitude = Math.max(0.0, camera.pos.y - minecraft.level.getSeaLevel());
-        double horizon = Math.max(64.0, minecraft.options.getEffectiveRenderDistance() * 16.0);
-        double dip = SHORE_BASE_DIP + Math.atan(altitude / horizon);
-        return (float) Math.min(SKY_RADIUS * Math.tan(dip), SKY_RADIUS * SHORE_MAX_DROP);
     }
 
     private GpuBufferSlice sunTransform(

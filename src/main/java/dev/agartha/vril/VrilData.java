@@ -1285,7 +1285,9 @@ public final class VrilData implements ValueIOSerializable {
             d.slots.set(i, List.copyOf(slot));
         }
         int profileCount = buf.readVarInt();
-        if (profileCount > 32) throw new IllegalArgumentException("Too many spell-slot profiles: " + profileCount);
+        // Four focus kinds can each store six pairs, four single Paths and a pathless profile.
+        // The pathless staff uses the legacy slots array, so up to 43 entries can be sent.
+        if (profileCount > 43) throw new IllegalArgumentException("Too many spell-slot profiles: " + profileCount);
         for (int i = 0; i < profileCount; i++) {
             String key = buf.readUtf(128);
             List<List<Identifier>> profile = emptySlots();

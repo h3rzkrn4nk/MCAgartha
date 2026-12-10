@@ -3,13 +3,16 @@ package dev.agartha.client.vril;
 import dev.agartha.Agartha;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.crossing.AgarthaAttachments;
+import dev.agartha.item.VrilFocusItem;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.vril.Glyph;
 import dev.agartha.vril.SpellGrammar;
+import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilBalance;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilPath;
 import dev.agartha.vril.VrilRegistries;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +37,7 @@ final class VrilHud {
     private static final Identifier CORRUPTION_PROGRESS = sprite("hud/corruption_meter_progress");
     private static final Identifier READY_FRAME = sprite("spell_state/ready_frame");
     private static final Identifier NO_VRIL = sprite("spell_state/no_vril");
-    /** A red cross over each Effect while the Vril is burnt out. */
+    /** A red cross over the Effect of an unavailable spell. */
     private static final Identifier BURNT_OUT = sprite("spell_state/burnt_out");
     /** The screen-edge veil by stage: Touched, Marked, Hollowing and Hollowed. ({@code corruption_overlay_1}
      *  is too faint to read at any alpha.) */
@@ -139,36 +142,55 @@ final class VrilHud {
         int preparedX = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
         leftSpellEdge = preparedX;
         if (registry.isEmpty()) return;
-        List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
+        VrilFocusItem.Kind heldFocus = VrilFocusItem.held(player);
+        boolean holdingFocus = heldFocus != null;
+        if (lastFocusPlayer.get() != player) {
+            lastFocusPlayer = new WeakReference<>(player);
+            lastHeldFocus = VrilFocusItem.Kind.STAFF;
+        }
+        if (holdingFocus) lastHeldFocus = heldFocus;
+        long gameTime = minecraft.level.getGameTime();
+        var preparedIds = data.prepared();
+        boolean preparedCooling = preparedIds.size() >= 2
+                && data.cooldownUntil(preparedIds.get(1)) > gameTime;
+        List<Glyph> prepared = holdingFocus || preparedCooling ? resolveSpell(preparedIds, registry.get()) : List.of();
         if (prepared.size() >= 2) {
             boolean lowVril = !player.getAbilities().instabuild
                     && data.vril() + 1.0E-4F < SpellGrammar.cost(prepared,
                             dev.agartha.client.LeylineClearing.strength());
-            int inputBottom = drawSpellStack(graphics, data, data.prepared(), prepared, preparedX, effectY, SLOT, lowVril);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RIGHT_CLICK,
-                    preparedX + (SLOT - RIGHT_CLICK_WIDTH) / 2,
-                    inputBottom - RIGHT_CLICK_HEIGHT,
-                    RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
+            int inputBottom = drawSpellStack(graphics, data, preparedIds, prepared, preparedX, effectY, SLOT, lowVril);
+            if (holdingFocus) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RIGHT_CLICK,
+                        preparedX + (SLOT - RIGHT_CLICK_WIDTH) / 2,
+                        inputBottom - RIGHT_CLICK_HEIGHT,
+                        RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
+            }
         }
 
         // A focus in either hand shows its own saved spells; with none, an equipped Gauntlet (either
         // hand or Curios) shows its three spells, which the first three quick-cast keys then cast.
         // Saved spell 1 is cast by left click, shown just left of the prepared spell; 2-6 by quick-cast keys.
-        boolean gauntlet = dev.agartha.item.VrilFocusItem.held(player) == null
+        boolean lessonWithoutHeldFocus = !holdingFocus && VrilFocusItem.inHotbar(player)
+                && dev.agartha.client.dream.DreamClient.lessonGlyphs() != null;
+        boolean gauntlet = !holdingFocus && !lessonWithoutHeldFocus
                 && dev.agartha.item.VrilGauntletItem.worn(player) != null;
+        boolean showInputs = holdingFocus || lessonWithoutHeldFocus || gauntlet;
+        VrilFocusItem.Kind slotFocus = lessonWithoutHeldFocus ? VrilFocusItem.Kind.STAFF : lastHeldFocus;
         int shown = gauntlet ? VrilBalance.GAUNTLET_LOADOUT : VrilData.SPELL_SLOTS;
         for (int i = 0; i < shown; i++) {
-            // The held focus's own saved spells (a Spiritwood Staff's when none is held), or the Gauntlet's.
-            List<Identifier> ids = gauntlet ? data.gauntletSpell(i) : data.slot(dev.agartha.item.VrilFocusItem.slotKind(player), i);
+            List<Identifier> ids = gauntlet ? data.gauntletSpell(i) : data.slot(slotFocus, i);
+            if (ids.size() < 2) continue;
+            if (!showInputs && data.cooldownUntil(ids.get(1)) <= gameTime) continue;
             List<Glyph> quickCast = resolveSpell(ids, registry.get());
             if (quickCast.size() < 2) continue;
             boolean leftClick = !gauntlet && i == 0;
-            int x = leftClick ? preparedX - quickIcon - 4 : quickX + (i - 1) * quickStride;
+            int x = leftClick ? preparedX - quickIcon - 4 : quickX + (gauntlet ? i : i - 1) * quickStride;
             if (leftClick) leftSpellEdge = x;
             boolean lowVril = !player.getAbilities().instabuild
                     && data.vril() + 1.0E-4F < SpellGrammar.cost(quickCast,
                             dev.agartha.client.LeylineClearing.strength());
             int inputBottom = drawSpellStack(graphics, data, ids, quickCast, x, effectY, quickIcon, lowVril);
+            if (!showInputs) continue;
             // The quick-cast key's own name, clipped to the icon; nothing while it is unbound.
             net.minecraft.client.KeyMapping key = leftClick ? null : VrilClient.QUICK_CAST[gauntlet ? i : i - 1];
             if (key != null && !key.isUnbound()) {
@@ -220,6 +242,10 @@ final class VrilHud {
     /** Left edge reserved by renderPreparedSpell before the effect row is drawn. */
     private static int leftSpellEdge;
 
+    /** Keep showing the previous focus's cooldowns after it is put away. */
+    private static WeakReference<LocalPlayer> lastFocusPlayer = new WeakReference<>(null);
+    private static VrilFocusItem.Kind lastHeldFocus = VrilFocusItem.Kind.STAFF;
+
     private static List<Glyph> resolveSpell(List<Identifier> ids, Registry<Glyph> registry) {
         if (ids.size() < 2) return List.of();
         List<Glyph> spell = new ArrayList<>(ids.size());
@@ -254,8 +280,12 @@ final class VrilHud {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.icon(), effectX, drawnY, drawnSize, drawnSize);
         long remaining = data.cooldownUntil(ids.get(1)) - Minecraft.getInstance().level.getGameTime();
         int cooldown = SpellGrammar.cooldown(spell);
-        if (data.burntOut()) {
-            // The burn-out: nothing can be cast, so every Effect is crossed out.
+        var lessonGlyphs = dev.agartha.client.dream.DreamClient.lessonGlyphs();
+        boolean pathLocked = lessonGlyphs != null
+                ? ids.size() != 2 || !lessonGlyphs.contains(ids.get(0).getPath()) || !lessonGlyphs.contains(ids.get(1).getPath())
+                : spell.stream().anyMatch(glyph -> !Spells.usable(data, glyph));
+        boolean unavailable = pathLocked || data.burntOut() && !Minecraft.getInstance().player.getAbilities().instabuild;
+        if (unavailable) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BURNT_OUT, effectX, drawnY, drawnSize, drawnSize);
         } else if (remaining > 0 && cooldown > 0) {
             Identifier cooldownSprite = sprite("spell_state/cooldown_" + Math.clamp(
@@ -273,7 +303,7 @@ final class VrilHud {
             top = Math.min(top, modifierY);
         }
         var font = Minecraft.getInstance().font;
-        if (!data.burntOut() && remaining > 0 && cooldown > 0) {
+        if (!unavailable && remaining > 0 && cooldown > 0) {
             // The seconds left, on the Effect icon itself: whole seconds, a tenth under ten.
             float seconds = remaining / 20F;
             String text = seconds < 10F ? String.format(java.util.Locale.ROOT, "%.1f", seconds)

@@ -1,14 +1,32 @@
 # Agartha 2.0.7.3-beta-s for Minecraft 26.1.2
 
-Snapshot build for Minecraft 26.1.2. The source snapshot includes the current 26.1.2 branch work and the changes below.
+**Minecraft** 26.1.2 · **NeoForge** 26.1.2.129 · **Java** 25 · **GeckoLib** 5.5.2 for NeoForge · **Optional Curios API** 15.0.0+26.1.2
 
-## Fixed and changed
+This Beta snapshot covers changes since the public 2.0.7.1 Beta snapshot. [Previous release notes](https://github.com/h3rzkrn4nk/MCAgartha/blob/main/docs/releases/Release%20Notes%202.0.7.1-beta-s.md)
 
-- All spell slots now use one shared outline, icon scale and vertical anchor: prepared spell, left click and every quick cast. This fixes cramped quick-cast spacing at narrow GUI scales and aligns left-click and right-click markers to the same height, including with modifier stacks and active-effect timers. The key label or click marker now has its own line above the active-duration timer. Quickcast slots also show the unavailable marker when their spell cost exceeds the player’s current Vril.
-- Standalone active effects and their timers sit to the left of both mouse spell slots, with room for each timer. Mouse and keyboard indicators sit above any duration shown on their spell slot.
-- In the Wayfarer lesson, Glide is available on left click and Quick Cast 3; Dash is prepared and on Quick Cast 2. Lesson instructions and validation match.
-- Updated version metadata to `2.0.7.3-beta-s`.
+## Spell HUD and focuses
+
+- Prepared, left-click and quickcast slots use the same style of outline and sit on the same baseline. Quickcast slots are spaced more tightly and resize to fit smaller GUI widths.
+- The right-click indicator appears only while a casting focus is held in either hand. When you put a focus away, its prepared and quickcast slots remain visible until their cooldowns end. Their input markers disappear. Equipped Gauntlets and lessons that allow casting without a held focus still show their available slots. Mouse and keyboard indicators have a separate line above active spell duration. Standalone effects sit to the left of both mouse spell slots, with room for each timer. Cooldowns still appear on the Effect glyph.
+- A red X marks spells whose glyphs require an unavailable or quieted Path. The lesson spells you borrow remain available. Quickcast slots also indicate when a spell costs more Vril than you have.
+- The client now accepts all 43 supported saved spell profiles. Saved slots are selected by focus type and active Path combination.
+- Glyph-wheel slots scale with the wheel to avoid overlap at smaller sizes.
+
+## Dreams and progression
+
+- Recent meditation now raises the chance of both lesson and Guardian dreams. Meditation uses Overworld days, including nights skipped by sleeping. Older meditation histories are migrated approximately.
+- Lesson dreams require a focus in the hotbar or off hand, or a worn Vril Gauntlet. Operators can override the chance and conditions using `/agartha boss lesson chance off` and `/agartha boss lesson conditions off`.
+- In the Wayfarer lesson, Glide is on left click and Quick Cast 3. Dash is the prepared right-click spell and is also on Quick Cast 2. The lesson supports pathless debug sessions.
+- Hollow spells now gain 10%, 20% and 35% strength at Touched, Marked and Hollowing respectively.
+- Waymarking tracks horizontal distance travelled in Agartha, including riding. Large position jumps are excluded. The first Waymarking requires no travel. Later Waymarkings use 1,000 blocks each and bank the remainder.
+
+## World and lighting
+
+- Keeper, Hollow, Wayfarer and Seeker shrine sites are grounded more reliably. Terrain around leyline node Wayshrines slopes away from the shrine. These changes apply in newly generated chunks.
+- Midnight is darker with and without shaders. With a shader pack, night light is reduced to about a quarter of the pack's original level. Caves, dreams and the Darkness effect keep their lighting.
+
+- The skybox horizon stays fixed as you jump, climb or fly. The Black Sun is drawn closer and appears larger in the sky and in Polar Maw views.
 
 ## Benchmark
 
-Minecraft 26.1.2, three repetitions for each of seeds 12345, 24680 and 37015: vanilla generated 42.54 chunks/s and Agartha 39.67 chunks/s, a 0.932 ratio. The benchmark passed the 0.85 gate with no failing runs. Full results: [Benchmark History](https://github.com/h3rzkrn4nk/MCAgartha/blob/main/docs/testing/Benchmark%20History.md). Raw evidence: `run/validation/benchmark_20261210T132119Z_68099/summary.json`.
+The three-pass world-generation benchmark used seeds 12345, 24680 and 37015 on Minecraft 26.1.2. Agartha generated **39.67 chunks/s** against vanilla's **42.54 chunks/s**, or **93.2%** of vanilla throughput. The benchmark passed. [Benchmark history](https://github.com/h3rzkrn4nk/MCAgartha/blob/main/docs/testing/Benchmark%20History.md)
