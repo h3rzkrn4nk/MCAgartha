@@ -16,12 +16,11 @@ import net.minecraft.world.level.LightLayer;
  * of the open sky, so caves and daytime are unchanged.
  */
 public final class ShaderNight {
-    /** Light multiplier at midnight is (1 - NIGHT_DIM)^2, a quarter of the pack's light:
-     *  0.35 (0.42×) still looked like a moonlit overworld, 0.60 (0.16×) went black. */
-    private static final float NIGHT_DIM = 0.50F;
+    /** Near-black shader lighting at midnight: (1 - NIGHT_DIM)^2 = 0.0004. */
+    private static final float NIGHT_DIM = 0.98F;
     /** Darkness fog (Complementary: exp(-(d * 0.075 * f)^4)) reaches ~95% black here, as a
      *  fraction of the far terrain distance (Distant Horizons or vanilla render distance). */
-    private static final float BLACK_AT = 0.85F;
+    private static final float BLACK_AT = 0.45F;
     private static final Identifier AGARTHA = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha");
     private static MethodHandle dhEnabled, dhDistance;
     private static boolean resolved;
@@ -29,7 +28,16 @@ public final class ShaderNight {
     private ShaderNight() {}
 
     public static float lightFactor() {
-        return NIGHT_DIM * nightUnderSky();
+        float dim = NIGHT_DIM * nightUnderSky();
+        var player = Minecraft.getInstance().player;
+        var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
+        if (sight != null) {
+            float strength = dev.agartha.vril.SpellLevels.shadowsightIntensity(sight.getAmplifier() + 1);
+            if (!sight.isInfiniteDuration()) strength *= Math.clamp(sight.getDuration() / 30F, 0F, 1F);
+            // Night dimming must not erase the shader's Shadowsight contribution.
+            dim = Math.min(dim, 1F - (float) Math.sqrt(strength));
+        }
+        return dim;
     }
 
     public static float fogFactor() {
@@ -44,10 +52,11 @@ public final class ShaderNight {
         var level = minecraft.level;
         if (level == null || !level.dimension().identifier().equals(AGARTHA)) return 0.0F;
         var camera = minecraft.gameRenderer.getMainCamera();
-        float skyLight = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_LEVEL, 1.0F) / 15.0F;
-        float night = 1.0F - Math.clamp(skyLight, 0.0F, 1.0F);
+        float daylight = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, 1.0F);
+        float night = Math.clamp((1F - daylight) / 0.98F, 0F, 1F);
         if (night <= 0.0F) return 0.0F;
-        return night * level.getBrightness(LightLayer.SKY, camera.blockPosition()) / 15.0F;
+        float block = level.getBrightness(LightLayer.BLOCK, camera.blockPosition()) / 15F;
+        return night * (1F - block) * level.getBrightness(LightLayer.SKY, camera.blockPosition()) / 15.0F;
     }
 
     private static float farDistance() {

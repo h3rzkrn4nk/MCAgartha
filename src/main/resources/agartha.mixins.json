@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "mixins": [
+    "HollowRegenerationMixin",
     "ChunkMapProfilerMixin",
     "ChunkStepProfilerMixin",
     "ServerChunkCacheProfilerMixin",
@@ -18,6 +19,8 @@
     "LootTableTriggerMixin"
   ],
   "client": [
+    "client.AgarthaMidnightLightmapMixin",
+    "client.IrisShadowsightMixin",
     "client.DebugEntryLightMixin",
     "client.FreeEyeMixin",
     "client.IrisCelestialUniformsMixin",
@@ -33,7 +36,6 @@
     "client.SeamPortalLevelEndMixin",
     "client.WaterDreamFluidHeightMixin",
     "client.GuardianDarkLightmapMixin",
-    "client.ShadowsightLightmapMixin",
     "client.GuardianBrightParticlesMixin",
     "client.GuardianShortParticlesMixin",
     "client.SodiumWaterDreamFluidHeightMixin"

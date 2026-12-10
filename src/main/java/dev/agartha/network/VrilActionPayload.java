@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * client has already made (it owns its own movement).
  */
 public record VrilActionPayload(int action, int arg) implements CustomPacketPayload {
-    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2;
+    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3;
 
     public static final Type<VrilActionPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_action"));
@@ -37,8 +37,32 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
             case SET_GAUNTLET -> setGauntlet(player, payload.arg());
             case DOUBLE_JUMP -> doubleJump(player);
+            case BLOODLETTING -> bloodletting(player);
             default -> { }
         }
+    }
+
+    private static void bloodletting(ServerPlayer player) {
+        var focus = dev.agartha.registry.AgarthaVrilItems.BONE_FOCUS.get();
+        if (!player.getMainHandItem().is(focus) && !player.getOffhandItem().is(focus)) return;
+        if (!player.isAlive() || player.getHealth() <= VrilBalance.BLOODLETTING_HEALTH) return;
+        VrilData data = Spells.data(player);
+        var key = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "bloodletting");
+        long now = player.level().getGameTime();
+        if (data.corruption() <= 0 || data.cooldownUntil(key) > now) return;
+        player.setHealth(player.getHealth() - VrilBalance.BLOODLETTING_HEALTH);
+        data.addCorruption(-VrilBalance.BLOODLETTING_CLEANSE);
+        data.setCooldownUntil(key, now + VrilBalance.BLOODLETTING_COOLDOWN);
+        var level = (net.minecraft.server.level.ServerLevel) player.level();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR,
+                player.getX(), player.getY() + 1, player.getZ(), 16, 0.35, 0.4, 0.35, 0.1);
+        level.sendParticles(Spells.particleFor("drain"),
+                player.getX(), player.getY() + 1, player.getZ(), 24, 0.45, 0.5, 0.45, 0.03);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_HURT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.75F);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.65F);
+        Spells.sync(player);
     }
 
     private static void setGauntlet(ServerPlayer player, int slot) {

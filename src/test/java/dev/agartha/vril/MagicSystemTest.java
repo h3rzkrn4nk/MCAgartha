@@ -551,8 +551,8 @@ class MagicSystemTest {
         assertTrue(GlyphEffects.LASTING.contains("shadowsight"), "Duration lengthens it");
         assertFalse(GlyphEffects.SELF_ONLY.contains("shadowsight"), "it can be shared by Touch or Ring");
         assertEquals(GlyphEffects.Nature.BENEFICIAL, GlyphEffects.nature("shadowsight", false));
-        assertEquals(0.25F, SpellLevels.shadowsightIntensity(1), 1e-6, "only a little at level 1");
-        assertEquals(1F, SpellLevels.shadowsightIntensity(10), 1e-6, "as clear as Night Vision at 10");
+        assertEquals(0.06F, SpellLevels.shadowsightIntensity(1), 1e-6, "only a little at level 1");
+        assertEquals(0.35F, SpellLevels.shadowsightIntensity(10), 1e-6, "35 percent at level 10");
         for (int l = 2; l <= 10; l++) {
             assertTrue(SpellLevels.shadowsightIntensity(l) > SpellLevels.shadowsightIntensity(l - 1), "every level sees further");
         }

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * allows (a quarter at level 1, all of it at 10), and fades it out over the last second and a half.
  * Real Night Vision, if stronger, wins.
  */
-@Mixin(LightmapRenderStateExtractor.class)
+@Mixin(value = LightmapRenderStateExtractor.class, priority = 900)
 public abstract class ShadowsightLightmapMixin {
     @Inject(method = "extract", at = @At("RETURN"))
     private void agartha$shadowsight(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
@@ -24,11 +24,21 @@ public abstract class ShadowsightLightmapMixin {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         var sight = player.getEffect(AgarthaMagic.SHADOWSIGHT);
+        if (dev.agartha.client.dream.DreamClient.hollowLessonWorld()) {
+            state.skyFactor = 0F;
+            state.blockFactor = 0F;
+            state.brightness = 0F;
+            state.ambientColor = new org.joml.Vector3f(0.000001F);
+            state.nightVisionEffectIntensity = 0F;
+        }
         if (sight == null) return;
         float intensity = SpellLevels.shadowsightIntensity(sight.getAmplifier() + 1);
+        if (dev.agartha.client.dream.DreamClient.hollowLessonWorld()) intensity = Math.max(0.25F, intensity);
         if (!sight.isInfiniteDuration()) {
             intensity *= Math.clamp((sight.getDuration() - partialTicks) / 30F, 0F, 1F);
         }
-        state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, intensity);
+        // Write the actual light colour, rather than relying on the dimension's night-vision tint.
+        state.ambientColor = new org.joml.Vector3f(state.ambientColor)
+                .max(new org.joml.Vector3f(intensity));
     }
 }

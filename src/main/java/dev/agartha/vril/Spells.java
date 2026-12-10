@@ -446,6 +446,9 @@ public final class Spells {
             if (sc.has(SpellCast.MOD_QUICKEN)) cooldown *= 0.5F;
             cooldown *= Mastery.cooldown(data, ids.get(0), ids.get(1)) * SpellLevels.cooldownFactor(data, effect);
             cooldown = dev.agartha.boss.DreamLessons.cooldown(player, form, effect, cooldown);
+            if (effect.equals("shadowsight")) {
+                cooldown = Math.max(cooldown, GlyphEffects.shadowsightDuration(sc, player) + 100);
+            }
             data.setCooldownUntil(ids.get(1), now + Math.max(VrilBalance.MIN_CAST_COOLDOWN, Math.round(cooldown)));
         }
         if (effectPath == VrilPath.HOLLOW && !free) Standing.onHollowCast(player);

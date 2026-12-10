@@ -246,6 +246,13 @@ public final class VrilBalance {
 
     /** Hollow (Hunger): Vril for each creature killed, a quarter of its maximum health, from 1 to 10. */
     public static final float HOLLOW_KILL_VRIL_PER_HEALTH = 0.25F;
+    /** Vampyrism: half a percentage point of corruption removed per creature killed. */
+    public static final float VAMPYRISM_KILL_CLEANSE = 0.005F;
+    /** Natural health regeneration while Hollow is active, primary or secondary. */
+    public static final float HOLLOW_NATURAL_REGEN = 0.5F;
+    /** Bloodletting: five hearts for five percentage points, once every thirty seconds. */
+    public static final float BLOODLETTING_HEALTH = 10F, BLOODLETTING_CLEANSE = 0.05F;
+    public static final int BLOODLETTING_COOLDOWN = 600;
     public static final float HOLLOW_KILL_VRIL_MIN = 1F, HOLLOW_KILL_VRIL_MAX = 10F;
 
     /** The Vril a Hollow kill of a creature with {@code maxHealth} restores. */
@@ -425,8 +432,6 @@ public final class VrilBalance {
     public static final long SHRINEWARDEN_COOLDOWN = 1200L;
     /** Keeper 4, Sun-touched: harm to the Hollowed. */
     public static final float SUN_TOUCHED_DAMAGE = 1.15F;
-    /** Hollow 2, Eyes of the Understory: night vision at this block light or less. */
-    public static final int UNDERSTORY_LIGHT = 4;
     /** Hollow 4, Hollow tolerance: corruption per Vril a cast is short of. */
     public static final float HOLLOW_TOLERANCE_OVERDRAW = 0.003F;
     /** Hollow 5, The Embrace: Hollow cost by stage, one stage deeper. */

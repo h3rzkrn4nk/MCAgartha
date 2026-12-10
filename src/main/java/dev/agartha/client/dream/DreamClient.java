@@ -158,6 +158,11 @@ public final class DreamClient {
     /** The Hollow's and the Keeper's lesson labyrinths are pitch black (cached each client tick). */
     private static volatile boolean darkLessonWorld;
     public static boolean darkLessonWorld() { return darkLessonWorld; }
+    public static boolean hollowLessonWorld() {
+        return darkLessonWorld && snapshot != null
+                && (token(snapshot.stage()).equals("lesson_hollow")
+                    || token(snapshot.stage()).equals("lesson_hollow_step"));
+    }
     static boolean darkLesson(String stage) {
         return stage.equals("lesson_hollow") || stage.equals("lesson_hollow_step") || stage.equals("lesson_keeper");
     }
@@ -443,6 +448,11 @@ public final class DreamClient {
 
     /** Darkness light factor for shader packs: dims the pack's End lighting before the first mirror. */
     public static float shaderLightDim() {
+        if (hollowLessonWorld()) {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
+            return sight == null ? 1F : .5F;
+        }
         return mirrorStage() && snapshot.phase() <= 0 && dreamFogEnd() > 0F ? SHADER_MIRROR_FIRST_DIM : 0F;
     }
 

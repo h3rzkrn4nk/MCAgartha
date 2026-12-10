@@ -61,6 +61,8 @@ The Vril meter sits above the hunger bar once you have awakened a Path, with you
 
 A **Hollow** with that Path active also regains Vril from every kill (**Hunger**): a quarter of the victim's maximum health, from 1 to 10.
 
+**Vampyrism** is active from Hollow tier 2: each creature you kill removes 0.5 percentage points of corruption, even at full Vril. It uses the same kill credit as Hunger; player kills do not count. Hollow no longer grants passive Night Vision; cast Shadowsight to see in the dark.
+
 **Vril crystals** hold 4 charges of 25 Vril. A spent crystal goes dark. On a leyline it regrows about one charge a day (twice that at a node), unless corruption covers it.
 
 **The Vril field** is how strongly the leylines reach you: up to 0.75 on a line, up to 1 near a node, 0.6 within 24 blocks of a lit Wayshrine or Star Lens, 0 elsewhere. It makes the Power and Leyline modifiers cheaper.
@@ -123,7 +125,7 @@ Passives work while their Path is active.
 | Tier | Keeper | Hollow | Wayfarer | Seeker |
 | --- | --- | --- | --- | --- |
 | 1 | **Hearthkeeper:** the Kindling costs 20 Vril | **Hunger:** kills restore Vril | **Light step:** a quarter less fall damage | **Line-sense:** crouch 2 s for a spark trail to the nearest living node |
-| 2 | **Shrinewarden:** you can rest again twice as soon | **Eyes of the Understory:** night vision in dim light | **Deep skiff:** the Spirit Skiff dives (hold the Agartha Action key, default V, to go down; jump to come up), drawing Vril | **Lore-reader:** 1 attunement the first time you enter each Vael site |
+| 2 | **Shrinewarden:** you can rest again twice as soon | **Vampyrism:** creature kills remove 0.5 percentage points of corruption | **Deep skiff:** the Spirit Skiff dives (hold the Agartha Action key, default V, to go down; jump to come up), drawing Vril | **Lore-reader:** 1 attunement the first time you enter each Vael site |
 | 4 | **Sun-touched:** 15% more damage to the Hollowed and corrupted | **Hollow tolerance:** casting short of Vril corrupts less | **Double jump**, for 2 Vril | **Gatewright:** Gate costs a quarter less |
 | 5 | **Rekindling:** the ritual, and shrines you wake first roll their limit twice | **The Embrace:** the Hollowed leave you alone unless struck; corruption's Hollow bonuses go one stage further | **Leyline stride:** 20% faster on a leyline, where the Steed costs nothing | **True cartography:** Line-sense reaches 2,048 blocks and tells the shrine's state |
 
@@ -240,7 +242,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 | --- | --- | --- | --- | --- | --- | --- |
 | **Devour** | 1 | 4 | 2 s | Shrine | Touch | Takes Vril from what you touch: a crystal, a dead root, a living thing. |
 | **Shadow** | 1 | 14 | 1 s | Shrine | Touch, Projectile, Ring, Beam, Rune, Cone | Hollow harm. Darkens you a little. |
-| **Shadowsight** | 1 | 8 | 10 s | Dream | Self, Touch, Ring | See a little in the dark, as the Hollowed do, for 90 s; each spell level sees further into it, until level 10 sees as clearly as Night Vision. Cast on yourself or on those beside you. |
+| **Shadowsight** | 1 | 8 | Duration + 5 s (minimum 95 s before cooldown modifiers) | Dream | Self, Touch, Ring | See a little in the dark for 90 s: brightness rises from 6% of Night Vision at level 1 to 35% at level 10. Cast on yourself or on those beside you. |
 | **Shadowstep** | 1 | 12 | 10 s | Shrine | Self | Step into the shadows: for 1 s nothing can harm you, and you move 25% faster. Cast on yourself; cast again to step out early. |
 | **Drain** | 2 | 20 | 2 s | Shrine | Touch, Projectile, Beam | Takes life and gives it to you. Darkens you a little. |
 | **Fear** | 2 | 18 | 12 s | Shrine | Self, Projectile, Ring, Rune, Cone | Mobs flee and players are shaken. Inverted: Lure, mobs walk to the centre. |
@@ -355,6 +357,8 @@ Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl,
 
 ## Corruption
 
+While Hollow is active as either primary or secondary Path, natural health regeneration from hunger and saturation restores half as much health. Healing spells, potions and the Regeneration effect are unaffected. Quieting Hollow restores normal natural regeneration.
+
 | Stage | From | Effect |
 | --- | --- | --- |
 | Touched | 25% | A purple veil and whispers. Hollow casts cost ×0.9 |
@@ -370,6 +374,50 @@ Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl,
 
 ## Items
 
+### Focus recipes
+
+Craft these in a crafting table unless a smithing table is specified. Patterns list rows from top to bottom; dots are empty slots.
+
+| Focus | Recipe |
+| --- | --- |
+| Spiritwood Staff | Diagonal: `..C / .S. / S..`, C = Vril Crystal, S = Spiritwood Log |
+| Vril Rod | One column: Vril Crystal, Stick, Spiritwood Planks |
+| Hollowbone Focus | Shapeless: Vril Rod + 2 Hollowbone Shards |
+| Moonglass Staff | Smithing table: Vril Crystal in the template slot, Spiritwood Staff as base, Moonglass as addition |
+| Vril Gauntlet | `VCV / VSV / .C.`, V = Vael Ingot, C = Vril Crystal, S = Sunshard |
+
+**Bloodletting:** hold a Hollowbone Focus in either hand and press Agartha Action (default V) to sacrifice 5 hearts and remove 5 percentage points of corruption. It has a 30-second cooldown and requires more than 5 hearts remaining. Armour and absorption do not pay the health cost. It works at every corruption stage. A burst of damage and draining particles, a hurt sound and an escaping-soul sound mark a successful sacrifice.
+
+### Other crafting recipes
+
+| Item | Recipe |
+| --- | --- |
+| Offering Bowl | `PCP / .P.`, P = Spiritwood Planks, C = Vril Crystal |
+| Vril Lantern | Surround a Vril Crystal with 8 Iron Nuggets |
+| Hollowbone Lantern | Shapeless: Vril Lantern + 2 Hollowbone Shards |
+| Hollowbone Charm | `SVS / VCV / SVS`, S = Hollowbone Shard, V = Vael Ingot, C = Vril Crystal |
+| Moonglass | Shapeless: Glass + Amethyst Shard + Snowball |
+| Moonglass Dust | Craft 1 Moonglass into 2 dust |
+| Sunshard | Shapeless: Gold Ingot + Magma Block + Amethyst Shard |
+| Rimeshard | Shapeless: Blue Ice + Amethyst Shard |
+| Deep Bread | 3 Deepwheat in a horizontal row |
+| Choir Bread (2) | Deepwheat, Lanternfruit, Deepwheat in a horizontal row |
+| Dried Lanternfruit | Cook Lanternfruit in a furnace, smoker or campfire |
+
+### Brewing recipes and ingredients
+
+Fuel a vanilla brewing stand with Blaze Powder. Brew Water Bottles with Nether Wart to make Awkward Potions, then add one of these ingredients:
+
+| Brew | Ingredient added to an Awkward Potion |
+| --- | --- |
+| Keepers' Draught | Lanternfruit |
+| Mist Tea | Pale Hanging Moss |
+| Seeker's Salve | Moonglass Dust |
+| Dreamroot Tonic | Dreamroot |
+| Vril Tonic | Vril Crystal |
+
+Pale Hanging Moss grows on pale trees in Mistwood, Mystic Grove and Foggy Hills. Hollowed drop Hollowbone Shards. Collect Vril Crystals at leyline sites. Nether Wart comes from Nether fortresses and grows on Soul Sand.
+
 | Item | Does |
 | --- | --- |
 | **Vril Lantern**, **Hollowbone Lantern** | Store 30 or 60 Vril. Draining the Hollowbone one adds 2% corruption |
@@ -379,6 +427,12 @@ Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl,
 | **Moonglass, Sunshard, Rimeshard** | Ritual and crafting materials |
 
 ## Magic in dreams
+
+Hollow lessons give Shadowsight a minimum brightness of 25% so the borrowed spell is usable in the pitch-black labyrinth.
+
+Shadowsight's cooldown is at least 5 seconds longer than its actual effect duration, including duration modifiers and the level 5 duration bonus.
+
+The Hollow labyrinth lessons are pitch black without Shadowsight; cast it to navigate. In the Hollow Step lesson, Shadowsight is bound to left click/saved slot 1 and Quick Cast 3. Hollow Step is on right click and Quick Cast 2.
 
 Magic is mostly unavailable in the dream trials. Lesson dreams lend you their glyphs for free. Against the Guardian you can cast, at **0.3×** the usual Vril, and none regenerates while you dream.
 

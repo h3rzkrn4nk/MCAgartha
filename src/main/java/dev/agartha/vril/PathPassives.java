@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *
  * <ul>
  * <li>Keeper 4, Sun-touched: Hollowed and corrupted mobs take 15% more damage.</li>
- * <li>Hollow 2, Eyes of the Understory: night vision in block light 4 or less.</li>
+ * <li>Hollow 2, Vampyrism: kills cleanse corruption ({@link PassiveVril}).</li>
  * <li>Hollow 5, the Embrace: Hollowed leave the player alone unless struck ({@code Hollowed}).</li>
  * <li>Wayfarer 1, Light step: fall damage −25%.</li>
  * <li>Wayfarer 2, Deep skiff: the Spirit Skiff dives ({@code SpiritSkiff}).</li>
@@ -55,8 +55,6 @@ public final class PathPassives {
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "corrupted"));
     /** The leyline strength that counts as "on a leyline" for Leyline stride. */
     public static final float STRIDE_FIELD = 0.3F;
-    /** Night vision granted at a time: renewed each second while dark, so it never flickers. */
-    private static final int UNDERSTORY_TICKS = 260;
     private static final int INTERVAL = 20;
 
     private PathPassives() {
@@ -103,22 +101,8 @@ public final class PathPassives {
             if (crouched == VrilBalance.LINE_SENSE_TICKS) lineSense(p, level, data);
         }
         if (p.tickCount % INTERVAL != 0) return;
-        understory(p, level, data);
         stride(p, level, data);
         if (data.activeTier(VrilPath.SEEKER) >= 2) loreReader(p, level, data);
-    }
-
-    /** Hollow 2: night vision while the block light is 4 or less. */
-    private static void understory(ServerPlayer p, ServerLevel level, VrilData data) {
-        boolean dark = data.activeTier(VrilPath.HOLLOW) >= 2
-                && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= VrilBalance.UNDERSTORY_LIGHT;
-        MobEffectInstance now = p.getEffect(MobEffects.NIGHT_VISION);
-        boolean ours = now != null && now.isAmbient() && now.getDuration() <= UNDERSTORY_TICKS;
-        if (dark && (now == null || ours)) {
-            p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, UNDERSTORY_TICKS, 0, true, false, true));
-        } else if (!dark && ours) {
-            p.removeEffect(MobEffects.NIGHT_VISION);
-        }
     }
 
     /** Whether {@code p} stands on a leyline in Agartha. */

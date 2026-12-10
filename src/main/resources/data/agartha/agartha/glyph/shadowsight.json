@@ -4,7 +4,7 @@
   "tier": 1,
   "cost": 8,
   "magnitude": 90,
-  "cooldown": 200,
+  "cooldown": 1900,
   "forms": [
     "agartha:self",
     "agartha:touch",
