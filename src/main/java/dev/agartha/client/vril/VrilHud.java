@@ -123,7 +123,6 @@ final class VrilHud {
         VrilData data = data(player);
         Optional<Registry<Glyph>> registry = minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
         shownEffects.clear();
-        if (registry.isEmpty()) return;
         int effectY = graphics.guiHeight() - 21;
         // Vanilla draws the off-hand slot (29 wide) beside the hotbar when the off hand holds
         // something: on the left for right-handed players, on the right otherwise. Step around it.
@@ -137,17 +136,18 @@ final class VrilHud {
         int quickIcon = Math.min(SLOT, Math.max(12, (graphics.guiWidth() - quickX - 4) / 5));
         int quickGap = Math.min(1, Math.max(0, (graphics.guiWidth() - quickX - 4 - quickIcon * 5) / 4));
         int quickStride = quickIcon + quickGap;
-        List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
         int preparedX = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
+        leftSpellEdge = preparedX;
+        if (registry.isEmpty()) return;
+        List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
         if (prepared.size() >= 2) {
             boolean lowVril = !player.getAbilities().instabuild
                     && data.vril() + 1.0E-4F < SpellGrammar.cost(prepared,
                             dev.agartha.client.LeylineClearing.strength());
-            int stackTop = spellStackTop(effectY, SLOT, prepared.size(), true);
-            boolean timed = drawSpellStack(graphics, data, data.prepared(), prepared, preparedX, effectY, SLOT, true, lowVril);
+            int inputBottom = drawSpellStack(graphics, data, data.prepared(), prepared, preparedX, effectY, SLOT, lowVril);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RIGHT_CLICK,
                     preparedX + (SLOT - RIGHT_CLICK_WIDTH) / 2,
-                    stackTop - (timed ? COOLDOWN_LINE : 0) + KEY_LINE - RIGHT_CLICK_HEIGHT - 1,
+                    inputBottom - RIGHT_CLICK_HEIGHT,
                     RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
         }
 
@@ -164,33 +164,28 @@ final class VrilHud {
             if (quickCast.size() < 2) continue;
             boolean leftClick = !gauntlet && i == 0;
             int x = leftClick ? preparedX - quickIcon - 4 : quickX + (i - 1) * quickStride;
-            int y = effectY;
-            int stackTop = spellStackTop(y, quickIcon, quickCast.size(), true);
+            if (leftClick) leftSpellEdge = x;
             boolean lowVril = !player.getAbilities().instabuild
                     && data.vril() + 1.0E-4F < SpellGrammar.cost(quickCast,
                             dev.agartha.client.LeylineClearing.strength());
-            boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, y, quickIcon, true, lowVril);
-            // The key label sits on top of the stack; an active effect's time takes that place and lifts it a line.
-            // The active-effect timer already occupies the line immediately above the spell stack.
-            // Keep the key label (and click marker) on its own line above that timer.
-            int labelY = stackTop - (timed ? 2 * COOLDOWN_LINE : 0);
+            int inputBottom = drawSpellStack(graphics, data, ids, quickCast, x, effectY, quickIcon, lowVril);
             // The quick-cast key's own name, clipped to the icon; nothing while it is unbound.
             net.minecraft.client.KeyMapping key = leftClick ? null : VrilClient.QUICK_CAST[gauntlet ? i : i - 1];
             if (key != null && !key.isUnbound()) {
-                String label = minecraft.font.plainSubstrByWidth(key.getTranslatedKeyMessage().getString(), quickIcon + 4);
-                graphics.text(minecraft.font, label, x + (quickIcon - minecraft.font.width(label)) / 2, labelY,
+                String label = minecraft.font.plainSubstrByWidth(key.getTranslatedKeyMessage().getString(), quickIcon - 1);
+                graphics.text(minecraft.font, label, x + (quickIcon - minecraft.font.width(label)) / 2, inputBottom - minecraft.font.lineHeight - 1,
                         0xFFE7E0CE, true);
             }
             if (leftClick) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_CLICK,
-                        x + (quickIcon - LEFT_CLICK_WIDTH) / 2, labelY + KEY_LINE - LEFT_CLICK_HEIGHT - 1,
+                        x + (quickIcon - LEFT_CLICK_WIDTH) / 2, inputBottom - LEFT_CLICK_HEIGHT,
                         LEFT_CLICK_WIDTH, LEFT_CLICK_HEIGHT);
             }
         }
     }
 
     /** Agartha's own effects (spells, brews) with time left, as a row of icons beside the cooldowns:
-     *  left of the prepared spell, outward from the hotbar, soonest to end nearest. Each shows its
+     *  left of the mouse spell slots, outward from the hotbar, soonest to end nearest. Each shows its
      *  time left above it; the last 10 seconds turn red. Effects with no end are left out. */
     static void renderSpellEffects(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -203,24 +198,27 @@ final class VrilHud {
         }
         if (effects.isEmpty()) return;
         effects.sort(java.util.Comparator.comparingInt(net.minecraft.world.effect.MobEffectInstance::getDuration));
-        boolean offhand = !player.getOffhandItem().isEmpty();
-        boolean offhandLeft = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
-        int right = graphics.guiWidth() / 2 - 91 - SLOT - 6 - (offhand && offhandLeft ? OFFHAND_SLOT : 0) - 4;
+        int right = leftSpellEdge - 4;
         int iconY = graphics.guiHeight() - 21 + (SLOT - EFFECT_ICON) / 2;
         float tickRate = minecraft.level.tickRateManager().tickrate();
-        for (int i = 0; i < effects.size(); i++) {
-            var effect = effects.get(i);
-            int x = right - (i + 1) * EFFECT_STEP;
-            if (x < 2) break;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-                    net.minecraft.client.gui.Gui.getMobEffectSprite(effect.getEffect()), x, iconY, EFFECT_ICON, EFFECT_ICON);
+        for (var effect : effects) {
             String time = net.minecraft.world.effect.MobEffectUtil.formatDuration(effect, 1.0F, tickRate).getString();
-            graphics.text(minecraft.font, time, x + (EFFECT_ICON - minecraft.font.width(time)) / 2, iconY - 10,
-                    effect.endsWithin(200) ? 0xFFFF8080 : 0xFFE7E0CE, true);
+            int textWidth = minecraft.font.width(time);
+            int width = Math.max(EFFECT_ICON, textWidth + 1);
+            int left = right - width;
+            if (left < 2) break;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.client.gui.Gui.getMobEffectSprite(effect.getEffect()),
+                    left + (width - EFFECT_ICON) / 2, iconY, EFFECT_ICON, EFFECT_ICON);
+            graphics.text(minecraft.font, time, left + (width - textWidth) / 2,
+                    iconY - minecraft.font.lineHeight - 3, effect.endsWithin(200) ? 0xFFFF8080 : 0xFFE7E0CE, true);
+            right = left - 4;
         }
     }
 
-    private static final int EFFECT_ICON = 16, EFFECT_STEP = 24;
+    private static final int EFFECT_ICON = 16;
+    /** Left edge reserved by renderPreparedSpell before the effect row is drawn. */
+    private static int leftSpellEdge;
 
     private static List<Glyph> resolveSpell(List<Identifier> ids, Registry<Glyph> registry) {
         if (ids.size() < 2) return List.of();
@@ -237,38 +235,22 @@ final class VrilHud {
     private static final Identifier LEFT_CLICK = sprite("hud/left_click");
     private static final int LEFT_CLICK_WIDTH = 7;
     private static final int LEFT_CLICK_HEIGHT = 10;
-    /** Height of a quick-cast key label. */
-    private static final int KEY_LINE = 9;
     private static final Identifier RIGHT_CLICK = sprite("hud/right_click");
     private static final int RIGHT_CLICK_WIDTH = 7;
     private static final int RIGHT_CLICK_HEIGHT = LEFT_CLICK_HEIGHT;
 
-    /** Height of the active-effect time drawn directly above a spell. */
-    private static final int COOLDOWN_LINE = 8;
+    private static final int STACK_GAP = 2;
     private static final float COOLDOWN_SCALE = 0.75F;
 
-    /** Draws one spell (its Effect, with its Modifiers stacked above): while it cools down the seconds
-     *  left sit on the Effect icon; while its effect lasts on the player, that time sits directly above
-     *  the stack. Returns whether that line above was drawn. */
-    private static int spellStackTop(int effectY, int iconSize, int glyphCount, boolean framed) {
-        int drawnSize = Math.min(QUICK_ICON, iconSize - (framed ? 8 : 0));
-        int drawnOffset = (iconSize - drawnSize) / 2;
-        int top = framed ? effectY : effectY + drawnOffset;
-        int modifierSize = Math.min(QUICK_ICON, iconSize);
-        for (int i = 2; i < glyphCount; i++) {
-            top = Math.min(top, effectY + drawnOffset - (i - 1) * (modifierSize + 2));
-        }
-        return top + 1;
-    }
-
-    private static boolean drawSpellStack(GuiGraphicsExtractor graphics, VrilData data, List<Identifier> ids,
-            List<Glyph> spell, int x, int effectY, int iconSize, boolean framed, boolean lowVril) {
+    /** Draws the glyph stack and timers, then returns the bottom edge available for the input marker. */
+    private static int drawSpellStack(GuiGraphicsExtractor graphics, VrilData data, List<Identifier> ids,
+            List<Glyph> spell, int x, int effectY, int iconSize, boolean lowVril) {
         Glyph effect = spell.get(1);
-        int drawnSize = Math.min(QUICK_ICON, iconSize - (framed ? 8 : 0));
+        int drawnSize = Math.min(QUICK_ICON, iconSize - 8);
         int drawnOffset = (iconSize - drawnSize) / 2;
         int effectX = x + drawnOffset;
         int drawnY = effectY + drawnOffset;
-        if (framed) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, effectY, iconSize, iconSize);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, effectY, iconSize, iconSize);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.icon(), effectX, drawnY, drawnSize, drawnSize);
         long remaining = data.cooldownUntil(ids.get(1)) - Minecraft.getInstance().level.getGameTime();
         int cooldown = SpellGrammar.cooldown(spell);
@@ -283,7 +265,7 @@ final class VrilHud {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, effectX, drawnY, drawnSize, drawnSize);
         }
         int modifierSize = Math.min(QUICK_ICON, iconSize);
-        int top = framed ? effectY : drawnY;
+        int top = effectY;
         for (int i = 2; i < spell.size(); i++) {
             int modifierY = drawnY - (i - 1) * (modifierSize + 2);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spell.get(i).icon(),
@@ -297,7 +279,7 @@ final class VrilHud {
             String text = seconds < 10F ? String.format(java.util.Locale.ROOT, "%.1f", seconds)
                     : Integer.toString((int) Math.ceil(seconds));
             smallText(graphics, font, text, effectX + drawnSize / 2F,
-                    drawnY + (drawnSize - font.lineHeight * COOLDOWN_SCALE) / 2F + 1, 0xFFFFFFFF);
+                    drawnY + (drawnSize - font.lineHeight * COOLDOWN_SCALE) / 2F + 1, 0xFFFFFFFF, COOLDOWN_SCALE);
         }
         // While the spell's own effect lasts on the player, its time left sits directly above the stack.
         var active = activeEffect(ids.get(1));
@@ -306,18 +288,20 @@ final class VrilHud {
             int ticks = active.getDuration();
             int seconds = (ticks + 19) / 20;
             String text = seconds < 60 ? seconds + "s" : seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
-            smallText(graphics, font, text, x + iconSize / 2F, top - COOLDOWN_LINE + 1,
-                    active.endsWithin(200) ? 0xFFFF8080 : 0xFF9FF0B4);
-            return true;
+            int timerY = top - STACK_GAP - (int) Math.ceil((font.lineHeight + 1) * COOLDOWN_SCALE);
+            float scale = Math.min(COOLDOWN_SCALE, (float) iconSize / (font.width(text) + 1));
+            smallText(graphics, font, text, x + iconSize / 2F, timerY,
+                    active.endsWithin(200) ? 0xFFFF8080 : 0xFF9FF0B4, scale);
+            top = timerY;
         }
-        return false;
+        return top - STACK_GAP;
     }
 
     private static void smallText(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, String text,
-            float centreX, float y, int color) {
+            float centreX, float y, int color, float scale) {
         graphics.pose().pushMatrix();
-        graphics.pose().translate(centreX - font.width(text) * COOLDOWN_SCALE / 2F, y);
-        graphics.pose().scale(COOLDOWN_SCALE, COOLDOWN_SCALE);
+        graphics.pose().translate(centreX - font.width(text) * scale / 2F, y);
+        graphics.pose().scale(scale, scale);
         graphics.text(font, text, 0, 0, color, true);
         graphics.pose().popMatrix();
     }
