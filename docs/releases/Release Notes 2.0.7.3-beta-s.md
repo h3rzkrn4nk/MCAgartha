@@ -4,7 +4,7 @@ Snapshot build for Minecraft 26.1.2. The source snapshot includes the current 26
 
 ## Fixed and changed
 
-- All spell slots now use one shared outline, icon scale and vertical anchor: prepared spell, left click and every quick cast. This fixes cramped quick-cast spacing at narrow GUI scales and aligns left-click and right-click markers to the same height, including with modifier stacks and active-effect timers.
+- All spell slots now use one shared outline, icon scale and vertical anchor: prepared spell, left click and every quick cast. This fixes cramped quick-cast spacing at narrow GUI scales and aligns left-click and right-click markers to the same height, including with modifier stacks and active-effect timers. The key label or click marker now has its own line above the active-duration timer.
 - In the Wayfarer lesson, Glide is available on left click and Quick Cast 3; Dash is prepared and on Quick Cast 2. Lesson instructions and validation match.
 - Updated version metadata to `2.0.7.3-beta-s`.
 

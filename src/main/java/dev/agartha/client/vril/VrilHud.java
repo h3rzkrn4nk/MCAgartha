@@ -168,7 +168,9 @@ final class VrilHud {
             int stackTop = spellStackTop(y, quickIcon, quickCast.size(), true);
             boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, y, quickIcon, true, false);
             // The key label sits on top of the stack; an active effect's time takes that place and lifts it a line.
-            int labelY = stackTop - (timed ? COOLDOWN_LINE : 0);
+            // The active-effect timer already occupies the line immediately above the spell stack.
+            // Keep the key label (and click marker) on its own line above that timer.
+            int labelY = stackTop - (timed ? 2 * COOLDOWN_LINE : 0);
             // The quick-cast key's own name, clipped to the icon; nothing while it is unbound.
             net.minecraft.client.KeyMapping key = leftClick ? null : VrilClient.QUICK_CAST[gauntlet ? i : i - 1];
             if (key != null && !key.isUnbound()) {
