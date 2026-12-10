@@ -31,6 +31,8 @@ Snapshot update from **2.0.7.3-beta-s**, dated 10 December 2026.
 
 ## Guide
 
+- Fixed crouch-right-clicking a dormant Star Lens with an empty main hand being skipped in 1.21.1, including when the off hand holds an item. The lens now turns for alignment.
+
 - Added focus recipes, magic crafting recipes and all five brewing recipes to the Vril Magic System guide, including how to obtain Mist Tea.
 
 ## Validation

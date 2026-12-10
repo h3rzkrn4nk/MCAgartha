@@ -56,7 +56,11 @@ public final class VrilEvents {
     private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT)) {
+        boolean turnLens = state.getBlock() instanceof StarLensBlock
+                && !state.getValue(WayshrineBlock.LIT)
+                && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && event.getEntity().getMainHandItem().isEmpty();
+        if (turnLens || state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT)) {
             event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         }
     }
