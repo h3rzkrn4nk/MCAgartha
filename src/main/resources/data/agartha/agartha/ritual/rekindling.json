@@ -1,0 +1,20 @@
+{
+  "offering": {
+    "item": "agartha:sunshard"
+  },
+  "candles": 8,
+  "crystals": 3,
+  "min_leyline": 0.9,
+  "vril_cost": 100,
+  "duration": 400,
+  "attunement": 20,
+  "requires": {
+    "path": "keeper",
+    "tier": 5
+  },
+  "standing": {
+    "keepers": 10
+  },
+  "focus": "wayshrine_exhausted",
+  "result": "rekindle"
+}

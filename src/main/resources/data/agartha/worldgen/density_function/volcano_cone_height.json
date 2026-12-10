@@ -35,7 +35,7 @@
       }
     },
     "jitter": "agartha:volcano_jitter",
-    "cell_size": 352,
+    "cell_size": 512,
     "radius": 116,
     "height": 110,
     "crater_radius": 8,

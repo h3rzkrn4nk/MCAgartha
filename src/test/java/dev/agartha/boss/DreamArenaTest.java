@@ -300,8 +300,8 @@ class DreamArenaTest {
     }
 
     @Test void waterPassesOnlyThroughTheSubmergedPortalAfterRelease() {
-        assertEquals(264,DreamTrials.WATER_RELEASE_Z);
-        assertEquals(292,DreamTrials.WATER_GOAL_Z);
+        assertEquals(206,DreamTrials.WATER_RELEASE_Z);
+        assertEquals(234,DreamTrials.WATER_GOAL_Z);
         assertFalse(DreamTrials.waterPortalGoal(2,0,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
         assertFalse(DreamTrials.waterPortalGoal(3,2,DreamArena.WATER_PORTAL_Y,DreamTrials.WATER_GOAL_Z));
         assertFalse(DreamTrials.waterPortalGoal(3,0,DreamArena.WATER_PORTAL_Y+4,DreamTrials.WATER_GOAL_Z));
@@ -503,6 +503,14 @@ class DreamArenaTest {
         // The strongest drift is well below swimming speed, so the current can always be countered.
         assertTrue(DreamTrials.WATER_CURRENT_MAX<DreamTrials.WATER_SWIM_ACCEL/3);
         assertNotEquals(DreamTrials.waterCurrent(37,1),DreamTrials.waterCurrent(37,2));
+        // It grows toward the portal: unchanged at the start, slightly faster than swimming at the release.
+        assertEquals(1,DreamTrials.waterCurrentScale(0),1e-9);
+        assertEquals(1,DreamTrials.waterCurrentScale(-10),1e-9);
+        assertTrue(DreamTrials.waterCurrentScale(100)<DreamTrials.waterCurrentScale(180));
+        double endDrift=DreamTrials.WATER_CURRENT_MAX*DreamTrials.waterCurrentScale(DreamTrials.WATER_RELEASE_Z)
+                /(1-DreamTrials.WATER_SWIM_DRAG);
+        double swim=DreamTrials.WATER_SWIM_ACCEL/(1-DreamTrials.WATER_SWIM_DRAG);
+        assertTrue(endDrift>swim && endDrift<swim*1.25,"end drift "+endDrift+" vs swim "+swim);
     }
 
     @Test void briefDownwardGlancesRecoverButSustainedGazeReachesFailureThreshold() {
@@ -575,6 +583,18 @@ class DreamArenaTest {
         }
         assertTrue(hidden && visible);
         assertEquals(2,DreamTrials.airVisualPhase(1,200,123,300));
+        for(int i=1;i<DreamArena.AIR.length;i++) {
+            if(DreamTrials.airSafe(i,123)) continue;
+            int shown=0;
+            for(int tick=0;tick<1200;tick++) if(DreamTrials.airVisualPhase(i,0,123,tick)==0) shown++;
+            assertTrue(shown>0 && shown<1200/3,"platform "+i+" is glimpsed only briefly: "+shown);
+        }
+        for(int seed:new int[]{0,1,2,123,999}) {
+            int last=0;
+            for(int i=1;i<DreamArena.AIR.length-1;i++) if(DreamTrials.airSafe(i,seed)) {
+                assertTrue(i-last>=4,"rests are at least 4 platforms apart");last=i;
+            }
+        }
     }
 
     @Test void mirrorRoomsRequireThreeOrderedCrossingsWithNormalChoiceAndAbsentShadow() {
@@ -586,10 +606,25 @@ class DreamArenaTest {
             assertNotEquals("advance",DreamTrials.mirrorCrossing(1,-normal*2.3,63.2,normal,false));
             assertNotEquals("advance",DreamTrials.mirrorCrossing(1,0,63.2,normal,false));
         }
+        for(int normal:new int[]{-1,1}) {
+            int hollow=DreamTrials.mirrorSide(normal,dev.agartha.vril.VrilPath.HOLLOW);
+            assertEquals(-normal,hollow);
+            assertEquals(normal,DreamTrials.mirrorSide(normal,dev.agartha.vril.VrilPath.KEEPER));
+            assertEquals(normal,DreamTrials.mirrorSide(normal,dev.agartha.vril.VrilPath.NONE));
+            assertEquals("advance",DreamTrials.mirrorCrossing(1,-normal*2.3,63.2,hollow,false));
+            assertNotEquals("advance",DreamTrials.mirrorCrossing(1,normal*2.3,63.2,hollow,false));
+        }
         assertEquals("",DreamTrials.mirrorCrossing(2,0,110,1,true));
         assertNotEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,false));
         assertEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,true));
         assertNotEquals("success",DreamTrials.mirrorCrossing(2,4,111.2,1,true));
+        dev.agartha.vril.VrilPath hollowPath=dev.agartha.vril.VrilPath.HOLLOW, keeper=dev.agartha.vril.VrilPath.KEEPER;
+        assertTrue(DreamTrials.mirrorCrossingOpen(true,keeper));
+        assertFalse(DreamTrials.mirrorCrossingOpen(false,keeper));
+        assertTrue(DreamTrials.mirrorCrossingOpen(false,hollowPath));
+        assertFalse(DreamTrials.mirrorCrossingOpen(true,hollowPath));
+        assertEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,DreamTrials.mirrorCrossingOpen(false,hollowPath)));
+        assertNotEquals("success",DreamTrials.mirrorCrossing(2,0,111.2,1,DreamTrials.mirrorCrossingOpen(true,hollowPath)));
         assertFalse(DreamTrials.mirrorShadowAbsent(139,0));
         assertTrue(DreamTrials.mirrorShadowAbsent(140,0));
         assertFalse(DreamTrials.mirrorShadowAbsent(200,0));
@@ -718,5 +753,14 @@ class DreamArenaTest {
         var flat=FlatLevelGeneratorSettings.CODEC.parse(ops,generator.get("settings")).getOrThrow();
         assertTrue(flat.getLayers().isEmpty());
         assertTrue(flat.structureOverrides().orElseThrow().size()==0);
+    }
+
+    @Test void trialFailuresDoNotNameTheirRule() {
+        for(String stage:new String[]{"air","mirror","fire","water"}) {
+            String text=DreamTrials.failureText(stage);
+            assertFalse(text.isBlank());
+            for(String hint:new String[]{"shadow","reflection","looked","retreat","path","portal","jump","forest","platform","skipped"})
+                assertFalse(text.toLowerCase(java.util.Locale.ROOT).contains(hint),stage+": "+text);
+        }
     }
 }

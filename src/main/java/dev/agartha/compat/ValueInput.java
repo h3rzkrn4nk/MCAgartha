@@ -26,6 +26,9 @@ public final class ValueInput {
     public <T> List<T> listOrEmpty(String key, Codec<T> codec) {
         return read(key, codec.listOf()).orElse(List.of());
     }
+    public Optional<String> getString(String key) {
+        return tag.contains(key, Tag.TAG_STRING) ? Optional.of(tag.getString(key)) : Optional.empty();
+    }
     public String getStringOr(String key, String fallback) { return tag.contains(key, Tag.TAG_STRING) ? tag.getString(key) : fallback; }
     public int getIntOr(String key, int fallback) { return tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getInt(key) : fallback; }
     public long getLongOr(String key, long fallback) { return tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getLong(key) : fallback; }

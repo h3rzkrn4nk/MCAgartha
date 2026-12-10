@@ -1,0 +1,21 @@
+{
+  "offering": [
+    {
+      "item": "agartha:spirit_bloom"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "agartha:spiritwood_sapling"
+    }
+  ],
+  "candles": 4,
+  "crystals": 1,
+  "min_leyline": 0.6,
+  "vril_cost": 30,
+  "duration": 160,
+  "attunement": 5,
+  "focus": "wayshrine_lit",
+  "result": "bind"
+}

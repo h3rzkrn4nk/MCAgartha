@@ -16,7 +16,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * shrine, to awaken a Path, raise one a tier, or learn a glyph. The server validates the shrine
  * and the player's reach ({@link Wayshrines#handle}).
  */
-public record WayshrineActionPayload(BlockPos pos, int action, int path) implements CustomPacketPayload {
+public record WayshrineActionPayload(BlockPos pos, int action, int path, int quiet, ResourceLocation glyph)
+        implements CustomPacketPayload {
+    /** No glyph (every action but {@link #MASTERY} and {@link #SPELL_LEVEL}). */
+    public static final ResourceLocation NO_GLYPH = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "none");
     public static final int REFRESH = 0;
     public static final int MEDITATE = 1;
     public static final int STOP = 2;
@@ -30,9 +33,24 @@ public record WayshrineActionPayload(BlockPos pos, int action, int path) impleme
     public static final int EXTINGUISH = 6;
     /** Spend attunement on the next max-Vril widening; the shrine goes dormant. */
     public static final int WIDEN = 7;
+    /** Reopen the quieted Path {@link #path} (quieting {@link #quiet} if two are active); the
+     *  shrine goes dormant. {@link #AWAKEN} also reads {@link #quiet}. */
+    public static final int REOPEN = 8;
+    /** Make the active Path {@link #path} the primary one; the shrine goes dormant. */
+    public static final int PRIMARY = 9;
+    /** Buy the next mastery rank of {@link #glyph} with Insight. */
+    public static final int MASTERY = 10;
+    /** Raise {@link #glyph}'s spell level by one, paid in experience levels. */
+    public static final int SPELL_LEVEL = 11;
+    /** Respite's second button at a marked Waystone: set the respawn point here. */
+    public static final int REST_HERE = 12;
 
     public WayshrineActionPayload(BlockPos pos, int action) {
         this(pos, action, 0);
+    }
+
+    public WayshrineActionPayload(BlockPos pos, int action, int path) {
+        this(pos, action, path, 0, NO_GLYPH);
     }
 
     public static final Type<WayshrineActionPayload> TYPE =
@@ -43,8 +61,11 @@ public record WayshrineActionPayload(BlockPos pos, int action, int path) impleme
                 buf.writeBlockPos(p.pos);
                 buf.writeByte(p.action);
                 buf.writeByte(p.path);
+                buf.writeByte(p.quiet);
+                buf.writeResourceLocation(p.glyph);
             },
-            buf -> new WayshrineActionPayload(buf.readBlockPos(), buf.readUnsignedByte(), buf.readUnsignedByte()));
+            buf -> new WayshrineActionPayload(buf.readBlockPos(), buf.readUnsignedByte(), buf.readUnsignedByte(),
+                    buf.readUnsignedByte(), buf.readResourceLocation()));
 
     public static void handle(WayshrineActionPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) Wayshrines.handle(player, payload);

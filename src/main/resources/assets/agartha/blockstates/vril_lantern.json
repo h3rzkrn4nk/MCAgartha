@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "agartha:block/vril_lantern"
+    },
+    "hanging=true": {
+      "model": "agartha:block/vril_lantern_hanging"
+    }
+  }
+}

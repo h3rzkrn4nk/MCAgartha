@@ -21,7 +21,8 @@ final class BossCommands {
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         var guardian = Commands.literal("guardian");
         var start = Commands.literal("start");
-        for (String stage : new String[]{"air", "mirror", "fire", "water", "guardian"}) {
+        for (String stage : new String[]{"air", "mirror", "fire", "water", "guardian", "lesson_hollow", "lesson_hollow_step",
+                "lesson_keeper", "lesson_wayfarer", "lesson_seeker"}) {
             start.then(targets(Commands.literal(stage), p -> DreamEncounterManager.debugStart(p, stage), "start " + stage));
         }
         var phase = Commands.literal("phase");
@@ -37,6 +38,17 @@ final class BossCommands {
             conditions.then(targets(Commands.literal(value), p -> DreamEncounterManager.setConditions(p, enabled), "conditions " + value));
             effects.then(targets(Commands.literal(value), p -> DreamEncounterManager.setVisualEffects(p, enabled), "effects " + value));
         }
+        var lesson = Commands.literal("lesson");
+        var lessonChance = Commands.literal("chance");
+        var lessonConditions = Commands.literal("conditions");
+        for (boolean enabled : new boolean[]{true, false}) {
+            String value = enabled ? "on" : "off";
+            lessonChance.then(targets(Commands.literal(value),
+                    p -> DreamEncounterManager.setLessonChance(p, enabled), "lesson chance " + value));
+            lessonConditions.then(targets(Commands.literal(value),
+                    p -> DreamEncounterManager.setLessonConditions(p, enabled), "lesson conditions " + value));
+        }
+        lesson.then(lessonChance).then(lessonConditions);
         // trials pass <trial|all>: as if passed, with their advancements; trials reset undoes every trial.
         var pass = Commands.literal("pass");
         var trials = DreamEncounterManager.TRIALS;
@@ -51,7 +63,7 @@ final class BossCommands {
         var debug = Commands.literal("debug")
                 .then(targets(Commands.literal("clear"), DreamEncounterManager::clearDebug, "debug clear"))
                 .then(effects);
-        return Commands.literal("boss").then(guardian.then(start).then(phase).then(trialsNode).then(chance).then(conditions)
+        return Commands.literal("boss").then(lesson).then(guardian.then(start).then(phase).then(trialsNode).then(chance).then(conditions)
                 .then(targets(Commands.literal("status"), p -> {}, null))
                 .then(targets(Commands.literal("stop"), DreamEncounterManager::stopDebug, "stop"))
                 .then(debug));

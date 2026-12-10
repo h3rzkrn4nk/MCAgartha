@@ -25,7 +25,7 @@ public final class DreamBubbleRenderer {
     static final double DRAW_DISTANCE = 56;
     /** The outermost air blocks reach about half a block inside the pocket radius. */
     static final float SHELL_INSET = .45F;
-    static final int LATITUDES = 12, LONGITUDES = 24;
+    public static final int LATITUDES = 12, LONGITUDES = 24;
     private static final int RED = 190, GREEN = 225, BLUE = 255, ALPHA = 70;
     /** Moderate block light, so the shell reads in the dark ocean without glowing. */
     private static final int LIGHT = (11 << 4) | (11 << 20);
@@ -77,7 +77,7 @@ public final class DreamBubbleRenderer {
     }
 
     /** Unit-sphere grid: (x, y, z, u, v) per point, LATITUDES+1 rows of LONGITUDES+1 points. */
-    static float[][] unitSphere() {
+    public static float[][] unitSphere() {
         float[][] points = new float[(LATITUDES + 1) * (LONGITUDES + 1)][];
         for (int lat = 0; lat <= LATITUDES; lat++) {
             double polar = Math.PI * lat / LATITUDES;

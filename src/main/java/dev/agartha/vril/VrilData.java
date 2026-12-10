@@ -3,8 +3,10 @@ package dev.agartha.vril;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,11 +29,36 @@ public final class VrilData implements ValueIOSerializable {
     private int keeperTier;
     private int hollowTier;
     private int wayfarerTier;
+    private int seekerTier;
+    /** No Wayshrine marked for the player (see {@link #shrineMark}). */
+    public static final long NO_SHRINE_MARK = Long.MIN_VALUE;
+    /** The Wayshrine Elder Ilsa pointed the player to, outlined until they kindle a shrine; its Y
+     *  is a guess until {@link #shrineMarkFound} (the shrine block was found in a loaded chunk). */
+    private long shrineMark = NO_SHRINE_MARK;
+    private boolean shrineMarkFound;
+    /** Mark waypoints: block position and the game time they fade, oldest first. */
+    private final List<long[]> waypoints = new ArrayList<>();
+    /** Recall's anchor: dimension, position and the game day it was set; null when none. */
+    private @javax.annotation.Nullable String recallDimension;
+    private long recallPos;
+    private long recallDay;
+    /** Structures (by start chunk) whose Remembrance vision has already paid attunement. */
+    private final Set<Long> remembered = new LinkedHashSet<>();
+    /** Game time a Void Collapse scar fades (maximum Vril is lower until then). */
+    private long voidScarUntil;
+    /** Whether the scar is on now (refreshed each second on the server, synced for the HUD). */
+    private boolean scarred;
     private float corruption;
+    /** The Hollowed burn-out: game time it ends, or 0. While it lasts Vril stays at 0. */
+    private long burnoutUntil;
+    /** Max Vril the Seeker's discoveries have added (new biomes); kept for good, like attunement. */
+    private float discoveryVril;
     private final Set<ResourceLocation> glyphs = new LinkedHashSet<>();
     private final List<ResourceLocation> prepared = new ArrayList<>();
-    /** Saved spells, {@link #SPELL_SLOTS} of them; an empty list is an empty slot. */
+    /** Legacy/default saved spells, used to seed configurations in saves predating profiles. */
     private final List<List<ResourceLocation>> slots = emptySlots();
+    /** Saved quick-cast slots for each canonical set of active Paths. */
+    private final Map<String, List<List<ResourceLocation>>> spellSlotProfiles = new LinkedHashMap<>();
     /** Game time each Effect glyph is ready again. Only Effects have cooldowns, so spells with
      *  different Effects can be cast back to back. Not saved (cooldowns are seconds long). */
     private final java.util.Map<ResourceLocation, Long> cooldowns = new java.util.HashMap<>();
@@ -46,6 +73,59 @@ public final class VrilData implements ValueIOSerializable {
     private int widenings;
     /** The node count as synced to the client, which does not receive the node set itself. */
     private int syncedNodeCount;
+    /** Awakened Paths that are sealed: they keep their tier, glyphs and mastery, but nothing of
+     *  theirs works. At most {@link VrilBalance#MAX_ACTIVE_PATHS} Paths are active. */
+    private final Set<VrilPath> quieted = java.util.EnumSet.noneOf(VrilPath.class);
+    /** The primary Path, the one the dreams answer to; {@link VrilPath#NONE} before any awakening. */
+    private VrilPath primary = VrilPath.NONE;
+    /** Insight earned and spent on glyph mastery. */
+    private int insight;
+    private int insightSpent;
+    /** Mastery rank (1 to {@link VrilBalance#MAX_MASTERY}) per Form or Effect; absent is rank 0. */
+    private final java.util.Map<ResourceLocation, Integer> mastery = new java.util.LinkedHashMap<>();
+    /** The choice made at each mastery rank, oldest first; empty for ranks from pre-choice saves. */
+    private final java.util.Map<ResourceLocation, List<Mastery.Choice>> masteryChoices = new java.util.LinkedHashMap<>();
+    /** Overworld day numbers on which a meditation completed, the latest few only. */
+    private final java.util.TreeSet<Long> meditationDays = new java.util.TreeSet<>();
+    /** Older saves counted elapsed tick days, which do not advance when a player sleeps. */
+    private boolean legacyMeditationDays;
+    /** Spell level (2 to {@link SpellLevels#MAX_LEVEL}) per Form or Effect; absent is level 1. */
+    private final java.util.Map<ResourceLocation, Integer> spellLevels = new java.util.LinkedHashMap<>();
+    /** The Seeker's explored ground: chunks entered (newest last, capped), biomes and structures
+     *  found while the Seeker was the primary Path. Server only, never synced. */
+    private final LinkedHashSet<Long> exploredChunks = new LinkedHashSet<>();
+    private final Set<String> exploredBiomes = new LinkedHashSet<>();
+    private final Set<Long> exploredStructures = new LinkedHashSet<>();
+    /** Standing with each {@link Faction}, by ordinal, {@link Faction#MIN} to {@link Faction#MAX}. */
+    private final int[] standing = new int[Faction.values().length];
+    /** Blocks travelled in Agartha since the last Waymarking, and whether there has been one. */
+    private float travelled;
+    private boolean waymarked;
+    /** Game time each ritual (by id) is ready again for this player. */
+    private final Map<String, Long> ritualCooldowns = new LinkedHashMap<>();
+    /** Hollow Calm (Communion at a fed altar): game time it ends. */
+    private long hollowCalmUntil;
+    /** Vril foods and the Vril tonic: game time the next one gives Vril. */
+    private long vrilFoodReadyAt;
+    /** The Vril Gauntlet's loadout: {@link VrilBalance#GAUNTLET_LOADOUT} spells, set at a shrine. */
+    private final List<List<ResourceLocation>> gauntlet = new ArrayList<>(List.of(List.of(), List.of(), List.of()));
+    /** Elder Ilsa's The Unbinding done: the Cleansing ritual works from Hollowing on. */
+    private boolean unbound;
+    /** The form the Steed glyph calls (Binding ritual): 0 stag, 1 cat, 2 serpent. */
+    private int steedForm;
+    /** Whether a wisp is bound to this player (Binding ritual). */
+    private boolean wisp;
+    /** Vael sites whose carvings a Seeker (tier 2, Lore-reader) has read, by start chunk. */
+    private final Set<Long> loreSites = new LinkedHashSet<>();
+    /** Deed counters ({@link Deeds}): ores mined by kind ("ore/coal"), world chests opened ("chests"). */
+    private final Map<String, Integer> deeds = new LinkedHashMap<>();
+    /** Server-only, never saved: ticks spent crouching for Line-sense, and held with the Hollowbone Charm. */
+    private transient int lineSenseTicks;
+    private transient int charmTicks;
+
+    /** Server-only, never saved: Insight refunded at load for retired Special mastery ranks, to
+     *  tell the player once they log in. */
+    private transient int refundedInsight;
 
     /** Server-only, never saved: a meditation in progress. */
     private transient long meditationShrine = Long.MIN_VALUE;
@@ -71,11 +151,95 @@ public final class VrilData implements ValueIOSerializable {
     }
 
     public float maxVril() {
-        return VrilBalance.maxVril(attunement, widenings);
+        float max = VrilBalance.maxVril(attunement, widenings) + discoveryVril;
+        return scarred ? Math.max(VrilBalance.VOID_SCAR_FLOOR, max - VrilBalance.VOID_SCAR) : max;
+    }
+
+    // ---- Phase 6 glyph state: waypoints, Recall, Remembrance, Void scar ----
+
+    public long shrineMark() {
+        return shrineMark;
+    }
+
+    public boolean shrineMarkFound() {
+        return shrineMarkFound;
+    }
+
+    /** Marks the Wayshrine at {@code pos} ({@link #NO_SHRINE_MARK} clears it); {@code found} when its Y is exact. */
+    public void setShrineMark(long pos, boolean found) {
+        shrineMark = pos;
+        shrineMarkFound = found && pos != NO_SHRINE_MARK;
+    }
+
+    /** Live Mark waypoints as {pos, expiresAt}, oldest first. */
+    public List<long[]> waypoints() {
+        return waypoints;
+    }
+
+    /** Adds a waypoint, dropping the oldest beyond {@code max}. */
+    public void addWaypoint(long pos, long expiresAt, int max) {
+        waypoints.removeIf(w -> w[0] == pos);
+        waypoints.add(new long[] {pos, expiresAt});
+        while (waypoints.size() > Math.max(1, max)) waypoints.remove(0);
+    }
+
+    /** Drops waypoints that have faded by {@code now}. */
+    public void pruneWaypoints(long now) {
+        waypoints.removeIf(w -> w[1] <= now);
+    }
+
+    public @javax.annotation.Nullable String recallDimension() {
+        return recallDimension;
+    }
+
+    public long recallPos() {
+        return recallPos;
+    }
+
+    public long recallDay() {
+        return recallDay;
+    }
+
+    public void setRecall(@javax.annotation.Nullable String dimension, long pos, long day) {
+        recallDimension = dimension;
+        recallPos = pos;
+        recallDay = day;
+    }
+
+    /** Records a Remembrance at {@code structure}; returns whether it is the first there. */
+    public boolean remember(long structure) {
+        return remembered.add(structure);
+    }
+
+    public void setVoidScarUntil(long gameTime) {
+        voidScarUntil = Math.max(voidScarUntil, gameTime);
+    }
+
+    /** Refreshes the scar's on/off state; returns whether it changed. */
+    public boolean updateScar(long now) {
+        boolean on = now < voidScarUntil;
+        if (on == scarred) return false;
+        scarred = on;
+        if (vril > maxVril()) vril = maxVril();
+        return true;
+    }
+
+    /** The shrines this player has kindled, as "dimension@x,y,z"-style keys, oldest first. */
+    public List<String> kindledShrineKeys() {
+        return List.copyOf(kindledShrines);
     }
 
     public int widenings() {
         return widenings;
+    }
+
+    public float discoveryVril() {
+        return discoveryVril;
+    }
+
+    /** Raises max Vril by {@code amount} for good (a Seeker's new biome). */
+    public void addDiscoveryVril(float amount) {
+        discoveryVril = Math.max(0F, discoveryVril + amount);
     }
 
     public void setWidenings(int value) {
@@ -84,7 +248,7 @@ public final class VrilData implements ValueIOSerializable {
     }
 
     public void setVril(float value) {
-        vril = Math.clamp(value, 0F, maxVril());
+        vril = burnoutUntil > 0L ? 0F : Math.clamp(value, 0F, maxVril());
     }
 
     /** Takes {@code amount} Vril if the caster has it. */
@@ -128,18 +292,273 @@ public final class VrilData implements ValueIOSerializable {
         return true;
     }
 
+    // ---- Active and quieted Paths ----
+
+    /** Whether {@code path} is awakened and not quieted. For {@link VrilPath#NONE}: whether any
+     *  Path is active, which is what Forms, Modifiers and Pathless Effects need. */
+    public boolean active(VrilPath path) {
+        if (path == VrilPath.NONE) return VrilPath.AWAKENABLE.stream().anyMatch(this::active);
+        return awakened(path) && !quieted.contains(path);
+    }
+
+    public boolean quieted(VrilPath path) {
+        return path != VrilPath.NONE && awakened(path) && quieted.contains(path);
+    }
+
+    /** The active Paths, in {@link VrilPath#AWAKENABLE} order. */
+    public List<VrilPath> activePaths() {
+        return VrilPath.AWAKENABLE.stream().filter(this::active).toList();
+    }
+
+    /** Whether a Path can be awakened or reopened without quieting another. */
+    public boolean roomForPath() {
+        return activePaths().size() < VrilBalance.MAX_ACTIVE_PATHS;
+    }
+
+    /** Seals an active Path. The primary moves to the other active Path, if any. */
+    public void quiet(VrilPath path) {
+        if (!active(path)) return;
+        quieted.add(path);
+        if (primary == path) primary = activePaths().isEmpty() ? VrilPath.NONE : activePaths().getFirst();
+    }
+
+    /** Unseals a quieted Path. The caller makes room first. */
+    public void reopen(VrilPath path) {
+        quieted.remove(path);
+        if (primary == VrilPath.NONE && active(path)) primary = path;
+    }
+
+    /** The tier that counts for {@code path} now: its tier while active, 0 while quieted. */
+    public int activeTier(VrilPath path) {
+        if (path == VrilPath.NONE) return active(VrilPath.NONE) ? VrilBalance.MAX_TIER : 0;
+        return quieted.contains(path) ? 0 : tier(path);
+    }
+
+    public VrilPath primary() {
+        return active(primary) ? primary : VrilPath.NONE;
+    }
+
+    /** Makes an active Path the primary one. */
+    public boolean setPrimary(VrilPath path) {
+        if (path == VrilPath.NONE || !active(path)) return false;
+        primary = path;
+        return true;
+    }
+
+    /** Older saves could hold three active Paths: keep the two highest (earlier Paths win ties)
+     *  and quiet the rest, and pick a primary if there is none. */
+    private void enforcePathLimit() {
+        quieted.removeIf(path -> path == VrilPath.NONE || !awakened(path));
+        while (activePaths().size() > VrilBalance.MAX_ACTIVE_PATHS) {
+            VrilPath lowest = null;
+            for (VrilPath path : activePaths()) if (lowest == null || tier(path) <= tier(lowest)) lowest = path;
+            quieted.add(lowest);
+        }
+        if (!active(primary)) {
+            primary = VrilPath.NONE;
+            for (VrilPath path : activePaths()) if (primary == VrilPath.NONE || tier(path) > tier(primary)) primary = path;
+        }
+    }
+
+    // ---- Insight and mastery ----
+
+    public int insight() {
+        return insight;
+    }
+
+    /** Insight earned but not yet spent on mastery. */
+    public int availableInsight() {
+        return insight - insightSpent;
+    }
+
+    public void addInsight(int amount) {
+        insight = Math.max(0, insight + amount);
+        insightSpent = Math.min(insightSpent, insight);
+    }
+
+    /** Sets the Insight there is to spend (a debug command); the earned total follows. */
+    public void setAvailableInsight(int value) {
+        insight = insightSpent + Math.max(0, value);
+    }
+
+    public boolean spendInsight(int amount) {
+        if (availableInsight() < amount) return false;
+        insightSpent += amount;
+        return true;
+    }
+
+    /** The mastery rank of a Form or Effect, 0 to {@link VrilBalance#MAX_MASTERY}. */
+    public int mastery(ResourceLocation glyph) {
+        return mastery.getOrDefault(glyph, 0);
+    }
+
+    public void setMastery(ResourceLocation glyph, int rank) {
+        int r = Math.clamp(rank, 0, VrilBalance.MAX_MASTERY);
+        if (r == 0) {
+            mastery.remove(glyph);
+            masteryChoices.remove(glyph);
+        }
+        else mastery.put(glyph, r);
+        if (r == 0) return;
+        // Ranks set this way get stored choices (Strength, Cooldown, Cost in turn) past the ones
+        // already bought, so they never fall back to the retired Special schedule.
+        List<Mastery.Choice> choices = new ArrayList<>(masteryChoices.getOrDefault(glyph, List.of()));
+        while (choices.size() > r) choices.removeLast();
+        Mastery.Choice[] fill = {Mastery.Choice.STRENGTH, Mastery.Choice.COOLDOWN, Mastery.Choice.COST};
+        while (choices.size() < r) choices.add(fill[choices.size() % fill.length]);
+        masteryChoices.put(glyph, List.copyOf(choices));
+    }
+
+    public Mastery.Choice masteryChoice(ResourceLocation glyph, int rank) {
+        if (rank < 1 || rank > mastery(glyph)) return null;
+        List<Mastery.Choice> choices = masteryChoices.get(glyph);
+        return choices != null && rank <= choices.size() ? choices.get(rank - 1) : Mastery.legacyChoice(glyph, rank);
+    }
+
+    public int masteryCount(ResourceLocation glyph, Mastery.Choice choice) {
+        int count = 0;
+        for (int rank = 1; rank <= mastery(glyph); rank++) {
+            if (masteryChoice(glyph, rank) == choice) count++;
+        }
+        return count;
+    }
+
+    /** Adds the choice for the next rank. The caller validates glyph eligibility, Insight and tier gates. */
+    public boolean addMasteryChoice(ResourceLocation glyph, Mastery.Choice choice) {
+        int rank = mastery(glyph);
+        if (rank >= VrilBalance.MAX_MASTERY) return false;
+        List<Mastery.Choice> choices = new java.util.ArrayList<>(masteryChoices.getOrDefault(glyph, List.of()));
+        while (choices.size() < rank) choices.add(Mastery.legacyChoice(glyph, choices.size() + 1));
+        choices.add(choice);
+        masteryChoices.put(glyph, List.copyOf(choices));
+        mastery.put(glyph, rank + 1);
+        return true;
+    }
+
+    public java.util.Map<ResourceLocation, Integer> masteryRanks() {
+        return Collections.unmodifiableMap(mastery);
+    }
+
+    /**
+     * Mastery Specials were retired in 2.0.4 (the specials moved to spell levels 5 and 10): every
+     * glyph with a Special rank loses all its ranks, and the Insight they cost comes back. Returns
+     * the Insight refunded.
+     */
+    public int refundLegacySpecials() {
+        int refund = 0;
+        for (ResourceLocation glyph : List.copyOf(mastery.keySet())) {
+            if (masteryCount(glyph, Mastery.Choice.SPECIAL) == 0) continue;
+            for (int rank = 1; rank <= mastery(glyph); rank++) refund += VrilBalance.masteryInsight(rank);
+            mastery.remove(glyph);
+            masteryChoices.remove(glyph);
+        }
+        insightSpent = Math.max(0, insightSpent - refund);
+        return refund;
+    }
+
+    /** Insight refunded at load (see {@link #refundLegacySpecials}); reading it clears it. */
+    public int takeRefundedInsight() {
+        int refund = refundedInsight;
+        refundedInsight = 0;
+        return refund;
+    }
+
+    // ---- Spell levels ----
+
+    /** The level of a Form or Effect, 1 to {@link SpellLevels#MAX_LEVEL}. */
+    public int spellLevel(ResourceLocation glyph) {
+        return spellLevels.getOrDefault(glyph, 1);
+    }
+
+    public void setSpellLevel(ResourceLocation glyph, int level) {
+        int l = Math.clamp(level, 1, SpellLevels.MAX_LEVEL);
+        if (l <= 1) spellLevels.remove(glyph);
+        else spellLevels.put(glyph, l);
+    }
+
+    public java.util.Map<ResourceLocation, Integer> spellLevels() {
+        return Collections.unmodifiableMap(spellLevels);
+    }
+
+    // ---- Seeker: explored ground ----
+
+    /** Records a chunk entered; returns whether it is new. Only the newest
+     *  {@link VrilBalance#SEEKER_CHUNKS_KEPT} are remembered. */
+    public boolean exploreChunk(long key) {
+        if (exploredChunks.contains(key)) return false;
+        exploredChunks.add(key);
+        while (exploredChunks.size() > VrilBalance.SEEKER_CHUNKS_KEPT) {
+            exploredChunks.remove(exploredChunks.iterator().next());
+        }
+        return true;
+    }
+
+    public boolean exploreBiome(String biome) {
+        return exploredBiomes.add(biome);
+    }
+
+    public boolean exploreStructure(long key) {
+        return exploredStructures.add(key);
+    }
+
+    public int exploredChunkCount() {
+        return exploredChunks.size();
+    }
+
+    /** Returns every spent Insight point and clears all ranks (the Unlearning). */
+    public void unlearnMastery() {
+        mastery.clear();
+        masteryChoices.clear();
+        insightSpent = 0;
+    }
+
+    // ---- Meditation days ----
+
+    /** The Overworld day containing the supplied day time, including nights skipped by sleep. */
+    public static long meditationDay(long dayTime) {
+        return Math.floorDiv(dayTime, 24000L);
+    }
+
+    /**
+     * Translate old elapsed-time day numbers onto the Overworld day clock once on load.
+     * Their ages are approximate because skipped nights were not recorded in old saves.
+     */
+    public void useOverworldMeditationClock(long dayTime, long gameTime) {
+        if (!legacyMeditationDays) return;
+        long offset = meditationDay(dayTime) - meditationDay(gameTime);
+        var migrated = new java.util.TreeSet<Long>();
+        for (long day : meditationDays) migrated.add(day + offset);
+        meditationDays.clear();
+        meditationDays.addAll(migrated);
+        legacyMeditationDays = false;
+    }
+
+    /** Records that a meditation completed on game day {@code day}. */
+    public void recordMeditationDay(long day) {
+        meditationDays.add(day);
+        while (meditationDays.size() > VrilBalance.MEDITATION_DAYS_KEPT) meditationDays.pollFirst();
+    }
+
+    /** How many of the {@code window} game days ending with {@code today} had a meditation. */
+    public int meditationDaysWithin(long today, int window) {
+        return meditationDays.subSet(today - window + 1, true, today, true).size();
+    }
+
     public boolean awakened(VrilPath path) {
         return switch (path) {
             case KEEPER -> keeperTier > 0;
             case HOLLOW -> hollowTier > 0;
             case WAYFARER -> wayfarerTier > 0;
-            case NONE -> keeperTier > 0 || hollowTier > 0 || wayfarerTier > 0;
+            case SEEKER -> seekerTier > 0;
+            case NONE -> keeperTier > 0 || hollowTier > 0 || wayfarerTier > 0 || seekerTier > 0;
         };
     }
 
-    /** Awakens a Path at tier 1 (no change if already awakened). */
+    /** Awakens a Path at tier 1 (no change if already awakened). The first Path is primary. */
     public void awaken(VrilPath path) {
-        if (tier(path) == 0) setTier(path, 1);
+        if (path == VrilPath.NONE || tier(path) > 0) return;
+        setTier(path, 1);
+        if (primary() == VrilPath.NONE) primary = path;
     }
 
     public int tier(VrilPath path) {
@@ -147,6 +566,7 @@ public final class VrilData implements ValueIOSerializable {
             case KEEPER -> keeperTier;
             case HOLLOW -> hollowTier;
             case WAYFARER -> wayfarerTier;
+            case SEEKER -> seekerTier;
             case NONE -> awakened(VrilPath.NONE) ? VrilBalance.MAX_TIER : 0;
         };
     }
@@ -157,6 +577,7 @@ public final class VrilData implements ValueIOSerializable {
             case KEEPER -> keeperTier = t;
             case HOLLOW -> hollowTier = t;
             case WAYFARER -> wayfarerTier = t;
+            case SEEKER -> seekerTier = t;
             case NONE -> { }
         }
     }
@@ -179,6 +600,27 @@ public final class VrilData implements ValueIOSerializable {
         return VrilBalance.stage(corruption);
     }
 
+    /** Whether the Hollowed burn-out is on: Vril held at 0, no casting, no rituals. */
+    public boolean burntOut() {
+        return burnoutUntil > 0L;
+    }
+
+    /** Game time the burn-out ends, or 0. */
+    public long burnoutUntil() {
+        return burnoutUntil;
+    }
+
+    /** Starts the burn-out: Vril to 0 until {@code until}, corruption back to {@link VrilBalance#BURNOUT_CORRUPTION}. */
+    public void burnOut(long until) {
+        burnoutUntil = Math.max(1L, until);
+        vril = 0F;
+        corruption = VrilBalance.BURNOUT_CORRUPTION;
+    }
+
+    public void endBurnout() {
+        burnoutUntil = 0L;
+    }
+
     // ---- Glyphs and the prepared spell ----
 
     public Set<ResourceLocation> glyphs() {
@@ -187,6 +629,28 @@ public final class VrilData implements ValueIOSerializable {
 
     public boolean learn(ResourceLocation glyph) {
         return glyphs.add(glyph);
+    }
+
+    /** Forgets one glyph (a lesson dream's borrowed glyphs); clears the prepared spell if it used it. */
+    public boolean forget(ResourceLocation glyph) {
+        if (!glyphs.remove(glyph)) return false;
+        if (prepared.contains(glyph)) prepared.clear();
+        return true;
+    }
+
+    /** A deed counter ({@link Deeds}); 0 when never counted. */
+    public int deed(String key) {
+        return deeds.getOrDefault(key, 0);
+    }
+
+    /** Adds one to a deed counter and returns the new count. */
+    public int countDeed(String key) {
+        return deeds.merge(key, 1, Integer::sum);
+    }
+
+    public void setDeed(String key, int value) {
+        if (value <= 0) deeds.remove(key);
+        else deeds.put(key, value);
     }
 
     public void forgetAll() {
@@ -212,6 +676,11 @@ public final class VrilData implements ValueIOSerializable {
         cooldowns.put(effect, gameTime);
     }
 
+    /** A copy of every Effect's ready-again time (Hindsight keeps these). */
+    public java.util.Map<ResourceLocation, Long> cooldownsCopy() {
+        return java.util.Map.copyOf(cooldowns);
+    }
+
     public void clearCooldowns() {
         cooldowns.clear();
     }
@@ -221,6 +690,11 @@ public final class VrilData implements ValueIOSerializable {
     /** Records a first visit to the leyline node of grid cell (cx, cz); false if already visited. */
     public boolean visitNode(int cx, int cz) {
         return visitedNodes.add(((long) cx << 32) | (cz & 0xFFFFFFFFL));
+    }
+
+    /** Whether the leyline node of grid cell (cx, cz) has been visited (server side). */
+    public boolean visitedNode(int cx, int cz) {
+        return visitedNodes.contains(((long) cx << 32) | (cz & 0xFFFFFFFFL));
     }
 
     public int visitedNodeCount() {
@@ -300,11 +774,20 @@ public final class VrilData implements ValueIOSerializable {
     /** Resets everything to a fresh, unawakened player. */
     public void reset() {
         vril = VrilBalance.BASE_MAX_VRIL;
+        burnoutUntil = 0L;
         attunement = 0;
         attunementSpent = 0;
         keeperTier = 0;
         hollowTier = 0;
         wayfarerTier = 0;
+        seekerTier = 0;
+        waypoints.clear();
+        recallDimension = null;
+        shrineMark = NO_SHRINE_MARK;
+        shrineMarkFound = false;
+        remembered.clear();
+        voidScarUntil = 0L;
+        scarred = false;
         corruption = 0F;
         glyphs.clear();
         prepared.clear();
@@ -315,14 +798,148 @@ public final class VrilData implements ValueIOSerializable {
         kindlings = 0;
         kindledShrines.clear();
         widenings = 0;
+        discoveryVril = 0F;
+        quieted.clear();
+        primary = VrilPath.NONE;
+        insight = 0;
+        insightSpent = 0;
+        mastery.clear();
+        masteryChoices.clear();
+        meditationDays.clear();
+        legacyMeditationDays = false;
+        spellLevels.clear();
+        exploredChunks.clear();
+        exploredBiomes.clear();
+        exploredStructures.clear();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, List.of());
+        spellSlotProfiles.clear();
+        java.util.Arrays.fill(standing, 0);
+        travelled = 0F;
+        waymarked = false;
+        ritualCooldowns.clear();
+        hollowCalmUntil = 0L;
+        vrilFoodReadyAt = 0L;
+        for (int i = 0; i < gauntlet.size(); i++) gauntlet.set(i, List.of());
+        unbound = false;
+        steedForm = 0;
+        wisp = false;
+        loreSites.clear();
+        deeds.clear();
         stopMeditation();
+    }
+
+    // ---- Factions, rituals and items ----
+
+    public int standing(Faction faction) {
+        return standing[faction.ordinal()];
+    }
+
+    public void setStanding(Faction faction, int value) {
+        standing[faction.ordinal()] = Math.clamp(value, Faction.MIN, Faction.MAX);
+    }
+
+    /** Standing with the faction {@code path} answers to; 0 for {@link VrilPath#NONE}. */
+    public int standing(VrilPath path) {
+        Faction f = Faction.of(path);
+        return f == null ? 0 : standing(f);
+    }
+
+    public float travelled() {
+        return travelled;
+    }
+
+    public void travel(float blocks) {
+        travelled = Math.min(1_000_000F, travelled + Math.max(0F, blocks));
+    }
+
+    public boolean waymarked() {
+        return waymarked;
+    }
+
+    /** A Waymarking completed: it uses up {@code spent} blocks of the road, and any more banked
+     *  stays for the next one (so a long journey can light several shrines in a row). */
+    public void markWay(float spent) {
+        waymarked = true;
+        travelled = Math.max(0F, travelled - Math.max(0F, spent));
+    }
+
+    public long ritualReadyAt(String ritual) {
+        return ritualCooldowns.getOrDefault(ritual, 0L);
+    }
+
+    public void setRitualReadyAt(String ritual, long gameTime) {
+        ritualCooldowns.put(ritual, gameTime);
+    }
+
+    public long hollowCalmUntil() {
+        return hollowCalmUntil;
+    }
+
+    public void setHollowCalmUntil(long gameTime) {
+        hollowCalmUntil = gameTime;
+    }
+
+    public long vrilFoodReadyAt() {
+        return vrilFoodReadyAt;
+    }
+
+    public void setVrilFoodReadyAt(long gameTime) {
+        vrilFoodReadyAt = gameTime;
+    }
+
+    public List<ResourceLocation> gauntletSpell(int slot) {
+        return slot >= 0 && slot < gauntlet.size() ? gauntlet.get(slot) : List.of();
+    }
+
+    public void setGauntletSpell(int slot, List<ResourceLocation> spell) {
+        if (slot >= 0 && slot < gauntlet.size()) gauntlet.set(slot, List.copyOf(spell));
+    }
+
+    public boolean unbound() {
+        return unbound;
+    }
+
+    public void setUnbound(boolean value) {
+        unbound = value;
+    }
+
+    public int steedForm() {
+        return steedForm;
+    }
+
+    public void setSteedForm(int form) {
+        steedForm = Math.clamp(form, 0, 2);
+    }
+
+    public boolean wisp() {
+        return wisp;
+    }
+
+    public void setWisp(boolean value) {
+        wisp = value;
+    }
+
+    /** Records a Vael site read by a Lore-reader; returns whether it is new. */
+    public boolean readLore(long site) {
+        return loreSites.add(site);
+    }
+
+    /** One more interval spent crouching for Line-sense; returns the total, or resets it to 0. */
+    public int lineSense(boolean crouching) {
+        lineSenseTicks = crouching ? lineSenseTicks + 1 : 0;
+        return lineSenseTicks;
+    }
+
+    /** One more second holding the Hollowbone Charm; returns the total, or resets it to 0. */
+    public int charmHeld(boolean held) {
+        charmTicks = held ? charmTicks + 1 : 0;
+        return charmTicks;
     }
 
     // ---- Saved spells ----
 
     /** How many spells the glyph wheel can save (keys 1 to 5). */
-    public static final int SPELL_SLOTS = 5;
+    public static final int SPELL_SLOTS = 6;
 
     private static List<List<ResourceLocation>> emptySlots() {
         List<List<ResourceLocation>> list = new ArrayList<>(SPELL_SLOTS);
@@ -330,13 +947,47 @@ public final class VrilData implements ValueIOSerializable {
         return list;
     }
 
-    /** The spell saved in {@code slot} (0-based); empty when none. */
-    public List<ResourceLocation> slot(int slot) {
-        return slot >= 0 && slot < SPELL_SLOTS ? slots.get(slot) : List.of();
+    private static List<List<ResourceLocation>> copySlots(List<List<ResourceLocation>> source) {
+        List<List<ResourceLocation>> copy = emptySlots();
+        for (int i = 0; i < Math.min(SPELL_SLOTS, source.size()); i++) {
+            copy.set(i, List.copyOf(source.get(i)));
+        }
+        return copy;
     }
 
-    public void setSlot(int slot, List<ResourceLocation> glyphs) {
-        if (slot >= 0 && slot < SPELL_SLOTS) slots.set(slot, List.copyOf(glyphs));
+    /**
+     * Each focus kind keeps its own saved spells, and within a kind each set of active Paths its
+     * own loadout (ordering does not create a second profile). The Spiritwood Staff's profiles
+     * are keyed by the Paths alone, as all saved spells were before focuses had their own; the
+     * other kinds are prefixed ("rod@keeper+seeker") and start empty.
+     */
+    private String spellSlotProfileKey(dev.agartha.item.VrilFocusItem.Kind focus) {
+        String paths = String.join("+", activePaths().stream().map(VrilPath::getSerializedName).sorted().toList());
+        return focus == dev.agartha.item.VrilFocusItem.Kind.STAFF ? paths
+                : focus.name().toLowerCase(java.util.Locale.ROOT) + "@" + paths;
+    }
+
+    private static final List<List<ResourceLocation>> NO_SLOTS = emptySlots();
+
+    private List<List<ResourceLocation>> selectedSpellSlots(dev.agartha.item.VrilFocusItem.Kind focus) {
+        String key = spellSlotProfileKey(focus);
+        if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) return spellSlotProfiles.getOrDefault(key, NO_SLOTS);
+        return key.isEmpty() ? slots : spellSlotProfiles.getOrDefault(key, slots);
+    }
+
+    /** The spell {@code focus} has saved in {@code slot} (0-based); empty when none. */
+    public List<ResourceLocation> slot(dev.agartha.item.VrilFocusItem.Kind focus, int slot) {
+        List<List<ResourceLocation>> selected = selectedSpellSlots(focus);
+        return slot >= 0 && slot < SPELL_SLOTS ? selected.get(slot) : List.of();
+    }
+
+    public void setSlot(dev.agartha.item.VrilFocusItem.Kind focus, int slot, List<ResourceLocation> glyphs) {
+        if (slot < 0 || slot >= SPELL_SLOTS) return;
+        String key = spellSlotProfileKey(focus);
+        List<List<ResourceLocation>> selected;
+        if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) selected = spellSlotProfiles.computeIfAbsent(key, ignored -> emptySlots());
+        else selected = key.isEmpty() ? slots : spellSlotProfiles.computeIfAbsent(key, ignored -> copySlots(slots));
+        selected.set(slot, List.copyOf(glyphs));
     }
 
     // ---- Persistence ----
@@ -349,7 +1000,24 @@ public final class VrilData implements ValueIOSerializable {
         output.putInt("keeper_tier", keeperTier);
         output.putInt("hollow_tier", hollowTier);
         output.putInt("wayfarer_tier", wayfarerTier);
+        output.putInt("seeker_tier", seekerTier);
+        ValueOutput.TypedOutputList<List<Long>> waypointList = output.list("waypoints", Codec.LONG.listOf());
+        waypoints.forEach(w -> waypointList.add(List.of(w[0], w[1])));
+        if (shrineMark != NO_SHRINE_MARK) {
+            output.putLong("shrine_mark", shrineMark);
+            output.putBoolean("shrine_mark_found", shrineMarkFound);
+        }
+        if (recallDimension != null) {
+            output.putString("recall_dimension", recallDimension);
+            output.putLong("recall_pos", recallPos);
+            output.putLong("recall_day", recallDay);
+        }
+        ValueOutput.TypedOutputList<Long> rememberedList = output.list("remembered", Codec.LONG);
+        remembered.forEach(rememberedList::add);
+        output.putLong("void_scar_until", voidScarUntil);
         output.putFloat("corruption", corruption);
+        output.putLong("burnout_until", burnoutUntil);
+        output.putFloat("discovery_vril", discoveryVril);
         ValueOutput.TypedOutputList<ResourceLocation> glyphList = output.list("glyphs", ResourceLocation.CODEC);
         glyphs.forEach(glyphList::add);
         ValueOutput.TypedOutputList<ResourceLocation> preparedList = output.list("prepared", ResourceLocation.CODEC);
@@ -358,13 +1026,64 @@ public final class VrilData implements ValueIOSerializable {
         visitedNodes.forEach(nodeList::add);
         output.putLong("last_meditation_attunement", lastMeditationAttunement);
         output.putLong("meditation_ready_at", meditationReadyAt);
+        output.putBoolean("meditation_days_overworld_clock", !legacyMeditationDays);
         output.putInt("kindlings", kindlings);
         ValueOutput.TypedOutputList<String> shrineList = output.list("kindled_shrines", Codec.STRING);
         kindledShrines.forEach(shrineList::add);
         output.putInt("widenings", widenings);
         ValueOutput.TypedOutputList<List<ResourceLocation>> slotList = output.list("spell_slots", ResourceLocation.CODEC.listOf());
         slots.forEach(slotList::add);
+        output.store("spell_slot_profiles", SPELL_SLOT_PROFILES_CODEC, Map.copyOf(spellSlotProfiles));
+        ValueOutput.TypedOutputList<VrilPath> quietList = output.list("quieted_paths", VrilPath.CODEC);
+        quieted.forEach(quietList::add);
+        output.store("primary_path", VrilPath.CODEC, primary);
+        output.putInt("insight", insight);
+        output.putInt("insight_spent", insightSpent);
+        output.store("mastery", MASTERY_CODEC, java.util.Map.copyOf(mastery));
+        output.store("mastery_choices", MASTERY_CHOICES_CODEC, java.util.Map.copyOf(masteryChoices));
+        ValueOutput.TypedOutputList<Long> dayList = output.list("meditation_days", Codec.LONG);
+        meditationDays.forEach(dayList::add);
+        output.store("spell_levels", SPELL_LEVELS_CODEC, java.util.Map.copyOf(spellLevels));
+        output.store("explored_chunks", Codec.LONG_STREAM, exploredChunks.stream().mapToLong(Long::longValue));
+        ValueOutput.TypedOutputList<String> biomeList = output.list("explored_biomes", Codec.STRING);
+        exploredBiomes.forEach(biomeList::add);
+        output.store("explored_structures", Codec.LONG_STREAM, exploredStructures.stream().mapToLong(Long::longValue));
+        output.store("standing", STANDING_CODEC, standingMap());
+        output.putFloat("travelled", travelled);
+        output.putBoolean("waymarked", waymarked);
+        output.store("ritual_cooldowns", RITUAL_COOLDOWNS_CODEC, Map.copyOf(ritualCooldowns));
+        output.putLong("hollow_calm_until", hollowCalmUntil);
+        output.putLong("vril_food_ready_at", vrilFoodReadyAt);
+        ValueOutput.TypedOutputList<List<ResourceLocation>> gauntletList = output.list("gauntlet", ResourceLocation.CODEC.listOf());
+        gauntlet.forEach(gauntletList::add);
+        output.putBoolean("unbound", unbound);
+        output.putInt("steed_form", steedForm);
+        output.putBoolean("wisp", wisp);
+        output.store("lore_sites", Codec.LONG_STREAM, loreSites.stream().mapToLong(Long::longValue));
+        output.store("deeds", DEEDS_CODEC, Map.copyOf(deeds));
     }
+
+    private static final Codec<Map<String, Integer>> DEEDS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
+
+    private static final Codec<Map<Faction, Integer>> STANDING_CODEC =
+            Codec.unboundedMap(Faction.CODEC, Codec.intRange(Faction.MIN, Faction.MAX));
+    private static final Codec<Map<String, Long>> RITUAL_COOLDOWNS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG);
+
+    private Map<Faction, Integer> standingMap() {
+        Map<Faction, Integer> map = new java.util.EnumMap<>(Faction.class);
+        for (Faction f : Faction.values()) if (standing[f.ordinal()] != 0) map.put(f, standing[f.ordinal()]);
+        return map;
+    }
+
+    private static final Codec<java.util.Map<ResourceLocation, Integer>> SPELL_LEVELS_CODEC =
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(1, SpellLevels.MAX_LEVEL));
+
+    private static final Codec<java.util.Map<ResourceLocation, Integer>> MASTERY_CODEC =
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(0, VrilBalance.MAX_MASTERY));
+    private static final Codec<java.util.Map<ResourceLocation, List<Mastery.Choice>>> MASTERY_CHOICES_CODEC =
+            Codec.unboundedMap(ResourceLocation.CODEC, Mastery.Choice.CODEC.listOf());
+    private static final Codec<Map<String, List<List<ResourceLocation>>>> SPELL_SLOT_PROFILES_CODEC =
+            Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC.listOf().listOf());
 
     @Override
     public void deserialize(ValueInput input) {
@@ -377,7 +1096,9 @@ public final class VrilData implements ValueIOSerializable {
         wayfarerTier = Math.clamp(input.getIntOr("wayfarer_tier", 0), 0, VrilBalance.MAX_TIER);
         corruption = Math.clamp(input.getFloatOr("corruption", 0F), 0F, VrilBalance.CORRUPTION_CAP);
         widenings = Math.max(0, input.getIntOr("widenings", 0));
-        vril = Math.clamp(input.getFloatOr("vril", VrilBalance.BASE_MAX_VRIL), 0F, maxVril());
+        burnoutUntil = Math.max(0L, input.getLongOr("burnout_until", 0L));
+        discoveryVril = Math.max(0F, input.getFloatOr("discovery_vril", 0F));
+        vril = burnoutUntil > 0L ? 0F : Math.clamp(input.getFloatOr("vril", VrilBalance.BASE_MAX_VRIL), 0F, maxVril());
         glyphs.clear();
         input.listOrEmpty("glyphs", ResourceLocation.CODEC).stream().forEach(glyphs::add);
         prepared.clear();
@@ -392,6 +1113,67 @@ public final class VrilData implements ValueIOSerializable {
         input.listOrEmpty("kindled_shrines", Codec.STRING).stream().forEach(kindledShrines::add);
         List<List<ResourceLocation>> saved = input.listOrEmpty("spell_slots", ResourceLocation.CODEC.listOf()).stream().toList();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, i < saved.size() ? List.copyOf(saved.get(i)) : List.of());
+        spellSlotProfiles.clear();
+        input.read("spell_slot_profiles", SPELL_SLOT_PROFILES_CODEC).ifPresent(profiles ->
+            profiles.forEach((key, profile) -> spellSlotProfiles.put(key, copySlots(profile))));
+        quieted.clear();
+        input.listOrEmpty("quieted_paths", VrilPath.CODEC).stream().forEach(quieted::add);
+        primary = input.read("primary_path", VrilPath.CODEC).orElse(VrilPath.NONE);
+        insight = Math.max(0, input.getIntOr("insight", 0));
+        insightSpent = Math.clamp(input.getIntOr("insight_spent", 0), 0, insight);
+        mastery.clear();
+        input.read("mastery", MASTERY_CODEC).ifPresent(m -> m.forEach(this::setMastery));
+        masteryChoices.clear();
+        input.read("mastery_choices", MASTERY_CHOICES_CODEC).ifPresent(savedChoices -> savedChoices.forEach((glyph, choices) -> {
+            int rank = Math.min(mastery(glyph), Math.min(VrilBalance.MAX_MASTERY, choices.size()));
+            if (rank > 0) masteryChoices.put(glyph, List.copyOf(choices.subList(0, rank)));
+        }));
+        meditationDays.clear();
+        input.listOrEmpty("meditation_days", Codec.LONG).stream().forEach(this::recordMeditationDay);
+        legacyMeditationDays = !meditationDays.isEmpty()
+                && !input.getBooleanOr("meditation_days_overworld_clock", false);
+        refundedInsight = refundLegacySpecials();
+        spellLevels.clear();
+        input.read("spell_levels", SPELL_LEVELS_CODEC).ifPresent(m -> m.forEach(this::setSpellLevel));
+        exploredChunks.clear();
+        input.read("explored_chunks", Codec.LONG_STREAM).ifPresent(a -> a.forEach(this::exploreChunk));
+        exploredBiomes.clear();
+        input.listOrEmpty("explored_biomes", Codec.STRING).stream().forEach(exploredBiomes::add);
+        exploredStructures.clear();
+        input.read("explored_structures", Codec.LONG_STREAM).ifPresent(a -> a.forEach(exploredStructures::add));
+        seekerTier = Math.clamp(input.getIntOr("seeker_tier", 0), 0, VrilBalance.MAX_TIER);
+        waypoints.clear();
+        input.listOrEmpty("waypoints", Codec.LONG.listOf()).stream()
+                .filter(w -> w.size() == 2).forEach(w -> waypoints.add(new long[] {w.get(0), w.get(1)}));
+        recallDimension = input.getString("recall_dimension").orElse(null);
+        shrineMark = input.getLongOr("shrine_mark", NO_SHRINE_MARK);
+        shrineMarkFound = shrineMark != NO_SHRINE_MARK && input.getBooleanOr("shrine_mark_found", false);
+        recallPos = input.getLongOr("recall_pos", 0L);
+        recallDay = input.getLongOr("recall_day", 0L);
+        remembered.clear();
+        input.listOrEmpty("remembered", Codec.LONG).stream().forEach(remembered::add);
+        voidScarUntil = input.getLongOr("void_scar_until", 0L);
+        java.util.Arrays.fill(standing, 0);
+        input.read("standing", STANDING_CODEC).ifPresent(m -> m.forEach(this::setStanding));
+        travelled = Math.max(0F, input.getFloatOr("travelled", 0F));
+        waymarked = input.getBooleanOr("waymarked", false);
+        ritualCooldowns.clear();
+        input.read("ritual_cooldowns", RITUAL_COOLDOWNS_CODEC).ifPresent(ritualCooldowns::putAll);
+        hollowCalmUntil = input.getLongOr("hollow_calm_until", 0L);
+        vrilFoodReadyAt = input.getLongOr("vril_food_ready_at", 0L);
+        List<List<ResourceLocation>> savedGauntlet = input.listOrEmpty("gauntlet", ResourceLocation.CODEC.listOf()).stream().toList();
+        for (int i = 0; i < gauntlet.size(); i++) {
+            gauntlet.set(i, i < savedGauntlet.size() && savedGauntlet.get(i).size() <= SpellGrammar.MAX_LENGTH
+                    ? List.copyOf(savedGauntlet.get(i)) : List.of());
+        }
+        unbound = input.getBooleanOr("unbound", false);
+        steedForm = Math.clamp(input.getIntOr("steed_form", 0), 0, 2);
+        wisp = input.getBooleanOr("wisp", false);
+        loreSites.clear();
+        input.read("lore_sites", Codec.LONG_STREAM).ifPresent(a -> a.forEach(loreSites::add));
+        deeds.clear();
+        input.read("deeds", DEEDS_CODEC).ifPresent(m -> m.forEach(this::setDeed));
+        enforcePathLimit();
         stopMeditation();
     }
 
@@ -407,6 +1189,8 @@ public final class VrilData implements ValueIOSerializable {
         buf.writeVarInt(d.keeperTier);
         buf.writeVarInt(d.hollowTier);
         buf.writeVarInt(d.wayfarerTier);
+        buf.writeVarInt(d.seekerTier);
+        buf.writeBoolean(d.scarred);
         buf.writeFloat(d.corruption);
         buf.writeVarInt(d.glyphs.size());
         d.glyphs.forEach(buf::writeResourceLocation);
@@ -424,6 +1208,52 @@ public final class VrilData implements ValueIOSerializable {
             buf.writeVarInt(slot.size());
             slot.forEach(buf::writeResourceLocation);
         }
+        buf.writeVarInt(d.spellSlotProfiles.size());
+        d.spellSlotProfiles.forEach((key, profile) -> {
+            buf.writeUtf(key, 128);
+            for (List<ResourceLocation> slot : profile) {
+                buf.writeVarInt(slot.size());
+                slot.forEach(buf::writeResourceLocation);
+            }
+        });
+        int quietMask = 0;
+        for (VrilPath path : d.quieted) quietMask |= 1 << path.ordinal();
+        buf.writeVarInt(quietMask);
+        buf.writeVarInt(d.primary.ordinal());
+        buf.writeVarInt(d.insight);
+        buf.writeVarInt(d.insightSpent);
+        buf.writeVarInt(d.mastery.size());
+        d.mastery.forEach((id, rank) -> {
+            buf.writeResourceLocation(id);
+            buf.writeVarInt(rank);
+        });
+        buf.writeVarInt(d.masteryChoices.size());
+        d.masteryChoices.forEach((id, choices) -> {
+            buf.writeResourceLocation(id);
+            buf.writeVarInt(choices.size());
+            choices.forEach(choice -> buf.writeByte(choice.ordinal()));
+        });
+        buf.writeVarInt(d.meditationDays.size());
+        d.meditationDays.forEach(buf::writeVarLong);
+        buf.writeVarInt(d.spellLevels.size());
+        d.spellLevels.forEach((id, level) -> {
+            buf.writeResourceLocation(id);
+            buf.writeVarInt(level);
+        });
+        buf.writeVarLong(d.burnoutUntil);
+        buf.writeFloat(d.discoveryVril);
+        for (int v : d.standing) buf.writeVarInt(v - Faction.MIN);
+        for (List<ResourceLocation> spell : d.gauntlet) {
+            buf.writeVarInt(spell.size());
+            spell.forEach(buf::writeResourceLocation);
+        }
+        buf.writeVarInt(d.steedForm);
+        buf.writeVarLong(d.hollowCalmUntil);
+        buf.writeFloat(d.travelled);
+        buf.writeBoolean(d.waymarked);
+        // Elder Ilsa's marked Wayshrine: the client draws its glow from any distance.
+        buf.writeLong(d.shrineMark);
+        buf.writeBoolean(d.shrineMarkFound);
     }
 
     private static VrilData read(RegistryFriendlyByteBuf buf) {
@@ -434,6 +1264,8 @@ public final class VrilData implements ValueIOSerializable {
         d.keeperTier = buf.readVarInt();
         d.hollowTier = buf.readVarInt();
         d.wayfarerTier = buf.readVarInt();
+        d.seekerTier = buf.readVarInt();
+        d.scarred = buf.readBoolean();
         d.corruption = buf.readFloat();
         int glyphCount = buf.readVarInt();
         for (int i = 0; i < glyphCount; i++) d.glyphs.add(buf.readResourceLocation());
@@ -452,6 +1284,68 @@ public final class VrilData implements ValueIOSerializable {
             for (int j = 0; j < size; j++) slot.add(buf.readResourceLocation());
             d.slots.set(i, List.copyOf(slot));
         }
+        int profileCount = buf.readVarInt();
+        if (profileCount > 32) throw new IllegalArgumentException("Too many spell-slot profiles: " + profileCount);
+        for (int i = 0; i < profileCount; i++) {
+            String key = buf.readUtf(128);
+            List<List<ResourceLocation>> profile = emptySlots();
+            for (int j = 0; j < SPELL_SLOTS; j++) {
+                int size = buf.readVarInt();
+                if (size > SpellGrammar.MAX_LENGTH) throw new IllegalArgumentException("Saved spell too long: " + size);
+                List<ResourceLocation> slot = new ArrayList<>(size);
+                for (int k = 0; k < size; k++) slot.add(buf.readResourceLocation());
+                profile.set(j, List.copyOf(slot));
+            }
+            d.spellSlotProfiles.put(key, profile);
+        }
+        int quietMask = buf.readVarInt();
+        for (VrilPath path : VrilPath.values()) if ((quietMask & (1 << path.ordinal())) != 0) d.quieted.add(path);
+        int primary = buf.readVarInt();
+        d.primary = primary >= 0 && primary < VrilPath.values().length ? VrilPath.values()[primary] : VrilPath.NONE;
+        d.insight = buf.readVarInt();
+        d.insightSpent = buf.readVarInt();
+        int masteryCount = buf.readVarInt();
+        if (masteryCount > 256) throw new IllegalArgumentException("Too many mastery ranks: " + masteryCount);
+        for (int i = 0; i < masteryCount; i++) d.setMastery(buf.readResourceLocation(), buf.readVarInt());
+        int choiceCount = buf.readVarInt();
+        if (choiceCount > 256) throw new IllegalArgumentException("Too many mastery choices: " + choiceCount);
+        for (int i = 0; i < choiceCount; i++) {
+            ResourceLocation glyph = buf.readResourceLocation();
+            int count = buf.readVarInt();
+            if (count > VrilBalance.MAX_MASTERY) throw new IllegalArgumentException("Too many mastery choices: " + count);
+            List<Mastery.Choice> choices = new java.util.ArrayList<>(count);
+            for (int j = 0; j < count; j++) {
+                int choice = buf.readUnsignedByte();
+                if (choice >= Mastery.Choice.values().length) {
+                    throw new IllegalArgumentException("Unknown mastery choice: " + choice);
+                }
+                choices.add(Mastery.Choice.values()[choice]);
+            }
+            int rank = Math.min(d.mastery(glyph), count);
+            if (rank > 0) d.masteryChoices.put(glyph, List.copyOf(choices.subList(0, rank)));
+        }
+        int days = Math.min(buf.readVarInt(), VrilBalance.MEDITATION_DAYS_KEPT);
+        for (int i = 0; i < days; i++) d.meditationDays.add(buf.readVarLong());
+        int levelCount = buf.readVarInt();
+        if (levelCount > 256) throw new IllegalArgumentException("Too many spell levels: " + levelCount);
+        for (int i = 0; i < levelCount; i++) d.setSpellLevel(buf.readResourceLocation(), buf.readVarInt());
+        d.burnoutUntil = Math.max(0L, buf.readVarLong());
+        d.discoveryVril = Math.max(0F, buf.readFloat());
+        for (int i = 0; i < d.standing.length; i++) {
+            d.standing[i] = Math.clamp(buf.readVarInt() + Faction.MIN, Faction.MIN, Faction.MAX);
+        }
+        for (int i = 0; i < d.gauntlet.size(); i++) {
+            int size = buf.readVarInt();
+            if (size > SpellGrammar.MAX_LENGTH) throw new IllegalArgumentException("Gauntlet spell too long: " + size);
+            List<ResourceLocation> spell = new ArrayList<>(size);
+            for (int j = 0; j < size; j++) spell.add(buf.readResourceLocation());
+            d.gauntlet.set(i, List.copyOf(spell));
+        }
+        d.steedForm = Math.clamp(buf.readVarInt(), 0, 2);
+        d.hollowCalmUntil = buf.readVarLong();
+        d.travelled = Math.max(0F, buf.readFloat());
+        d.waymarked = buf.readBoolean();
+        d.setShrineMark(buf.readLong(), buf.readBoolean());
         return d;
     }
 }

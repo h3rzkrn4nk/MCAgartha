@@ -135,7 +135,29 @@ public final class DreamClient {
         return snapshot!=null && glyphWheelAllowed(true,token(snapshot.stage()),token(snapshot.state()));
     }
     static boolean glyphWheelAllowed(boolean inAstral,String stage,String state) {
-        return !inAstral || ("guardian".equals(stage) && "running".equals(state));
+        return !inAstral || (("guardian".equals(stage) || dev.agartha.boss.DreamLessons.isLesson(stage)) && "running".equals(state));
+    }
+
+    /** In a running lesson dream, the glyphs it lends (by id path): the wheel shows only these. Null otherwise. */
+    public static java.util.Set<String> lessonGlyphs() {
+        if (snapshot == null || !inAstral() || !token(snapshot.state()).equals("running")) return null;
+        return dev.agartha.boss.DreamLessons.of(token(snapshot.stage())).map(l -> {
+            java.util.Set<String> ids = new java.util.HashSet<>(l.effects());
+            ids.addAll(l.forms());
+            return (java.util.Set<String>) ids;
+        }).orElse(null);
+    }
+
+    /** The Hollow's and the Keeper's lesson labyrinths are pitch black (cached each client tick). */
+    private static volatile boolean darkLessonWorld;
+    public static boolean darkLessonWorld() { return darkLessonWorld; }
+    static boolean darkLesson(String stage) {
+        return stage.equals("lesson_hollow") || stage.equals("lesson_hollow_step") || stage.equals("lesson_keeper");
+    }
+    private static boolean computeDarkLessonWorld() {
+        if (snapshot == null || !inAstral() || !darkLesson(token(snapshot.stage()))) return false;
+        String state = token(snapshot.state());
+        return state.equals("intro") || state.equals("running");
     }
 
     static boolean hudVisible() {
@@ -230,6 +252,7 @@ public final class DreamClient {
 
     private static void tick(ClientTickEvent.Post event) {
         darkGuardianWorld = computeDarkGuardianWorld();
+        darkLessonWorld = computeDarkLessonWorld();
         Minecraft mc = Minecraft.getInstance();
         boolean connected = mc.getConnection() != null || (entryBlackout && entryConnection != null
                 && entryConnection.getConnection().isConnected());
@@ -450,7 +473,7 @@ public final class DreamClient {
     /** The dream's fog colour (0..1 RGB), or null when the dream adds no fog. */
     public static float[] dreamFogColor() {
         // Pure black, also with dream effects off: the sky is not drawn, so the background is this fog color.
-        if (darkGuardianWorld()) return new float[] {0F, 0F, 0F};
+        if (darkGuardianWorld() || darkLessonWorld()) return new float[] {0F, 0F, 0F};
         if (!active() || !inAstral() || !visualEffectsEnabled()) return null;
         return switch (token(snapshot.stage())) {
             case "fire" -> new float[] {0.16F, 0.09F, 0.055F};

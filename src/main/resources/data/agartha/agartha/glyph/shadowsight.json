@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 1,
+  "cost": 8,
+  "magnitude": 90,
+  "cooldown": 200,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:ring"
+  ],
+  "learned_from": "dream",
+  "icon": "agartha:glyph/effect_shadowsight"
+}

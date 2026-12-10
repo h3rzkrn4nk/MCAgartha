@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:dried_lanternfruit"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_lanternfruit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:lanternfruit"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lanternfruit"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:dried_lanternfruit"
+    ]
+  }
+}

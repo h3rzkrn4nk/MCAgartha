@@ -127,10 +127,21 @@ final class DreamHud {
             case "air" -> "Trial of Air";
             case "mirror" -> "Trial of Mirror";
             case "fire" -> "Trial of Fire";
-            default -> "Trial of Water";
+            default -> dev.agartha.boss.DreamLessons.isLesson(stage) ? lessonTitle(stage) : "Trial of Water";
         };
         Component title = Component.literal(label);
         graphics.drawString(mc.font, title, (graphics.guiWidth() - mc.font.width(title)) / 2, 12, 0xFFE0D3AB, true);
+    }
+
+    /** A lesson dream's name, for the HUD and the offer screen. */
+    static String lessonTitle(String stage) {
+        return switch (stage) {
+            case "lesson_hollow", "lesson_hollow_step" -> "Lesson of the Hollowed";
+            case "lesson_keeper" -> "Lesson of the Keepers";
+            case "lesson_wayfarer" -> "Lesson of the Wayfarers";
+            case "lesson_seeker" -> "Lesson of the Seekers";
+            default -> "A lesson";
+        };
     }
 
     private static void result(GuiGraphics graphics, Minecraft mc, DreamStatePayload state) {
@@ -141,10 +152,13 @@ final class DreamHud {
         int height = 50 + count * 11;
         int top = Math.max(12, (graphics.guiHeight() - height) / 2);
         graphics.fill(left - 10, top, left + width + 10, top + height, 0xED101522);
-        graphics.drawString(mc.font, Component.literal(state.victory() ? "Guardian defeated" : "The dream recedes"),
+        boolean lesson = dev.agartha.boss.DreamLessons.isLesson(DreamClient.token(state.stage()));
+        // A lesson is no part of the Guardian's story: neither its victory nor its trials are named.
+        graphics.drawString(mc.font, Component.literal(!lesson && state.victory() ? "Guardian defeated" : "The dream recedes"),
                 left, top + 10, 0xFFE0D3AB, false);
         for (int i = 0; i < count; i++) graphics.drawString(mc.font, lines.get(i), left, top + 26 + i * 11, 0xFFEBEEF5, false);
-        graphics.drawString(mc.font, Component.literal("Trials passed: " + Integer.bitCount(state.completed() & 15) + "/4"),
-                left, top + height - 14, 0xFFA8BBCB, false);
+        if (!lesson)
+            graphics.drawString(mc.font, Component.literal("Trials passed: " + Integer.bitCount(state.completed() & 15) + "/4"),
+                    left, top + height - 14, 0xFFA8BBCB, false);
     }
 }

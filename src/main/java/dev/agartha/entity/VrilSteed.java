@@ -50,6 +50,14 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID owner;
+    /** Steed 5: it runs on water as on the ground. Synced, because the rider's client moves it. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> WATER_WALKER =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    /** The form the Binding gave it: 0 stag, 1 cat, 2 serpent (synced, for its colour). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FORM =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
     private float playerJumpPendingScale;
     private boolean jumping;
 
@@ -79,6 +87,18 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         steed.owner = player.getUUID();
         steed.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0F);
         steed.yHeadRot = steed.yBodyRot = player.getYRot();
+        dev.agartha.vril.SpellLevels.steedSummoned(steed, player);
+        int form = dev.agartha.vril.Spells.data(player).steedForm();
+        steed.entityData.set(FORM, form);
+        // The serpent runs on water; the cat is quicker and leaps higher (the Binding, Rituals.md).
+        steed.entityData.set(WATER_WALKER, dev.agartha.vril.SpellLevels.steedWalksOnWater(player)
+                || form == dev.agartha.vril.RitualResults.SERPENT);
+        if (form == dev.agartha.vril.RitualResults.CAT) {
+            var speed = steed.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.setBaseValue(speed.getBaseValue() * 1.15);
+            var jump = steed.getAttribute(Attributes.JUMP_STRENGTH);
+            if (jump != null) jump.setBaseValue(jump.getBaseValue() * 1.2);
+        }
         if (!level.addFreshEntity(steed)) return;
         player.startRiding(steed);
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), steed.getX(), steed.getY() + 0.8, steed.getZ(),
@@ -107,6 +127,27 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         return false;
     }
 
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WATER_WALKER, false);
+        builder.define(FORM, 0);
+    }
+
+    public int form() {
+        return entityData.get(FORM);
+    }
+
+    public boolean walksOnWater() {
+        return entityData.get(WATER_WALKER);
+    }
+
+    /** Steed 5: water holds it up like ground. */
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) {
+        return walksOnWater() && fluid.is(net.minecraft.tags.FluidTags.WATER);
+    }
+
     public @Nullable UUID owner() {
         return owner;
     }
@@ -121,6 +162,12 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     public void tick() {
         super.tick();
         if (onGround()) jumping = false;
+        // A water-walking steed that slipped under the surface bobs back up onto it.
+        if (walksOnWater() && isInWater()) {
+            Vec3 m = getDeltaMovement();
+            setDeltaMovement(m.x, Math.max(m.y, 0.12), m.z);
+            if (level().getFluidState(blockPosition().above()).isEmpty()) jumping = false;
+        }
         if (level() instanceof ServerLevel server) {
             // A steed loaded with its rider (who logged out riding it) has no summoner: it fades at once.
             if (owner == null || tickCount % 20 == 0) upkeep(server);
@@ -158,8 +205,10 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             return;
         }
         if (player.getAbilities().instabuild) return;
+        // Leyline stride (Wayfarer 5): the Steed runs free on a leyline.
+        if (player instanceof ServerPlayer sp && dev.agartha.vril.PathPassives.freeSteed(sp)) return;
         VrilData data = Spells.data(player);
-        if (!data.spend(VrilBalance.STEED_UPKEEP_PER_SECOND)) {
+        if (!data.spend(dev.agartha.vril.SpellLevels.steedUpkeep(player))) {
             data.setVril(0F);
             Spells.sync(player);
             fade(player);

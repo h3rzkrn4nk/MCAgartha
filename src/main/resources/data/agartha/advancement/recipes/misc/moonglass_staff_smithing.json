@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:moonglass_staff_smithing"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vril_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vril_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_spiritwood_staff": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:spiritwood_staff"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_moonglass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:moonglass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vril_crystal",
+      "has_spiritwood_staff",
+      "has_moonglass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:moonglass_staff_smithing"
+    ]
+  }
+}

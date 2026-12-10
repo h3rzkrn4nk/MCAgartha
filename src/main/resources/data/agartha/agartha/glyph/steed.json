@@ -3,10 +3,9 @@
   "path": "wayfarer",
   "tier": 2,
   "cost": 20,
-  "cooldown": 100,
   "forms": [
     "agartha:self"
   ],
   "learned_from": "shrine",
-  "icon": "agartha:glyph/form_summon"
+  "icon": "agartha:glyph/effect_steed"
 }

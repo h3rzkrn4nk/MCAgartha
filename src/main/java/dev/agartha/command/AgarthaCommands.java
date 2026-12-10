@@ -90,8 +90,7 @@ public final class AgarthaCommands {
     }
 
     private static List<String> findTargets(RegistryAccess registryAccess) {
-        Stream<String> biomes = registryAccess.lookupOrThrow(Registries.BIOME).listElementIds()
-            .map(ResourceKey::location)
+        Stream<String> biomes = registryAccess.registryOrThrow(Registries.BIOME).keySet().stream()
                 .filter(identifier -> identifier.getNamespace().equals(Agartha.MOD_ID))
                 .map(ResourceLocation::getPath)
                 .sorted();
@@ -99,9 +98,9 @@ public final class AgarthaCommands {
     }
 
     private static boolean isAgarthaBiome(ServerLevel level, String name) {
-        return level.registryAccess().lookupOrThrow(Registries.BIOME).listElementIds()
-                .anyMatch(key -> key.location().getNamespace().equals(Agartha.MOD_ID)
-                        && key.location().getPath().equals(name));
+        return level.registryAccess().registryOrThrow(Registries.BIOME).keySet().stream()
+                .anyMatch(key -> key.getNamespace().equals(Agartha.MOD_ID)
+                        && key.getPath().equals(name));
     }
 
     private static Component mawTypeName(MawType type) {
@@ -111,10 +110,10 @@ public final class AgarthaCommands {
 
     private static PolarMawLocation findNearestPolarMaw(CommandSourceStack source, MawType requestedType) {
         ServerPlayer player = source.getPlayer();
-        ServerLevel level = player != null && player.level().dimension().equals(AGARTHA_LEVEL)
+        ServerLevel level = player != null && player.serverLevel().dimension().equals(AGARTHA_LEVEL)
             ? player.serverLevel()
                 : source.getServer().overworld();
-        BlockPos origin = player != null && player.level() == level
+        BlockPos origin = player != null && player.serverLevel() == level
                 ? player.blockPosition()
                 : BlockPos.ZERO;
         int originChunkX = origin.getX() >> 4;
@@ -233,7 +232,7 @@ public final class AgarthaCommands {
                                         StringArgumentType.getString(context, "biome")
                                 )))
                         .then(Commands.argument("x", DoubleArgumentType.doubleArg(-30_000_000, 30_000_000))
-                                .then(Commands.argument("y", DoubleArgumentType.doubleArg(0, 383))
+                                .then(Commands.argument("y", DoubleArgumentType.doubleArg(0, 767))
                                         .then(Commands.argument("z", DoubleArgumentType.doubleArg(-30_000_000, 30_000_000))
                                                 .executes(context -> teleport(
                                                         context.getSource(),
@@ -658,7 +657,7 @@ public final class AgarthaCommands {
     /** The nearest leyline point or node (x, z) to the player in Agartha, or null outside it. */
     private static double[] nearestLeyline(CommandSourceStack source, ServerLevel level, boolean node) {
         ServerPlayer player = source.getPlayer();
-        BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+        BlockPos origin = player != null && player.serverLevel() == level ? player.blockPosition() : BlockPos.ZERO;
         var lines = dev.agartha.world.Leylines.forSeed(level.getSeed());
         if (node) {
             var n = lines.nearestNode(origin.getX() + 0.5, origin.getZ() + 0.5);
@@ -671,7 +670,7 @@ public final class AgarthaCommands {
     /** The leyline_far target: the point furthest from every line near the player. */
     private static int findLeylineGap(CommandSourceStack source, ServerLevel level, boolean teleport) {
         ServerPlayer player = source.getPlayer();
-        BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+        BlockPos origin = player != null && player.serverLevel() == level ? player.blockPosition() : BlockPos.ZERO;
         double[] far = dev.agartha.world.Leylines.forSeed(level.getSeed())
                 .farthestPoint(origin.getX() + 0.5, origin.getZ() + 0.5, dev.agartha.world.Leylines.CELL);
         int x = (int) Math.floor(far[0]), z = (int) Math.floor(far[1]);
@@ -702,7 +701,7 @@ public final class AgarthaCommands {
         String kind = node ? "commands.agartha.leyline.kind.node" : "commands.agartha.leyline.kind.line";
         if (!teleport) {
             ServerPlayer player = source.getPlayer();
-            BlockPos origin = player != null && player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+            BlockPos origin = player != null && player.serverLevel() == level ? player.blockPosition() : BlockPos.ZERO;
             int distance = (int) Math.round(Math.hypot(x - origin.getX(), z - origin.getZ()));
             source.sendSuccess(() -> Component.translatable("commands.agartha.leyline.found",
                     Component.translatable(kind), x, z, distance), false);
@@ -930,7 +929,7 @@ public final class AgarthaCommands {
             ResourceKey<Biome> biomeKey,
             ServerPlayer player
     ) {
-        BlockPos origin = player != null && player.level() == level
+        BlockPos origin = player != null && player.serverLevel() == level
                 ? player.blockPosition()
                 : new BlockPos(0, level.getMinBuildHeight() + level.getHeight() / 2, 0);
         return level.findClosestBiome3d(

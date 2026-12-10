@@ -137,6 +137,12 @@ sourceSets.main.resources {
 }
 
 dependencies {
+    // Curios is optional at runtime; only the compatibility class references its API.
+    compileOnly "maven.modrinth:curios:8lywiRts"
+    if (project.findProperty('withCurios') == 'true') {
+        runtimeOnly "maven.modrinth:curios:8lywiRts"
+    }
+
     // GeckoLib 4 is the supported animation library on Minecraft 1.21.1.
     implementation "maven.modrinth:geckolib:${geckolib_version}"
 

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:star_lens",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "agartha:star_lens",
+              "properties": [
+                "kindlings",
+                "limit"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "agartha:star_lens",
+                    "properties": {
+                      "kindlings": "0",
+                      "limit": "0"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,14 @@ This file records full headless world-generation benchmarks for Agartha releases
 
 Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraft 26.1.2. 4 GiB heap, four active processors.
 
+## 1.21.1 port benchmark
+
+This separate run covers the `1.21.1-port` branch: Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Linux on the same Ryzen 5 7600X system, with a 4 GiB heap and four active processors. It uses the same three seeds and three repetitions per build. Nine fresh Agartha runs were compared with the nine vanilla 1.21.1 baselines from `benchmark_20261210T140148Z_89823`; vanilla was not rerun for this Agartha-only completion.
+
+| Version | Date | Runs per build | Vanilla chunks/s | Agartha chunks/s | Ratio | Agartha p95 chunk ms | Agartha heap peak | Gate | Changes since the previous benchmark |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 2.0.7.3-beta-s (Minecraft 1.21.1) | 2026-12-10 | 9 (3 seeds × 3; vanilla reused) | 35.07 | 34.82 | 0.993 | 47.36 | 3.93 GB | Passed | Fresh Agartha samples for the 1.21.1 snapshot. Evidence: `run/validation/benchmark_agartha_only_20261210T141836Z_100612/summary.json`. |
+
 ## Results
 
 | Version | Date | Runs per build | Vanilla chunks/s | Agartha chunks/s | Ratio | Agartha p95 chunk ms | Agartha heap peak | Gate | Changes since the previous benchmark |
@@ -29,6 +37,12 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 | Pre-Alpha 0.1.3 worldgen optimization | 2026-12-04 | 15 Agartha, 15 prior vanilla | 42.24 | 38.95 | 0.922 | 41.82 | 3.84 GB | Above thresholds using prior baseline | Reuse climate samples by column, skip dry sections in fluid activation and skip distant leyline checks. [Details](#pre-alpha-013-worldgen-optimization) |
 | Alpha 0.2.1 development build | 2026-12-04 | 6 (3 seeds × 2) | 45.06 | 43.01 | 0.954 | 38.92 | 3.78 GB | Passed | Wayshrines and cleared terraces at leyline nodes, with sparser vegetation just outside leylines. [Details](#alpha-021-development-build) |
 | Alpha 1.1.0.0-alpha-p | 2026-12-07 | 15 (3 seeds × 5) | 42.27 | 43.58 | 1.031 | 39.00 | 3.78 GB | Passed | Content prototype structures, the Guardian dreams and their Astral dimension, and the boss-fight work since 0.2.1. The dreams generate on demand in their own dimension, so the overworld workload is unchanged in kind. Agartha throughput rose 1.3% against the 0.2.1 two-pass run. [Details](#alpha-1100-alpha-p) |
+| Beta 2.0.4.0-beta-p (quick test) | 2026-12-07 | 6 (3 seeds × 2) | 42.06 | 40.55 | 0.964 | 41.6 | 3.78 GB | Passed | Quick two-pass test after minor biome worldgen edits, not a full acceptance run: flatter terrain with gentler slopes (flat land about 31% → 41%), smaller Ominous Woods, Sunscorch Scrub and Hot Springs, larger Verdant Canopy and Plains. Evidence `benchmark_20261207T174728Z_450313` (run on the changes later committed as `bb78fb38`). |
+| Beta 2.0.6.3 plus unreleased changes | 2026-12-08 | 15 (3 seeds × 5) | 44.59 | 38.47 | 0.863 | 44.70 | 3.77 GB | Passed (margin 0.013) | Faction shrine sites, their higher frequency and the floating Seeker Observatory since the last benchmark. Structure-start time rose from about 0.10 to 1.25 s per run. [Details](#beta-2063-plus-unreleased-changes) |
+| Beta 2.0.6.3 plus worldgen optimization | 2026-12-08 | 15 (3 seeds × 5) | 43.69 | 45.74 | 1.047 | 37.91 | 3.78 GB | Passed | Shrine sites test leylines before sampling terrain; cave noise stops after its coarse octaves where no cave can open; grid columns of the land surface are shared between chunks. Terrain is bit-identical. Every seed at or above 0.99×. [Details](#beta-2063-worldgen-optimization) |
+| Beta 2.0.6.3 plus Castle in the Sky | 2026-12-08 | 9 (3 seeds × 3) | 41.54 | 43.89 | 1.057 | 40.49 | 3.82 GB | Passed | Build limit raised to Y 511 (terrain unchanged), Seeker Observatory higher and rarer, Castle in the Sky as 32 × 32 tiles (`agartha:tiled_site`) offered every even chunk. Stage times match the optimization run within noise. [Details](#beta-2063-plus-castle-in-the-sky) |
+| Beta 2.0.7.0 plus Jungle Temple (quick test) | 2026-12-08 | 6 (3 seeds × 2) | 43.52 | 43.82 | 1.007 | 39.85 | 3.83 GB | Passed | Build limit raised to Y 767, rebuilt Castle in the Sky, Jungle Temple. [Details](#beta-2070-plus-jungle-temple-build-limit-y-767) |
+| Beta 2.0.7.1-beta-s | 2026-12-09 | 18 (3 seeds × 6) | 46.18 | 45.91 | 0.994 | 38.66 | 3.82 GB | Passed | Magma and blue ice veins, rare sugar cane springs, fewer volcano cones (cell 352 → 512), Jungle Temple terrain skirt, plus non-worldgen changes (Spirit Skiff, HUD, six saved spells). [Details](#beta-2071-beta-s) |
 
 ### Pre-Alpha 0.1.0 release build
 
@@ -199,3 +213,102 @@ The paired five-pass run `benchmark_20261207T000659Z_290854` measured the `1.1.0
 | `37015` | 43.58 | 42.27 | 1.031× |
 
 The pooled throughput ratio was **1.031**, above the **0.85** minimum, and the first five-pass run in which Agartha out-generates vanilla. The highest Agartha stage p95 was **14.39 ms** for noise on seed `12345`, pass 2, below the **20 ms** limit. Median per-run chunk p95 was **39.00 ms** for Agartha and **46.82 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.13 GB**, respectively. Agartha's runs were steady (41.3–47.5 chunks/s); vanilla varied more (38.7–52.3), so the pooled ratio carries more uncertainty than Agartha's own throughput.
+
+### Beta 2.0.6.3 plus unreleased changes
+
+The five-pass run `benchmark_20261208T140146Z_294434` measured the working tree on `b30dd144` (observatory generation and cache loot uncommitted). All 30 runs completed with zero measured or warmup chunk failures. The script's early check stopped it after 2 of the 15 Agartha runs, which were at 0.816×. The other 13 were then run into the same folder with the same build, JVM and CPU limits, after checking that no source file had changed. [Local benchmark report](../../run/validation/benchmark_20261208T140146Z_294434/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 35.80 | 44.52 | 0.804× |
+| `24680` | 42.42 | 47.91 | 0.886× |
+| `37015` | 38.47 | 42.50 | 0.905× |
+
+The pooled throughput ratio was **0.863**, above the **0.85** minimum. Seed `12345` was below it on its own. The highest Agartha stage p95 was **15.89 ms** (noise, seed `37015`, pass 1), below the **20 ms** limit.
+
+Against the `2.0.4.0-beta-p` two-pass run, Agartha was 1.6% to 5.1% slower per seed, while vanilla was faster. The only stage that grew was structure starts, from a median 104 ms to 1,252 ms per run. The likely cause, not yet profiled per structure, is that each shrine site candidate samples terrain height before the cheap leyline test, and Wayfarer camps now have a candidate every 5 × 5 chunks.
+
+The follow-up run below, with the leyline test first, measured **0.984** pooled (42.57 against 43.24 chunks/s, `benchmark_20261208T143716Z_312628`, again completed after an early stop), with seed `12345` at 0.904×. Structure-start time fell to a median 344 ms per run.
+
+### Beta 2.0.6.3 worldgen optimization
+
+The five-pass run `benchmark_20261208T153312Z_341455` measured the working tree on `b30dd144` with three optimizations. All 30 runs completed with zero measured or warmup chunk failures, and the script ran the full suite without an early stop. [Local benchmark report](../../run/validation/benchmark_20261208T153312Z_341455/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 40.91 | 41.15 | 0.994× |
+| `24680` | 52.01 | 47.74 | 1.089× |
+| `37015` | 45.74 | 41.42 | 1.104× |
+
+The pooled throughput ratio was **1.047**. The highest Agartha stage p95 was **13.40 ms**, below the **20 ms** limit. Median per-run chunk p95 was **37.91 ms** for Agartha and **45.60 ms** for vanilla. Median sampled heap peaks were **3.78 GB** and **3.12 GB**.
+
+Changes:
+
+- **Shrine sites:** `VaelSiteStructure` tests the leyline rule (arithmetic) before sampling terrain height at five points. Site positions are unchanged (structure validation on seed `12345` matched the previous result exactly).
+- **Cave noise:** the cave chambers noise is now `agartha:staged_noise`. Inside `agartha:guarded_cave` it adds its octaves coarsest first and stops once the finer octaves cannot reach the cave threshold, even with the chamber boost. It uses a bound of 1.05 per `ImprovedNoise` sample (the true maximum is about 1.036; vanilla assumes 2.0). Values it finishes use vanilla's arithmetic in vanilla's order. The benchmark preflight checks 6 million samples against plain sampling, and it stops early at 87% of them.
+- **Land surface columns:** NoiseChunk asks for the preliminary surface on a 4-block grid around each chunk, for aquifers and surface rules, and each chunk computed those columns again. `agartha:cache_column` now shares grid columns in a store across chunks and threads of one world's noise. Column-cache misses fell from 1.45 to 0.76 million per run.
+
+Median noise-stage time per run fell from 17.04 to 14.62 s and biome-stage time from 2.80 to 2.16 s. A new dev mode, `-Dagartha.benchmark.terrain_hash=<file>`, hashes every block of 899 chunks in three areas at the SURFACE status. The hash was the same before and after the change (`f69f383088fd6432`, Y 0–382). After the build limit rose to Y 511, the hash now covers the terrain height, Y 0–383. It was `9dba9c1a67164432` with both the old and the new limit, with nothing generated above Y 383.
+
+### Beta 2.0.6.3 plus Castle in the Sky
+
+The three-pass run `benchmark_20261208T163351Z_379766` measured the working tree on `b30dd144` after the build limit rose to Y 511 and the Castle in the Sky was added. All 18 runs completed with zero measured or warmup chunk failures. [Local benchmark report](../../run/validation/benchmark_20261208T163351Z_379766/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 39.47 | 39.03 | 1.011× |
+| `24680` | 49.32 | 46.16 | 1.069× |
+| `37015` | 43.89 | 41.45 | 1.059× |
+
+The pooled throughput ratio was **1.057**. The highest Agartha stage p95 was **13.73 ms**. Median heap peak rose from 3.78 to 3.82 GB, the extra empty sections of the taller world. Structure-start time stayed at about 0.27 s per run, although the castle's structure set offers every even chunk: away from a site the check is arithmetic only. No castle lies in the measured areas, so this run does not include placing one.
+
+#### Time for an area with a castle
+
+Measured separately, seed `12345`, three Agartha runs each, measuring the 33 × 33 chunks centred on the castle at chunk (-243, -116) with the new dev settings `-Dagartha.benchmark.measure_x` and `measure_z`. The comparison is the same area with the castle switched off (empty biome tag), so the terrain is identical.
+
+| Area | Median chunks/s | Feature time per run | Feature stage p95 | Structure starts per run |
+| --- | ---: | ---: | ---: | ---: |
+| With the castle | 33.84 | 9.66 s | 22.4 ms | 0.63 s |
+| Without the castle | 40.61 | 5.79 s | 9.4 ms | 0.37 s |
+
+The castle's area generates at **0.833×** the speed of the same area without it. Its feature stage p95 is above the 20 ms gate in that area only. Each 32 × 32 tile is placed once in each of its 2 × 2 chunks, and each placement walks all of the tile's blocks.
+
+
+#### 16 × 16 tiles and build limit Y 767
+
+Same area and method, seed `12345`, three Agartha runs each.
+
+| Change | Castle area, median chunks/s | Feature stage p95 |
+| --- | ---: | ---: |
+| 32 × 32 tiles (above) | 33.84 | 22.4 ms |
+| 16 × 16 tiles, one per chunk | 34.18 | about 22 ms |
+| plus known shape and one ground check per site | 35.85 | about 17 ms |
+| plus build limit Y 767, castle 280 blocks up | 35.81 | about 17 ms |
+
+Splitting into 16 × 16 tiles alone barely helped. The cost was the neighbour-shape pass after placing each block. Placing tiles with a known shape, as vanilla jigsaw pieces do, removed it and also let all 3,320,545 blocks place (265 had been dropped before). Each site now judges its ground once instead of once per tile.
+
+At build limit Y 767, the area without a castle (chunk (512, 256)) ran at 36.68, 37.57 and 37.88 chunks/s, median **37.57**, against about 39.5–41 at Y 511. Biome-stage time rose from about 2.2 to 3.2–3.5 s per run, because the taller world samples biomes for twice as many sections above the terrain. A per-column cache for biomes above Y 176 brought biome time back to 2.1–2.5 s but did not change throughput beyond run-to-run noise (median 36.81). It also changed one column's sky biome, an exact climate tie resolved in a different order, so it was not kept.
+
+### Beta 2.0.7.0 plus Jungle Temple, build limit Y 767
+
+The two-pass run `benchmark_20261208T203000Z_64213` measured the working tree on `b30dd144` with the build limit at Y 767, the rebuilt Castle in the Sky (388 × 304 × 389) and the Jungle Temple. All 12 runs completed with zero chunk failures. [Local benchmark report](../../run/validation/benchmark_20261208T203000Z_64213/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 40.61 | 42.29 | 0.960× |
+| `24680` | 49.70 | 49.37 | 1.007× |
+| `37015` | 43.82 | 41.75 | 1.050× |
+
+The pooled throughput ratio was **1.007**, down from 1.057 at Y 511: the taller world samples biomes for more sections above the terrain. The highest Agartha stage p95 was **12.88 ms**. Median heap peak was 3.83 GB. The Jungle Temple's site check adds no measurable structure-start time.
+
+### Beta 2.0.7.1-beta-s
+
+The six-pass run `benchmark_20261209T112423Z_117160` measured the working tree on `87899bfb` before the 2.0.7.1 release commit. All 36 runs completed with zero warmup or measured chunk failures. [Local benchmark report](../../run/validation/benchmark_20261209T112423Z_117160/summary.json)
+
+| Seed | Agartha median chunks/s | Vanilla median chunks/s | Ratio |
+| --- | ---: | ---: | ---: |
+| `12345` | 41.43 | 42.32 | 0.979× |
+| `24680` | 51.29 | 49.49 | 1.036× |
+| `37015` | 45.91 | 45.08 | 1.018× |
+
+The pooled throughput ratio was **0.994** (the preflight sample measured 0.975). The highest Agartha stage p95 was noise at **13.33 ms** (median across runs 11.79 ms); features peaked at 9.28 ms. Median heap peak was 3.82 GB. The new magma and blue ice veins and sugar cane springs, and the Jungle Temple skirt, add no measurable cost against the 2.0.7.0 two-pass run (1.007).

@@ -31,6 +31,19 @@ class RecipeTest {
 
     static Stream<String> recipeNames() { return RecipeTestData.recipeNames(); }
 
+    @Test
+    void shippedRitualsDecodeWithTheGameCodec() throws java.io.IOException {
+        var directory = java.nio.file.Path.of(System.getProperty("agartha.resources", "src/main/resources"),
+                "data/agartha/agartha/ritual");
+        try (var files = java.nio.file.Files.list(directory)) {
+            for (var file : files.filter(path -> path.toString().endsWith(".json")).sorted().toList()) {
+                var json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file));
+                var result = dev.agartha.vril.Ritual.CODEC.parse(RecipeTestData.ops(), json);
+                assertTrue(result.isSuccess(), file + ": " + result.error().map(e -> e.message()).orElse(""));
+            }
+        }
+    }
+
     @ParameterizedTest @MethodSource("recipeNames")
     void decodesWithTheGameCodec(String name) {
         var result = Recipe.CODEC.parse(RecipeTestData.ops(), recipes().get(name));

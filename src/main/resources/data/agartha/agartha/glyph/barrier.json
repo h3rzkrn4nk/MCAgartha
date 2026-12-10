@@ -1,0 +1,17 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 2,
+  "cost": 20,
+  "magnitude": 20,
+  "cooldown": 300,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:rune"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_barrier"
+}

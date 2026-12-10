@@ -1,0 +1,17 @@
+{
+  "kind": "effect",
+  "path": "none",
+  "tier": 0,
+  "cost": 16,
+  "magnitude": 8,
+  "cooldown": 300,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:rune",
+    "agartha:cone"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_slumber"
+}

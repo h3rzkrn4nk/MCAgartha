@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "agartha:hollowbone_shard"
+    },
+    "V": {
+      "item": "agartha:vael_ingot"
+    },
+    "C": {
+      "item": "agartha:vril_crystal"
+    }
+  },
+  "pattern": [
+    "SVS",
+    "VCV",
+    "SVS"
+  ],
+  "result": {
+    "id": "agartha:hollowbone_charm"
+  }
+}

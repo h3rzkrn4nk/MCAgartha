@@ -26,13 +26,15 @@ import javax.annotation.Nullable;
  * and removes it when it fades, is killed or discarded. Unloading keeps both.
  */
 public final class VrilLight extends Entity {
-    public static final int LIGHT_LEVEL = 14;
+    public static final int LIGHT_LEVEL = 14, WISP_LIGHT_LEVEL = 10;
     private static final double FOLLOW_HEIGHT = 0.6;
     private static final double FOLLOW_SIDE = 0.7;
 
     private @Nullable UUID owner;
     private int ticksLeft;
     private @Nullable BlockPos lightPos;
+    /** Light Mastery I: one level brighter, and it keeps up twice as closely. */
+    private boolean bright;
 
     public VrilLight(EntityType<? extends VrilLight> type, Level level) {
         super(type, level);
@@ -53,6 +55,26 @@ public final class VrilLight extends Entity {
         light.ticksLeft = ticks;
         light.setPos(at);
         return light;
+    }
+
+    public void setBright(boolean bright) {
+        this.bright = bright;
+    }
+
+    /** A bound wisp (the Binding): light 10, and it lives as long as it is renewed. */
+    private boolean wisp;
+
+    public void setWisp(boolean wisp) {
+        this.wisp = wisp;
+    }
+
+    public boolean wisp() {
+        return wisp;
+    }
+
+    /** Keeps the light alive at least {@code ticks} more. */
+    public void extend(int ticks) {
+        ticksLeft = Math.max(ticksLeft, ticks);
     }
 
     /** Whether this light follows the player with {@code id}. */
@@ -92,7 +114,7 @@ public final class VrilLight extends Entity {
             }
             Vec3 target = followPoint(player);
             Vec3 now = position();
-            setPos(now.add(target.subtract(now).scale(0.35)));
+            setPos(now.add(target.subtract(now).scale(bright ? 0.7 : 0.35)));
         }
         placeLight();
     }
@@ -105,7 +127,8 @@ public final class VrilLight extends Entity {
         BlockPos at = lightSpot();
         if (at == null || at.equals(lightPos)) return;
         BlockPos old = lightPos;
-        level().setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL), 3);
+        level().setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,
+                wisp ? WISP_LIGHT_LEVEL : bright ? LIGHT_LEVEL + 1 : LIGHT_LEVEL), 3);
         lightPos = at.immutable();
         if (old != null && level().getBlockState(old).is(Blocks.LIGHT)) {
             level().setBlock(old, Blocks.AIR.defaultBlockState(), 3);
@@ -165,6 +188,8 @@ public final class VrilLight extends Entity {
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
         output.putInt("ticks_left", ticksLeft);
         output.storeNullable("light_pos", BlockPos.CODEC, lightPos);
+        output.putBoolean("bright", bright);
+        output.putBoolean("wisp", wisp);
     }
 
     @Override
@@ -173,5 +198,7 @@ public final class VrilLight extends Entity {
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
         ticksLeft = input.getIntOr("ticks_left", 0);
         lightPos = input.read("light_pos", BlockPos.CODEC).orElse(null);
+        bright = input.getBooleanOr("bright", false);
+        wisp = input.getBooleanOr("wisp", false);
     }
 }

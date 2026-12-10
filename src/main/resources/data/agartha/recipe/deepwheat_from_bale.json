@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "agartha:deepwheat_bale"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "agartha:deepwheat"
+  }
+}

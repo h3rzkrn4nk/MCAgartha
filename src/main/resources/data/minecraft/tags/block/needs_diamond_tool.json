@@ -13,6 +13,12 @@
     "agartha:agartha_cobble_grey_vael_ore",
     "agartha:agartha_cobble_blue_grey_vael_ore",
     "agartha:wayshrine",
-    "agartha:exhausted_wayshrine"
+    "agartha:exhausted_wayshrine",
+    "agartha:hollow_altar",
+    "agartha:waystone",
+    "agartha:star_lens",
+    "agartha:sated_altar",
+    "agartha:fallen_waystone",
+    "agartha:clouded_lens"
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "offering": {
+    "item": "minecraft:echo_shard"
+  },
+  "candles_unlit": 4,
+  "extra_blocks": [
+    {
+      "block": "#agartha:dead_vael_roots",
+      "count": 2
+    }
+  ],
+  "min_corruption_field": 0.2,
+  "vril_cost": 20,
+  "health_cost": 4,
+  "duration": 100,
+  "attunement": 10,
+  "corruption": 0.05,
+  "standing": {
+    "keepers": -2
+  },
+  "focus": "altar_dormant",
+  "result": "kindle_wayshrine"
+}

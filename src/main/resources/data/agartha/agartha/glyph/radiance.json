@@ -1,0 +1,16 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 1,
+  "cost": 10,
+  "magnitude": 5,
+  "cooldown": 20,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:beam",
+    "agartha:cone"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_radiance"
+}

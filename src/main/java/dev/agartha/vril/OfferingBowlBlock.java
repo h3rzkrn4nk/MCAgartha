@@ -75,15 +75,30 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (stack.is(AgarthaMagic.VRIL_FOCUS)) {
+            dev.agartha.item.VrilFocusItem.Kind kind = dev.agartha.item.VrilFocusItem.kindOf(stack);
+            if (kind != null && !kind.rituals()) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.agartha.ritual.focus_cannot"), true);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
             if (player instanceof ServerPlayer serverPlayer && bowl.tryBegin(serverPlayer)) {
                 stack.hurtAndBreak(VrilBalance.STAFF_RITUAL_WEAR, serverPlayer, LivingEntity.getSlotForHand(hand));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        // Full or busy: let the held item act normally rather than fall through to taking the offering.
-        if (!bowl.offering().isEmpty() || bowl.running()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        // The bowl takes up to four kinds of offering (Cleansing asks for two), several of each; a
+        // shrine still to roll its limit takes up to five of its offering, each one more roll.
+        if (bowl.running()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide()) {
-            bowl.setOffering(stack.consumeAndReturn(1, player));
+            int now = bowl.add(stack);
+            if (now == 0) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            stack.consume(1, player);
+            if (now > 1 && player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.agartha.ritual.offering_added", now, bowl.capacity()), true);
+            }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }

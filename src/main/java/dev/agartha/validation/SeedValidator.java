@@ -53,7 +53,7 @@ public final class SeedValidator {
         ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
     private static final Set<String> SIGNATURE_PATHS = Set.of(
-        "water", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
+        "water", "sugar_cane", "magma_block", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
         "amethyst_cluster", "amethyst_block",
         "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud",
         "obsidian", "crying_obsidian",
@@ -125,6 +125,7 @@ public final class SeedValidator {
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.surface_census")) report.add("surface_census", SurfaceCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         if(!Boolean.getBoolean("agartha.validate.skip_flora") && !spec.equalsIgnoreCase("climate") && server.getWorldData().worldGenOptions().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
         report.addProperty("elapsed_ms", (System.nanoTime() - start) / 1_000_000L);
@@ -446,8 +447,7 @@ public final class SeedValidator {
 
     private static List<String> allBiomePaths(RegistryAccess registryAccess) {
         List<String> paths = new ArrayList<>();
-        registryAccess.lookupOrThrow(Registries.BIOME).listElementIds()
-            .map(ResourceKey::location)
+        registryAccess.registryOrThrow(Registries.BIOME).keySet().stream()
             .filter(id -> id.getNamespace().equals(Agartha.MOD_ID))
             .map(ResourceLocation::getPath)
             .sorted()

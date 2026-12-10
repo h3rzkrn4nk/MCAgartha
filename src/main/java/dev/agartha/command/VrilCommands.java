@@ -14,6 +14,8 @@ import dev.agartha.vril.VrilRegistries;
 import dev.agartha.world.Leylines;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,8 +45,51 @@ final class VrilCommands {
                                 .executes(c -> attunement(c.getSource(), IntegerArgumentType.getInteger(c, "value")))))
                 .then(pathNodes(Commands.literal("awaken"), false))
                 .then(pathNodes(Commands.literal("tier"), true))
+                .then(pathAction(Commands.literal("quiet"), PathAction.QUIET))
+                .then(pathAction(Commands.literal("reopen"), PathAction.REOPEN))
+                .then(pathAction(Commands.literal("primary"), PathAction.PRIMARY))
+                .then(Commands.literal("insight")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 1000))
+                                .executes(c -> insight(c.getSource(), IntegerArgumentType.getInteger(c, "value")))))
+                .then(Commands.literal("mastery")
+                        .then(Commands.literal("reset").executes(c -> unlearn(c.getSource())))
+                        .then(Commands.argument("glyph", ResourceLocationArgument.id())
+                                .then(Commands.argument("rank", IntegerArgumentType.integer(0, VrilBalance.MAX_MASTERY))
+                                        .executes(c -> mastery(c.getSource(), ResourceLocationArgument.getId(c, "glyph"),
+                                                IntegerArgumentType.getInteger(c, "rank"))))))
+                .then(Commands.literal("level")
+                        .then(Commands.argument("glyph", ResourceLocationArgument.id())
+                                .then(Commands.argument("level", IntegerArgumentType.integer(1, dev.agartha.vril.SpellLevels.MAX_LEVEL))
+                                        .executes(c -> spellLevel(c.getSource(), ResourceLocationArgument.getId(c, "glyph"),
+                                                IntegerArgumentType.getInteger(c, "level"))))))
                 .then(Commands.literal("learn_all").executes(c -> learnAll(c.getSource())))
-                .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())));
+                .then(Commands.literal("node").executes(c -> nearestNode(c.getSource())))
+                .then(Commands.literal("standing").then(Commands.literal("keepers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.KEEPERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("hollowed")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.HOLLOWED,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("wayfarers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.WAYFARERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("standing").then(Commands.literal("seekers")
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
+                                .executes(c -> standing(c.getSource(), dev.agartha.vril.Faction.SEEKERS,
+                                        IntegerArgumentType.getInteger(c, "value"))))))
+                .then(Commands.literal("rain")
+                        .then(Commands.literal("start").executes(c -> rain(c.getSource(), dev.agartha.vril.VrilBalance.RAIN_RADIUS))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 256))
+                                        .executes(c -> rain(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
+                        .then(Commands.literal("stop").executes(c -> rainStop(c.getSource(), dev.agartha.vril.VrilBalance.RAIN_SPACING))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 4096))
+                                        .executes(c -> rainStop(c.getSource(), IntegerArgumentType.getInteger(c, "radius"))))))
+                .then(Commands.literal("unbound")
+                        .then(Commands.literal("true").executes(c -> unbound(c.getSource(), true)))
+                        .then(Commands.literal("false").executes(c -> unbound(c.getSource(), false))));
     }
 
     /** One sub-command per awakenable Path: {@code awaken <path>} or {@code tier <path> <tier>}. */
@@ -61,6 +106,84 @@ final class VrilCommands {
             node.then(sub);
         }
         return node;
+    }
+
+    private enum PathAction { QUIET, REOPEN, PRIMARY }
+
+    /** {@code quiet|reopen|primary <path>}: changes the Path limit's state directly, for free. */
+    private static LiteralArgumentBuilder<CommandSourceStack> pathAction(LiteralArgumentBuilder<CommandSourceStack> node,
+            PathAction action) {
+        for (VrilPath path : VrilPath.AWAKENABLE) {
+            node.then(Commands.literal(path.getSerializedName()).executes(c -> pathAction(c.getSource(), path, action)));
+        }
+        return node;
+    }
+
+    private static int pathAction(CommandSourceStack source, VrilPath path, PathAction action)
+            throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        VrilData data = Spells.data(player);
+        boolean done = switch (action) {
+            case QUIET -> {
+                if (!data.active(path)) yield false;
+                data.quiet(path);
+                Spells.endLasting(player, path);
+                yield true;
+            }
+            case REOPEN -> {
+                if (!data.quieted(path)) yield false;
+                if (!data.roomForPath()) {
+                    VrilPath other = data.activePaths().stream().filter(p -> p != data.primary()).findFirst()
+                            .orElse(data.primary());
+                    data.quiet(other);
+                    Spells.endLasting(player, other);
+                }
+                data.reopen(path);
+                yield true;
+            }
+            case PRIMARY -> data.setPrimary(path);
+        };
+        Spells.sync(player);
+        if (!done) {
+            source.sendFailure(Component.translatable("commands.agartha.vril.path_action.failed",
+                    action.name().toLowerCase(java.util.Locale.ROOT), path.getSerializedName()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.path_action",
+                action.name().toLowerCase(java.util.Locale.ROOT), path.getSerializedName()), true);
+        return 1;
+    }
+
+    private static int insight(CommandSourceStack source, int value) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setAvailableInsight(value);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.insight", value), true);
+        return 1;
+    }
+
+    private static int mastery(CommandSourceStack source, ResourceLocation glyph, int rank) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setMastery(glyph, rank);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.mastery", glyph.toString(), rank), true);
+        return 1;
+    }
+
+    private static int spellLevel(CommandSourceStack source, ResourceLocation glyph, int level) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setSpellLevel(glyph, level);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.level", glyph.toString(), level), true);
+        return 1;
+    }
+
+    private static int unlearn(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).unlearnMastery();
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.mastery.reset"), true);
+        return 1;
     }
 
     private static int info(CommandSourceStack source) throws CommandSyntaxException {
@@ -83,6 +206,37 @@ final class VrilCommands {
         return 1;
     }
 
+    private static int standing(CommandSourceStack source, dev.agartha.vril.Faction faction, int value)
+            throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        dev.agartha.vril.Standing.set(player, faction, value);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.standing",
+                Component.translatable("faction.agartha." + faction.getSerializedName()), value,
+                Component.translatable(VrilBalance.standingLevel(value).key())), true);
+        return 1;
+    }
+
+    private static int rain(CommandSourceStack source, int radius) {
+        dev.agartha.vril.VrilRain.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()),
+                VrilBalance.RAIN_TICKS, radius);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.rain.start", radius), true);
+        return 1;
+    }
+
+    private static int rainStop(CommandSourceStack source, int radius) {
+        int n = dev.agartha.vril.VrilRain.stop(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.rain.stop", n), true);
+        return n;
+    }
+
+    private static int unbound(CommandSourceStack source, boolean value) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setUnbound(value);
+        Spells.sync(player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.unbound." + value), true);
+        return 1;
+    }
+
     private static int fill(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         VrilData d = Spells.data(player);
@@ -93,7 +247,7 @@ final class VrilCommands {
         return 1;
     }
 
-    /** Highest corruption the command sets, in percent: the prototype's cap, just below stage two. */
+    /** Highest corruption the command sets, in percent (100: the next tick starts the burn-out). */
     private static final int MAX_CORRUPTION_PERCENT = (int) Math.floor(VrilBalance.CORRUPTION_CAP * 100F);
 
     private static int corruption(CommandSourceStack source, int percent) throws CommandSyntaxException {
@@ -111,6 +265,8 @@ final class VrilCommands {
         ServerPlayer player = source.getPlayerOrException();
         VrilData data = Spells.data(player);
         int[] state=VrilBalance.maxVrilDebugState(value);
+        // An exact debug maximum: the Seeker's discovery Vril is cleared too.
+        data.addDiscoveryVril(-data.discoveryVril());
         if(state[0]>0 || state[1]>0) {
             int attunement=state[0];
             int widenings=state[1];
@@ -183,8 +339,8 @@ final class VrilCommands {
         ServerPlayer player = source.getPlayerOrException();
         VrilData d = Spells.data(player);
         int count = 0;
-        for (Holder.Reference<Glyph> holder : player.level().registryAccess()
-                .lookupOrThrow(VrilRegistries.GLYPH).listElements().toList()) {
+        for (Holder.Reference<Glyph> holder : player.serverLevel().registryAccess()
+                .registryOrThrow(VrilRegistries.GLYPH).holders().toList()) {
             if (d.learn(holder.key().location())) count++;
         }
         Spells.sync(player);

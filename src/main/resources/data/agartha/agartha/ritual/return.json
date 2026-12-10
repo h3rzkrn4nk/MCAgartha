@@ -1,0 +1,23 @@
+{
+  "offering_all": [
+    {
+      "item": {
+        "item": "agartha:crustglass"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "agartha:dreamroot"
+      },
+      "count": 1
+    }
+  ],
+  "candles": 4,
+  "crystals": 1,
+  "vril_cost": 50,
+  "duration": 200,
+  "attunement": 5,
+  "focus": "near_maw",
+  "result": "dream_door"
+}

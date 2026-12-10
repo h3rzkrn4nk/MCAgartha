@@ -6,5 +6,12 @@
   "magnitude": 30,
   "cooldown": 200,
   "learned_from": "shrine",
-  "icon": "agartha:glyph/effect_ward"
+  "icon": "agartha:glyph/effect_ward",
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:rune"
+  ]
 }

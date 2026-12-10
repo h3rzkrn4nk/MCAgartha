@@ -259,6 +259,13 @@ final class ItemRenderCheck {
         states.add(dev.agartha.registry.AgarthaBlocks.GLOW_FUNGI.get().defaultBlockState());
         states.add(dev.agartha.registry.AgarthaBlocks.ASH_FLOWER.get().defaultBlockState());
         states.add(dev.agartha.registry.AgarthaBlocks.DEAD_VAEL_ROOTS.get().defaultBlockState());
+        for (var crop : java.util.List.of(dev.agartha.registry.AgarthaBlocks.DREAMROOT.get(),
+                dev.agartha.registry.AgarthaBlocks.LANTERNFRUIT.get(),
+                dev.agartha.registry.AgarthaBlocks.DEEPWHEAT.get())) {
+            states.addAll(crop.getStateDefinition().getPossibleStates());
+        }
+        states.addAll(dev.agartha.registry.AgarthaVrilItems.VRIL_LANTERN.get().getStateDefinition().getPossibleStates());
+        states.addAll(dev.agartha.registry.AgarthaVrilItems.HOLLOWBONE_LANTERN.get().getStateDefinition().getPossibleStates());
         var fern = dev.agartha.registry.AgarthaBlocks.GIANT_FERN.get().defaultBlockState();
         states.add(fern);
         states.add(fern.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF,

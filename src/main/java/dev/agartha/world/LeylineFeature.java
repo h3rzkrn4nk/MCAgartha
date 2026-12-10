@@ -141,7 +141,48 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             for (int y = 0; y <= 3; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
             foundation(level, p.below(), Blocks.DIRT.defaultBlockState());
         }
+        smoothShrineEdge(level, pos, node);
         level.setBlock(pos, AgarthaMagic.WAYSHRINE.get().defaultBlockState(), 2);
+    }
+
+    /**
+     * Blend the shrine's terrace into the surrounding ground. At the terrace edge the terrain
+     * is at most two blocks above or below the floor, then the permitted difference grows by
+     * two blocks per column. The well, its inlays and the standing stones are left intact.
+     */
+    private static void smoothShrineEdge(WorldGenLevel level, BlockPos shrine, BlockPos node) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int floor = shrine.getY() - 1;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            int distance = Math.max(Math.abs(dx), Math.abs(dz)) - 1;
+            if (distance <= 0) continue;
+            int x = shrine.getX() + dx, z = shrine.getZ() + dz;
+            int wellX = x - node.getX(), wellZ = z - node.getZ();
+            if (wellX * wellX + wellZ * wellZ <= 5) continue;
+            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+            int ground = top;
+            while (ground > level.getMinBuildHeight()) {
+                BlockState state = level.getBlockState(cursor.set(x, ground, z));
+                if (!state.isAir() && !state.canBeReplaced() && state.getFluidState().isEmpty()
+                        && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) break;
+                ground--;
+            }
+            if (ground <= level.getMinBuildHeight()) continue;
+            BlockState surface = level.getBlockState(cursor.set(x, ground, z));
+            // Do not bury or remove parts of the standing-stone ring or another structure.
+            if (surface.is(AgarthaBlocks.MAW_STANDING_STONE.get())
+                    || surface.is(AgarthaBlocks.SUN_INLAY.get())
+                    || surface.hasBlockEntity()) continue;
+            int high = floor + 2 * distance;
+            int low = floor - 2 * distance;
+            if (ground > high) {
+                for (int y = top; y > high; y--) level.setBlock(cursor.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                level.setBlock(cursor.set(x, high, z), surface, 2);
+            } else if (ground < low) {
+                for (int y = ground + 1; y < low; y++) level.setBlock(cursor.set(x, y, z), Blocks.DIRT.defaultBlockState(), 2);
+                level.setBlock(cursor.set(x, low, z), surface, 2);
+            }
+        }
     }
 
     /** Fills {@code pos} and the gap under it (air, fluid, plants) with {@code fill}, up to 24

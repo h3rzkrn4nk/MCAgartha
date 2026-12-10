@@ -24,6 +24,12 @@ public final class DreamProgress implements ValueIOSerializable {
     /** Tossed stacks are held out of the arena and returned on waking; includes all components. */
     public java.util.List<net.minecraft.world.item.ItemStack> pendingDrops = new java.util.ArrayList<>();
     public java.util.List<net.minecraft.world.effect.MobEffectInstance> suspendedEffects = new java.util.ArrayList<>();
+    /** A lesson dream's loan ({@link DreamLessons}): glyphs lent for the dream, and the spells put aside. */
+    public java.util.List<net.minecraft.resources.ResourceLocation> lessonGranted = new java.util.ArrayList<>();
+    public boolean lessonSaved;
+    public java.util.List<net.minecraft.resources.ResourceLocation> lessonPrepared = new java.util.ArrayList<>();
+    /** Each focus kind's saved spells (by kind name), put aside for the lesson. */
+    public java.util.Map<String, java.util.List<java.util.List<net.minecraft.resources.ResourceLocation>>> lessonSlots = new java.util.HashMap<>();
 
     public String next() {
         for (int i = 0; i < 4; i++) if ((completed & (1 << i)) == 0)
@@ -31,8 +37,8 @@ public final class DreamProgress implements ValueIOSerializable {
         return "guardian";
     }
     public boolean active() { return !session.isEmpty(); }
-    public boolean tierThreeUnlocked() { return victory; }
-    public boolean tierFourUnlocked(String path) { return victory && !faction.isEmpty() && faction.equals(path); }
+    public boolean guardianTierUnlocked() { return victory; }
+    public boolean factionTierUnlocked(String path) { return victory && !faction.isEmpty() && faction.equals(path); }
 
     @Override public void serialize(ValueOutput o) {
         o.putInt("version", 1); o.putBoolean("route", route); o.putBoolean("victory", victory);
@@ -47,6 +53,11 @@ public final class DreamProgress implements ValueIOSerializable {
         o.store("forced_chunks", com.mojang.serialization.Codec.LONG.listOf(), forcedChunks);
         o.store("pending_drops", net.minecraft.world.item.ItemStack.CODEC.listOf(), pendingDrops);
         o.store("suspended_effects", net.minecraft.world.effect.MobEffectInstance.CODEC.listOf(), suspendedEffects);
+        o.store("lesson_granted", net.minecraft.resources.ResourceLocation.CODEC.listOf(), lessonGranted);
+        o.putBoolean("lesson_saved", lessonSaved);
+        o.store("lesson_prepared", net.minecraft.resources.ResourceLocation.CODEC.listOf(), lessonPrepared);
+        o.store("lesson_focus_slots", com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+                net.minecraft.resources.ResourceLocation.CODEC.listOf().listOf()), lessonSlots);
     }
     @Override public void deserialize(ValueInput i) {
         route=i.getBooleanOr("route", false); victory=i.getBooleanOr("victory", false);
@@ -65,5 +76,13 @@ public final class DreamProgress implements ValueIOSerializable {
                 net.minecraft.world.item.ItemStack.CODEC.listOf()).orElse(java.util.List.of()));
         suspendedEffects=new java.util.ArrayList<>(i.read("suspended_effects",
                 net.minecraft.world.effect.MobEffectInstance.CODEC.listOf()).orElse(java.util.List.of()));
+        lessonGranted=new java.util.ArrayList<>(i.read("lesson_granted",
+                net.minecraft.resources.ResourceLocation.CODEC.listOf()).orElse(java.util.List.of()));
+        lessonSaved=i.getBooleanOr("lesson_saved", false);
+        lessonPrepared=new java.util.ArrayList<>(i.read("lesson_prepared",
+                net.minecraft.resources.ResourceLocation.CODEC.listOf()).orElse(java.util.List.of()));
+        lessonSlots=new java.util.HashMap<>(i.read("lesson_focus_slots", com.mojang.serialization.Codec.unboundedMap(
+                com.mojang.serialization.Codec.STRING, net.minecraft.resources.ResourceLocation.CODEC.listOf().listOf()))
+                .orElse(java.util.Map.of()));
     }
 }

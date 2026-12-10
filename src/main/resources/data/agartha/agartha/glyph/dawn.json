@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "keeper",
+  "tier": 5,
+  "cost": 90,
+  "magnitude": 30,
+  "cooldown": 2400,
+  "forms": [
+    "agartha:self",
+    "agartha:projectile",
+    "agartha:rune"
+  ],
+  "learned_from": "faction",
+  "icon": "agartha:glyph/effect_dawn"
+}

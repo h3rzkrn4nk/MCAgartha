@@ -1,0 +1,81 @@
+package dev.agartha.network;
+
+import dev.agartha.Agartha;
+import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilBalance;
+import dev.agartha.vril.VrilData;
+import dev.agartha.vril.VrilField;
+import dev.agartha.vril.VrilPath;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * Client-to-server: one of the phase 6 player actions. {@link #GAUNTLET} casts loadout spell
+ * {@code arg}; {@link #SET_GAUNTLET} copies the prepared spell into loadout slot {@code arg} at a
+ * lit shrine (the Inscribe tab); {@link #DOUBLE_JUMP} pays for a Wayfarer's double jump, which the
+ * client has already made (it owns its own movement).
+ */
+public record VrilActionPayload(int action, int arg) implements CustomPacketPayload {
+    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2;
+
+    public static final Type<VrilActionPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vril_action"));
+
+    public static final StreamCodec<ByteBuf, VrilActionPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, VrilActionPayload::action, ByteBufCodecs.VAR_INT, VrilActionPayload::arg,
+            VrilActionPayload::new);
+
+    public static void handle(VrilActionPayload payload, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
+        switch (payload.action()) {
+            case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
+            case SET_GAUNTLET -> setGauntlet(player, payload.arg());
+            case DOUBLE_JUMP -> doubleJump(player);
+            default -> { }
+        }
+    }
+
+    private static void setGauntlet(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= VrilBalance.GAUNTLET_LOADOUT) return;
+        VrilData data = Spells.data(player);
+        if (!VrilField.nearLitShrine(player.serverLevel(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
+            player.displayClientMessage(Component.translatable("message.agartha.spell.save_needs_shrine"), true);
+            return;
+        }
+        var spell = data.prepared();
+        if (spell.size() > 2 + VrilBalance.GAUNTLET_SLOTS) {
+            player.displayClientMessage(Component.translatable("message.agartha.spell.focus_slots", VrilBalance.GAUNTLET_SLOTS), true);
+            return;
+        }
+        String form = spell.isEmpty() ? "" : spell.getFirst().getPath();
+        if (form.equals("beam") || form.equals("rune")) {
+            player.displayClientMessage(Component.translatable("message.agartha.gauntlet.form"), true);
+            return;
+        }
+        data.setGauntletSpell(slot, spell);
+        player.displayClientMessage(Component.translatable(spell.isEmpty()
+                ? "message.agartha.gauntlet.cleared" : "message.agartha.gauntlet.set", slot + 1), true);
+        Spells.sync(player);
+    }
+
+    /** Wayfarer 4: a jump in mid-air, for 2 Vril. The client checked it may and moved already;
+     *  the server only takes the Vril (and resets the fall, so a late jump doesn't hurt). */
+    private static void doubleJump(ServerPlayer player) {
+        VrilData data = Spells.data(player);
+        if (data.activeTier(VrilPath.WAYFARER) < 4 || player.onGround()) return;
+        if (!player.getAbilities().instabuild) data.spend(VrilBalance.DOUBLE_JUMP_VRIL);
+        player.resetFallDistance();
+        Spells.sync(player);
+    }
+
+    @Override
+    public Type<VrilActionPayload> type() {
+        return TYPE;
+    }
+}

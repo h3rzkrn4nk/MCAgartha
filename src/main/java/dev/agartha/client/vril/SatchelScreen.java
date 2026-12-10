@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The Wayfarer's Satchel: the vanilla chest background, one to three rows tall. */
+/** The Wayfarer's Satchel: the vanilla chest background, one to six rows tall. */
 public final class SatchelScreen extends AbstractContainerScreen<SatchelMenu> {
     private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
     private final int rows;

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "agartha:vril_lantern"
+    },
+    {
+      "item": "agartha:hollowbone_shard"
+    },
+    {
+      "item": "agartha:hollowbone_shard"
+    }
+  ],
+  "result": {
+    "id": "agartha:hollowbone_lantern"
+  }
+}

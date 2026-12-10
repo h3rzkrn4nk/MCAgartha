@@ -104,10 +104,12 @@ public sealed interface DialogueAction {
         }
     }
 
-    record PointTo(TagKey<Structure> structures, int radius) implements DialogueAction {
+    /** {@code mark}: also outline the shrine pointed to until the player kindles one ({@link ShrineMarker}). */
+    record PointTo(TagKey<Structure> structures, int radius, boolean mark) implements DialogueAction {
         static final MapCodec<PointTo> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 TagKey.hashedCodec(Registries.STRUCTURE).fieldOf("structures").forGetter(PointTo::structures),
-                Codec.intRange(1, 100).optionalFieldOf("radius", 64).forGetter(PointTo::radius)
+                Codec.intRange(1, 100).optionalFieldOf("radius", 64).forGetter(PointTo::radius),
+                Codec.BOOL.optionalFieldOf("mark", false).forGetter(PointTo::mark)
         ).apply(i, PointTo::new));
 
         @Override
@@ -134,6 +136,7 @@ public sealed interface DialogueAction {
             int distance = Math.max(10, (int) Math.round(Math.sqrt(dx * dx + dz * dz) / 10.0) * 10);
             player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points",
                     Component.translatable("direction.agartha." + direction(dx, dz)), distance));
+            if (mark) dev.agartha.vril.ShrineMarker.mark(player, found);
         }
 
         /** The nearest tagged structure, or the Wayshrine of a nearer leyline node in Agartha. */

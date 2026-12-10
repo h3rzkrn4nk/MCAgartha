@@ -35,6 +35,25 @@ public final class VrilCrystalBlock extends Block {
         return charge == 0 ? 2 : 8 + charge;
     }
 
+    /** Spent and part-spent crystals regrow on a leyline (Focuses and Items.md, "Vril crystal"). */
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(CHARGE) < VrilBalance.CRYSTAL_MAX_CHARGE;
+    }
+
+    /** About one charge an in-game day on a leyline (field 0.3 or more), two at a node; none under
+     *  a corruption field of 0.3. The chunk must be loaded, as random ticks need. */
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!level.dimension().equals(VrilField.AGARTHA)) return;
+        float field = (float) dev.agartha.world.Leylines.forSeed(level.getSeed()).strength(pos.getX() + 0.5, pos.getZ() + 0.5);
+        float chance = VrilBalance.crystalRegrowChance(field, VrilField.corruptionField(level, pos));
+        if (chance <= 0F || random.nextFloat() >= chance) return;
+        level.setBlock(pos, state.setValue(CHARGE, state.getValue(CHARGE) + 1), Block.UPDATE_ALL);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.8,
+                pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
+    }
+
     public static boolean charged(BlockState state) {
         return state.getBlock() instanceof VrilCrystalBlock && state.getValue(CHARGE) > 0;
     }

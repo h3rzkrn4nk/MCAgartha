@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 2,
+  "cost": 18,
+  "magnitude": 15,
+  "cooldown": 600,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "dream",
+  "icon": "agartha:glyph/effect_far_eye"
+}

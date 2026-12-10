@@ -1,0 +1,5 @@
+# Releases
+
+- [2.0.7.3-beta-s](Release%20Notes%202.0.7.3-beta-s.md) (snapshot for Minecraft 1.21.1; port from the public 1.1.0.2 Alpha baseline)
+
+See the [development changelog](../../CHANGELOG_d.md) for the complete public snapshot history.

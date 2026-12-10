@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/crop","textures":{"crop":"agartha:block/deepwheat_stage1"}}
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "agartha:block/deepwheat_stage1"
+  },
+  "render_type": "minecraft:cutout"
+}

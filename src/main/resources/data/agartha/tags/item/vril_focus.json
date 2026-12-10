@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "agartha:spiritwood_staff"
+    "agartha:spiritwood_staff",
+    "agartha:vril_rod",
+    "agartha:moonglass_staff",
+    "agartha:bone_focus"
   ]
 }

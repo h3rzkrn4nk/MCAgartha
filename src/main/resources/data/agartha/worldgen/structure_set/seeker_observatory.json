@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:seeker_observatory",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 12,
+    "salt": 1469030277
+  }
+}

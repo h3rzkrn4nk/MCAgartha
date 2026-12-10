@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:vael_wayshrine_site",
+    "agartha:abandoned_vael_outpost",
+    "agartha:hollow_shrine_ruin",
+    "agartha:wayfarer_camp",
+    "agartha:seeker_camp"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.a_land_down_under.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.a_land_down_under.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "arrived": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "agartha:agartha"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 2,
+  "cost": 18,
+  "magnitude": 6,
+  "corruption": 0.02,
+  "cooldown": 240,
+  "forms": [
+    "agartha:self",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:rune",
+    "agartha:cone"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_fear"
+}

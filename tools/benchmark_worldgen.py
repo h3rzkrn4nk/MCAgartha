@@ -300,6 +300,8 @@ def parse_arguments(argv=None):
     parser.add_argument("--historical", action="store_true", help="also replay 338ece3 (off by default)")
     parser.add_argument("--jfr", action="store_true", help="record measured-phase JFR (requires --diagnostic)")
     parser.add_argument("--skip-historical", action="store_true", help="omit 338ece3 replay; historical comparison unavailable")
+    parser.add_argument("--complete-on-gate-failure", action="store_true",
+                        help="finish all requested measurements after a failed sample gate; the reported gate still fails")
     parser.add_argument("--repetitions", type=int, default=3,
                         help="runs per seed with --full (default 3; more runs reduce variance)")
     parser.add_argument("--timeout", type=int, default=3600, help="maximum seconds per JVM")
@@ -388,7 +390,8 @@ def main():
                        for r in rows):
                     continue
                 rows.append(run_server(kind, seed, repeat, out, command, env, radius, args.timeout, args.jfr))
-                if kind == "agartha" and not args.smoke and not evaluate(rows, False)["sample_passed"]:
+                if (kind == "agartha" and not args.smoke and not args.complete_on_gate_failure
+                        and not evaluate(rows, False)["sample_passed"]):
                     return
                 if first_only:
                     return
@@ -399,7 +402,7 @@ def main():
     command = json.loads((ROOT / "build/worldgen-benchmark-command.json").read_text())
     suite("agartha", command, first_only=True)
     preflight = evaluate(rows, False)
-    if not args.diagnostic and (args.smoke or preflight["sample_passed"]):
+    if not args.diagnostic and (args.smoke or preflight["sample_passed"] or args.complete_on_gate_failure):
         suite("vanilla", vanilla_command)
         suite("agartha", command)
     elif not args.smoke and not preflight["sample_passed"]:

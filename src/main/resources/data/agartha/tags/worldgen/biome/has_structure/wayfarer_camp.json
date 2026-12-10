@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:alpine_meadows",
+    "agartha:birch_forest",
+    "agartha:canyon",
+    "agartha:cloudbreak_highlands",
+    "agartha:foggy_hills",
+    "agartha:forest",
+    "agartha:frost_heath",
+    "agartha:frostspire_ranges",
+    "agartha:grove",
+    "agartha:lush_forest",
+    "agartha:mistwood",
+    "agartha:plains",
+    "agartha:savanna",
+    "agartha:snowy_taiga",
+    "agartha:taiga",
+    "agartha:windswept_hills",
+    "agartha:windward_steppe",
+    "agartha:woodland_edge"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "wayfarer",
+  "tier": 2,
+  "cost": 10,
+  "magnitude": 60,
+  "cooldown": 200,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:ring"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_waterstride"
+}

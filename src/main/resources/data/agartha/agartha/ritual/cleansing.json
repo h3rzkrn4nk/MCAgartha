@@ -1,0 +1,28 @@
+{
+  "offering_all": [
+    {
+      "item": {
+        "item": "agartha:lanternfruit"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "agartha:moonglass"
+      },
+      "count": 1
+    }
+  ],
+  "candles": 4,
+  "crystals": 2,
+  "min_leyline": 0.6,
+  "vril_cost": 40,
+  "duration": 200,
+  "attunement": 5,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 24000
+  },
+  "focus": "wayshrine_lit",
+  "result": "cleanse"
+}

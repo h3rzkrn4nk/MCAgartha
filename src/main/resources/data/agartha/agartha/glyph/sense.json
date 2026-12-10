@@ -1,0 +1,14 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 1,
+  "cost": 6,
+  "magnitude": 48,
+  "cooldown": 100,
+  "forms": [
+    "agartha:self",
+    "agartha:ring"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_sense"
+}

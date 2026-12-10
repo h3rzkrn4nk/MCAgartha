@@ -19,6 +19,11 @@ public final class WorldgenBenchmark {
             var level = server.getLevel(ResourceKey.create(Registries.DIMENSION,
                     ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
             if (level == null) throw new IllegalStateException("Agartha dimension unavailable");
+            String terrainHash = System.getProperty("agartha.benchmark.terrain_hash", "");
+            if (!terrainHash.isEmpty()) {
+                TerrainHash.write(level, java.nio.file.Path.of(terrainHash));
+                return;
+            }
             BenchmarkWorkload.run(server, level, () -> WorldgenProfiler.start(86400),
                     WorldgenProfiler::stop, () -> WorldgenProfiler.jsonSnapshot().toString());
         } catch (Exception exception) {

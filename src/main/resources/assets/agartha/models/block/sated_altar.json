@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/sated_altar_top",
+    "side": "agartha:block/sated_altar_side"
+  }
+}

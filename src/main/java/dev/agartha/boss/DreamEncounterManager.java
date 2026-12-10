@@ -46,7 +46,7 @@ public final class DreamEncounterManager {
     private static final Map<UUID, Long> STATUS_AT = new HashMap<>();
     private static final Set<UUID> SLEEPING = new HashSet<>();
     private static final Map<UUID, UUID> FACTION_OFFERS = new HashMap<>();
-    private static final class Options { boolean chance=true, conditions=true, visualEffects=true; }
+    private static final class Options { boolean chance=true, conditions=true, lessonChance=true, lessonConditions=true, visualEffects=true; }
     private static final class Session {
         final UUID id = UUID.randomUUID();
         final String stage;
@@ -55,12 +55,15 @@ public final class DreamEncounterManager {
         int ticks, slot=-1, chunkIndex;
         /** The arena is already built in its slot (staged while the offer was open). */
         boolean built;
+        boolean lessonNeedsFocus;
         boolean visualEffects=true;
         String originDimension="";
         net.minecraft.world.phys.Vec3 anchor;
         DreamTrials trials;
         GuardianFight fight;
-        Session(String stage, boolean debug) { this.stage=stage; this.debug=debug; }
+        /** A lesson dream ({@link DreamLessons}) rather than a trial or the Guardian. */
+        final boolean lesson;
+        Session(String stage, boolean debug) { this.stage=stage; this.debug=debug; lesson=DreamLessons.isLesson(stage); }
     }
     private DreamEncounterManager() {}
     public static DreamProgress progress(ServerPlayer p) { return p.getData(AgarthaAttachments.DREAM); }
@@ -81,6 +84,11 @@ public final class DreamEncounterManager {
     public static boolean isDebug(ServerPlayer p) {
         Session s=SESSIONS.get(p.getUUID()); return s!=null && s.debug && inDream(p);
     }
+    /** The stage of the player's running dream, or "" outside a running dream. */
+    public static String runningStage(ServerPlayer p) {
+        Session s=SESSIONS.get(p.getUUID());
+        return s!=null && inDream(p) && "running".equals(s.state) ? s.stage : "";
+    }
     public static boolean restricted(ServerPlayer p) {
         Session s=SESSIONS.get(p.getUUID());
         return inDream(p) && (s==null || !s.stage.equals("guardian") || !s.state.equals("running"));
@@ -88,8 +96,20 @@ public final class DreamEncounterManager {
     public static boolean canCastSpell(ServerPlayer p, List<ResourceLocation> ids) {
         if(!inDream(p)) return true;
         Session s=SESSIONS.get(p.getUUID());
+        if(s!=null && s.lesson) return "running".equals(s.state) && DreamLessons.allows(s.stage,ids);
         String effect=ids.size()>1 ? ids.get(1).getPath() : "";
         return s!=null && spellAllowed(s.stage,s.state,effect);
+    }
+    /** Spells in the Guardian fight cost this share of their waking-world Vril (1.3 in 2.0.5.2). */
+    public static final float GUARDIAN_VRIL_COST=0.3F;
+    /**
+     * What a spell costs here, as a factor of its usual Vril: 1 outside a dream, {@link #GUARDIAN_VRIL_COST}
+     * against the Guardian, and 0 in the trials (where only Dash is allowed, and free).
+     */
+    public static float spellCostFactor(ServerPlayer p) {
+        if(!inDream(p)) return 1F;
+        Session s=SESSIONS.get(p.getUUID());
+        return s!=null && "guardian".equals(s.stage) ? GUARDIAN_VRIL_COST : 0F;
     }
     static boolean spellAllowed(String stage,String state,String effect) {
         if(!"running".equals(state)) return false;
@@ -111,7 +131,7 @@ public final class DreamEncounterManager {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e->{
             if(e.getEntity() instanceof ServerPlayer p) {
                 if(progress(p).active()||inDream(p)) recover(p);
-                else { releaseStaleChunks(p); returnDroppedItems(p); }
+                else { releaseStaleChunks(p); returnDroppedItems(p); DreamLessons.end(p); }
             }
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
@@ -217,10 +237,23 @@ public final class DreamEncounterManager {
             DreamProgress d=progress(p);
             ServerLevel overworld=p.serverLevel().getServer().overworld();
             long night=nightKey(overworld.getGameTime(),overworld.getDayTime());
-            if(d.lastSleep==night || !eligible(p)) return;
+            Options settings=options(p);
+            boolean alreadySlept=d.lastSleep==night;
+            // With lesson conditions disabled, allow repeated attempts, including already learned lessons.
+            DreamLessons.Lesson lesson=(!alreadySlept || !settings.lessonConditions)
+                    ? DreamLessons.pick(p,settings.lessonConditions) : null;
+            boolean trial=!alreadySlept && eligible(p);
+            if(lesson==null && !trial) return;
             d.lastSleep=night;
-            if(options(p).chance && p.getRandom().nextDouble()>=dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get()) return;
-            s=new Session(d.next(),!options(p).chance||!options(p).conditions);
+            String stage=null;
+            if(lesson!=null && (!settings.chance || !settings.lessonChance
+                    || p.getRandom().nextDouble()<lessonDreamChance(p))) stage=lesson.stage();
+            else if(trial && (!options(p).chance || p.getRandom().nextDouble()<dreamChance(p))) stage=d.next();
+            if(stage==null) return;
+            s=new Session(stage,DreamLessons.isLesson(stage)
+                    ? !settings.chance || !settings.lessonChance || !settings.lessonConditions
+                    : !settings.chance || !settings.conditions);
+            s.lessonNeedsFocus=s.lesson && settings.lessonConditions;
             s.visualEffects=options(p).visualEffects;
             BlockPos bed=p.getSleepingPos().orElse(p.blockPosition());
             s.anchor=new net.minecraft.world.phys.Vec3(bed.getX()+.5,bed.getY(),bed.getZ()+.5);
@@ -264,12 +297,27 @@ public final class DreamEncounterManager {
                     }
                     if(p.isFallFlying()) p.stopFallFlying();
                     if(p.isPassenger()) p.stopRiding();
-                    String result=s.trials!=null?s.trials.tick(p,s.ticks):s.fight.tick(p,s.ticks);
-                    if(!result.isEmpty()) { finish(p,result.equals("success"),result,false); break; }
+                    String result=s.lesson?LessonArenas.tick(p,DreamArena.origin(s.slot),s.stage)
+                            :s.trials!=null?s.trials.tick(p,s.ticks):s.fight.tick(p,s.ticks);
+                    if(!result.isEmpty()) {
+                        boolean passed=result.equals("success");
+                        String shown=result;
+                        if(!passed && s.lesson) shown="The lesson slipped away. It will come to you again.";
+                        else if(!passed && s.trials!=null) {
+                            // The player only learns that the trial failed, never which rule broke it.
+                            Agartha.LOGGER.debug("Dream trial {} failed for {}: {}",s.stage,p.getUUID(),result);
+                            shown=DreamTrials.failureText(s.stage)+(s.debug?" (Debug: "+result+")":"");
+                        }
+                        finish(p,passed,shown,false); break;
+                    }
+                    if(s.lesson && s.ticks>DreamLessons.TIME_LIMIT) {
+                        finish(p,false,"The lesson faded before you found the way. It will come to you again.",false); break;
+                    }
                     if(s.trials!=null && DreamTrials.hasTimeLimit(s.stage) && s.ticks>DreamBalance.TRIAL_LIMIT) {
                         finish(p,false,"The memory faded before you passed.",false); break;
                     }
-                    if(s.ticks%10==0) send(p,s,s.stage.equals("guardian")?s.fight.phase():"Follow the dream forward.");
+                    if(s.ticks%10==0) send(p,s,s.stage.equals("guardian")?s.fight.phase()
+                            :s.lesson?LessonArenas.hint(s.stage):"Follow the dream forward.");
                 }
                 case "result" -> {
                     if(s.ticks>=60) { close(p,s); if(progress(p).victory && progress(p).faction.isEmpty()) requestStatus(p); }
@@ -296,8 +344,13 @@ public final class DreamEncounterManager {
         releaseStaleChunks(p);
     }
     private static String offerText(Session s) {
+        if(s.lesson) return DreamLessons.of(s.stage).map(l->"A lesson of the "+pathName(l.path())
+                +" stirs in your sleep. Follow it, or wake up? Failing it costs nothing.").orElse("");
         return s.stage.equals("guardian")?"Face your fears, or wake up?":
                 "You feel yourself drifting off to some other place. Follow the dream, or force yourself back to consciousness?";
+    }
+    private static String pathName(dev.agartha.vril.VrilPath path) {
+        return switch(path) { case KEEPER->"Keepers"; case HOLLOW->"Hollowed"; case WAYFARER->"Wayfarers"; case SEEKER->"Seekers"; default->"Vril"; };
     }
     public static void choose(ServerPlayer p,UUID id,int choice) {
         if(choice>=2 && choice<=5) {
@@ -306,7 +359,10 @@ public final class DreamEncounterManager {
             if(!id.equals(FACTION_OFFERS.get(p.getUUID())) || !progress(p).victory || !progress(p).faction.isEmpty()) return;
             progress(p).faction=new String[]{"keeper","hollow","wayfarer","seeker"}[choice-2];
             FACTION_OFFERS.remove(p.getUUID()); QuestEvents.fire(p,"guardian_faction",choice-1);
-            p.sendSystemMessage(Component.literal("Your "+progress(p).faction+" tier-4 entitlement is recorded. Full tiers arrive in phase 6."));
+            p.sendSystemMessage(Component.translatable("message.agartha.faction.chosen",
+                    Component.translatable("screen.agartha.wayshrine.path."+progress(p).faction)));
+            // The faction's own glyph (Dawn, Void Collapse, Rift or Hindsight) comes with the choice.
+            dev.agartha.vril.Spells.grantUnlocked(p);
             snapshot(p,NONE,"closed","guardian","",0,false); return;
         }
         Session s=SESSIONS.get(p.getUUID());
@@ -315,12 +371,21 @@ public final class DreamEncounterManager {
             return;
         }
         if(choice==0) { decline(p,s); return; }
-        if(!s.debug && (!options(p).chance || !options(p).conditions)) {
+        if(!s.debug && (!options(p).chance || (s.lesson
+                ? !options(p).lessonChance || !options(p).lessonConditions : !options(p).conditions))) {
             p.sendSystemMessage(Component.literal("Debug settings changed after this offer. Close it and start a debug attempt instead."));
             decline(p,s);return;
         }
         if(choice!=1) return;
-        if(!s.debug && !eligible(p)) {
+        if(s.lessonNeedsFocus && !dev.agartha.item.VrilFocusItem.inHotbar(p)) {
+            p.sendSystemMessage(Component.literal("A focus is required in your hotbar to enter the lesson."));
+            decline(p,s);return;
+        }
+        if(s.lesson && !s.debug && !DreamLessons.of(s.stage).map(l->DreamLessons.open(p,l)).orElse(false)) {
+            p.sendSystemMessage(Component.literal("That lesson has nothing left to teach you."));
+            decline(p,s);return;
+        }
+        if(!s.lesson && !s.debug && !eligible(p)) {
             p.sendSystemMessage(Component.literal("You no longer meet the dream's entry requirements. Recover your Vril/attunement and try another night."));
             decline(p,s);return;
         }
@@ -399,7 +464,8 @@ public final class DreamEncounterManager {
             var instance=p.getEffect(effect);
             if(instance!=null) { saved.suspendedEffects.add(new net.minecraft.world.effect.MobEffectInstance(instance));p.removeEffect(effect); }
         }
-        if(!s.stage.equals("guardian")) {
+        if(s.lesson) DreamLessons.of(s.stage).ifPresent(l->DreamLessons.begin(p,l));
+        else if(!s.stage.equals("guardian")) {
             s.trials=new DreamTrials(s.stage,o);
             s.trials.setVisualEffects(s.visualEffects);
             s.trials.intro(level,0);
@@ -450,6 +516,25 @@ public final class DreamEncounterManager {
         if(speed!=null) { speed.removeModifier(FIRE_FATIGUE); speed.removeModifier(MIRROR_CREEP); }
     }
     static double fireFatigue(int ticks) { return .45*Math.clamp(ticks/1800.0,0,1); }
+    /** Tonight's dream chance: the configured base, raised by meditating on recent days. */
+    public static double dreamChance(ServerPlayer p) {
+        return dreamChance(p, dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get());
+    }
+
+    /** Lesson dreams receive the same meditation bonus as Guardian trials. */
+    public static double lessonDreamChance(ServerPlayer p) {
+        return dreamChance(p, dev.agartha.config.AgarthaConfig.LESSON_DREAM_CHANCE.get());
+    }
+
+    private static double dreamChance(ServerPlayer p, double base) {
+        ServerLevel overworld = p.serverLevel().getServer().overworld();
+        long dayTime = overworld.getDayTime();
+        var data = dev.agartha.vril.Spells.data(p);
+        data.useOverworldMeditationClock(dayTime, overworld.getGameTime());
+        long today = dev.agartha.vril.VrilData.meditationDay(dayTime);
+        int days = data.meditationDaysWithin(today, dev.agartha.vril.VrilBalance.DREAM_MEDITATION_WINDOW);
+        return dev.agartha.vril.VrilBalance.dreamChance(base, days);
+    }
     /**
      * Identifies the night being slept through: the game tick at which its day began. On 1.21.1,
      * {@code /time set night} sets the day time to 13000, resetting the day count, so counting days
@@ -508,6 +593,16 @@ public final class DreamEncounterManager {
         if(s==null || s.state.equals("result")) return;
         DreamProgress d=progress(p);
         String summary=abort?reason:success?"Dream passed: "+s.stage:reason;
+        if(s.lesson) {
+            // Lessons teach even when started for testing, and never cost anything.
+            if(success && !abort) {
+                var learned=DreamLessons.of(s.stage).map(l->DreamLessons.teach(p,l)).orElse(List.of());
+                summary=learned.isEmpty()?"The lesson is over.":"The lesson stays with you as you wake.";
+            }
+            cleanup(p,s); returnHome(p);
+            s.state="result"; s.ticks=0; send(p,s,summary); p.sendSystemMessage(Component.literal(summary));
+            return;
+        }
         if(!s.debug && !abort && d.outcome.isEmpty()) {
             // Both attachments serialize together in player data; these main-thread mutations cannot interleave with a save.
             d.outcome=success?"success":"failure";
@@ -588,6 +683,7 @@ public final class DreamEncounterManager {
             if(!effect.getEffect().equals(dev.agartha.registry.AgarthaMagic.GLIDE))
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect));
         d.suspendedEffects.clear();
+        DreamLessons.end(p);
         d.session=""; d.slot=-1;
         clearDreamMovement(p); returnDroppedItems(p);
         if(!d.pendingDrops.isEmpty()) p.sendSystemMessage(Component.literal(
@@ -692,7 +788,8 @@ public final class DreamEncounterManager {
                 +"\nSaved dropped stacks: "+d.pendingDrops.size()
                 +"\nRoute: "+d.route+"; needs 140 current Vril / 30 available attunement"
                 +"\nVictory: "+d.victory+"; Core claimed: "+d.coreClaimed+"; faction: "+(d.faction.isEmpty()?"pending":d.faction)
-                +"\nRandom chance "+(o.chance?"ON ("+Math.round(dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get()*100)+"%)":"OFF (guaranteed offer)")+"; conditions "+(o.conditions?"ON":"OFF")
+                +"\nRandom chance "+(o.chance?"ON ("+Math.round(dreamChance(p)*100)+"% tonight, meditation included)":"OFF (guaranteed offer)")+"; conditions "+(o.conditions?"ON":"OFF")
+                +"\nLesson chance "+(o.lessonChance?("ON ("+Math.round(lessonDreamChance(p)*100)+"% tonight, meditation included)"):"OFF (guaranteed offer)")+"; lesson conditions "+(o.lessonConditions?"ON":"OFF")
                 +"; dream effects "+(o.visualEffects?"ON":"OFF")
                 +"\nSession: "+(s==null?"none":s.id+" / "+s.stage+" / "+s.state+" / debug="+s.debug+(s.fight==null?"":" / "+s.fight.phase()));
     }
@@ -707,7 +804,7 @@ public final class DreamEncounterManager {
         snapshot(p,offer,d.victory&&d.faction.isEmpty()?"faction":"status",d.next(),status(p),0,false);
     }
     public static void debugStart(ServerPlayer p,String stage) {
-        if(!Set.of("air","mirror","fire","water","guardian").contains(stage)) return;
+        if(!Set.of("air","mirror","fire","water","guardian").contains(stage) && DreamLessons.of(stage).isEmpty()) return;
         Session old=SESSIONS.get(p.getUUID());
         if(old!=null) { p.sendSystemMessage(Component.literal("Finish or stop the active dream first.")); return; }
         if(inDream(p)) { recover(p); return; }
@@ -724,6 +821,8 @@ public final class DreamEncounterManager {
         }
         debugStart(p,"guardian");s=SESSIONS.get(p.getUUID());if(s!=null)s.phase=phase;
     }
+    public static void setLessonChance(ServerPlayer p,boolean value) { options(p).lessonChance=value; logOptions(p); }
+    public static void setLessonConditions(ServerPlayer p,boolean value) { options(p).lessonConditions=value; logOptions(p); }
     public static void setChance(ServerPlayer p,boolean value) { options(p).chance=value; logOptions(p); }
     public static void setConditions(ServerPlayer p,boolean value) { options(p).conditions=value;logOptions(p); }
     public static void setVisualEffects(ServerPlayer p,boolean enabled) {
@@ -739,8 +838,8 @@ public final class DreamEncounterManager {
     }
     public static boolean visualEffectsEnabled(ServerPlayer p) { return options(p).visualEffects; }
     private static void logOptions(ServerPlayer p) {
-        Agartha.LOGGER.info("Guardian debug options for {}: chance={}, conditions={}, visualEffects={}",
-                p.getUUID(),options(p).chance,options(p).conditions,options(p).visualEffects);
+        Agartha.LOGGER.info("Dream debug options for {}: chance={}, conditions={}, lessonChance={}, lessonConditions={}, visualEffects={}",
+                p.getUUID(),options(p).chance,options(p).conditions,options(p).lessonChance,options(p).lessonConditions,options(p).visualEffects);
     }
     public static void stopDebug(ServerPlayer p) {
         Session s=SESSIONS.get(p.getUUID());

@@ -65,9 +65,12 @@ public final class AstralSkyRenderer extends DimensionSpecialEffects {
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker,
                                      float skyLight, int pixelX, int pixelY, Vector3f colors) {
-        if (!DreamClient.darkGuardianWorld()) return;
-        float block = LightTexture.getBrightness(level.dimensionType(), pixelX) * blockLightRedFlicker * 0.8F;
+        boolean lesson = DreamClient.darkLessonWorld();
+        if (!lesson && !DreamClient.darkGuardianWorld()) return;
+        float block = LightTexture.getBrightness(level.dimensionType(), pixelX) * blockLightRedFlicker;
+        if (!lesson) block *= 0.8F;
         colors.set(block, block * ((block * 0.6F + 0.4F) * 0.6F + 0.4F), block * (block * block * 0.6F + 0.4F));
+        if (lesson) return;
         Vector3f sky = new Vector3f(skyDarken, skyDarken, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
         colors.add(sky.mul(skyLight * 0.12F));
         colors.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F * 0.15F);

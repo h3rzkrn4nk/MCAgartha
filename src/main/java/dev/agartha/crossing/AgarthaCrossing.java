@@ -192,8 +192,8 @@ public final class AgarthaCrossing {
 
     private static void onPlayerTickPre(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || (!player.level().dimension().equals(Level.OVERWORLD)
-                        && !player.level().dimension().equals(AGARTHA_LEVEL))) {
+                || (!player.serverLevel().dimension().equals(Level.OVERWORLD)
+                        && !player.serverLevel().dimension().equals(AGARTHA_LEVEL))) {
             return;
         }
 
@@ -208,7 +208,7 @@ public final class AgarthaCrossing {
         }
 
         Vec3 velocity = player.getDeltaMovement();
-        double minY = player.level().getMinBuildHeight();
+        double minY = player.serverLevel().getMinBuildHeight();
         double y = player.getY();
         double fogBottom = minY + MAW_CROSSING_START;
         boolean enteringFogBand = y > fogBottom && y + velocity.y <= fogBottom;
@@ -289,12 +289,12 @@ public final class AgarthaCrossing {
             return;
         }
 
-        if ((player.level().dimension().equals(Level.OVERWORLD)
-                        || player.level().dimension().equals(AGARTHA_LEVEL))
-                && player.getY() > player.level().getMinBuildHeight()
-                && player.getY() < player.level().getMaxBuildHeight() - 1
+        if ((player.serverLevel().dimension().equals(Level.OVERWORLD)
+                        || player.serverLevel().dimension().equals(AGARTHA_LEVEL))
+                && player.getY() > player.serverLevel().getMinBuildHeight()
+                && player.getY() < player.serverLevel().getMaxBuildHeight() - 1
                 && isSeamOpening(player.serverLevel(), player.blockPosition())) {
-            double minY = player.level().getMinBuildHeight();
+            double minY = player.serverLevel().getMinBuildHeight();
             if (player.getY() <= minY + MAW_CROSSING_START) {
                 if (!player.onGround()
                         && player.getY() > minY
@@ -315,15 +315,15 @@ public final class AgarthaCrossing {
         if (!isSeamOpening(player.serverLevel(), seamPosition)) {
             // Not a Maw: a hole mined through the Crustglass floor leads to a cave on the other side.
             if (!player.isSpectator()
-                    && (player.level().dimension().equals(Level.OVERWORLD) || player.level().dimension().equals(AGARTHA_LEVEL))
+                    && (player.serverLevel().dimension().equals(Level.OVERWORLD) || player.serverLevel().dimension().equals(AGARTHA_LEVEL))
                     && isCrustHole(player.serverLevel(), seamPosition)) {
                 crossThroughCrust(player, player.getData(AgarthaAttachments.CROSSING));
             }
             return;
         }
-        if (player.level().dimension().equals(AGARTHA_LEVEL)) {
+        if (player.serverLevel().dimension().equals(AGARTHA_LEVEL)) {
             returnToEntry(player, player.getData(AgarthaAttachments.CROSSING), true);
-        } else if (player.level().dimension().equals(Level.OVERWORLD)) {
+        } else if (player.serverLevel().dimension().equals(Level.OVERWORLD)) {
             enterAgartha(player, player.getData(AgarthaAttachments.CROSSING), true);
         }
     }
@@ -345,9 +345,9 @@ public final class AgarthaCrossing {
 
     private static void startMawCrossing(ServerPlayer player) {
         CrossingAttachment crossing = player.getData(AgarthaAttachments.CROSSING);
-        if (player.level().dimension().equals(AGARTHA_LEVEL)) {
+        if (player.serverLevel().dimension().equals(AGARTHA_LEVEL)) {
             returnToEntry(player, crossing, true);
-        } else if (player.level().dimension().equals(Level.OVERWORLD)) {
+        } else if (player.serverLevel().dimension().equals(Level.OVERWORLD)) {
             enterAgartha(player, crossing, true);
         }
     }
@@ -396,7 +396,7 @@ public final class AgarthaCrossing {
     private static void beginMawFlip(ServerPlayer player, CrossingAttachment data) {
         boolean returning = data.pendingTransferReturning();
         boolean firstCrossing = !data.hasCrossed() && !returning;
-        double floorY = mawFlipLevelY(player.level());
+        double floorY = mawFlipLevelY(player.serverLevel());
 
         data.setMawDescentActive(false);
         data.setTransition(
@@ -432,14 +432,14 @@ public final class AgarthaCrossing {
     }
 
     private static boolean hasReturnPlatformBelow(ServerPlayer player) {
-        int padY = player.level().getMinBuildHeight() + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET;
+        int padY = player.serverLevel().getMinBuildHeight() + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET;
         if (player.getY() < padY + 1) return false;
         // Starting above the fog must not capture a player who is about to land
         // on the return pad. Include the whole footprint at the pad's edge.
         var box = player.getBoundingBox();
         for (int x = (int) Math.floor(box.minX); x <= (int) Math.floor(box.maxX); x++) {
             for (int z = (int) Math.floor(box.minZ); z <= (int) Math.floor(box.maxZ); z++) {
-                BlockState state = player.level().getBlockState(new BlockPos(x, padY, z));
+                BlockState state = player.serverLevel().getBlockState(new BlockPos(x, padY, z));
                 if (state.is(AgarthaBlocks.SEAM_RING_RIM) && state.getValue(AgarthaBlocks.SEAM_RING_RIM_IS_PAD)) return true;
             }
         }
@@ -469,10 +469,17 @@ public final class AgarthaCrossing {
         if (item != AgarthaBlocks.TURNING_SIGIL.get() && item != AgarthaBlocks.RISING_STAIR.get()) {
             return;
         }
-        boolean used = player.level().dimension().equals(AGARTHA_LEVEL)
-                ? returnToEntry(player, player.getData(AgarthaAttachments.CROSSING), false)
-                : player.level().dimension().equals(Level.OVERWORLD)
-                        && enterAgartha(player, player.getData(AgarthaAttachments.CROSSING), false);
+        // The Turning Sigil only turns inside a ritual circle: lit candles around the one who holds it.
+        if (item == AgarthaBlocks.TURNING_SIGIL.get() && !player.getAbilities().instabuild
+                && dev.agartha.vril.OfferingBowlBlockEntity.circle(player.serverLevel(), player.blockPosition()).candles()
+                        < dev.agartha.vril.VrilBalance.SIGIL_CANDLES) {
+            player.displayClientMessage(Component.translatable("message.agartha.turning_sigil.needs_circle",
+                    dev.agartha.vril.VrilBalance.SIGIL_CANDLES), true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            event.setCanceled(true);
+            return;
+        }
+        boolean used = crossFromHere(player);
         if (used) {
             event.getItemStack().shrink(1);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
@@ -480,9 +487,18 @@ public final class AgarthaCrossing {
         }
     }
 
+    /** Starts a crossing to the other dimension from where {@code player} stands, landing at the
+     *  paired Maw (the Turning Sigil, the Rising Stair and the Return ritual's Dream Door). */
+    public static boolean crossFromHere(ServerPlayer player) {
+        CrossingAttachment data = player.getData(AgarthaAttachments.CROSSING);
+        return player.serverLevel().dimension().equals(AGARTHA_LEVEL)
+                ? returnToEntry(player, data, false)
+                : player.serverLevel().dimension().equals(Level.OVERWORLD) && enterAgartha(player, data, false);
+    }
+
     private static void onDebugBlockUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || !player.level().getBlockState(event.getPos()).is(AgarthaBlocks.CROSSING_DEBUG_TRIGGER)) {
+                || !player.serverLevel().getBlockState(event.getPos()).is(AgarthaBlocks.CROSSING_DEBUG_TRIGGER)) {
             return;
         }
         if (!AgarthaConfig.debugCrossingBlock()) {
@@ -503,9 +519,9 @@ public final class AgarthaCrossing {
             event.setCanceled(true);
             return;
         }
-        boolean accepted = player.level().dimension().equals(Level.OVERWORLD)
+        boolean accepted = player.serverLevel().dimension().equals(Level.OVERWORLD)
                 ? enterAgartha(player, player.getData(AgarthaAttachments.CROSSING), false)
-                : player.level().dimension().equals(AGARTHA_LEVEL)
+                : player.serverLevel().dimension().equals(AGARTHA_LEVEL)
                         && returnToEntry(player, player.getData(AgarthaAttachments.CROSSING), false);
         if (!accepted) {
             player.sendSystemMessage(Component.literal(
@@ -563,7 +579,7 @@ public final class AgarthaCrossing {
         WorldgenWarmup.warmRegion(target, centre, WARMUP_RADIUS, "crust_cave_region",
                 progressListener(player, session, "Preparing destination region: ")).whenComplete((ignored, error) -> target.getServer().execute(() -> {
             CrustHold hold = CRUST_HOLDS.remove(player.getUUID());
-            if (hold == null || player.isRemoved() || player.level() != source) return;
+            if (hold == null || player.isRemoved() || player.serverLevel() != source) return;
             player.setNoGravity(hold.originalNoGravity());
             BlockPos landing = null;
             if (error == null) {
@@ -850,7 +866,7 @@ public final class AgarthaCrossing {
             return;
         }
         ResourceKey<Level> targetKey = ResourceKey.create(Registries.DIMENSION, targetResourceLocation);
-        ServerLevel target = player.level().getServer().getLevel(targetKey);
+        ServerLevel target = player.serverLevel().getServer().getLevel(targetKey);
         if (target == null) {
             sendCancel(player, data);
             data.clearTransition();
@@ -876,7 +892,7 @@ public final class AgarthaCrossing {
         WorldgenWarmup.warmRegion(target, destination, WARMUP_RADIUS, "pending_transfer_region",
                 progressListener(player, session, "Preparing destination region: ")).whenComplete((ignored, error) -> target.getServer().execute(() -> {
             if (data.currentSession() != session || !data.pendingCrossDimensionTransfer()
-                    || player.isRemoved() || player.level() != source) return;
+                    || player.isRemoved() || player.serverLevel() != source) return;
             if (error != null) {
                 PacketDistributor.sendToPlayer(player, CrossingStartedPayload.cancel(session));
                 restoreAtAnchor(player, data);
@@ -921,7 +937,7 @@ public final class AgarthaCrossing {
         if (isTransferBusy(data)) {
             return false;
         }
-        if (!player.level().dimension().equals(AGARTHA_LEVEL)) {
+        if (!player.serverLevel().dimension().equals(AGARTHA_LEVEL)) {
             return false;
         }
 
@@ -946,14 +962,14 @@ public final class AgarthaCrossing {
             yaw = data.returnYaw();
             pitch = data.returnPitch();
         } else {
-            target = player.level().getServer().overworld();
+            target = player.serverLevel().getServer().overworld();
             destination = findSafeSurface(target, ((PrimaryLevelData) target.getServer().getWorldData()).getSpawnPos());
             yaw = 0.0F;
             pitch = 0.0F;
         }
         if (destination == null) {
             if (!target.dimension().equals(Level.OVERWORLD)) {
-                target = player.level().getServer().overworld();
+                target = player.serverLevel().getServer().overworld();
             }
             destination = findSafeSurface(target, ((PrimaryLevelData) target.getServer().getWorldData()).getSpawnPos());
             yaw = 0.0F;
@@ -1015,7 +1031,7 @@ public final class AgarthaCrossing {
             return null;
         }
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, identifier);
-        return player.level().getServer().getLevel(key);
+        return player.serverLevel().getServer().getLevel(key);
     }
 
     private static boolean transfer(
@@ -1046,7 +1062,7 @@ public final class AgarthaCrossing {
             if (!vehicle.teleportTo(target, x, y, z, Set.of(), yaw, pitch)) {
                 return false;
             }
-            if (!player.level().dimension().equals(target.dimension())
+            if (!player.serverLevel().dimension().equals(target.dimension())
                     && !player.teleportTo(target, x, y, z, Set.of(), yaw, pitch)) {
                 return false;
             }
@@ -1179,7 +1195,7 @@ public final class AgarthaCrossing {
     }
 
     private static BlockPos crossingPlanePosition(ServerPlayer player) {
-        double seamY = player.level().getMinBuildHeight();
+        double seamY = player.serverLevel().getMinBuildHeight();
         double currentY = player.getY();
         if (currentY > seamY) {
             return null;
@@ -1208,7 +1224,9 @@ public final class AgarthaCrossing {
     }
 
     private static BlockPos locateAgarthaMaw(ServerLevel level) {
-        BlockPos origin = new BlockPos(0, level.getMinBuildHeight() + level.getHeight() / 2, 0);
+        // Y 192, the middle of the 384-block terrain: kept when the build limit rose to 511, so every
+        // world still finds the same Maw.
+        BlockPos origin = new BlockPos(0, level.getMinBuildHeight() + 192, 0);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(
                 holder -> holder.is(FROSTSPIRE),
                 origin,

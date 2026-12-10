@@ -15,10 +15,14 @@
     "PlacedFeatureLeylineMixin",
     "LevelSkyDarkenMixin",
     "ScriptedPlacementMixin",
-    "SkipOnPlaceChunkMixin"
+    "SkipOnPlaceChunkMixin",
+    "NormalNoiseAccessor",
+    "PerlinNoiseAccessor",
+    "LootTableTriggerMixin"
   ],
   "client": [
     "client.DebugScreenLightMixin",
+    "client.FreeEyeMixin",
     "client.IrisCelestialUniformsMixin",
     "client.IrisDistantHorizonsDefinesMixin",
     "client.IrisBiomeFogColorMixin",
@@ -32,6 +36,7 @@
     "client.SeamPortalLevelEndMixin",
     "client.WaterDreamFluidHeightMixin",
     "client.GuardianDarkLightmapMixin",
+    "client.ShadowsightLightmapMixin",
     "client.GuardianBrightParticlesMixin",
     "client.GuardianShortParticlesMixin",
     "client.SodiumWaterDreamFluidHeightMixin"

@@ -1,0 +1,13 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 2,
+  "cost": 10,
+  "magnitude": 30,
+  "cooldown": 1200,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "deed",
+  "icon": "agartha:glyph/effect_truesight"
+}

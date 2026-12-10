@@ -1,0 +1,7 @@
+{
+  "kind": "modifier",
+  "cost_multiplier": 1.5,
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/modifier_radius",
+  "shrine": "wayshrine"
+}

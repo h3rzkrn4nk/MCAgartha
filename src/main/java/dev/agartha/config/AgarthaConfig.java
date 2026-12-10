@@ -14,8 +14,11 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
+    public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_EFFECTS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
+    public static final ModConfigSpec.BooleanValue WAYSHRINE_TEACHES_ALL;
     public static final ModConfigSpec.DoubleValue DREAM_CHANCE;
+    public static final ModConfigSpec.DoubleValue LESSON_DREAM_CHANCE;
     public static final ModConfigSpec.DoubleValue DREAM_VRIL_COST;
     public static final ModConfigSpec.IntValue DREAM_ATTUNEMENT_COST;
     public static final ModConfigSpec.DoubleValue DREAM_CORRUPTION_COST;
@@ -57,6 +60,11 @@ public final class AgarthaConfig {
                 .comment("Violet sparks rising from leylines and their node wells.")
                 .translation("agartha.configuration.leyline_sparks")
                 .define("leyline_sparks", true);
+        HIDE_UNBOUND_EFFECTS = builder
+                .comment("Glyph wheel: hide Effects that don't bind with the chosen Form instead of showing them locked.",
+                        "Also toggled on a kindled Wayshrine's Inscribe tab.")
+                .translation("agartha.configuration.hide_unbound_effects")
+                .define("hide_unbound_effects", false);
         builder.pop();
         SPEC = builder.build();
 
@@ -67,9 +75,19 @@ public final class AgarthaConfig {
                 .translation("agartha.configuration.crossing_debug_block")
                 .define("crossing_debug_block", false);
         serverBuilder.pop();
+        serverBuilder.translation("agartha.configuration.shrines").push("shrines");
+        WAYSHRINE_TEACHES_ALL = serverBuilder
+                .comment("Shrines teach every Path's shrine glyphs, as before the faction shrines (Hollow Altar, Waystone, Star Lens) generated.")
+                .translation("agartha.configuration.wayshrine_teaches_all")
+                .define("wayshrine_teaches_all", false);
+        serverBuilder.pop();
         serverBuilder.push("guardian_prototype");
         DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
                 .defineInRange("dream_chance", 0.25, 0.0, 1.0);
+        LESSON_DREAM_CHANCE = serverBuilder.comment("Chance per sleep of a lesson dream (0..1), when one of the sleeper's active Paths",
+                        "still has a dream glyph to teach at their tier. Recent meditation increases this chance.",
+                        "Rolled before the trial dream; failing a lesson costs nothing.")
+                .defineInRange("lesson_dream_chance", 0.15, 0.0, 1.0);
         DREAM_VRIL_COST = serverBuilder.comment("Fraction of current Vril drained on trial or Guardian defeat.")
                 .defineInRange("failure_vril_fraction", 0.05, 0.0, 1.0);
         DREAM_ATTUNEMENT_COST = serverBuilder.comment("Available attunement spent on trial failure; lifetime earned is preserved.")
@@ -113,6 +131,21 @@ public final class AgarthaConfig {
 
     public static boolean leylineSparks() {
         return LEYLINE_SPARKS.get();
+    }
+
+    public static boolean hideUnboundEffects() {
+        return HIDE_UNBOUND_EFFECTS.get();
+    }
+
+    public static void setHideUnboundEffects(boolean hide) {
+        HIDE_UNBOUND_EFFECTS.set(hide);
+        HIDE_UNBOUND_EFFECTS.save();
+    }
+
+    /** Whether any shrine teaches every Path's glyphs; false (shrine-specific lessons) before the
+     *  server config loads. */
+    public static boolean wayshrineTeachesAll() {
+        return SERVER_SPEC.isLoaded() && WAYSHRINE_TEACHES_ALL.get();
     }
 
     public static boolean debugCrossingBlock() {

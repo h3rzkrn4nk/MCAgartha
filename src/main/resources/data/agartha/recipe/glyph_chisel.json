@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "V": {
+      "item": "agartha:vael_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    " V",
+    "S "
+  ],
+  "result": {
+    "id": "agartha:glyph_chisel"
+  }
+}

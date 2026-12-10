@@ -74,7 +74,7 @@ public final class GlyphWheelRenderCheck {
                     if (player == null) throw new IllegalStateException("Player unavailable");
                     var data = Spells.data(player);
                     player.registryAccess().registryOrThrow(VrilRegistries.GLYPH).keySet().forEach(data::learn);
-                    data.setSlot(0, SPELL);
+                    data.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, SPELL);
                     Spells.sync(player);
                 });
                 stage = 2;

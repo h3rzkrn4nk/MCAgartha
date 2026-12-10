@@ -1,0 +1,25 @@
+{
+  "offering": [
+    {
+      "item": "agartha:moonglass"
+    },
+    {
+      "item": "agartha:glyph_fragment"
+    }
+  ],
+  "candles": 4,
+  "crystals": 1,
+  "extra_blocks": [
+    {
+      "block": "minecraft:amethyst_cluster",
+      "count": 1
+    }
+  ],
+  "open_sky": true,
+  "aligned": true,
+  "vril_cost": 30,
+  "duration": 160,
+  "attunement": 10,
+  "focus": "lens_dormant",
+  "result": "kindle_wayshrine"
+}

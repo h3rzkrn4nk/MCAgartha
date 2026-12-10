@@ -7,7 +7,9 @@
   "corruption": 0.035,
   "cooldown": 40,
   "forms": [
-    "agartha:projectile"
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:beam"
   ],
   "learned_from": "shrine",
   "icon": "agartha:glyph/effect_drain"

@@ -40,7 +40,9 @@ public final class DreamScreen extends Screen {
         contentBottom = y - 10;
         if (DreamClient.consent(state)) {
             boolean fight = DreamClient.token(state.stage()).equals("guardian");
-            addRenderableWidget(Button.builder(Component.literal(fight ? "Face your fears" : "Drift into the trial"), b -> choose(1))
+            boolean lesson = dev.agartha.boss.DreamLessons.isLesson(DreamClient.token(state.stage()));
+            addRenderableWidget(Button.builder(Component.literal(fight ? "Face your fears"
+                    : lesson ? "Follow the lesson" : "Drift into the trial"), b -> choose(1))
                     .bounds(left, y, panelWidth, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Wake up"), b -> choose(0))
                     .bounds(left, y + 24, panelWidth, 20).build());
@@ -93,17 +95,20 @@ public final class DreamScreen extends Screen {
         // Background and buttons first, then the text on top.
         super.render(graphics, mouseX, mouseY, partialTick);
         int left = (width - panelWidth) / 2;
-        graphics.drawString(font, title, left + (panelWidth - font.width(title)) / 2, 24, 0xFFE0D3AB, false);
+        // A lesson dream is named for itself, without the Guardian's title or progress.
+        boolean lesson = dev.agartha.boss.DreamLessons.isLesson(DreamClient.token(state.stage()));
+        Component heading = lesson ? Component.literal(DreamHud.lessonTitle(DreamClient.token(state.stage()))) : title;
+        graphics.drawString(font, heading, left + (panelWidth - font.width(heading)) / 2, 24, 0xFFE0D3AB, false);
         int y = 44;
         String progress = "Trials passed: " + Integer.bitCount(state.completed() & 15) + "/4  •  "
                 + (state.victory() ? "Guardian defeated" : "Guardian undefeated");
-        for (FormattedCharSequence line : font.split(Component.literal(progress), panelWidth)) {
+        if (!lesson) for (FormattedCharSequence line : font.split(Component.literal(progress), panelWidth)) {
             graphics.drawString(font, line, left, y, 0xFFA8BBCB, false); y += 11;
         }
         y += 6;
         String body = state.text();
         if (DreamClient.faction(state)) body += "\nChoose your path to complete the reward. You may decide later from the journal.";
-        if (!state.faction().isBlank()) body += "\nFaction: " + state.faction();
+        if (!lesson && !state.faction().isBlank()) body += "\nFaction: " + state.faction();
         maxScroll = Math.max(0, font.split(Component.literal(body), panelWidth).size() * 11 - Math.max(0, contentBottom - y));
         scroll = Math.clamp(scroll, 0, maxScroll);
         graphics.enableScissor(left, y, left + panelWidth, Math.max(y, contentBottom));

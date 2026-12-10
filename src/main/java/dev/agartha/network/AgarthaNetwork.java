@@ -20,6 +20,10 @@ public final class AgarthaNetwork {
                 QuickCastPayload.STREAM_CODEC,
                 QuickCastPayload::handle
         ).playToServer(
+                VrilActionPayload.TYPE,
+                VrilActionPayload.STREAM_CODEC,
+                VrilActionPayload::handle
+        ).playToServer(
                 SaveSpellPayload.TYPE,
                 SaveSpellPayload.STREAM_CODEC,
                 SaveSpellPayload::handle

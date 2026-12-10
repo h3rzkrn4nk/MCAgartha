@@ -36,7 +36,13 @@ public final class VrilEvents {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(VrilEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(VrilEvents::onRightClickBlock);
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> resync(e.getEntity()));
+        PassiveVril.register();
+        NeoForge.EVENT_BUS.addListener(VrilRain::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+            // Saves that made the faction choice before its glyph came with it get the glyph now.
+            if (e.getEntity() instanceof ServerPlayer p) Spells.grantUnlocked(p);
+            resync(e.getEntity());
+        });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> resync(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resync(e.getEntity()));
     }
@@ -50,7 +56,7 @@ public final class VrilEvents {
     private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT)) {
+        if (state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT)) {
             event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         }
     }
@@ -60,13 +66,25 @@ public final class VrilEvents {
         if (dev.agartha.boss.DreamEncounterManager.inDream(player)) return;
         VrilData data = Spells.data(player);
         if (data.meditating()) tickMeditation(player, data);
+        // A Hollow doesn't burn out at 100%: their casts cost more instead (VrilBalance.hollowStrain).
+        if (data.corruption() >= VrilBalance.CORRUPTION_CAP && !data.burntOut() && !data.active(VrilPath.HOLLOW)) {
+            burnOut(player, data);
+        }
         if (player.tickCount % INTERVAL != 0) return;
 
         ServerLevel level = player.serverLevel();
         boolean changed = false;
-        if (data.vril() < data.maxVril()) {
+        if (data.burntOut() && level.getGameTime() >= data.burnoutUntil()) {
+            data.endBurnout();
+            player.sendSystemMessage(Component.translatable("message.agartha.burnout.end"));
+            level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 0.8F);
+            changed = true;
+        }
+        if (data.vril() < data.maxVril() && !data.burntOut()) {
             changed = regenerate(player, level, data);
         }
+        changed |= PassiveVril.tick(player, level, data, INTERVAL / 20F);
+        countRoad(player, level, data);
         if (level.dimension().equals(VrilField.AGARTHA)) {
             Leylines.Node node = Leylines.forSeed(level.getSeed())
                     .nodeNear(player.getX(), player.getZ(), Leylines.NODE_RADIUS);
@@ -79,7 +97,29 @@ public final class VrilEvents {
             }
         }
         updateCorruptionEffect(player, data);
+        WispCompanion.ensure(player);
         if (changed) Spells.sync(player);
+    }
+
+    /** Where each player was at their last interval in Agartha, for the road the Waymarking asks for. */
+    private static final java.util.Map<java.util.UUID, Vec3> ROAD_LAST = new java.util.HashMap<>();
+    /** A jump of more than this many blocks in one interval is a teleport or crossing, not travel. */
+    private static final double ROAD_MAX_STEP = 150.0;
+
+    /** Counts the ground covered in Agartha since the last Waymarking (any way of moving, riding
+     *  included; teleports and other dimensions don't count). {@link VrilBalance#WAYMARKING_TRAVEL}
+     *  blocks are needed between two Waymarkings. */
+    private static void countRoad(ServerPlayer player, ServerLevel level, VrilData data) {
+        if (!level.dimension().equals(VrilField.AGARTHA)) {
+            ROAD_LAST.remove(player.getUUID());
+            return;
+        }
+        Vec3 now = player.position();
+        Vec3 before = ROAD_LAST.put(player.getUUID(), now);
+        if (before == null) return;
+        double dx = now.x - before.x, dz = now.z - before.z;
+        double blocks = Math.sqrt(dx * dx + dz * dz);
+        if (blocks > 0 && blocks <= ROAD_MAX_STEP) data.travel((float) blocks);
     }
 
     /** One interval of Vril regeneration. Off Hard, Vril trickles back anywhere; a kindled
@@ -87,7 +127,7 @@ public final class VrilEvents {
      *  two refill it. Leylines add nothing. Vril drawn from a crystal wears its charge down. */
     private static boolean regenerate(ServerPlayer player, ServerLevel level, VrilData data) {
         boolean hard = level.getDifficulty() == Difficulty.HARD;
-        boolean shrine = VrilField.nearKindledShrine(level, player.blockPosition());
+        boolean shrine = VrilField.shrineRegenerates(level, player.blockPosition(), data.active(VrilPath.HOLLOW));
         BlockPos crystal = VrilCrystalBlock.nearestCharged(level, player.blockPosition());
         float gain = VrilBalance.regenPerTick(hard, shrine, crystal != null) * INTERVAL;
         if (gain <= 0F) return false;
@@ -157,6 +197,20 @@ public final class VrilEvents {
         level.sendParticles(AgarthaMagic.SPELL_HEAL.get(), px, py + 1.0, pz, 40, 0.6, 0.8, 0.6, 0.04);
     }
 
+    /** Reaching 100% corruption: the Hollowed burn-out. Vril falls to 0 and stays there for ten
+     *  minutes (no casting, no rituals), and corruption drops back to 90% so it can't chain. */
+    static void burnOut(ServerPlayer player, VrilData data) {
+        ServerLevel level = player.serverLevel();
+        data.burnOut(level.getGameTime() + VrilBalance.BURNOUT_TICKS);
+        BeamChannels.stopFor(player);
+        player.sendSystemMessage(Component.translatable("message.agartha.burnout.start"));
+        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6F, 0.6F);
+        level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1, player.getZ(), 60, 0.6, 0.9, 0.6, 0.05);
+        player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 100, 0, false, false));
+        updateCorruptionEffect(player, data);
+        Spells.sync(player);
+    }
+
     public static void updateCorruptionEffect(ServerPlayer player, VrilData data) {
         MobEffectInstance current = player.getEffect(AgarthaMagic.CORRUPTION_TOUCHED);
         if (data.stage() >= 1) {
@@ -175,7 +229,7 @@ public final class VrilEvents {
      *  keeps the player in place until it is closed). */
     static void startMeditation(ServerPlayer player, BlockPos shrine, boolean seated) {
         VrilData data = Spells.data(player);
-        long now = player.level().getGameTime();
+        long now = player.serverLevel().getGameTime();
         if (data.meditating()) return;
         if (now < data.meditationReadyAt()) {
             long seconds = (data.meditationReadyAt() - now + 19) / 20;
@@ -183,7 +237,7 @@ public final class VrilEvents {
             return;
         }
         data.startMeditation(shrine.asLong(), seated);
-        player.level().playSound(null, shrine, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.8F);
+        player.serverLevel().playSound(null, shrine, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.8F);
         if (!seated) player.displayClientMessage(Component.translatable("message.agartha.meditation.begin"), true);
     }
 
@@ -199,7 +253,7 @@ public final class VrilEvents {
         ServerLevel level = player.serverLevel();
         BlockPos shrine = BlockPos.of(data.meditationShrine());
         BlockState state = level.getBlockState(shrine);
-        boolean lit = state.is(AgarthaMagic.WAYSHRINE.get()) && state.getValue(WayshrineBlock.LIT);
+        boolean lit = state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT);
         boolean seated = data.meditationSeated();
         double reach = seated ? DIALOG_REACH : MEDITATION_REACH;
         if (!lit || (!seated && !player.isShiftKeyDown())
@@ -215,10 +269,23 @@ public final class VrilEvents {
 
         long now = level.getGameTime();
         data.stopMeditation();
-        data.setMeditationReadyAt(now + VrilBalance.MEDITATION_COOLDOWN);
-        data.setCorruption(data.corruption() - VrilBalance.MEDITATION_CLEANSE);
-        updateCorruptionEffect(player, data);
-        player.sendSystemMessage(Component.translatable("message.agartha.meditation.complete"));
+        // Shrinewarden (Keeper 2): rest comes back twice as fast.
+        data.setMeditationReadyAt(now + (data.activeTier(VrilPath.KEEPER) >= 2
+                ? VrilBalance.SHRINEWARDEN_COOLDOWN : VrilBalance.MEDITATION_COOLDOWN));
+        // Use the same Overworld day clock for meditation in every dimension and dream rolls.
+        ServerLevel overworld = level.getServer().overworld();
+        long dayTime = overworld.getDayTime();
+        data.useOverworldMeditationClock(dayTime, overworld.getGameTime());
+        data.recordMeditationDay(VrilData.meditationDay(dayTime));
+        ShrineType type = WayshrineBlock.typeOf(state);
+        if (type == null || type == ShrineType.WAYSHRINE) {
+            // From Marked on, meditation only soothes (−5%, never below 50%).
+            data.setCorruption(VrilBalance.afterMeditation(data.corruption()));
+            updateCorruptionEffect(player, data);
+            player.sendSystemMessage(Component.translatable("message.agartha.meditation.complete"));
+        } else {
+            ShrineRest.complete(player, level, shrine, type, data);
+        }
         level.playSound(null, shrine, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.3F);
         meditationComplete(level, player);
         if (data.meditationAttunementDue(now)) {

@@ -28,6 +28,7 @@ public final class AgarthaEntityRenderers {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(AgarthaEntityRenderers::registerRenderers);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkiffBubbleRenderer::submit);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -112,6 +113,9 @@ public final class AgarthaEntityRenderers {
         public Color getRenderColor(T entity, float partialTick, int packedLight) {
             if (entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing()) {
                 return Color.ofRGBA(255, 255, 255, 112);
+            }
+            if (entity instanceof dev.agartha.entity.VrilSteed steed && steed.form() != 0) {
+                return steed.form() == 1 ? Color.ofRGBA(255, 200, 144, 255) : Color.ofRGBA(144, 240, 216, 255);
             }
             return super.getRenderColor(entity, partialTick, packedLight);
         }

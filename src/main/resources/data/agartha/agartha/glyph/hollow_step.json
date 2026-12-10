@@ -1,0 +1,14 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 4,
+  "cost": 16,
+  "magnitude": 12,
+  "corruption": 0.02,
+  "cooldown": 80,
+  "forms": [
+    "agartha:self"
+  ],
+  "learned_from": "dream",
+  "icon": "agartha:glyph/effect_hollow_step"
+}

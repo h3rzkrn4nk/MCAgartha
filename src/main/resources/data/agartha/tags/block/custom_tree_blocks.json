@@ -73,6 +73,9 @@
     "agartha:pearlcap_stem",
     "agartha:pearlescent_froglight_cap",
     "minecraft:bone_block",
-    "minecraft:pearlescent_froglight"
+    "minecraft:pearlescent_froglight",
+    "agartha:great_tree_leaves_lanternfruit",
+    "agartha:spiritwood_leaves_grove",
+    "agartha:dreambloom_leaves_grove"
   ]
 }

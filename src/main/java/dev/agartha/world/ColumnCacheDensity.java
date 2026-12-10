@@ -14,6 +14,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Vanilla cache_2d retains only the last column and bypasses its cache in fillArray.
  * A cell sweep revisits columns at every Y, so an expensive surface graph needs
  * all 256 columns. Never use this for Y-dependent or blending-dependent inputs.
+ *
+ * <p>Columns on the 4-block grid are also kept in a store shared by every chunk of one world's
+ * noise: NoiseChunk asks for the preliminary surface there (aquifers sample about 57×57 blocks
+ * around each chunk, surface rules the cell corners), and without the store each chunk computed
+ * those columns again, as often as it computed its own 256. The store is handed on only through
+ * NoiseChunk's own mappings, which keep values unchanged for these inputs; any other mapping
+ * (a world's noise wiring above all) starts an empty one.
  */
 public final class ColumnCacheDensity implements DensityFunction {
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> TYPES =
@@ -31,6 +38,7 @@ public final class ColumnCacheDensity implements DensityFunction {
         TYPES.register("contour_distance", () -> ContourDistanceDensity.MAP_CODEC);
         TYPES.register("coast_cliff_margin", () -> CoastCliffMarginDensity.MAP_CODEC);
         TYPES.register("smooth_band", () -> SmoothBandDensity.MAP_CODEC);
+        TYPES.register("staged_noise", () -> StagedNoiseDensity.MAP_CODEC);
     }
 
     private final DensityFunction input;
@@ -42,8 +50,46 @@ public final class ColumnCacheDensity implements DensityFunction {
     // visitor/NoiseChunk. Strong values here would retain old chunks/worlds.
     private final Map<Visitor, WeakReference<DensityFunction>> mappings = new WeakHashMap<>();
 
+    /** Grid columns shared across chunks and threads; see the class comment. */
+    private final GridStore grid;
+
     public ColumnCacheDensity(DensityFunction input) { this(input, ""); }
-    public ColumnCacheDensity(DensityFunction input, String name) { this.input = input; this.name = name; }
+    public ColumnCacheDensity(DensityFunction input, String name) { this(input, name, new GridStore()); }
+    private ColumnCacheDensity(DensityFunction input, String name, GridStore grid) {
+        this.input = input;
+        this.name = name;
+        this.grid = grid;
+    }
+
+    /** A direct-mapped cache of grid columns. Entries are immutable, so a racing reader sees either
+     *  a complete entry or none; a lost write only costs a recomputation. */
+    private static final class GridStore {
+        private static final int BITS = 14;
+        private volatile Entry[] slots;
+
+        private Entry[] slots() {
+            Entry[] s = slots;
+            if (s == null) {
+                synchronized (this) {
+                    if (slots == null) slots = new Entry[1 << BITS];
+                    s = slots;
+                }
+            }
+            return s;
+        }
+
+        private static int slot(int x, int z) {
+            int h = (x >> 2) * 0x9E3779B1 ^ (z >> 2) * 0x85EBCA77;
+            return (h ^ (h >>> 15)) & ((1 << BITS) - 1);
+        }
+    }
+
+    private record Entry(long key, double value) {}
+
+    /** NoiseChunk wraps its router through method references on itself; nothing else qualifies. */
+    private static boolean noiseChunkMapping(Visitor visitor) {
+        return visitor.getClass().getName().startsWith("net.minecraft.world.level.levelgen.NoiseChunk$$");
+    }
 
     /** Dev profiling only: exclusive nanoseconds and misses per named cache, written at exit. */
     private static final String PROFILE_OUT = System.getenv("AGARTHA_PROFILE_COLUMNS");
@@ -116,7 +162,21 @@ public final class ColumnCacheDensity implements DensityFunction {
         }
         int index = ((x & 15) << 4) | (z & 15);
         if (!tile.valid[index]) {
-            double value = PROFILE ? computeProfiled(context) : input.compute(context);
+            double value;
+            if (((x | z) & 3) == 0) {
+                Entry[] slots = grid.slots();
+                int slot = GridStore.slot(x, z);
+                long key = ((long) x << 32) | (z & 0xFFFFFFFFL);
+                Entry entry = slots[slot];
+                if (entry != null && entry.key == key) {
+                    value = entry.value;
+                } else {
+                    value = PROFILE ? computeProfiled(context) : input.compute(context);
+                    slots[slot] = new Entry(key, value);
+                }
+            } else {
+                value = PROFILE ? computeProfiled(context) : input.compute(context);
+            }
             tile.values[index] = value;
             tile.valid[index] = true;
         }
@@ -135,7 +195,8 @@ public final class ColumnCacheDensity implements DensityFunction {
             // Map a shared input once for this visitor, BEFORE recursively
             // expanding it again through another holder. Each seed/chunk visitor
             // still gets a fresh cache; sharing never crosses mapping contexts.
-            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name));
+            GridStore store = noiseChunkMapping(visitor) ? grid : new GridStore();
+            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name, store));
             mappings.put(visitor, new WeakReference<>(mapped));
             return mapped;
         }

@@ -24,6 +24,6 @@ public abstract class GuardianDarkLightmapMixin {
     @Redirect(method = "updateLightTexture",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;gamma()Lnet/minecraft/client/OptionInstance;"))
     private OptionInstance<Double> agartha$darkGuardianWorld(Options options) {
-        return DreamClient.darkGuardianWorld() ? AGARTHA$NO_BRIGHTNESS : options.gamma();
+        return (DreamClient.darkGuardianWorld() || DreamClient.darkLessonWorld()) ? AGARTHA$NO_BRIGHTNESS : options.gamma();
     }
 }

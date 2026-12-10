@@ -35,7 +35,8 @@ public final class AgarthaWorldgenFeatures {
         FEATURES.register("crystal_deposit", () -> profiled("crystal_deposit",new CrystalDepositFeature()));
         FEATURES.register("surface_obsidian", () -> profiled("surface_obsidian",new VolcanicObsidianOutcropFeature(false)));
         FEATURES.register("surface_crying_obsidian", () -> profiled("surface_crying_obsidian",new VolcanicObsidianOutcropFeature(true)));
-        FEATURES.register("leylines", () -> profiled("leylines", new LeylineFeature()));
+        FEATURES.register("sugar_cane_spring", () -> profiled("sugar_cane_spring", new SugarCaneSpringFeature()));
+        FEATURES.register("leylines",() -> profiled("leylines", new LeylineFeature()));
         FEATURES.register("leyline_overgrowth", () -> profiled("leyline_overgrowth", new LeylineOvergrowthFeature()));
         FEATURES.register("habitat_tree", HabitatTreeFeature::new);
         FEATURES.register("giant_mushroom", GiantMushroomFeature::new);

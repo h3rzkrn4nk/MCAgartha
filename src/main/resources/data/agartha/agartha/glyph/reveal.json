@@ -1,0 +1,15 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 2,
+  "cost": 16,
+  "magnitude": 16,
+  "cooldown": 160,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:projectile"
+  ],
+  "learned_from": "deed",
+  "icon": "agartha:glyph/effect_reveal"
+}

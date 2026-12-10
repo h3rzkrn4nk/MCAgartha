@@ -1,0 +1,23 @@
+{
+  "offering_all": [
+    {
+      "item": {
+        "item": "agartha:dreamroot"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "agartha:sunshard"
+      },
+      "count": 1
+    }
+  ],
+  "candles": 4,
+  "crystals": 2,
+  "min_leyline": 0.6,
+  "vril_cost": 40,
+  "duration": 200,
+  "focus": "wayshrine_lit",
+  "result": "unlearn"
+}

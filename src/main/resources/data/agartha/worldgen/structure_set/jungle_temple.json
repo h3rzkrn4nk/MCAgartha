@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:jungle_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "salt": 394902430
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "effect",
+  "path": "seeker",
+  "tier": 4,
+  "cost": 22,
+  "cooldown": 160,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:beam",
+    "agartha:cone"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_dispel"
+}

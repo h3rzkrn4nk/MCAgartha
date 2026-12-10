@@ -1,0 +1,72 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 24,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:vael_stone"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_grey"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_stone_blue_grey"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_grey"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "agartha:agartha_cobble_blue_grey"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:basalt"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:blackstone"
+        },
+        "state": {
+          "Name": "minecraft:magma_block"
+        }
+      }
+    ]
+  }
+}

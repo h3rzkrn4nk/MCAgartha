@@ -12,7 +12,10 @@ import net.minecraft.world.level.levelgen.DensityFunctions;
  * <p>{@code boost} (optional) is added to the cave noise, but only evaluated where the
  * noise is within {@code max_boost} of the threshold: elsewhere it cannot change the
  * outcome. It must stay within 0..max_boost. The Dreaming Deep / Azure chamber boosts
- * evaluated for every covered cell cost ~25% of generation time. */
+ * evaluated for every covered cell cost ~25% of generation time.
+ *
+ * <p>With {@code caves} an {@code agartha:staged_noise}, the cave noise also stops after its
+ * coarse octaves where the finer ones could not reach the threshold ({@link StagedNoiseDensity}). */
 public record GuardedCaveDensity(DensityFunction terrain, DensityFunction continents,
         DensityFunction caves, DensityFunction boost, double maxBoost, int minY, int maxY, double minCover,
         double caveThreshold, double landStart) implements DensityFunction {
@@ -39,7 +42,10 @@ public record GuardedCaveDensity(DensityFunction terrain, DensityFunction contin
         if (y < minY || y >= maxY || !(height >= minCover && height < LIMIT)) return height;
         double c = continents.compute(context);
         if (c >= -LIMIT && c < landStart) return height;
-        double cave = caves.compute(context);
+        // A staged noise stops as soon as no cave can open here (negative infinity), which the
+        // tests below treat like any other value too low for a cave.
+        double cave = caves instanceof StagedNoiseDensity staged
+                ? staged.valueOrBelow(context, caveThreshold, maxBoost, boost) : caves.compute(context);
         if (!(cave < LIMIT)) return height;
         if (cave >= caveThreshold) return -1.0;
         if (cave + maxBoost < caveThreshold) return height;

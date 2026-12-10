@@ -1,0 +1,19 @@
+{
+  "kind": "effect",
+  "path": "hollow",
+  "tier": 4,
+  "cost": 40,
+  "magnitude": 14,
+  "corruption": 0.05,
+  "cooldown": 160,
+  "forms": [
+    "agartha:touch",
+    "agartha:projectile",
+    "agartha:ring",
+    "agartha:beam",
+    "agartha:rune",
+    "agartha:cone"
+  ],
+  "learned_from": "shrine",
+  "icon": "agartha:glyph/effect_harm"
+}

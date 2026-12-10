@@ -6,14 +6,17 @@ import dev.agartha.boss.DreamBalance;
 import dev.agartha.boss.DreamArena;
 import dev.agartha.boss.DreamEncounterManager;
 import dev.agartha.boss.DreamProgress;
+import dev.agartha.boss.LessonArenas;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilData;
+import dev.agartha.vril.VrilPath;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.RelativeMovement;
@@ -379,6 +382,9 @@ public final class DreamSessionValidation {
                 }
             }
             report.addProperty("toggle_matrix_ineligible_chance_zero", true);
+            lessons(server, fixtures, report);
+            gauntletCurios(server, fixtures, report);
+            hindsight(server, fixtures, report);
             report.addProperty("passed", true);
             return report;
         } finally {
@@ -389,6 +395,263 @@ public final class DreamSessionValidation {
             }
             if(!previouslyForced) astral.setChunkForced(0,0,false);
         }
+    }
+
+    private static ResourceLocation glyph(String path) { return ResourceLocation.fromNamespaceAndPath("agartha", path); }
+
+    /** Lesson dreams: what they lend, what passing teaches, and that failing gives everything back for free. */
+    private static void lessons(MinecraftServer server, List<Sleeper> fixtures, JsonObject report) {
+        ServerLevel astral = server.getLevel(DreamEncounterManager.ASTRAL);
+        ResourceLocation self = glyph("self"), light = glyph("light"), projectile = glyph("projectile"), touch = glyph("touch");
+        List<ResourceLocation> marker = List.of(self, glyph("heal"));
+
+        Sleeper meditator = fixture(server, fixtures);
+        long dayTime = server.overworld().getDayTime();
+        long day = VrilData.meditationDay(dayTime);
+        double guardianBefore = DreamEncounterManager.dreamChance(meditator);
+        double lessonBefore = DreamEncounterManager.lessonDreamChance(meditator);
+        Spells.data(meditator).recordMeditationDay(day);
+        near((float) DreamEncounterManager.dreamChance(meditator),
+                (float) Math.min(1.0, guardianBefore + dev.agartha.vril.VrilBalance.DREAM_MEDITATION_BONUS),
+                "meditation raises Guardian dream chance");
+        near((float) DreamEncounterManager.lessonDreamChance(meditator),
+                (float) Math.min(1.0, lessonBefore + dev.agartha.vril.VrilBalance.DREAM_MEDITATION_BONUS),
+                "meditation raises lesson dream chance");
+        report.addProperty("meditation_increases_both_dream_chances", true);
+
+        // The operator's independent lesson switches allow a pathless player to enter and cast.
+        Sleeper debugLesson = fixture(server, fixtures);
+        DreamEncounterManager.setLessonChance(debugLesson, false);
+        DreamEncounterManager.setLessonConditions(debugLesson, false);
+        debugLesson.sleeping = true; debugLesson.sleepTimer = 1; tick(debugLesson);
+        String status = DreamEncounterManager.status(debugLesson);
+        check(status.contains("lesson_") && status.contains("debug=true"),
+                "lesson overrides offer a debug lesson without an active path");
+        debugLesson.sleeping = false; debugLesson.sleepTimer = 101; tick(debugLesson);
+        enter(debugLesson);
+        String lessonStage = DreamEncounterManager.runningStage(debugLesson);
+        var chosen = dev.agartha.boss.DreamLessons.of(lessonStage).orElseThrow();
+        var lessonSpell = List.of(glyph(chosen.forms().getFirst()), glyph(chosen.effects().getFirst()));
+        Spells.prepare(debugLesson, lessonSpell);
+        check(Spells.data(debugLesson).prepared().equals(lessonSpell), "pathless lesson spell can be prepared");
+        check(Spells.cast(debugLesson), "pathless lesson spell can be cast");
+        DreamEncounterManager.stopDebug(debugLesson);
+        DreamEncounterManager.clearDebug(debugLesson);
+        check(DreamEncounterManager.status(debugLesson).contains("; lesson conditions ON") && DreamEncounterManager.status(debugLesson).contains("Lesson chance ON ("),
+                "debug clear restores lesson switches");
+        report.addProperty("lesson_debug_overrides", true);
+
+        // A Keeper at tier 1 is offered the Keeper's lesson on a guaranteed sleep.
+        Sleeper keeper = fixture(server, fixtures);
+        VrilData kv = Spells.data(keeper);
+        kv.awaken(VrilPath.KEEPER); kv.setTier(VrilPath.KEEPER, 1);
+        DreamEncounterManager.progress(keeper).route = false;
+        DreamEncounterManager.setLessonChance(keeper, false);
+        keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
+        check(DreamEncounterManager.sessionId(keeper).equals(NONE), "lesson requires a hotbar focus");
+        keeper.sleeping = false; keeper.sleepTimer = 0; tick(keeper);
+        keeper.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        kv.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, marker); kv.prepare(marker);
+        DreamEncounterManager.setChance(keeper, false);
+        keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
+        check(DreamEncounterManager.status(keeper).contains("lesson_keeper"), "an open lesson is dreamt before a trial");
+        keeper.sleeping = false; keeper.sleepTimer = 101; tick(keeper);
+        var firstOffer = DreamEncounterManager.sessionId(keeper);
+        keeper.getInventory().setItem(3, net.minecraft.world.item.ItemStack.EMPTY);
+        DreamEncounterManager.choose(keeper, firstOffer, 1);
+        check(!DreamEncounterManager.inDream(keeper), "removing the focus blocks entering a lesson");
+        DreamEncounterManager.stopDebug(keeper);
+        keeper.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        DreamEncounterManager.progress(keeper).lastSleep = Long.MIN_VALUE;
+        keeper.sleeping = false; keeper.sleepTimer = 0; tick(keeper);
+        keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
+        keeper.sleeping = false; keeper.sleepTimer = 101; tick(keeper);
+        float vril = kv.vril(), corruption = kv.corruption(); int attunement = kv.availableAttunement();
+        enter(keeper);
+        BlockPos o = DreamArena.origin(DreamEncounterManager.progress(keeper).slot);
+        check(kv.glyphs().containsAll(List.of(light, self, projectile)), "the Keeper's lesson lends Light, Self and Projectile");
+        check(DreamEncounterManager.canCastSpell(keeper, List.of(self, light))
+                && DreamEncounterManager.canCastSpell(keeper, List.of(projectile, light))
+                && !DreamEncounterManager.canCastSpell(keeper, List.of(touch, light))
+                && !DreamEncounterManager.canCastSpell(keeper, List.of(self, light, glyph("power"))), "only the lesson's spells cast");
+        check(DreamEncounterManager.spellCostFactor(keeper) == 0F, "lesson spells are free");
+        check(LessonArenas.reachable(astral, o, "lesson_keeper"), "the Keeper's labyrinth has a way out");
+        keeper.setPos(o.getX() + .5, o.getY() + 1, o.getZ() + LessonArenas.exitZ("lesson_keeper") + .5); tick(keeper);
+        check(!DreamEncounterManager.inDream(keeper) && !DreamEncounterManager.progress(keeper).active(), "a passed lesson wakes");
+        check(kv.glyphs().contains(light) && !kv.glyphs().contains(self) && !kv.glyphs().contains(projectile),
+                "passing teaches the Effect and takes back the lent Forms");
+        check(kv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(marker), "the quick cast slots are given back");
+        check(kv.vril() == vril && kv.corruption() == corruption && kv.availableAttunement() == attunement, "a lesson costs nothing");
+        ticks(keeper, 65);
+        keeper.sleeping = true; keeper.sleepTimer = 1; keeper.tickCount += 24000;
+        DreamEncounterManager.progress(keeper).lastSleep = Long.MIN_VALUE; tick(keeper);
+        check(!DreamEncounterManager.status(keeper).contains("lesson_keeper"), "a learned lesson is not dreamt again");
+        keeper.sleeping = false; keeper.sleepTimer = 0; tick(keeper);
+        DreamEncounterManager.stopDebug(keeper);
+        report.addProperty("lesson_keeper_teaches_light", true);
+
+        // The Wayfarer: Dash on saved spell 2 and Glide on spell 3, falls from the start floor reset, a fall
+        // from the course fails and gives every slot and glyph back.
+        Sleeper way = fixture(server, fixtures);
+        VrilData wv = Spells.data(way);
+        wv.awaken(VrilPath.WAYFARER); wv.setTier(VrilPath.WAYFARER, 1);
+        wv.learn(self); wv.learn(glyph("heal"));
+        wv.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, marker); wv.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1, List.of()); wv.prepare(marker);
+        DreamEncounterManager.debugStart(way, "lesson_wayfarer");
+        enter(way);
+        o = DreamArena.origin(DreamEncounterManager.progress(way).slot);
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(List.of(self, glyph("glide"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).equals(List.of(self, glyph("dash"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2).equals(List.of(self, glyph("glide"))),
+                "Glide on spell 1 and 3; Dash on spell 2 and prepared");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).equals(List.of(self, glyph("glide"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 2).equals(List.of(self, glyph("glide"))), "every focus kind gets the lesson's quick casts");
+        way.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        check(Spells.quickCast(way, 2), "Quick Cast 3 casts Glide in the Wayfarer lesson");
+        var glide = way.getEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
+        check(glide != null && glide.isAmbient(), "the lesson's Glide is the kind that carries in a dream");
+        way.removeEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
+        check(Spells.quickCast(way, 0), "left click casts Glide in the Wayfarer lesson");
+        check(Spells.quickCast(way, 0), "left click has no lesson spell");
+        check(Spells.quickCast(way, 1), "Quick Cast 2 casts Dash in the Wayfarer lesson");
+        way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + .5); tick(way);
+        check(DreamEncounterManager.inDream(way) && way.getY() > o.getY(), "a fall from the start floor only puts you back");
+        way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + 45); tick(way);
+        check(!DreamEncounterManager.inDream(way), "a fall from the course ends the lesson");
+        check(!wv.glyphs().contains(glyph("dash")) && !wv.glyphs().contains(glyph("glide")), "failing teaches nothing");
+        check(wv.glyphs().contains(self), "a glyph known before the lesson is kept");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(marker) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2).isEmpty() && wv.prepared().equals(marker), "failing restores the spells");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 1).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 2).isEmpty(), "every focus kind's spells are restored");
+        ticks(way, 65);
+        report.addProperty("lesson_wayfarer_binds_and_restores", true);
+
+        // The debug conditions override also lets a pathless player use Quick Cast 1.
+        Sleeper pathlessWayfarer = fixture(server, fixtures);
+        pathlessWayfarer.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        DreamEncounterManager.debugStart(pathlessWayfarer, "lesson_wayfarer");
+        enter(pathlessWayfarer);
+        check(Spells.quickCast(pathlessWayfarer, 1), "Quick Cast 1 works in a pathless debug lesson");
+        DreamEncounterManager.stopDebug(pathlessWayfarer);
+        report.addProperty("lesson_wayfarer_pathless_quick_cast", true);
+
+        // The Hollow Step lesson is walled off; the other labyrinths have a way out.
+        for (String stage : new String[] {"lesson_hollow_step", "lesson_hollow", "lesson_seeker"}) {
+            Sleeper p = fixture(server, fixtures);
+            VrilData pv = Spells.data(p);
+            VrilPath path = stage.equals("lesson_seeker") ? VrilPath.SEEKER : VrilPath.HOLLOW;
+            pv.awaken(path); pv.setTier(path, 4);
+            DreamEncounterManager.debugStart(p, stage);
+            enter(p);
+            o = DreamArena.origin(DreamEncounterManager.progress(p).slot);
+            if (stage.equals("lesson_hollow_step")) {
+                check(LessonArenas.sealed(astral, o, stage) && !LessonArenas.reachable(astral, o, stage),
+                        "the Hollow Step labyrinth is walled off");
+                check(pv.glyphs().contains(glyph("hollow_step")) && pv.glyphs().contains(glyph("shadowsight")),
+                        "the Hollow Step lesson lends both Effects");
+                int exit = LessonArenas.exitZ(stage);
+                p.setPos(o.getX() + .5, o.getY() + 1, o.getZ() + exit - 3.5);
+                p.setYRot(0F); p.setXRot(45F); // facing the far wall, looking down at the floor
+                check(Spells.cast(p), "Hollow Step casts in its lesson");
+                check(p.getZ() >= o.getZ() + exit, "and carries through the far wall, even looking down: " + (p.getZ() - o.getZ()));
+            } else check(LessonArenas.reachable(astral, o, stage), stage + " has a way out");
+            if (stage.equals("lesson_seeker")) {
+                check(dev.agartha.boss.DreamLessons.visionPoint(p) != null, "Far Eye looks down on the Seeker's labyrinth");
+                var before = p.position();
+                check(Spells.cast(p), "Far Eye casts in the Seeker lesson");
+                check(p.position().equals(before) && p.getCamera() == p,
+                        "the sleeper's body stays where it was, free to walk: " + before + " " + p.position() + " " + (p.getCamera() == p));
+                check(p.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "and glows to be seen from above");
+            }
+            DreamEncounterManager.stopDebug(p);
+            check(!pv.glyphs().contains(glyph("far_eye")) && !pv.glyphs().contains(glyph("hollow_step")),
+                    "a stopped lesson takes back what it lent");
+        }
+        report.addProperty("lesson_labyrinths", true);
+    }
+
+    /** With Curios loaded, a Vril Gauntlet in a hands slot casts and wears like one in the off hand. */
+    private static void gauntletCurios(MinecraftServer server, List<Sleeper> fixtures, JsonObject report) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("curios")) { report.addProperty("gauntlet_curios", "skipped: Curios not loaded"); return; }
+        Sleeper p = fixture(server, fixtures);
+        VrilData v = Spells.data(p);
+        v.awaken(VrilPath.KEEPER); v.setTier(VrilPath.KEEPER, 1);
+        v.learn(glyph("self")); v.learn(glyph("heal"));
+        v.setGauntletSpell(0, List.of(glyph("self"), glyph("heal")));
+        check(!dev.agartha.vril.Spells.castGauntlet(p, 0), "no Gauntlet worn, no cast");
+        var stack = new net.minecraft.world.item.ItemStack(dev.agartha.registry.AgarthaVrilItems.VRIL_GAUNTLET.get());
+        String equipped = dev.agartha.compat.CuriosCompat.equip(p, "hands", stack);
+        check(equipped.isEmpty(), "players have a Curios hands slot: " + equipped);
+        var worn = dev.agartha.item.VrilGauntletItem.worn(p);
+        check(worn != null && worn.curiosSlot(), "a Gauntlet in a hands slot is worn");
+        check(dev.agartha.item.VrilGauntletItem.owned(p), "a Gauntlet in a hands slot counts for the Inscribe tab");
+        check(dev.agartha.vril.Spells.castGauntlet(p, 0), "the Curios Gauntlet casts its spell");
+        check(dev.agartha.compat.CuriosCompat.stack(p, stack.getItem()).getDamageValue() == dev.agartha.vril.VrilBalance.STAFF_CAST_WEAR,
+                "the cast wears the Curios Gauntlet");
+        report.addProperty("gauntlet_curios", true);
+    }
+
+    /** Hindsight: granted by the Seeker faction choice; one second back at level 1, more by level. */
+    private static void hindsight(MinecraftServer server, List<Sleeper> fixtures, JsonObject report) {
+        Sleeper p = fixture(server, fixtures);
+        VrilData v = Spells.data(p);
+        v.awaken(VrilPath.SEEKER);
+        DreamProgress d = DreamEncounterManager.progress(p);
+        d.victory = true; d.faction = "seeker";
+        Spells.grantUnlocked(p);
+        ResourceLocation id = glyph("hindsight");
+        check(v.glyphs().contains(id), "choosing the Seekers grants Hindsight");
+        check(dev.agartha.vril.Hindsight.refusal(p) != null, "no past kept yet, no Hindsight");
+
+        net.minecraft.world.phys.Vec3 a = p.position(), b = a.add(0, 30, 0);
+        float health = p.getHealth();
+        dev.agartha.vril.Hindsight.record(p);
+        p.setPos(b);
+        p.setHealth(health - 6);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200));
+        for (int i = 0; i < 20; i++) dev.agartha.vril.Hindsight.record(p);
+        check(dev.agartha.vril.Hindsight.refusal(p) == null, "a second kept, Hindsight can be cast: " + dev.agartha.vril.Hindsight.refusal(p));
+        dev.agartha.vril.Hindsight.cast(p);
+        check(p.position().distanceTo(a) < 0.01, "level 1 goes back one second, to where the caster stood: " + p.position());
+        check(Math.abs(p.getHealth() - health) < 0.01, "health is as it was");
+        check(!p.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "effects gained since are gone");
+
+        // Level 5: three seconds ago is in reach (one is not the furthest any more), and cooldowns return.
+        v.setSpellLevel(id, 5);
+        ResourceLocation heal = glyph("heal");
+        dev.agartha.vril.Hindsight.record(p);
+        p.setPos(b);
+        v.setCooldownUntil(heal, p.serverLevel().getGameTime() + 10_000);
+        for (int i = 0; i < 60; i++) dev.agartha.vril.Hindsight.record(p);
+        dev.agartha.vril.Hindsight.cast(p);
+        check(p.position().distanceTo(a) < 0.01, "level 5 reaches three seconds back");
+        check(v.cooldownUntil(heal) == 0L, "level 5: the Effects cast since are ready again");
+
+        // Level 9: nine seconds, and no more.
+        v.setSpellLevel(id, 10);
+        p.setPos(b);
+        dev.agartha.vril.Hindsight.record(p);
+        p.setPos(a);
+        float vril = v.vril();
+        for (int i = 0; i < 9 * 20; i++) dev.agartha.vril.Hindsight.record(p);
+        v.spend(20F);
+        dev.agartha.vril.Hindsight.record(p);
+        dev.agartha.vril.Hindsight.cast(p);
+        check(p.position().distanceTo(a) < 0.01, "level 10 stops at nine seconds: " + p.position());
+        check(Math.abs(v.vril() - vril) < 0.01, "level 10: the Vril spent in between comes back");
+
+        // Level 10: mark a moment, then return to it from further back than nine seconds.
+        p.setPos(b);
+        dev.agartha.vril.Hindsight.record(p);
+        dev.agartha.vril.Hindsight.mark(p);
+        p.setPos(a);
+        for (int i = 0; i < 20 * 20; i++) dev.agartha.vril.Hindsight.record(p);
+        check(dev.agartha.vril.Hindsight.refusal(p) == null, "a marked moment can be returned to");
+        dev.agartha.vril.Hindsight.cast(p);
+        check(p.position().distanceTo(b) < 0.01, "level 10 returns to the mark, twenty seconds back: " + p.position());
+        dev.agartha.vril.Hindsight.record(p);
+        check(dev.agartha.vril.Hindsight.refusal(p) != null, "the mark is spent, and the past begins again");
+        report.addProperty("hindsight", true);
     }
 
     private static Sleeper fixture(MinecraftServer server, List<Sleeper> fixtures) {

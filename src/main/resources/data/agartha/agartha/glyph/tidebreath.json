@@ -1,0 +1,16 @@
+{
+  "kind": "effect",
+  "path": "none",
+  "tier": 0,
+  "cost": 10,
+  "magnitude": 120,
+  "cooldown": 200,
+  "forms": [
+    "agartha:self",
+    "agartha:touch",
+    "agartha:ring",
+    "agartha:rune"
+  ],
+  "learned_from": "relic",
+  "icon": "agartha:glyph/effect_rain"
+}

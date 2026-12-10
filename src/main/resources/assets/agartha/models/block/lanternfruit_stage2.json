@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/crop","textures":{"crop":"agartha:block/lanternfruit_stage2"}}
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "agartha:block/lanternfruit_stage2"
+  },
+  "render_type": "minecraft:cutout"
+}
