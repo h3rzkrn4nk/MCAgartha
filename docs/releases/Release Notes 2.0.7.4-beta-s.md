@@ -3,6 +3,8 @@
 Various magic balancing updates.
 Snapshot update from **2.0.7.3-beta-s**, dated 10 December 2026.
 
+- Shadowsight now uses a quadratic brightness curve: levels 2–9 brighten more slowly, from 6% at level 1 to 35% at level 10.
+
 ## Hollow progression and Bloodletting
 
 - **Vampyrism** replaces Eyes of the Understory at Hollow tier 2. Creature kills remove **0.5 percentage points of corruption**, even at full Vril. Player kills do not count.

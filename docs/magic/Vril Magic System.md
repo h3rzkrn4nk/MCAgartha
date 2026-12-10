@@ -428,6 +428,8 @@ Pale Hanging Moss grows on pale trees in Mistwood, Mystic Grove and Foggy Hills.
 
 ## Magic in dreams
 
+Shadowsight brightness follows a quadratic curve from 6% at level 1 to 35% at level 10, with gentler gains through levels 2–9.
+
 Hollow lessons give Shadowsight a minimum brightness of 25% so the borrowed spell is usable in the pitch-black labyrinth.
 
 Shadowsight's cooldown is at least 5 seconds longer than its actual effect duration, including duration modifiers and the level 5 duration bonus.
