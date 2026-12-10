@@ -28,6 +28,8 @@ Snapshot update from **2.0.7.3-beta-s**, dated 10 December 2026.
 
 ## Guide
 
+- Daytime sleep requires an active Hollow Path in either slot. Quieted Hollow uses normal nighttime sleep.
+
 - Added focus recipes, magic crafting recipes and all five brewing recipes to the Vril Magic System guide, including how to obtain Mist Tea.
 
 ## Validation

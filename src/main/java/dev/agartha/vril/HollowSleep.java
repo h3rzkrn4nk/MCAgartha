@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 
 /**
- * The Hollow as primary Path turns the sleeper's day around: they sleep only while it is light,
+ * An active Hollow Path turns the sleeper's day around: they sleep only while it is light,
  * and a day's sleep carries the world on to nightfall. Dreams come on any sleep
  * ({@link dev.agartha.boss.DreamEncounterManager}), so theirs come by day. Only beds that follow
  * the sun (the Overworld's "when dark" rule) are turned around; other rules are left alone.
@@ -32,7 +32,7 @@ public final class HollowSleep {
     }
 
     public static boolean daySleeper(Player player) {
-        return Spells.data(player).primary() == VrilPath.HOLLOW;
+        return Spells.data(player).active(VrilPath.HOLLOW);
     }
 
     private static BedRule rule(Level level, BlockPos pos) {

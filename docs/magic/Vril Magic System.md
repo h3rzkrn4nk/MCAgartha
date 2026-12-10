@@ -115,7 +115,7 @@ Learning a glyph, deepening a Path, widening, reopening a Path, changing your pr
 
 - **Your first Path** can be any of the four, at a Wayshrine, so you don't need to find the other shrines first.
 - **Two active Paths.** To awaken or reopen a third, you quiet one of the two. A quieted Path keeps its tier, glyphs, spell levels and Mastery, but its Effects are sealed and can't be raised.
-- **Primary Path.** The first one you awaken. It decides your passive Vril, and it can matter elsewhere. With the **Hollow** as primary you can only sleep by day, until nightfall.
+- **Primary Path.** The first one you awaken. It decides your passive Vril. While **Hollow is active**, as primary or secondary, you sleep only by day, until nightfall. Quieting Hollow restores normal nighttime sleep.
 - Awakening teaches no glyphs by itself.
 
 ## Path passives
