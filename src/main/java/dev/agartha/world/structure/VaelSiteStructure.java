@@ -144,8 +144,10 @@ public final class VaelSiteStructure extends Structure {
         StructurePiecesBuilder pieces = stub.getPiecesBuilder();
         BoundingBox box = pieces.getBoundingBox();
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
-        for (int x = box.minX(); ; x = Math.min(x + GROUND_STEP, box.maxX())) {
-            for (int z = box.minZ(); ; z = Math.min(z + GROUND_STEP, box.maxZ())) {
+        // Small shrine sites need every column checked; sparse samples can miss a steep edge.
+        int step = footprint <= 13 ? 1 : GROUND_STEP;
+        for (int x = box.minX(); ; x = Math.min(x + step, box.maxX())) {
+            for (int z = box.minZ(); ; z = Math.min(z + step, box.maxZ())) {
                 int surface = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
                         context.heightAccessor(), context.randomState());
                 int floor = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
@@ -245,7 +247,7 @@ public final class VaelSiteStructure extends Structure {
     /** Levels the ground around a grounded site: a column {@code d} blocks out may stand at most
      *  {@code d} above or below the site's base, so the ground next to the walls is within a block
      *  of the floor and rises or falls one block per block from there. Higher ground is cut away
-     *  (and what grew on it), lower ground filled with dirt; both are turfed. Each column is shaped
+     *  (and what grew on it), lower ground filled with dirt; both keep their surface material. Each column is shaped
      *  by the chunk holding the nearest point of the site, so every column is done once and the
      *  writes stay within a block of that chunk.
      */
@@ -261,15 +263,16 @@ public final class VaelSiteStructure extends Structure {
                 int ground = top;
                 while (ground > base - FOUNDATION_DEPTH && !isGround(level.getBlockState(pos.set(x, ground, z)))) ground--;
                 if (!level.getFluidState(pos.set(x, ground + 1, z)).isEmpty()) continue; // leave water alone
+                BlockState surface = level.getBlockState(pos.set(x, ground, z));
                 int high = base + d, low = base - d;
                 if (ground > high) {
                     for (int y = top; y > high; y--) {
                         if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
-                    level.setBlock(pos.set(x, high, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                    level.setBlock(pos.set(x, high, z), surface, 2);
                 } else if (ground < low) {
                     for (int y = ground; y < low; y++) level.setBlock(pos.set(x, y, z), Blocks.DIRT.defaultBlockState(), 2);
-                    level.setBlock(pos.set(x, low, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                    level.setBlock(pos.set(x, low, z), surface, 2);
                 }
             }
         }

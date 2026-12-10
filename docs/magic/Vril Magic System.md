@@ -80,7 +80,7 @@ To wake a shrine, place an **Offering Bowl** on top of it, build the circle with
 | --- | --- | --- | --- |
 | **Kindling** | Diamond or Raw Vael (up to five) | 4 lit candles, 1 charged Vril crystal (a node's crystal spire counts) | 30 (20 for Keepers) |
 | **Feeding** | 2 Hollowbone Shards, or 1 Echo Shard | 4 **unlit** candles, 2 Dead Vael Roots, corrupted ground. Also costs 4 health and adds 5% corruption | 20 |
-| **Waymarking** | Feather or Spirit Hide | 4 lit lanterns; 1,000 blocks travelled since your last one | 25 |
+| **Waymarking** | Feather or Spirit Hide | 4 lit lanterns; 1,000 blocks of banked road (each Waymarking uses up 1,000) | 25 |
 | **Alignment** | Moonglass or Glyph Fragment | 4 lit candles, 1 crystal, 1 amethyst cluster; open sky, lens turned to the Black Sun | 30 |
 
 Waking gives **+10 attunement** (+12 at Revered standing). Each structure site has its circle already set out and a cache holding the offering. Wayfarer camps have no Offering Bowl, so bring one.

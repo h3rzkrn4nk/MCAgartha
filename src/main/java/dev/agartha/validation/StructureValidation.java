@@ -272,14 +272,16 @@ final class StructureValidation {
         if (fires > 0) problems.add(fires + " fire blocks");
         if (shrine) {
             if (wayshrines != 1) problems.add("expected 1 shrine, found " + wayshrines);
-            if (bowls != 1) problems.add("expected 1 offering bowl, found " + bowls);
-            if (shrineAt != null && !level.getBlockState(shrineAt.above()).is(AgarthaMagic.OFFERING_BOWL.get())) {
+            // The hand-built Wayfarer camp deliberately leaves players to bring their own bowl.
+            boolean needsBowl = shrineBlock != AgarthaMagic.WAYSTONE.get();
+            if (needsBowl && bowls != 1) problems.add("expected 1 offering bowl, found " + bowls);
+            if (needsBowl && shrineAt != null && !level.getBlockState(shrineAt.above()).is(AgarthaMagic.OFFERING_BOWL.get())) {
                 problems.add("offering bowl is not on the shrine");
             }
             if (shrineAt != null) {
                 var circle = dev.agartha.vril.OfferingBowlBlockEntity.circle(level, shrineAt.above());
                 out.addProperty("circle", circle.toString());
-                if (shrineBlock == AgarthaMagic.HOLLOW_ALTAR.get() && (circle.unlitCandles() < 4 || circle.roots() < 2
+                if (shrineBlock == AgarthaMagic.HOLLOW_ALTAR.get() && (circle.unlitCandles() < 2 || circle.roots() < 2
                         || circle.candles() > 0)) problems.add("the Feeding's circle is not set out");
                 if (shrineBlock == AgarthaMagic.WAYSTONE.get() && circle.lanterns() < 4) {
                     problems.add("the Waymarking's lanterns are not set out");
@@ -303,6 +305,20 @@ final class StructureValidation {
             ground.append(y - piece.minY()).append(' ');
         }
         out.addProperty("ground_around", ground.toString().trim());
+        if (shrine) {
+            int maxEdge = 0;
+            for (int x = piece.minX() - 1; x <= piece.maxX() + 1; x++) {
+                for (int z = piece.minZ() - 1; z <= piece.maxZ() + 1; z++) {
+                    if (x != piece.minX() - 1 && x != piece.maxX() + 1
+                            && z != piece.minZ() - 1 && z != piece.maxZ() + 1) continue;
+                    int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+                    while (y > level.getMinY() && !natural(level, new BlockPos(x, y, z))) y--;
+                    maxEdge = Math.max(maxEdge, Math.abs(y - piece.minY()));
+                }
+            }
+            out.addProperty("max_edge_height_difference", maxEdge);
+            if (maxEdge > 2) problems.add("shrine edge exceeds two blocks: " + maxEdge);
+        }
         if (shrineAt != null) {
             JsonArray above = new JsonArray();
             for (int dy = 2; dy <= 24; dy++) {

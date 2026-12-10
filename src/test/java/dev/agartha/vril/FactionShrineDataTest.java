@@ -167,6 +167,14 @@ class FactionShrineDataTest {
         assertEquals(2, json(DATA.resolve("worldgen/structure/hollow_shrine_ruin.json")).get("sink").getAsInt());
     }
 
+    @Test void shrineSitesUseGroundedPlacementWithGentleEdges() throws IOException {
+        for (String site : List.of("vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp")) {
+            JsonObject structure = json(DATA.resolve("worldgen/structure/" + site + ".json"));
+            assertTrue(structure.get("grounded").getAsBoolean(), site);
+            assertTrue(structure.get("max_slope").getAsInt() <= 2, site);
+        }
+    }
+
     @Test void eachShrineTeachesItsOwnPath() throws IOException {
         Map<Identifier, Glyph> glyphs = new LinkedHashMap<>();
         try (Stream<Path> files = Files.list(DATA.resolve("agartha/glyph"))) {

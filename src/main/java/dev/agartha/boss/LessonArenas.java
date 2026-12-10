@@ -289,7 +289,7 @@ public final class LessonArenas {
             case "lesson_hollow" -> "Darkness all around. See through it, and find the way out.";
             case "lesson_hollow_step" -> "The way out lies behind the far wall. Step through it.";
             case "lesson_keeper" -> "Darkness all around. Make light, and find the way out.";
-            case "lesson_wayfarer" -> "With a focus in your hotbar, left click is Dash and your first quick-cast key Glide. Try them, then cross to the gold.";
+            case "lesson_wayfarer" -> "With a focus in your hotbar, left click or Quick Cast 3 casts Glide; Quick Cast 2 casts Dash. Bind the quick-cast keys in Controls if needed, then cross to the gold.";
             case "lesson_seeker" -> "Cast Far Eye to see yourself from above, and walk to the way out.";
             default -> "Follow the dream forward.";
         };

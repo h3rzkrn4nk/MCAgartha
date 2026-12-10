@@ -563,7 +563,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
                 ? Math.max(r.attunement(), VrilBalance.REVERED_WAKING_ATTUNEMENT) : r.attunement();
         Spells.onKindling(player, attunement, serverLevel, shrine);
         Standing.change(player, type.faction(), VrilBalance.STANDING_WAKING);
-        if (type == ShrineType.WAYSTONE) data.markWay();
+        if (type == ShrineType.WAYSTONE) data.markWay(r.extra().travel());
         int left = VrilBalance.kindlingsLeft(kindlings, below.getValue(WayshrineBlock.LIMIT));
         if (WayshrineBlock.unlimited(below)) {
             player.sendSystemMessage(Component.translatable("message.agartha.ritual.kindlings_unlimited"));

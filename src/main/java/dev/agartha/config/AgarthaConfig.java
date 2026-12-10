@@ -85,7 +85,8 @@ public final class AgarthaConfig {
         DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
                 .defineInRange("dream_chance", 0.25, 0.0, 1.0);
         LESSON_DREAM_CHANCE = serverBuilder.comment("Chance per sleep of a lesson dream (0..1), when one of the sleeper's active Paths",
-                        "still has a dream glyph to teach at their tier. Rolled before the trial dream; failing a lesson costs nothing.")
+                        "still has a dream glyph to teach at their tier. Recent meditation increases this chance.",
+                        "Rolled before the trial dream; failing a lesson costs nothing.")
                 .defineInRange("lesson_dream_chance", 0.15, 0.0, 1.0);
         DREAM_VRIL_COST = serverBuilder.comment("Fraction of current Vril drained on trial or Guardian defeat.")
                 .defineInRange("failure_vril_fraction", 0.05, 0.0, 1.0);

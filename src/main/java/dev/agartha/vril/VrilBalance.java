@@ -114,7 +114,7 @@ public final class VrilBalance {
     public static final float MARKED_MEDITATION_CLEANSE = 0.05F;
     /** Hollow casts by stage (clean, Touched, Marked, Hollowing): cost and strength. */
     private static final float[] HOLLOW_COST = {1F, 0.9F, 0.8F, 0.65F};
-    private static final float[] HOLLOW_STRENGTH = {1F, 1F, 1.15F, 1.3F};
+    private static final float[] HOLLOW_STRENGTH = {1F, 1.1F, 1.2F, 1.35F};
     /** Keeper casts by stage: their cost. */
     private static final float[] KEEPER_COST = {1F, 1F, 1.1F, 1.25F};
     /** At Hollowing, healing a Keeper Effect gives the caster themself is halved. */
@@ -372,7 +372,7 @@ public final class VrilBalance {
     public static final float HOLLOW_CALM_FACTOR = 0.5F;
     /** A Star Lens's Study maps shrines and structures this far around it. */
     public static final int STUDY_RADIUS = 256;
-    /** Blocks travelled in Agartha between two Waymarkings (the first needs none). */
+    /** Blocks of road in Agartha each Waymarking uses up (the first needs none); extra road is banked, up to 1,000,000 blocks. */
     public static final float WAYMARKING_TRAVEL = 1000F;
     /** Waking a shrine at Revered standing gives this much attunement instead of the ritual's own. */
     public static final int REVERED_WAKING_ATTUNEMENT = 12;

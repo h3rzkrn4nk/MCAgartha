@@ -6,7 +6,8 @@
   "spawn_overrides": {},
   "start_pool": "agartha:vael_wayshrine_site",
   "footprint": 9,
-  "max_slope": 3,
+  "max_slope": 2,
   "leylines": "avoid_nodes",
-  "leyline_margin": 4
+  "leyline_margin": 4,
+  "grounded": true
 }

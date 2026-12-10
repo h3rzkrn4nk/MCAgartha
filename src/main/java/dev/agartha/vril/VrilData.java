@@ -85,8 +85,10 @@ public final class VrilData implements ValueIOSerializable {
     private final java.util.Map<Identifier, Integer> mastery = new java.util.LinkedHashMap<>();
     /** The choice made at each mastery rank, oldest first; empty for ranks from pre-choice saves. */
     private final java.util.Map<Identifier, List<Mastery.Choice>> masteryChoices = new java.util.LinkedHashMap<>();
-    /** Game days (game time / 24000) on which a meditation completed, the latest few only. */
+    /** Overworld day numbers on which a meditation completed, the latest few only. */
     private final java.util.TreeSet<Long> meditationDays = new java.util.TreeSet<>();
+    /** Older saves counted elapsed tick days, which do not advance when a player sleeps. */
+    private boolean legacyMeditationDays;
     /** Spell level (2 to {@link SpellLevels#MAX_LEVEL}) per Form or Effect; absent is level 1. */
     private final java.util.Map<Identifier, Integer> spellLevels = new java.util.LinkedHashMap<>();
     /** The Seeker's explored ground: chunks entered (newest last, capped), biomes and structures
@@ -512,6 +514,25 @@ public final class VrilData implements ValueIOSerializable {
 
     // ---- Meditation days ----
 
+    /** The Overworld day containing the supplied day time, including nights skipped by sleep. */
+    public static long meditationDay(long dayTime) {
+        return Math.floorDiv(dayTime, 24000L);
+    }
+
+    /**
+     * Translate old elapsed-time day numbers onto the Overworld day clock once on load.
+     * Their ages are approximate because skipped nights were not recorded in old saves.
+     */
+    public void useOverworldMeditationClock(long dayTime, long gameTime) {
+        if (!legacyMeditationDays) return;
+        long offset = meditationDay(dayTime) - meditationDay(gameTime);
+        var migrated = new java.util.TreeSet<Long>();
+        for (long day : meditationDays) migrated.add(day + offset);
+        meditationDays.clear();
+        meditationDays.addAll(migrated);
+        legacyMeditationDays = false;
+    }
+
     /** Records that a meditation completed on game day {@code day}. */
     public void recordMeditationDay(long day) {
         meditationDays.add(day);
@@ -785,6 +806,7 @@ public final class VrilData implements ValueIOSerializable {
         mastery.clear();
         masteryChoices.clear();
         meditationDays.clear();
+        legacyMeditationDays = false;
         spellLevels.clear();
         exploredChunks.clear();
         exploredBiomes.clear();
@@ -834,10 +856,11 @@ public final class VrilData implements ValueIOSerializable {
         return waymarked;
     }
 
-    /** A Waymarking completed: the road counter starts again. */
-    public void markWay() {
+    /** A Waymarking completed: it uses up {@code spent} blocks of the road, and any more banked
+     *  stays for the next one (so a long journey can light several shrines in a row). */
+    public void markWay(float spent) {
         waymarked = true;
-        travelled = 0F;
+        travelled = Math.max(0F, travelled - Math.max(0F, spent));
     }
 
     public long ritualReadyAt(String ritual) {
@@ -1003,6 +1026,7 @@ public final class VrilData implements ValueIOSerializable {
         visitedNodes.forEach(nodeList::add);
         output.putLong("last_meditation_attunement", lastMeditationAttunement);
         output.putLong("meditation_ready_at", meditationReadyAt);
+        output.putBoolean("meditation_days_overworld_clock", !legacyMeditationDays);
         output.putInt("kindlings", kindlings);
         ValueOutput.TypedOutputList<String> shrineList = output.list("kindled_shrines", Codec.STRING);
         kindledShrines.forEach(shrineList::add);
@@ -1106,6 +1130,8 @@ public final class VrilData implements ValueIOSerializable {
         }));
         meditationDays.clear();
         input.listOrEmpty("meditation_days", Codec.LONG).stream().forEach(this::recordMeditationDay);
+        legacyMeditationDays = !meditationDays.isEmpty()
+                && !input.getBooleanOr("meditation_days_overworld_clock", false);
         refundedInsight = refundLegacySpecials();
         spellLevels.clear();
         input.read("spell_levels", SPELL_LEVELS_CODEC).ifPresent(m -> m.forEach(this::setSpellLevel));

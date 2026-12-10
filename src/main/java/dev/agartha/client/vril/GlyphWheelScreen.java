@@ -133,7 +133,7 @@ final class GlyphWheelScreen extends Screen {
                 Identifier id = holder.key().identifier();
                 Glyph g = holder.value();
                 if (g.kind() != kind || !data.glyphs().contains(id) || drawn.contains(id)
-                        || !Spells.usable(data, g)) continue;
+                        || (lesson == null && !Spells.usable(data, g))) continue;
                 if (lesson != null && !(id.getNamespace().equals(dev.agartha.Agartha.MOD_ID) && lesson.contains(id.getPath()))) continue;
                 boolean binds = kind != Glyph.Kind.EFFECT || g.forms().isEmpty() || g.forms().contains(drawn.get(0));
                 if (hideUnbound && !binds) continue;
@@ -483,11 +483,14 @@ final class GlyphWheelScreen extends Screen {
             if (o.ring() == COLUMN) continue;
             float slotRadius = (o.ring() == RING_OUTSIDE ? (OUTER_INNER + OUTER_OUTER) : (INNER + OUTER)) / 2F * k;
             double angle = Math.toRadians(o.segment() * (360.0 / SEGMENTS) - 90.0);
-            int sx = cx + (int) Math.round(Math.cos(angle) * slotRadius) - SLOT_SIZE / 2;
-            int sy = cy + (int) Math.round(Math.sin(angle) * slotRadius) - SLOT_SIZE / 2;
+            int slotSize = Math.max(1, Math.round(SLOT_SIZE * k));
+            int iconSize = Math.max(1, Math.round(slotSize * 16F / SLOT_SIZE));
+            int sx = cx + (int) Math.round(Math.cos(angle) * slotRadius) - slotSize / 2;
+            int sy = cy + (int) Math.round(Math.sin(angle) * slotRadius) - slotSize / 2;
             Identifier frame = !o.binds() ? SLOT_LOCKED : o == hover ? SLOT_HOVER : SLOT;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, frame, sx, sy, 0, 0, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, o.glyph().icon(), sx + 5, sy + 5, 16, 16,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, frame, sx, sy, 0, 0, slotSize, slotSize, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
+            int inset = (slotSize - iconSize) / 2;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, o.glyph().icon(), sx + inset, sy + inset, iconSize, iconSize,
                     o.binds() ? 1F : 0.35F);
         }
         drawColumn(graphics, hover);

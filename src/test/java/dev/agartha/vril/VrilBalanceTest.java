@@ -97,8 +97,8 @@ class VrilBalanceTest {
         assertEquals(0.9F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 1));
         assertEquals(0.8F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 2));
         assertEquals(0.65F, VrilBalance.corruptionCost(VrilPath.HOLLOW, 3));
-        assertEquals(1.15F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 2));
-        assertEquals(1.3F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 3));
+        assertEquals(1.2F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 2));
+        assertEquals(1.35F, VrilBalance.corruptionStrength(VrilPath.HOLLOW, 3));
         assertEquals(1.1F, VrilBalance.corruptionCost(VrilPath.KEEPER, 2));
         assertEquals(1.25F, VrilBalance.corruptionCost(VrilPath.KEEPER, 3));
         assertEquals(1F, VrilBalance.corruptionStrength(VrilPath.KEEPER, 3));

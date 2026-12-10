@@ -6,8 +6,9 @@
   "spawn_overrides": {},
   "start_pool": "agartha:hollow_shrine_ruin",
   "footprint": 11,
-  "max_slope": 3,
+  "max_slope": 2,
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
-  "sink": 2
+  "sink": 2,
+  "grounded": true
 }

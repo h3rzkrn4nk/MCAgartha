@@ -46,7 +46,7 @@ public final class DreamEncounterManager {
     private static final Map<UUID, Long> STATUS_AT = new HashMap<>();
     private static final Set<UUID> SLEEPING = new HashSet<>();
     private static final Map<UUID, UUID> FACTION_OFFERS = new HashMap<>();
-    private static final class Options { boolean chance=true, conditions=true, visualEffects=true; }
+    private static final class Options { boolean chance=true, conditions=true, lessonChance=true, lessonConditions=true, visualEffects=true; }
     private static final class Session {
         final UUID id = UUID.randomUUID();
         final String stage;
@@ -55,6 +55,7 @@ public final class DreamEncounterManager {
         int ticks, slot=-1, chunkIndex;
         /** The arena is already built in its slot (staged while the offer was open). */
         boolean built;
+        boolean lessonNeedsFocus;
         boolean visualEffects=true;
         String originDimension="";
         net.minecraft.world.phys.Vec3 anchor;
@@ -234,18 +235,23 @@ public final class DreamEncounterManager {
             if(!SLEEPING.add(p.getUUID()) || !dreamSleepDimension(p.level().dimension())) return;
             DreamProgress d=progress(p);
             long night=p.level().getOverworldClockTime()/24000;
-            if(d.lastSleep==night) return;
-            // A lesson dream is rolled first; it asks only for an active Path at the glyph's tier.
-            DreamLessons.Lesson lesson=DreamLessons.pick(p);
-            boolean trial=eligible(p);
+            Options settings=options(p);
+            boolean alreadySlept=d.lastSleep==night;
+            // With lesson conditions disabled, allow repeated attempts, including already learned lessons.
+            DreamLessons.Lesson lesson=(!alreadySlept || !settings.lessonConditions)
+                    ? DreamLessons.pick(p,settings.lessonConditions) : null;
+            boolean trial=!alreadySlept && eligible(p);
             if(lesson==null && !trial) return;
             d.lastSleep=night;
             String stage=null;
-            if(lesson!=null && (!options(p).chance
-                    || p.getRandom().nextDouble()<dev.agartha.config.AgarthaConfig.LESSON_DREAM_CHANCE.get())) stage=lesson.stage();
+            if(lesson!=null && (!settings.chance || !settings.lessonChance
+                    || p.getRandom().nextDouble()<lessonDreamChance(p))) stage=lesson.stage();
             else if(trial && (!options(p).chance || p.getRandom().nextDouble()<dreamChance(p))) stage=d.next();
             if(stage==null) return;
-            s=new Session(stage,!options(p).chance||!options(p).conditions);
+            s=new Session(stage,DreamLessons.isLesson(stage)
+                    ? !settings.chance || !settings.lessonChance || !settings.lessonConditions
+                    : !settings.chance || !settings.conditions);
+            s.lessonNeedsFocus=s.lesson && settings.lessonConditions;
             s.visualEffects=options(p).visualEffects;
             BlockPos bed=p.getSleepingPos().orElse(p.blockPosition());
             s.anchor=new net.minecraft.world.phys.Vec3(bed.getX()+.5,bed.getY(),bed.getZ()+.5);
@@ -363,11 +369,16 @@ public final class DreamEncounterManager {
             return;
         }
         if(choice==0) { decline(p,s); return; }
-        if(!s.debug && (!options(p).chance || !options(p).conditions)) {
+        if(!s.debug && (!options(p).chance || (s.lesson
+                ? !options(p).lessonChance || !options(p).lessonConditions : !options(p).conditions))) {
             p.sendSystemMessage(Component.literal("Debug settings changed after this offer. Close it and start a debug attempt instead."));
             decline(p,s);return;
         }
         if(choice!=1) return;
+        if(s.lessonNeedsFocus && !dev.agartha.item.VrilFocusItem.inHotbar(p)) {
+            p.sendSystemMessage(Component.literal("A focus is required in your hotbar to enter the lesson."));
+            decline(p,s);return;
+        }
         if(s.lesson && !s.debug && !DreamLessons.of(s.stage).map(l->DreamLessons.open(p,l)).orElse(false)) {
             p.sendSystemMessage(Component.literal("That lesson has nothing left to teach you."));
             decline(p,s);return;
@@ -505,9 +516,22 @@ public final class DreamEncounterManager {
     static double fireFatigue(int ticks) { return .45*Math.clamp(ticks/1800.0,0,1); }
     /** Tonight's dream chance: the configured base, raised by meditating on recent days. */
     public static double dreamChance(ServerPlayer p) {
-        long today=p.level().getServer().overworld().getGameTime()/24000L;
-        int days=dev.agartha.vril.Spells.data(p).meditationDaysWithin(today,dev.agartha.vril.VrilBalance.DREAM_MEDITATION_WINDOW);
-        return dev.agartha.vril.VrilBalance.dreamChance(dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get(),days);
+        return dreamChance(p, dev.agartha.config.AgarthaConfig.DREAM_CHANCE.get());
+    }
+
+    /** Lesson dreams receive the same meditation bonus as Guardian trials. */
+    public static double lessonDreamChance(ServerPlayer p) {
+        return dreamChance(p, dev.agartha.config.AgarthaConfig.LESSON_DREAM_CHANCE.get());
+    }
+
+    private static double dreamChance(ServerPlayer p, double base) {
+        ServerLevel overworld = p.level().getServer().overworld();
+        long dayTime = overworld.getOverworldClockTime();
+        var data = dev.agartha.vril.Spells.data(p);
+        data.useOverworldMeditationClock(dayTime, overworld.getGameTime());
+        long today = dev.agartha.vril.VrilData.meditationDay(dayTime);
+        int days = data.meditationDaysWithin(today, dev.agartha.vril.VrilBalance.DREAM_MEDITATION_WINDOW);
+        return dev.agartha.vril.VrilBalance.dreamChance(base, days);
     }
     static boolean dreamSleepDimension(ResourceKey<Level> dimension) {
         return dimension.equals(Level.OVERWORLD) || dimension.equals(AGARTHA);
@@ -753,6 +777,7 @@ public final class DreamEncounterManager {
                 +"\nRoute: "+d.route+"; needs 140 current Vril / 30 available attunement"
                 +"\nVictory: "+d.victory+"; Core claimed: "+d.coreClaimed+"; faction: "+(d.faction.isEmpty()?"pending":d.faction)
                 +"\nRandom chance "+(o.chance?"ON ("+Math.round(dreamChance(p)*100)+"% tonight, meditation included)":"OFF (guaranteed offer)")+"; conditions "+(o.conditions?"ON":"OFF")
+                +"\nLesson chance "+(o.lessonChance?("ON ("+Math.round(lessonDreamChance(p)*100)+"% tonight, meditation included)"):"OFF (guaranteed offer)")+"; lesson conditions "+(o.lessonConditions?"ON":"OFF")
                 +"; dream effects "+(o.visualEffects?"ON":"OFF")
                 +"\nSession: "+(s==null?"none":s.id+" / "+s.stage+" / "+s.state+" / debug="+s.debug+(s.fight==null?"":" / "+s.fight.phase()));
     }
@@ -784,6 +809,8 @@ public final class DreamEncounterManager {
         }
         debugStart(p,"guardian");s=SESSIONS.get(p.getUUID());if(s!=null)s.phase=phase;
     }
+    public static void setLessonChance(ServerPlayer p,boolean value) { options(p).lessonChance=value; logOptions(p); }
+    public static void setLessonConditions(ServerPlayer p,boolean value) { options(p).lessonConditions=value; logOptions(p); }
     public static void setChance(ServerPlayer p,boolean value) { options(p).chance=value; logOptions(p); }
     public static void setConditions(ServerPlayer p,boolean value) { options(p).conditions=value;logOptions(p); }
     public static void setVisualEffects(ServerPlayer p,boolean enabled) {
@@ -799,8 +826,8 @@ public final class DreamEncounterManager {
     }
     public static boolean visualEffectsEnabled(ServerPlayer p) { return options(p).visualEffects; }
     private static void logOptions(ServerPlayer p) {
-        Agartha.LOGGER.info("Guardian debug options for {}: chance={}, conditions={}, visualEffects={}",
-                p.getUUID(),options(p).chance,options(p).conditions,options(p).visualEffects);
+        Agartha.LOGGER.info("Dream debug options for {}: chance={}, conditions={}, lessonChance={}, lessonConditions={}, visualEffects={}",
+                p.getUUID(),options(p).chance,options(p).conditions,options(p).lessonChance,options(p).lessonConditions,options(p).visualEffects);
     }
     public static void stopDebug(ServerPlayer p) {
         Session s=SESSIONS.get(p.getUUID());

@@ -132,21 +132,28 @@ final class VrilHud {
         int leftShift = offhand && offhandLeft ? OFFHAND_SLOT : 0;
         int rightShift = offhand && !offhandLeft ? OFFHAND_SLOT : 0;
         int quickX = graphics.guiWidth() / 2 + 91 + 4 + rightShift;
-        int quickIcon = Math.min(QUICK_ICON,
-            Math.max(4, (graphics.guiWidth() - quickX - 4) / VrilData.SPELL_SLOTS));
+        // Use the same framed slot for the prepared spell, left click and every quick cast.
+        // Fit five quick-cast slots into the space to the right of the hotbar at narrow GUI scales.
+        int quickIcon = Math.min(SLOT, Math.max(12, (graphics.guiWidth() - quickX - 4) / 5));
+        int quickGap = Math.min(4, Math.max(0, (graphics.guiWidth() - quickX - 4 - quickIcon * 5) / 4));
+        int quickStride = quickIcon + quickGap;
         List<Glyph> prepared = resolveSpell(data.prepared(), registry.get());
+        int preparedX = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
         if (prepared.size() >= 2) {
-            int x = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
             boolean lowVril = !player.getAbilities().instabuild
                     && data.vril() + 1.0E-4F < SpellGrammar.cost(prepared,
                             dev.agartha.client.LeylineClearing.strength());
-            drawSpellStack(graphics, data, data.prepared(), prepared, x, effectY, SLOT, true, lowVril);
+            int stackTop = spellStackTop(effectY, SLOT, prepared.size(), true);
+            boolean timed = drawSpellStack(graphics, data, data.prepared(), prepared, preparedX, effectY, SLOT, true, lowVril);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RIGHT_CLICK,
+                    preparedX + (SLOT - RIGHT_CLICK_WIDTH) / 2,
+                    stackTop - (timed ? COOLDOWN_LINE : 0) + KEY_LINE - RIGHT_CLICK_HEIGHT - 1,
+                    RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
         }
 
-        int quickEffectY = effectY + 6;
         // A focus in either hand shows its own saved spells; with none, an equipped Gauntlet (either
         // hand or Curios) shows its three spells, which the first three quick-cast keys then cast.
-        // Saved spell 1 is cast by left click (a mouse above it); 2-6 by the quick-cast keys.
+        // Saved spell 1 is cast by left click, shown just left of the prepared spell; 2-6 by quick-cast keys.
         boolean gauntlet = dev.agartha.item.VrilFocusItem.held(player) == null
                 && dev.agartha.item.VrilGauntletItem.worn(player) != null;
         int shown = gauntlet ? VrilBalance.GAUNTLET_LOADOUT : VrilData.SPELL_SLOTS;
@@ -155,12 +162,14 @@ final class VrilHud {
             List<Identifier> ids = gauntlet ? data.gauntletSpell(i) : data.slot(dev.agartha.item.VrilFocusItem.slotKind(player), i);
             List<Glyph> quickCast = resolveSpell(ids, registry.get());
             if (quickCast.size() < 2) continue;
-            int x = quickX + i * quickIcon;
-            boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, quickEffectY, quickIcon, false, false);
-            // The key label sits on top of the stack; an active effect's time takes that place and lifts it a line.
-            int labelY = quickEffectY - (quickCast.size() - 1) * (quickIcon + 2) + 1 - (timed ? COOLDOWN_LINE : 0);
-            // The quick-cast key's own name, clipped to the icon; nothing while it is unbound.
             boolean leftClick = !gauntlet && i == 0;
+            int x = leftClick ? preparedX - quickIcon - 4 : quickX + (i - 1) * quickStride;
+            int y = effectY;
+            int stackTop = spellStackTop(y, quickIcon, quickCast.size(), true);
+            boolean timed = drawSpellStack(graphics, data, ids, quickCast, x, y, quickIcon, true, false);
+            // The key label sits on top of the stack; an active effect's time takes that place and lifts it a line.
+            int labelY = stackTop - (timed ? COOLDOWN_LINE : 0);
+            // The quick-cast key's own name, clipped to the icon; nothing while it is unbound.
             net.minecraft.client.KeyMapping key = leftClick ? null : VrilClient.QUICK_CAST[gauntlet ? i : i - 1];
             if (key != null && !key.isUnbound()) {
                 String label = minecraft.font.plainSubstrByWidth(key.getTranslatedKeyMessage().getString(), quickIcon + 4);
@@ -225,6 +234,9 @@ final class VrilHud {
     private static final int LEFT_CLICK_HEIGHT = 10;
     /** Height of a quick-cast key label. */
     private static final int KEY_LINE = 9;
+    private static final Identifier RIGHT_CLICK = sprite("hud/right_click");
+    private static final int RIGHT_CLICK_WIDTH = 7;
+    private static final int RIGHT_CLICK_HEIGHT = LEFT_CLICK_HEIGHT;
 
     /** Height of the active-effect time drawn directly above a spell. */
     private static final int COOLDOWN_LINE = 8;
@@ -233,6 +245,17 @@ final class VrilHud {
     /** Draws one spell (its Effect, with its Modifiers stacked above): while it cools down the seconds
      *  left sit on the Effect icon; while its effect lasts on the player, that time sits directly above
      *  the stack. Returns whether that line above was drawn. */
+    private static int spellStackTop(int effectY, int iconSize, int glyphCount, boolean framed) {
+        int drawnSize = Math.min(QUICK_ICON, iconSize - (framed ? 8 : 0));
+        int drawnOffset = (iconSize - drawnSize) / 2;
+        int top = framed ? effectY : effectY + drawnOffset;
+        int modifierSize = Math.min(QUICK_ICON, iconSize);
+        for (int i = 2; i < glyphCount; i++) {
+            top = Math.min(top, effectY + drawnOffset - (i - 1) * (modifierSize + 2));
+        }
+        return top + 1;
+    }
+
     private static boolean drawSpellStack(GuiGraphicsExtractor graphics, VrilData data, List<Identifier> ids,
             List<Glyph> spell, int x, int effectY, int iconSize, boolean framed, boolean lowVril) {
         Glyph effect = spell.get(1);

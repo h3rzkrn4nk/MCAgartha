@@ -18,6 +18,20 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [Unreleased]
+
+## [2.0.7.3-beta-s] - 2026-12-10
+
+- Snapshot for Minecraft 26.1.2.
+- Complete release notes: [2.0.7.3-beta-s](docs/releases/Release%20Notes%202.0.7.3-beta-s.md). Covers this snapshot's changes since public `2.0.7.1-beta-s`.
+
+
+### Fixed
+
+- Midnight is darker now, in both renderers: with a shader pack the night light is dimmed to a quarter of the pack's light (was about 42%, which looked like a moonlit overworld), and without one the night sky light falls to a faint warm moonlight (was a bit brighter). Caves, the dreams and a real Darkness effect are unchanged.
+- The Waymarking's road counter now counts: nothing ever added the blocks you walked, so every Wayshrine said "0 out of 1000 blocks". Ground covered in Agartha, by any means of travel (riding included, teleports excluded), now counts toward the next Waymarking.
+- Road is banked: a Waymarking uses up 1000 blocks and keeps the rest, so a long journey can kindle several Waystones in a row.
+
 ## [2.0.7.1-beta-s] - 2026-12-09
 
 Snapshot for the public release: `2.0.7.0-beta-d` plus the changes below. Its notes cover everything since `1.1.0.1-alpha-prs`: [Release Notes 2.0.7.1-beta-s](docs/releases/Release%20Notes%202.0.7.1-beta-s.md). New features generate only in unvisited chunks; the new volcano spacing changes terrain in unvisited chunks.

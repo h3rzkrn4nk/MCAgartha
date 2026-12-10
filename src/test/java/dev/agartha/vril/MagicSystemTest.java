@@ -342,6 +342,8 @@ class MagicSystemTest {
 
     @Test void meditatingOnRecentDaysRaisesTheDreamChance() {
         VrilData d = new VrilData();
+        assertEquals(0, VrilData.meditationDay(23_999));
+        assertEquals(1, VrilData.meditationDay(24_000));
         assertEquals(0, d.meditationDaysWithin(10, VrilBalance.DREAM_MEDITATION_WINDOW));
         d.recordMeditationDay(8);
         d.recordMeditationDay(9);
@@ -353,6 +355,34 @@ class MagicSystemTest {
         assertEquals(1.0, VrilBalance.dreamChance(0.95, 3), 1e-9);
         for (long day = 0; day < 40; day++) d.recordMeditationDay(day);
         assertEquals(3, d.meditationDaysWithin(39, VrilBalance.DREAM_MEDITATION_WINDOW));
+    }
+
+    @Test void oldMeditationDaysMigrateOnceAndSurviveSaving() {
+        VrilData original = new VrilData();
+        original.recordMeditationDay(8);
+        original.recordMeditationDay(9);
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        original.serialize(output);
+        var tag = output.buildResult();
+        tag.remove("meditation_days_overworld_clock");
+
+        VrilData loaded = new VrilData();
+        loaded.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, tag));
+        loaded.useOverworldMeditationClock(20L * 24000, 10L * 24000);
+        assertEquals(2, loaded.meditationDaysWithin(20, 3));
+        loaded.useOverworldMeditationClock(21L * 24000, 10L * 24000);
+        assertEquals(1, loaded.meditationDaysWithin(21, 3));
+
+        var saved = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        loaded.serialize(saved);
+        VrilData reloaded = new VrilData();
+        reloaded.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, saved.buildResult()));
+        reloaded.useOverworldMeditationClock(21L * 24000, 10L * 24000);
+        assertEquals(1, reloaded.meditationDaysWithin(21, 3));
     }
 
     @Test void pathsInsightMasteryAndMeditationSurviveTheClientSync() {

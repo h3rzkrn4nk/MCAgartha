@@ -84,6 +84,7 @@ public final class VrilEvents {
             changed = regenerate(player, level, data);
         }
         changed |= PassiveVril.tick(player, level, data, INTERVAL / 20F);
+        countRoad(player, level, data);
         if (level.dimension().equals(VrilField.AGARTHA)) {
             Leylines.Node node = Leylines.forSeed(level.getSeed())
                     .nodeNear(player.getX(), player.getZ(), Leylines.NODE_RADIUS);
@@ -98,6 +99,27 @@ public final class VrilEvents {
         updateCorruptionEffect(player, data);
         WispCompanion.ensure(player);
         if (changed) Spells.sync(player);
+    }
+
+    /** Where each player was at their last interval in Agartha, for the road the Waymarking asks for. */
+    private static final java.util.Map<java.util.UUID, Vec3> ROAD_LAST = new java.util.HashMap<>();
+    /** A jump of more than this many blocks in one interval is a teleport or crossing, not travel. */
+    private static final double ROAD_MAX_STEP = 150.0;
+
+    /** Counts the ground covered in Agartha since the last Waymarking (any way of moving, riding
+     *  included; teleports and other dimensions don't count). {@link VrilBalance#WAYMARKING_TRAVEL}
+     *  blocks are needed between two Waymarkings. */
+    private static void countRoad(ServerPlayer player, ServerLevel level, VrilData data) {
+        if (!level.dimension().equals(VrilField.AGARTHA)) {
+            ROAD_LAST.remove(player.getUUID());
+            return;
+        }
+        Vec3 now = player.position();
+        Vec3 before = ROAD_LAST.put(player.getUUID(), now);
+        if (before == null) return;
+        double dx = now.x - before.x, dz = now.z - before.z;
+        double blocks = Math.sqrt(dx * dx + dz * dz);
+        if (blocks > 0 && blocks <= ROAD_MAX_STEP) data.travel((float) blocks);
     }
 
     /** One interval of Vril regeneration. Off Hard, Vril trickles back anywhere; a kindled
@@ -250,8 +272,11 @@ public final class VrilEvents {
         // Shrinewarden (Keeper 2): rest comes back twice as fast.
         data.setMeditationReadyAt(now + (data.activeTier(VrilPath.KEEPER) >= 2
                 ? VrilBalance.SHRINEWARDEN_COOLDOWN : VrilBalance.MEDITATION_COOLDOWN));
-        // Regular meditation draws the dreams (the Guardian of the Threshold's trials).
-        data.recordMeditationDay(now / 24000L);
+        // Use the same Overworld day clock for meditation in every dimension and dream rolls.
+        ServerLevel overworld = level.getServer().overworld();
+        long dayTime = overworld.getOverworldClockTime();
+        data.useOverworldMeditationClock(dayTime, overworld.getGameTime());
+        data.recordMeditationDay(VrilData.meditationDay(dayTime));
         ShrineType type = WayshrineBlock.typeOf(state);
         if (type == null || type == ShrineType.WAYSHRINE) {
             // From Marked on, meditation only soothes (−5%, never below 50%).

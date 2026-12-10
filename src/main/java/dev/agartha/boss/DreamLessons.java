@@ -93,8 +93,9 @@ public final class DreamLessons {
     }
 
     /** A lesson dream the player could have tonight, at random among those open; null when none. */
-    static Lesson pick(ServerPlayer p) {
-        List<Lesson> open = ALL.stream().filter(l -> open(p, l)).toList();
+    static Lesson pick(ServerPlayer p, boolean enforceConditions) {
+        if (enforceConditions && !VrilFocusItem.inHotbar(p)) return null;
+        List<Lesson> open = enforceConditions ? ALL.stream().filter(l -> open(p, l)).toList() : ALL;
         return open.isEmpty() ? null : open.get(p.getRandom().nextInt(open.size()));
     }
 
@@ -115,11 +116,11 @@ public final class DreamLessons {
         for (String glyph : lesson.effects()) lend(data, d, glyph);
         for (String glyph : lesson.forms()) lend(data, d, glyph);
         if (lesson == WAYFARER) {
-            // Saved spells 1 and 2 (left click and the first quick-cast key) are Dash and Glide for
-            // this dream only, whichever focus is held; a focus anywhere in the hotbar is enough.
+            // Glide is on left click and quick-cast 3; Dash is prepared and on quick-cast 2.
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
-                data.setSlot(focus, 0, List.of(id("self"), id("dash")));
-                data.setSlot(focus, 1, List.of(id("self"), id("glide")));
+                data.setSlot(focus, 0, List.of(id("self"), id("glide")));
+                data.setSlot(focus, 1, List.of(id("self"), id("dash")));
+                data.setSlot(focus, 2, List.of(id("self"), id("glide")));
             }
             data.prepare(List.of(id("self"), id("dash")));
         } else {

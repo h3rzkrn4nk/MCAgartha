@@ -136,7 +136,9 @@ public final class Spells {
             return false;
         }
         if (problem == SpellGrammar.Problem.NONE) {
-            String refusal = refusal(data(player), entries.stream().map(SpellGrammar.Entry::glyph).toList());
+            String refusal = dev.agartha.boss.DreamLessons.isLesson(dev.agartha.boss.DreamEncounterManager.runningStage(player))
+                    && dev.agartha.boss.DreamEncounterManager.canCastSpell(player, ids)
+                    ? null : refusal(data(player), entries.stream().map(SpellGrammar.Entry::glyph).toList());
             if (refusal != null) {
                 player.sendOverlayMessage(Component.translatable(refusal));
                 return false;
@@ -239,7 +241,7 @@ public final class Spells {
     public static boolean quickCast(ServerPlayer player, int slot) {
         if (slot < 0 || slot >= VrilData.SPELL_SLOTS) return false;
         VrilData data = data(player);
-        if (!data.awakened(VrilPath.NONE)) {
+        if (!data.awakened(VrilPath.NONE) && !dev.agartha.boss.DreamLessons.castsWithoutFocus(player)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.unawakened"));
             return false;
         }
@@ -332,7 +334,8 @@ public final class Spells {
             return false;
         }
         List<Glyph> spell = entries.stream().map(SpellGrammar.Entry::glyph).toList();
-        String refusal = refusal(data, spell);
+        String refusal = dev.agartha.boss.DreamLessons.isLesson(dev.agartha.boss.DreamEncounterManager.runningStage(player))
+                ? null : refusal(data, spell);
         if (refusal != null) {
             player.sendOverlayMessage(Component.translatable(refusal));
             return false;

@@ -6,7 +6,8 @@
   "spawn_overrides": {},
   "start_pool": "agartha:seeker_camp",
   "footprint": 13,
-  "max_slope": 3,
+  "max_slope": 2,
   "leylines": "avoid_nodes",
-  "leyline_margin": 4
+  "leyline_margin": 4,
+  "grounded": true
 }

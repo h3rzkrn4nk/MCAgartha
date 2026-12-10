@@ -16,8 +16,9 @@ import net.minecraft.world.level.LightLayer;
  * of the open sky, so caves and daytime are unchanged.
  */
 public final class ShaderNight {
-    /** Light multiplier at midnight is (1 - NIGHT_DIM)^2, about 0.42. */
-    private static final float NIGHT_DIM = 0.35F;
+    /** Light multiplier at midnight is (1 - NIGHT_DIM)^2, a quarter of the pack's light:
+     *  0.35 (0.42×) still looked like a moonlit overworld, 0.60 (0.16×) went black. */
+    private static final float NIGHT_DIM = 0.50F;
     /** Darkness fog (Complementary: exp(-(d * 0.075 * f)^4)) reaches ~95% black here, as a
      *  fraction of the far terrain distance (Distant Horizons or vanilla render distance). */
     private static final float BLACK_AT = 0.85F;

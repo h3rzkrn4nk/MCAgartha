@@ -407,14 +407,68 @@ public final class DreamSessionValidation {
         Identifier self = glyph("self"), light = glyph("light"), projectile = glyph("projectile"), touch = glyph("touch");
         List<Identifier> marker = List.of(self, glyph("heal"));
 
+        Sleeper meditator = fixture(server, fixtures);
+        long dayTime = server.overworld().getOverworldClockTime();
+        long day = VrilData.meditationDay(dayTime);
+        double guardianBefore = DreamEncounterManager.dreamChance(meditator);
+        double lessonBefore = DreamEncounterManager.lessonDreamChance(meditator);
+        Spells.data(meditator).recordMeditationDay(day);
+        near((float) DreamEncounterManager.dreamChance(meditator),
+                (float) Math.min(1.0, guardianBefore + dev.agartha.vril.VrilBalance.DREAM_MEDITATION_BONUS),
+                "meditation raises Guardian dream chance");
+        near((float) DreamEncounterManager.lessonDreamChance(meditator),
+                (float) Math.min(1.0, lessonBefore + dev.agartha.vril.VrilBalance.DREAM_MEDITATION_BONUS),
+                "meditation raises lesson dream chance");
+        report.addProperty("meditation_increases_both_dream_chances", true);
+
+        // The operator's independent lesson switches allow a pathless player to enter and cast.
+        Sleeper debugLesson = fixture(server, fixtures);
+        DreamEncounterManager.setLessonChance(debugLesson, false);
+        DreamEncounterManager.setLessonConditions(debugLesson, false);
+        debugLesson.sleeping = true; debugLesson.sleepTimer = 1; tick(debugLesson);
+        String status = DreamEncounterManager.status(debugLesson);
+        check(status.contains("lesson_") && status.contains("debug=true"),
+                "lesson overrides offer a debug lesson without an active path");
+        debugLesson.sleeping = false; debugLesson.sleepTimer = 101; tick(debugLesson);
+        enter(debugLesson);
+        String lessonStage = DreamEncounterManager.runningStage(debugLesson);
+        var chosen = dev.agartha.boss.DreamLessons.of(lessonStage).orElseThrow();
+        var lessonSpell = List.of(glyph(chosen.forms().getFirst()), glyph(chosen.effects().getFirst()));
+        Spells.prepare(debugLesson, lessonSpell);
+        check(Spells.data(debugLesson).prepared().equals(lessonSpell), "pathless lesson spell can be prepared");
+        check(Spells.cast(debugLesson), "pathless lesson spell can be cast");
+        DreamEncounterManager.stopDebug(debugLesson);
+        DreamEncounterManager.clearDebug(debugLesson);
+        check(DreamEncounterManager.status(debugLesson).contains("; lesson conditions ON") && DreamEncounterManager.status(debugLesson).contains("Lesson chance ON ("),
+                "debug clear restores lesson switches");
+        report.addProperty("lesson_debug_overrides", true);
+
         // A Keeper at tier 1 is offered the Keeper's lesson on a guaranteed sleep.
         Sleeper keeper = fixture(server, fixtures);
         VrilData kv = Spells.data(keeper);
         kv.awaken(VrilPath.KEEPER); kv.setTier(VrilPath.KEEPER, 1);
+        DreamEncounterManager.progress(keeper).route = false;
+        DreamEncounterManager.setLessonChance(keeper, false);
+        keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
+        check(DreamEncounterManager.sessionId(keeper).equals(NONE), "lesson requires a hotbar focus");
+        keeper.sleeping = false; keeper.sleepTimer = 0; tick(keeper);
+        keeper.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
         kv.setSlot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0, marker); kv.prepare(marker);
         DreamEncounterManager.setChance(keeper, false);
         keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
         check(DreamEncounterManager.status(keeper).contains("lesson_keeper"), "an open lesson is dreamt before a trial");
+        keeper.sleeping = false; keeper.sleepTimer = 101; tick(keeper);
+        var firstOffer = DreamEncounterManager.sessionId(keeper);
+        keeper.getInventory().setItem(3, net.minecraft.world.item.ItemStack.EMPTY);
+        DreamEncounterManager.choose(keeper, firstOffer, 1);
+        check(!DreamEncounterManager.inDream(keeper), "removing the focus blocks entering a lesson");
+        DreamEncounterManager.stopDebug(keeper);
+        keeper.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        DreamEncounterManager.progress(keeper).lastSleep = Long.MIN_VALUE;
+        keeper.sleeping = false; keeper.sleepTimer = 0; tick(keeper);
+        keeper.sleeping = true; keeper.sleepTimer = 1; tick(keeper);
         keeper.sleeping = false; keeper.sleepTimer = 101; tick(keeper);
         float vril = kv.vril(), corruption = kv.corruption(); int attunement = kv.availableAttunement();
         enter(keeper);
@@ -440,7 +494,7 @@ public final class DreamSessionValidation {
         DreamEncounterManager.stopDebug(keeper);
         report.addProperty("lesson_keeper_teaches_light", true);
 
-        // The Wayfarer: Dash and Glide on saved spells 1 and 2, falls from the start floor reset, a fall
+        // The Wayfarer: Dash on saved spell 2 and Glide on spell 3, falls from the start floor reset, a fall
         // from the course fails and gives every slot and glyph back.
         Sleeper way = fixture(server, fixtures);
         VrilData wv = Spells.data(way);
@@ -450,23 +504,36 @@ public final class DreamSessionValidation {
         DreamEncounterManager.debugStart(way, "lesson_wayfarer");
         enter(way);
         o = DreamArena.origin(DreamEncounterManager.progress(way).slot);
-        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(List.of(self, glyph("dash"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).equals(List.of(self, glyph("glide"))),
-                "Dash and Glide are bound to saved spells 1 and 2");
-        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).equals(List.of(self, glyph("dash"))), "every focus kind gets the lesson's quick casts");
-        wv.prepare(List.of(self, glyph("glide")));
-        check(Spells.cast(way), "Glide casts in the Wayfarer lesson");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(List.of(self, glyph("glide"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).equals(List.of(self, glyph("dash"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2).equals(List.of(self, glyph("glide"))),
+                "Glide on spell 1 and 3; Dash on spell 2 and prepared");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).equals(List.of(self, glyph("glide"))) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 2).equals(List.of(self, glyph("glide"))), "every focus kind gets the lesson's quick casts");
+        way.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        check(Spells.quickCast(way, 2), "Quick Cast 3 casts Glide in the Wayfarer lesson");
         var glide = way.getEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
         check(glide != null && glide.isAmbient(), "the lesson's Glide is the kind that carries in a dream");
+        way.removeEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
+        check(Spells.quickCast(way, 0), "left click casts Glide in the Wayfarer lesson");
         way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + .5); tick(way);
         check(DreamEncounterManager.inDream(way) && way.getY() > o.getY(), "a fall from the start floor only puts you back");
         way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + 45); tick(way);
         check(!DreamEncounterManager.inDream(way), "a fall from the course ends the lesson");
         check(!wv.glyphs().contains(glyph("dash")) && !wv.glyphs().contains(glyph("glide")), "failing teaches nothing");
         check(wv.glyphs().contains(self), "a glyph known before the lesson is kept");
-        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(marker) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).isEmpty() && wv.prepared().equals(marker), "failing restores the spells");
-        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 1).isEmpty(), "every focus kind's spells are restored");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 0).equals(marker) && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 1).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.STAFF, 2).isEmpty() && wv.prepared().equals(marker), "failing restores the spells");
+        check(wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 0).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 1).isEmpty() && wv.slot(dev.agartha.item.VrilFocusItem.Kind.ROD, 2).isEmpty(), "every focus kind's spells are restored");
         ticks(way, 65);
         report.addProperty("lesson_wayfarer_binds_and_restores", true);
+
+        // The debug conditions override also lets a pathless player use Quick Cast 3.
+        Sleeper pathlessWayfarer = fixture(server, fixtures);
+        pathlessWayfarer.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(
+                dev.agartha.registry.AgarthaMagic.SPIRITWOOD_STAFF.get()));
+        DreamEncounterManager.debugStart(pathlessWayfarer, "lesson_wayfarer");
+        enter(pathlessWayfarer);
+        check(Spells.quickCast(pathlessWayfarer, 2), "Quick Cast 3 works in a pathless debug lesson");
+        DreamEncounterManager.stopDebug(pathlessWayfarer);
+        report.addProperty("lesson_wayfarer_pathless_quick_cast", true);
 
         // The Hollow Step lesson is walled off; the other labyrinths have a way out.
         for (String stage : new String[] {"lesson_hollow_step", "lesson_hollow", "lesson_seeker"}) {
