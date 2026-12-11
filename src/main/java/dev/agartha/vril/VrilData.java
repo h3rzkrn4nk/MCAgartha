@@ -54,7 +54,10 @@ public final class VrilData implements ValueIOSerializable {
     /** Max Vril the Seeker's discoveries have added (new biomes); kept for good, like attunement. */
     private float discoveryVril;
     private final Set<Identifier> glyphs = new LinkedHashSet<>();
+    /** The original global spell, retained as a fallback for staff profiles in older saves. */
     private final List<Identifier> prepared = new ArrayList<>();
+    /** Prepared spell for each focus kind and set of active Paths, keyed as the slot profiles. */
+    private final Map<String, List<Identifier>> preparedProfiles = new LinkedHashMap<>();
     /** Legacy/default saved spells, used to seed configurations in saves predating profiles. */
     private final List<List<Identifier>> slots = emptySlots();
     /** Saved quick-cast slots for each canonical set of active Paths. */
@@ -631,10 +634,11 @@ public final class VrilData implements ValueIOSerializable {
         return glyphs.add(glyph);
     }
 
-    /** Forgets one glyph (a lesson dream's borrowed glyphs); clears the prepared spell if it used it. */
+    /** Forgets one glyph (a lesson dream's borrowed glyphs); clears every prepared spell that used it. */
     public boolean forget(Identifier glyph) {
         if (!glyphs.remove(glyph)) return false;
         if (prepared.contains(glyph)) prepared.clear();
+        preparedProfiles.replaceAll((key, spell) -> spell.contains(glyph) ? List.of() : spell);
         return true;
     }
 
@@ -656,15 +660,33 @@ public final class VrilData implements ValueIOSerializable {
     public void forgetAll() {
         glyphs.clear();
         prepared.clear();
+        preparedProfiles.clear();
     }
 
+    /** The prepared spell a Spiritwood Staff right-clicks (saves predating profiles). */
     public List<Identifier> prepared() {
-        return Collections.unmodifiableList(prepared);
+        return prepared(dev.agartha.item.VrilFocusItem.Kind.STAFF);
+    }
+
+    /**
+     * The spell {@code focus} right-clicks. Each focus kind keeps its own, and within a kind each
+     * set of active Paths its own, like the saved slots; the Spiritwood Staff's fall back to the
+     * legacy spell from saves predating profiles.
+     */
+    public List<Identifier> prepared(dev.agartha.item.VrilFocusItem.Kind focus) {
+        String key = spellSlotProfileKey(focus);
+        if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) {
+            return preparedProfiles.getOrDefault(key, List.of());
+        }
+        return preparedProfiles.getOrDefault(key, Collections.unmodifiableList(prepared));
     }
 
     public void prepare(List<Identifier> spell) {
-        prepared.clear();
-        prepared.addAll(spell);
+        prepare(dev.agartha.item.VrilFocusItem.Kind.STAFF, spell);
+    }
+
+    public void prepare(dev.agartha.item.VrilFocusItem.Kind focus, List<Identifier> spell) {
+        preparedProfiles.put(spellSlotProfileKey(focus), List.copyOf(spell));
     }
 
     /** Game time the Effect {@code effect} is ready again; 0 if it never cooled down. */
@@ -791,6 +813,7 @@ public final class VrilData implements ValueIOSerializable {
         corruption = 0F;
         glyphs.clear();
         prepared.clear();
+        preparedProfiles.clear();
         cooldowns.clear();
         visitedNodes.clear();
         lastMeditationAttunement = Long.MIN_VALUE / 2;
@@ -1022,6 +1045,7 @@ public final class VrilData implements ValueIOSerializable {
         glyphs.forEach(glyphList::add);
         ValueOutput.TypedOutputList<Identifier> preparedList = output.list("prepared", Identifier.CODEC);
         prepared.forEach(preparedList::add);
+        output.store("prepared_profiles", PREPARED_PROFILES_CODEC, Map.copyOf(preparedProfiles));
         ValueOutput.TypedOutputList<Long> nodeList = output.list("visited_nodes", Codec.LONG);
         visitedNodes.forEach(nodeList::add);
         output.putLong("last_meditation_attunement", lastMeditationAttunement);
@@ -1082,8 +1106,12 @@ public final class VrilData implements ValueIOSerializable {
             Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, VrilBalance.MAX_MASTERY));
     private static final Codec<java.util.Map<Identifier, List<Mastery.Choice>>> MASTERY_CHOICES_CODEC =
             Codec.unboundedMap(Identifier.CODEC, Mastery.Choice.CODEC.listOf());
+    // Five focus kinds, each with a profile for zero, one or two of the four Paths.
+    private static final int MAX_SPELL_PROFILES = 55;
     private static final Codec<Map<String, List<List<Identifier>>>> SPELL_SLOT_PROFILES_CODEC =
             Codec.unboundedMap(Codec.STRING, Identifier.CODEC.listOf().listOf());
+    private static final Codec<Map<String, List<Identifier>>> PREPARED_PROFILES_CODEC =
+            Codec.unboundedMap(Codec.STRING, Identifier.CODEC.listOf());
 
     @Override
     public void deserialize(ValueInput input) {
@@ -1103,6 +1131,9 @@ public final class VrilData implements ValueIOSerializable {
         input.listOrEmpty("glyphs", Identifier.CODEC).stream().forEach(glyphs::add);
         prepared.clear();
         input.listOrEmpty("prepared", Identifier.CODEC).stream().forEach(prepared::add);
+        preparedProfiles.clear();
+        input.read("prepared_profiles", PREPARED_PROFILES_CODEC).ifPresent(profiles ->
+            profiles.forEach((key, spell) -> preparedProfiles.put(key, List.copyOf(spell))));
         cooldowns.clear();
         visitedNodes.clear();
         input.listOrEmpty("visited_nodes", Codec.LONG).stream().forEach(visitedNodes::add);
@@ -1196,6 +1227,12 @@ public final class VrilData implements ValueIOSerializable {
         d.glyphs.forEach(buf::writeIdentifier);
         buf.writeVarInt(d.prepared.size());
         d.prepared.forEach(buf::writeIdentifier);
+        buf.writeVarInt(d.preparedProfiles.size());
+        d.preparedProfiles.forEach((key, spell) -> {
+            buf.writeUtf(key, 128);
+            buf.writeVarInt(spell.size());
+            spell.forEach(buf::writeIdentifier);
+        });
         buf.writeVarInt(d.cooldowns.size());
         d.cooldowns.forEach((id, until) -> {
             buf.writeIdentifier(id);
@@ -1271,6 +1308,18 @@ public final class VrilData implements ValueIOSerializable {
         for (int i = 0; i < glyphCount; i++) d.glyphs.add(buf.readIdentifier());
         int preparedCount = buf.readVarInt();
         for (int i = 0; i < preparedCount; i++) d.prepared.add(buf.readIdentifier());
+        int preparedProfileCount = buf.readVarInt();
+        if (preparedProfileCount < 0 || preparedProfileCount > MAX_SPELL_PROFILES) {
+            throw new IllegalArgumentException("Invalid number of prepared-spell profiles: " + preparedProfileCount);
+        }
+        for (int i = 0; i < preparedProfileCount; i++) {
+            String key = buf.readUtf(128);
+            int size = buf.readVarInt();
+            if (size > SpellGrammar.MAX_LENGTH) throw new IllegalArgumentException("Prepared spell too long: " + size);
+            List<Identifier> spell = new ArrayList<>(size);
+            for (int j = 0; j < size; j++) spell.add(buf.readIdentifier());
+            d.preparedProfiles.put(key, List.copyOf(spell));
+        }
         int cooldownCount = buf.readVarInt();
         if (cooldownCount > 64) throw new IllegalArgumentException("Too many cooldowns: " + cooldownCount);
         for (int i = 0; i < cooldownCount; i++) d.cooldowns.put(buf.readIdentifier(), buf.readLong());
@@ -1287,7 +1336,9 @@ public final class VrilData implements ValueIOSerializable {
         int profileCount = buf.readVarInt();
         // Four focus kinds can each store six pairs, four single Paths and a pathless profile.
         // The pathless staff uses the legacy slots array, so up to 43 entries can be sent.
-        if (profileCount > 43) throw new IllegalArgumentException("Too many spell-slot profiles: " + profileCount);
+        if (profileCount < 0 || profileCount > MAX_SPELL_PROFILES) {
+            throw new IllegalArgumentException("Invalid number of spell-slot profiles: " + profileCount);
+        }
         for (int i = 0; i < profileCount; i++) {
             String key = buf.readUtf(128);
             List<List<Identifier>> profile = emptySlots();

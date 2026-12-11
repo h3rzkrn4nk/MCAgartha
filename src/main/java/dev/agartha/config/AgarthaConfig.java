@@ -22,6 +22,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.DoubleValue DREAM_VRIL_COST;
     public static final ModConfigSpec.IntValue DREAM_ATTUNEMENT_COST;
     public static final ModConfigSpec.DoubleValue DREAM_CORRUPTION_COST;
+    public static final ModConfigSpec.IntValue HOSTILE_MOB_CAP;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -95,6 +96,15 @@ public final class AgarthaConfig {
         DREAM_CORRUPTION_COST = serverBuilder.comment("Corruption fraction gained on trial failure, clamped to existing Vril rules.")
                 .defineInRange("failure_corruption", 0.02, 0.0, 1.0);
         serverBuilder.pop();
+        serverBuilder.translation("agartha.configuration.spawning").push("spawning");
+        HOSTILE_MOB_CAP = serverBuilder
+                .comment("Maximum number of hostile (monster-category) mobs present in the Agartha dimension.",
+                        "Ambient spawns (natural, chunk generation, spawners, structures) are refused at or above the cap.",
+                        "Commands, spawn eggs and dispensers are exempt, as are mobs that arrived by other means.",
+                        "70 matches vanilla's per-player monster cap. 0 disables the cap.")
+                .translation("agartha.configuration.hostile_mob_cap")
+                .defineInRange("hostile_mob_cap", 70, 0, 1000);
+        serverBuilder.pop();
         SERVER_SPEC = serverBuilder.build();
     }
 
@@ -150,5 +160,10 @@ public final class AgarthaConfig {
 
     public static boolean debugCrossingBlock() {
         return DEBUG_CROSSING_BLOCK.get();
+    }
+
+    /** The hostile mob cap for the Agartha dimension (0 disables it); 70 before the server config loads. */
+    public static int hostileMobCap() {
+        return SERVER_SPEC.isLoaded() ? HOSTILE_MOB_CAP.get() : 70;
     }
 }

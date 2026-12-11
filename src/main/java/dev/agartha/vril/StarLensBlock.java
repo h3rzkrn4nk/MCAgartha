@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * A Star Lens (Shrines.md): a Moonglass disc in a copper armillary, turned toward the Black Sun.
  * Woken by the Alignment, which needs open sky and the lens turned the one right way of four
- * ({@link #rightFacing}, fixed by its position). Crouch-using a dormant lens with an empty hand
+ * ({@link #rightFacing}, fixed by its position). Crouch-using a dormant lens with an empty main hand
  * turns it a quarter; it glints when it is right. Aligned, it throws a beam up, holds a Vril field
  * like a Wayshrine, and its rest is Study, which maps the shrines and structures around it.
  */

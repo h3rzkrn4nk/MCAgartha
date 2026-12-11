@@ -7,7 +7,8 @@ public final class AgarthaNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(
+        // Prepared spell profiles change the player attachment's wire format.
+        event.registrar("2").playToClient(
                 CrossingStartedPayload.TYPE,
                 CrossingStartedPayload.STREAM_CODEC
         ).playToServer(

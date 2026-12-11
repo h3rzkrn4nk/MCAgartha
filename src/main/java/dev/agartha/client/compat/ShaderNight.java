@@ -1,8 +1,6 @@
 package dev.agartha.client.compat;
 
 import dev.agartha.Agartha;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -10,20 +8,15 @@ import net.minecraft.world.level.LightLayer;
 
 /**
  * Night values for shader-pack uniforms in Agartha. Packs light and fog the night from
- * their own constants, so Agartha's near-black nights need the Darkness uniforms:
+ * their own constants, so Agartha's dark nights use the Darkness uniforms:
  * {@link #lightFactor()} dims lighting, {@link #fogFactor()} fades distant terrain to
- * black. Both scale with night (from the world's sky light) and with the camera's view
- * of the open sky, so caves and daytime are unchanged.
+ * black. Only lighting dimming depends on the camera's local light. The distant fog must
+ * still match the custom sky when the player stands under a tree or next to a torch.
  */
 public final class ShaderNight {
-    /** Near-black shader lighting at midnight: (1 - NIGHT_DIM)^2 = 0.0004. */
-    private static final float NIGHT_DIM = 0.98F;
-    /** Darkness fog (Complementary: exp(-(d * 0.075 * f)^4)) reaches ~95% black here, as a
-     *  fraction of the far terrain distance (Distant Horizons or vanilla render distance). */
-    private static final float BLACK_AT = 0.45F;
+    /** Near-black night lighting, retaining a faint contribution instead of zero. */
+    private static final float NIGHT_DIM = 0.75F;
     private static final Identifier AGARTHA = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha");
-    private static MethodHandle dhEnabled, dhDistance;
-    private static boolean resolved;
 
     private ShaderNight() {}
 
@@ -41,44 +34,36 @@ public final class ShaderNight {
     }
 
     public static float fogFactor() {
-        float night = nightUnderSky();
+        Minecraft minecraft = Minecraft.getInstance();
+        float night = night(minecraft);
         if (night <= 0.0F) return 0.0F;
-        // exp(-x^4) = 0.05 at x = 1.316; x = d * 0.075 * f.
-        return night * 1.316F / (0.075F * BLACK_AT * farDistance());
+        // Match the dark sky before the pack's bright horizon fog dominates the terrain.
+        // Scale to the normal view distance even when Distant Horizons extends the view.
+        float blackAt = Math.max(72F, minecraft.options.getEffectiveRenderDistance() * 16F * 0.30F);
+        // Complementary uses exp(-x^4), with x = distance * 0.075 * darknessFactor.
+        return night * 1.316F / (0.075F * blackAt);
+    }
+
+    /** Complementary's moon shafts otherwise add a pale band after terrain fog is applied. */
+    public static float volumetricDarkness() {
+        return night(Minecraft.getInstance());
     }
 
     private static float nightUnderSky() {
         Minecraft minecraft = Minecraft.getInstance();
+        float night = night(minecraft);
+        if (night <= 0.0F) return 0.0F;
+        var camera = minecraft.gameRenderer.getMainCamera();
+        var level = minecraft.level;
+        float block = level.getBrightness(LightLayer.BLOCK, camera.blockPosition()) / 15F;
+        return night * (1F - block) * level.getBrightness(LightLayer.SKY, camera.blockPosition()) / 15F;
+    }
+
+    private static float night(Minecraft minecraft) {
         var level = minecraft.level;
         if (level == null || !level.dimension().identifier().equals(AGARTHA)) return 0.0F;
         var camera = minecraft.gameRenderer.getMainCamera();
         float daylight = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, 1.0F);
-        float night = Math.clamp((1F - daylight) / 0.98F, 0F, 1F);
-        if (night <= 0.0F) return 0.0F;
-        float block = level.getBrightness(LightLayer.BLOCK, camera.blockPosition()) / 15F;
-        return night * (1F - block) * level.getBrightness(LightLayer.SKY, camera.blockPosition()) / 15.0F;
-    }
-
-    private static float farDistance() {
-        float vanilla = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0F;
-        if (!resolved) {
-            resolved = true;
-            try {
-                Class<?> dh = Class.forName("net.irisshaders.iris.compat.dh.DHCompat");
-                var lookup = MethodHandles.publicLookup();
-                dhEnabled = lookup.unreflect(dh.getMethod("hasRenderingEnabled"));
-                dhDistance = lookup.unreflect(dh.getMethod("getRenderDistance"));
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-                dhEnabled = dhDistance = null;
-            }
-        }
-        if (dhEnabled != null) {
-            try {
-                if ((boolean) dhEnabled.invoke()) return Math.max(vanilla, (int) dhDistance.invoke());
-            } catch (Throwable ignored) {
-                // DH not ready: use the vanilla distance.
-            }
-        }
-        return Math.max(64.0F, vanilla);
+        return Math.clamp((1F - daylight) / 0.98F, 0F, 1F);
     }
 }

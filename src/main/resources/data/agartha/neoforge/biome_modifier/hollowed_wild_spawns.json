@@ -1,0 +1,31 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#agartha:has_ores",
+      {
+        "type": "neoforge:not",
+        "value": "#minecraft:is_overworld"
+      },
+      {
+        "type": "neoforge:not",
+        "value": "#agartha:hollowbone_biomes"
+      },
+      {
+        "type": "neoforge:not",
+        "value": [
+          "agartha:understory"
+        ]
+      }
+    ]
+  },
+  "spawners": [
+    {
+      "type": "agartha:hollowed",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    }
+  ]
+}

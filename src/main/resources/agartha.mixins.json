@@ -28,6 +28,7 @@
     "client.IrisBiomeFogColorMixin",
     "client.IrisNightDarknessMixin",
     "client.IrisNightFogMixin",
+    "client.IrisNightVolumetricsMixin",
     "client.IrisOreMaterialsMixin",
     "client.IrisSkyCompositeMixin",
     "client.CustomSkyboxWithoutVanillaSkyMixin",

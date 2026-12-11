@@ -309,7 +309,7 @@ public final class Wayshrines {
             boolean ok = !data.waymarked() || data.travelled() >= x.travel();
             rows.add(row(data.waymarked()
                     ? Component.translatable("screen.agartha.wayshrine.check.travel",
-                            Math.min(Math.round(data.travelled()), Math.round(x.travel())), Math.round(x.travel()))
+                            Math.round(data.travelled()), Math.round(x.travel()))
                     : Component.translatable("screen.agartha.wayshrine.check.travel_first"), ok));
         }
         if (x.openSky()) {

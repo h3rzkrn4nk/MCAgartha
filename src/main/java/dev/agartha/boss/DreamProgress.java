@@ -27,7 +27,7 @@ public final class DreamProgress implements ValueIOSerializable {
     /** A lesson dream's loan ({@link DreamLessons}): glyphs lent for the dream, and the spells put aside. */
     public java.util.List<net.minecraft.resources.Identifier> lessonGranted = new java.util.ArrayList<>();
     public boolean lessonSaved;
-    public java.util.List<net.minecraft.resources.Identifier> lessonPrepared = new java.util.ArrayList<>();
+    public java.util.Map<String, java.util.List<net.minecraft.resources.Identifier>> lessonPrepared = new java.util.HashMap<>();
     /** Each focus kind's saved spells (by kind name), put aside for the lesson. */
     public java.util.Map<String, java.util.List<java.util.List<net.minecraft.resources.Identifier>>> lessonSlots = new java.util.HashMap<>();
 
@@ -55,7 +55,8 @@ public final class DreamProgress implements ValueIOSerializable {
         o.store("suspended_effects", net.minecraft.world.effect.MobEffectInstance.CODEC.listOf(), suspendedEffects);
         o.store("lesson_granted", net.minecraft.resources.Identifier.CODEC.listOf(), lessonGranted);
         o.putBoolean("lesson_saved", lessonSaved);
-        o.store("lesson_prepared", net.minecraft.resources.Identifier.CODEC.listOf(), lessonPrepared);
+        o.store("lesson_prepared", com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+                net.minecraft.resources.Identifier.CODEC.listOf()), lessonPrepared);
         o.store("lesson_focus_slots", com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
                 net.minecraft.resources.Identifier.CODEC.listOf().listOf()), lessonSlots);
     }
@@ -79,8 +80,15 @@ public final class DreamProgress implements ValueIOSerializable {
         lessonGranted=new java.util.ArrayList<>(i.read("lesson_granted",
                 net.minecraft.resources.Identifier.CODEC.listOf()).orElse(java.util.List.of()));
         lessonSaved=i.getBooleanOr("lesson_saved", false);
-        lessonPrepared=new java.util.ArrayList<>(i.read("lesson_prepared",
-                net.minecraft.resources.Identifier.CODEC.listOf()).orElse(java.util.List.of()));
+        lessonPrepared=new java.util.HashMap<>(i.read("lesson_prepared", com.mojang.serialization.Codec.unboundedMap(
+                com.mojang.serialization.Codec.STRING, net.minecraft.resources.Identifier.CODEC.listOf()))
+                .orElse(java.util.Map.of()));
+        // Older saves stored the put-aside prepared spell as a plain list (the staff's).
+        if (lessonPrepared.isEmpty() && lessonSaved) {
+            i.read("lesson_prepared", net.minecraft.resources.Identifier.CODEC.listOf())
+                .ifPresent(list -> lessonPrepared.put(dev.agartha.item.VrilFocusItem.Kind.STAFF.name(),
+                    new java.util.ArrayList<>(list)));
+        }
         lessonSlots=new java.util.HashMap<>(i.read("lesson_focus_slots", com.mojang.serialization.Codec.unboundedMap(
                 com.mojang.serialization.Codec.STRING, net.minecraft.resources.Identifier.CODEC.listOf().listOf()))
                 .orElse(java.util.Map.of()));

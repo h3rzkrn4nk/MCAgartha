@@ -157,8 +157,8 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new PanicGoal(this, 1.6));
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 10.0F, 1.2, 1.6,
+        goalSelector.addGoal(1, new PanicGoal(this, 1.3));
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 10.0F, 1.2, 1.3,
                 entity -> entity instanceof Player player && !trusts(player)
                         && (player.isSprinting() || isHostileTo(player))));
         goalSelector.addGoal(3, new LeadGoal());

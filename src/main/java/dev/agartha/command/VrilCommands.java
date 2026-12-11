@@ -194,7 +194,9 @@ final class VrilCommands {
                 d.tier(VrilPath.KEEPER), d.tier(VrilPath.HOLLOW), d.tier(VrilPath.WAYFARER),
                 Math.round(d.corruption() * 100F) + "%", d.stage(),
                 d.glyphs().size(), d.visitedNodeCount(), d.kindlings(), d.kindledShrineCount(),
-                d.prepared().isEmpty() ? Component.literal("-") : Spells.spellName(d.prepared())), false);
+                d.prepared(dev.agartha.item.VrilFocusItem.slotKind(player)).isEmpty()
+                        ? Component.literal("-")
+                        : Spells.spellName(d.prepared(dev.agartha.item.VrilFocusItem.slotKind(player)))), false);
         return 1;
     }
 

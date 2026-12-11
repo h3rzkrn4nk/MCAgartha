@@ -95,10 +95,11 @@ public final class Spells {
 
     // ---- Preparing ----
 
-    /** Stores a drawn spell as the player's prepared spell, after validating it. */
+    /** Stores a drawn spell as the prepared spell of the held focus (a Spiritwood Staff's when none
+     *  is held), after validating it. */
     public static void prepare(ServerPlayer player, List<Identifier> ids) {
         if (!valid(player, ids)) return;
-        data(player).prepare(ids);
+        data(player).prepare(VrilFocusItem.slotKind(player), ids);
         sync(player);
         player.sendOverlayMessage(Component.translatable("message.agartha.spell.prepared", spellName(ids)));
     }
@@ -190,20 +191,23 @@ public final class Spells {
 
     // ---- Casting ----
 
-    /** Casts the player's prepared spell with a focus. Returns whether a spell went off. */
+    /** Casts the prepared spell of a Spiritwood Staff (saves predating per-focus prepared spells).
+     *  Returns whether a spell went off. */
     public static boolean cast(ServerPlayer player) {
         return cast(player, VrilFocusItem.Kind.STAFF);
     }
 
-    /** Casts the player's prepared spell with a focus of {@code focus}. */
+    /** Casts the prepared spell of {@code focus} (each focus kind and set of active Paths keeps its
+     *  own), after validating it. */
     public static boolean cast(ServerPlayer player, VrilFocusItem.Kind focus) {
         VrilData data = data(player);
-        if (data.prepared().isEmpty()) {
+        List<Identifier> prepared = data.prepared(focus);
+        if (prepared.isEmpty()) {
             player.sendOverlayMessage(Component.translatable(data.awakened(VrilPath.NONE)
                     ? "message.agartha.spell.none_prepared" : "message.agartha.spell.unawakened"));
             return false;
         }
-        return cast(player, data.prepared(), focus);
+        return cast(player, prepared, focus);
     }
 
     /** The Vril Gauntlet: casts loadout spell {@code slot} (0-based) with the Gauntlet equipped in

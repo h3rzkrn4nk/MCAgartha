@@ -150,7 +150,7 @@ final class VrilHud {
         }
         if (holdingFocus) lastHeldFocus = heldFocus;
         long gameTime = minecraft.level.getGameTime();
-        var preparedIds = data.prepared();
+        var preparedIds = data.prepared(VrilFocusItem.slotKind(player));
         boolean preparedCooling = preparedIds.size() >= 2
                 && data.cooldownUntil(preparedIds.get(1)) > gameTime;
         List<Glyph> prepared = holdingFocus || preparedCooling ? resolveSpell(preparedIds, registry.get()) : List.of();

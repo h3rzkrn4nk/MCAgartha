@@ -104,9 +104,10 @@ public final class DreamLessons {
         VrilData data = Spells.data(p);
         DreamProgress d = DreamEncounterManager.progress(p);
         if (!d.lessonSaved) {
-            d.lessonPrepared = new ArrayList<>(data.prepared());
+            d.lessonPrepared = new java.util.HashMap<>();
             d.lessonSlots = new java.util.HashMap<>();
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+                d.lessonPrepared.put(focus.name(), new ArrayList<>(data.prepared(focus)));
                 List<List<Identifier>> slots = new ArrayList<>();
                 for (int i = 0; i < VrilData.SPELL_SLOTS; i++) slots.add(List.copyOf(data.slot(focus, i)));
                 d.lessonSlots.put(focus.name(), slots);
@@ -115,23 +116,34 @@ public final class DreamLessons {
         }
         for (String glyph : lesson.effects()) lend(data, d, glyph);
         for (String glyph : lesson.forms()) lend(data, d, glyph);
+        // The right-click prepared spell is also bound to a quick-cast slot (quick-cast 2) so it
+        // is easy to re-cast without reaching for
+        // the mouse. Whichever focus is held; a focus anywhere in the hotbar is enough.
+        List<Identifier> preparedSpell;
         if (lesson == WAYFARER) {
             // Glide is on left click and quick-cast 3; Dash is prepared and on quick-cast 2.
+            preparedSpell = List.of(id("self"), id("dash"));
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
                 data.setSlot(focus, 0, List.of(id("self"), id("glide")));
-                data.setSlot(focus, 1, List.of(id("self"), id("dash")));
+                data.setSlot(focus, 1, preparedSpell);
                 data.setSlot(focus, 2, List.of(id("self"), id("glide")));
             }
-            data.prepare(List.of(id("self"), id("dash")));
-        } else {
-            data.prepare(List.of(id(lesson.forms().getFirst()), id(lesson.effects().getLast())));
-            if (lesson == HOLLOW_STEP) {
-                for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
-                    data.setSlot(focus, 0, List.of(id("self"), id("shadowsight")));
-                    data.setSlot(focus, 1, List.of(id("self"), id("hollow_step")));
-                    data.setSlot(focus, 2, List.of(id("self"), id("shadowsight")));
-                }
+        } else if (lesson == HOLLOW_STEP) {
+            preparedSpell = List.of(id("self"), id("hollow_step"));
+            for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+                data.setSlot(focus, 0, List.of(id("self"), id("shadowsight")));
+                data.setSlot(focus, 1, preparedSpell);
+                data.setSlot(focus, 2, List.of(id("self"), id("shadowsight")));
             }
+        } else {
+            preparedSpell = List.of(id(lesson.forms().getFirst()), id(lesson.effects().getLast()));
+            for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+                data.setSlot(focus, 1, preparedSpell);
+            }
+        }
+        // Each focus the player holds right-clicks the lesson spell, like its quick-cast slot 2.
+        for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+            data.prepare(focus, preparedSpell);
         }
         Spells.sync(p);
     }
@@ -167,11 +179,12 @@ public final class DreamLessons {
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
                 List<List<Identifier>> slots = d.lessonSlots.getOrDefault(focus.name(), List.of());
                 for (int i = 0; i < Math.min(VrilData.SPELL_SLOTS, slots.size()); i++) data.setSlot(focus, i, slots.get(i));
+                List<Identifier> prepared = d.lessonPrepared.getOrDefault(focus.name(), List.of());
+                data.prepare(focus, prepared.stream().filter(data.glyphs()::contains).count() == prepared.size()
+                        ? prepared : List.of());
             }
-            data.prepare(d.lessonPrepared.stream().filter(data.glyphs()::contains).count() == d.lessonPrepared.size()
-                    ? d.lessonPrepared : List.of());
             d.lessonSaved = false;
-            d.lessonPrepared = new ArrayList<>();
+            d.lessonPrepared = new java.util.HashMap<>();
             d.lessonSlots = new java.util.HashMap<>();
         }
         Spells.sync(p);

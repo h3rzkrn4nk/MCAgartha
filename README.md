@@ -12,7 +12,7 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-The current snapshot is **2.0.7.4-beta-s** for Minecraft 26.1.2 and 1.21.1. 
+The current snapshot is **2.0.7.5-beta-s** for Minecraft 26.1.2 and 1.21.1. [Release notes for Minecraft 26.1.2](docs/releases/Release%20Notes%202.0.7.5-beta-s.md).
 
 ## Current State
 

@@ -380,7 +380,7 @@ public final class VrilBalance {
     /** A Star Lens's Study maps shrines and structures this far around it. */
     public static final int STUDY_RADIUS = 256;
     /** Blocks of road in Agartha each Waymarking uses up (the first needs none); extra road is banked, up to 1,000,000 blocks. */
-    public static final float WAYMARKING_TRAVEL = 1000F;
+    public static final float WAYMARKING_TRAVEL = 1_500F;
     /** Waking a shrine at Revered standing gives this much attunement instead of the ritual's own. */
     public static final int REVERED_WAKING_ATTUNEMENT = 12;
     /** A lesson's price at Distrusted standing (10 otherwise). */

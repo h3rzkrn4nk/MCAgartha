@@ -458,13 +458,14 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
         return AgarthaDayCycle.nightProgress(timeOfDay);
     }
 
-    /** Shader sun angle in Iris degrees (90 noon, 180 sunset, 270 midnight, 0/360 sunrise).
-     *  It follows the world's own sky light (the timeline dims it over ticks 10000-19000
-     *  and restores it by 24000), so shader lighting matches block light levels: the sun
-     *  sets while the light falls and rises while it returns. Always increasing. */
-    public static float shaderSunAngle(long timeOfDay, float skyLight) {
-        float night = 1.0F - Math.clamp(skyLight, 0.0F, 1.0F);
-        return timeOfDay >= 19_000L ? (450.0F - 180.0F * night) % 360.0F : 90.0F + 180.0F * night;
+    /** Clock-based shader orbit in Iris degrees: 90 noon, 270 midnight.
+     * Keep lighting vectors and the shader's shadow projection consistent. */
+    public static float shaderSunAngle(long timeOfDay) {
+        // Vanilla's eased celestial orbit, also reconstructed by Complementary from worldTime.
+        double phase = Math.floorMod(timeOfDay, 24_000L) / 24_000.0 - 0.25;
+        phase -= Math.floor(phase);
+        double eased = phase + (0.5 - Math.cos(phase * Math.PI) * 0.5 - phase) / 3.0;
+        return (float) ((eased * 360.0 + 90.0) % 360.0);
     }
 
     private GpuBufferSlice domeTransform(

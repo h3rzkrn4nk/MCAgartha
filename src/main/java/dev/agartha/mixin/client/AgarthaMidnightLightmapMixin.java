@@ -21,12 +21,13 @@ public abstract class AgarthaMidnightLightmapMixin {
         long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
         float darkness = Math.clamp((time - 16000F) / 2000F, 0F, 1F)
                 * Math.clamp((24000F - time) / 3000F, 0F, 1F);
-        state.skyFactor *= 1F - darkness;
-        state.brightness *= 1F - darkness;
-        // Keep explicit vision effects, including Shadowsight, while removing ambient light.
+        // Keep only a faint ambient contribution at midnight instead of absolute black.
+        float retained = 1F - 0.83F * darkness;
+        state.brightness *= retained;
+        // Keep explicit vision effects, including Shadowsight, while dimming ambient light.
         var player = Minecraft.getInstance().player;
         boolean sight = player != null && player.hasEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
-        if (!sight) state.ambientColor = new Vector3f(state.ambientColor).mul(1F - darkness)
+        if (!sight) state.ambientColor = new Vector3f(state.ambientColor).mul(retained)
                 .max(new Vector3f(0.000001F));
         }
         boolean lesson = dev.agartha.client.dream.DreamClient.hollowLessonWorld();

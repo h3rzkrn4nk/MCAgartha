@@ -103,7 +103,7 @@ class FactionShrineDataTest {
         Map<String, JsonObject> r = rituals();
         assertEquals(12, r.size(), "Kindling, the three wakings (Feeding twice), and the seven rituals");
         assertEquals(4, r.get("feeding").get("candles_unlit").getAsInt());
-        assertEquals(1000, r.get("waymarking").get("travel").getAsInt());
+        assertEquals(1500, r.get("waymarking").get("travel").getAsInt());
         assertTrue(r.get("alignment").get("aligned").getAsBoolean());
         assertEquals("keeper", r.get("rekindling").getAsJsonObject("requires").get("path").getAsString());
         assertEquals(5, r.get("rekindling").getAsJsonObject("requires").get("tier").getAsInt());

@@ -173,11 +173,19 @@
         },
         {
           "ticks": 16000,
-          "value": 0.05
+          "value": 0.06
         },
         {
-          "ticks": 19000,
-          "value": 0.005
+          "ticks": 18000,
+          "value": 0.063
+        },
+        {
+          "ticks": 21000,
+          "value": 0.122
+        },
+        {
+          "ticks": 23000,
+          "value": 0.2
         }
       ],
       "modifier": "multiply"

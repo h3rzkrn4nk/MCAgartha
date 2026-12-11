@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -51,12 +52,15 @@ public final class VrilEvents {
         if (player instanceof ServerPlayer serverPlayer) Spells.sync(serverPlayer);
     }
 
-    /** Crouch-using a lit Wayshrine meditates even with an item in hand: vanilla skips a block's
-     *  use when a sneaking player holds something, so the shrine asks to be used anyway. */
+    /** Vanilla skips block use when crouching with an item in either hand. Allow shrine rest
+     *  and rotation of a dormant Star Lens with an empty main hand. */
     private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT)) {
+        if (!(state.getBlock() instanceof WayshrineBlock)) return;
+        boolean turnLens = state.getBlock() instanceof StarLensBlock
+                && event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty();
+        if (state.getValue(WayshrineBlock.LIT) || turnLens) {
             event.setUseBlock(net.minecraft.util.TriState.TRUE);
         }
     }

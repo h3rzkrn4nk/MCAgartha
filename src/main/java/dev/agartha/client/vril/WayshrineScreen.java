@@ -421,7 +421,7 @@ public final class WayshrineScreen extends Screen {
             // The Vril Gauntlet's three spells: one entry opens a menu of its slots.
             if (minecraft.player != null && dev.agartha.item.VrilGauntletItem.owned(minecraft.player)) {
                 list.add(new Choice(Component.translatable("screen.agartha.wayshrine.gauntlet.open"),
-                        !data().prepared().isEmpty(), () -> gauntletMenu = true));
+                        !data().prepared(focus()).isEmpty(), () -> gauntletMenu = true));
             }
         }
         if (status.lit() && tab == TAB_GLYPH) {
@@ -501,7 +501,7 @@ public final class WayshrineScreen extends Screen {
     /** The Gauntlet menu: the prepared spell goes into one of its three slots (one Modifier, no Beam
      *  or Rune; the server says if it doesn't fit), or back out. */
     private void gauntletChoices(List<Choice> list, VrilData data) {
-        if (minecraft.player == null || !dev.agartha.item.VrilGauntletItem.owned(minecraft.player) || data.prepared().isEmpty()) {
+        if (minecraft.player == null || !dev.agartha.item.VrilGauntletItem.owned(minecraft.player) || data.prepared(focus()).isEmpty()) {
             gauntletMenu = false;
             return;
         }
@@ -1519,7 +1519,7 @@ public final class WayshrineScreen extends Screen {
     }
 
     private int slots(GuiGraphicsExtractor graphics, int left, int y, int inner, boolean draw, VrilData data) {
-        if (data.prepared().size() < 2) {
+        if (data.prepared(focus()).size() < 2) {
             y = paragraph(graphics, Component.translatable("screen.agartha.wayshrine.slots.none_bound"), left, y, inner,
                     BAD, draw);
         }
@@ -1530,7 +1530,7 @@ public final class WayshrineScreen extends Screen {
         if (draw) slotsTop = y;
         Optional<Registry<Glyph>> registry = minecraft.level == null ? Optional.empty()
                 : minecraft.level.registryAccess().lookup(VrilRegistries.GLYPH);
-        boolean canSave = data.prepared().size() >= 2;
+        boolean canSave = data.prepared(focus()).size() >= 2;
         for (int i = 0; i < VrilData.SPELL_SLOTS; i++) {
             List<net.minecraft.util.FormattedCharSequence> nameLines = slotNameLines(data.slot(focus(), i), inner);
             int rowHeight = Math.max(SLOT_ROW, nameLines.size() * 9 + 7);
@@ -1583,7 +1583,7 @@ public final class WayshrineScreen extends Screen {
 
     /** Saves the bound spell to {@code slot}. */
     private void saveSlot(int slot) {
-        List<Identifier> bound = data().prepared();
+        List<Identifier> bound = data().prepared(focus());
         if (bound.size() < 2) return;
         click();
         ClientPacketDistributor.sendToServer(new SaveSpellPayload(slot, List.copyOf(bound)));
@@ -1612,9 +1612,9 @@ public final class WayshrineScreen extends Screen {
                 lines.add(Component.translatable(Spells.glyphKey(id) + ".desc").withStyle(ChatFormatting.GRAY));
             }
         }
-        if (data.prepared().size() >= 2) {
+        if (data.prepared(focus()).size() >= 2) {
             lines.add(Component.translatable(saved.isEmpty() ? "screen.agartha.wayshrine.slot.save"
-                    : "screen.agartha.wayshrine.slot.replace", key, Spells.spellName(data.prepared()))
+                    : "screen.agartha.wayshrine.slot.replace", key, Spells.spellName(data.prepared(focus())))
                     .withStyle(ChatFormatting.GRAY));
         } else {
             lines.add(Component.translatable("screen.agartha.wayshrine.slots.none_bound").withStyle(ChatFormatting.GRAY));

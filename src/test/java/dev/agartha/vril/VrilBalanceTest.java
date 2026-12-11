@@ -363,6 +363,72 @@ class VrilBalanceTest {
         assertEquals(staffSpell, saved.slot(STAFF, 0));
     }
 
+    @Test void eachFocusKindKeepsItsOwnPreparedSpell() {
+        var STAFF = dev.agartha.item.VrilFocusItem.Kind.STAFF;
+        var ROD = dev.agartha.item.VrilFocusItem.Kind.ROD;
+        var BONE = dev.agartha.item.VrilFocusItem.Kind.BONE;
+        VrilData data = new VrilData();
+        Identifier self = Identifier.fromNamespaceAndPath("agartha", "self");
+        Identifier heal = Identifier.fromNamespaceAndPath("agartha", "heal");
+        Identifier dash = Identifier.fromNamespaceAndPath("agartha", "dash");
+        data.learn(self); data.learn(heal); data.learn(dash);
+        List<Identifier> staffSpell = List.of(self, heal);
+        List<Identifier> rodSpell = List.of(self, dash);
+        data.prepare(STAFF, staffSpell);
+        assertEquals(staffSpell, data.prepared(), "the staff's prepared spell is the no-focus one");
+        assertEquals(List.of(), data.prepared(ROD), "another kind starts empty, not with the staff's spell");
+        data.prepare(ROD, rodSpell);
+        assertEquals(staffSpell, data.prepared(STAFF));
+        assertEquals(rodSpell, data.prepared(ROD));
+        assertEquals(List.of(), data.prepared(BONE));
+        data.awaken(VrilPath.WAYFARER);
+        assertEquals(List.of(), data.prepared(ROD), "within a kind, each Path set still has its own spell");
+        assertEquals(List.of(), data.prepared(STAFF), "preparing with no active Paths leaves other staff profiles empty");
+        data.quiet(VrilPath.WAYFARER);
+        assertEquals(rodSpell, data.prepared(ROD));
+        data.forget(heal);
+        assertEquals(List.of(), data.prepared(STAFF), "forgetting a glyph clears the prepared spells that used it");
+        assertEquals(rodSpell, data.prepared(ROD), "spells without the forgotten glyph keep");
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        VrilData.STREAM_CODEC.encode(buf, data);
+        VrilData synced = VrilData.STREAM_CODEC.decode(buf);
+        assertEquals(List.of(), synced.prepared(STAFF));
+        assertEquals(rodSpell, synced.prepared(ROD));
+
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        data.serialize(output);
+        VrilData saved = new VrilData();
+        saved.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        assertEquals(List.of(), saved.prepared(STAFF));
+        assertEquals(rodSpell, saved.prepared(ROD));
+    }
+
+    @Test void legacyPreparedSpellRemainsAStaffFallback() {
+        var staff = dev.agartha.item.VrilFocusItem.Kind.STAFF;
+        var rod = dev.agartha.item.VrilFocusItem.Kind.ROD;
+        var legacy = List.of(Identifier.fromNamespaceAndPath("agartha", "self"),
+                Identifier.fromNamespaceAndPath("agartha", "light"));
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(
+                net.minecraft.util.ProblemReporter.DISCARDING);
+        var legacyList = output.list("prepared", Identifier.CODEC);
+        legacy.forEach(legacyList::add);
+        var data = new VrilData();
+        data.deserialize(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+
+        data.awaken(VrilPath.KEEPER);
+        assertEquals(legacy, data.prepared(staff));
+        assertEquals(List.of(), data.prepared(rod));
+        data.prepare(staff, List.of());
+        data.quiet(VrilPath.KEEPER);
+        assertEquals(legacy, data.prepared(staff));
+        data.reopen(VrilPath.KEEPER);
+        assertEquals(List.of(), data.prepared(staff));
+    }
+
     @Test void eachPurchasedPathTierAwardsInsight() {
         VrilData data = new VrilData();
         data.setTier(VrilPath.KEEPER, 4);
