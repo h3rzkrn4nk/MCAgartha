@@ -83,7 +83,8 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             player.displayClientMessage(Component.translatable("message.agartha.spell.save_needs_shrine"), true);
             return;
         }
-        var spell = data.prepared();
+        // The held focus's prepared spell (a Spiritwood Staff's when none), as the shrine showed it.
+        var spell = data.prepared(dev.agartha.item.VrilFocusItem.slotKind(player));
         if (spell.size() > 2 + VrilBalance.GAUNTLET_SLOTS) {
             player.displayClientMessage(Component.translatable("message.agartha.spell.focus_slots", VrilBalance.GAUNTLET_SLOTS), true);
             return;

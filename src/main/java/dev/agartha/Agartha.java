@@ -13,16 +13,21 @@ import dev.agartha.world.WorldgenProfiler;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -74,6 +79,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
+        NeoForge.EVENT_BUS.addListener(Agartha::onGeneratedMonsterJoin);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Agartha::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
@@ -112,18 +118,64 @@ public class Agartha {
         level.getServer().overworld().setDayTime(event.getNewTime());
     }
 
+    private static final String PENDING_MONSTER_CAP = "agartha:pending_monster_cap";
+
     private static void onMonsterSpawn(FinalizeSpawnEvent event) {
-        EntityType<?> type = event.getEntity().getType();
-        if (type.getCategory() != MobCategory.MONSTER
-                || !event.getLevel().getLevel().dimension().equals(AGARTHA_LEVEL)
-                || !EntityType.getKey(type).getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
+        if (event.getEntity().getType().getCategory() != MobCategory.MONSTER
+                || !event.getLevel().getLevel().dimension().equals(AGARTHA_LEVEL)) {
             return;
         }
 
-        switch (event.getSpawnType()) {
-            case COMMAND, SPAWN_EGG, DISPENSER -> { }
-            default -> event.setSpawnCancelled(true);
+        MobSpawnType reason = event.getSpawnType();
+        boolean vanilla = EntityType.getKey(event.getEntity().getType()).getNamespace()
+                .equals(ResourceLocation.DEFAULT_NAMESPACE);
+
+        // Player-directed spawns are admitted regardless of the current monster count.
+        if (reason == MobSpawnType.COMMAND || reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.DISPENSER) {
+            return;
         }
+
+        if (vanilla) {
+            // Vanilla monsters do not belong in Agartha.
+            event.setSpawnCancelled(true);
+            return;
+        }
+
+        if (!isAmbientSpawn(reason)) return;
+
+        if (event.getLevel() instanceof ServerLevel level) {
+            if (monsterCapReached(level)) event.setSpawnCancelled(true);
+        } else {
+            // Worldgen workers cannot inspect the server's live entity index. Check the cap
+            // when the generated entity enters the live level, including after a chunk save.
+            event.getEntity().getPersistentData().putBoolean(PENDING_MONSTER_CAP, true);
+        }
+    }
+
+    private static void onGeneratedMonsterJoin(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !level.dimension().equals(AGARTHA_LEVEL)
+                || !event.getEntity().getPersistentData().contains(PENDING_MONSTER_CAP)) {
+            return;
+        }
+        event.getEntity().getPersistentData().remove(PENDING_MONSTER_CAP);
+        if (monsterCapReached(level)) event.setCanceled(true);
+    }
+
+    private static boolean isAmbientSpawn(MobSpawnType reason) {
+        return switch (reason) {
+            case NATURAL, CHUNK_GENERATION, SPAWNER, STRUCTURE, TRIAL_SPAWNER, PATROL -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean monsterCapReached(ServerLevel level) {
+        int cap = AgarthaConfig.hostileMobCap();
+        if (cap == 0) return false;
+        java.util.List<Mob> monsters = new java.util.ArrayList<>();
+        level.getEntities(EntityTypeTest.forClass(Mob.class),
+                mob -> mob.getType().getCategory() == MobCategory.MONSTER, monsters, cap);
+        return monsters.size() >= cap;
     }
 
     private static void onGiantFernUse(PlayerInteractEvent.RightClickBlock event) {

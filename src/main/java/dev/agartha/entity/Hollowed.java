@@ -6,18 +6,29 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilBalance;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilEvents;
+import dev.agartha.vril.VrilField;
+import dev.agartha.world.Leylines;
 import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -31,14 +42,16 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import javax.annotation.Nullable;
 
 /**
  * The Hollowed (design §10): Vael emptied by the Hollowing. Hostile and drawn to Vril: one senses a
  * player carrying Vril from {@link #SCENT_RANGE} blocks, further than it can see, and walks toward
  * them. Each hit leaves {@link #HIT_CORRUPTION} corruption. Drops Hollowbone. Spawns in the dark
- * of the Hollow biomes ({@code #agartha:hollowbone_biomes}: the Understory and the darkest woods
- * and swamps).
+ * of the Hollow biomes ({@code #agartha:hollowbone_biomes} and the Understory), and rarely
+ * elsewhere in Agartha, never near a leyline ({@link #checkSpawnRules}).
  */
 public final class Hollowed extends Monster implements GeoEntity {
     /** How far a Hollowed senses a player's Vril, and the least Vril it notices. */
@@ -46,6 +59,33 @@ public final class Hollowed extends Monster implements GeoEntity {
     public static final float SCENT_MIN_VRIL = 10F;
     /** Corruption one hit leaves on a player (stage one is 25%). */
     public static final float HIT_CORRUPTION = 0.01F;
+    /** The leyline strength up to which a Hollowed may spawn away from the Hollow biomes. */
+    public static final double WILD_MAX_FIELD = 0.15;
+    private static final int WILD_SPAWN_CHANCE = 20;
+    /** The biomes a Hollowed calls home, where it spawns as before. */
+    private static final TagKey<Biome> HOLLOW_BIOMES = TagKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "hollowbone_biomes"));
+    private static final ResourceKey<Biome> UNDERSTORY = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "understory"));
+
+    /**
+     * The usual monster rules in the Hollow biomes (the Understory and the darkest woods and
+     * swamps). Away from them, a Hollowed wanders in only in Agartha and only where the leyline
+     * field is weak, so it haunts the far country, not the lines. Spawns that are not the world's
+     * own (eggs, spawners) keep the plain monster rules.
+     */
+    public static boolean checkSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level,
+            MobSpawnType reason, BlockPos pos, RandomSource random) {
+        if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) return false;
+        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) return true;
+        ServerLevel server = level.getLevel();
+        Holder<Biome> biome = level.getBiome(pos);
+        if (biome.is(HOLLOW_BIOMES) || biome.is(UNDERSTORY)) return true;
+        if (!server.dimension().equals(VrilField.AGARTHA)) return false;
+        // Many Agartha biomes have no other monster in the spawn table to outweigh this entry.
+        return random.nextInt(WILD_SPAWN_CHANCE) == 0
+                && Leylines.forSeed(server.getSeed()).strength(pos.getX() + 0.5, pos.getZ() + 0.5) <= WILD_MAX_FIELD;
+    }
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");

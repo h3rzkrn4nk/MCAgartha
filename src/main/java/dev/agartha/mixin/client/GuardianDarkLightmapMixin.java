@@ -39,10 +39,14 @@ public abstract class GuardianDarkLightmapMixin {
             if (mc.level != null && mc.level.dimension().location().equals(
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "agartha"))
                     && mc.player != null && !mc.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)) {
-                float darkness = dev.agartha.world.AgarthaTimeline.nightDarkness(mc.level.getDayTime());
+                long ticks = mc.level.getDayTime();
+                float darkness = dev.agartha.world.AgarthaTimeline.nightDarkness(ticks);
+                long time = Math.floorMod(ticks, 24_000L);
+                float midnight = Math.clamp(1F - Math.abs(time - 18_000L) / 3_000F, 0F, 1F);
                 float block = x / 15F;
                 block = block / (4F - 3F * block);
-                float retained = 1F - darkness * (1F - block);
+                // Keep a faint ambient contribution at midnight; block light keeps its full strength.
+                float retained = 1F - (0.83F + 0.065F * midnight) * darkness * (1F - block);
                 int r = Math.round((color & 255) * retained);
                 int g = Math.round(((color >>> 8) & 255) * retained);
                 int b = Math.round(((color >>> 16) & 255) * retained);

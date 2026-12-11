@@ -98,9 +98,12 @@ public class WayshrineBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level,
             BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
-        if (state.getValue(LIT) && !player.isShiftKeyDown() && stack.is(dev.agartha.registry.AgarthaMagic.VRIL_FOCUS)
-                && preparesGate(Spells.data(player).prepared())) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (state.getValue(LIT) && !player.isShiftKeyDown() && stack.is(dev.agartha.registry.AgarthaMagic.VRIL_FOCUS)) {
+            var kind = dev.agartha.item.VrilFocusItem.kindOf(stack);
+            if (kind != null && kind != dev.agartha.item.VrilFocusItem.Kind.GAUNTLET
+                    && preparesGate(Spells.data(player).prepared(kind))) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

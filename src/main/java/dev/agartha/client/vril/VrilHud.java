@@ -142,7 +142,8 @@ final class VrilHud {
         leftSpellEdge = preparedX;
         if (registry.isEmpty()) return;
         boolean holdingFocus = VrilFocusItem.held(player) != null;
-        var preparedIds = data.prepared();
+        // The right-click spell of the held focus (a Spiritwood Staff's when none).
+        var preparedIds = data.prepared(VrilFocusItem.slotKind(player));
         boolean preparedCooling = preparedIds.size() >= 2
                 && data.cooldownUntil(preparedIds.get(1)) > minecraft.level.getGameTime();
         List<Glyph> prepared = holdingFocus || preparedCooling ? resolveSpell(preparedIds, registry.get()) : List.of();

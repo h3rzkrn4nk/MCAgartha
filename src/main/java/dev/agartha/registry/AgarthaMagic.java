@@ -72,7 +72,7 @@ public final class AgarthaMagic {
             "wayshrine",
             WayshrineBlock::new,
             properties -> properties.strength(3.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()
-                    .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 14 : 0));
+                    .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 14 : 4));
     /** A Wayshrine with no Kindlings left, once it has gone dormant. */
     public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> EXHAUSTED_WAYSHRINE =
             AgarthaBlocks.BLOCKS.registerBlock("exhausted_wayshrine", dev.agartha.vril.ExhaustedWayshrineBlock::new,
@@ -85,20 +85,20 @@ public final class AgarthaMagic {
     public static final DeferredBlock<dev.agartha.vril.DebugWayshrineBlock> DEBUG_WAYSHRINE =
             AgarthaBlocks.BLOCKS.registerBlock("debug_wayshrine", dev.agartha.vril.DebugWayshrineBlock::new,
                     properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).noLootTable()
-                            .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 14 : 0));
+                            .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 14 : 4));
     /** The three faction shrines (Shrines.md), sharing the Wayshrine's states, limits and dialog. */
     public static final DeferredBlock<dev.agartha.vril.HollowAltarBlock> HOLLOW_ALTAR = AgarthaBlocks.BLOCKS.registerBlock(
             "hollow_altar", dev.agartha.vril.HollowAltarBlock::new,
             properties -> properties.strength(2.5F, 6.0F).sound(SoundType.BONE_BLOCK).requiresCorrectToolForDrops()
-                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 9 : 0));
+                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 9 : 4));
     public static final DeferredBlock<dev.agartha.vril.WaystoneBlock> WAYSTONE = AgarthaBlocks.BLOCKS.registerBlock(
             "waystone", dev.agartha.vril.WaystoneBlock::new,
             properties -> properties.strength(3.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()
-                    .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 12 : 0));
+                    .lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 12 : 4));
     public static final DeferredBlock<dev.agartha.vril.StarLensBlock> STAR_LENS = AgarthaBlocks.BLOCKS.registerBlock(
             "star_lens", dev.agartha.vril.StarLensBlock::new,
             properties -> properties.strength(3.0F, 6.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()
-                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 15 : 0));
+                    .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 15 : 4));
     public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> SATED_ALTAR = usedUp("sated_altar",
             dev.agartha.vril.ShrineType.HOLLOW_ALTAR, SoundType.BONE_BLOCK);
     public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> FALLEN_WAYSTONE = usedUp("fallen_waystone",

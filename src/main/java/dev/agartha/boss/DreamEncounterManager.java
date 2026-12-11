@@ -171,7 +171,7 @@ public final class DreamEncounterManager {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class,e->{
             if(e.getEntity() instanceof ServerPlayer p && inDream(p) &&
                 ((restricted(p) && !(p.getItemInHand(e.getHand()).is(dev.agartha.registry.AgarthaMagic.VRIL_FOCUS)
-                    && canCastSpell(p,Spells.data(p).prepared())))
+                    && canCastSpell(p,Spells.data(p).prepared(dev.agartha.item.VrilFocusItem.slotKind(p)))))
                 || p.getItemInHand(e.getHand()).is(net.minecraft.world.item.Items.TRIDENT)
                     || p.getItemInHand(e.getHand()).is(net.minecraft.world.item.Items.ENDER_PEARL)
                     || p.getItemInHand(e.getHand()).is(net.minecraft.world.item.Items.CHORUS_FRUIT)

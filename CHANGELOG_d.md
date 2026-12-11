@@ -18,7 +18,19 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
-## [Unreleased]
+## [2.0.7.5-beta-s] - 2026-12-11
+
+Snapshot for Minecraft 1.21.1. [Full release notes](docs/releases/Release%20Notes%202.0.7.5-beta-s.md)
+
+- Hollowed can rarely spawn in dark areas away from Agartha’s leylines. Hollow biomes keep their usual spawn rules.
+- Agartha’s ambient monster spawns are capped at 70 loaded monsters by default. Commands, spawn eggs and dispensers are exempt. Set `hostile_mob_cap` to 0 to disable the cap.
+- Spirit Deer flee more slowly from sprinting or hostile players.
+- Prepared spells are stored separately for each focus and set of active Paths, like saved spells.
+- After the first Waymarking, kindling another Waystone costs 1,500 blocks of banked Agartha travel. The checklist shows the full balance.
+- Dormant Wayshrines, Hollow Altars, Waystones and Star Lenses emit light level 4.
+- An empty main hand can rotate a dormant Star Lens while crouching, even with an item in the off hand.
+- Daytime sleep requires an active Hollow Path.
+- Agartha retains a faint midnight glow with and without shader packs. Complementary Reimagined’s moonlight shafts no longer wash out distant terrain at night.
 
 ## [2.0.7.4-beta-s] - 2026-12-10
 

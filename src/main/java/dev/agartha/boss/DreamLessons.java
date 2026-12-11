@@ -104,9 +104,10 @@ public final class DreamLessons {
         VrilData data = Spells.data(p);
         DreamProgress d = DreamEncounterManager.progress(p);
         if (!d.lessonSaved) {
-            d.lessonPrepared = new ArrayList<>(data.prepared());
+            d.lessonPrepared = new java.util.HashMap<>();
             d.lessonSlots = new java.util.HashMap<>();
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+                d.lessonPrepared.put(focus.name(), new ArrayList<>(data.prepared(focus)));
                 List<List<ResourceLocation>> slots = new ArrayList<>();
                 for (int i = 0; i < VrilData.SPELL_SLOTS; i++) slots.add(List.copyOf(data.slot(focus, i)));
                 d.lessonSlots.put(focus.name(), slots);
@@ -140,7 +141,10 @@ public final class DreamLessons {
                 data.setSlot(focus, 1, preparedSpell);
             }
         }
-        data.prepare(preparedSpell);
+        // Each focus the player holds right-clicks the lesson spell, like its quick-cast slot 2.
+        for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
+            data.prepare(focus, preparedSpell);
+        }
         Spells.sync(p);
     }
 
@@ -175,11 +179,12 @@ public final class DreamLessons {
             for (VrilFocusItem.Kind focus : VrilFocusItem.SAVING) {
                 List<List<ResourceLocation>> slots = d.lessonSlots.getOrDefault(focus.name(), List.of());
                 for (int i = 0; i < Math.min(VrilData.SPELL_SLOTS, slots.size()); i++) data.setSlot(focus, i, slots.get(i));
+                List<ResourceLocation> prepared = d.lessonPrepared.getOrDefault(focus.name(), List.of());
+                data.prepare(focus, prepared.stream().filter(data.glyphs()::contains).count() == prepared.size()
+                        ? prepared : List.of());
             }
-            data.prepare(d.lessonPrepared.stream().filter(data.glyphs()::contains).count() == d.lessonPrepared.size()
-                    ? d.lessonPrepared : List.of());
             d.lessonSaved = false;
-            d.lessonPrepared = new ArrayList<>();
+            d.lessonPrepared = new java.util.HashMap<>();
             d.lessonSlots = new java.util.HashMap<>();
         }
         Spells.sync(p);

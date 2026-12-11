@@ -12,7 +12,7 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-This branch builds **2.0.7.4-beta-s** for Minecraft 1.21.1. The upstream **2.0.7.1-beta** is published on GitHub as the snapshot **2.0.7.1-beta-s**. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+This branch builds **2.0.7.5-beta-s** for Minecraft 1.21.1. [Snapshot release notes](docs/releases/Release%20Notes%202.0.7.5-beta-s.md). The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 

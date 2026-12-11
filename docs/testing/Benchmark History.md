@@ -16,10 +16,11 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 
 ## 1.21.1 port benchmark
 
-This separate run covers the `1.21.1-port` branch: Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Linux on the same Ryzen 5 7600X system, with a 4 GiB heap and four active processors. It uses the same three seeds and three repetitions per build. Nine fresh Agartha runs were compared with the nine vanilla 1.21.1 baselines from `benchmark_20261210T140148Z_89823`; vanilla was not rerun for this Agartha-only completion.
+The `1.21.1-port` benchmarks use Minecraft 1.21.1, NeoForge 21.1.268 and Java 21 on the same Ryzen 5 7600X system, with a 4 GiB heap and four active processors. Both snapshots used three seeds and three repetitions per build. The 2.0.7.3-beta-s suite reused the nine vanilla baselines from `benchmark_20261210T140148Z_89823`. The 2.0.7.5-beta-s suite measured both builds from fresh worlds.
 
 | Version | Date | Runs per build | Vanilla chunks/s | Agartha chunks/s | Ratio | Agartha p95 chunk ms | Agartha heap peak | Gate | Changes since the previous benchmark |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 2.0.7.5-beta-s (Minecraft 1.21.1) | 2026-12-11 | 9 (3 seeds × 3) | 38.13 | 34.96 | 0.917 | 47.13 | 3.93 GB | Passed | Rare wild Hollowed and the Agartha monster cap. Evidence: `run/validation/benchmark_20261211T135706Z_281313/summary.json`. |
 | 2.0.7.3-beta-s (Minecraft 1.21.1) | 2026-12-10 | 9 (3 seeds × 3; vanilla reused) | 35.07 | 34.82 | 0.993 | 47.36 | 3.93 GB | Passed | Fresh Agartha samples for the 1.21.1 snapshot. Evidence: `run/validation/benchmark_agartha_only_20261210T141836Z_100612/summary.json`. |
 
 ## Results

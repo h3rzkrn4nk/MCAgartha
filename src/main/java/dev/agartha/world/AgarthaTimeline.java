@@ -22,7 +22,8 @@ public final class AgarthaTimeline {
     /** gameplay/sky_light_level: the share of full sky light (15) the sun gives. */
     private static final float[] SKY_LIGHT_LEVEL = {1.0F, 1.0F, 0.2F, 0.0F};
     /** visual/sky_light_factor: how bright sky light looks in the lightmap. */
-    private static final float[] SKY_LIGHT_FACTOR = {1.0F, 1.0F, 0.05F, 0.005F};
+    private static final int[] VISUAL_LIGHT_TICKS = {0, 10_000, 16_000, 19_000, 23_000};
+    private static final float[] SKY_LIGHT_FACTOR = {1.0F, 1.0F, 0.06F, 0.015F, 0.10F};
     /** visual/sky_light_color: the lightmap's sky tint (warm at dusk and night). */
     private static final int[] SKY_LIGHT_COLOR = {0xFFFFFF, 0xFFFFFF, 0xFFD0BB, 0xFFD0BB};
     /** visual/fog_color: multiplier on the dimension's fog colour. */
@@ -42,7 +43,7 @@ public final class AgarthaTimeline {
     }
 
     public static float skyLightFactor(long ticks) {
-        return sample(ticks, LIGHT_TICKS, SKY_LIGHT_FACTOR);
+        return sample(ticks, VISUAL_LIGHT_TICKS, SKY_LIGHT_FACTOR);
     }
 
     /** The lightmap's sky tint as r, g, b in 0-1. */
