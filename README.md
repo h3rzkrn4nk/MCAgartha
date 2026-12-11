@@ -12,11 +12,11 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-The current snapshot is **2.0.7.4-beta-s** for Minecraft 26.1.2. **2.0.7.1-beta-s** is the previous public snapshot. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+The current snapshot is **2.0.7.4-beta-s** for Minecraft 26.1.2 and 1.21.1. 
 
 ## Current State
 
-Agartha is playable as a Beta snapshot (**2.0.7.4-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
+The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, one boss, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -52,7 +52,6 @@ Current implementation:
 
 Current limitations:
 
-- In-game verification of all biome, cave, ocean, and Maw combinations is incomplete
 - Multiplayer support exists for individual crossing but completely untested, not a priority yet; the dreams are built for one player
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
 - Beta saves and worlds may require fresh generation after updates; back up worlds before updating. New structures
@@ -76,7 +75,7 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure.
 | --- | --- | --- |
 | World | 56 Agartha biomes, caves, leylines, Maws, the Threshold crossing | Dreaming Ocean, more terrain and cave tuning |
 | Overworld story | Polar Maws and the Polar Compass | Explorer camps, logs and clues that lead you there |
-| Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, the remaining progression that depends on quests |
+| Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, Fixes for any issues coming up, the remaining progression that depends on quests |
 | Structures | 11 of 37 | The other 26, including a settlement for each of the four factions |
 | Story and NPCs | Elder Ilsa and a short slice of chapter 3, faction standing | The factions and their people, the remaining chapters, three endings |
 | Bosses | Guardian of the Threshold (prototype) | 4 to 5 bosses planned |
@@ -191,7 +190,7 @@ Beta 2.0.7.1 generated a median of **45.91 chunks/s** across 18 Agartha runs, **
 
 Noise had the highest generation-stage p95 at **13.33 ms**, below the 20 ms limit. Median per-run chunk p95 was **38.66 ms** for Agartha and **43.23 ms** for vanilla. Median sampled heap peaks were **3.82 GB** and **3.12 GB**, respectively. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2071-beta-s)
 
-The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
+The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. 
 
 ## Shaderpacks
 
@@ -209,7 +208,6 @@ No other LOD mod support is implemented or tested yet.
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
-`alpha` holds Alpha content (the Vril magic prototype) on top of `main`; its builds use `1.0.0.x-alpha-d` and are published only as GitHub pre-releases.
 
 ## Contributing
 
