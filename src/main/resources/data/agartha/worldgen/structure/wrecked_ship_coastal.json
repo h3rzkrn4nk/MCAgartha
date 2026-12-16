@@ -1,0 +1,22 @@
+{
+  "type": "agartha:wreck",
+  "biomes": "#agartha:has_structure/wrecked_ship_coastal",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "mode": "coastal",
+  "templates": [
+    "minecraft:shipwreck/with_mast",
+    "minecraft:shipwreck/with_mast_degraded",
+    "minecraft:shipwreck/sideways_full",
+    "minecraft:shipwreck/sideways_backhalf",
+    "minecraft:shipwreck/rightsideup_full",
+    "minecraft:shipwreck/rightsideup_backhalf",
+    "minecraft:shipwreck/rightsideup_full_degraded",
+    "minecraft:shipwreck/rightsideup_backhalf_degraded"
+  ],
+  "loot": {
+    "supply": "agartha:chests/wreck_supply",
+    "journal": "agartha:chests/wreck_journal_coastal",
+    "treasure": "agartha:chests/wreck_treasure"
+  }
+}

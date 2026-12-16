@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
-/** Datapack registries for Vril magic: glyphs (synced to clients) and rituals (server only). */
+/** Datapack registries for Vril magic: glyphs and rituals, synced to the client for their in-game guides. */
 public final class VrilRegistries {
     public static final ResourceKey<Registry<Glyph>> GLYPH =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "glyph"));
@@ -18,7 +18,7 @@ public final class VrilRegistries {
 
     public static void register(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(GLYPH, Glyph.CODEC, Glyph.CODEC);
-        event.dataPackRegistry(RITUAL, Ritual.CODEC);
+        event.dataPackRegistry(RITUAL, Ritual.CODEC, Ritual.CODEC);
     }
 
     public static ResourceLocation id(String path) {

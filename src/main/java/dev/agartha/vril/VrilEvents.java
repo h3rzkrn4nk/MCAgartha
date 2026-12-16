@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import net.minecraft.world.InteractionHand;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.Leylines;
@@ -51,16 +52,24 @@ public final class VrilEvents {
         if (player instanceof ServerPlayer serverPlayer) Spells.sync(serverPlayer);
     }
 
-    /** Crouch-using a lit Wayshrine meditates even with an item in hand: vanilla skips a block's
-     *  use when a sneaking player holds something, so the shrine asks to be used anyway. */
+    /** Vanilla skips block use when crouching with an item in either hand. Allow shrine rest
+     *  and rotation of a Star Lens with an empty main hand. */
     private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        boolean turnLens = state.getBlock() instanceof StarLensBlock
-                && !state.getValue(WayshrineBlock.LIT)
-                && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
-                && event.getEntity().getMainHandItem().isEmpty();
-        if (turnLens || state.getBlock() instanceof WayshrineBlock && state.getValue(WayshrineBlock.LIT)) {
+        BlockPos altar = state.getBlock() instanceof StarTelescopeBlock
+                ? StarTelescopeBlock.findAltar(event.getLevel(), event.getPos()) : event.getPos();
+        if (altar == null) return;
+        BlockState shrine = event.getLevel().getBlockState(altar);
+        if (shrine.getBlock() instanceof StarLensBlock lens
+                && event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty()) {
+            // Handle explicitly: crouching otherwise bypasses normal block use with an occupied offhand.
+            var result = lens.useWithoutItem(shrine, event.getLevel(), altar, event.getEntity(), event.getHitVec());
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+            return;
+        }
+        if (shrine.getBlock() instanceof WayshrineBlock && shrine.getValue(WayshrineBlock.LIT)) {
             event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         }
     }

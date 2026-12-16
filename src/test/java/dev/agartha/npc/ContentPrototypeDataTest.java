@@ -128,7 +128,8 @@ class ContentPrototypeDataTest {
         // Events the code fires, plus the ones dialogue fires by name.
         Set<String> fired = new TreeSet<>(Set.of(QuestEvents.MET_ILSA, QuestEvents.PATH_AWAKENED,
                 QuestEvents.WAYSHRINE_KINDLED, QuestEvents.SKIFF_RECEIVED, QuestEvents.DEER_LED,
-                "guardian_route", "guardian_trial", "guardian_victory"));
+                "guardian_route", "guardian_trial", "guardian_victory", QuestEvents.SKIFF_DIVED,
+                QuestEvents.AGARTHA_TRAVEL, QuestEvents.SHRINE_WOKEN_AT_NIGHT, QuestEvents.NIGHTS_AWAKE));
         Pattern event = Pattern.compile("\"event\"\\s*:\\s*\"([a-z_]+)\"");
         for (Path file : files(DATA.resolve("agartha/dialogue"), ".json")) {
             Matcher m = event.matcher(Files.readString(file));

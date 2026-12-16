@@ -1,0 +1,16 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/vael_hamlet",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:vael_hamlet",
+  "footprint": 33,
+  "max_slope": 10,
+  "leylines": "avoid",
+  "leyline_margin": 16,
+  "min_leyline_distance": 1280,
+  "grounded": true,
+  "sparse_biomes": "agartha:plains",
+  "sparse_chance": 0.3
+}

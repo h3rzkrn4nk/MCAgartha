@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.regained_dynamism.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.regained_dynamism.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "agartha_travel",
+        "value": {
+          "min": 20000
+        }
+      }
+    }
+  }
+}

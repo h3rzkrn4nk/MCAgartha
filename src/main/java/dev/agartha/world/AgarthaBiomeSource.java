@@ -25,11 +25,12 @@ public final class AgarthaBiomeSource extends BiomeSource {
     static { SOURCES.register("coastal_multi_noise", () -> CODEC); }
 
     static final Set<String> OCEANS = Set.of("deep_ocean", "warm_ocean", "kelp_forest",
-            "ocean_shelf", "coral_reef", "icy_seas");
+            "ocean_shelf", "coral_reef", "icy_seas", "dreaming_ocean");
     static final Set<String> COASTS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs",
             "snowy_beach", "tropics_beach", "volcanic_beach", "stony_shore", "reefstrand", "sunlit_shallows");
     private final Climate.ParameterList<Holder<Biome>> parameters;
     private final Climate.ParameterList<Holder<Biome>> oceans;
+    private final List<Pair<Climate.ParameterPoint, Holder<Biome>>> dreamingOceans;
     private final Climate.ParameterList<Holder<Biome>> coasts;
     private final Climate.ParameterList<Holder<Biome>> inland;
     private final Climate.ParameterList<Holder<Biome>> inlandWithoutExtremeTerrain;
@@ -66,7 +67,10 @@ public final class AgarthaBiomeSource extends BiomeSource {
 
     public AgarthaBiomeSource(Climate.ParameterList<Holder<Biome>> parameters) {
         this.parameters = parameters;
-        oceans = partition(parameters.values(), OCEANS, true);
+        // Rare dream seas must match their whole climate cell. Nearest-climate matching
+        // would otherwise spread them into ordinary oceans beyond the offshore band.
+        dreamingOceans = parameters.values().stream().filter(p -> path(p).equals("dreaming_ocean")).toList();
+        oceans = partition(parameters.values().stream().filter(p -> !path(p).equals("dreaming_ocean")).toList(), OCEANS, true);
         coasts = partition(parameters.values(), COASTS, true);
         inland = new Climate.ParameterList<>(parameters.values().stream()
                 .filter(p -> !OCEANS.contains(path(p)) && !COASTS.contains(path(p)) && !CAVES.contains(path(p))).toList());
@@ -98,7 +102,51 @@ public final class AgarthaBiomeSource extends BiomeSource {
             lists[b] = entries.isEmpty() ? null : new Climate.ParameterList<>(entries);
         }
         fallbackBuckets = lists;
+        // Every surface list shares one depth range ([0, 1] today), so a surface point's
+        // nearest biome cannot depend on its depth: every candidate gains the same depth term.
+        // Then one search per climate column serves every height in it.
+        var depths = new java.util.HashSet<List<Long>>();
+        for (var list : List.of(oceans, coasts, inland)) {
+            for (var entry : list.values()) depths.add(List.of(entry.getFirst().depth().min(), entry.getFirst().depth().max()));
+        }
+        depthFreeSurface = depths.size() == 1 && !Boolean.getBoolean("agartha.biome_cache.off");
         latest = this;
+    }
+
+    /** Whether surface picks may be shared down a column (see the constructor). */
+    private final boolean depthFreeSurface;
+    /** Per-thread surface picks by climate (temperature, humidity, continentalness, erosion,
+     *  weirdness): a biome chunk asks the same column at each of its heights. */
+    private final ThreadLocal<SurfaceCache> surfaceCache = ThreadLocal.withInitial(SurfaceCache::new);
+
+    private static final class SurfaceCache {
+        static final int SIZE = 64;
+        final long[] keys = new long[SIZE * 5];
+        @SuppressWarnings("unchecked") final Holder<Biome>[] values = new Holder[SIZE];
+
+        int slot(long t, long h, long c, long e, long w) {
+            long x = t * 0x9E3779B97F4A7C15L ^ h * 0xC2B2AE3D27D4EB4FL ^ c * 0x165667B19E3779F9L
+                    ^ e * 0xD6E8FEB86659FD93L ^ w * 0xFF51AFD7ED558CCDL;
+            return (int) ((x ^ (x >>> 29)) & (SIZE - 1));
+        }
+    }
+
+    /** The surface pick for {@code point}: oceans, coasts or inland (by continentalness). */
+    private Holder<Biome> surfaceBiome(Climate.TargetPoint point) {
+        if (!depthFreeSurface) return pickSurface(point);
+        long t = point.temperature(), h = point.humidity(), c = point.continentalness(), e = point.erosion(),
+                w = point.weirdness();
+        SurfaceCache cache = surfaceCache.get();
+        int slot = cache.slot(t, h, c, e, w), k = slot * 5;
+        long[] keys = cache.keys;
+        Holder<Biome> hit = cache.values[slot];
+        if (hit != null && keys[k] == t && keys[k + 1] == h && keys[k + 2] == c && keys[k + 3] == e && keys[k + 4] == w) {
+            return hit;
+        }
+        Holder<Biome> picked = pickSurface(point);
+        keys[k] = t; keys[k + 1] = h; keys[k + 2] = c; keys[k + 3] = e; keys[k + 4] = w;
+        cache.values[slot] = picked;
+        return picked;
     }
 
     private static String path(Pair<Climate.ParameterPoint, Holder<Biome>> entry) {
@@ -174,6 +222,22 @@ public final class AgarthaBiomeSource extends BiomeSource {
         // Coast band -0.40..-0.35: the shelf below it is ocean, the bank above it inland.
         // (Was -0.42..-0.32, which made beaches and shores several hundred blocks wide
         // where continentalness changes slowly.)
+        if (c < COAST_MIN_C) {
+            for (var entry : dreamingOceans) {
+                var cell = entry.getFirst();
+                if (cell.temperature().distance(point.temperature()) == 0
+                        && cell.humidity().distance(point.humidity()) == 0
+                        && cell.continentalness().distance(c) == 0
+                        && cell.erosion().distance(point.erosion()) == 0
+                        && cell.depth().distance(depth) == 0
+                        && cell.weirdness().distance(weirdness) == 0) return entry.getSecond();
+            }
+        }
+        return surfaceBiome(point);
+    }
+
+    private Holder<Biome> pickSurface(Climate.TargetPoint point) {
+        long c = point.continentalness();
         if (c < COAST_MIN_C) return oceans.findValue(point);
         if (c < INLAND_MIN_C) return coasts.findValue(point);
         Holder<Biome> selected = inland.findValue(point);

@@ -306,4 +306,13 @@ final class ItemRenderCheck {
         Agartha.LOGGER.info("[ItemRenderCheck] captured {}", destination.getFileName());
         client.execute(() -> { capturing = false; stage++; });
     }
+
+    /** A fresh game directory opens on the accessibility onboarding screen instead of the title screen. */
+    static void skipOnboarding(net.minecraft.client.Minecraft client) {
+        if (client.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
+            client.options.onboardAccessibility = false;
+            client.options.save();
+            client.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+        }
+    }
 }

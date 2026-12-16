@@ -2,12 +2,14 @@ package dev.agartha.vril;
 
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.registry.AgarthaParticles;
+import dev.agartha.world.structure.FactionHubs;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
@@ -29,7 +31,7 @@ import dev.agartha.compat.ValueOutput;
 import javax.annotation.Nullable;
 
 /**
- * Holds the bowl's offering and runs a ritual (design §15.6): started by a caster with a focus,
+ * Holds the bowl's offerings and runs a ritual (design §15.6): started by a caster with a focus,
  * it re-checks its circle and caster every second and completes after the ritual's duration.
  * Its state is saved, so a ritual pauses while the chunk is unloaded and resumes after.
  */
@@ -43,13 +45,15 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     /** Kinds of item the bowl holds at once, and how many of each. */
     public static final int MAX_KINDS = 4, MAX_EACH = 8;
 
-    /** The bowl's contents: up to {@link #MAX_KINDS} stacks, the first one shown on top. */
+    /** The bowl's contents: up to {@link #MAX_KINDS} stacks, in the order they were added. */
     private final List<ItemStack> stacks = new ArrayList<>();
     private @Nullable ResourceLocation ritual;
     private @Nullable UUID caster;
     private int progress;
     /** Health still to take for a ritual with a blood price, in half-hearts. */
     private float bloodLeft;
+    /** A puzzle bowl whose door has opened: it no longer answers for any door (PuzzleDoors). */
+    private boolean doorOpened;
     /** Per-place cooldowns: ritual id → game time it is ready again. */
     private final Map<String, Long> placeCooldowns = new HashMap<>();
 
@@ -57,7 +61,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         super(AgarthaMagic.OFFERING_BOWL_ENTITY.get(), pos, state);
     }
 
-    /** The first offering in the bowl (what its renderer shows), or empty. */
+    /** The first offering in the bowl, or empty. */
     public ItemStack offering() {
         return stacks.isEmpty() ? ItemStack.EMPTY : stacks.getFirst();
     }
@@ -78,28 +82,44 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
 
     public void setOffering(ItemStack stack) {
         stacks.clear();
-        if (!stack.isEmpty()) stacks.add(stack.copyWithCount(Math.min(capacity(), stack.getCount())));
+        if (!stack.isEmpty()) stacks.add(stack.copyWithCount(Math.min(capacity(stack), stack.getCount())));
         updateFilled();
         setChanged();
     }
 
-    /** How many of one item the bowl takes: {@link VrilBalance#MAX_OFFERING} on an unkindled
-     *  Wayshrine whose limit is still to be rolled (each item is one more roll), else {@link #MAX_EACH}. */
-    public int capacity() {
-        if (level == null) return MAX_EACH;
+    /** The normal stack limit, with the shrine's roll limit applied to its waking ingredients. */
+    public int capacity(ItemStack stack) {
+        if (!(level instanceof ServerLevel serverLevel)) return MAX_EACH;
         BlockState below = level.getBlockState(worldPosition.below());
-        return below.getBlock() instanceof WayshrineBlock && !WayshrineBlock.unlimited(below)
-                && !WayshrineBlock.limitRolled(below) && !below.getValue(WayshrineBlock.LIT)
-                ? VrilBalance.MAX_OFFERING : MAX_EACH;
+        ShrineType shrine = WayshrineBlock.typeOf(below);
+        if (shrine == null || below.getValue(WayshrineBlock.LIT) || WayshrineBlock.unlimited(below)) return MAX_EACH;
+
+        int rolls = WayshrineBlock.limitRolled(below) ? 1 : VrilBalance.MAX_OFFERING;
+        return serverLevel.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements()
+                .map(Holder::value)
+                .filter(r -> r.result() == Ritual.Result.KINDLE_WAYSHRINE && r.extra().focus().wakes() == shrine
+                        && r.offering().filter(ingredient -> ingredient.test(stack)).isPresent())
+                .mapToInt(r -> Math.max(rolls, r.extra().offeringCount()))
+                .max().orElse(MAX_EACH);
     }
 
     /** Adds one of {@code stack} to the bowl: onto a stack of the same item, or as a new kind.
      *  Returns how many of that item now lie in the bowl, or 0 if it did not fit. */
+    /** Whether this bowl's puzzle door has opened. */
+    public boolean doorOpened() {
+        return doorOpened;
+    }
+
+    public void markDoorOpened() {
+        doorOpened = true;
+        setChanged();
+    }
+
     public int add(ItemStack stack) {
         if (running() || stack.isEmpty()) return 0;
         for (ItemStack s : stacks) {
             if (ItemStack.isSameItemSameComponents(s, stack)) {
-                if (s.getCount() >= capacity()) return 0;
+                if (s.getCount() >= capacity(stack)) return 0;
                 s.grow(1);
                 updateFilled();
                 setChanged();
@@ -122,6 +142,18 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         return taken;
     }
 
+    /** Consumes up to {@code count} matching items from an idle bowl and returns the number taken. */
+    public int consumeOfferings(Predicate<ItemStack> matches, int count) {
+        if (running()) return 0;
+        int consumed = take(matches, count);
+        if (consumed > 0) {
+            stacks.removeIf(ItemStack::isEmpty);
+            updateFilled();
+            setChanged();
+        }
+        return consumed;
+    }
+
     private void updateFilled() {
         if (level == null || level.isClientSide()) return;
         BlockState state = getBlockState();
@@ -129,7 +161,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         if (state.hasProperty(OfferingBowlBlock.FILLED) && state.getValue(OfferingBowlBlock.FILLED) != filled) {
             level.setBlock(worldPosition, state.setValue(OfferingBowlBlock.FILLED, filled), 3);
         }
-        // Tell clients which item lies in the bowl, for its renderer.
+        // Sync all the contents, including when the block already has its filled model.
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
@@ -195,7 +227,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             return false;
         }
         float cost = vrilCost(serverLevel, r, data);
-        if (!player.getAbilities().instabuild && !data.spend(cost)) {
+        boolean passage = r.result() == Ritual.Result.FACTION_PASSAGE;
+        if (!player.getAbilities().instabuild && !(passage ? data.vril() >= cost : data.spend(cost))) {
             player.displayClientMessage(Component.translatable("message.agartha.ritual.no_vril", Math.round(cost)), true);
             return false;
         }
@@ -206,7 +239,9 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         bloodLeft = player.getAbilities().instabuild ? 0F : r.extra().healthCost();
         setChanged();
         serverLevel.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 1.4F);
-        player.displayClientMessage(Component.translatable("message.agartha.ritual.begun"), true);
+        ShrineType destination = passage ? r.extra().focus().litShrine() : null;
+        player.displayClientMessage(destination == null ? Component.translatable("message.agartha.ritual.begun")
+                : Component.translatable("message.agartha.ritual.passage.begun", FactionHubs.name(destination)), true);
         return true;
     }
 
@@ -317,7 +352,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         if (focus != null) return Component.translatable(focus);
         VrilData data = Spells.data(player);
         BlockPos shrinePos = worldPosition.below();
-        BlockState below = serverLevel.getBlockState(shrinePos);
+        BlockState below = StarLensBlock.ensureTarget(serverLevel, shrinePos);
         ShrineType shrine = WayshrineBlock.typeOf(below);
         if (shrine == null && below.getBlock() instanceof ExhaustedWayshrineBlock used) shrine = used.shrineType();
         if (shrine != null && Standing.shunned(data, shrine) && !player.getAbilities().instabuild) {
@@ -376,7 +411,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
     /** Whether the bowl stands where {@code r} needs it, as a message key, or null. */
     public @Nullable String focusProblem(ServerLevel serverLevel, Ritual r) {
         BlockPos shrinePos = worldPosition.below();
-        BlockState below = serverLevel.getBlockState(shrinePos);
+        BlockState below = StarLensBlock.ensureTarget(serverLevel, shrinePos);
         ShrineType type = WayshrineBlock.typeOf(below);
         Ritual.Focus focus = r.extra().focus();
         ShrineType wakes = focus.wakes();
@@ -386,8 +421,9 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             if (WayshrineBlock.kindlingsLeft(below) == 0) return "message.agartha.ritual.shrine_exhausted";
             return null;
         }
+        ShrineType lit = focus.litShrine();
+        if (lit != null) return type == lit && below.getValue(WayshrineBlock.LIT) ? null : focus.key();
         return switch (focus) {
-            case WAYSHRINE_LIT -> type == ShrineType.WAYSHRINE && below.getValue(WayshrineBlock.LIT) ? null : focus.key();
             case WAYSHRINE_EXHAUSTED -> below.getBlock() instanceof ExhaustedWayshrineBlock used
                     && used.shrineType() == ShrineType.WAYSHRINE ? null : focus.key();
             case NEAR_MAW -> RitualResults.nearMaw(serverLevel, worldPosition);
@@ -484,10 +520,23 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         }
         VrilData data = Spells.data(player);
         ResourceLocation id = ritual;
+        if (r.result() == Ritual.Result.FACTION_PASSAGE) {
+            Component problem = RitualResults.factionPassage(serverLevel, worldPosition, r, player);
+            if (problem != null) {
+                // A failed destination or payment leaves the offering available for another try.
+                player.sendSystemMessage(Component.translatable("message.agartha.ritual.failed", problem));
+                stop();
+                return;
+            }
+        }
         int offered = r.offering().map(o -> Ritual.count(stacks, o)).orElse(0);
+        boolean firstKindling = r.result() == Ritual.Result.KINDLE_WAYSHRINE
+                && !WayshrineBlock.limitRolled(serverLevel.getBlockState(worldPosition.below()));
         boolean done = switch (r.result()) {
+            case FACTION_PASSAGE -> true;
             case KINDLE_WAYSHRINE -> {
-                wake(serverLevel, player, r, Math.max(1, Math.min(offered, VrilBalance.MAX_OFFERING)));
+                wake(serverLevel, player, r, firstKindling
+                        ? Math.max(1, Math.min(offered, VrilBalance.MAX_OFFERING)) : 1);
                 yield true;
             }
             default -> RitualResults.complete(serverLevel, worldPosition, r, player, this);
@@ -507,7 +556,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             });
         }
         Spells.sync(player);
-        consume(r, r.result() == Ritual.Result.KINDLE_WAYSHRINE);
+        consume(r, firstKindling);
         updateFilled();
         stop();
     }
@@ -516,17 +565,18 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
      *  offering (the Kindling's extra rolls), else only {@code offering_count} of it. A water
      *  bucket leaves an empty bucket behind. */
     private void consume(Ritual r, boolean allOffered) {
-        r.offering().ifPresent(o -> take(o, allOffered ? Integer.MAX_VALUE : r.extra().offeringCount()));
-        for (Ritual.Part part : r.extra().offeringAll()) take(part.item(), part.count());
+        r.offering().ifPresent(o -> take(o::test, allOffered ? Integer.MAX_VALUE : r.extra().offeringCount()));
+        for (Ritual.Part part : r.extra().offeringAll()) take(part.item()::test, part.count());
         stacks.removeIf(ItemStack::isEmpty);
     }
 
-    private void take(net.minecraft.world.item.crafting.Ingredient ingredient, int count) {
-        for (int i = 0; i < stacks.size() && count > 0; i++) {
+    private int take(Predicate<ItemStack> matches, int count) {
+        int remaining = count;
+        for (int i = 0; i < stacks.size() && remaining > 0; i++) {
             ItemStack s = stacks.get(i);
-            if (s.isEmpty() || !ingredient.test(s)) continue;
-            int n = Math.min(count, s.getCount());
-            count -= n;
+            if (s.isEmpty() || !matches.test(s)) continue;
+            int n = Math.min(remaining, s.getCount());
+            remaining -= n;
             ItemStack remainder = s.getItem() == net.minecraft.world.item.Items.WATER_BUCKET
                     ? new ItemStack(net.minecraft.world.item.Items.BUCKET, n) : ItemStack.EMPTY;
             s.shrink(n);
@@ -536,6 +586,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
                         worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5, remainder);
             }
         }
+        return count - remaining;
     }
 
     /** Wakes the dormant shrine below: the Kindling, Feeding, Waymarking or Alignment. */
@@ -555,6 +606,10 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         int kindlings = Math.min(VrilBalance.MAX_KINDLINGS_PER_SHRINE, below.getValue(WayshrineBlock.KINDLINGS) + 1);
         serverLevel.setBlock(shrine, below.setValue(WayshrineBlock.LIT, true)
                 .setValue(WayshrineBlock.KINDLINGS, kindlings), 3);
+        if (!serverLevel.dimensionType().hasFixedTime()
+                && dev.agartha.quest.AdventureProgress.isNight(serverLevel.getDayTime())) {
+            dev.agartha.quest.QuestEvents.fire(player, dev.agartha.quest.QuestEvents.SHRINE_WOKEN_AT_NIGHT);
+        }
         kindlingBurst(serverLevel, shrine, type);
         serverLevel.playSound(null, shrine, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.0F);
         serverLevel.playSound(null, shrine, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
@@ -639,6 +694,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         output.storeNullable("ritual", ResourceLocation.CODEC, ritual);
         output.storeNullable("caster", UUIDUtil.CODEC, caster);
         output.putInt("progress", progress);
+        if (doorOpened) output.putBoolean("door_opened", true);
     }
 
     @Override
@@ -655,5 +711,6 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         ritual = input.read("ritual", ResourceLocation.CODEC).orElse(null);
         caster = input.read("caster", UUIDUtil.CODEC).orElse(null);
         progress = Math.max(0, input.getIntOr("progress", 0));
+        doorOpened = input.getBooleanOr("door_opened", false);
     }
 }

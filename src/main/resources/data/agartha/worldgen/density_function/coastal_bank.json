@@ -36,10 +36,13 @@
           "argument2": {
             "type": "minecraft:clamp",
             "input": {
-              "type": "minecraft:noise",
-              "noise": "agartha:terrain_detail",
-              "xz_scale": 0.35,
-              "y_scale": 0
+              "type": "minecraft:cache_2d",
+              "argument": {
+                "type": "minecraft:noise",
+                "noise": "agartha:terrain_detail",
+                "xz_scale": 0.35,
+                "y_scale": 0
+              }
             },
             "min": -1,
             "max": 1

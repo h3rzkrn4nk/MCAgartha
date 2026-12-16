@@ -1,0 +1,30 @@
+{
+  "processors": [
+    {
+      "processor_type": "agartha:lever_puzzle",
+      "lever_rows": [
+        33,
+        35,
+        37,
+        39
+      ],
+      "mural_z": 31,
+      "mural_y": 9,
+      "mural_on": {
+        "Name": "agartha:sun_inlay"
+      },
+      "mural_off": {
+        "Name": "minecraft:polished_deepslate"
+      },
+      "key_off": {
+        "Name": "minecraft:polished_deepslate"
+      }
+    },
+    {
+      "processor_type": "agartha:sun_court",
+      "pillar": {
+        "Name": "minecraft:cut_sandstone"
+      }
+    }
+  ]
+}

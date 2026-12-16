@@ -1,0 +1,11 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/whispering_cairn",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:whispering_cairn",
+  "footprint": 5,
+  "max_slope": 3,
+  "grounded": true
+}

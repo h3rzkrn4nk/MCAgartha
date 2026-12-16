@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:frostspire_monastery",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 8,
+    "separation": 3,
+    "salt": 1702917344,
+    "exclusion_zone": {
+      "other_set": "agartha:seeker_observatory",
+      "chunk_count": 7
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:heart_of_the_sun",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 26,
+    "salt": 1598501712
+  }
+}

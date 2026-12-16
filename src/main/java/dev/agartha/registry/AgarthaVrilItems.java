@@ -79,6 +79,16 @@ public final class AgarthaVrilItems {
     public static final DeferredItem<Item> GLYPH_FRAGMENT = AgarthaItems.ITEMS.registerItem("glyph_fragment",
             p -> new Item(p.rarity(Rarity.UNCOMMON)));
 
+    // ---- The Sun-Lens (Seekers' quest) ----
+
+    public static final DeferredItem<Item> SUN_LENS_HALF_KEEPER = AgarthaItems.ITEMS.registerItem("sun_lens_half_keeper",
+            p -> new dev.agartha.item.SunLensHalfItem(p.rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    public static final DeferredItem<Item> SUN_LENS_HALF_TEMPLE = AgarthaItems.ITEMS.registerItem("sun_lens_half_temple",
+            p -> new dev.agartha.item.SunLensHalfItem(p.rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    /** The assembled lens: a quest key held as an advancement; this item is only its icon. */
+    public static final DeferredItem<Item> SUN_LENS_GLYPH = AgarthaItems.ITEMS.registerItem("sun_lens_glyph",
+            p -> new Item(p.rarity(Rarity.EPIC).stacksTo(1)));
+
     // ---- Vril stores ----
 
     public static final DeferredBlock<VrilLanternBlock> VRIL_LANTERN = AgarthaBlocks.BLOCKS.registerBlock("vril_lantern",

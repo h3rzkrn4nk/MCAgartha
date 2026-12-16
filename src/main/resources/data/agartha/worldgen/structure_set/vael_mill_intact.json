@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:vael_mill_intact",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 8,
+    "salt": 1598501698,
+    "exclusion_zone": {
+      "other_set": "agartha:vael_intact_large",
+      "chunk_count": 7
+    }
+  }
+}

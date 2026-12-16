@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": "agartha:surface_water_mask",
+    "argument2": {
+      "type": "agartha:smooth_band",
+      "input": {
+        "type": "minecraft:noise",
+        "noise": "agartha:river_regions",
+        "xz_scale": 1,
+        "y_scale": 0
+      },
+      "a_lo": -0.1,
+      "a_scale": 3.333333333333333
+    }
+  }
+}

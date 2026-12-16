@@ -5,6 +5,7 @@ import dev.agartha.network.JournalPayload;
 import dev.agartha.network.JournalRequestPayload;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,11 +22,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The journal ({@code J}), a book with tabs like the Wayshrine dialog: <b>Chapter</b> (chapter 3's
- * steps up to the current goal) and <b>Discoveries</b>. The left page lists a tab's entries, a
- * page at a time (the arrows, the mouse wheel, or Left / Right); clicking one, finished steps
- * included, opens it on the right page to read again. The server sends the entries
- * ({@link JournalPayload}) when the journal opens.
+ * The journal ({@code J}) has Chapter, Discoveries, and Rituals tabs. The left page lists
+ * entries and the right page shows the selected entry. Quests and discoveries arrive in a
+ * {@link JournalPayload}; ritual ingredients come from the synced ritual registry.
  */
 public final class JournalScreen extends Screen {
     private static final ResourceLocation BOOK = texture("book_spread");
@@ -39,15 +38,18 @@ public final class JournalScreen extends Screen {
     private static final int ARROW_WIDTH = 23, ARROW_HEIGHT = 13, ARROW_Y = PAGE_BOTTOM - 12;
     private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_GAP = 2, TAB_OVERLAP = 3, TAB_LEFT = 14;
     private static final int INK = 0xFF3B2A18, MUTED = 0xFF7A6A4F, GOAL = 0xFF9A6A12, LINE = 9;
-    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TABS = 2;
-    private static final String[] TAB_NAMES = {"chapter", "discoveries"};
-    private static final ItemStack[] TAB_ICONS = {icon("wayshrine"), icon("polar_compass")};
+    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2;
+    private static final String[] TAB_NAMES = {"chapter", "discoveries", "rituals"};
+    private static final ItemStack[] TAB_ICONS = {icon("wayshrine"), icon("polar_compass"), icon("offering_bowl")};
 
     private List<JournalPayload.Entry> entries;
+    private List<RitualGuide.Recipe> rituals = List.of();
+    private List<RitualRow> ritualRows = List.of();
+    private int selectedRitual;
     private int tab = TAB_CHAPTER;
     /** The list page shown on the left, and the entry open on the right (an index into the tab's list). */
     private int page, selected = -1;
-    /** How many lines of the open entry are scrolled past. */
+    /** Reading scroll in lines for journal entries and in pixels for recipes. */
     private int readScroll;
 
     public JournalScreen() {
@@ -73,8 +75,14 @@ public final class JournalScreen extends Screen {
     public static void onPayload(JournalPayload payload) {
         if (Minecraft.getInstance().screen instanceof JournalScreen screen) {
             screen.entries = payload.entries();
-            screen.selectDefault();
+            if (screen.tab != TAB_RITUALS) screen.selectDefault();
         }
+    }
+
+    @Override
+    protected void init() {
+        rituals = minecraft.level == null ? List.of() : RitualGuide.recipes(minecraft.level.registryAccess());
+        if (tab == TAB_RITUALS) selectDefault();
     }
 
     @Override
@@ -94,12 +102,22 @@ public final class JournalScreen extends Screen {
         return list;
     }
 
+    private int entryCount() {
+        return tab == TAB_RITUALS ? rituals.size() : shown().size();
+    }
+
     private int pages() {
-        return Math.max(1, (shown().size() + ROWS - 1) / ROWS);
+        return Math.max(1, (entryCount() + ROWS - 1) / ROWS);
     }
 
     /** Opens the tab's natural entry: the current goal in the chapter, the first discovery. */
     private void selectDefault() {
+        if (tab == TAB_RITUALS) {
+            selected = rituals.isEmpty() ? -1 : Math.clamp(selectedRitual, 0, rituals.size() - 1);
+            page = selected < 0 ? 0 : selected / ROWS;
+            showRitual();
+            return;
+        }
         List<JournalPayload.Entry> list = shown();
         selected = list.isEmpty() ? -1 : 0;
         for (int i = 0; i < list.size(); i++) {
@@ -111,13 +129,14 @@ public final class JournalScreen extends Screen {
     }
 
     private void select(int index) {
-        int count = shown().size();
+        int count = entryCount();
         if (count == 0) return;
         index = Math.clamp(index, 0, count - 1);
         if (index == selected) return;
         selected = index;
         page = index / ROWS;
         readScroll = 0;
+        if (tab == TAB_RITUALS) showRitual();
         click();
     }
 
@@ -144,7 +163,7 @@ public final class JournalScreen extends Screen {
             return true;
         }
         switch (keyCode) {
-            case GLFW.GLFW_KEY_TAB -> selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? TABS - 1 : 1)) % TABS);
+            case GLFW.GLFW_KEY_TAB -> selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? TAB_NAMES.length - 1 : 1)) % TAB_NAMES.length);
             case GLFW.GLFW_KEY_UP -> select(selected - 1);
             case GLFW.GLFW_KEY_DOWN -> select(selected + 1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> turnPage(-1);
@@ -182,12 +201,13 @@ public final class JournalScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
-        if (deltaY == 0) return false;
-        if (mouseX >= bookX() + PAGE_RIGHT_X - 4) {
-            readScroll = Math.clamp(readScroll - (int) Math.signum(deltaY) * 2, 0, maxReadScroll());
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (scrollY == 0) return false;
+        if (x >= bookX() + PAGE_RIGHT_X - 4) {
+            int step = tab == TAB_RITUALS ? 18 : 2;
+            readScroll = Math.clamp(readScroll - (int) Math.signum(scrollY) * step, 0, maxReadScroll());
         } else {
-            turnPage(deltaY > 0 ? -1 : 1);
+            turnPage(scrollY > 0 ? -1 : 1);
         }
         return true;
     }
@@ -212,7 +232,7 @@ public final class JournalScreen extends Screen {
     }
 
     private int tabAt(double x, double y) {
-        for (int t = 0; t < TABS; t++) {
+        for (int t = 0; t < TAB_NAMES.length; t++) {
             int tx = tabX(t), ty = tabY();
             if (x >= tx && x < tx + TAB_WIDTH && y >= ty && y < ty + TAB_HEIGHT - TAB_OVERLAP) return t;
         }
@@ -224,7 +244,7 @@ public final class JournalScreen extends Screen {
         int left = bookX() + PAGE_LEFT_X, top = bookY() + LIST_TOP;
         if (x < left || x >= left + PAGE_WIDTH || y < top || y >= top + ROWS * ROW_HEIGHT) return -1;
         int index = page * ROWS + (int) ((y - top) / ROW_HEIGHT);
-        return index < shown().size() ? index : -1;
+        return index < entryCount() ? index : -1;
     }
 
     private boolean overBack(double x, double y) {
@@ -248,24 +268,11 @@ public final class JournalScreen extends Screen {
         drawTabs(graphics, true);
         int left = x + PAGE_LEFT_X;
         heading(graphics, Component.translatable("screen.agartha.journal." + TAB_NAMES[tab]), left, y + PAGE_TOP);
-        if (entries == null) {
-            graphics.drawString(font, Component.literal("…"), left, y + LIST_TOP, MUTED, false);
-            return;
+        if (tab == TAB_RITUALS) {
+            drawRituals(graphics, left, y, mouseX, mouseY);
+        } else {
+            drawEntries(graphics, left, y, mouseX, mouseY);
         }
-        List<JournalPayload.Entry> list = shown();
-        if (list.isEmpty()) {
-            for (FormattedCharSequence line : font.split(Component.translatable("screen.agartha.journal.nothing_yet"), PAGE_WIDTH)) {
-                graphics.drawString(font, line, left, y + LIST_TOP, MUTED, false);
-            }
-        }
-        int hovered = rowAt(mouseX, mouseY);
-        for (int row = 0; row < ROWS; row++) {
-            int index = page * ROWS + row;
-            if (index >= list.size()) break;
-            drawRow(graphics, list.get(index), left, y + LIST_TOP + row * ROW_HEIGHT, index == selected, index == hovered);
-        }
-        drawArrows(graphics, mouseX, mouseY);
-        if (selected >= 0 && selected < list.size()) drawReading(graphics, list.get(selected), x + PAGE_RIGHT_X, y + PAGE_TOP);
         int hoveredTab = tabAt(mouseX, mouseY);
         if (hoveredTab >= 0) {
                 graphics.renderTooltip(font, Component.translatable(
@@ -273,8 +280,55 @@ public final class JournalScreen extends Screen {
         }
     }
 
+    private void drawEntries(GuiGraphics graphics, int left, int y, int mouseX, int mouseY) {
+        if (entries == null) {
+            graphics.drawString(font, Component.literal("…"), left, y + LIST_TOP, MUTED, false);
+            return;
+        }
+        List<JournalPayload.Entry> list = shown();
+        if (list.isEmpty()) drawEmpty(graphics, "screen.agartha.journal.nothing_yet", left, y);
+        int hovered = rowAt(mouseX, mouseY);
+        for (int row = 0; row < ROWS; row++) {
+            int index = page * ROWS + row;
+            if (index >= list.size()) break;
+            JournalPayload.Entry entry = list.get(index);
+            boolean done = entry.state() == JournalPayload.Entry.DONE;
+            Component title = done ? Component.literal("✔ ").append(entry.title()) : entry.title();
+            int color = entry.state() == JournalPayload.Entry.CURRENT ? GOAL : done ? MUTED : INK;
+            drawRow(graphics, title, Optional.of(entry.icon()), color, left, y + LIST_TOP + row * ROW_HEIGHT,
+                    index == selected, index == hovered);
+        }
+        drawArrows(graphics, mouseX, mouseY);
+        if (selected >= 0 && selected < list.size()) {
+            drawReading(graphics, list.get(selected), bookX() + PAGE_RIGHT_X, y + PAGE_TOP);
+        }
+    }
+
+    private void drawRituals(GuiGraphics graphics, int left, int y, int mouseX, int mouseY) {
+        if (rituals.isEmpty()) {
+            drawEmpty(graphics, "screen.agartha.ritual_guide.empty", left, y);
+            return;
+        }
+        int hovered = rowAt(mouseX, mouseY);
+        for (int row = 0; row < ROWS; row++) {
+            int index = page * ROWS + row;
+            if (index >= rituals.size()) break;
+            drawRow(graphics, rituals.get(index).title(), Optional.empty(), INK, left, y + LIST_TOP + row * ROW_HEIGHT,
+                    index == selected, index == hovered);
+        }
+        drawArrows(graphics, mouseX, mouseY);
+        drawRitualRecipe(graphics, bookX() + PAGE_RIGHT_X, y + PAGE_TOP, mouseX, mouseY);
+    }
+
+    private void drawEmpty(GuiGraphics graphics, String key, int left, int y) {
+        for (FormattedCharSequence line : font.split(Component.translatable(key), PAGE_WIDTH)) {
+            graphics.drawString(font, line, left, y + LIST_TOP, MUTED, false);
+            y += LINE;
+        }
+    }
+
     private void drawTabs(GuiGraphics graphics, boolean selectedPass) {
-        for (int t = 0; t < TABS; t++) {
+        for (int t = 0; t < TAB_NAMES.length; t++) {
             boolean isSelected = t == tab;
             if (isSelected != selectedPass) continue;
             int tx = tabX(t), ty = tabY() + (isSelected ? 0 : 2);
@@ -289,22 +343,22 @@ public final class JournalScreen extends Screen {
         graphics.drawString(font, bold, x + (PAGE_WIDTH - font.width(bold)) / 2, y, INK, false);
     }
 
-    /** One list row: icon and title (one line, cut short with an ellipsis). */
-    private void drawRow(GuiGraphics graphics, JournalPayload.Entry entry, int x, int y, boolean isSelected,
-            boolean isHovered) {
+    /** One list row, cut short with an ellipsis when its title wraps. */
+    private void drawRow(GuiGraphics graphics, Component title, Optional<ResourceLocation> icon, int color, int x,
+            int y, boolean isSelected, boolean isHovered) {
         if (isSelected || isHovered) {
             graphics.fill(x - 2, y, x + PAGE_WIDTH + 2, y + ROW_HEIGHT - 1, isSelected ? 0x303B2A18 : 0x183B2A18);
         }
-        BuiltInRegistries.ITEM.getOptional(entry.icon()).ifPresent(item -> graphics.renderItem(new ItemStack(item), x, y + 1));
-        boolean done = entry.state() == JournalPayload.Entry.DONE;
-        Component title = done ? Component.literal("✔ ").append(entry.title()) : entry.title();
-        List<FormattedCharSequence> lines = font.split(title, PAGE_WIDTH - 22);
+        icon.flatMap(BuiltInRegistries.ITEM::getOptional)
+                .ifPresent(item -> graphics.renderItem(new ItemStack(item), x, y + 1));
+        int inset = icon.isPresent() ? 20 : 2;
+        int available = PAGE_WIDTH - inset - 2;
+        List<FormattedCharSequence> lines = font.split(title, available);
         if (lines.isEmpty()) return;
-        FormattedCharSequence line = lines.size() == 1 ? lines.get(0)
-                : FormattedCharSequence.composite(font.split(title, PAGE_WIDTH - 22 - font.width("…")).get(0),
+        FormattedCharSequence line = lines.size() == 1 ? lines.getFirst()
+                : FormattedCharSequence.composite(font.split(title, available - font.width("…")).getFirst(),
                         FormattedCharSequence.forward("…", Style.EMPTY));
-        int color = entry.state() == JournalPayload.Entry.CURRENT ? GOAL : done ? MUTED : INK;
-        graphics.drawString(font, line, x + 20, y + 6, color, false);
+        graphics.drawString(font, line, x + inset, y + 6, color, false);
     }
 
     private void drawArrows(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -360,6 +414,10 @@ public final class JournalScreen extends Screen {
     }
 
     private int maxReadScroll() {
+        if (tab == TAB_RITUALS) {
+            int visible = PAGE_BOTTOM - PAGE_TOP - ritualReadTop();
+            return Math.max(0, ritualRows.stream().mapToInt(RitualRow::height).sum() - visible);
+        }
         List<JournalPayload.Entry> list = shown();
         if (selected < 0 || selected >= list.size()) return 0;
         JournalPayload.Entry entry = list.get(selected);
@@ -385,14 +443,75 @@ public final class JournalScreen extends Screen {
             if (line.text() != null) graphics.drawString(font, line.text(), x, ly, line.color(), false);
             ly += line.text() == null ? LINE / 2 : LINE;
         }
-        if (lines.size() > capacity) {
-            // A thin scroll bar along the page's outer edge.
-            int barTop = top, barBottom = y + PAGE_BOTTOM - PAGE_TOP;
-            int thumb = Math.max(8, (barBottom - barTop) * capacity / lines.size());
-            int thumbTop = barTop + (barBottom - barTop - thumb) * readScroll / Math.max(1, lines.size() - capacity);
-            graphics.fill(x + PAGE_WIDTH + 2, barTop, x + PAGE_WIDTH + 4, barBottom, 0x403B2A18);
-            graphics.fill(x + PAGE_WIDTH + 2, thumbTop, x + PAGE_WIDTH + 4, thumbTop + thumb, 0xC09A6A12);
+        drawReadScrollbar(graphics, x, top, y + PAGE_BOTTOM - PAGE_TOP, capacity, lines.size());
+    }
+
+    private record RitualRow(List<FormattedCharSequence> text, ItemStack icon, int color, int height) {}
+
+    private void showRitual() {
+        readScroll = 0;
+        if (selected < 0) {
+            ritualRows = List.of();
+            return;
         }
+        selectedRitual = selected;
+        ritualRows = rituals.get(selected).lines().stream().map(line -> {
+            boolean hasIcon = !line.icon().isEmpty();
+            var text = font.split(line.text(), PAGE_WIDTH - (hasIcon ? 20 : 0));
+            int rowHeight = Math.max(hasIcon ? 18 : 12, text.size() * LINE + 3);
+            return new RitualRow(text, line.icon(), line.muted() ? MUTED : INK, rowHeight);
+        }).toList();
+    }
+
+    private List<FormattedCharSequence> ritualTitle() {
+        return font.split(rituals.get(selectedRitual).title().copy().withStyle(ChatFormatting.BOLD), PAGE_WIDTH);
+    }
+
+    private int ritualReadTop() {
+        return ritualRows.isEmpty() ? 0 : ritualTitle().size() * LINE + 6;
+    }
+
+    private void drawRitualRecipe(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
+        int titleY = y;
+        for (FormattedCharSequence title : ritualTitle()) {
+            graphics.drawString(font, title, x, titleY, INK, false);
+            titleY += LINE;
+        }
+        int top = y + ritualReadTop(), bottom = y + PAGE_BOTTOM - PAGE_TOP;
+        graphics.fill(x, top - 3, x + PAGE_WIDTH, top - 2, 0x403B2A18);
+        graphics.enableScissor(x, top, x + PAGE_WIDTH, bottom);
+        int rowY = top - readScroll;
+        for (RitualRow row : ritualRows) {
+            if (rowY >= bottom) break;
+            if (rowY + row.height() > top) {
+                int textX = x;
+                if (!row.icon().isEmpty()) {
+                    int iconY = rowY + (row.height() - 16) / 2;
+                    graphics.renderItem(row.icon(), x, iconY);
+                    if (mouseX >= x && mouseX < x + 16 && mouseY >= Math.max(iconY, top)
+                            && mouseY < Math.min(iconY + 16, bottom)) {
+                        graphics.renderTooltip(font, List.of(row.icon().getHoverName()), Optional.empty(), mouseX, mouseY);
+                    }
+                    textX += 20;
+                }
+                int textY = rowY + (row.height() - row.text().size() * LINE) / 2;
+                for (FormattedCharSequence line : row.text()) {
+                    graphics.drawString(font, line, textX, textY, row.color(), false);
+                    textY += LINE;
+                }
+            }
+            rowY += row.height();
+        }
+        graphics.disableScissor();
+        drawReadScrollbar(graphics, x, top, bottom, bottom - top, ritualRows.stream().mapToInt(RitualRow::height).sum());
+    }
+
+    private void drawReadScrollbar(GuiGraphics graphics, int x, int top, int bottom, int visible, int total) {
+        if (total <= visible) return;
+        int thumb = Math.max(8, (bottom - top) * visible / total);
+        int thumbTop = top + (bottom - top - thumb) * readScroll / (total - visible);
+        graphics.fill(x + PAGE_WIDTH + 2, top, x + PAGE_WIDTH + 4, bottom, 0x403B2A18);
+        graphics.fill(x + PAGE_WIDTH + 2, thumbTop, x + PAGE_WIDTH + 4, thumbTop + thumb, 0xC09A6A12);
     }
 
     private void click() {

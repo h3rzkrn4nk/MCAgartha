@@ -43,11 +43,111 @@ final class StructureValidation {
         out.add("hollow_shrine_ruin", check(level, hub, "hollow_shrine_ruin", AgarthaMagic.HOLLOW_ALTAR.get()));
         out.add("wayfarer_camp", check(level, hub, "wayfarer_camp", AgarthaMagic.WAYSTONE.get()));
         out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
-        out.add("seeker_observatory", floating(level, hub, "seeker_observatory"));
+        out.add("seeker_observatory", floating(level, hub, "seeker_observatory", 70_000, 0));
+        out.add("keeper_library_canopy", floating(level, hub, "keeper_library_canopy", 6_500, 36));
+        out.add("keeper_library_frost", floating(level, hub, "keeper_library_frost", 6_300, 36));
+        out.add("icebound_pyramid", check(level, hub, "icebound_pyramid", null));
+        out.add("icebound_pyramid_footing", footing(level, "icebound_pyramid", 4));
         out.add("jungle_temple", check(level, hub, "jungle_temple", null));
         out.add("jungle_temple_footing", footing(level, "jungle_temple", 8));
-        out.add("census", census(level));
+        // Frostspire Monastery is not checked while its generation is suppressed (empty biome tag).
+        out.add("volcano_ruins", check(level, hub, "volcano_ruins", null));
+        out.add("sun_temple_canopy", check(level, hub, "sun_temple_canopy", null));
+        out.add("sun_temple_ember", check(level, hub, "sun_temple_ember", null));
+        out.add("sun_temple_footing", footing(level, "sun_temple", 4));
+        out.add("wrecked_ship_coastal", check(level, hub, "wrecked_ship_coastal", null));
+        out.add("wrecked_ship_deep", check(level, hub, "wrecked_ship_deep", null));
+        out.add("wrecked_ship_dreaming", check(level, hub, "wrecked_ship_dreaming", null));
+        out.add("desert_pyramid", check(level, hub, "desert_pyramid", null));
+        out.add("magma_monument", check(level, hub, "magma_monument", null));
+        out.add("census", census(level, CENSUS));
+        // The expedition camps stand in the Overworld: the common ones near the origin, the Maw camps by a Maw.
+        ServerLevel overworld = level.getServer().overworld();
+        out.add("expedition_camp", check(overworld, BlockPos.ZERO, "expedition_camp", null));
+        BlockPos maw = nearestMawChunk(overworld);
+        out.add("expedition_camp_maw", maw == null ? problem("no Overworld Maw chunk within 256 chunks")
+                : check(overworld, maw, "expedition_camp_maw", null));
+        out.add("whispering_cairn", cairn(overworld));
+        out.add("overworld_census", census(overworld, new String[] {"expedition_camp", "expedition_camp_maw", "whispering_cairn"}));
         out.add("castle_in_the_sky", castle(level, hub));
+        return out;
+    }
+
+    /** The nearest Whispering Cairn to the Overworld origin: its humming stone faces open air, and
+     *  listening gives one Rimeshard the first time and none the second. */
+    static JsonObject cairn(ServerLevel level) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray();
+        out.add("problems", problems);
+        var key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "whispering_cairn"));
+        Holder<Structure> holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(key).orElse(null);
+        if (holder == null) {
+            problems.add("structure not registered");
+            return out;
+        }
+        var found = level.getChunkSource().getGenerator()
+                .findNearestMapStructure(level, HolderSet.direct(holder), BlockPos.ZERO, SEARCH_CHUNKS, false);
+        if (found == null) {
+            problems.add("none within " + SEARCH_CHUNKS + " chunks of the origin");
+            return out;
+        }
+        BlockPos at = found.getFirst();
+        out.addProperty("nearest", at.toShortString());
+        out.addProperty("distance", (int) Math.sqrt(at.distSqr(new BlockPos(0, at.getY(), 0))));
+        int cx = at.getX() >> 4, cz = at.getZ() >> 4;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.getChunk(cx + dx, cz + dz);
+        StructureStart start = level.getChunk(cx, cz).getStartForStructure(holder.value());
+        if (start == null || !start.isValid()) {
+            problems.add("no structure start in chunk " + cx + "," + cz);
+            return out;
+        }
+        // The template piece, not the start's box: terrain adaptation pads that one.
+        BoundingBox box = start.getPieces().getFirst().getBoundingBox();
+        out.addProperty("bounds", box.toString());
+        BlockPos stone = null;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(p).is(dev.agartha.registry.AgarthaBlocks.WHISPERING_CAIRN.get())) stone = p.immutable();
+        }
+        if (stone == null) {
+            problems.add("no humming stone");
+            return out;
+        }
+        out.addProperty("stone", stone.toShortString());
+        var state = level.getBlockState(stone);
+        BlockPos front = stone.relative(state.getValue(dev.agartha.world.cairn.WhisperingCairnBlock.FACING));
+        if (!level.getBlockState(front).getCollisionShape(level, front).isEmpty()) problems.add("the humming stone's face is walled in");
+        if (!(level.getBlockEntity(stone) instanceof dev.agartha.world.cairn.WhisperingCairnBlockEntity)) {
+            problems.add("the humming stone has no block entity");
+            return out;
+        }
+        int under = 0;
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                if (level.getBlockState(new BlockPos(x, box.minY(), z)).isAir()
+                        && level.getBlockState(new BlockPos(x, box.minY() - 1, z)).isAir()) under++;
+            }
+        }
+        out.addProperty("open_columns_under_footing", under);
+        if (under > 0) problems.add(under + " footing columns stand over air");
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        player.getInventory().clearContent();
+        var shard = dev.agartha.registry.AgarthaVrilItems.RIMESHARD.get();
+        dev.agartha.world.cairn.WhisperingCairn.listen(player, stone);
+        int first = player.getInventory().countItem(shard);
+        dev.agartha.world.cairn.WhisperingCairn.listen(player, stone);
+        int second = player.getInventory().countItem(shard);
+        player.getInventory().clearContent();
+        out.addProperty("rimeshards_first_listen", first);
+        out.addProperty("rimeshards_after_second", second);
+        if (first != 1) problems.add("first listen gave " + first + " Rimeshards");
+        if (second != 1) problems.add("second listen changed the Rimeshards to " + second);
+        return out;
+    }
+
+    static JsonObject terrain(ServerLevel level) {
+        JsonObject out = new JsonObject();
+        out.add("sun_temple_footing", footing(level, "sun_temple", 4));
+        out.add("castle_in_the_sky", castle(level, AgarthaCrossing.agarthaHubMaw(level)));
         return out;
     }
 
@@ -80,6 +180,10 @@ final class StructureValidation {
         }
         out.addProperty("candidates_in_32768_square", candidates);
         out.add("standing_in_32768_square", standing);
+        // As /locate structure does it (radius 100): it must name the nearest standing castle.
+        var located = generator.findNearestMapStructure(level, HolderSet.direct(holder), hub, 100, false);
+        out.addProperty("locate", located == null ? "none" : located.getFirst().toShortString());
+        if (located == null && nearest != null) problems.add("/locate finds no castle though one stands");
         if (nearest == null) {
             problems.add("no castle stands within 16,384 blocks of the origin");
             return out;
@@ -127,16 +231,41 @@ final class StructureValidation {
     }
 
     /** How many of each shrine site would generate within 4,096 blocks of the origin (no chunks made). */
-    private static JsonObject census(ServerLevel level) {
+    private static final String[] CENSUS = {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp",
+            "seeker_observatory", "jungle_temple", "volcano_ruins", "sun_temple",
+            "wrecked_ship_coastal", "wrecked_ship_deep", "wrecked_ship_dreaming", "desert_pyramid", "magma_monument",
+            "icebound_pyramid", "keeper_library"};
+
+    /** The Maw chunk nearest the origin by the placement hash, as the Maw camps find it. */
+    private static @Nullable BlockPos nearestMawChunk(ServerLevel level) {
+        int chance = dev.agartha.world.PolarMawLocator.overworldChance();
+        for (int r = 0; r <= 256; r++) {
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
+                    if (dev.agartha.world.PolarMawLocator.isMawChunk(level.getSeed(), x, z, chance)) return new BlockPos(x * 16 + 8, 64, z * 16 + 8);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static JsonObject problem(String text) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray();
+        problems.add(text);
+        out.add("problems", problems);
+        return out;
+    }
+
+    private static JsonObject census(ServerLevel level, String[] names) {
         JsonObject out = new JsonObject();
         var source = level.getChunkSource();
         var generator = source.getGenerator();
         var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
-        for (String name : new String[] {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp",
-                "seeker_observatory", "jungle_temple"}) {
-            var set = sets.getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,
-                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name)));
-            Structure structure = set.structures().getFirst().structure().value();
+        for (String name : names) {
+            var set = sets.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,
+                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name))).value();
             var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
             int cells = 256 / placement.spacing(), found = 0;
             for (int i = -cells - 1; i <= cells; i++) {
@@ -144,15 +273,27 @@ final class StructureValidation {
                     var chunk = placement.getPotentialStructureChunk(level.getSeed(), i * placement.spacing(), j * placement.spacing());
                     if (Math.abs(chunk.x) >= 256 || Math.abs(chunk.z) >= 256
                             || !placement.isStructureChunk(source.getGeneratorState(), chunk.x, chunk.z)) continue;
-                    var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
-                            source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level,
-                            structure.biomes()::contains);
-                    if (structure.findValidGenerationPoint(context).isPresent()) found++;
+                    if (validIn(level, set, chunk) != null) found++;
                 }
             }
             out.addProperty(name, found);
         }
         return out;
+    }
+
+    /** The first structure of {@code set} that would stand in {@code chunk}, or null (no chunks made). */
+    private static @Nullable Structure validIn(ServerLevel level, net.minecraft.world.level.levelgen.structure.StructureSet set,
+            net.minecraft.world.level.ChunkPos chunk) {
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        for (var entry : set.structures()) {
+            Structure structure = entry.structure().value();
+            var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+                    source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level,
+                    structure.biomes()::contains);
+            if (structure.findValidGenerationPoint(context).isPresent()) return structure;
+        }
+        return null;
     }
 
     /** Generates up to {@code count} sites of a grounded structure and looks for air under their bottom
@@ -164,23 +305,23 @@ final class StructureValidation {
         out.add("sites", sites);
         var source = level.getChunkSource();
         var generator = source.getGenerator();
-        var set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(
-                Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name)));
-        Structure structure = set.structures().getFirst().structure().value();
+        var set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getHolderOrThrow(ResourceKey.create(
+                Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name))).value();
         var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
         int cells = 256 / placement.spacing(), found = 0;
         for (int i = -cells - 1; i <= cells && found < count; i++) {
             for (int j = -cells - 1; j <= cells && found < count; j++) {
                 var chunk = placement.getPotentialStructureChunk(level.getSeed(), i * placement.spacing(), j * placement.spacing());
-                var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
-                        source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level,
-                        structure.biomes()::contains);
-                if (structure.findValidGenerationPoint(context).isEmpty()) continue;
+                Structure structure = validIn(level, set, chunk);
+                if (structure == null) continue;
                 for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) level.getChunk(chunk.x + dx, chunk.z + dz);
                 StructureStart start = level.getChunk(chunk.x, chunk.z).getStartForStructure(structure);
                 if (start == null || !start.isValid()) continue;
                 found++;
                 BoundingBox box = start.getPieces().getFirst().getBoundingBox();
+                // Large sites reach past the ring loaded above: load every chunk the edge ring touches.
+                for (int cx = (box.minX() - 1) >> 4; cx <= (box.maxX() + 1) >> 4; cx++)
+                    for (int cz = (box.minZ() - 1) >> 4; cz <= (box.maxZ() + 1) >> 4; cz++) level.getChunk(cx, cz);
                 int gaps = 0;
                 for (int x = box.minX(); x <= box.maxX(); x++) {
                     for (int z = box.minZ(); z <= box.maxZ(); z++) {
@@ -220,6 +361,10 @@ final class StructureValidation {
         return out;
     }
 
+    private static int sinkOf(Structure structure) {
+        return structure instanceof dev.agartha.world.structure.VaelSiteStructure site ? site.sink() : 0;
+    }
+
     private static JsonObject check(ServerLevel level, BlockPos hub, String name,
             @Nullable net.minecraft.world.level.block.Block shrineBlock) {
         boolean shrine = shrineBlock != null;
@@ -251,9 +396,16 @@ final class StructureValidation {
             out.add("problems", problems);
             return out;
         }
-        BoundingBox box = start.getBoundingBox();
+        // The pieces' own boxes: the start caches its box when created, and a pyramid's piece only finds
+        // its height when its first chunk is built.
+        BoundingBox box = BoundingBox.encapsulatingBoxes(start.getPieces().stream().map(net.minecraft.world.level.levelgen.structure.StructurePiece::getBoundingBox).toList())
+                .orElse(start.getBoundingBox());
+        // A pyramid's treasure room and its foundation lie below its piece's box.
+        if (name.equals("desert_pyramid") || name.equals("magma_monument")) {
+            box = new BoundingBox(box.minX(), box.minY() - 15, box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+        }
         out.addProperty("bounds", box.minX() + "," + box.minY() + "," + box.minZ() + " .. " + box.maxX() + "," + box.maxY() + "," + box.maxZ());
-        int wayshrines = 0, bowls = 0, lootCaches = 0, fires = 0, signs = 0;
+        int wayshrines = 0, bowls = 0, lootCaches = 0, fires = 0, signs = 0, seals = 0;
         @Nullable BlockPos shrineAt = null;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             var state = level.getBlockState(pos);
@@ -261,6 +413,7 @@ final class StructureValidation {
             if (state.is(AgarthaMagic.OFFERING_BOWL.get())) bowls++;
             if (state.is(net.minecraft.world.level.block.Blocks.FIRE)) fires++;
             if (state.is(net.minecraft.tags.BlockTags.ALL_SIGNS)) signs++;
+            if (state.is(dev.agartha.registry.AgarthaBlocks.VAEL_SEAL.get())) seals++;
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof RandomizableContainer container && container.getLootTable() != null) lootCaches++;
         }
@@ -268,6 +421,14 @@ final class StructureValidation {
         out.addProperty("offering_bowls", bowls);
         out.addProperty("loot_caches", lootCaches);
         out.addProperty("signs", signs);
+        out.addProperty("seals", seals);
+        int expectedSeals = name.startsWith("sun_temple") ? 53 : name.equals("icebound_pyramid") ? 9 : 0;
+        if (seals != expectedSeals) problems.add("expected " + expectedSeals + " seal blocks, found " + seals);
+        if (name.startsWith("sun_temple")) {
+            // The dome's stair to the balcony only rises once its trial is won.
+            if (start.getPieces().getFirst() instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pool
+                    && dev.agartha.world.puzzle.SunTempleTrial.won(level, pool)) problems.add("the balcony stair stands before the trial");
+        }
         // Loose fire would spread to the site's leaves and the woods around it.
         if (fires > 0) problems.add(fires + " fire blocks");
         if (shrine) {
@@ -296,6 +457,7 @@ final class StructureValidation {
         }
         // Where the ground around the site lies, as layers above the template's bottom layer.
         StringBuilder ground = new StringBuilder();
+        int highest = Integer.MIN_VALUE;
         int mx = (box.minX() + box.maxX()) / 2, mz = (box.minZ() + box.maxZ()) / 2;
         BoundingBox piece = start.getPieces().getFirst().getBoundingBox();
         for (int[] o : new int[][] {{piece.minX() - 2, mz}, {piece.maxX() + 2, mz}, {mx, piece.minZ() - 2}, {mx, piece.maxZ() + 2}}) {
@@ -303,8 +465,35 @@ final class StructureValidation {
             int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, o[0], o[1]) - 1;
             while (y > piece.minY() - 8 && !natural(level, new BlockPos(o[0], y, o[1]))) y--;
             ground.append(y - piece.minY()).append(' ');
+            highest = Math.max(highest, y - piece.minY());
         }
         out.addProperty("ground_around", ground.toString().trim());
+        // A wreck lies on the seabed (the dreaming wreck may hang over it, but its echo must stay in the water).
+        if (name.startsWith("wrecked_ship") && !name.endsWith("dreaming") && highest < -3) {
+            problems.add("the hull floats " + -highest + " blocks over the ground around it");
+        }
+        if (name.equals("magma_monument")) {
+            // The monument is the desert pyramid in volcanic stone: nothing of the desert may be left in it.
+            int desert = 0, magma = 0;
+            for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                var state = level.getBlockState(p);
+                // Sandstone only: the volcanic ground itself has orange terracotta.
+                if (state.is(net.minecraft.world.level.block.Blocks.SANDSTONE) || state.is(net.minecraft.world.level.block.Blocks.CUT_SANDSTONE)
+                        || state.is(net.minecraft.world.level.block.Blocks.SANDSTONE_STAIRS)
+                        || state.is(net.minecraft.world.level.block.Blocks.CHISELED_SANDSTONE)) desert++;
+                if (state.is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS)) magma++;
+            }
+            out.addProperty("desert_blocks", desert);
+            out.addProperty("blackstone_bricks", magma);
+            if (desert > 0 || magma < 500) problems.add("not built in volcanic stone: " + desert + " desert blocks, " + magma + " blackstone bricks");
+        }
+        if (name.startsWith("wrecked_ship")) {
+            for (var part : start.getPieces()) {
+                BoundingBox b = part.getBoundingBox();
+                BlockPos top = new BlockPos((b.minX() + b.maxX()) / 2, b.maxY() + 1, (b.minZ() + b.maxZ()) / 2);
+                if (level.getBlockState(top).isAir() && !name.endsWith("coastal")) problems.add("a hull reaches out of the water at " + top.toShortString());
+            }
+        }
         if (shrine) {
             int maxEdge = 0;
             for (int x = piece.minX() - 1; x <= piece.maxX() + 1; x++) {
@@ -313,7 +502,8 @@ final class StructureValidation {
                             && z != piece.minZ() - 1 && z != piece.maxZ() + 1) continue;
                     int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
                     while (y > level.getMinBuildHeight() && !natural(level, new BlockPos(x, y, z))) y--;
-                    maxEdge = Math.max(maxEdge, Math.abs(y - piece.minY()));
+                    // A sunk ruin's edge meets the ground it was sunk into, not its bottom layer.
+                    maxEdge = Math.max(maxEdge, Math.abs(y - piece.minY() - sinkOf(holder.value())));
                 }
             }
             out.addProperty("max_edge_height_difference", maxEdge);
@@ -334,7 +524,7 @@ final class StructureValidation {
     }
 
     /** A structure in the sky: it generates whole, within the build height, with air under it. */
-    private static JsonObject floating(ServerLevel level, BlockPos hub, String name) {
+    private static JsonObject floating(ServerLevel level, BlockPos hub, String name, int minBlocks, int expectedSeals) {
         JsonObject out = new JsonObject();
         JsonArray problems = new JsonArray();
         out.add("problems", problems);
@@ -357,10 +547,20 @@ final class StructureValidation {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) level.getChunk(x, z);
         }
         out.addProperty("bounds", box.minX() + "," + box.minY() + "," + box.minZ() + " .. " + box.maxX() + "," + box.maxY() + "," + box.maxZ());
-        int blocks = 0, highestGround = 0;
+        int blocks = 0, highestGround = 0, seals = 0, loot = 0, lodestones = 0;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (!level.getBlockState(pos).isAir()) blocks++;
+            var state = level.getBlockState(pos);
+            if (!state.isAir()) blocks++;
+            if (state.is(dev.agartha.registry.AgarthaBlocks.VAEL_SEAL.get())) seals++;
+            if (state.is(net.minecraft.world.level.block.Blocks.LODESTONE)) lodestones++;
+            if (level.getBlockEntity(pos) instanceof RandomizableContainer c && c.getLootTable() != null) loot++;
         }
+        out.addProperty("seals", seals);
+        out.addProperty("loot_caches", loot);
+        out.addProperty("lodestones", lodestones);
+        if (seals != expectedSeals) problems.add("expected " + expectedSeals + " seal blocks, found " + seals);
+        if (name.startsWith("keeper_library") && loot < 6) problems.add("only " + loot + " loot caches");
+        if (name.startsWith("keeper_library") && lodestones < 1) problems.add("no lift lodestone on the terrace");
         // The ground under it: the first natural stone or soil below the structure's lowest layer.
         for (int x = box.minX(); x <= box.maxX(); x += 4) {
             for (int z = box.minZ(); z <= box.maxZ(); z += 4) {
@@ -372,9 +572,9 @@ final class StructureValidation {
         out.addProperty("blocks", blocks);
         out.addProperty("highest_ground", highestGround);
         out.addProperty("air_under", box.minY() - 1 - highestGround);
-        // The template holds 71,000 blocks; far fewer means chunks were left out.
-        if (blocks < 70_000) problems.add("only " + blocks + " blocks");
-        if (box.maxY() > level.getMaxBuildHeight()) problems.add("above the build height");
+        // Far fewer blocks than the template holds means chunks were left out.
+        if (blocks < minBlocks) problems.add("only " + blocks + " blocks");
+        if (box.maxY() > (level.getMaxBuildHeight() - 1)) problems.add("above the build height");
         if (box.minY() - 1 - highestGround < 4) problems.add("it does not float clear of the ground");
         return out;
     }

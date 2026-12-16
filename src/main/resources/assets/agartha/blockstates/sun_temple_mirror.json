@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "diagonal=true,facing=north": {
+      "model": "agartha:block/sun_temple_mirror"
+    },
+    "diagonal=false,facing=north": {
+      "model": "agartha:block/sun_temple_mirror_square"
+    },
+    "diagonal=true,facing=east": {
+      "model": "agartha:block/sun_temple_mirror",
+      "y": 90
+    },
+    "diagonal=false,facing=east": {
+      "model": "agartha:block/sun_temple_mirror_square",
+      "y": 90
+    },
+    "diagonal=true,facing=south": {
+      "model": "agartha:block/sun_temple_mirror",
+      "y": 180
+    },
+    "diagonal=false,facing=south": {
+      "model": "agartha:block/sun_temple_mirror_square",
+      "y": 180
+    },
+    "diagonal=true,facing=west": {
+      "model": "agartha:block/sun_temple_mirror",
+      "y": 270
+    },
+    "diagonal=false,facing=west": {
+      "model": "agartha:block/sun_temple_mirror_square",
+      "y": 270
+    }
+  }
+}

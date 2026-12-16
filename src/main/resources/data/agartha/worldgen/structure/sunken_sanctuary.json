@@ -1,0 +1,12 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/sunken_sanctuary",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "agartha:sunken_sanctuary",
+  "footprint": 30,
+  "max_slope": 10,
+  "grounded": true,
+  "min_water_depth": 9
+}

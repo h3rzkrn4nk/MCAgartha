@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "agartha:block/wagon_wheel"
+    },
+    "facing=east": {
+      "model": "agartha:block/wagon_wheel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "agartha:block/wagon_wheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "agartha:block/wagon_wheel",
+      "y": 270
+    }
+  }
+}

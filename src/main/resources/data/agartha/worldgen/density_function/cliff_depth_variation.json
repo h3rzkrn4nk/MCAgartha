@@ -1,0 +1,10 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:noise",
+    "noise": "agartha:rugged_hills",
+    "xz_scale": 0.6,
+    "y_scale": 0
+  },
+  "name": "cliff_depth_variation"
+}

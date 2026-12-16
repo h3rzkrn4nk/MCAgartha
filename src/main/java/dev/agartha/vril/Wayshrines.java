@@ -171,6 +171,7 @@ public final class Wayshrines {
             player.sendSystemMessage(Component.translatable("message.agartha.wayshrine.exhausted_now"));
             return true;
         }
+        if (state.getBlock() instanceof StarLensBlock) state = StarLensBlock.rollTarget(state, level.getRandom());
         level.setBlock(pos, state.setValue(WayshrineBlock.LIT, false), 3);
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.9F, 0.8F);
         level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
@@ -203,7 +204,7 @@ public final class Wayshrines {
     private static WayshrineStatusPayload status(ServerPlayer player, BlockPos pos, boolean open) {
         if (!inReach(player, pos)) return WayshrineStatusPayload.gone(pos);
         ServerLevel level = player.serverLevel();
-        BlockState shrineState = level.getBlockState(pos);
+        BlockState shrineState = StarLensBlock.ensureTarget(level, pos);
         ShrineType type = ((WayshrineBlock) shrineState.getBlock()).shrineType();
         VrilData data = Spells.data(player);
         // At Hostile standing the faction's shrine opens no dialog.

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:deep_ocean",
+    "agartha:ocean_shelf",
+    "agartha:kelp_forest",
+    "agartha:warm_ocean",
+    "agartha:icy_seas"
+  ]
+}

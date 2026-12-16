@@ -1,0 +1,24 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/volcano_ruins",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:volcano_ruins",
+  "footprint": 25,
+  "max_slope": 14,
+  "leylines": "avoid_nodes",
+  "leyline_margin": 4,
+  "sink": 4,
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:sun_temple",
+      "chunks": 6
+    },
+    {
+      "set": "agartha:magma_monument",
+      "chunks": 3
+    }
+  ]
+}

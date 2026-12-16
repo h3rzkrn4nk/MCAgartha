@@ -1,0 +1,234 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "Tide Register",
+              "author": "Vael record"
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                {
+                  "translate": "book.agartha.sunken_sanctuary.page1"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sea_pickle",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:kelp",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:prismarine_shard",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:prismarine_crystals",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:sea_pickle",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:kelp",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:sea_pickle",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_shard",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:sea_pickle",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_crystals",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:kelp",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_shard",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:kelp",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_crystals",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:group",
+          "weight": 2,
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_shard",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:prismarine_crystals",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dried_kelp",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "agartha:glyph_fragment",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_ink_sac",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:nautilus_shell",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:relic_tablet",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{glyph:\"agartha:tidebreath\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "agartha:chests/sunken_sanctuary"
+}

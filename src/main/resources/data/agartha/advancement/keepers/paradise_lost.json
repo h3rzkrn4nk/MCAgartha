@@ -1,0 +1,122 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:vael_stone"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.paradise_lost.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.paradise_lost.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "abandoned_vael_outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:abandoned_vael_outpost"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vael_farmstead": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:vael_farmstead"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vael_hamlet": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:vael_hamlet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vael_village": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:vael_village"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vael_dried_fields": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:vael_dried_fields"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vael_mill_ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "agartha:agartha",
+                "structures": "agartha:vael_mill_ruin"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

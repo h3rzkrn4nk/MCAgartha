@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * A ritual, loaded from the {@code agartha:ritual} datapack registry
- * ({@code data/<namespace>/agartha/ritual/<name>.json}). Server-only. See docs/magic/Rituals.md.
+ * ({@code data/<namespace>/agartha/ritual/<name>.json}). See docs/magic/Rituals.md.
  *
  * <p>An Offering Bowl is the ritual's focus: it holds the offering and checks the circle around
  * it (lit candles and Vril Crystal within {@link #RADIUS} blocks). The caster starts it with a
@@ -172,8 +172,11 @@ public record Ritual(
         WAYSHRINE_LIT("wayshrine_lit"),
         WAYSHRINE_EXHAUSTED("wayshrine_exhausted"),
         ALTAR_DORMANT("altar_dormant"),
+        ALTAR_LIT("altar_lit"),
         WAYSTONE_DORMANT("waystone_dormant"),
+        WAYSTONE_LIT("waystone_lit"),
         LENS_DORMANT("lens_dormant"),
+        LENS_LIT("lens_lit"),
         /** On any solid block. */
         ANY("any"),
         /** Within {@link VrilBalance#RETURN_MAW_RANGE} blocks of a Maw. */
@@ -210,6 +213,17 @@ public record Ritual(
             };
         }
 
+        /** The awake shrine that must hold the bowl, or null for a different kind of focus. */
+        public ShrineType litShrine() {
+            return switch (this) {
+                case WAYSHRINE_LIT -> ShrineType.WAYSHRINE;
+                case ALTAR_LIT -> ShrineType.HOLLOW_ALTAR;
+                case WAYSTONE_LIT -> ShrineType.WAYSTONE;
+                case LENS_LIT -> ShrineType.STAR_LENS;
+                default -> null;
+            };
+        }
+
         public String key() {
             return "message.agartha.ritual.focus." + name;
         }
@@ -236,7 +250,9 @@ public record Ritual(
         /** An Exhausted Wayshrine returns, dormant, with 1–3 new Kindlings. */
         REKINDLE("rekindle"),
         /** Every mastery rank removed, all spent Insight returned; the shrine goes dormant. */
-        UNLEARN("unlearn");
+        UNLEARN("unlearn"),
+        /** One-way travel from an awake shrine to its faction hub. */
+        FACTION_PASSAGE("faction_passage");
 
         public static final Codec<Result> CODEC = StringRepresentable.fromEnum(Result::values);
 

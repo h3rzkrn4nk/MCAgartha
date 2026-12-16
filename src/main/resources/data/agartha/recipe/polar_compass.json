@@ -5,12 +5,15 @@
     "C": {
       "item": "minecraft:compass"
     },
+    "R": {
+      "item": "agartha:rimeshard"
+    },
     "S": {
       "item": "minecraft:snowball"
     }
   },
   "pattern": [
-    "SSS",
+    "SRS",
     "SCS",
     "SSS"
   ],

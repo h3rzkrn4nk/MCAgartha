@@ -2,13 +2,21 @@
   "structures": [
     {
       "structure": "agartha:abandoned_vael_outpost",
-      "weight": 1
+      "weight": 4
+    },
+    {
+      "structure": "agartha:vael_farmstead",
+      "weight": 3
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 32,
-    "separation": 12,
-    "salt": 902114873
+    "spacing": 25,
+    "separation": 10,
+    "salt": 902114873,
+    "exclusion_zone": {
+      "other_set": "agartha:vael_large_settlements",
+      "chunk_count": 7
+    }
   }
 }

@@ -60,6 +60,7 @@
     "minecraft:badlands",
     "minecraft:desert",
     "minecraft:snowy_slopes",
-    "minecraft:stony_peaks"
+    "minecraft:stony_peaks",
+    "agartha:dreaming_ocean"
   ]
 }

@@ -14,16 +14,16 @@
     },
     "horizontal_radius_multiplier": {
       "type": "minecraft:uniform",
-      "max_exclusive": 4.0,
-      "min_inclusive": 1.5
+      "max_exclusive": 1.65,
+      "min_inclusive": 0.8
     },
     "lava_level": { "above_bottom": 16 },
-    "probability": 0.12,
+    "probability": 0.08,
     "replaceable": "#minecraft:overworld_carver_replaceables",
     "vertical_radius_multiplier": {
       "type": "minecraft:uniform",
-      "max_exclusive": 1.8,
-      "min_inclusive": 1.0
+      "max_exclusive": 1.15,
+      "min_inclusive": 0.75
     },
     "y": {
       "type": "minecraft:uniform",

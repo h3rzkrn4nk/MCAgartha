@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "functions": [
+            {
+              "function": "agartha:polar_maw_map",
+              "decoration": "minecraft:red_x",
+              "zoom": 2,
+              "search_radius_chunks": 512
+            },
+            {
+              "function": "minecraft:filtered",
+              "item_filter": {
+                "items": "minecraft:filled_map"
+              },
+              "modifier": {
+                "function": "minecraft:set_name",
+                "name": {
+                  "translate": "filled_map.agartha.polar_expedition"
+                },
+                "target": "item_name"
+              }
+            },
+            {
+              "function": "minecraft:filtered",
+              "item_filter": {
+                "items": "minecraft:map"
+              },
+              "modifier": {
+                "function": "minecraft:set_count",
+                "count": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

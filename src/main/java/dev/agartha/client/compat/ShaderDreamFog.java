@@ -26,6 +26,11 @@ public final class ShaderDreamFog {
         return DreamClient.shaderLightDim();
     }
 
+    /** In the dark lesson labyrinths the pack's brightness-scaled minimum light is turned off. */
+    public static boolean zeroBrightness() {
+        return DreamClient.darkLessonWorld();
+    }
+
     /** The dream's fog colour, or null outside a dream. */
     public static float[] color() {
         return DreamClient.dreamFogColor();

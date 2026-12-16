@@ -2,6 +2,7 @@ package dev.agartha.vril;
 
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -26,9 +27,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * The Offering Bowl (design §7 signature item): the focus block of a ritual (§15.6). Place one
- * offering in it, build the circle, then use a Vril focus on it to begin. Empty hand takes the
- * offering back while no ritual runs.
+ * The Offering Bowl is the focus block of a ritual. Add its ingredients, build the circle,
+ * then use a Vril focus on the bowl. An empty hand takes back the last stack while the bowl is idle.
  */
 public final class OfferingBowlBlock extends Block implements EntityBlock {
     /** Whether an offering lies in the bowl (model only; the block entity holds the item). */
@@ -73,12 +73,13 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (stack.is(AgarthaMagic.VRIL_FOCUS)) {
             dev.agartha.item.VrilFocusItem.Kind kind = dev.agartha.item.VrilFocusItem.kindOf(stack);
             if (kind != null && !kind.rituals()) {
                 if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    serverPlayer.displayClientMessage(Component.translatable(
                             "message.agartha.ritual.focus_cannot"), true);
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide());
@@ -88,16 +89,22 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        // The bowl takes up to four kinds of offering (Cleansing asks for two), several of each; a
-        // shrine still to roll its limit takes up to five of its offering, each one more roll.
-        if (bowl.running()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide()) {
-            int now = bowl.add(stack);
-            if (now == 0) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-            stack.consume(1, player);
-            if (now > 1 && player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                        "message.agartha.ritual.offering_added", now, bowl.capacity()), true);
+        if (player instanceof ServerPlayer serverPlayer) {
+            Component itemName = stack.getHoverName();
+            if (bowl.running()) {
+                serverPlayer.displayClientMessage(Component.translatable("message.agartha.ritual.running"), true);
+            } else {
+                int count = bowl.add(stack);
+                if (count > 0) {
+                    stack.consume(1, player);
+                    serverPlayer.displayClientMessage(Component.translatable("message.agartha.ritual.offering_stored",
+                            itemName, count), true);
+                    dev.agartha.world.structure.SunkenSanctuary.onOffering(serverPlayer.serverLevel(), pos);
+                    dev.agartha.world.puzzle.PuzzleDoors.check(serverPlayer.serverLevel(), pos);
+                } else {
+                    serverPlayer.displayClientMessage(Component.translatable("message.agartha.ritual.offering_full",
+                            itemName), true);
+                }
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());

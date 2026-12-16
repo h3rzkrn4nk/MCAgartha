@@ -1,0 +1,14 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/frostspire_monastery",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:frostspire_monastery",
+  "footprint": 21,
+  "max_slope": 16,
+  "leylines": "avoid_nodes",
+  "leyline_margin": 4,
+  "grounded": true,
+  "min_height": 260
+}

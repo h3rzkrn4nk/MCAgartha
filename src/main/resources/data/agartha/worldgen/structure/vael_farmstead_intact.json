@@ -1,0 +1,15 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/vael_farmstead",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:vael_farmstead_intact",
+  "footprint": 22,
+  "max_slope": 8,
+  "leylines": "near_line",
+  "leyline_margin": 4,
+  "grounded": true,
+  "sparse_biomes": "agartha:plains",
+  "sparse_chance": 0.3
+}

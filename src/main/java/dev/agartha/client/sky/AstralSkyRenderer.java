@@ -23,11 +23,10 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The Astral realm's sky (dimension_type "effects": "agartha:astral"). Without a shader pack it
- * is vanilla's End sky, or no sky at all in the Guardian fight, whose cleared background is its
- * black fog. Shader packs draw their own End sky for the realm (a purple nebula, end flashes),
- * so with a pack the same End sky, or the Guardian fight's black void, is drawn over the pack's
- * finished frame, the way the Agartha skybox is.
+ * The Astral realm's sky. Without a shader pack it is vanilla's End sky (this renderer steps
+ * aside). Shader packs draw their own End sky for the realm (a purple nebula, end flashes),
+ * so with a pack the same End sky, or the black void of the Guardian fight and the mirror trial, is drawn over the
+ * pack's finished frame, the way the Agartha skybox is.
  */
 public final class AstralSkyRenderer extends DimensionSpecialEffects {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "astral");
@@ -103,7 +102,8 @@ public final class AstralSkyRenderer extends DimensionSpecialEffects {
         if (camera.getFluidInCamera() == FogType.NONE) {
             Matrix4f modelView = new Matrix4f(modelViewMatrix);
             Matrix4f projection = new Matrix4f(projectionMatrix);
-            AgarthaSkyboxRenderer.queueAfterShaders((shader, depth) -> draw(modelView, projection, guardianVoid, shader));
+            boolean black = DreamClient.blackDreamSky();
+            AgarthaSkyboxRenderer.queueAfterShaders((shader, depth) -> draw(modelView, projection, black, shader));
         }
         return true;
     }

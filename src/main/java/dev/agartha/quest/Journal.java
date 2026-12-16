@@ -31,8 +31,14 @@ public final class Journal {
     public static final int SHRINES_FOR_THREE_FLAMES = 3;
     /** Things found along the way, shown once done. */
     public static final List<ResourceLocation> DISCOVERIES = List.of(
-            id("keepers/wayshrine_site"), id("keepers/vael_outpost"), id("keepers/ilsa_lesson"),
-            id("keepers/deers_path"), id("keepers/emptied"));
+            id("keepers/wayshrine_site"), id("keepers/vael_outpost"), id("keepers/frostspire_monastery"), id("keepers/untersberg"), id("keepers/kritias"), id("keepers/reversed_reveries"), id("keepers/sun_lens"),
+            id("keepers/armor_of_contempt"), id("keepers/ship_without_a_rudder"),
+            id("keepers/whispering_cairn"), id("keepers/ilsa_lesson"),
+            id("keepers/deers_path"), id("keepers/emptied"),
+            id("keepers/the_boy_in_the_bubble"), id("keepers/a_seed_fallen_to_earth"),
+            id("keepers/regained_dynamism"), id("keepers/glow_in_the_dark"),
+            id("keepers/children_who_chase_lost_voices"), id("keepers/night_owls"), id("keepers/dogwhistler"),
+            id("keepers/paradise_lost"));
 
     private Journal() {
     }

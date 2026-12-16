@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:plains",
+    "agartha:savanna",
+    "agartha:windward_steppe",
+    "agartha:wooded_badlands",
+    "agartha:canyon",
+    "agartha:foggy_hills",
+    "agartha:woodland_edge",
+    "agartha:sunscorch_scrub",
+    "agartha:windswept_hills",
+    "agartha:tropics"
+  ]
+}

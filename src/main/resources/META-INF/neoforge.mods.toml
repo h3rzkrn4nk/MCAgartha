@@ -10,6 +10,9 @@ authors = "${mod_authors}"
 logoFile = "assets/agartha/textures/icon/agartha.png"
 description = '''Agartha: The Hollow Realm.'''
 
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
 [[mixins]]
 config = "agartha.mixins.json"
 

@@ -6,10 +6,12 @@ import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.crossing.AgarthaCrossing;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaCreativeTabs;
+import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaItems;
 import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.AgarthaWorldgenFeatures;
 import dev.agartha.world.WorldgenProfiler;
+import dev.agartha.world.structure.HollowedWarrenStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
@@ -52,7 +54,15 @@ public class Agartha {
         AgarthaItems.registerMaterials(modBus);
         dev.agartha.recipe.AgarthaRecipes.register(modBus);
         dev.agartha.registry.AgarthaMagic.register(modBus);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onServerTick);
         dev.agartha.quest.QuestEvents.register(modBus);
+        dev.agartha.quest.AdventureEvents.register();
+        dev.agartha.world.structure.CastleShade.register();
+        dev.agartha.world.puzzle.PuzzleDoors.register();
+        dev.agartha.world.puzzle.SunTempleTrial.register();
+        dev.agartha.world.structure.AtlantisCity.register();
+        dev.agartha.quest.SunLens.register();
         dev.agartha.registry.AgarthaEntities.register(modBus);
         dev.agartha.world.structure.AgarthaStructures.register(modBus);
         dev.agartha.npc.Dialogues.register();
@@ -73,11 +83,13 @@ public class Agartha {
         dev.agartha.world.AgarthaBiomeSource.SOURCES.register(modBus);
         dev.agartha.world.AgarthaPlacements.MODIFIERS.register(modBus);
         dev.agartha.world.ColumnCacheDensity.TYPES.register(modBus);
+        dev.agartha.loot.PolarMawMapFunction.TYPES.register(modBus);
         AgarthaCreativeTabs.register(modBus);
         NeoForge.EVENT_BUS.addListener(AgarthaCommands::register);
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.SeedValidator::onServerStarted);
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveLift::onUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(Agartha::onGeneratedMonsterJoin);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Agartha::onSleepFinished);
@@ -85,6 +97,7 @@ public class Agartha {
         dev.agartha.effect.ToxicWater.register();
         dev.agartha.effect.HealingWater.register();
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.LeylineParticles::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MegastructureFatigue::onPlayerTick);
         dev.agartha.item.VaelWingAnvil.register();
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class,
             event -> WorldgenProfiler.onServerTickPre());
@@ -144,7 +157,9 @@ public class Agartha {
         if (!isAmbientSpawn(reason)) return;
 
         if (event.getLevel() instanceof ServerLevel level) {
-            if (monsterCapReached(level)) event.setSpawnCancelled(true);
+            boolean inPenitentsRest = event.getEntity().getType() == AgarthaEntities.HOLLOWED.get()
+                    && HollowedWarrenStructure.isInPenitentsRest(level, event.getEntity().blockPosition());
+            if (inPenitentsRest || monsterCapReached(level)) event.setSpawnCancelled(true);
         } else {
             // Worldgen workers cannot inspect the server's live entity index. Check the cap
             // when the generated entity enters the live level, including after a chunk save.

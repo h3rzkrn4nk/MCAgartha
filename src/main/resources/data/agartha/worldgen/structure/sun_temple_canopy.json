@@ -1,0 +1,19 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/sun_temple_canopy",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:sun_temple_canopy",
+  "footprint": 79,
+  "max_slope": 12,
+  "leylines": "avoid_nodes",
+  "leyline_margin": 4,
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:keeper_sanctum",
+      "chunks": 7
+    }
+  ]
+}

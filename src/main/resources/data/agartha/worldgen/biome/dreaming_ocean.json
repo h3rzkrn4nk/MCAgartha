@@ -1,0 +1,67 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0.85,
+  "temperature_modifier": "none",
+  "effects": {
+    "water_color": 1527641,
+    "foliage_color": 10333120,
+    "grass_color": 12175823,
+    "sky_color": 3688294,
+    "fog_color": 9146808,
+    "water_fog_color": 2373199,
+    "music": {
+      "sound": "minecraft:music.overworld.deep_dark",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
+  },
+  "spawners": {
+    "ambient": [],
+    "creature": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "axolotls": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {
+    "air": []
+  },
+  "features": [
+    [],
+    [
+      "agartha:volcano_caldera"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone"
+    ],
+    [],
+    [
+      "agartha:shallow_ocean_fill",
+      "minecraft:spring_water",
+      "agartha:dreaming_ocean_landmarks",
+      "agartha:dreaming_ocean_karst"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:seagrass_cold",
+      "minecraft:sea_pickle",
+      "minecraft:kelp_cold",
+      "agartha:flora_dreamroot_flower"
+    ],
+    []
+  ]
+}

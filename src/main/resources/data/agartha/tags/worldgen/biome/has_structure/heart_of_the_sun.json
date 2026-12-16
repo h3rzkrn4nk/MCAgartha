@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:ember_basin",
+    "agartha:volcano",
+    "agartha:canyon",
+    "agartha:sunscorch_scrub"
+  ]
+}

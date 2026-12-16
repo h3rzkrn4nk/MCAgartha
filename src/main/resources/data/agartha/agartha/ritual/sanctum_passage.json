@@ -1,0 +1,29 @@
+{
+  "offering_all": [
+    {
+      "item": {
+        "item": "agartha:vril_crystal"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      }
+    },
+    {
+      "item": {
+        "item": "agartha:lanternfruit"
+      }
+    }
+  ],
+  "candles": 4,
+  "crystals": 2,
+  "vril_cost": 50,
+  "duration": 240,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 3600
+  },
+  "focus": "wayshrine_lit",
+  "result": "faction_passage"
+}

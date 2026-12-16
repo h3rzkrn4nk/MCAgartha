@@ -1,0 +1,19 @@
+{
+  "type": "agartha:tiled_site",
+  "biomes": "#agartha:has_structure/heart_of_the_sun",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "tiles": "agartha:heart_of_the_sun",
+  "size_x": 192,
+  "size_y": 96,
+  "size_z": 192,
+  "spacing": 64,
+  "separation": 26,
+  "salt": 1598501712,
+  "hover": 0,
+  "min_gap": 0,
+  "grounded": true,
+  "sink": 0,
+  "max_slope": 48
+}

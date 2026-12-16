@@ -355,6 +355,21 @@ Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl,
 - **Turning Sigil:** used inside a circle of lit candles, it starts a crossing from where you stand.
 - **Not listed in game:** apart from waking a shrine, nothing in game tells you these yet.
 
+### Faction passages
+
+An awake shrine in Agartha can send you directly to its faction hub.
+
+| Shrine | Passage | Destination | Vril |
+| --- | --- | --- | --- |
+| Lit Wayshrine | Sanctum Passage | Keeper Sanctum | 50 |
+| Marked Waystone | Waymeet Passage | Waymeet | 45 |
+| Awake Star Lens | Archive Passage | The High Archive | 50 |
+| Fed Hollow Altar | Penitent Passage | The Penitent's Rest inside the Hollowed Warren | 45 |
+
+Use a staff on the bowl after adding the offerings and setting up the circle. Each passage takes
+12 seconds and has a three-minute player cooldown. A successful arrival consumes the three offerings
+and the listed Vril. A missing hub or blocked landing preserves both. See the [passage recipes](Rituals.md#faction-passages).
+
 ## Corruption
 
 While Hollow is active as either primary or secondary Path, natural health regeneration from hunger and saturation restores half as much health. Healing spells, potions and the Regeneration effect are unaffected. Quieting Hollow restores normal natural regeneration.

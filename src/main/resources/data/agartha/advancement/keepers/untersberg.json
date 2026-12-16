@@ -1,0 +1,36 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:chiseled_hollowed_stone"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.untersberg.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.untersberg.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "agartha:hollowed_warren"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -26,10 +26,12 @@ java {
 
 tasks.named('jar', Jar) {
     from('LICENSE')
+    manifest.attributes('Implementation-Version': buildVersion)
 }
 
 tasks.named('sourcesJar', Jar) {
     from('LICENSE')
+    manifest.attributes('Implementation-Version': buildVersion)
 }
 
 repositories {
@@ -76,6 +78,7 @@ neoForge {
                 // Opt-in item render check (dev.agartha.client.ItemRenderCheck) in its own game directory.
                 gameDirectory = file(System.getenv('AGARTHA_ITEM_CHECK'))
                 systemProperty 'agartha.itemCheck', gameDirectory.get().asFile.absolutePath
+                systemProperty 'agartha.itemCheck.subject', System.getenv('AGARTHA_ITEM_CHECK_SUBJECT') ?: ''
             }
             if (System.getenv('AGARTHA_SCREENSHOT_JOB')) {
                 gameDirectory = file(System.getenv('AGARTHA_SCREENSHOT_JOB'))
@@ -134,6 +137,7 @@ neoForge {
 
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
+    exclude 'data/agartha/structure/new/**' // Raw structure-block exports for import.
 }
 
 dependencies {

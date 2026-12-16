@@ -17,6 +17,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(LightTexture.class)
 public abstract class GuardianDarkLightmapMixin {
+    /** The Keeper's labyrinth is read on the brightest curve whatever the option: Light is the only way to see. */
+    @Unique
+    private static final OptionInstance<Double> AGARTHA$FULL_BRIGHTNESS = new OptionInstance<>("options.gamma",
+            OptionInstance.noTooltip(), (caption, value) -> caption, OptionInstance.UnitDouble.INSTANCE, 1.0, value -> { });
+
     @Redirect(method = "updateLightTexture", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/NativeImage;setPixelRGBA(III)V"))
     private void agartha$hollowBlack(com.mojang.blaze3d.platform.NativeImage image, int x, int y, int color) {
@@ -75,6 +80,7 @@ public abstract class GuardianDarkLightmapMixin {
     @Redirect(method = "updateLightTexture",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;gamma()Lnet/minecraft/client/OptionInstance;"))
     private OptionInstance<Double> agartha$darkGuardianWorld(Options options) {
-        return (DreamClient.darkGuardianWorld() || DreamClient.darkLessonWorld()) ? AGARTHA$NO_BRIGHTNESS : options.gamma();
+        if (DreamClient.darkLessonWorld() && !DreamClient.hollowLessonWorld()) return AGARTHA$FULL_BRIGHTNESS;
+        return (DreamClient.darkGuardianWorld() || DreamClient.hollowLessonWorld()) ? AGARTHA$NO_BRIGHTNESS : options.gamma();
     }
 }

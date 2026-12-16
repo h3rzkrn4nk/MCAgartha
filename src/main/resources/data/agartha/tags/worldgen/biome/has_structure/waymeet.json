@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:plains",
+    "agartha:savanna",
+    "agartha:windward_steppe",
+    "agartha:woodland_edge",
+    "agartha:foggy_hills",
+    "agartha:alpine_meadows"
+  ]
+}

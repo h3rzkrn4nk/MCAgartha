@@ -12,7 +12,7 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-This branch builds **2.0.7.5-beta-s** for Minecraft 1.21.1. [Snapshot release notes](docs/releases/Release%20Notes%202.0.7.5-beta-s.md). The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
+This branch builds **2.1.0.0-beta-s** for Minecraft 1.21.1. [Snapshot release notes](docs/releases/Release%20Notes%202.1.0.0-beta-s.md). The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. Use [CHANGELOG_d.md](CHANGELOG_d.md) for GitHub-facing development history, and [CHANGELOG_r.md](CHANGELOG_r.md) for public releases and pre-releases.
 
 ## Current State
 
@@ -39,10 +39,15 @@ Current implementation:
   faction standing, focuses including the Vril Gauntlet, and lesson dreams. See the
   [2.0.7.1 release notes](docs/releases/Release%20Notes%202.0.7.1-beta-s.md), which cover everything since 1.1.0.1-alpha.
   How the magic works is described in the [Vril Magic System guide](docs/magic/Vril%20Magic%20System.md).
-- Structures (11 of 37 planned): Vael Wayshrine sites, Hollowed shrine ruins, Wayfarer and Seeker camps, Abandoned
-  Vael Outposts, leyline node rings, Polar Maws, the dream arenas, and new in 2.0.7.0 the floating Seeker Observatory,
-  the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights, credited as per their planetminecraft site).
-  Most containers in the new structures are still empty, and the player needs a way to fly up to the floating ones.
+- Structures (49 of the 51 planned for the first full release). New in 2.1.0.0: Atlantis, the Sun Temple, the Heart of
+  the Sun, Keeper Libraries, the Sunken Sanctuary, intact and ruined Vael settlements, the four faction hubs, wrecked
+  ships, the Icebound and Desert Pyramids, Expedition Camps and Whispering Cairns. Also in the world: Vael Wayshrine
+  sites, Hollowed shrine ruins, Wayfarer and Seeker camps, leyline node rings, Polar Maws, the dream arenas, the High
+  Archive, the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights,
+  credited as per their planetminecraft site). Some interiors, encounters and quest services are still to come.
+- Dreaming Ocean: a violet offshore biome with flooded caves, bubble currents and air pockets.
+- Faction passage rituals send a caster from an awake shrine to its faction hub in Agartha.
+  [Recipes and destinations](docs/magic/Rituals.md#faction-passages)
 - Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff (which dives at Wayfarer tier 2: hold the Agartha Action key, `V`) and the Vril Steed.
@@ -74,10 +79,10 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure.
 
 | Area | In the game now | Still planned |
 | --- | --- | --- |
-| World | 56 Agartha biomes, caves, leylines, Maws, the Threshold crossing | Dreaming Ocean, more terrain and cave tuning |
-| Overworld story | Polar Maws and the Polar Compass | Explorer camps, logs and clues that lead you there |
+| World | 56 Agartha biomes, the Dreaming Ocean, caves, leylines, Maws, the Threshold crossing | More terrain and cave tuning |
+| Overworld story | Polar Maws, the Polar Compass, Expedition Camps with journals, wrecked ships and Whispering Cairns | Quest content that ties them together |
 | Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, the remaining progression that depends on quests |
-| Structures | 11 of 37 | The other 26, including a settlement for each of the four factions |
+| Structures | 49 of 51 | The last two, interiors and encounters for several, and settlement NPCs |
 | Story and NPCs | Elder Ilsa and a short slice of chapter 3, faction standing | The factions and their people, the remaining chapters, three endings |
 | Bosses | Guardian of the Threshold (prototype) | 4 to 5 bosses planned |
 | Creatures and travel | Spirit deer, the Hollowed, Vril Steed, Spirit Skiff | More creatures and enemies, Lantern Drifters, Rune-Carpets, a Great Sky-Whale, Rising Stairs |
@@ -181,17 +186,17 @@ The benchmark history records full acceptance runs for releases and development 
 
 ### Benchmark snapshot
 
-Beta 2.0.7.1 generated a median of **45.91 chunks/s** across 18 Agartha runs, **99.4%** of the **46.18 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same six-pass suite, with the build limit at Y 767 and all current structures. All 36 runs completed without warmup or measured chunk failures.
+Beta 2.1.0.0 generated a median of **39.68 chunks/s** across 15 Agartha runs, **102.9%** of the **38.58 chunks/s** vanilla Minecraft 1.21.1 baseline measured in the same five-pass suite. All 30 runs completed without warmup or measured chunk failures.
 
-| Seed (six runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
+| Seed (five runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 41.43 | 42.32 | 97.9% |
-| `24680` | 51.29 | 49.49 | 103.6% |
-| `37015` | 45.91 | 45.08 | 101.8% |
+| `12345` | 34.40 | 33.82 | 101.7% |
+| `24680` | 41.38 | 38.92 | 106.3% |
+| `37015` | 39.68 | 39.97 | 99.3% |
 
-Noise had the highest generation-stage p95 at **13.33 ms**, below the 20 ms limit. Median per-run chunk p95 was **38.66 ms** for Agartha and **43.23 ms** for vanilla. Median sampled heap peaks were **3.82 GB** and **3.12 GB**, respectively. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2071-beta-s)
+Median per-run chunk p95 was **43.13 ms** for Agartha and **46.73 ms** for vanilla. Median sampled heap peaks were **3.95 GB** and **3.22 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md)
 
-The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
+The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 21, and NeoForge 21.1.268. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
 ## Shaderpacks
 

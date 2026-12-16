@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:plains",
+    "agartha:forest",
+    "agartha:birch_forest",
+    "agartha:lush_forest",
+    "agartha:grove",
+    "agartha:mystic_grove",
+    "agartha:understory"
+  ]
+}

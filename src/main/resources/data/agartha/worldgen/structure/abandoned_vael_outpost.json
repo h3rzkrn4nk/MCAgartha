@@ -8,5 +8,7 @@
   "footprint": 13,
   "max_slope": 3,
   "leylines": "avoid",
-  "leyline_margin": 4
+  "leyline_margin": 16,
+  "grounded": true,
+  "min_leyline_distance": 1280
 }

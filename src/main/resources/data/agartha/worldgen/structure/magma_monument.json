@@ -1,0 +1,18 @@
+{
+  "type": "agartha:pyramid",
+  "biomes": "#agartha:has_structure/magma_monument",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "magma": true,
+  "avoid": [
+    {
+      "set": "agartha:sun_temple",
+      "chunks": 6
+    },
+    {
+      "set": "agartha:volcano_ruins",
+      "chunks": 3
+    }
+  ]
+}

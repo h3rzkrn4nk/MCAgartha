@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:hollowed_warren",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 1598501693,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

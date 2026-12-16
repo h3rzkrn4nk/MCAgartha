@@ -45,6 +45,62 @@ class FactionShrineDataTest {
         return json(ASSETS.resolve("lang/en_us.json"));
     }
 
+    @Test void alignmentTargetsChangeBetweenKindlingsAndIncludeZenith() {
+        var state = dev.agartha.registry.AgarthaMagic.STAR_LENS.get().defaultBlockState();
+        var random = net.minecraft.util.RandomSource.create(572919L);
+        Set<net.minecraft.core.Direction> seen = EnumSet.noneOf(net.minecraft.core.Direction.class);
+        int previous = 0;
+        for (int i = 0; i < 100; i++) {
+            state = StarLensBlock.rollTarget(state, random);
+            assertTrue(state.getValue(StarLensBlock.TARGET) != previous);
+            previous = state.getValue(StarLensBlock.TARGET);
+            var target = StarLensBlock.rightFacing(state);
+            seen.add(target);
+            for (var facing : List.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                    net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP)) {
+                var turned = state.setValue(StarLensBlock.FACING, facing);
+                assertEquals(target, StarLensBlock.rightFacing(turned), "Turning must not reroll the target");
+                assertEquals(facing == target, StarLensBlock.aligned(turned, net.minecraft.core.BlockPos.ZERO));
+            }
+        }
+        assertEquals(EnumSet.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP), seen);
+    }
+
+    @Test void lensDropKeepsItsAlignmentTarget() throws IOException {
+        var entry = json(DATA.resolve("loot_table/blocks/star_lens.json")).getAsJsonArray("pools").get(0)
+                .getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject();
+        var copy = entry.getAsJsonArray("functions").get(0).getAsJsonObject();
+        assertTrue(copy.getAsJsonArray("properties").contains(new com.google.gson.JsonPrimitive("target")));
+        assertFalse(copy.has("conditions"), "Even an unused altar must keep its rolled target when mined");
+    }
+
+    @Test void telescopeHasFiveDirectionsAndKeepsItsStandWhenPointedUp() throws IOException {
+        JsonObject variants = json(ASSETS.resolve("blockstates/star_telescope.json")).getAsJsonObject("variants");
+        assertEquals(Set.of("facing=north", "facing=east", "facing=south", "facing=west", "facing=up"),
+                variants.keySet());
+        for (String direction : List.of("north", "east", "south", "west", "up")) {
+            String model = variants.getAsJsonObject("facing=" + direction).get("model").getAsString();
+            assertTrue(Files.exists(ASSETS.resolve("models/" + model.substring("agartha:".length()) + ".json")));
+            for (String lit : List.of("true", "false")) {
+                assertTrue(json(ASSETS.resolve("blockstates/star_lens.json")).getAsJsonObject("variants")
+                        .has("facing=" + direction + ",lit=" + lit));
+            }
+        }
+        JsonObject horizontal = json(ASSETS.resolve("models/block/star_telescope.json"));
+        JsonObject upright = json(ASSETS.resolve("models/block/star_telescope_up.json"));
+        for (int i = 0; i < 6; i++) {
+            assertEquals(horizontal.getAsJsonArray("elements").get(i), upright.getAsJsonArray("elements").get(i),
+                    "The pedestal and fork must stay fixed when the tube points up");
+        }
+        assertFalse(horizontal.getAsJsonArray("elements").get(6).equals(upright.getAsJsonArray("elements").get(6)));
+        assertEquals(0, horizontal.getAsJsonArray("elements").get(0).getAsJsonObject()
+                .getAsJsonArray("from").get(1).getAsInt(), "The pedestal must touch the crystal");
+        for (JsonElement texture : horizontal.getAsJsonObject("textures").asMap().values()) {
+            assertTrue(Files.exists(ASSETS.resolve("textures/" + texture.getAsString().substring("agartha:".length()) + ".png")));
+        }
+    }
+
     /** Item ids named by an ingredient: a string, a list of strings, or a #tag (skipped). */
     private static List<String> items(JsonElement ingredient) {
         List<String> out = new ArrayList<>();
@@ -85,6 +141,7 @@ class FactionShrineDataTest {
     @Test void everyResultAndShrineHasARitual() throws IOException {
         Set<Ritual.Result> results = EnumSet.noneOf(Ritual.Result.class);
         Set<Ritual.Focus> wakings = EnumSet.noneOf(Ritual.Focus.class);
+        Set<ShrineType> passages = EnumSet.noneOf(ShrineType.class);
         for (JsonObject r : rituals().values()) {
             Ritual.Result result = Ritual.Result.CODEC.parse(JsonOps.INSTANCE, r.get("result")).getOrThrow();
             results.add(result);
@@ -92,16 +149,22 @@ class FactionShrineDataTest {
                 wakings.add(r.has("focus") ? Ritual.Focus.CODEC.parse(JsonOps.INSTANCE, r.get("focus")).getOrThrow()
                         : Ritual.Focus.WAYSHRINE_DORMANT);
             }
+            if (result == Ritual.Result.FACTION_PASSAGE) {
+                var focus = Ritual.Focus.CODEC.parse(JsonOps.INSTANCE, r.get("focus")).getOrThrow();
+                assertTrue(focus.litShrine() != null, "passage needs an awake shrine");
+                assertTrue(passages.add(focus.litShrine()), "one passage per shrine");
+            }
         }
         assertEquals(EnumSet.allOf(Ritual.Result.class), results, "every ritual result is used");
         for (ShrineType type : ShrineType.values()) {
             assertTrue(wakings.contains(Ritual.Focus.waking(type)), type + " has a waking ritual");
         }
+        assertEquals(EnumSet.allOf(ShrineType.class), passages, "every shrine has its own passage");
     }
 
     @Test void rituals_matchTheirDocumentedNumbers() throws IOException {
         Map<String, JsonObject> r = rituals();
-        assertEquals(12, r.size(), "Kindling, the three wakings (Feeding twice), and the seven rituals");
+        assertEquals(16, r.size(), "the twelve original rituals and four faction passages");
         assertEquals(4, r.get("feeding").get("candles_unlit").getAsInt());
         assertEquals(1500, r.get("waymarking").get("travel").getAsInt());
         assertTrue(r.get("alignment").get("aligned").getAsBoolean());
@@ -110,6 +173,14 @@ class FactionShrineDataTest {
         assertEquals(60, r.get("rain").get("vril_cost").getAsInt());
         assertEquals("near_maw", r.get("return").get("focus").getAsString());
         assertEquals("node", r.get("sigil_making").get("focus").getAsString());
+        for (String passage : List.of("sanctum_passage", "waymeet_passage", "archive_passage", "penitent_passage")) {
+            JsonObject recipe = r.get(passage);
+            assertEquals(240, recipe.get("duration").getAsInt(), passage);
+            assertEquals(3600, recipe.getAsJsonObject("cooldown").get("ticks").getAsInt(), passage);
+            assertEquals(3, recipe.getAsJsonArray("offering_all").size(), passage);
+            assertEquals(passage.equals("sanctum_passage") || passage.equals("archive_passage") ? 50 : 45,
+                    recipe.get("vril_cost").getAsInt(), passage);
+        }
     }
 
     @Test void messagesAndNamesHaveEnglish() throws IOException {
@@ -120,6 +191,8 @@ class FactionShrineDataTest {
         for (Faction f : Faction.values()) {
             String key = "faction.agartha." + f.getSerializedName();
             if (!lang.has(key)) missing.add(key);
+            String hub = "hub.agartha." + f.getSerializedName();
+            if (!lang.has(hub)) missing.add(hub);
         }
         for (Faction.Level l : Faction.Level.values()) if (!lang.has(l.key())) missing.add(l.key());
         for (String shrine : List.of("hollow_altar", "waystone", "star_lens")) {
@@ -139,7 +212,7 @@ class FactionShrineDataTest {
         JsonObject lang = lang();
         List<String> missing = new ArrayList<>();
         for (String block : List.of("hollow_altar", "waystone", "star_lens", "sated_altar", "fallen_waystone",
-                "clouded_lens", "vril_lantern", "hollowbone_lantern")) {
+                "clouded_lens", "vril_lantern", "hollowbone_lantern", "star_telescope")) {
             if (!Files.exists(ASSETS.resolve("blockstates/" + block + ".json"))) missing.add("blockstate " + block);
             if (!Files.exists(ASSETS.resolve("items/" + block + ".json"))) missing.add("item " + block);
             if (!Files.exists(DATA.resolve("loot_table/blocks/" + block + ".json"))) missing.add("loot " + block);

@@ -17,6 +17,8 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
     private static final int SHALLOW_SEA_LEVEL = 105;
     private static final int DEEP_OCEAN_SEA_LEVEL = 105;
     private static final int ICY_SEA_LEVEL = 105;
+    private static final ResourceKey<Biome> DREAMING_OCEAN = ResourceKey.create(
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath("agartha", "dreaming_ocean"));
     private static final ResourceKey<Biome> SUNLIT_SHALLOWS = ResourceKey.create(
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("agartha", "sunlit_shallows")
@@ -77,7 +79,7 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
                 BlockPos biomePos = new BlockPos(x, Math.min(DEEP_OCEAN_SEA_LEVEL, level.getMaxBuildHeight() - 1), z);
                 var biome = level.getBiome(biomePos);
                 int seaLevel;
-                if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF)) {
+                if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF) || biome.is(DREAMING_OCEAN)) {
                     seaLevel = DEEP_OCEAN_SEA_LEVEL;
                 } else if (biome.is(SUNLIT_SHALLOWS) || biome.is(REEFSTRAND) || biome.is(CORAL_REEF) || biome.is(STONY_SHORE)) {
                     seaLevel = SHALLOW_SEA_LEVEL;
@@ -108,7 +110,7 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
                 }
 
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, oceanFloorY, z);
-                if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF)) {
+                if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF) || biome.is(DREAMING_OCEAN)) {
                     var seabed = AgarthaBlocks.VAEL_STONE.get().defaultBlockState();
                     for (int y = level.getMinBuildHeight() + 1; y < oceanFloorY; y++) {
                         pos.setY(y);

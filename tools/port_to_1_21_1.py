@@ -461,6 +461,8 @@ def convert_rituals() -> None:
         ritual = load(path)
         if "offering" in ritual:
             ritual["offering"] = ingredient(ritual["offering"])
+        for entry in ritual.get("offering_all", []):
+            entry["item"] = ingredient(entry["item"])
         save(path, ritual)
 
 
@@ -490,8 +492,131 @@ def convert_geckolib() -> None:
                 save(namespace / target / relative.with_name(path.stem + suffix), load(path))
 
 
+# ---------------------------------------------------------------- loot tables
+
+def convert_filtered(value):
+    """26.1's filtered function has on_pass/on_fail; 1.21.1's has one "modifier" and no else
+    branch. The only on_fail in use drops the map that never became a filled map."""
+    if isinstance(value, list):
+        out = []
+        for entry in value:
+            if isinstance(entry, dict) and entry.get("function") == "minecraft:filtered" and "on_pass" in entry:
+                out.append({"function": entry["function"], "item_filter": entry["item_filter"],
+                            "modifier": convert_filtered(entry["on_pass"])})
+                if "on_fail" in entry:
+                    assert entry["item_filter"] == {"items": "minecraft:filled_map"}, "unhandled on_fail"
+                    out.append({"function": entry["function"], "item_filter": {"items": "minecraft:map"},
+                                "modifier": convert_filtered(entry["on_fail"])})
+            else:
+                out.append(convert_filtered(entry))
+        return out
+    if isinstance(value, dict):
+        return {key: convert_filtered(entry) for key, entry in value.items()}
+    return value
+
+
+def convert_loot_tables() -> None:
+    for path in sorted((DATA / "agartha" / "loot_table").rglob("*.json")):
+        table = load(path)
+        converted = convert_filtered(table)
+        if converted != table:
+            save(path, converted)
+
+
+# ---------------------------------------------------------------- structure templates
+
+# Blocks newer than 1.21.1: left as they are, they place as air.
+TEMPLATE_BLOCKS = {
+    "minecraft:iron_chain": "minecraft:chain",
+    "minecraft:exposed_lightning_rod": "minecraft:lightning_rod",
+    "minecraft:weathered_lightning_rod": "minecraft:lightning_rod",
+    "minecraft:oxidized_lightning_rod": "minecraft:lightning_rod",
+    "minecraft:stripped_pale_oak_wood": "minecraft:stripped_birch_wood",
+}
+GENERIC_ATTRIBUTES = {"armor", "armor_toughness", "max_health", "movement_speed", "knockback_resistance",
+                      "oxygen_bonus"}
+
+
+def plain(value):
+    """An NBT text component as JSON: 26.1 stores it as NBT, 1.21.1 as a JSON string."""
+    if isinstance(value, dict):
+        if set(value) == {""}:
+            return plain(value[""])
+        return {key: plain(entry) for key, entry in value.items()}
+    if isinstance(value, list):
+        return [plain(entry) for entry in value]
+    if hasattr(value, "tag"):
+        return bool(value.value) if value.tag == 1 else value.value
+    return value
+
+
+def json_text(value, nbt):
+    if isinstance(value, str) and value[:1] in ('"', "{", "["):
+        try:
+            json.loads(value)
+            return value
+        except ValueError:
+            pass
+    return nbt.String(json.dumps(plain(value), ensure_ascii=False))
+
+
+def convert_template_value(value, nbt):
+    if isinstance(value, list):
+        for index, entry in enumerate(value):
+            value[index] = convert_template_value(entry, nbt)
+        return value
+    if not isinstance(value, dict):
+        return value
+    for key, entry in list(value.items()):
+        value[key] = convert_template_value(entry, nbt)
+    if value.get("Name") in TEMPLATE_BLOCKS:
+        value["Name"] = nbt.String(TEMPLATE_BLOCKS[value["Name"]])
+    for side in ("front_text", "back_text"):
+        for key in ("messages", "filtered_messages"):
+            lines = value.get(side, {}).get(key)
+            if lines is not None:
+                value[side][key] = nbt.List(8, [json_text(line, nbt) for line in lines])
+    if "CustomName" in value:
+        value["CustomName"] = json_text(value["CustomName"], nbt)
+    for page in value.get("minecraft:written_book_content", {}).get("pages", []):
+        page["raw"] = json_text(page["raw"], nbt)
+    for attribute in value.get("attributes", []):
+        if isinstance(attribute, dict):
+            name = attribute.get("id", "").removeprefix("minecraft:")
+            if name in GENERIC_ATTRIBUTES:
+                attribute["id"] = nbt.String("minecraft:generic." + name)
+    equipment = value.pop("equipment", None) if str(value.get("id", "")) == "minecraft:armor_stand" else None
+    if equipment is not None:
+        value["ArmorItems"] = nbt.List(10, [equipment.get(slot, {}) for slot in ("feet", "legs", "chest", "head")])
+        value["HandItems"] = nbt.List(10, [equipment.get(slot, {}) for slot in ("mainhand", "offhand")])
+    return value
+
+
+def convert_structures() -> None:
+    sys.path.insert(0, str(ROOT / "dev" / "generators"))
+    import generate_phase5_structures as nbt
+
+    for path in sorted(DATA.rglob("*.nbt")):
+        template = nbt.read_nbt(path)
+        converted = convert_template_value(nbt.read_nbt(path), nbt)
+        if repr_nbt(converted) != repr_nbt(template):
+            changed.append(path)
+            if not CHECK:
+                nbt.write_nbt(str(path), converted)
+
+
+def repr_nbt(value):
+    """Comparable form of what read_nbt returns (Tagged has no equality of its own)."""
+    if isinstance(value, dict):
+        return {key: repr_nbt(entry) for key, entry in value.items()}
+    if isinstance(value, list):
+        return [repr_nbt(entry) for entry in value]
+    return (value.tag, value.value) if hasattr(value, "tag") and hasattr(value, "value") else value
+
+
 STEPS = [convert_biomes, convert_dimension_type, convert_recipes, convert_atlases, convert_item_models,
-         convert_block_models, convert_worldgen, convert_rituals, convert_advancements, convert_geckolib]
+         convert_block_models, convert_worldgen, convert_rituals, convert_loot_tables, convert_advancements, convert_geckolib,
+         convert_structures]
 
 
 def main() -> int:

@@ -31,6 +31,9 @@ public final class VegetationGround {
 
     public static void setStep(int step) { STEP.get()[0] = step; }
 
+    /** The decoration step running on this thread, or -1 outside decoration. */
+    public static int step() { return STEP.get()[0]; }
+
     /** True while the vegetal decoration step runs for an Agartha chunk. */
     public static boolean agarthaVegetalStep(ChunkGenerator generator) {
         return STEP.get()[0] == VEGETAL && generator.getBiomeSource() instanceof AgarthaBiomeSource;

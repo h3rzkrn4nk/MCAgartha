@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:vael_outpost_intact",
+      "weight": 4
+    },
+    {
+      "structure": "agartha:vael_farmstead_intact",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 25,
+    "separation": 10,
+    "salt": 902114874,
+    "exclusion_zone": {
+      "other_set": "agartha:vael_intact_large",
+      "chunk_count": 7
+    }
+  }
+}

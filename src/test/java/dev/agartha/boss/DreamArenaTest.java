@@ -195,19 +195,19 @@ class DreamArenaTest {
             new Input(false,false,false,false,true,false,false),new Input(false,false,false,false,false,true,false)};
         for(float yaw:new float[]{0,37,90,215}) for(Input key:keys) {
             net.minecraft.world.phys.Vec3 v=net.minecraft.world.phys.Vec3.ZERO;
-            for(int tick=0;tick<60;tick++) v=DreamTrials.waterSwimVelocity(v,key,yaw,0,0,0);
+            for(int tick=0;tick<60;tick++) v=DreamTrials.waterSwimVelocity(v,key,yaw,0,net.minecraft.world.phys.Vec3.ZERO,0);
             assertEquals(.3,v.length(),.001,key+" at yaw "+yaw);
         }
         net.minecraft.world.phys.Vec3 diagonal=net.minecraft.world.phys.Vec3.ZERO;
         Input diag=new Input(true,false,true,false,true,false,false);
-        for(int tick=0;tick<60;tick++) diagonal=DreamTrials.waterSwimVelocity(diagonal,diag,0,0,0,0);
+        for(int tick=0;tick<60;tick++) diagonal=DreamTrials.waterSwimVelocity(diagonal,diag,0,0,net.minecraft.world.phys.Vec3.ZERO,0);
         assertEquals(.3,diagonal.length(),.001);
-        net.minecraft.world.phys.Vec3 w=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,0,0,0);
+        net.minecraft.world.phys.Vec3 w=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,0,net.minecraft.world.phys.Vec3.ZERO,0);
         assertTrue(w.z>0 && Math.abs(w.x)<1e-9,"yaw 0 swims toward +z");
-        net.minecraft.world.phys.Vec3 dive=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,90,0,0);
+        net.minecraft.world.phys.Vec3 dive=DreamTrials.waterSwimVelocity(net.minecraft.world.phys.Vec3.ZERO,keys[0],0,90,net.minecraft.world.phys.Vec3.ZERO,0);
         assertTrue(dive.y<-.04,"forward while looking down dives");
         net.minecraft.world.phys.Vec3 rise=net.minecraft.world.phys.Vec3.ZERO;
-        for(int tick=0;tick<60;tick++) rise=DreamTrials.waterSwimVelocity(rise,keys[4],0,0,0,-DreamTrials.WATER_DESCENT_PULL);
+        for(int tick=0;tick<60;tick++) rise=DreamTrials.waterSwimVelocity(rise,keys[4],0,0,net.minecraft.world.phys.Vec3.ZERO,-DreamTrials.WATER_DESCENT_PULL);
         assertTrue(rise.y>.1,"jumping beats the descent pull");
         assertTrue(DreamTrials.waterVerticalHold(-25)>0);
         assertEquals(0,DreamTrials.waterVerticalHold(DreamArena.WATER_PORTAL_Y),.000001);
@@ -492,25 +492,43 @@ class DreamArenaTest {
         }
     }
 
-    @Test void waterCurrentReversesAndRemainsCounterableWithoutBackwardDrag() {
-        double minimum=0,maximum=0;
-        for(int tick=0;tick<3600;tick++) {
-            double current=DreamTrials.waterCurrent(tick);
-            minimum=Math.min(minimum,current);maximum=Math.max(maximum,current);
-            assertTrue(Math.abs(current)<=DreamTrials.WATER_CURRENT_MAX+1e-6);
+    @Test void waterCurrentRunsOnTwoAxesAtDifferentSpeedsAndStaysCounterable() {
+        double[] min=new double[3],max=new double[3];
+        java.util.Set<Integer> pairs=new java.util.HashSet<>();
+        for(int seed=0;seed<4;seed++) for(int step=0;step<400;step++) {
+            net.minecraft.world.phys.Vec3 t=DreamTrials.waterCurrentTarget(step,seed);
+            double[] c={t.x,t.y,t.z};
+            int active=0,mask=0;
+            for(int axis=0;axis<3;axis++) if(c[axis]!=0) { active++; mask|=1<<axis; }
+            assertEquals(2,active,"two axes at once");
+            pairs.add(mask);
+            double fast=0,slow=Double.MAX_VALUE;
+            for(int axis=0;axis<3;axis++) if(c[axis]!=0) {
+                fast=Math.max(fast,Math.abs(c[axis])); slow=Math.min(slow,Math.abs(c[axis]));
+                assertTrue(Math.abs(c[axis])<=DreamTrials.WATER_CURRENT_AXIS[axis]*DreamTrials.WATER_CURRENT_MAX+1e-9);
+            }
+            assertTrue(fast>=slow*1.4,"different speeds: "+fast+" vs "+slow);
         }
-        assertTrue(minimum<-.006 && maximum>.006);
-        // The strongest drift is well below swimming speed, so the current can always be countered.
-        assertTrue(DreamTrials.WATER_CURRENT_MAX<DreamTrials.WATER_SWIM_ACCEL/3);
+        assertEquals(3,pairs.size(),"every pair of axes takes its turn");
+        for(int tick=0;tick<3600;tick++) {
+            net.minecraft.world.phys.Vec3 c=DreamTrials.waterCurrent(tick);
+            double[] v={c.x,c.y,c.z};
+            for(int axis=0;axis<3;axis++) { min[axis]=Math.min(min[axis],v[axis]); max[axis]=Math.max(max[axis],v[axis]); }
+        }
+        // Every axis flows both ways over time.
+        for(int axis=0;axis<3;axis++) assertTrue(min[axis]<0 && max[axis]>0,"axis "+axis+" reverses");
         assertNotEquals(DreamTrials.waterCurrent(37,1),DreamTrials.waterCurrent(37,2));
-        // It grows toward the portal: unchanged at the start, slightly faster than swimming at the release.
+        // It grows toward the portal: unchanged at the start, slightly faster than swimming sideways at the release.
         assertEquals(1,DreamTrials.waterCurrentScale(0),1e-9);
         assertEquals(1,DreamTrials.waterCurrentScale(-10),1e-9);
         assertTrue(DreamTrials.waterCurrentScale(100)<DreamTrials.waterCurrentScale(180));
-        double endDrift=DreamTrials.WATER_CURRENT_MAX*DreamTrials.waterCurrentScale(DreamTrials.WATER_RELEASE_Z)
+        double reach=DreamTrials.WATER_CURRENT_MAX*DreamTrials.waterCurrentScale(DreamTrials.WATER_RELEASE_Z)
                 /(1-DreamTrials.WATER_SWIM_DRAG);
         double swim=DreamTrials.WATER_SWIM_ACCEL/(1-DreamTrials.WATER_SWIM_DRAG);
-        assertTrue(endDrift>swim && endDrift<swim*1.25,"end drift "+endDrift+" vs swim "+swim);
+        assertTrue(reach>swim && reach<swim*1.25,"end drift "+reach+" vs swim "+swim);
+        // Along the course and up or down, the strongest drift stays well below swimming speed.
+        assertTrue(reach*DreamTrials.WATER_CURRENT_AXIS[2]<swim*.75,"forward/back stays swimmable");
+        assertTrue(reach*DreamTrials.WATER_CURRENT_AXIS[1]<swim*.5,"up/down stays swimmable");
     }
 
     @Test void briefDownwardGlancesRecoverButSustainedGazeReachesFailureThreshold() {

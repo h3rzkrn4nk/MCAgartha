@@ -51,7 +51,19 @@ public final class VolcanoConeDensity implements DensityFunction {
     private final int cellSize;
     private final double radius, maxRadius, height, craterRadius, craterDepth, flankProbe;
     private static final double MAX_RADIUS_SCALE = 1.3, MAX_HEIGHT_SCALE = 1.35;
-    private final Map<Long, Cone> cells = new ConcurrentHashMap<>();
+    /** Cones by grid cell. Shared by every instance mapped from one world's noises: a cone is fixed by
+     *  the seed's noises alone, and each chunk (and each single-column height query) maps its own
+     *  instance, which used to work out its nine cells again, five biome probes per candidate. */
+    private Map<Long, Cone> cells = new ConcurrentHashMap<>();
+    private static final Map<NormalNoise, Map<Long, Cone>> SHARED_CELLS = new WeakHashMap<>();
+    /** The last 3x3 neighbourhood each thread asked for: neighbouring columns share it. */
+    private static final ThreadLocal<Neighbourhood> RECENT = ThreadLocal.withInitial(Neighbourhood::new);
+
+    private static final class Neighbourhood {
+        Map<Long, Cone> cells;
+        int cellSize, cx, cz;
+        final Cone[] cones = new Cone[9];
+    }
 
     public VolcanoConeDensity(Climate climate, NoiseHolder jitter, int cellSize, double radius,
             double height, double craterRadius, double craterDepth, double flankProbe) {
@@ -112,7 +124,7 @@ public final class VolcanoConeDensity implements DensityFunction {
     private static final int CANDIDATES = 12;
     private static final java.util.Set<String> VOLCANIC_COAST = java.util.Set.of("volcanic_beach", "volcanic_cliffs");
     private static final java.util.Set<String> OCEANS = java.util.Set.of("deep_ocean", "warm_ocean", "kelp_forest",
-            "ocean_shelf", "coral_reef", "icy_seas");
+            "ocean_shelf", "coral_reef", "icy_seas", "dreaming_ocean");
     private static final double[] SHRINK = {1.0, 0.75, 0.55};
     private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> VOLCANO =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
@@ -249,9 +261,18 @@ public final class VolcanoConeDensity implements DensityFunction {
     /** The cone whose footprint contains (x, z), or null. */
     public Cone coneNear(double x, double z) {
         int cx = Math.floorDiv((int) Math.floor(x), cellSize), cz = Math.floorDiv((int) Math.floor(z), cellSize);
+        Neighbourhood near = RECENT.get();
+        Map<Long, Cone> cells = this.cells;
+        if (near.cells != cells || near.cellSize != cellSize || near.cx != cx || near.cz != cz) {
+            int i = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) near.cones[i++] = cell(cx + dx, cz + dz);
+            near.cx = cx;
+            near.cz = cz;
+            near.cellSize = cellSize;
+            near.cells = cells;
+        }
         Cone best = null; double bestD = Double.MAX_VALUE;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            Cone c = cell(cx + dx, cz + dz);
+        for (Cone c : near.cones) {
             if (c.radius() <= 0) continue;
             double d = Math.hypot(x - c.x(), z - c.z());
             if (d < c.radius() && d < bestD) { bestD = d; best = c; }
@@ -334,7 +355,12 @@ public final class VolcanoConeDensity implements DensityFunction {
     @Override public DensityFunction mapAll(Visitor visitor) {
         VolcanoConeDensity mapped = new VolcanoConeDensity(climate.mapAll(visitor), visitor.visitNoise(jitter),
                 cellSize, radius, height, craterRadius, craterDepth, flankProbe);
-        if (mapped.jitter.noise() != null) synchronized (WIRED) { WIRED.putIfAbsent(mapped.jitter.noise(), mapped); }
+        if (mapped.jitter.noise() != null) {
+            synchronized (WIRED) { WIRED.putIfAbsent(mapped.jitter.noise(), mapped); }
+            synchronized (SHARED_CELLS) {
+                mapped.cells = SHARED_CELLS.computeIfAbsent(mapped.jitter.noise(), n -> new ConcurrentHashMap<>());
+            }
+        }
         return visitor.apply(mapped);
     }
 

@@ -11,6 +11,8 @@ public final class AgarthaWorldgenFeatures {
             DeferredRegister.create(BuiltInRegistries.FEATURE, Agartha.MOD_ID);
 
     static {
+        FEATURES.register("dreaming_ocean_landmarks", () -> profiled("dreaming_ocean_landmarks", new DreamingOceanFeature()));
+        FEATURES.register("dreaming_ocean_karst", () -> profiled("dreaming_ocean_karst", new DreamingOceanKarstFeature()));
         FEATURES.register("polar_maw", () -> profiled("polar_maw", new PolarMawFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("crustglass_floor", () -> profiled("crustglass_floor", new CrustglassFloorFeature()));
         FEATURES.register("cave_glow_fungi", () -> profiled("cave_glow_fungi", new CaveGlowFungiFeature(NoneFeatureConfiguration.CODEC)));

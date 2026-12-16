@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#agartha:has_river_water",
+  "features": "agartha:lowland_water",
+  "step": "lakes"
+}

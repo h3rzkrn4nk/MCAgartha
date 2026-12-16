@@ -49,6 +49,8 @@ public final class LessonArenas {
 
     // ---- Labyrinth layout ----
 
+    enum Layout { WINDING, BRANCHING, SIDEWINDER, DIRECTIONAL }
+
     /** A labyrinth's cells and size. Cell (i, j) has its corridor at x0 + 3i + 1..2, z0 + 3j + 1..2. */
     record Maze(int cells, int height, boolean dark) {
         int x0() {
@@ -98,25 +100,35 @@ public final class LessonArenas {
     }
 
     /**
-     * A perfect labyrinth (one way between any two cells) by depth-first carving. Returns
+     * A randomly chosen perfect labyrinth (one way between any two cells). Returns
      * {@code east[i][j]}, open between (i, j) and (i + 1, j), and {@code north[i][j]}, open between
      * (i, j) and (i, j + 1).
      */
     static boolean[][][] carve(int n, RandomSource random) {
+        Layout[] layouts = Layout.values();
+        return carve(n, random, layouts[random.nextInt(layouts.length)]);
+    }
+
+    static boolean[][][] carve(int n, RandomSource random, Layout layout) {
+        if (n < 1) throw new IllegalArgumentException("A labyrinth needs at least one cell");
+        if (layout == Layout.SIDEWINDER) return sidewinder(n, random);
+        if (layout == Layout.DIRECTIONAL) return directional(n, random);
         boolean[][] east = new boolean[n][n], north = new boolean[n][n], seen = new boolean[n][n];
-        Deque<int[]> stack = new ArrayDeque<>();
-        stack.push(new int[] {n / 2, 0});
+        List<int[]> active = new ArrayList<>();
+        active.add(new int[] {n / 2, 0});
         seen[n / 2][0] = true;
         int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (!stack.isEmpty()) {
-            int[] at = stack.peek();
+        while (!active.isEmpty()) {
+            // Newest-cell carving gives long winding paths; random active cells give short branches.
+            int index = layout == Layout.BRANCHING ? random.nextInt(active.size()) : active.size() - 1;
+            int[] at = active.get(index);
             List<int[]> next = new ArrayList<>();
             for (int[] d : steps) {
                 int i = at[0] + d[0], j = at[1] + d[1];
                 if (i >= 0 && j >= 0 && i < n && j < n && !seen[i][j]) next.add(d);
             }
             if (next.isEmpty()) {
-                stack.pop();
+                active.remove(index);
                 continue;
             }
             int[] d = next.get(random.nextInt(next.size()));
@@ -126,7 +138,41 @@ public final class LessonArenas {
             else if (d[1] == 1) north[at[0]][at[1]] = true;
             else north[i][j] = true;
             seen[i][j] = true;
-            stack.push(new int[] {i, j});
+            active.add(new int[] {i, j});
+        }
+        return new boolean[][][] {east, north};
+    }
+
+    /** Horizontal runs with one forward connection per run, and a continuous far row. */
+    private static boolean[][][] sidewinder(int n, RandomSource random) {
+        boolean[][] east = new boolean[n][n], north = new boolean[n][n];
+        for (int j = 0; j < n; j++) {
+            int start = 0;
+            for (int i = 0; i < n; i++) {
+                if (i < n - 1 && (j == n - 1 || random.nextBoolean())) {
+                    east[i][j] = true;
+                } else {
+                    if (j < n - 1) north[start + random.nextInt(i - start + 1)][j] = true;
+                    start = i + 1;
+                }
+            }
+        }
+        return new boolean[][][] {east, north};
+    }
+
+    /** A tree biased towards either far corner, with long corridors along two outer edges. */
+    private static boolean[][][] directional(int n, RandomSource random) {
+        boolean[][] east = new boolean[n][n], north = new boolean[n][n];
+        boolean mirror = random.nextBoolean();
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                int x = mirror ? n - 1 - i : i;
+                if (i < n - 1 && (j == n - 1 || random.nextBoolean())) {
+                    east[mirror ? x - 1 : x][j] = true;
+                } else if (j < n - 1) {
+                    north[x][j] = true;
+                }
+            }
         }
         return new boolean[][][] {east, north};
     }

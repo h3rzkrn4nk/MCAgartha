@@ -144,6 +144,10 @@ public final class VrilLight extends Entity {
             spots.add(BlockPos.containing(player.getEyePosition()));
             spots.add(player.blockPosition());
         }
+        // A bolt that struck a wall sits inside it: shine from the open block beside it instead.
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            spots.add(blockPosition().relative(side));
+        }
         for (BlockPos spot : spots) {
             if (spot.equals(lightPos)) return spot;
             BlockState there = level().getBlockState(spot);

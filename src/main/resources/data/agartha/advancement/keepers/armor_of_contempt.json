@@ -1,0 +1,50 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:vael_chestplate"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.armor_of_contempt.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.armor_of_contempt.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "agartha:vael_helmet"
+                },
+                "chest": {
+                  "items": [
+                    "agartha:vael_chestplate",
+                    "agartha:vael_winged_chestplate"
+                  ]
+                },
+                "legs": {
+                  "items": "agartha:vael_leggings"
+                },
+                "feet": {
+                  "items": "agartha:vael_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

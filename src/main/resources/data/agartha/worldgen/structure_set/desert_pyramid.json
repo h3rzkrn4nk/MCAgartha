@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:desert_pyramid",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 5,
+    "salt": 1735902211
+  }
+}

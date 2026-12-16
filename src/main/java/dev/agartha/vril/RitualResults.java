@@ -5,7 +5,9 @@ import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.world.Leylines;
 import dev.agartha.world.PolarMawLocator;
+import dev.agartha.world.structure.FactionHubs;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
@@ -53,8 +56,11 @@ public final class RitualResults {
                 ServerPlayer target = cleansed(level, bowl, player);
                 yield creative ? null : cleanseGate(Spells.data(target));
             }
-            case BIND -> creative ? null : bindProblem(level, bowl, r, data, offered(level, bowl));
+            case BIND -> creative ? null : bindProblem(level, bowl, data, r);
             case UNLEARN -> data.masteryRanks().isEmpty() ? "message.agartha.ritual.nothing_to_unlearn" : null;
+            case FACTION_PASSAGE -> !level.dimension().equals(VrilField.AGARTHA)
+                    ? "message.agartha.ritual.passage.agartha"
+                    : r.extra().focus().litShrine() == null ? "message.agartha.ritual.no_answer" : null;
             default -> null;
         };
     }
@@ -66,9 +72,9 @@ public final class RitualResults {
         return null;
     }
 
-    private static @Nullable String bindProblem(ServerLevel level, BlockPos bowl, Ritual r, VrilData data,
-            ItemStack offered) {
-        int form = bindForm(level, bowl, data, offered);
+    private static @Nullable String bindProblem(ServerLevel level, BlockPos bowl, VrilData data, Ritual ritual) {
+        if (!(level.getBlockEntity(bowl) instanceof OfferingBowlBlockEntity be)) return "message.agartha.ritual.no_answer";
+        int form = bindForm(level, bowl, data, offered(be, ritual));
         if (form < 0) return null; // the wisp: no Path needed
         if (data.activeTier(VrilPath.WAYFARER) < 2) return "message.agartha.ritual.bind.needs_wayfarer";
         if (form == SERPENT && !nearWater(level, bowl)) return "message.agartha.ritual.bind.needs_water";
@@ -84,8 +90,9 @@ public final class RitualResults {
         return -1;
     }
 
-    private static ItemStack offered(ServerLevel level, BlockPos bowl) {
-        return level.getBlockEntity(bowl) instanceof OfferingBowlBlockEntity be ? be.offering() : ItemStack.EMPTY;
+    private static ItemStack offered(OfferingBowlBlockEntity be, Ritual ritual) {
+        return ritual.offering().flatMap(ingredient -> be.stacks().stream().filter(ingredient::test).findFirst())
+                .orElse(ItemStack.EMPTY);
     }
 
     private static boolean nearWater(ServerLevel level, BlockPos bowl) {
@@ -140,6 +147,34 @@ public final class RitualResults {
 
     // ---- Results ----
 
+    static @Nullable Component factionPassage(ServerLevel level, BlockPos bowl, Ritual ritual, ServerPlayer player) {
+        ShrineType shrine = ritual.extra().focus().litShrine();
+        if (shrine == null) return Component.translatable("message.agartha.ritual.no_answer");
+        var data = Spells.data(player);
+        float cost = player.getAbilities().instabuild ? 0F : ritual.vrilCost();
+        if (data.burntOut() && !player.getAbilities().instabuild) {
+            return Component.translatable("message.agartha.burnout.ritual");
+        }
+        if (data.vril() < cost) return Component.translatable("message.agartha.ritual.no_vril", Math.round(cost));
+        BlockPos arrival = FactionHubs.arrival(level, shrine);
+        if (arrival == null) return Component.translatable("message.agartha.ritual.passage.unavailable", FactionHubs.name(shrine));
+        if (FactionHubs.atDestination(level, shrine, bowl, arrival)) {
+            return Component.translatable("message.agartha.ritual.passage.already_there", FactionHubs.name(shrine));
+        }
+        if (!data.spend(cost)) return Component.translatable("message.agartha.ritual.no_vril", Math.round(cost));
+        if (!player.teleportTo(level, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
+                Set.of(), player.getYRot(), player.getXRot())) {
+            data.setVril(data.vril() + cost);
+            Spells.sync(player);
+            return Component.translatable("message.agartha.ritual.passage.unavailable", FactionHubs.name(shrine));
+        }
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        level.playSound(null, arrival, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.9F);
+        player.sendSystemMessage(Component.translatable("message.agartha.ritual.passage.arrived", FactionHubs.name(shrine)));
+        return null;
+    }
+
     /** Carries out {@code r}; returns false if it could not (the bowl then fails it). */
     static boolean complete(ServerLevel level, BlockPos bowl, Ritual r, ServerPlayer player, OfferingBowlBlockEntity be) {
         VrilData data = Spells.data(player);
@@ -163,7 +198,7 @@ public final class RitualResults {
                 level.playSound(null, target.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1F, 1.6F);
             }
             case BIND -> {
-                int form = bindForm(level, bowl, data, be.offering());
+                int form = bindForm(level, bowl, data, offered(be, r));
                 if (form < 0) {
                     data.setWisp(true);
                     WispCompanion.ensure(player);

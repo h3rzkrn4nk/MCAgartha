@@ -9,23 +9,24 @@ import net.minecraft.world.level.material.FogType;
 /**
  * Fog of Agartha's hazy biomes under shader packs. Packs draw their own fog and ignore the
  * biome's, so the Dreaming Deep, Dreaming Expanse, Azure Caverns, Mistwood and Foggy Hills
- * looked clear. Three channels cover the common packs: the Darkness fog uniform
- * (Complementary and most modern packs fade terrain by it), the fogColor uniform (packs
- * that tint fog from vanilla), and the vanilla fog distances (packs that read
- * fogStart/fogEnd; kept for these biomes even with Distant Horizons).
+ * looked clear. Two channels carry the biome's fog to the pack: the fogColor uniform (packs
+ * that tint fog from vanilla) and the vanilla fog distances (packs that read fogStart/fogEnd;
+ * kept for these biomes even with Distant Horizons). The Darkness uniform is not used for
+ * biome fog: packs fade it to black whatever the biome's colour, which hid the view behind a
+ * black wall. Night and the dreams still use it, where black is meant.
  * Strength, distance and colour ease over about a second so borders never pop.
  */
 public final class ShaderBiomeFog {
     /** Biomes whose haze is part of the biome: shader packs must keep it. */
     public static final Set<String> FOGGY = Set.of(
             "dreaming_deep", "dreaming_expanse", "azure_caverns", "mistwood", "foggy_hills");
-    /** Shader packs thicken fog more than vanilla does: these biomes push it farther out
-     *  under a pack (all three channels), so they stay hazy without a close wall. */
+    /** Shader packs thicken fog more than vanilla does: under a pack every biome's fog sits this
+     *  much farther out, so it stays a haze without a close wall. */
+    private static final float SHADER_DISTANCE_DEFAULT = 1.6F;
+    /** Biomes that need their fog farther still under a pack. */
     private static final java.util.Map<String, Float> SHADER_DISTANCE = java.util.Map.of("mistwood", 2.0F);
-    /** The biomes' vanilla fog range (AgarthaClient's MAX_BIOME_FOG_DISTANCE). */
-    private static final float FOG_RANGE = 192.0F;
 
-    private static float strength, opaqueAt = 64.0F, red, green, blue;
+    private static float strength, red, green, blue;
     private static long lastFrame = -1L;
 
     private ShaderBiomeFog() {}
@@ -43,13 +44,10 @@ public final class ShaderBiomeFog {
             strength += (goal - strength) * k;
             if (Math.abs(goal - strength) < 0.002F) strength = goal;
             if (target != null) {
-                // Near-opaque a little past the biome's vanilla fog end.
-                float far = Math.max(24.0F, target.fogFar() * FOG_RANGE * 1.1F * distanceScale(target.id()));
                 int c = target.fog();
                 if (strength <= k + 0.002F) { // entering from clear air: take the new biome as is
-                    opaqueAt = far; red = ((c >> 16) & 0xFF) / 255.0F; green = ((c >> 8) & 0xFF) / 255.0F; blue = (c & 0xFF) / 255.0F;
+                    red = ((c >> 16) & 0xFF) / 255.0F; green = ((c >> 8) & 0xFF) / 255.0F; blue = (c & 0xFF) / 255.0F;
                 } else {
-                    opaqueAt += (far - opaqueAt) * k;
                     red += (((c >> 16) & 0xFF) / 255.0F - red) * k;
                     green += (((c >> 8) & 0xFF) / 255.0F - green) * k;
                     blue += ((c & 0xFF) / 255.0F - blue) * k;
@@ -59,15 +57,9 @@ public final class ShaderBiomeFog {
         return strength;
     }
 
-    /** Darkness fog value (Complementary: exp(-(d * 0.075 * f)^4)), ~95% opaque at the biome's distance. */
-    public static float darknessFog() {
-        float s = strength();
-        return s <= 0.0F ? 0.0F : s * 1.316F / (0.075F * opaqueAt);
-    }
-
     /** How much farther a biome's fog sits under a shader pack than in vanilla (1 = same). */
     public static float distanceScale(String biome) {
-        return SHADER_DISTANCE.getOrDefault(biome, 1.0F);
+        return SHADER_DISTANCE.getOrDefault(biome, SHADER_DISTANCE_DEFAULT);
     }
 
     /** The current biome fog colour as 0..1 RGB. */

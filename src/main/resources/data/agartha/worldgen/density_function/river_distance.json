@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": "agartha:river_channel_distance",
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": 85,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": -1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 32,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 1.7,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 1,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "agartha:smooth_band",
+                  "input": "agartha:cached_continentalness",
+                  "a_lo": -0.32,
+                  "a_scale": 3.7037037037037033
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

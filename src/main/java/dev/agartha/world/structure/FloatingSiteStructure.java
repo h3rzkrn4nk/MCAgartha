@@ -30,8 +30,14 @@ public final class FloatingSiteStructure extends Structure {
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
             Codec.intRange(0, 128).optionalFieldOf("hover", 24).forGetter(s -> s.hover),
-            Codec.intRange(0, 128).optionalFieldOf("min_gap", 8).forGetter(s -> s.minGap)
+            Codec.intRange(0, 128).optionalFieldOf("min_gap", 8).forGetter(s -> s.minGap),
+            Codec.BOOL.optionalFieldOf("archive_lift", false).forGetter(s -> s.archiveLift),
+            Codec.STRING.optionalFieldOf("lift_label", "High Archive").forGetter(s -> s.liftLabel),
+            Codec.intRange(0, 15).optionalFieldOf("underglow", 0).forGetter(s -> s.underglow)
     ).apply(i, FloatingSiteStructure::new));
+
+    /** Columns between the underglow's light blocks. */
+    public static final int UNDERGLOW_STEP = 4;
 
     /** Ground samples along each side of the footprint. */
     private static final int SAMPLES = 5;
@@ -39,15 +45,22 @@ public final class FloatingSiteStructure extends Structure {
     private final Holder<StructureTemplatePool> startPool;
     private final int hover;
     private final int minGap;
+    private final boolean archiveLift;
+    private final String liftLabel;
+    /** Light level of the invisible light blocks set on the ground under the site, softening its shadow (0: none). */
+    private final int underglow;
     /** Places the template low, only to learn where it lies once rotated; it is raised afterwards. */
     private final JigsawStructure jigsaw;
 
     public FloatingSiteStructure(StructureSettings settings, Holder<StructureTemplatePool> startPool, int hover,
-            int minGap) {
+            int minGap, boolean archiveLift, String liftLabel, int underglow) {
         super(settings);
         this.startPool = startPool;
         this.hover = hover;
         this.minGap = minGap;
+        this.archiveLift = archiveLift;
+        this.liftLabel = liftLabel;
+        this.underglow = underglow;
         this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(1)), false);
     }
 
@@ -75,7 +88,37 @@ public final class FloatingSiteStructure extends Structure {
         int bottom = Math.min(highest + hover, ceiling);
         if (bottom < highest + minGap) return Optional.empty();
         builder.offsetPiecesVertically(bottom - box.minY());
+        if (archiveLift) {
+            var lift = ArchiveLiftPiece.findSite(context, builder.getBoundingBox(), liftLabel);
+            if (lift == null) return Optional.empty();
+            builder.addPiece(lift);
+        }
         return Optional.of(new GenerationStub(ground, Either.right(builder)));
+    }
+
+    /** The underglow: on a grid under the site's footprint, an invisible light block on the first
+     *  surface below it (ground, treetops or snow; not water), so the ground under it isn't left dark. */
+    @Override
+    public void afterPlace(net.minecraft.world.level.WorldGenLevel level, net.minecraft.world.level.StructureManager structures,
+            net.minecraft.world.level.chunk.ChunkGenerator generator, net.minecraft.util.RandomSource random, BoundingBox chunkBox,
+            ChunkPos chunk, net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer pieces) {
+        if (underglow <= 0 || pieces.pieces().isEmpty()) return;
+        BoundingBox site = pieces.pieces().getFirst().getBoundingBox();
+        var light = net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, underglow);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(site.minX(), chunkBox.minX()); x <= Math.min(site.maxX(), chunkBox.maxX()); x++) {
+            if (Math.floorMod(x, UNDERGLOW_STEP) != 0) continue;
+            for (int z = Math.max(site.minZ(), chunkBox.minZ()); z <= Math.min(site.maxZ(), chunkBox.maxZ()); z++) {
+                if (Math.floorMod(z, UNDERGLOW_STEP) != 0) continue;
+                int y = site.minY() - 1;
+                pos.set(x, y, z);
+                while (y > level.getMinBuildHeight() && level.getBlockState(pos).isAir()) pos.setY(--y);
+                if (y <= level.getMinBuildHeight() || !level.getFluidState(pos).isEmpty()) continue;
+                pos.setY(y + 1);
+                if (pos.getY() < site.minY() && level.getBlockState(pos).isAir()) level.setBlock(pos, light, 2);
+            }
+        }
     }
 
     private static int height(GenerationContext context, int x, int z) {

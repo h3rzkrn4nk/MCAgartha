@@ -67,5 +67,9 @@ public final class AgarthaNetwork {
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.LeylineClearing.onPayload(payload)));
+        event.registrar("1").playToClient(CastleShadePayload.TYPE, CastleShadePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.CastleSkyLight.receive(payload)));
+        event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.AtlantisView.receive(payload)));
     }
 }

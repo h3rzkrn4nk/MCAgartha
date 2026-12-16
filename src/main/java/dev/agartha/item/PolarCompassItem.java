@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.boss.DreamEncounterManager;
 import dev.agartha.world.PolarMawLocator;
 import java.util.Map;
 import java.util.Objects;
@@ -10,13 +11,20 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.registries.Registries;
+import javax.annotation.Nullable;
 
 /** Points to the nearest Polar Maw in the holder's dimension, and spins when none is within
  *  {@link PolarMawLocator#SEARCH_RADIUS_CHUNKS} chunks. The server stores the target as an
@@ -28,6 +36,13 @@ public class PolarCompassItem extends Item {
     private static final int RESEARCH_DISTANCE = 48;
     private static final int REFRESH_INTERVAL_TICKS = 100;
     private static final Map<Entity, Search> SEARCHES = new WeakHashMap<>();
+    private static final ResourceKey<Biome> DREAMING_EXPANSE = biome("dreaming_expanse");
+    private static final ResourceKey<Biome> DREAMING_DEEP = biome("dreaming_deep");
+    private static final ResourceKey<Biome> OMINOUS_WOODS = biome("ominous_woods");
+
+    private static ResourceKey<Biome> biome(String name) {
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("agartha", name));
+    }
 
     private record Search(ServerLevel level, BlockPos from, Optional<BlockPos> maw, boolean done, long refreshedAt) {}
 
@@ -39,6 +54,16 @@ public class PolarCompassItem extends Item {
     public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level world, Entity owner, int slotId, boolean selected) {
         if (!(world instanceof ServerLevel level)) return;
         if ((level.getGameTime() + owner.getId()) % UPDATE_INTERVAL_TICKS != 0) return;
+        if (level.dimension().equals(DreamEncounterManager.ASTRAL)
+                || level.getBiome(owner.blockPosition()).is(DREAMING_EXPANSE)
+                || level.getBiome(owner.blockPosition()).is(DREAMING_DEEP)
+                || level.getBiome(owner.blockPosition()).is(OMINOUS_WOODS)) {
+            LodestoneTracker spinning = new LodestoneTracker(Optional.empty(), false);
+            if (!Objects.equals(stack.get(DataComponents.LODESTONE_TRACKER), spinning)) {
+                stack.set(DataComponents.LODESTONE_TRACKER, spinning);
+            }
+            return;
+        }
         Search search = SEARCHES.get(owner);
         BlockPos here = owner.blockPosition();
         boolean stale = search == null || search.level() != level

@@ -49,6 +49,25 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> AGARTHA_COBBLE_GREY = solid("agartha_cobble_grey", 2.0F);
     public static final DeferredBlock<Block> AGARTHA_COBBLE_BLUE_GREY = solid("agartha_cobble_blue_grey", 2.0F);
     public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
+    /** Temple door seals: unbreakable until their puzzle is solved (see PuzzleDoors). */
+    public static final DeferredBlock<dev.agartha.world.puzzle.SealBlock> VAEL_SEAL = BLOCKS.registerBlock(
+            "vael_seal", dev.agartha.world.puzzle.SealBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).noLootTable());
+    /** The cradles of the Sun-Lens halves (Keeper Library vault, Sun Temple glyph vault). */
+    public static final DeferredBlock<dev.agartha.world.puzzle.SunLensCradleBlock> SUN_LENS_CRADLE = BLOCKS.registerBlock(
+            "sun_lens_cradle", dev.agartha.world.puzzle.SunLensCradleBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(s -> 9).noLootTable());
+    public static final DeferredBlock<dev.agartha.world.puzzle.SunOpticBlock> SUN_TEMPLE_MIRROR = BLOCKS.registerBlock(
+            "sun_temple_mirror", properties -> new dev.agartha.world.puzzle.SunOpticBlock(properties, true),
+            properties -> properties.strength(0.65F).sound(SoundType.GLASS).noOcclusion());
+    public static final DeferredBlock<dev.agartha.world.puzzle.SunOpticBlock> DAWN_LENS = BLOCKS.registerBlock(
+            "dawn_lens", properties -> new dev.agartha.world.puzzle.SunOpticBlock(properties, false),
+            properties -> properties.strength(1.5F).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 12));
+    /** The humming stone of a Whispering Cairn (Overworld snow): Vael fragments, the Maw's direction, a Rimeshard. */
+    public static final DeferredBlock<dev.agartha.world.cairn.WhisperingCairnBlock> WHISPERING_CAIRN = BLOCKS.registerBlock(
+            "whispering_cairn", dev.agartha.world.cairn.WhisperingCairnBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).lightLevel(s -> 5).noLootTable());
     public static final DeferredBlock<DreamFireBlock> DREAM_FIRE = BLOCKS.registerBlock(
             "dream_fire", DreamFireBlock::new, properties -> Properties.ofFullCopy(Blocks.FIRE));
     public static final DeferredBlock<Block> MIRROR = BLOCKS.registerSimpleBlock("mirror",
@@ -101,6 +120,37 @@ public final class AgarthaBlocks {
     );
     public static final DeferredBlock<Block> HOLLOWED_STONE = solid("hollowed_stone", 3.0F);
     public static final DeferredBlock<Block> FLOATING_STONE = solid("floating_stone", 2.0F);
+    public static final DeferredBlock<dev.agartha.world.structure.MillWheelBlock> MILL_WHEEL = BLOCKS.registerBlock(
+            "mill_wheel", dev.agartha.world.structure.MillWheelBlock::new,
+            p -> p.strength(1.5F).sound(SoundType.WOOD).noOcclusion().noLootTable());
+    /** Wagon wheels (decorative): the Wayfarers' camps and wagon camp. */
+    public static final DeferredBlock<WagonWheelBlock> WAGON_WHEEL = BLOCKS.registerBlock(
+            "wagon_wheel", WagonWheelBlock::new,
+            p -> p.strength(1.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+    public static final DeferredBlock<WagonWheelBlock> BROKEN_WAGON_WHEEL = BLOCKS.registerBlock(
+            "broken_wagon_wheel", WagonWheelBlock::new,
+            p -> p.strength(1.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+    // ---- Hollowed stone, worked (decorative) ----
+    public static final DeferredBlock<Block> POLISHED_HOLLOWED_STONE = solid("polished_hollowed_stone", 3.0F);
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> POLISHED_HOLLOWED_STONE_STAIRS =
+            stairs("polished_hollowed_stone_stairs", POLISHED_HOLLOWED_STONE);
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> POLISHED_HOLLOWED_STONE_SLAB =
+            slab("polished_hollowed_stone_slab");
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> POLISHED_HOLLOWED_STONE_WALL =
+            wall("polished_hollowed_stone_wall");
+    public static final DeferredBlock<Block> HOLLOWED_STONE_BRICKS = solid("hollowed_stone_bricks", 3.0F);
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> HOLLOWED_STONE_BRICK_STAIRS =
+            stairs("hollowed_stone_brick_stairs", HOLLOWED_STONE_BRICKS);
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> HOLLOWED_STONE_BRICK_SLAB =
+            slab("hollowed_stone_brick_slab");
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> HOLLOWED_STONE_BRICK_WALL =
+            wall("hollowed_stone_brick_wall");
+    public static final DeferredBlock<Block> CRACKED_HOLLOWED_STONE_BRICKS = solid("cracked_hollowed_stone_bricks", 3.0F);
+    public static final DeferredBlock<Block> CHISELED_HOLLOWED_STONE = solid("chiseled_hollowed_stone", 3.0F);
+    /** The Hollowed's seal: a {@link dev.agartha.world.puzzle.SealBlock} in hollowed stone (the Warren's throne exit). */
+    public static final DeferredBlock<dev.agartha.world.puzzle.SealBlock> HOLLOWED_SEAL = BLOCKS.registerBlock(
+            "hollowed_seal", dev.agartha.world.puzzle.SealBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.DEEPSLATE).noLootTable());
     public static final DeferredBlock<InvertedWaterfallBlock> INVERTED_WATERFALL = BLOCKS.registerBlock(
             "inverted_waterfall",
             InvertedWaterfallBlock::new,
@@ -213,11 +263,22 @@ public final class AgarthaBlocks {
         registerItem("agartha_cobble_grey", AGARTHA_COBBLE_GREY);
         registerItem("agartha_cobble_blue_grey", AGARTHA_COBBLE_BLUE_GREY);
         registerItem("sun_inlay", SUN_INLAY);
+        registerItem("vael_seal", VAEL_SEAL);
+        registerItem("sun_lens_cradle", SUN_LENS_CRADLE);
+        registerItem("sun_temple_mirror", SUN_TEMPLE_MIRROR);
+        registerItem("dawn_lens", DAWN_LENS);
+        registerItem("whispering_cairn", WHISPERING_CAIRN);
         registerItem("seam_ring_rim", SEAM_RING_RIM);
         registerItem("crustglass", CRUSTGLASS);
         registerItem("maw_standing_stone", MAW_STANDING_STONE);
         registerItem("hollowed_stone", HOLLOWED_STONE);
         registerItem("floating_stone", FLOATING_STONE);
+        for (var block : java.util.List.of(POLISHED_HOLLOWED_STONE, POLISHED_HOLLOWED_STONE_STAIRS, POLISHED_HOLLOWED_STONE_SLAB,
+                POLISHED_HOLLOWED_STONE_WALL, HOLLOWED_STONE_BRICKS, HOLLOWED_STONE_BRICK_STAIRS, HOLLOWED_STONE_BRICK_SLAB,
+                HOLLOWED_STONE_BRICK_WALL, CRACKED_HOLLOWED_STONE_BRICKS, CHISELED_HOLLOWED_STONE, HOLLOWED_SEAL,
+                WAGON_WHEEL, BROKEN_WAGON_WHEEL)) {
+            registerItem(block.getId().getPath(), block);
+        }
         registerItem("vril_crystal", VRIL_CRYSTAL);
         registerItem("spiritwood_planks", SPIRITWOOD_PLANKS);
         registerItem("great_tree_bark", GREAT_TREE_BARK);
@@ -253,6 +314,23 @@ public final class AgarthaBlocks {
                 properties -> properties.strength(hardness, hardness * 2.0F).sound(SoundType.STONE)
                         .requiresCorrectToolForDrops()
         );
+    }
+
+    private static Properties worked(Properties properties) {
+        return properties.strength(3.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops();
+    }
+
+    private static DeferredBlock<net.minecraft.world.level.block.StairBlock> stairs(String name, DeferredBlock<Block> base) {
+        return BLOCKS.registerBlock(name, p -> new net.minecraft.world.level.block.StairBlock(base.get().defaultBlockState(), p),
+                AgarthaBlocks::worked);
+    }
+
+    private static DeferredBlock<net.minecraft.world.level.block.SlabBlock> slab(String name) {
+        return BLOCKS.registerBlock(name, net.minecraft.world.level.block.SlabBlock::new, AgarthaBlocks::worked);
+    }
+
+    private static DeferredBlock<net.minecraft.world.level.block.WallBlock> wall(String name) {
+        return BLOCKS.registerBlock(name, net.minecraft.world.level.block.WallBlock::new, p -> worked(p).forceSolidOn());
     }
 
     private static DeferredBlock<Block> mawSkyView(String name) {

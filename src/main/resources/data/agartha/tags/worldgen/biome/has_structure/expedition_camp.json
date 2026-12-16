@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:ice_spikes",
+    "minecraft:grove",
+    "minecraft:snowy_beach",
+    "minecraft:taiga",
+    "minecraft:windswept_hills",
+    "minecraft:stony_shore",
+    "minecraft:beach",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:frozen_river"
+  ]
+}

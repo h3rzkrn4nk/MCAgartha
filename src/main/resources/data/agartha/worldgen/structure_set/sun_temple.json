@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:sun_temple_canopy",
+      "weight": 1
+    },
+    {
+      "structure": "agartha:sun_temple_ember",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 12,
+    "salt": 2034661187,
+    "exclusion_zone": {
+      "other_set": "agartha:jungle_temple",
+      "chunk_count": 6
+    }
+  }
+}
