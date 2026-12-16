@@ -36,7 +36,7 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(
                 Direction.EAST.toYRot() - axle.getBlockState().getValue(MillWheelBlock.FACING).toYRot()));
-        pose.mulPose(Axis.XP.rotationDegrees((Math.floorMod(time, TICKS_PER_TURN) + partialTick) * 360F / TICKS_PER_TURN));
+        pose.mulPose(Axis.XP.rotationDegrees(-(Math.floorMod(time, TICKS_PER_TURN) + partialTick) * 360F / TICKS_PER_TURN));
         pose.translate(-0.5, -0.5, -0.5);
         for (MillWheel.Part part : parts) {
             pose.pushPose();
