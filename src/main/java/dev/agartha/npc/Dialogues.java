@@ -26,8 +26,13 @@ public final class Dialogues {
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 
-    private record Session(int npcId, ResourceLocation dialogue, String node, List<Integer> shown) {
+    /** {@code quest} lists what each shown choice does on a quest page, and is null otherwise. */
+    private record Session(int npcId, ResourceLocation dialogue, String node, List<Integer> shown,
+            @javax.annotation.Nullable List<String> quest) {
     }
+
+    /** The shown "choice" that leads to the quest pages. */
+    private static final int QUEST_MENU = -1;
 
     private Dialogues() {
     }
@@ -65,6 +70,12 @@ public final class Dialogues {
         for (DialogueAction action : node.actions()) action.run(player, npc);
         List<Integer> shown = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
+        // Quest business comes first, at the nodes a conversation opens on, so it is never cut off.
+        if (dialogue.openings().stream().anyMatch(o -> o.node().equals(nodeId))
+                && dev.agartha.quest.QuestDialogue.hasBusiness(player, npc.profile())) {
+            shown.add(QUEST_MENU);
+            texts.add(Component.translatable("quest.agartha.ui.menu"));
+        }
         for (int i = 0; i < node.choices().size() && shown.size() < Dialogue.Node.MAX_CHOICES; i++) {
             Dialogue.Choice choice = node.choices().get(i);
             if (DialogueCondition.all(choice.when(), player)) {
@@ -72,9 +83,9 @@ public final class Dialogues {
                 texts.add(choice.text());
             }
         }
-        SESSIONS.put(player.getUUID(), new Session(npc.getId(), dialogueId, nodeId, List.copyOf(shown)));
-        PacketDistributor.sendToPlayer(player, new DialoguePayload(npc.getId(), profile.name(), profile.title(),
-                profile.texture(), node.text(), texts));
+        SESSIONS.put(player.getUUID(), new Session(npc.getId(), dialogueId, nodeId, List.copyOf(shown), null));
+        PacketDistributor.sendToPlayer(player, new DialoguePayload(npc.getId(), npc.plainName(profile),
+                profile.title(), npc.texture(), node.text(), texts));
     }
 
     /** The player picked shown choice {@code index}, or closed the dialogue ({@code index < 0}). */
@@ -93,6 +104,17 @@ public final class Dialogues {
         }
         Optional<NpcProfile> profile = NpcRegistries.profile(level, npc.profile());
         Optional<Dialogue> dialogue = NpcRegistries.dialogue(level, session.dialogue);
+        if (session.quest != null || session.shown.get(index) == QUEST_MENU) {
+            String action = session.quest != null ? session.quest.get(index) : "list";
+            if (profile.isEmpty() || action.equals(dev.agartha.quest.QuestDialogue.CLOSE)) {
+                close(player);
+            } else if (action.equals(dev.agartha.quest.QuestDialogue.BACK)) {
+                open(player, npc);
+            } else {
+                showQuest(player, npc, profile.get(), session, action);
+            }
+            return;
+        }
         Dialogue.Node node = dialogue.map(d -> d.nodes().get(session.node)).orElse(null);
         int choiceIndex = session.shown.get(index);
         if (profile.isEmpty() || node == null || choiceIndex >= node.choices().size()) {
@@ -114,6 +136,15 @@ public final class Dialogues {
         } else {
             close(player);
         }
+    }
+
+    private static void showQuest(ServerPlayer player, VaelNpc npc, NpcProfile profile, Session session, String address) {
+        var page = dev.agartha.quest.QuestDialogue.open(player, npc.profile(), address, npc.isFemale());
+        List<Integer> shown = new ArrayList<>();
+        for (int i = 0; i < page.choices().size(); i++) shown.add(i);
+        SESSIONS.put(player.getUUID(), new Session(session.npcId, session.dialogue, session.node, shown, page.actions()));
+        PacketDistributor.sendToPlayer(player, new DialoguePayload(npc.getId(), npc.plainName(profile),
+                profile.title(), npc.texture(), page.text(), page.choices()));
     }
 
     /** Whether a player is still in conversation with {@code npc}. */

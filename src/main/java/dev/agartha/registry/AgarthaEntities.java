@@ -2,6 +2,10 @@ package dev.agartha.registry;
 
 import dev.agartha.Agartha;
 import dev.agartha.entity.Hollowed;
+import dev.agartha.entity.HollowedDrowned;
+import dev.agartha.entity.HollowedCreeper;
+import dev.agartha.entity.HollowedCaster;
+import dev.agartha.entity.HollowedArcher;
 import dev.agartha.entity.SpiritDeer;
 import dev.agartha.entity.SpiritSkiff;
 import dev.agartha.entity.VrilSteed;
@@ -47,6 +51,37 @@ public final class AgarthaEntities {
             id -> EntityType.Builder.<Hollowed>of(Hollowed::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
                     .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowedArcher>> HOLLOWED_ARCHER = ENTITIES.register(
+            "hollowed_archer",
+            id -> EntityType.Builder.<HollowedArcher>of(HollowedArcher::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                    .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowedCaster>> HOLLOWED_CASTER = ENTITIES.register(
+            "hollowed_caster",
+            id -> EntityType.Builder.<HollowedCaster>of(HollowedCaster::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                    .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowedCreeper>> HOLLOWED_CREEPER = ENTITIES.register(
+            "hollowed_creeper",
+            id -> EntityType.Builder.<HollowedCreeper>of(HollowedCreeper::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.7F).eyeHeight(1.45F).clientTrackingRange(8)
+                    .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowedDrowned>> HOLLOWED_DROWNED = ENTITIES.register(
+            "hollowed_drowned",
+            id -> EntityType.Builder.<HollowedDrowned>of(HollowedDrowned::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                    .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.SkyWhale>> SKY_WHALE = ENTITIES.register(
+            "sky_whale",
+            id -> EntityType.Builder.<dev.agartha.entity.SkyWhale>of(dev.agartha.entity.SkyWhale::new, MobCategory.CREATURE)
+                    .sized(8.0F, 8.5F).eyeHeight(5.0F).clientTrackingRange(16)
+                    .build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.ShadowFish>> SHADOW_FISH = ENTITIES.register(
+            "shadow_fish",
+            id -> EntityType.Builder.<dev.agartha.entity.ShadowFish>of(dev.agartha.entity.ShadowFish::new, MobCategory.MISC)
+                    .sized(1.0F, 0.1F).clientTrackingRange(8).updateInterval(2)
+                    .build(id.toString()));
+
     /** Never saved: the player saves the vehicle they ride, and a steed must not outlive its spell. */
     public static final DeferredHolder<EntityType<?>, EntityType<VrilSteed>> VRIL_STEED = ENTITIES.register(
             "vril_steed",
@@ -87,6 +122,17 @@ public final class AgarthaEntities {
             "spirit_deer_spawn_egg", properties -> new SpawnEggItem(SPIRIT_DEER.get(), 0xA6C8B3, 0xE2D9BC, properties));
     public static final DeferredItem<SpawnEggItem> HOLLOWED_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
             "hollowed_spawn_egg", properties -> new SpawnEggItem(HOLLOWED.get(), 0x46364F, 0xC3A6D8, properties));
+    public static final DeferredItem<SpawnEggItem> HOLLOWED_ARCHER_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
+            "hollowed_archer_spawn_egg", properties -> new SpawnEggItem(HOLLOWED_ARCHER.get(), 0xFFFFFF, 0xFFFFFF, properties));
+    public static final DeferredItem<SpawnEggItem> HOLLOWED_CASTER_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
+            "hollowed_caster_spawn_egg", properties -> new SpawnEggItem(HOLLOWED_CASTER.get(), 0xFFFFFF, 0xFFFFFF, properties));
+    public static final DeferredItem<SpawnEggItem> HOLLOWED_CREEPER_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
+            "hollowed_creeper_spawn_egg", properties -> new SpawnEggItem(HOLLOWED_CREEPER.get(), 0xFFFFFF, 0xFFFFFF, properties));
+    public static final DeferredItem<SpawnEggItem> HOLLOWED_DROWNED_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
+            "hollowed_drowned_spawn_egg", properties -> new SpawnEggItem(HOLLOWED_DROWNED.get(), 0xFFFFFF, 0xFFFFFF, properties));
+    public static final DeferredItem<SpawnEggItem> SKY_WHALE_SPAWN_EGG = AgarthaItems.ITEMS.registerItem(
+            "sky_whale_spawn_egg", properties -> new SpawnEggItem(SKY_WHALE.get(), 0xFFFFFF, 0xFFFFFF, properties));
+
     /** Soft pale hide from spirit deer. */
     public static final DeferredItem<Item> SPIRIT_HIDE = AgarthaItems.ITEMS.registerSimpleItem("spirit_hide");
     /** Ilsa's reward for chapter 3: calls the owner's Spirit Skiff onto water. Never used up. */
@@ -105,19 +151,31 @@ public final class AgarthaEntities {
         SOUNDS.register(modBus);
         modBus.addListener(AgarthaEntities::attributes);
         modBus.addListener(AgarthaEntities::spawnPlacements);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Hollowed::onDamage);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(SPIRIT_DEER.get(), SpiritDeer.createAttributes().build());
         event.put(HOLLOWED.get(), Hollowed.createAttributes().build());
+        event.put(HOLLOWED_DROWNED.get(), HollowedDrowned.createAttributes().build());
+        event.put(SKY_WHALE.get(), dev.agartha.entity.SkyWhale.createAttributes().build());
+        event.put(HOLLOWED_ARCHER.get(), dev.agartha.entity.HollowedArcher.createAttributes().build());
+        event.put(HOLLOWED_CASTER.get(), dev.agartha.entity.HollowedCaster.createAttributes().build());
+        event.put(HOLLOWED_CREEPER.get(), dev.agartha.entity.HollowedCreeper.createAttributes().build());
         event.put(VRIL_STEED.get(), VrilSteed.createAttributes().build());
         event.put(VAEL_NPC.get(), VaelNpc.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(HOLLOWED_DROWNED.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR,
+                HollowedDrowned::checkDrownedSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(SPIRIT_DEER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 SpiritDeer::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(HOLLOWED.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Hollowed::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        for (var kind : java.util.List.of(HOLLOWED_ARCHER, HOLLOWED_CASTER, HOLLOWED_CREEPER)) {
+            event.register(kind.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Hollowed::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
     }
 }

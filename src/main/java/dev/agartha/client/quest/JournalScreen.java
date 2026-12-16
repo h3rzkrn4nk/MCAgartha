@@ -38,9 +38,14 @@ public final class JournalScreen extends Screen {
     private static final int ARROW_WIDTH = 23, ARROW_HEIGHT = 13, ARROW_Y = PAGE_BOTTOM - 12;
     private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_GAP = 2, TAB_OVERLAP = 3, TAB_LEFT = 14;
     private static final int INK = 0xFF3B2A18, MUTED = 0xFF7A6A4F, GOAL = 0xFF9A6A12, LINE = 9;
-    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2;
-    private static final String[] TAB_NAMES = {"chapter", "discoveries", "rituals"};
-    private static final ItemStack[] TAB_ICONS = {icon("wayshrine"), icon("polar_compass"), icon("offering_bowl")};
+    private static int visibleTabs() {
+        return dev.agartha.quest.Quests.enabled() ? TAB_NAMES.length : TAB_QUESTS;
+    }
+
+    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2, TAB_QUESTS = 3;
+    private static final String[] TAB_NAMES = {"chapter", "discoveries", "rituals", "quests"};
+    private static final ItemStack[] TAB_ICONS = {icon("wayshrine"), icon("polar_compass"), icon("offering_bowl"),
+            icon("glyph_scroll")};
 
     private List<JournalPayload.Entry> entries;
     private List<RitualGuide.Recipe> rituals = List.of();
@@ -92,12 +97,21 @@ public final class JournalScreen extends Screen {
 
     // ---- Entries ----
 
+    private static boolean current(JournalPayload.Entry entry) {
+        return entry.state() == JournalPayload.Entry.CURRENT || entry.state() == JournalPayload.Entry.QUEST_ACTIVE;
+    }
+
     /** The open tab's entries, in order. */
     private List<JournalPayload.Entry> shown() {
         if (entries == null) return List.of();
         List<JournalPayload.Entry> list = new ArrayList<>();
         for (JournalPayload.Entry entry : entries) {
-            if ((entry.state() == JournalPayload.Entry.FOUND) == (tab == TAB_DISCOVERIES)) list.add(entry);
+            int in = switch (entry.state()) {
+                case JournalPayload.Entry.FOUND -> TAB_DISCOVERIES;
+                case JournalPayload.Entry.QUEST_ACTIVE, JournalPayload.Entry.QUEST_DONE -> TAB_QUESTS;
+                default -> TAB_CHAPTER;
+            };
+            if (in == tab) list.add(entry);
         }
         return list;
     }
@@ -163,7 +177,7 @@ public final class JournalScreen extends Screen {
             return true;
         }
         switch (keyCode) {
-            case GLFW.GLFW_KEY_TAB -> selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? TAB_NAMES.length - 1 : 1)) % TAB_NAMES.length);
+            case GLFW.GLFW_KEY_TAB -> selectTab((tab + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? visibleTabs() - 1 : 1)) % visibleTabs());
             case GLFW.GLFW_KEY_UP -> select(selected - 1);
             case GLFW.GLFW_KEY_DOWN -> select(selected + 1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> turnPage(-1);
@@ -232,7 +246,7 @@ public final class JournalScreen extends Screen {
     }
 
     private int tabAt(double x, double y) {
-        for (int t = 0; t < TAB_NAMES.length; t++) {
+        for (int t = 0; t < visibleTabs(); t++) {
             int tx = tabX(t), ty = tabY();
             if (x >= tx && x < tx + TAB_WIDTH && y >= ty && y < ty + TAB_HEIGHT - TAB_OVERLAP) return t;
         }
@@ -292,9 +306,9 @@ public final class JournalScreen extends Screen {
             int index = page * ROWS + row;
             if (index >= list.size()) break;
             JournalPayload.Entry entry = list.get(index);
-            boolean done = entry.state() == JournalPayload.Entry.DONE;
+            boolean done = entry.state() == JournalPayload.Entry.DONE || entry.state() == JournalPayload.Entry.QUEST_DONE;
             Component title = done ? Component.literal("✔ ").append(entry.title()) : entry.title();
-            int color = entry.state() == JournalPayload.Entry.CURRENT ? GOAL : done ? MUTED : INK;
+            int color = current(entry) ? GOAL : done ? MUTED : INK;
             drawRow(graphics, title, Optional.of(entry.icon()), color, left, y + LIST_TOP + row * ROW_HEIGHT,
                     index == selected, index == hovered);
         }
@@ -328,7 +342,7 @@ public final class JournalScreen extends Screen {
     }
 
     private void drawTabs(GuiGraphics graphics, boolean selectedPass) {
-        for (int t = 0; t < TAB_NAMES.length; t++) {
+        for (int t = 0; t < visibleTabs(); t++) {
             boolean isSelected = t == tab;
             if (isSelected != selectedPass) continue;
             int tx = tabX(t), ty = tabY() + (isSelected ? 0 : 2);
@@ -385,12 +399,12 @@ public final class JournalScreen extends Screen {
     private List<ReadLine> readLines(JournalPayload.Entry entry) {
         List<ReadLine> lines = new ArrayList<>();
         String state = switch (entry.state()) {
-            case JournalPayload.Entry.DONE -> "done";
-            case JournalPayload.Entry.CURRENT -> "current";
+            case JournalPayload.Entry.DONE, JournalPayload.Entry.QUEST_DONE -> "done";
+            case JournalPayload.Entry.CURRENT, JournalPayload.Entry.QUEST_ACTIVE -> "current";
             default -> "found";
         };
         lines.add(new ReadLine(Component.translatable("screen.agartha.journal.state." + state)
-                .withStyle(ChatFormatting.ITALIC).getVisualOrderText(), entry.state() == JournalPayload.Entry.CURRENT ? GOAL : MUTED));
+                .withStyle(ChatFormatting.ITALIC).getVisualOrderText(), current(entry) ? GOAL : MUTED));
         lines.add(new ReadLine(null, 0));
         for (FormattedCharSequence line : font.split(entry.description(), PAGE_WIDTH)) lines.add(new ReadLine(line, INK));
         if (!entry.detail().getString().isEmpty()) {

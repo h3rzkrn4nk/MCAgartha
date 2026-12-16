@@ -1,0 +1,74 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "agartha:glyph_fragment",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:sunshard",
+        "count": 1
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "agartha:relic_tablet",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:glyph_fragment",
+        "count": 3
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:paper",
+        "count": 12
+      },
+      "result": {
+        "id": "minecraft:map",
+        "count": 2
+      }
+    },
+    {
+      "cost": {
+        "id": "agartha:glyph_fragment",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:glyph_chisel",
+        "count": 1
+      },
+      "max_uses": 1
+    },
+    {
+      "cost": {
+        "id": "agartha:glyph_fragment",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:vril_rod",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    },
+    {
+      "cost": {
+        "id": "agartha:relic_tablet",
+        "count": 3
+      },
+      "cost_b": {
+        "id": "minecraft:diamond",
+        "count": 4
+      },
+      "result": {
+        "id": "agartha:vril_gauntlet",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "revered"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "chain": "sky",
+  "icon": "agartha:whale_harness",
+  "steps": [
+    {
+      "type": "interact",
+      "target": "agartha:sky_whale",
+      "count": 3,
+      "items": [
+        {
+          "item": "agartha:aether_silk",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "interact",
+      "target": "agartha:sky_whale",
+      "count": 3,
+      "items": [
+        {
+          "item": "agartha:lanternfruit",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "interact",
+      "target": "agartha:sky_whale",
+      "count": 2,
+      "items": [
+        {
+          "item": "agartha:dreamroot",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_lantern_shoal"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    }
+  ],
+  "rewards": {
+    "standing": {
+      "wayfarers": 10,
+      "keepers": 5
+    },
+    "items": [
+      {
+        "id": "agartha:whale_harness",
+        "count": 1
+      }
+    ]
+  }
+}

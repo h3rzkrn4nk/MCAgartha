@@ -1,0 +1,35 @@
+{
+  "chain": "wayfarers",
+  "icon": "minecraft:lead",
+  "steps": [
+    {
+      "type": "escort",
+      "target": "minecraft:donkey",
+      "at": "#agartha:wayfarer_sites",
+      "hint": "#agartha:wayfarer_sites"
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "standing": {
+      "wayfarers": 8
+    },
+    "items": [
+      {
+        "id": "minecraft:saddle",
+        "count": 1
+      },
+      {
+        "id": "minecraft:bundle",
+        "count": 1
+      }
+    ]
+  }
+}

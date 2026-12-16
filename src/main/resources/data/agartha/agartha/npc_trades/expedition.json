@@ -1,0 +1,62 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "minecraft:iron_ingot",
+        "count": 4
+      },
+      "result": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "minecraft:leather",
+        "count": 4
+      },
+      "result": {
+        "id": "minecraft:powder_snow_bucket",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:coal",
+        "count": 10
+      },
+      "result": {
+        "id": "minecraft:campfire",
+        "count": 2
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:rimeshard",
+        "count": 1
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 14
+      },
+      "cost_b": {
+        "id": "agartha:rimeshard",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:polar_compass",
+        "count": 1
+      },
+      "max_uses": 1
+    }
+  ]
+}

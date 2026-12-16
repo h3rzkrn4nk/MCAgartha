@@ -1,0 +1,28 @@
+{
+  "chain": "seekers",
+  "icon": "agartha:vril_crystal",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:vril_crystal",
+      "count": 3,
+      "at": "biome:agartha:azure_caverns"
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:echo"
+    ],
+    "standing": {
+      "seekers": 8
+    }
+  }
+}

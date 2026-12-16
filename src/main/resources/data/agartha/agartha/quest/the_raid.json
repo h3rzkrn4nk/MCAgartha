@@ -1,0 +1,51 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "#agartha:settlement_sites",
+      "hint": "#agartha:settlement_sites",
+      "waves": [
+        "minecraft:iron_golem*1",
+        "minecraft:iron_golem*2"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:penitent"
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_hollow_raid",
+      "invert": true
+    },
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "raid_attacked"
+    ],
+    "glyphs": [
+      "agartha:hollow_step"
+    ],
+    "standing": {
+      "hollowed": 20,
+      "keepers": -25,
+      "seekers": -15
+    }
+  }
+}

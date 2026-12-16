@@ -15,6 +15,18 @@ import dev.agartha.vril.VrilEvents;
 import dev.agartha.vril.VrilField;
 import dev.agartha.world.Leylines;
 import java.util.EnumSet;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import dev.agartha.compat.ValueInput;
+import dev.agartha.compat.ValueOutput;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -53,7 +65,12 @@ import javax.annotation.Nullable;
  * of the Hollow biomes ({@code #agartha:hollowbone_biomes} and the Understory), and rarely
  * elsewhere in Agartha, never near a leyline ({@link #checkSpawnRules}).
  */
-public final class Hollowed extends Monster implements GeoEntity {
+public class Hollowed extends Monster implements GeoEntity {
+    /** How many skins the plain Hollowed comes in. */
+    public static final int VARIANTS = 6;
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(Hollowed.class, EntityDataSerializers.INT);
+    private static final float ARMED_CHANCE = 0.3F, ARMORED_CHANCE = 0.25F, PIECE_CHANCE = 0.5F;
     /** How far a Hollowed senses a player's Vril, and the least Vril it notices. */
     public static final double SCENT_RANGE = 32.0;
     public static final float SCENT_MIN_VRIL = 10F;
@@ -90,6 +107,7 @@ public final class Hollowed extends Monster implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack.swing");
+    private static final RawAnimation CAST = RawAnimation.begin().thenPlay("attack.cast");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -110,7 +128,7 @@ public final class Hollowed extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.addGoal(2, combatGoal());
         goalSelector.addGoal(4, new VrilScentGoal());
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -123,19 +141,83 @@ public final class Hollowed extends Monster implements GeoEntity {
                         || dev.agartha.vril.Spells.data(p).activeTier(dev.agartha.vril.VrilPath.HOLLOW) >= 5))));
     }
 
+    /** How this kind fights. Called while the mob is built, so it must not read subclass fields. */
+    protected Goal combatGoal() {
+        return new MeleeAttackGoal(this, 1.0, false);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(VARIANT, 0);
+    }
+
+    /** Which skin this one wears, 0 to {@link #VARIANTS} - 1. */
+    public int variant() {
+        return entityData.get(VARIANT);
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+            MobSpawnType reason, @Nullable SpawnGroupData data) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+        equip(level.getRandom());
+        return result;
+    }
+
+    /** A skin, and for some the weapon or armor they still carry from before. */
+    protected void equip(RandomSource random) {
+        entityData.set(VARIANT, random.nextInt(VARIANTS));
+        if (random.nextFloat() < ARMED_CHANCE) {
+            Item[] weapons = {Items.STONE_SWORD, Items.STONE_AXE, Items.IRON_SWORD, Items.IRON_AXE};
+            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapons[random.nextInt(weapons.length)]));
+        }
+        if (random.nextFloat() < ARMORED_CHANCE) {
+            Item[][] sets = {
+                    {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
+                    {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
+                    {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS}};
+            Item[] set = sets[random.nextInt(sets.length)];
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            boolean any = false;
+            for (int i = 0; i < slots.length; i++) {
+                if (random.nextFloat() >= PIECE_CHANCE && (any || i < slots.length - 1)) continue;
+                setItemSlot(slots[i], new ItemStack(set[i]));
+                any = true;
+            }
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueOutput output = new ValueOutput(tag, registryAccess());
+        super.addAdditionalSaveData(tag);
+        output.putInt("variant", variant());
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        ValueInput input = new ValueInput(tag, registryAccess());
+        super.readAdditionalSaveData(tag);
+        entityData.set(VARIANT, Math.floorMod(input.getIntOr("variant", 0), VARIANTS));
+    }
+
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
-        if (hit) {
-            triggerAnim("attack", "swing");
-            if (target instanceof ServerPlayer player && !player.getAbilities().instabuild) {
-                VrilData data = Spells.data(player);
-                data.addCorruption(HIT_CORRUPTION);
-                VrilEvents.updateCorruptionEffect(player, data);
-                Spells.sync(player);
-            }
-        }
+        if (hit) triggerAnim("attack", "swing");
         return hit;
+    }
+
+    /** Whatever a Hollowed hurts a player with (hands, arrow, bolt or blast) leaves corruption. */
+    public static void onDamage(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() instanceof Hollowed
+                && !player.getAbilities().instabuild) {
+            VrilData data = Spells.data(player);
+            data.addCorruption(HIT_CORRUPTION);
+            VrilEvents.updateCorruptionEffect(player, data);
+            Spells.sync(player);
+        }
     }
 
     @Override
@@ -203,7 +285,8 @@ public final class Hollowed extends Monster implements GeoEntity {
         controllers.add(new AnimationController<Hollowed>(this, "move", 4,
                 test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
         controllers.add(new AnimationController<Hollowed>(this, "attack", 2, test -> software.bernie.geckolib.animation.PlayState.STOP)
-                .triggerableAnim("swing", ATTACK));
+                .triggerableAnim("swing", ATTACK)
+                .triggerableAnim("cast", CAST));
     }
 
     @Override

@@ -1,0 +1,37 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:hollowed_warren",
+      "hint": "agartha:hollowed_warren"
+    },
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "agartha:hollowed_warren"
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_hollowed_offer"
+    },
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:hollow_step"
+    ],
+    "insight": 2,
+    "standing": {
+      "hollowed": 10
+    }
+  }
+}

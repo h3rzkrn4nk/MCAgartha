@@ -1,0 +1,42 @@
+{
+  "chain": "keepers",
+  "icon": "minecraft:candle",
+  "steps": [
+    {
+      "type": "event",
+      "target": "wayshrine_kindled",
+      "count": 2
+    },
+    {
+      "type": "interact",
+      "target": "agartha:spirit_deer",
+      "count": 3,
+      "items": [
+        {
+          "item": "agartha:deepwheat",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "keepers",
+      "min": "neutral",
+      "invert": true
+    },
+    {
+      "type": "corruption",
+      "min": 0.75,
+      "invert": true
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "keepers": 40
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:astral_core",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa",
+        "agartha:archivist"
+      ],
+      "items": [
+        {
+          "item": "agartha:threshold_fragment",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_city_below_the_reflection"
+    }
+  ],
+  "rewards": {
+    "dream": true
+  }
+}

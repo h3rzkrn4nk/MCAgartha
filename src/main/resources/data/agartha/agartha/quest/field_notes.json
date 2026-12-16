@@ -1,0 +1,26 @@
+{
+  "chain": "seekers",
+  "icon": "agartha:glyph_fragment",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:brann"
+      ],
+      "items": [
+        {
+          "item": "agartha:glyph_fragment",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:brann",
+  "daily": true,
+  "rewards": {
+    "attunement": 1,
+    "standing": {
+      "seekers": 3
+    }
+  }
+}

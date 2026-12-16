@@ -1,0 +1,38 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:shield",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "#agartha:wayshrine_sites",
+      "hint": "#agartha:wayshrine_sites",
+      "waves": [
+        "agartha:hollowed*4",
+        "agartha:hollowed*3,agartha:hollowed_archer*2",
+        "agartha:hollowed*3,agartha:hollowed_caster*1,agartha:hollowed_creeper*1"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_raid",
+      "invert": true
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "raid_defended"
+    ],
+    "attunement": 6,
+    "standing": {
+      "keepers": 15,
+      "seekers": 8,
+      "hollowed": -15
+    }
+  }
+}

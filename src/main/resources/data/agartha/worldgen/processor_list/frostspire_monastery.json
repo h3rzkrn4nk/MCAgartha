@@ -24,6 +24,9 @@
           }
         }
       ]
+    },
+    {
+      "processor_type": "agartha:painting_anchor"
     }
   ]
 }

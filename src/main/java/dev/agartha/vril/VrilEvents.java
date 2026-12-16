@@ -206,7 +206,6 @@ public final class VrilEvents {
             level.sendParticles(AgarthaParticles.MOTE.get(), px + Math.cos(a) * 0.8, py + 0.2, pz + Math.sin(a) * 0.8,
                     0, Math.cos(a) * 0.25, 0.05, Math.sin(a) * 0.25, 1.0);
         }
-        level.sendParticles(AgarthaParticles.LIGHT_SHAFT.get(), px, py + 1.2, pz, 30, 0.5, 0.9, 0.5, 0.02);
         level.sendParticles(AgarthaMagic.SPELL_HEAL.get(), px, py + 1.0, pz, 40, 0.6, 0.8, 0.6, 0.04);
     }
 

@@ -1,0 +1,35 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:spirit_hide",
+  "steps": [
+    {
+      "type": "event",
+      "target": "deer_led",
+      "count": 1
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "options": [
+        "tell",
+        "keep"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "revered"
+    }
+  ],
+  "rewards": {
+    "attunement": 5,
+    "standing": {
+      "wayfarers": 8
+    }
+  }
+}

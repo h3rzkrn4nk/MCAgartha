@@ -1,0 +1,17 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:written_book",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "#agartha:wrecks",
+      "hint": "#agartha:wrecks"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_land_down_under"
+    }
+  ]
+}

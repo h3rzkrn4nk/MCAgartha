@@ -1,0 +1,13 @@
+{
+  "name": {
+    "translate": "npc.agartha.tolo"
+  },
+  "title": {
+    "translate": "npc.agartha.tolo.title"
+  },
+  "texture": "agartha:textures/entity/npc/tolo_the_wayfarer.png",
+  "dialogue": "agartha:tolo",
+  "faction": "wayfarers",
+  "trades": "agartha:tolo",
+  "essential": true
+}

@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.agartha.vril.Faction;
+import dev.agartha.vril.Standing;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilPath;
@@ -27,14 +29,22 @@ import net.minecraft.world.item.ItemStack;
  *   <li>{@code path_awakened}: {@code "path"} is awake, or with no path, any of them</li>
  *   <li>{@code has_item}: {@code "count"} (default 1) of {@code "item"} in the inventory</li>
  *   <li>{@code kindled_shrines}: at least {@code "min"} different Wayshrines kindled</li>
+ *   <li>{@code standing}: at least {@code "min"} standing with {@code "faction"}</li>
  * </ul>
  */
 public sealed interface DialogueCondition {
-    Map<String, MapCodec<? extends DialogueCondition>> TYPES = Map.of(
-            "advancement", AdvancementDone.CODEC,
-            "path_awakened", PathAwakened.CODEC,
-            "has_item", HasItem.CODEC,
-            "kindled_shrines", KindledShrines.CODEC);
+    Map<String, MapCodec<? extends DialogueCondition>> TYPES = Map.ofEntries(
+            Map.entry("advancement", AdvancementDone.CODEC),
+            Map.entry("path_awakened", PathAwakened.CODEC),
+            Map.entry("has_item", HasItem.CODEC),
+            Map.entry("kindled_shrines", KindledShrines.CODEC),
+            Map.entry("standing", StandingAtLeast.CODEC),
+            Map.entry("quest", QuestState.CODEC),
+            Map.entry("flag", Flag.CODEC),
+            Map.entry("corruption", Corruption.CODEC),
+            Map.entry("in_location", InLocation.CODEC),
+            Map.entry("ending", Ending.CODEC),
+            Map.entry("any", AnyOf.CODEC));
 
     Codec<DialogueCondition> CODEC = Codec.STRING
             .validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
@@ -117,6 +127,130 @@ public sealed interface DialogueCondition {
                 if (found >= count) return true;
             }
             return false;
+        }
+    }
+
+    record StandingAtLeast(Faction faction, Faction.Level min, boolean invert) implements DialogueCondition {
+        static final MapCodec<StandingAtLeast> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Faction.CODEC.fieldOf("faction").forGetter(StandingAtLeast::faction),
+                Faction.Level.CODEC.fieldOf("min").forGetter(StandingAtLeast::min),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(StandingAtLeast::invert)
+        ).apply(i, StandingAtLeast::new));
+
+        @Override
+        public String type() {
+            return "standing";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return Standing.level(Spells.data(player), faction).compareTo(min) >= 0;
+        }
+    }
+
+    /** A quest is finished, or with {@code "active": true} under way. */
+    record QuestState(ResourceLocation id, boolean active, boolean invert) implements DialogueCondition {
+        static final MapCodec<QuestState> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("id").forGetter(QuestState::id),
+                Codec.BOOL.optionalFieldOf("active", false).forGetter(QuestState::active),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(QuestState::invert)
+        ).apply(i, QuestState::new));
+
+        @Override
+        public String type() {
+            return "quest";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            var log = dev.agartha.quest.Quests.log(player);
+            return active ? log.active.containsKey(id) : log.done.containsKey(id);
+        }
+    }
+
+    record Flag(String flag, boolean invert) implements DialogueCondition {
+        static final MapCodec<Flag> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("flag").forGetter(Flag::flag),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(Flag::invert)
+        ).apply(i, Flag::new));
+
+        @Override
+        public String type() {
+            return "flag";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return dev.agartha.quest.Quests.log(player).flags.contains(flag);
+        }
+    }
+
+    record Corruption(float min, boolean invert) implements DialogueCondition {
+        static final MapCodec<Corruption> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.floatRange(0F, 1F).fieldOf("min").forGetter(Corruption::min),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(Corruption::invert)
+        ).apply(i, Corruption::new));
+
+        @Override
+        public String type() {
+            return "corruption";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return Spells.data(player).corruption() >= min;
+        }
+    }
+
+    record InLocation(String at, boolean invert) implements DialogueCondition {
+        static final MapCodec<InLocation> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("at").forGetter(InLocation::at),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(InLocation::invert)
+        ).apply(i, InLocation::new));
+
+        @Override
+        public String type() {
+            return "in_location";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return dev.agartha.quest.Quests.at(player.serverLevel(), player.blockPosition(), at);
+        }
+    }
+
+    /** The world's Sun has been decided. */
+    record Ending(boolean invert) implements DialogueCondition {
+        static final MapCodec<Ending> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(Ending::invert)
+        ).apply(i, Ending::new));
+
+        @Override
+        public String type() {
+            return "ending";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return !dev.agartha.quest.Endings.sun(player.level().getServer()).isEmpty();
+        }
+    }
+
+    /** At least one of {@code of} holds. */
+    record AnyOf(List<DialogueCondition> of, boolean invert) implements DialogueCondition {
+        static final MapCodec<AnyOf> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.lazyInitialized(() -> DialogueCondition.CODEC).listOf(1, 16).fieldOf("of").forGetter(AnyOf::of),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(AnyOf::invert)
+        ).apply(i, AnyOf::new));
+
+        @Override
+        public String type() {
+            return "any";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return of.stream().anyMatch(c -> c.test(player));
         }
     }
 

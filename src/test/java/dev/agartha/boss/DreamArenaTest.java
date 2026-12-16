@@ -214,6 +214,12 @@ class DreamArenaTest {
         assertTrue(DreamTrials.waterVerticalHold(-10)<0);
     }
 
+    private static int totalWeight(com.google.gson.JsonArray spawners) {
+        int total=0;
+        for(var entry:spawners) total+=entry.getAsJsonObject().get("weight").getAsInt();
+        return total;
+    }
+
     @Test void currentResourcePoliciesEnableSleepAndLowerHollowedRates() throws Exception {
         Path resources=Path.of(System.getProperty("agartha.resources","src/main/resources"));
         // 1.21.1: beds work and, as 26.1's can_sleep "when_dark", let you sleep only at night.
@@ -222,13 +228,12 @@ class DreamArenaTest {
         assertTrue(dimension.get("bed_works").getAsBoolean());
 
         var surface=JsonParser.parseString(Files.readString(resources.resolve("data/agartha/neoforge/biome_modifier/hollowed_spawns.json")))
-                .getAsJsonObject().getAsJsonArray("spawners").get(0).getAsJsonObject();
+                .getAsJsonObject().getAsJsonArray("spawners");
         var understory=JsonParser.parseString(Files.readString(resources.resolve("data/agartha/neoforge/biome_modifier/hollowed_understory_spawns.json")))
-                .getAsJsonObject().getAsJsonArray("spawners").get(0).getAsJsonObject();
-        assertEquals(45,surface.get("weight").getAsInt());
-        assertEquals(12,understory.get("weight").getAsInt());
-        assertTrue(understory.get("maxCount").getAsInt()<surface.get("maxCount").getAsInt()
-                || understory.get("weight").getAsInt()<surface.get("weight").getAsInt());
+                .getAsJsonObject().getAsJsonArray("spawners");
+        // All Hollowed kinds together: the split between them must not change how many there are.
+        assertEquals(45,totalWeight(surface));
+        assertEquals(12,totalWeight(understory));
     }
 
     @Test void fireIntroFrontApproachesWhileTheCameraStillFacesIt() {

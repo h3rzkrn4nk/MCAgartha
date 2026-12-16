@@ -1,0 +1,85 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "minecraft:bone",
+        "count": 12
+      },
+      "result": {
+        "id": "agartha:moonglass_dust",
+        "count": 2
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:rotten_flesh",
+        "count": 16
+      },
+      "result": {
+        "id": "minecraft:amethyst_shard",
+        "count": 3
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:glyph_fragment",
+        "count": 1
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 2
+      },
+      "cost_b": {
+        "id": "minecraft:glass_bottle",
+        "count": 1
+      },
+      "result": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "agartha:vril_tonic"
+          }
+        }
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:hollowbone_charm",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 10
+      },
+      "cost_b": {
+        "id": "minecraft:diamond",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:bone_focus",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "revered"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:maw_standing_stone",
+  "steps": [
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/root"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_cold_lead"
+    }
+  ]
+}

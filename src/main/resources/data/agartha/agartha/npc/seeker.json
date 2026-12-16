@@ -1,0 +1,44 @@
+{
+  "name": {
+    "translate": "npc.agartha.seeker"
+  },
+  "title": {
+    "translate": "npc.agartha.seeker.title"
+  },
+  "texture": "agartha:textures/entity/npc/seeker.png",
+  "dialogue": "agartha:seeker",
+  "faction": "seekers",
+  "trades": "agartha:seeker",
+  "textures": [
+    "agartha:textures/entity/npc/seeker_1.png",
+    "agartha:textures/entity/npc/seeker_2.png",
+    "agartha:textures/entity/npc/seeker_3.png",
+    "agartha:textures/entity/npc/seeker_4.png",
+    "agartha:textures/entity/npc/seeker_5.png",
+    "agartha:textures/entity/npc/seeker_6.png",
+    "agartha:textures/entity/npc/seeker_7.png",
+    "agartha:textures/entity/npc/seeker_8.png",
+    "agartha:textures/entity/npc/seeker.png"
+  ],
+  "names": [
+    "Isaura",
+    "Corvin",
+    "Quill",
+    "Odette",
+    "Lucan",
+    "Vesper",
+    "Halim",
+    "Thale",
+    "Ione",
+    "Perrin",
+    "Sabine",
+    "Aldo"
+  ],
+  "female_names": [
+    "Isaura",
+    "Odette",
+    "Vesper",
+    "Ione",
+    "Sabine"
+  ]
+}

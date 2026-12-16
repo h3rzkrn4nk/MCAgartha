@@ -6,5 +6,41 @@
     "translate": "npc.agartha.keeper.title"
   },
   "texture": "agartha:textures/entity/npc/keeper.png",
-  "dialogue": "agartha:keeper"
+  "dialogue": "agartha:keeper",
+  "faction": "keepers",
+  "trades": "agartha:keeper",
+  "textures": [
+    "agartha:textures/entity/npc/keeper_1.png",
+    "agartha:textures/entity/npc/keeper_2.png",
+    "agartha:textures/entity/npc/keeper_3.png",
+    "agartha:textures/entity/npc/keeper_4.png",
+    "agartha:textures/entity/npc/keeper_5.png",
+    "agartha:textures/entity/npc/keeper_6.png",
+    "agartha:textures/entity/npc/keeper_7.png",
+    "agartha:textures/entity/npc/keeper_8.png",
+    "agartha:textures/entity/npc/keeper.png"
+  ],
+  "names": [
+    "Aveline",
+    "Orrin",
+    "Sefa",
+    "Dunmar",
+    "Ysolde",
+    "Cael",
+    "Merit",
+    "Hollis",
+    "Anwen",
+    "Tamsin",
+    "Edrun",
+    "Liora"
+  ],
+  "female_names": [
+    "Aveline",
+    "Sefa",
+    "Ysolde",
+    "Merit",
+    "Anwen",
+    "Tamsin",
+    "Liora"
+  ]
 }

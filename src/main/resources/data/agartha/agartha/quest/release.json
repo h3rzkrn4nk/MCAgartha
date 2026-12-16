@@ -1,0 +1,53 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "agartha:heart_of_the_sun",
+      "hint": "agartha:heart_of_the_sun",
+      "waves": [
+        "agartha:hollowed*4",
+        "agartha:hollowed*6",
+        "agartha:hollowed*4,agartha:hollowed_caster*4"
+      ]
+    },
+    {
+      "type": "vigil",
+      "count": 300,
+      "at": "agartha:heart_of_the_sun"
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_three_proofs"
+    },
+    {
+      "type": "any",
+      "of": [
+        {
+          "type": "standing",
+          "faction": "hollowed",
+          "min": "revered"
+        },
+        {
+          "type": "quest",
+          "id": "agartha:release_rest"
+        }
+      ]
+    },
+    {
+      "type": "ending",
+      "invert": true
+    }
+  ],
+  "rewards": {
+    "ending": "release",
+    "insight": 5,
+    "standing": {
+      "hollowed": 30
+    }
+  }
+}

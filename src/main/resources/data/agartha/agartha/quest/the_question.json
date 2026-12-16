@@ -1,0 +1,42 @@
+{
+  "chain": "seekers",
+  "icon": "agartha:sun_lens_glyph",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:star_lens",
+      "count": 1
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:brann",
+        "agartha:archivist",
+        "agartha:elder_ilsa",
+        "agartha:penitent"
+      ],
+      "options": [
+        "tell",
+        "wait"
+      ]
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sun_lens"
+    },
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "revered"
+    }
+  ],
+  "rewards": {
+    "insight": 4,
+    "standing": {
+      "seekers": 8
+    }
+  }
+}

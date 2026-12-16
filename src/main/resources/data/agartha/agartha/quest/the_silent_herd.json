@@ -1,0 +1,47 @@
+{
+  "chain": "keepers",
+  "icon": "agartha:deepwheat",
+  "steps": [
+    {
+      "type": "interact",
+      "target": "agartha:spirit_deer",
+      "count": 2,
+      "items": [
+        {
+          "item": "agartha:deepwheat",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/first_light"
+    },
+    {
+      "type": "standing",
+      "faction": "keepers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "attunement": 4,
+    "standing": {
+      "keepers": 8
+    },
+    "items": [
+      {
+        "id": "agartha:deepwheat",
+        "count": 8
+      }
+    ]
+  }
+}

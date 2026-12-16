@@ -3,8 +3,12 @@ package dev.agartha.world;
 import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.MawSkyViewBlock;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -51,6 +55,10 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
     private static final int MAX_MAW_SURFACE_OUTLIER = 6;
     private static final int GAPE_MIN_LENGTH = 16;
     private static final int GAPE_MAX_LENGTH = 23;
+    /** No wall block of a lit Maw lies this many blocks (Manhattan) or more from a lamp. */
+    private static final int LAMP_SPACING = 8;
+    /** Farthest a Maw's air reaches from its centre: a Gape, shifted along its zigzag. */
+    private static final int LAMP_REACH = 18;
     private static final int[] MAW_MARKER_RADII = {
             3, LEGACY_TWISTED_STAIR_RADIUS + 2, 6, 9, LARGE_OPENING_RADIUS + 1, 11, 12, 13
     };
@@ -340,9 +348,28 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             placeMawView(level, x, z, minY, radius, mirrored);
         }
         double temperature = mawWallTemperature(level, x, z, surfaceY);
+        if (marker.type() == MawType.TWISTED || marker.type() == MawType.GAPE) openPlatformRing(level, x, z);
         if (marker.type() == MawType.TWISTED
                 && marker.markerRadius() == LEGACY_TWISTED_STAIR_RADIUS + 2) {
             buildTwistedCave(level, x, z, minY, surfaceY, mirrored, true, temperature);
+        }
+        // Agartha Maws built before lamps existed get them on the first crossing after loading.
+        if (mirrored) lightMawWalls(level, x, z, surfaceY);
+    }
+
+    /** Twisted and Gape Maws used to leave rock around the return platform, sealing their passage
+     *  off from the seam. A ring that already has a gap is left as the player has it. */
+    private static void openPlatformRing(ServerLevel level, int x, int z) {
+        int y = returnPlatformY(level);
+        List<BlockPos> ring = new ArrayList<>();
+        for (int dx = -SMALL_OPENING_RADIUS; dx <= SMALL_OPENING_RADIUS; dx++) {
+            for (int dz = -SMALL_OPENING_RADIUS; dz <= SMALL_OPENING_RADIUS; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) == SMALL_OPENING_RADIUS) ring.add(new BlockPos(x + dx, y, z + dz));
+            }
+        }
+        if (ring.stream().anyMatch(level::isEmptyBlock)) return;
+        for (BlockPos pos : ring) {
+            if (!level.getBlockState(pos).hasBlockEntity()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
         }
     }
 
@@ -561,6 +588,50 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         placeMawView(level, x, z, minY, rimRadius - 1, mirrored);
         clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
         placeReturnPlatform(level, x, z);
+        if (mirrored) lightMawWalls(level, x, z, surfaceY);
+    }
+
+    /** Sets sea lanterns into an Agartha Maw's walls. The shafts are deep, the hub Maw narrows
+     *  towards the top, Twisted and Gape passages never see the sky, and Agartha's nights dim
+     *  sky light to almost nothing. Lamps follow the air reached from the seam and the platform, so one pass fits
+     *  every shape. A Maw that already holds a lamp is left alone. */
+    private static void lightMawWalls(WorldGenLevel level, int x, int z, int surfaceY) {
+        int minY = level.getMinBuildHeight();
+        int shaftTopY = returnPlatformY(level) + 3;
+        BlockPos start = new BlockPos(x, minY + 1, z);
+        Set<BlockPos> air = new HashSet<>();
+        Set<BlockPos> walls = new LinkedHashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        // Twisted and Gape Maws are closed around the platform, so start above it as well.
+        for (BlockPos seed : new BlockPos[] {start, new BlockPos(x, returnPlatformY(level) + 1, z)}) {
+            if (air.add(seed)) queue.add(seed);
+        }
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.poll();
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                int reach = Math.max(Math.abs(next.getX() - x), Math.abs(next.getZ() - z));
+                if (next.getY() <= minY || next.getY() > surfaceY - 2 || reach > LAMP_REACH) continue;
+                BlockState state = level.getBlockState(next);
+                if (state.isAir()) {
+                    if (air.add(next)) queue.add(next);
+                } else if (state.is(Blocks.SEA_LANTERN)) {
+                    return;
+                } else if (state.is(Blocks.PACKED_ICE) || state.is(Blocks.SNOW_BLOCK)
+                        // Twisted and Gape shafts below the platform are cut into bare rock.
+                        || next.getY() <= shaftTopY && reach <= SMALL_OPENING_RADIUS + 1 && state.isSolidRender(level, next)) {
+                    walls.add(next);
+                }
+            }
+        }
+
+        List<BlockPos> lamps = new ArrayList<>();
+        for (BlockPos wall : walls) {
+            if (lamps.stream().allMatch(lamp -> lamp.distManhattan(wall) >= LAMP_SPACING)) {
+                lamps.add(wall);
+                level.setBlock(wall, Blocks.SEA_LANTERN.defaultBlockState(), 2);
+            }
+        }
     }
 
     /** Give the whole opening a view surface, with a solid base underneath the shaft walls. */
@@ -822,7 +893,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        for (int y = minY; y < platformY; y++) {
+        for (int y = minY; y <= platformY; y++) {
             for (int dx = -SMALL_OPENING_RADIUS; dx <= SMALL_OPENING_RADIUS; dx++) {
                 for (int dz = -SMALL_OPENING_RADIUS; dz <= SMALL_OPENING_RADIUS; dz++) {
                     level.setBlock(
@@ -885,7 +956,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        for (int y = minY; y < platformY; y++) {
+        for (int y = minY; y <= platformY; y++) {
             for (int dx = -SMALL_OPENING_RADIUS; dx <= SMALL_OPENING_RADIUS; dx++) {
                 for (int dz = -SMALL_OPENING_RADIUS; dz <= SMALL_OPENING_RADIUS; dz++) {
                     level.setBlock(

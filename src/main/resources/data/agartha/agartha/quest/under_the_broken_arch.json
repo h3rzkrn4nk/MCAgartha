@@ -1,0 +1,25 @@
+{
+  "chain": "side",
+  "icon": "minecraft:obsidian",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 100,
+      "at": "agartha:ruined_portal"
+    },
+    {
+      "type": "visit",
+      "target": "#agartha:vael_sites",
+      "hint": "#agartha:vael_sites"
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:ruined_portal"
+    }
+  ],
+  "rewards": {
+    "insight": 2
+  }
+}

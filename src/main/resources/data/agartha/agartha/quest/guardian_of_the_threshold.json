@@ -1,0 +1,21 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:astral_core",
+  "steps": [
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/guardian_victory"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_four_dreams"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "proof_core"
+    ]
+  }
+}

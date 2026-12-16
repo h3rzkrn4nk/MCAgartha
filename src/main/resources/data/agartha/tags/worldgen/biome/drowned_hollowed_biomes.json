@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:dreaming_ocean",
+    "agartha:deep_ocean",
+    "agartha:ocean_shelf",
+    "agartha:warm_ocean",
+    "agartha:kelp_forest",
+    "agartha:coral_reef",
+    "agartha:reefstrand",
+    "agartha:sunlit_shallows",
+    "agartha:icy_seas"
+  ]
+}

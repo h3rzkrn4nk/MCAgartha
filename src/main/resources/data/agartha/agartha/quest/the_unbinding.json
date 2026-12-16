@@ -1,0 +1,30 @@
+{
+  "chain": "keepers",
+  "icon": "agartha:hollowbone_charm",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "#agartha:keeper_libraries",
+      "hint": "#agartha:keeper_libraries"
+    },
+    {
+      "type": "event",
+      "target": "wayshrine_kindled",
+      "count": 2
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "corruption",
+      "min": 0.75
+    }
+  ],
+  "rewards": {
+    "insight": 3,
+    "cleanse": 0.25,
+    "standing": {
+      "keepers": 25
+    }
+  }
+}

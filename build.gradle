@@ -171,6 +171,8 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // Gradle's 512 MB default no longer holds the registered block states.
+    maxHeapSize = '2G'
     // The data tests read resources straight from the source tree.
     systemProperty 'agartha.resources', file('src/main/resources').absolutePath
     testLogging {

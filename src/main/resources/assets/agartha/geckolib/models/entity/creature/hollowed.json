@@ -286,6 +286,24 @@
               "inflate": 0.25
             }
           ]
+        },
+        {
+          "name": "RightHandItem",
+          "pivot": [
+            -6,
+            13,
+            0
+          ],
+          "parent": "right_arm"
+        },
+        {
+          "name": "LeftHandItem",
+          "pivot": [
+            6,
+            13,
+            0
+          ],
+          "parent": "left_arm"
         }
       ]
     }

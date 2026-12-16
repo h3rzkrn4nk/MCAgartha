@@ -4,6 +4,7 @@ import dev.agartha.Agartha;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -40,14 +41,17 @@ public final class AgarthaStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE =
             PIECES.register("wreck", () -> WreckPiece::new);
 
-    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>> PROCESSORS =
+    private static final DeferredRegister<StructureProcessorType<?>> PROCESSORS =
             DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, Agartha.MOD_ID);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>,
-            net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<LeverPuzzleProcessor>> LEVER_PUZZLE =
+    public static final DeferredHolder<StructureProcessorType<?>,
+            StructureProcessorType<LeverPuzzleProcessor>> LEVER_PUZZLE =
             PROCESSORS.register("lever_puzzle", () -> () -> LeverPuzzleProcessor.CODEC);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>,
-            net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<SunCourtProcessor>> SUN_COURT =
+    public static final DeferredHolder<StructureProcessorType<?>,
+            StructureProcessorType<SunCourtProcessor>> SUN_COURT =
             PROCESSORS.register("sun_court", () -> () -> SunCourtProcessor.CODEC);
+
+    static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<PaintingAnchorProcessor>> PAINTING_ANCHOR =
+            PROCESSORS.register("painting_anchor", () -> () -> PaintingAnchorProcessor.CODEC);
 
     private AgarthaStructures() {
     }

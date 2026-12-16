@@ -1,0 +1,13 @@
+{
+  "name": {
+    "translate": "npc.agartha.brann"
+  },
+  "title": {
+    "translate": "npc.agartha.brann.title"
+  },
+  "texture": "agartha:textures/entity/npc/brann_the_seeker.png",
+  "dialogue": "agartha:brann",
+  "faction": "seekers",
+  "trades": "agartha:brann",
+  "essential": true
+}

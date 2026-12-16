@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:penitents_rest",
+  "residents": [
+    {
+      "profile": "agartha:hollowed",
+      "min": 2,
+      "max": 3
+    }
+  ]
+}

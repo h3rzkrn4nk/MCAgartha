@@ -64,7 +64,28 @@ public final class Journal {
             JournalPayload.Entry entry = entry(player, id, true);
             if (entry != null && entry.state() == JournalPayload.Entry.FOUND) entries.add(entry);
         }
+        if (Quests.enabled()) quests(player, entries);
         return entries;
+    }
+
+    /** The quests under way, with their current step, then the finished ones. */
+    private static void quests(ServerPlayer player, List<JournalPayload.Entry> entries) {
+        QuestLog log = Quests.log(player);
+        log.active.forEach((id, active) -> Quests.get(player, id).ifPresent(quest -> {
+            if (active.step >= quest.steps().size()) return;
+            QuestDef.Step step = quest.steps().get(active.step);
+            Component progress = switch (step.type()) {
+                case KILL, USE, INTERACT, EVENT, TRAVEL ->
+                        Component.translatable("screen.agartha.journal.progress.count", active.count, step.count());
+                case DEFEND -> Component.translatable("message.agartha.quest.wave", active.count, step.waves().size());
+                default -> Component.empty();
+            };
+            entries.add(new JournalPayload.Entry(Quests.title(id), Quests.text(id, "step." + active.step),
+                    Quests.text(id, "offer"), progress, ResourceLocation.parse(quest.icon()), JournalPayload.Entry.QUEST_ACTIVE));
+        }));
+        log.done.keySet().stream().sorted().forEach(id -> Quests.get(player, id).ifPresent(quest -> entries.add(
+                new JournalPayload.Entry(Quests.title(id), Quests.text(id, "done"), Quests.text(id, "offer"),
+                        Component.empty(), ResourceLocation.parse(quest.icon()), JournalPayload.Entry.QUEST_DONE))));
     }
 
     private static JournalPayload.Entry entry(ServerPlayer player, ResourceLocation id, boolean discovery) {

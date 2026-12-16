@@ -1,0 +1,37 @@
+{
+  "chain": "between",
+  "icon": "agartha:waystone",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "minecraft:bone",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "type": "use",
+      "target": "agartha:waystone,agartha:fallen_waystone",
+      "count": 1
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hunters_truce"
+    }
+  ],
+  "rewards": {
+    "insight": 2,
+    "standing": {
+      "wayfarers": 8,
+      "keepers": 8
+    }
+  }
+}

@@ -250,6 +250,7 @@ public final class AgarthaCommands {
                 .then(BossCommands.node())
                 .then(VrilCommands.node())
                 .then(NpcCommands.node())
+                .then(QuestCommands.node())
                 .then(Commands.literal("debug")
                         .then(Commands.literal("surface")
                                 .executes(context -> debugSurface(context.getSource(), 64))

@@ -1,0 +1,16 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:turning_sigil",
+  "steps": [
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/root"
+    }
+  ],
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/root"
+    }
+  ]
+}

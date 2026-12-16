@@ -1,0 +1,28 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:red_bed",
+  "steps": [
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/guardian_air"
+    },
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/guardian_mirror"
+    },
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/guardian_fire"
+    },
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/guardian_water"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:beyond_the_threshold"
+    }
+  ]
+}

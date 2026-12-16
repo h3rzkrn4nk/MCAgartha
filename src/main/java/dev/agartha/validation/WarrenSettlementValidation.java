@@ -82,7 +82,7 @@ final class WarrenSettlementValidation {
         JsonArray problems = new JsonArray();
         result.add("problems", problems);
         var key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, name));
-        Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
+        Holder<Structure> holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(key);
         // The mill has a narrow placement window. Use the same search radius as /locate.
         boolean mill = name.equals("vael_mill_ruin") || name.equals("vael_mill_intact");
         boolean intact = name.endsWith("_intact");
@@ -418,9 +418,12 @@ final class WarrenSettlementValidation {
                 }
             }
         }
-        if (refuge != null && homes != null) {
+        // The passage beside the refuge; on the standalone Rest's square the quarters lie diagonally across.
+        var neighbour = restOnly ? modules.stream().filter(module -> module.module().equals("penitent_memorial"))
+                .findFirst().orElse(null) : homes;
+        if (refuge != null && neighbour != null) {
             BlockPos a = refuge.at(7, 1, 7);
-            BlockPos b = homes.at(7, 1, 7);
+            BlockPos b = neighbour.at(7, 1, 7);
             checkRestSpawns(level, new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2), problems);
         }
         result.addProperty("rooms", rooms.size());

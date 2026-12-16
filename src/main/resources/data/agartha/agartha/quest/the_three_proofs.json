@@ -1,0 +1,30 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:sunshard",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:heart_of_the_sun",
+      "hint": "agartha:heart_of_the_sun"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:guardian_of_the_threshold"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_hollow_king"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "three_proofs"
+    ]
+  }
+}

@@ -1,9 +1,8 @@
-version=2.1.0.0-beta-s
+version=2.2.0.0-beta-s
 minecraft=1.21.1
 stage=beta
 channel=s
-jar=agartha-1.21.1-2.1.0.0-beta-s.jar
-jar_sha256=9064212ffc8e06f696cc0784db39a73a16f8832e4d0563c38a10622a13e064d8
-private_commit=683060f1b809d4fdcf654638c8c194f205c85379
+jar=agartha-1.21.1-2.2.0.0-beta-s.jar
+jar_sha256=9a31c0ef24f54a2a3c1b497ee94fd1021f0b79a2af08d3118ba2ed28ed490c5b
+private_commit=a981447ef517066550e9df9e351f63b4580343c2
 private_branch=1.21.1-port
-excluded_from_public=src/main/resources/data/agartha/structure/frostspire_monastery/frostspire_monastery.nbt

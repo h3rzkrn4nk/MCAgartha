@@ -1,11 +1,14 @@
 package dev.agartha.world;
 
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.world.structure.HollowedWarrenStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,10 +16,12 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration> {
     private static final int DREAMING_DEEP_MIN_Y = 5;
     private static final int DREAMING_DEEP_MAX_Y = 92;
+    private static final int MAX_DECORATION_RADIUS = 4;
     private static final ResourceKey<Biome> DREAMING_DEEP = ResourceKey.create(
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("agartha", "dreaming_deep")
@@ -34,7 +39,7 @@ public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration>
         }
 
         CaveSpace cave = findCaveSpace(level, context.origin(), context.random());
-        if (cave == null) {
+        if (cave == null || level instanceof WorldGenRegion region && intersectsWarren(region, cave)) {
             return false;
         }
 
@@ -45,6 +50,21 @@ public final class DreamingDeepFeature extends Feature<NoneFeatureConfiguration>
             default -> placeInvertedWaterfall(level, cave, context.random())
                 || placeFloatingIsland(level, cave, context.random());
         };
+    }
+
+    /** Cave decorations are placed after the Warren and can fill its open doorways. */
+    private static boolean intersectsWarren(WorldGenRegion region, CaveSpace cave) {
+        BoundingBox area = new BoundingBox(cave.x() - MAX_DECORATION_RADIUS, cave.floorY(), cave.z() - MAX_DECORATION_RADIUS,
+                cave.x() + MAX_DECORATION_RADIUS, cave.ceilingY() - 1, cave.z() + MAX_DECORATION_RADIUS);
+        var structures = region.getLevel().structureManager().forWorldGenRegion(region);
+        for (int x = area.minX() >> 4; x <= area.maxX() >> 4; x++) {
+            for (int z = area.minZ() >> 4; z <= area.maxZ() >> 4; z++) {
+                for (var start : structures.startsForStructure(new ChunkPos(x, z), HollowedWarrenStructure.class::isInstance)) {
+                    if (start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(area))) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static CaveSpace findCaveSpace(

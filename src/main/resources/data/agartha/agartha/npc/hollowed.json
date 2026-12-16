@@ -1,0 +1,44 @@
+{
+  "name": {
+    "translate": "npc.agartha.hollowed"
+  },
+  "title": {
+    "translate": "npc.agartha.hollowed.title"
+  },
+  "texture": "agartha:textures/entity/npc/hollowed_1.png",
+  "dialogue": "agartha:hollowed",
+  "faction": "hollowed",
+  "trades": "agartha:hollowed",
+  "textures": [
+    "agartha:textures/entity/npc/hollowed_1.png",
+    "agartha:textures/entity/npc/hollowed_2.png",
+    "agartha:textures/entity/npc/hollowed_3.png",
+    "agartha:textures/entity/npc/hollowed_4.png",
+    "agartha:textures/entity/npc/hollowed_5.png",
+    "agartha:textures/entity/npc/hollowed_6.png",
+    "agartha:textures/entity/npc/hollowed_7.png",
+    "agartha:textures/entity/npc/hollowed_8.png"
+  ],
+  "names": [
+    "Ash",
+    "Mourne",
+    "Silas",
+    "Wren",
+    "Nihl",
+    "Ebba",
+    "Cinder",
+    "Ruth",
+    "Vale",
+    "Obed",
+    "Sable",
+    "Isk"
+  ],
+  "female_names": [
+    "Wren",
+    "Ebba",
+    "Cinder",
+    "Ruth",
+    "Vale",
+    "Sable"
+  ]
+}

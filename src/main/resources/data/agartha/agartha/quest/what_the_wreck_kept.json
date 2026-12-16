@@ -1,0 +1,28 @@
+{
+  "chain": "side",
+  "icon": "minecraft:written_book",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:archivist",
+        "agartha:elder_ilsa"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "#agartha:wrecks"
+    }
+  ],
+  "rewards": {
+    "insight": 2,
+    "items": [
+      {
+        "id": "minecraft:nautilus_shell",
+        "count": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "chain": "seekers",
+  "icon": "agartha:sun_lens_glyph",
+  "steps": [
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/sun_lens"
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "standing": {
+      "seekers": 10
+    }
+  }
+}

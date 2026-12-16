@@ -1,0 +1,36 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollow_altar",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:hollow_altar,agartha:sated_altar",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "items": [
+        {
+          "item": "agartha:hollowbone_shard",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_hollowed_offer"
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "hollowed": 3
+    }
+  }
+}

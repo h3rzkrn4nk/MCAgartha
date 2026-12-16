@@ -1,0 +1,32 @@
+{
+  "chain": "sky",
+  "icon": "minecraft:glowstone_dust",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 160,
+      "near": "agartha:sky_whale"
+    }
+  ],
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/meet_ilsa"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:shadows_on_the_stone"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "saw_whale"
+    ],
+    "items": [
+      {
+        "id": "agartha:aether_silk",
+        "count": 3
+      }
+    ]
+  }
+}

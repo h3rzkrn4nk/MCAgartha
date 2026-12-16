@@ -6,7 +6,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "agartha:vael_village/vael_village",
-        "processors": "minecraft:empty",
+        "processors": "agartha:painting_anchors",
         "projection": "rigid"
       }
     }

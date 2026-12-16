@@ -22,7 +22,7 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
      */
     public record Entry(Component title, Component description, Component detail, Component progress,
             ResourceLocation icon, int state) {
-        public static final int DONE = 0, CURRENT = 1, FOUND = 2;
+        public static final int DONE = 0, CURRENT = 1, FOUND = 2, QUEST_ACTIVE = 3, QUEST_DONE = 4;
 
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC, Entry::title,
@@ -35,7 +35,7 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, JournalPayload> STREAM_CODEC = StreamCodec.composite(
-            Entry.STREAM_CODEC.apply(ByteBufCodecs.list(64)), JournalPayload::entries, JournalPayload::new);
+            Entry.STREAM_CODEC.apply(ByteBufCodecs.list(512)), JournalPayload::entries, JournalPayload::new);
 
     @Override
     public Type<JournalPayload> type() {

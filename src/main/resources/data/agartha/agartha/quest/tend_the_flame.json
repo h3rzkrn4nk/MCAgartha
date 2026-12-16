@@ -1,0 +1,36 @@
+{
+  "chain": "keepers",
+  "icon": "minecraft:candle",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ],
+      "items": [
+        {
+          "item": "#minecraft:candles",
+          "count": 4
+        },
+        {
+          "item": "agartha:raw_vael",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/first_light"
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "attunement": 1,
+    "standing": {
+      "keepers": 3
+    }
+  }
+}

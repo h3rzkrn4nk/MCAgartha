@@ -37,6 +37,7 @@ public final class QuestEvents {
     public static final String WAYSHRINE_KINDLED = "wayshrine_kindled";
     public static final String SKIFF_RECEIVED = "skiff_received";
     public static final String DEER_LED = "deer_led";
+    public static final String SHADOW_TOUCHED = "shadow_touched";
 
     private static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =
             DeferredRegister.create(Registries.TRIGGER_TYPE, Agartha.MOD_ID);
@@ -52,6 +53,7 @@ public final class QuestEvents {
 
     public static void fire(ServerPlayer player, String event, int value) {
         QUEST.get().trigger(player, event, value);
+        Quests.onEvent(player, event);
     }
 
     public static void fire(ServerPlayer player, String event) {

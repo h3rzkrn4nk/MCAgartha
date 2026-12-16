@@ -1,0 +1,50 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:hollowed_warren",
+      "hint": "agartha:hollowed_warren"
+    },
+    {
+      "type": "boss",
+      "target": "agartha:hollowed_caster",
+      "foe": "quest.agartha.foe.hollow_king",
+      "health": 260,
+      "at": "agartha:hollowed_warren",
+      "hint": "agartha:hollowed_warren"
+    }
+  ],
+  "requires": [
+    {
+      "type": "any",
+      "of": [
+        {
+          "type": "quest",
+          "id": "agartha:the_hollow_raid"
+        },
+        {
+          "type": "quest",
+          "id": "agartha:the_raid"
+        },
+        {
+          "type": "quest",
+          "id": "agartha:a_city_below_the_reflection"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "proof_throne"
+    ],
+    "attunement": 10,
+    "items": [
+      {
+        "id": "agartha:hollowbone_shard",
+        "count": 4
+      }
+    ]
+  }
+}

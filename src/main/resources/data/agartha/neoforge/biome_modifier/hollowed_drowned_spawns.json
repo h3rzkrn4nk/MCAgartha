@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#agartha:drowned_hollowed_biomes",
+  "spawners": [
+    {
+      "type": "agartha:hollowed_drowned",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 10
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:spirit_hide",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "agartha:spirit_hide",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "standing": {
+      "wayfarers": 10,
+      "keepers": -3
+    },
+    "items": [
+      {
+        "id": "minecraft:leather_chestplate",
+        "count": 1
+      }
+    ]
+  }
+}

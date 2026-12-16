@@ -1,0 +1,17 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:compass",
+  "steps": [
+    {
+      "type": "have",
+      "target": "minecraft:compass",
+      "count": 1
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_cold_lead"
+    }
+  ]
+}

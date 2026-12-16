@@ -32,13 +32,6 @@ public final class BiomeAtmosphere {
                 )
         );
         event.registerSpriteSet(
-                AgarthaParticles.LIGHT_SHAFT.get(),
-                sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
-                    level, x, y, z, xd, Math.max(0.025, yd), zd, sprites, level.random,
-                        0xF3DFA8, 0xFFF3CF, -0.005F, 42, 0.38F, 0.28F
-                )
-        );
-        event.registerSpriteSet(
                 AgarthaParticles.ASH.get(),
                 sprites -> (type, level, x, y, z, xd, yd, zd) -> new AtmosphereParticle(
                     level, x, y, z, xd, yd, zd, sprites, level.random,
@@ -118,11 +111,6 @@ public final class BiomeAtmosphere {
                     spawnMote(level, player, random);
                 }
             }
-            case "verdant_canopy" -> {
-                if (tick % 20 == 0) {
-                    spawnSunShaft(level, player, random);
-                }
-            }
             case "ember_basin", "volcano", "volcanic_cliffs" -> {
                 if (tick % 10 == 0) {
                     spawnAsh(level, player, random);
@@ -191,20 +179,6 @@ public final class BiomeAtmosphere {
                 (random.nextDouble() - 0.5) * 0.012,
                 0.012 + random.nextDouble() * 0.012,
                 (random.nextDouble() - 0.5) * 0.012
-        );
-    }
-
-    private static void spawnSunShaft(ClientLevel level, Player player, RandomSource random) {
-        double angle = random.nextDouble() * Math.PI * 2.0;
-        double radius = 3.0 + random.nextDouble() * 5.0;
-        level.addParticle(
-                AgarthaParticles.LIGHT_SHAFT.get(),
-                player.getX() + Math.cos(angle) * radius,
-                player.getY() + 1.0 + random.nextDouble() * 4.0,
-                player.getZ() + Math.sin(angle) * radius,
-                0.0,
-                0.025,
-                0.0
         );
     }
 

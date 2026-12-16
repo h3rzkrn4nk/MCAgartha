@@ -1,0 +1,31 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollow_altar",
+  "steps": [
+    {
+      "type": "event",
+      "target": "ritual_feeding",
+      "count": 3
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_hollowed_offer"
+    },
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:invert"
+    ],
+    "standing": {
+      "hollowed": 10
+    }
+  }
+}

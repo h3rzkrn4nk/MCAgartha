@@ -1,0 +1,30 @@
+{
+  "chain": "seekers",
+  "icon": "agartha:star_lens",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:star_lens,agartha:star_telescope,agartha:clouded_lens",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:brann",
+        "agartha:archivist"
+      ]
+    }
+  ],
+  "giver": "agartha:brann",
+  "rewards": {
+    "standing": {
+      "seekers": 8
+    },
+    "items": [
+      {
+        "id": "agartha:glyph_fragment",
+        "count": 2
+      }
+    ]
+  }
+}

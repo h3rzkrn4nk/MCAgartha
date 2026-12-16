@@ -1,0 +1,32 @@
+{
+  "chain": "sky",
+  "icon": "minecraft:ink_sac",
+  "steps": [
+    {
+      "type": "event",
+      "target": "shadow_touched",
+      "count": 1
+    },
+    {
+      "type": "event",
+      "target": "shadow_touched",
+      "count": 3
+    },
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "#agartha:vael_sites",
+      "night": true
+    }
+  ],
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/root"
+    }
+  ],
+  "rewards": {
+    "insight": 3,
+    "attunement": 4
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:hollowed_warren",
+      "hint": "agartha:hollowed_warren"
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "options": [
+        "carry",
+        "decline"
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_hollowed_offer"
+    },
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "revered"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "release_request"
+    ],
+    "standing": {
+      "hollowed": 10
+    }
+  }
+}

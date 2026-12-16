@@ -336,3 +336,31 @@ On December 15, 2026 the full suite reached 112.72% of vanilla throughput agains
 The two additional seeds had no pre-optimization runs. Seed 86420 exceeded the target band. The change in aggregate ratio includes the effect of adding seeds. On the three shared seeds, median Agartha throughput rose from 47.10 to 48.96 chunks/s and vanilla rose from 43.71 to 45.55. The noise stage totals are cumulative profiler times per measured region.
 
 Raw summaries are under `run/validation/benchmark_20261215T173839Z_296369/summary.json` (baseline) and `run/validation/benchmark_20261215T175450Z_305852/summary.json` (validation).
+
+## C2ME and OpenCL comparison (2.1.1.0-beta-s)
+
+Measured 2026-12-16. Four setups on both Minecraft versions, five seeds (12345, 24680, 37015, 48151, 62342), four passes each: 160 runs, all successful, 1089 measured chunks per run.
+
+**Not comparable with the results above.** Every run here used an 8 GiB heap, not 4 GiB, and every 1.21.1 run used Java 25, which its OpenCL add-on needs. This is not a release gate run.
+
+C2ME and OpenCL add-on: 0.4.0-alpha.0.103+26.1.2 and 0.4.0-alpha.0.124+1.21.1. GPU: NVIDIA RTX 3090 Ti. CPU: four pinned processors of the test machine.
+
+Throughput is the median of 20 runs. "vs vanilla" is the median of the ratios between runs with the same version, seed and pass.
+
+| Minecraft | Setup | Chunks/s | vs vanilla | p95 chunk ms |
+| --- | --- | ---: | ---: | ---: |
+| 26.1.2 | Vanilla | 44.70 | 1.000 | 43.9 |
+| 26.1.2 | Agartha | 50.93 | 1.083 | 35.4 |
+| 26.1.2 | Agartha + C2ME | 43.58 | 0.894 | 40.3 |
+| 26.1.2 | Agartha + C2ME + OpenCL | 61.76 | 1.301 | 103.9 |
+| 1.21.1 | Vanilla | 37.61 | 1.000 | 48.1 |
+| 1.21.1 | Agartha | 40.56 | 1.052 | 42.9 |
+| 1.21.1 | Agartha + C2ME | 36.47 | 0.976 | 46.7 |
+| 1.21.1 | Agartha + C2ME + OpenCL | 62.26 | 1.626 | 105.2 |
+
+- OpenCL generated 21% more chunks per second than Agartha without C2ME on 26.1.2 and 53% more on 1.21.1, with a much higher p95 chunk time. The cause of the higher p95 has not been investigated.
+- C2ME without OpenCL was slower than no C2ME: 15% on 26.1.2 and 8% on 1.21.1. The benchmark requests one chunk at a time, which leaves C2ME little to run in parallel, so this does not show how it performs during pregeneration or play.
+- With a 4 GiB heap, the first C2ME run on 26.1.2 ran out of memory.
+- C2ME itself changes about 0.6% (26.1.2) to 0.8% (1.21.1) of Agartha blocks in the areas compared.
+
+Evidence: `run/validation/c2me_matrix_2.1.1.0/results.jsonl` in the 26.1.2 tree.

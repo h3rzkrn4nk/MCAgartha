@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:vael_hamlet_intact",
+  "residents": [
+    {
+      "profile": "agartha:villager",
+      "min": 2,
+      "max": 3
+    }
+  ]
+}

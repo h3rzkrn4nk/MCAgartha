@@ -1,0 +1,31 @@
+{
+  "chain": "sky",
+  "icon": "agartha:wayshrine",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "#agartha:wayshrine_sites",
+      "near": "agartha:sky_whale"
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_lantern_shoal"
+    },
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/three_flames"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:restore"
+    ],
+    "standing": {
+      "keepers": 8
+    }
+  }
+}

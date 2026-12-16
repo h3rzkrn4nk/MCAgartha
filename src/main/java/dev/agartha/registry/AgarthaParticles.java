@@ -16,8 +16,6 @@ public final class AgarthaParticles {
             PARTICLES.register("light_shaft_teal", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MOTE =
             PARTICLES.register("mote", () -> new SimpleParticleType(false));
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_SHAFT =
-            PARTICLES.register("light_shaft", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ASH =
             PARTICLES.register("ash", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER =

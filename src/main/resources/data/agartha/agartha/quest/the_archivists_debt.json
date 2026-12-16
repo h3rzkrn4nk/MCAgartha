@@ -1,0 +1,34 @@
+{
+  "chain": "seekers",
+  "icon": "minecraft:paper",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:sunken_sanctuary",
+      "hint": "agartha:sunken_sanctuary"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:archivist"
+      ]
+    }
+  ],
+  "giver": "agartha:archivist",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "insight": 2,
+    "flags": [
+      "translations"
+    ],
+    "standing": {
+      "seekers": 10
+    }
+  }
+}

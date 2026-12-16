@@ -103,7 +103,12 @@ public final class SeedValidator {
         boolean puzzles = spec.equalsIgnoreCase("puzzles");
         boolean structureTerrain = spec.equalsIgnoreCase("structure_terrain");
         boolean atlantis = spec.equalsIgnoreCase("atlantis");
-        List<String> biomes = (ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
+        boolean npcs = spec.equalsIgnoreCase("npcs");
+        boolean burial = spec.equalsIgnoreCase("burial");
+        boolean hollowed = spec.equalsIgnoreCase("hollowed");
+        boolean quests = spec.equalsIgnoreCase("quests");
+        boolean wrecks = spec.equalsIgnoreCase("wrecks");
+        List<String> biomes = (wrecks || quests || hollowed || burial || npcs || ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -132,6 +137,11 @@ public final class SeedValidator {
         else if (ruinsOnly) report.add("warren_settlements", WarrenSettlementValidation.run(level, !warrenOnly));
         else if (sunSites) report.add("sun_sites", SunSiteValidation.run(level));
         else if (atlantis) report.add("atlantis", AtlantisValidation.run(level));
+        else if (npcs) report.add("npcs", NpcValidation.run(level));
+        else if (burial) report.add("burial", BurialValidation.run(level));
+        else if (quests) report.add("quests", QuestValidation.run(level));
+        else if (wrecks) report.add("wrecks", WreckValidation.run(level));
+        else if (hollowed) report.add("hollowed", HollowedValidation.run(level));
         else if (karst) report.add("karst", KarstValidation.run(level));
         else if (puzzles) report.add("puzzles", PuzzleValidation.run(level));
         else if (structureTerrain) report.add("structure_terrain", StructureValidation.terrain(level));

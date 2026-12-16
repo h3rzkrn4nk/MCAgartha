@@ -58,6 +58,9 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onServerTick);
         dev.agartha.quest.QuestEvents.register(modBus);
         dev.agartha.quest.AdventureEvents.register();
+        dev.agartha.quest.Quests.register();
+        dev.agartha.quest.Endings.register();
+        dev.agartha.entity.SkyLife.register();
         dev.agartha.world.structure.CastleShade.register();
         dev.agartha.world.puzzle.PuzzleDoors.register();
         dev.agartha.world.puzzle.SunTempleTrial.register();
@@ -67,6 +70,8 @@ public class Agartha {
         dev.agartha.world.structure.AgarthaStructures.register(modBus);
         dev.agartha.npc.Dialogues.register();
         dev.agartha.npc.KeeperCamp.register();
+        dev.agartha.npc.NpcSpawner.register();
+        dev.agartha.world.LargerCreatures.register();
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
         modBus.addListener(dev.agartha.npc.NpcRegistries::register);
         dev.agartha.vril.VrilEvents.register();
@@ -157,7 +162,7 @@ public class Agartha {
         if (!isAmbientSpawn(reason)) return;
 
         if (event.getLevel() instanceof ServerLevel level) {
-            boolean inPenitentsRest = event.getEntity().getType() == AgarthaEntities.HOLLOWED.get()
+            boolean inPenitentsRest = event.getEntity() instanceof dev.agartha.entity.Hollowed
                     && HollowedWarrenStructure.isInPenitentsRest(level, event.getEntity().blockPosition());
             if (inPenitentsRest || monsterCapReached(level)) event.setSpawnCancelled(true);
         } else {

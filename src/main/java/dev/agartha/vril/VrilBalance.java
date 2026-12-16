@@ -395,6 +395,8 @@ public final class VrilBalance {
     public static final int STANDING_WAKING = 2, STANDING_FEEDING_KEEPERS = -2, STANDING_CLEANSE_OTHER = 3,
             STANDING_REKINDLING = 10, STANDING_HOLLOW_TIER_TWO = 10, STANDING_HOLLOW_TIER_TWO_KEEPERS = -5,
             STANDING_HOLLOW_CAST = -1;
+    /** Standing lost for hurting, or killing, one of a faction's people. */
+    public static final int STANDING_HARM_PERSON = -5, STANDING_KILL_PERSON = -25;
     /** Hollow casts within this many blocks of a Keeper NPC cost the Keepers' trust. */
     public static final double KEEPER_WITNESS_RANGE = 64.0;
 

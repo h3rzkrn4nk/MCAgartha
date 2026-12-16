@@ -1,0 +1,50 @@
+{
+  "chain": "between",
+  "icon": "agartha:hollowbone_charm",
+  "steps": [
+    {
+      "type": "escort",
+      "target": "npc:agartha:hollowed",
+      "at": "#agartha:settlement_sites",
+      "hint": "#agartha:settlement_sites"
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "trusted"
+    },
+    {
+      "type": "any",
+      "of": [
+        {
+          "type": "standing",
+          "faction": "keepers",
+          "min": "trusted"
+        },
+        {
+          "type": "standing",
+          "faction": "wayfarers",
+          "min": "trusted"
+        },
+        {
+          "type": "standing",
+          "faction": "seekers",
+          "min": "trusted"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "last_friend"
+    ],
+    "standing": {
+      "hollowed": 8,
+      "keepers": 8,
+      "wayfarers": 8
+    }
+  }
+}
