@@ -1,0 +1,25 @@
+{
+  "chain": "side",
+  "icon": "agartha:turning_sigil",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "#agartha:expedition_sites",
+      "night": true
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "#agartha:expedition_sites"
+    },
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/root"
+    }
+  ],
+  "rewards": {
+    "insight": 2
+  }
+}

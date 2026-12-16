@@ -1,0 +1,27 @@
+{
+  "chain": "sky",
+  "icon": "minecraft:sea_lantern",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:vril_lantern,agartha:hollowbone_lantern,minecraft:lantern,minecraft:soul_lantern",
+      "count": 3,
+      "at": "biome:agartha:dreaming_ocean"
+    }
+  ],
+  "giver": "agartha:mystic",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/spirit_skiff"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:heart_of_the_sea",
+        "count": 1
+      }
+    ]
+  }
+}

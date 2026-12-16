@@ -1,0 +1,17 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:campfire",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "#agartha:expedition_sites",
+      "hint": "#agartha:expedition_sites"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_cold_lead"
+    }
+  ]
+}

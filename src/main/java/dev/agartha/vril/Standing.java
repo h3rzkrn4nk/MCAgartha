@@ -30,13 +30,23 @@ public final class Standing {
 
     /** Changes standing with {@code faction} by {@code delta}, within the caps; returns whether it moved. */
     public static boolean change(ServerPlayer player, Faction faction, int delta) {
+        return apply(player, faction, delta, true);
+    }
+
+    /** Standing lost for hurting one of a faction's people. Unlike the Hollow's slow wearing away,
+     *  this can turn the Wayfarers Hostile whatever Path the player walks. */
+    public static boolean harm(ServerPlayer player, Faction faction, int delta) {
+        return apply(player, faction, delta, false);
+    }
+
+    private static boolean apply(ServerPlayer player, Faction faction, int delta, boolean hollowFloor) {
         VrilData data = Spells.data(player);
         int before = data.standing(faction);
         int after = Math.clamp((long) before + delta, Faction.MIN, Faction.MAX);
         if (delta > 0) {
             int cap = cap(data, faction);
             after = Math.max(before, Math.min(after, cap)); // a cap never lowers standing on its own
-        } else if (delta < 0 && faction == Faction.WAYFARERS && data.active(VrilPath.HOLLOW)) {
+        } else if (hollowFloor && delta < 0 && faction == Faction.WAYFARERS && data.active(VrilPath.HOLLOW)) {
             // The Hollow wears Wayfarer standing down only to Distrusted, never to Hostile.
             after = Math.max(after, Math.min(before, VrilBalance.HOSTILE + 1));
         }
@@ -66,7 +76,7 @@ public final class Standing {
     }
 
     /** A Hollow cast: −1 Wayfarer standing while it is above Distrusted, and −1 Keeper standing if
-     *  a Keeper (a villager in Agartha, standing in for Keeper NPCs) is within sight. */
+     *  a Keeper (one of their people, or a villager in Agartha) is within sight. */
     public static void onHollowCast(ServerPlayer player) {
         VrilData data = Spells.data(player);
         if (level(data, Faction.WAYFARERS).ordinal() > Faction.Level.DISTRUSTED.ordinal()) {
@@ -74,7 +84,10 @@ public final class Standing {
         }
         boolean witnessed = !player.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.AbstractVillager.class,
                 player.getBoundingBox().inflate(VrilBalance.KEEPER_WITNESS_RANGE),
-                v -> v.hasLineOfSight(player)).isEmpty();
+                v -> v.hasLineOfSight(player)).isEmpty()
+                || !player.level().getEntitiesOfClass(dev.agartha.npc.VaelNpc.class,
+                player.getBoundingBox().inflate(VrilBalance.KEEPER_WITNESS_RANGE),
+                npc -> npc.faction(player.level()) == Faction.KEEPERS && npc.hasLineOfSight(player)).isEmpty();
         if (witnessed) change(player, Faction.KEEPERS, VrilBalance.STANDING_HOLLOW_CAST);
     }
 }

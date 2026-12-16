@@ -50,7 +50,8 @@ final class StructureValidation {
         out.add("icebound_pyramid_footing", footing(level, "icebound_pyramid", 4));
         out.add("jungle_temple", check(level, hub, "jungle_temple", null));
         out.add("jungle_temple_footing", footing(level, "jungle_temple", 8));
-        // Frostspire Monastery is not checked while its generation is suppressed (empty biome tag).
+        out.add("frostspire_monastery", check(level, hub, "frostspire_monastery", null));
+        out.add("frostspire_monastery_footing", footing(level, "frostspire_monastery", 8));
         out.add("volcano_ruins", check(level, hub, "volcano_ruins", null));
         out.add("sun_temple_canopy", check(level, hub, "sun_temple_canopy", null));
         out.add("sun_temple_ember", check(level, hub, "sun_temple_ember", null));
@@ -232,7 +233,7 @@ final class StructureValidation {
 
     /** How many of each shrine site would generate within 4,096 blocks of the origin (no chunks made). */
     private static final String[] CENSUS = {"vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp",
-            "seeker_observatory", "jungle_temple", "volcano_ruins", "sun_temple",
+            "seeker_observatory", "jungle_temple", "frostspire_monastery", "volcano_ruins", "sun_temple",
             "wrecked_ship_coastal", "wrecked_ship_deep", "wrecked_ship_dreaming", "desert_pyramid", "magma_monument",
             "icebound_pyramid", "keeper_library"};
 

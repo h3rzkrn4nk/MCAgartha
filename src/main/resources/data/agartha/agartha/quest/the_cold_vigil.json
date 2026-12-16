@@ -1,0 +1,25 @@
+{
+  "chain": "side",
+  "icon": "agartha:rimeshard",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 300,
+      "at": "agartha:icebound_pyramid"
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:icebound_pyramid"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "agartha:rimeshard",
+        "count": 2
+      }
+    ]
+  }
+}

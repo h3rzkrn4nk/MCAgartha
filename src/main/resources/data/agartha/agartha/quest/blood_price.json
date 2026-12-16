@@ -1,0 +1,37 @@
+{
+  "chain": "wayfarers",
+  "icon": "minecraft:iron_ingot",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "type": "travel",
+      "count": 2000
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "neutral",
+      "invert": true
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "wayfarers": 45
+    }
+  }
+}

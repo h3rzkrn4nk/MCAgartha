@@ -1,0 +1,35 @@
+{
+  "chain": "wayfarers",
+  "icon": "minecraft:bread",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "minecraft:bread",
+          "count": 6
+        },
+        {
+          "item": "minecraft:lead",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "wayfarers": 3
+    },
+    "items": [
+      {
+        "id": "minecraft:emerald",
+        "count": 2
+      }
+    ]
+  }
+}

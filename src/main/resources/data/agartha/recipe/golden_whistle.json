@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "agartha:aether_silk"
+  ],
+  "result": {
+    "count": 1,
+    "id": "agartha:golden_whistle"
+  }
+}

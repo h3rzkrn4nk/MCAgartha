@@ -1,0 +1,46 @@
+{
+  "chain": "between",
+  "icon": "minecraft:shield",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "#agartha:wayfarer_sites",
+      "hint": "#agartha:wayfarer_sites",
+      "waves": [
+        "agartha:hollowed*5",
+        "agartha:hollowed*4,agartha:hollowed_archer*2"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "any",
+      "of": [
+        {
+          "type": "standing",
+          "faction": "keepers",
+          "min": "trusted"
+        },
+        {
+          "type": "standing",
+          "faction": "seekers",
+          "min": "trusted"
+        }
+      ]
+    },
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "standing": {
+      "keepers": 10,
+      "wayfarers": 10,
+      "seekers": 10,
+      "hollowed": -15
+    }
+  }
+}

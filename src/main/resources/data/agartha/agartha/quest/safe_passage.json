@@ -1,0 +1,28 @@
+{
+  "chain": "seekers",
+  "icon": "minecraft:iron_sword",
+  "steps": [
+    {
+      "type": "escort",
+      "target": "npc:agartha:brann",
+      "at": "#agartha:hollow_sites",
+      "hint": "#agartha:hollow_sites"
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:gate"
+    ],
+    "standing": {
+      "seekers": 12
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollow_altar",
+  "steps": [
+    {
+      "type": "event",
+      "target": "ritual_feeding",
+      "count": 1
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "options": [
+        "honest",
+        "decline"
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "neutral",
+      "invert": true
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "hollowed": 40
+    }
+  }
+}

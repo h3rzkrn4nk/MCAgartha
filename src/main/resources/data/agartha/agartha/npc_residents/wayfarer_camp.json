@@ -1,0 +1,15 @@
+{
+  "structure": "agartha:wayfarer_camp",
+  "residents": [
+    {
+      "profile": "agartha:wayfarer",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "profile": "agartha:mystic",
+      "min": 0,
+      "max": 1
+    }
+  ]
+}

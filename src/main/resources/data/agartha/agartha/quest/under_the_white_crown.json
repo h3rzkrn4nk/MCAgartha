@@ -1,0 +1,17 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:polar_compass",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:expedition_camp_maw",
+      "hint": "agartha:expedition_camp_maw"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hollow_sounding"
+    }
+  ]
+}

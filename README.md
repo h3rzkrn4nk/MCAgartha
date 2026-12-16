@@ -12,11 +12,11 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-The current snapshot is **2.1.0.0-beta-s** for Minecraft 26.1.2 and 1.21.1. [Release notes](docs/releases/Release%20Notes%202.1.0.0-beta-s.md).
+This branch builds **2.2.0.0-beta-s** for Minecraft 26.1.2. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. [Snapshot release notes](docs/releases/Release%20Notes%202.2.0.0-beta-s.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current State
 
-The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, one boss, the first large structures, and debug commands for travel and validation.
+Agartha is playable as a Beta snapshot (**2.2.0.0-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
 
@@ -35,19 +35,16 @@ Current implementation:
 - Seed validation, world-generation benchmarking, and a separate Voxy/Foxy/Iris LOD test setup
 - Vril magic (Beta, being playtested): a Spiritwood Staff and a glyph wheel (`C`), 68 glyphs, four Paths (Keeper,
   Hollow, Wayfarer, Seeker) with five tiers, spell levels and Mastery, meditation, Vril crystals, relic tablets and corruption. Each Path has its own
-  shrine (Wayshrine, Hollow Altar, Waystone, Star Lens) woken by a ritual, with seven more rituals, Path passives,
+  shrine (Wayshrine, Hollow Altar, Waystone, Star Lens) woken by a ritual, with Path passives,
   faction standing, focuses including the Vril Gauntlet, and lesson dreams. See the
   [2.0.7.1 release notes](docs/releases/Release%20Notes%202.0.7.1-beta-s.md), which cover everything since 1.1.0.1-alpha.
   How the magic works is described in the [Vril Magic System guide](docs/magic/Vril%20Magic%20System.md).
-- Structures (49 of the 51 planned for the first full release). New in 2.1.0.0: Atlantis, the Sun Temple, the Heart of
-  the Sun, Keeper Libraries, the Sunken Sanctuary, intact and ruined Vael settlements, the four faction hubs, wrecked
-  ships, the Icebound and Desert Pyramids, Expedition Camps and Whispering Cairns. Also in the world: Vael Wayshrine
-  sites, Hollowed shrine ruins, Wayfarer and Seeker camps, leyline node rings, Polar Maws, the dream arenas, the High
-  Archive, the Castle in the Sky (built by theio25, used with permission) and the Jungle Temple (built by BlockyNights,
-  credited as per their planetminecraft site). Some interiors, encounters and quest services are still to come.
-- Dreaming Ocean: a violet offshore biome with flooded caves, bubble currents and air pockets.
 - Faction passage rituals send a caster from an awake shrine to its faction hub in Agartha.
   [Recipes and destinations](docs/magic/Rituals.md#faction-passages)
+- Structures (11 of 37 planned): Vael Wayshrine sites, Hollowed shrine ruins, Wayfarer and Seeker camps, Abandoned
+  Vael Outposts, leyline node rings, Polar Maws, the dream arenas, and new in 2.0.7.0 the floating Seeker Observatory,
+  the Castle in the Sky (built by theio25, used with permission), the Jungle Temple (built by BlockyNights, credited as per their planetminecraft site) and the Frostspire Monastery (built by [HolyPlanet](https://www.planetminecraft.com/member/holyplanet/), used with permission).
+  Most containers in the new structures are still empty, and the player needs a way to fly up to the floating ones.
 - Content prototype (alpha-0.2.2-dev, being playtested): slice of chapter 3 "The Keepers" with Elder Ilsa and a
   journal (`J`), spirit deer and the Hollowed, Vael Wayshrine sites and Abandoned Vael Outposts, the
   Wayfarer Path, the Spirit Skiff (which dives at Wayfarer tier 2: hold the Agartha Action key, `V`) and the Vril Steed.
@@ -57,6 +54,7 @@ Current implementation:
 
 Current limitations:
 
+- In-game verification of all biome, cave, ocean, and Maw combinations is incomplete
 - Multiplayer support exists for individual crossing but completely untested, not a priority yet; the dreams are built for one player
 - Performance and shader behavior vary by hardware and modpack; worldgen and LODs are still being profiled
 - Beta saves and worlds may require fresh generation after updates; back up worlds before updating. New structures
@@ -78,10 +76,10 @@ Agartha is planned as a 15 to 25 hour solo/small-server survival-adventure.
 
 | Area | In the game now | Still planned |
 | --- | --- | --- |
-| World | 56 Agartha biomes, the Dreaming Ocean, caves, leylines, Maws, the Threshold crossing | More terrain and cave tuning |
-| Overworld story | Polar Maws, the Polar Compass, Expedition Camps with journals, wrecked ships and Whispering Cairns | Quest content that ties them together |
-| Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, Fixes for any issues coming up, the remaining progression that depends on quests |
-| Structures | 49 of 51 | The last two, interiors and encounters for several, and settlement NPCs |
+| World | 56 Agartha biomes, caves, leylines, Maws, the Threshold crossing | Dreaming Ocean, more terrain and cave tuning |
+| Overworld story | Polar Maws and the Polar Compass | Explorer camps, logs and clues that lead you there |
+| Magic | Four Paths (Keeper, Hollow, Wayfarer, Seeker), 68 glyphs, shrines, rituals, attunement, corruption, focuses, lesson dreams | Balance, the remaining progression that depends on quests |
+| Structures | 11 of 37 | The other 26, including a settlement for each of the four factions |
 | Story and NPCs | Elder Ilsa and a short slice of chapter 3, faction standing | The factions and their people, the remaining chapters, three endings |
 | Bosses | Guardian of the Threshold (prototype) | 4 to 5 bosses planned |
 | Creatures and travel | Spirit deer, the Hollowed, Vril Steed, Spirit Skiff | More creatures and enemies, Lantern Drifters, Rune-Carpets, a Great Sky-Whale, Rising Stairs |
@@ -183,17 +181,36 @@ Agartha is in Beta, so generation cost, memory use, render performance, and larg
 There will be additional optimization work done before the full release, this section is just to prevent excessive performance degradation.
 The benchmark history records full acceptance runs for releases and development builds.
 
+### Experimental OpenCL terrain generation
+
+On Minecraft 26.1.2, install C2ME NeoForge and its OpenCL add-on (both
+`0.4.0-alpha.0.103`) with an OpenCL driver that supports double precision. Keep
+C2ME's `[openclAccel]` option `enabled` on and add
+`-Dagartha.terrain.opencl=true` to the JVM arguments on the machine that
+generates the world. In PrismLauncher this goes in the instance's Java arguments.
+
+Agartha samples its cached terrain columns on the CPU and uses the GPU for the
+density and aquifer pass. Biome selection still runs on the CPU. The bridge
+only loads with that C2ME version and the opt-in flag. Keep C2ME's
+`allowIncompatibilityFallback = true` so unsupported dimensions and OpenCL
+initialization failures can use CPU worldgen. Remove the JVM flag to return
+Agartha to CPU generation.
+
+C2ME itself, with or without OpenCL, generates Agartha terrain that differs from
+terrain generated without it in under 1% of blocks. Adding or removing C2ME on an
+existing world can leave small seams where new chunks meet old ones.
+
 ### Benchmark snapshot
 
-Beta 2.1.0.0 generated a median of **48.75 chunks/s** across 15 Agartha runs, **109.6%** of the **44.48 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same five-pass suite. All 30 runs completed without warmup or measured chunk failures.
+Beta 2.0.7.1 generated a median of **45.91 chunks/s** across 18 Agartha runs, **99.4%** of the **46.18 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same six-pass suite, with the build limit at Y 767 and all current structures. All 36 runs completed without warmup or measured chunk failures.
 
-| Seed (five runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
+| Seed (six runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
 | --- | ---: | ---: | ---: |
-| `12345` | 42.14 | 42.15 | 100.0% |
-| `24680` | 54.70 | 49.34 | 110.9% |
-| `37015` | 48.75 | 44.48 | 109.6% |
+| `12345` | 41.43 | 42.32 | 97.9% |
+| `24680` | 51.29 | 49.49 | 103.6% |
+| `37015` | 45.91 | 45.08 | 101.8% |
 
-Median per-run chunk p95 was **35.36 ms** for Agartha and **44.44 ms** for vanilla. Median sampled heap peaks were **3.86 GB** and **3.13 GB**, respectively. [Benchmark history](docs/testing/Benchmark%20History.md)
+Noise had the highest generation-stage p95 at **13.33 ms**, below the 20 ms limit. Median per-run chunk p95 was **38.66 ms** for Agartha and **43.23 ms** for vanilla. Median sampled heap peaks were **3.82 GB** and **3.12 GB**, respectively. Chunks around a Castle in the Sky generate about 12% slower than the same area without one. [Benchmark history](docs/testing/Benchmark%20History.md#beta-2071-beta-s)
 
 The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
 
@@ -213,6 +230,7 @@ No other LOD mod support is implemented or tested yet.
 
 ## Branches
 `main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
+`alpha` holds Alpha content (the Vril magic prototype) on top of `main`; its builds use `1.0.0.x-alpha-d` and are published only as GitHub pre-releases.
 
 ## Contributing
 

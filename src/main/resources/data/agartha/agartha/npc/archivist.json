@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "npc.agartha.archivist"
+  },
+  "title": {
+    "translate": "npc.agartha.archivist.title"
+  },
+  "texture": "agartha:textures/entity/npc/archivist.png",
+  "dialogue": "agartha:archivist",
+  "faction": "seekers",
+  "trades": "agartha:archivist",
+  "essential": true,
+  "female": true
+}

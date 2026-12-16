@@ -1,0 +1,33 @@
+{
+  "chain": "seekers",
+  "icon": "minecraft:book",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:archivist"
+      ],
+      "items": [
+        {
+          "item": "minecraft:book",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:archivist",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "neutral",
+      "invert": true
+    }
+  ],
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "seekers": 40
+    }
+  }
+}

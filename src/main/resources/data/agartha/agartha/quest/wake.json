@@ -1,0 +1,48 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:sun_lens_glyph",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "agartha:heart_of_the_sun",
+      "hint": "agartha:heart_of_the_sun",
+      "waves": [
+        "agartha:hollowed*6",
+        "agartha:hollowed_caster*4",
+        "agartha:hollowed_creeper*4"
+      ]
+    },
+    {
+      "type": "vigil",
+      "count": 300,
+      "at": "agartha:heart_of_the_sun"
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_three_proofs"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_question"
+    },
+    {
+      "type": "standing",
+      "faction": "seekers",
+      "min": "revered"
+    },
+    {
+      "type": "ending",
+      "invert": true
+    }
+  ],
+  "rewards": {
+    "ending": "wake",
+    "insight": 5,
+    "standing": {
+      "seekers": 30
+    }
+  }
+}

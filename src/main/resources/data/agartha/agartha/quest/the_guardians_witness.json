@@ -1,0 +1,24 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:writable_book",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa",
+        "agartha:tolo",
+        "agartha:brann",
+        "agartha:penitent"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:guardian_of_the_threshold"
+    }
+  ],
+  "rewards": {
+    "attunement": 8
+  }
+}

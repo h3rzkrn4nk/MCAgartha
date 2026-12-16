@@ -1,0 +1,27 @@
+{
+  "chain": "side",
+  "icon": "agartha:vril_lantern",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:vril_lantern,agartha:hollowbone_lantern,minecraft:lantern,minecraft:soul_lantern",
+      "count": 3
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:mystic"
+      ]
+    }
+  ],
+  "giver": "agartha:mystic",
+  "rewards": {
+    "attunement": 4,
+    "items": [
+      {
+        "id": "agartha:dried_lanternfruit",
+        "count": 6
+      }
+    ]
+  }
+}

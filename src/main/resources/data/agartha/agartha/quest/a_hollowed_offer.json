@@ -1,0 +1,31 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:bone_focus",
+  "steps": [
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "options": [
+        "accept",
+        "decline"
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "rewards": {
+    "flags": [
+      "hollowed_offer"
+    ],
+    "standing": {
+      "hollowed": 8
+    },
+    "items": [
+      {
+        "id": "agartha:bone_focus",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:expedition_camp_maw",
+  "residents": [
+    {
+      "profile": "agartha:expedition",
+      "min": 1,
+      "max": 2
+    }
+  ]
+}

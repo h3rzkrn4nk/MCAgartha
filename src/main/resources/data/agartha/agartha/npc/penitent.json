@@ -1,0 +1,13 @@
+{
+  "name": {
+    "translate": "npc.agartha.penitent"
+  },
+  "title": {
+    "translate": "npc.agartha.penitent.title"
+  },
+  "texture": "agartha:textures/entity/npc/hollowed_penitent.png",
+  "dialogue": "agartha:penitent",
+  "faction": "hollowed",
+  "trades": "agartha:penitent",
+  "essential": true
+}

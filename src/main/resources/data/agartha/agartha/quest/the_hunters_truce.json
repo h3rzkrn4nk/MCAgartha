@@ -1,0 +1,45 @@
+{
+  "chain": "between",
+  "icon": "agartha:deepwheat",
+  "steps": [
+    {
+      "type": "event",
+      "target": "deer_led",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "keepers",
+      "min": "neutral"
+    },
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "hunters_truce"
+    ],
+    "standing": {
+      "keepers": 10,
+      "wayfarers": 10
+    }
+  }
+}

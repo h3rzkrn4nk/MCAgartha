@@ -1,0 +1,40 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:sunshard",
+  "steps": [
+    {
+      "type": "boss",
+      "target": "agartha:hollowed",
+      "foe": "quest.agartha.foe.sunwarden",
+      "health": 160,
+      "at": "#agartha:sun_temples",
+      "hint": "#agartha:sun_temples"
+    },
+    {
+      "type": "use",
+      "target": "agartha:sun_temple_mirror,agartha:dawn_lens,agartha:vael_seal,agartha:sun_lens_cradle",
+      "count": 1
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_missing_voices"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:radiance"
+    ],
+    "flags": [
+      "proof_sun"
+    ],
+    "attunement": 6,
+    "items": [
+      {
+        "id": "agartha:sunshard",
+        "count": 1
+      }
+    ]
+  }
+}

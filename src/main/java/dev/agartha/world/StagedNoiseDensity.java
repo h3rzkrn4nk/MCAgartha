@@ -8,6 +8,7 @@ import dev.agartha.mixin.PerlinNoiseAccessor;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
@@ -94,6 +95,14 @@ public final class StagedNoiseDensity implements DensityFunction {
 
     @Override public double compute(FunctionContext context) {
         return noise.getValue(context.blockX() * xzScale, context.blockY() * yScale, context.blockZ() * xzScale);
+    }
+
+    /** The same wired sampler without the CPU cave threshold shortcuts. */
+    public DensityFunction fullNoise() {
+        return DensityFunctions.noise(noise.noiseData(), xzScale, yScale).mapAll(new Visitor() {
+            @Override public DensityFunction apply(DensityFunction function) { return function; }
+            @Override public NoiseHolder visitNoise(NoiseHolder ignored) { return noise; }
+        });
     }
 
     /**

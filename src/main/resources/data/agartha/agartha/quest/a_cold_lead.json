@@ -1,0 +1,11 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:map",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "#agartha:expedition_sites",
+      "hint": "#agartha:expedition_sites"
+    }
+  ]
+}

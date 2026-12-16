@@ -1,0 +1,57 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 4
+      },
+      "cost_b": {
+        "id": "minecraft:glass_bottle",
+        "count": 1
+      },
+      "result": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "agartha:dreamroot_tonic"
+          }
+        }
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:lapis_lazuli",
+        "count": 12
+      },
+      "result": {
+        "id": "agartha:moonglass",
+        "count": 2
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 10
+      },
+      "result": {
+        "id": "agartha:sunshard",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:gold_ingot",
+        "count": 12
+      },
+      "result": {
+        "id": "minecraft:name_tag",
+        "count": 1
+      },
+      "max_uses": 1
+    }
+  ]
+}

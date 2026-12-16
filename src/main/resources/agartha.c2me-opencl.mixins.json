@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.agartha.mixin.compat",
+  "plugin": "dev.agartha.mixin.compat.C2meOpenClMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "C2meOpenClCompilerMixin",
+    "C2meOpenClDataMixin",
+    "C2meOpenClAquiferMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

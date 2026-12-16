@@ -1,0 +1,27 @@
+{
+  "chain": "side",
+  "icon": "agartha:star_telescope",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:star_lens,agartha:star_telescope",
+      "count": 2,
+      "at": "agartha:seeker_observatory"
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:seeker_observatory"
+    }
+  ],
+  "rewards": {
+    "attunement": 4,
+    "items": [
+      {
+        "id": "agartha:glyph_fragment",
+        "count": 2
+      }
+    ]
+  }
+}

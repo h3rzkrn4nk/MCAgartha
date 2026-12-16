@@ -26,6 +26,21 @@ public final class AgarthaAttachments {
             ATTACHMENTS.register("adventure", () -> AttachmentType.serializable(dev.agartha.quest.AdventureProgress::new)
                     .copyOnDeath().build());
 
+    /** The sky whale that answers the player's golden whistle. */
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.entity.WhaleBond>> WHALE =
+            ATTACHMENTS.register("whale", () -> AttachmentType.builder(() -> dev.agartha.entity.WhaleBond.NONE)
+                    .serialize(dev.agartha.entity.WhaleBond.CODEC).copyOnDeath().build());
+
+    /** Fish shadows this player has stepped into; the whales only show themselves after a few. */
+    public static final java.util.function.Supplier<AttachmentType<Integer>> SHADOWS_MET =
+            ATTACHMENTS.register("shadows_met", () -> AttachmentType.builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT.fieldOf("count")).copyOnDeath().build());
+
+    /** Quest progress and story choices. */
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.quest.QuestLog>> QUESTS =
+            ATTACHMENTS.register("quests", () -> AttachmentType.builder(() -> new dev.agartha.quest.QuestLog())
+                    .serialize(dev.agartha.quest.QuestLog.CODEC).copyOnDeath().build());
+
     /** The UUID of the Spirit Skiff this player called last ("" for none); older Skiffs fade on their own. */
     public static final java.util.function.Supplier<AttachmentType<String>> ACTIVE_SKIFF =
             ATTACHMENTS.register("active_skiff", () ->

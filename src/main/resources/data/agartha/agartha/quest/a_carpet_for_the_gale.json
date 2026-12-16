@@ -1,0 +1,43 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:gale_carpet",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "agartha:aether_silk",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "type": "travel",
+      "count": 300
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "agartha:gale_carpet",
+        "count": 1
+      }
+    ]
+  }
+}

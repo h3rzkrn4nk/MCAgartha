@@ -1,0 +1,26 @@
+{
+  "chain": "side",
+  "icon": "agartha:rising_stair",
+  "steps": [
+    {
+      "type": "event",
+      "target": "ritual_return",
+      "count": 2
+    }
+  ],
+  "giver": "agartha:mystic",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/meet_ilsa"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "agartha:rising_stair",
+        "count": 1
+      }
+    ]
+  }
+}

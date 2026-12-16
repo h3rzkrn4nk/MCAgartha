@@ -132,7 +132,7 @@ public final class WreckStructure extends Structure {
         int y;
         if (beached) {
             // As vanilla: half buried below the lowest ground under it.
-            y = Structure.getLowestY(context, box.minX(), box.getXSpan(), box.minZ(), box.getZSpan()) - height / 2 - random.nextInt(3);
+            y = Structure.getLowestY(context, box.minX(), box.minZ(), box.getXSpan(), box.getZSpan()) - height / 2 - random.nextInt(3);
         } else {
             int seabed = seabed(context, box);
             y = mode == Mode.DREAMING ? seabed + Math.max(0, (depth - 2 * height - ECHO_COVER) / 2) : seabed;

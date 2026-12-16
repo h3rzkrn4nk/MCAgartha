@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:seeker_camp",
+  "residents": [
+    {
+      "profile": "agartha:seeker",
+      "min": 2,
+      "max": 3
+    }
+  ]
+}

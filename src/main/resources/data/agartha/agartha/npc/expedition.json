@@ -1,0 +1,34 @@
+{
+  "name": {
+    "translate": "npc.agartha.expedition"
+  },
+  "title": {
+    "translate": "npc.agartha.expedition.title"
+  },
+  "texture": "agartha:textures/entity/npc/expedition_member.png",
+  "dialogue": "agartha:expedition",
+  "trades": "agartha:expedition",
+  "textures": [
+    "agartha:textures/entity/npc/expedition_1.png",
+    "agartha:textures/entity/npc/expedition_2.png",
+    "agartha:textures/entity/npc/expedition_3.png",
+    "agartha:textures/entity/npc/expedition_4.png",
+    "agartha:textures/entity/npc/expedition_member.png"
+  ],
+  "names": [
+    "Harriet",
+    "Amundsen",
+    "Olga",
+    "Frost",
+    "Nils",
+    "Margit",
+    "Byrd",
+    "Sigrid"
+  ],
+  "female_names": [
+    "Harriet",
+    "Olga",
+    "Margit",
+    "Sigrid"
+  ]
+}

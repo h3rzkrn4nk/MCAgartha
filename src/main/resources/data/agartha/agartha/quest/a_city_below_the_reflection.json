@@ -1,0 +1,27 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:vael_seal",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:atlantis",
+      "hint": "agartha:atlantis"
+    },
+    {
+      "type": "use",
+      "target": "agartha:atlantis_stage_lever,agartha:atlantis_mural,agartha:vael_seal",
+      "count": 3,
+      "at": "agartha:atlantis"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_lost_sounding"
+    }
+  ],
+  "rewards": {
+    "attunement": 8,
+    "insight": 2
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "openings": [
+    {
+      "when": [
+        {
+          "type": "standing",
+          "faction": "hollowed",
+          "min": "neutral",
+          "invert": true
+        }
+      ],
+      "node": "cold"
+    },
+    {
+      "when": [
+        {
+          "type": "standing",
+          "faction": "hollowed",
+          "min": "trusted"
+        }
+      ],
+      "node": "warm"
+    },
+    {
+      "node": "greeting"
+    }
+  ],
+  "nodes": {
+    "greeting": {
+      "text": {
+        "translate": "dialogue.agartha.hollowed.greeting"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.hollowed.ask_way"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:hollow_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.hollowed.ask_lore"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "lore": {
+      "text": {
+        "translate": "dialogue.agartha.hollowed.lore"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "cold": {
+      "text": {
+        "translate": "dialogue.agartha.hollowed.cold"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "warm": {
+      "text": {
+        "translate": "dialogue.agartha.hollowed.warm"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.hollowed.ask_way"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:hollow_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.hollowed.ask_lore"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "chain": "wayfarers",
+  "icon": "minecraft:bread",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:waystone,agartha:fallen_waystone",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ],
+      "items": [
+        {
+          "item": "minecraft:bread",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "rewards": {
+    "standing": {
+      "wayfarers": 8
+    }
+  }
+}

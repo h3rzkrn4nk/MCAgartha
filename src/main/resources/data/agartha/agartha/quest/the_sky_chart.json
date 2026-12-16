@@ -1,0 +1,29 @@
+{
+  "chain": "side",
+  "icon": "agartha:star_telescope",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "agartha:castle_in_the_sky"
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:castle_in_the_sky"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "sky_verse"
+    ],
+    "insight": 2,
+    "items": [
+      {
+        "id": "agartha:rimeshard",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "chain": "side",
+  "icon": "minecraft:magma_block",
+  "steps": [
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "agartha:volcano_ruins"
+    },
+    {
+      "type": "have",
+      "target": "minecraft:basalt",
+      "count": 8
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:volcano_ruins"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "agartha:sunshard",
+        "count": 1
+      }
+    ]
+  }
+}

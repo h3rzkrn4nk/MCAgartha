@@ -1,0 +1,36 @@
+{
+  "chain": "keepers",
+  "icon": "agartha:sunshard",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ],
+      "items": [
+        {
+          "item": "agartha:sunshard",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "vigil",
+      "count": 200,
+      "at": "agartha:keeper_sanctum"
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "corruption",
+      "min": 0.9
+    }
+  ],
+  "rewards": {
+    "cleanse": 1.0,
+    "flags": [
+      "name_returned"
+    ]
+  }
+}

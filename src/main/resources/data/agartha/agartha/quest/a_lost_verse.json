@@ -1,0 +1,42 @@
+{
+  "chain": "keepers",
+  "icon": "minecraft:book",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "#agartha:keeper_libraries",
+      "hint": "#agartha:keeper_libraries"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "keepers",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:ward"
+    ],
+    "flags": [
+      "verse"
+    ],
+    "standing": {
+      "keepers": 10
+    },
+    "items": [
+      {
+        "id": "agartha:hollowbone_charm",
+        "count": 1
+      }
+    ]
+  }
+}

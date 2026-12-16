@@ -1,0 +1,43 @@
+{
+  "chain": "sky",
+  "icon": "minecraft:bone",
+  "steps": [
+    {
+      "type": "interact",
+      "target": "minecraft:wolf",
+      "count": 1,
+      "items": [
+        {
+          "item": "minecraft:bone",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "vigil",
+      "count": 240,
+      "near": "minecraft:wolf"
+    },
+    {
+      "type": "vigil",
+      "count": 400,
+      "near": "agartha:sky_whale"
+    }
+  ],
+  "giver": "agartha:mystic",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_lantern_shoal"
+    }
+  ],
+  "rewards": {
+    "attunement": 6,
+    "items": [
+      {
+        "id": "agartha:vril_lantern",
+        "count": 2
+      }
+    ]
+  }
+}

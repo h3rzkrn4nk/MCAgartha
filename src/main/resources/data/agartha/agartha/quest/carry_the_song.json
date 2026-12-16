@@ -1,0 +1,32 @@
+{
+  "chain": "keepers",
+  "icon": "agartha:wayshrine",
+  "steps": [
+    {
+      "type": "escort",
+      "target": "npc:agartha:keeper",
+      "at": "#agartha:wayshrine_sites",
+      "hint": "#agartha:wayshrine_sites"
+    },
+    {
+      "type": "vigil",
+      "count": 100,
+      "at": "#agartha:wayshrine_sites"
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_lost_verse"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:cleanse"
+    ],
+    "standing": {
+      "keepers": 10
+    }
+  }
+}

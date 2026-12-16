@@ -1,0 +1,43 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollowbone_shard",
+  "steps": [
+    {
+      "type": "kill",
+      "target": "#agartha:hollowed",
+      "count": 5
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "items": [
+        {
+          "item": "agartha:hollowbone_shard",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:a_hollowed_offer"
+    },
+    {
+      "type": "standing",
+      "faction": "hollowed",
+      "min": "neutral"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "emptied_peace"
+    ],
+    "standing": {
+      "hollowed": 10
+    }
+  }
+}

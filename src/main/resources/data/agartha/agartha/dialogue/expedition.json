@@ -1,0 +1,70 @@
+{
+  "openings": [
+    {
+      "node": "greeting"
+    }
+  ],
+  "nodes": {
+    "greeting": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.greeting"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.expedition.ask_way"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:expedition_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.expedition.ask_lore"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "lore": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.lore"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    }
+  }
+}

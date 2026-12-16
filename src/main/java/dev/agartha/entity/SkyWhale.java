@@ -1,0 +1,535 @@
+package dev.agartha.entity;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+import dev.agartha.registry.AgarthaItems;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The great whale of Agartha's sky, over a hundred blocks from nose to fluke (Story Skeleton, "The Whale Above the Storm"): it swims slow
+ * circles high over the land, a shoal of little lantern fish about it, and drags a fish-shaped
+ * shadow over the ground. Stepping into that shadow catches its eye and it comes down to look.
+ * Fed three times (or given a harness) it carries up to four on its back, and the first steers: it
+ * goes where they look. Nothing can hurt it for long.
+ */
+public final class SkyWhale extends Mob implements GeoEntity {
+    private static final EntityDataAccessor<Boolean> HARNESSED =
+            SynchedEntityData.defineId(SkyWhale.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> TRUSTING =
+            SynchedEntityData.defineId(SkyWhale.class, EntityDataSerializers.BOOLEAN);
+    /** Feedings before it lets itself be ridden without a harness. */
+    public static final int FEEDINGS_TO_TRUST = 3;
+    /** Half the length and breadth of its shadow (SkyShadowRenderer draws it this size). */
+    public static final double SHADOW_LENGTH = 114, SHADOW_WIDTH = 60;
+    private static final int VISIT_TICKS = 600, SHADOW_VISIT_TICKS = 400, SHADOW_COOLDOWN = 2400;
+    private static final double LURE_RANGE = 100, LURE_HORIZONTAL_RANGE = 48;
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("move.swim");
+    private static final int SEATS = 4;
+    /** Height it keeps above the ground when circling or spawning naturally. */
+    static final int CRUISE_ALTITUDE = 80;
+    private static final double ORBIT = 100;
+    private static final double CRUISE = 0.22, RIDDEN = 0.8;
+    /** Half its breadth, and how far from a player its middle stops: the flank just within reach. */
+    private static final double FLANK = 13.5, BESIDE = 16;
+    private static final float TURN = 0.6F, RIDDEN_TURN = 1.5F;
+    /** The height of its back above its belly, where riders sit. */
+    private static final double BACK = 23.4;
+    /** How long an unfed wild whale stays before it climbs away. */
+    private static final int WILD_TICKS = 6000;
+
+    /** The rider's climb input, set by their client each tick: +1 up (jump), −1 down (action key). */
+    public static int clientFlightInput;
+    private static final double CLIMB = 0.5;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private double homeX, homeZ;
+    private boolean homed, wild;
+    private double targetY = Double.NaN;
+    private int feedings, visitTicks;
+    private Vec3 visitPosition;
+    private java.util.UUID whistleCaller;
+    /** Whose whistle it answers, and which of their whales it is ({@link WhaleBond}). */
+    private java.util.UUID owner;
+    private int serial;
+    private long nextShadowVisit;
+    /** Head to tail; the jaw reaches the belly line, the tail tapers. */
+    private final SkyWhalePart[] parts = {
+            new SkyWhalePart(this, 39, 12, 12), new SkyWhalePart(this, 29, 18, 17), new SkyWhalePart(this, 17, 24, 20),
+            new SkyWhalePart(this, 4, 26, 22), new SkyWhalePart(this, -10, 24, 21), new SkyWhalePart(this, -24, 16, 16),
+            new SkyWhalePart(this, -38, 12, 14), new SkyWhalePart(this, -52, 8, 14)};
+
+    public SkyWhale(EntityType<? extends SkyWhale> type, Level level) {
+        super(type, level);
+        setNoGravity(true);
+        setPersistenceRequired();
+        // The parts' ids follow the whale's, on both sides.
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        if (parts == null) return;
+        for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() {
+        return parts;
+    }
+
+    private void placeParts() {
+        double yaw = Math.toRadians(getYRot());
+        for (SkyWhalePart part : parts) {
+            double x = part.getX(), y = part.getY(), z = part.getZ();
+            part.setPos(getX() - Math.sin(yaw) * part.ahead, getY(), getZ() + Math.cos(yaw) * part.ahead);
+            part.xo = part.xOld = x;
+            part.yo = part.yOld = y;
+            part.zo = part.zOld = z;
+        }
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 300.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HARNESSED, false);
+        builder.define(TRUSTING, false);
+    }
+
+    public boolean harnessed() {
+        return entityData.get(HARNESSED);
+    }
+
+    public void setHarnessed(boolean harnessed) {
+        entityData.set(HARNESSED, harnessed);
+    }
+
+    public boolean rideable() {
+        return harnessed() || entityData.get(TRUSTING);
+    }
+
+    void setOwner(java.util.UUID player, int bondSerial) {
+        owner = player;
+        serial = bondSerial;
+        wild = false;
+    }
+
+    /** A whale arriving on a whistle already knows its rider. */
+    void restoreBond(boolean harnessed) {
+        entityData.set(TRUSTING, true);
+        setHarnessed(harnessed);
+    }
+
+    /** Comes down beside {@code player}, and circles there afterwards. */
+    void comeTo(Player player) {
+        whistleCaller = player.getUUID();
+        visitPosition = player.position();
+        visitTicks = VISIT_TICKS;
+        homed = true;
+        homeX = player.getX();
+        homeZ = player.getZ();
+        targetY = Double.NaN;
+    }
+
+    /** A whale the sky made by itself, which drifts away again when nobody is near. */
+    public void setWild() {
+        wild = true;
+    }
+
+    public boolean wild() {
+        return wild && !rideable();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        placeParts();
+        fallDistance = 0;
+        // Its visit over, a wild whale climbs out of sight.
+        if (level() instanceof ServerLevel level && departing() && getY() > level.getMaxY() + 40) discard();
+        if (level() instanceof ServerLevel level && !homed) {
+            homed = true;
+            homeX = getX();
+            homeZ = getZ();
+        }
+        if (tickCount % 200 == 0 && getHealth() < getMaxHealth()) heal(10);
+        if (visitTicks > 0) visitTicks--;
+        if (level() instanceof ServerLevel level && tickCount % 10 == 0) lookBelow(level);
+        // Its owner has since been met by another in its place.
+        if (level() instanceof ServerLevel level && owner != null && tickCount % 20 == 0 && !isVehicle()
+                && level.getServer().getPlayerList().getPlayer(owner) instanceof net.minecraft.server.level.ServerPlayer player
+                && serial < WhaleBond.of(player).serial()) {
+            discard();
+        }
+    }
+
+    private boolean departing() {
+        return wild() && feedings == 0 && visitTicks == 0 && !isVehicle() && tickCount > WILD_TICKS;
+    }
+
+    /** Whether {@code player} stands in the shadow, out under the open sky. */
+    public boolean shades(Player player) {
+        double yaw = Math.toRadians(getYRot());
+        double dx = player.getX() - getX(), dz = player.getZ() - getZ();
+        double along = (dz * Math.cos(yaw) - dx * Math.sin(yaw)) / (SHADOW_LENGTH / 2);
+        double across = (dx * Math.cos(yaw) + dz * Math.sin(yaw)) / (SHADOW_WIDTH / 2);
+        return along * along + across * across < 1 && player.getY() < getY() - 4
+                && level().canSeeSky(player.blockPosition());
+    }
+
+    /** The whale sings and visits the spot where it first noticed someone in its shadow. */
+    public void lookBelow(ServerLevel level) {
+        long now = level.getGameTime();
+        if (isVehicle() || visitTicks > 0 || now < nextShadowVisit) return;
+        for (var player : level.players()) {
+            if (player.isSpectator() || !player.isAlive() || !shades(player)) continue;
+            nextShadowVisit = now + SHADOW_COOLDOWN;
+            whistleCaller = null;
+            visitPosition = player.position();
+            visitTicks = SHADOW_VISIT_TICKS;
+            level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_AMBIENT,
+                    net.minecraft.sounds.SoundSource.NEUTRAL, 1.5F, 0.5F);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, player.getX(), player.getY() + 3,
+                    player.getZ(), 50, 1.5, 1.5, 1.5, 0.1);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.REGENERATION, 200, 0));
+            player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.noticed"));
+            return;
+        }
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        LivingEntity rider = getControllingPassenger();
+        Vec3 wanted;
+        if (rider instanceof Player player) {
+            // Forward along the rider's gaze; still hands leave it hanging in the air.
+            float forward = (float) Math.max(-0.25, input.z);
+            wanted = forward == 0 ? Vec3.ZERO : Vec3.directionFromRotation(player.getXRot(), getYRot()).scale(RIDDEN * forward);
+            // Jump and the action key lift and lower it, moving or not.
+            wanted = wanted.add(0, CLIMB * clientFlightInput, 0);
+        } else if (level() instanceof ServerLevel level) {
+            wanted = isVehicle() ? Vec3.ZERO : cruise(level);
+        } else {
+            return;
+        }
+        if (rider != null) noPhysics = false;
+        setDeltaMovement(getDeltaMovement().lerp(wanted, 0.06));
+        // Where it was left is where it will circle.
+        if (rider != null) {
+            homeX = getX();
+            homeZ = getZ();
+        }
+        move(MoverType.SELF, getDeltaMovement());
+    }
+
+    /** The next stretch of a wide circle round home, at a height over the ground. */
+    private Vec3 cruise(ServerLevel level) {
+        Vec3 destination = visitTicks > 0 ? visitPosition : null;
+        Player caller = visitTicks > 0 && whistleCaller != null ? level.getPlayerByUUID(whistleCaller) : null;
+        if (caller != null) {
+            destination = caller.position();
+        } else if (destination == null) {
+            Player guest = level.getNearestPlayer(getX(), getY(), getZ(), LURE_RANGE,
+                    e -> e instanceof Player p && p.isAlive() && !p.isSpectator()
+                            && p.position().subtract(position()).horizontalDistanceSqr()
+                                    <= LURE_HORIZONTAL_RANGE * LURE_HORIZONTAL_RANGE
+                            && (lure(p.getMainHandItem()) || lure(p.getOffhandItem())));
+            if (guest != null) destination = guest.position();
+        }
+        // Nothing that low may snag it on the trees on the way down.
+        noPhysics = destination != null;
+        if (destination != null) return approach(destination);
+        double angle = Math.atan2(getZ() - homeZ, getX() - homeX) + 0.35;
+        double tx = homeX + Math.cos(angle) * ORBIT, tz = homeZ + Math.sin(angle) * ORBIT;
+        if (Double.isNaN(targetY) || tickCount % 40 == 0) {
+            int ground = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ()),
+                    level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) tx, (int) tz));
+            targetY = Math.min(ground + CRUISE_ALTITUDE, level.getMaxY() - 12);
+        }
+        float yaw = (float) (Mth.atan2(tz - getZ(), tx - getX()) * Mth.RAD_TO_DEG) - 90F;
+        setYRot(Mth.approachDegrees(getYRot(), yaw, TURN));
+        yBodyRot = yHeadRot = getYRot();
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(CRUISE);
+        double climb = departing() ? 0.25 : Mth.clamp((targetY - getY()) * 0.02, -0.08, 0.08);
+        return new Vec3(ahead.x, climb + Math.sin(tickCount * 0.02) * 0.01, ahead.z);
+    }
+
+    /** What brings a whale down to the one holding it. */
+    private static boolean lure(net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id.getNamespace().equals(dev.agartha.Agartha.MOD_ID)
+                && (id.getPath().equals("lanternfruit") || id.getPath().equals("dreamroot")
+                        || id.getPath().equals("aether_silk") || id.getPath().equals("whale_harness"));
+    }
+
+    /** Sinks down beside the destination until its flank is within reach, and waits there. */
+    private Vec3 approach(Vec3 destination) {
+        Vec3 to = destination.subtract(position()).add(0, -0.5, 0);
+        double flat = Math.hypot(to.x, to.z);
+        // Turning stops once they can walk up to it, or it would sweep round them.
+        if (flat > BESIDE + 1) {
+            float bearing = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90F;
+            float yaw = Math.abs(Mth.wrapDegrees(bearing + 90 - getYRot()))
+                    < Math.abs(Mth.wrapDegrees(bearing - 90 - getYRot())) ? bearing + 90 : bearing - 90;
+            setYRot(Mth.approachDegrees(getYRot(), yaw, TURN * 3));
+            yBodyRot = yHeadRot = getYRot();
+        }
+        // Toward them from afar; off to the side if they are under its belly.
+        double along = flat > BESIDE ? Math.min(0.6, (flat - BESIDE) * 0.05)
+                : flat < FLANK - 2 ? -Math.min(0.6, (FLANK - flat) * 0.05) : 0;
+        double yaw = Math.toRadians(getYRot());
+        double dx = flat > 1 ? to.x / flat : -Math.cos(yaw), dz = flat > 1 ? to.z / flat : -Math.sin(yaw);
+        // It only comes down once they are clear of its belly.
+        double climb = flat < FLANK - 2 ? 0 : Mth.clamp(to.y * 0.05, -0.45, 0.45);
+        return new Vec3(dx * along, climb, dz * along);
+    }
+
+    @Override
+    protected void tickRidden(Player controller, Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        setYRot(Mth.approachDegrees(getYRot(), controller.getYRot(), RIDDEN_TURN));
+        setXRot(controller.getXRot() * 0.3F);
+        yRotO = yBodyRot = yHeadRot = getYRot();
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
+        return new Vec3(0, 0, controller.zza);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player controller) {
+        return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return rideable() && getFirstPassenger() instanceof Player rider ? rider : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return rideable() && getPassengers().size() < SEATS;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        int seat = Math.max(0, getPassengers().indexOf(passenger));
+        double side = seat < 2 ? 0 : seat == 2 ? 5 : -5;
+        double along = seat == 0 ? 8 : -2;
+        return new Vec3(side, BACK, along).yRot(-getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    /** Off beside the flank, or left on its back where the ground is in the way. */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        for (double side : new double[] {FLANK + 2, -FLANK - 2}) {
+            Vec3 spot = position().add(new Vec3(side, 1, 0).yRot(-getYRot() * Mth.DEG_TO_RAD));
+            if (level().noCollision(passenger, passenger.getDimensions(passenger.getPose()).makeBoundingBox(spot))) return spot;
+        }
+        return position().add(0, BACK, 0);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        var held = player.getItemInHand(hand);
+        if (food(held)) {
+            if (level() instanceof ServerLevel level) feed(level, player, held);
+            return InteractionResult.SUCCESS;
+        }
+        if (held.is(AgarthaItems.WHALE_HARNESS.get()) && !harnessed()) {
+            if (!level().isClientSide()) {
+                setHarnessed(true);
+                wild = false;
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                playSound(SoundEvents.HORSE_SADDLE.value(), 2.0F, 0.6F);
+                if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                    dev.agartha.quest.QuestEvents.fire(server, "whale_harnessed");
+                    WhaleBond.claim(server, this);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (rideable() && !player.isSecondaryUseActive() && getPassengers().size() < SEATS) {
+            if (!level().isClientSide()) {
+                if (player.startRiding(this)) {
+                    player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.controls",
+                            Component.keybind("key.jump"), Component.keybind("key.agartha.action")));
+                }
+                // A rideable whale nobody has claimed becomes the first rider's, if they have none.
+                if (owner == null && player instanceof net.minecraft.server.level.ServerPlayer server
+                        && WhaleBond.of(server).whale().isEmpty()) {
+                    WhaleBond.claim(server, this);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (!rideable() && !level().isClientSide() && held.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.unharnessed"));
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    private static boolean food(net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id.getNamespace().equals(dev.agartha.Agartha.MOD_ID)
+                && (id.getPath().equals("lanternfruit") || id.getPath().equals("dreamroot"));
+    }
+
+    private void feed(ServerLevel level, Player player, net.minecraft.world.item.ItemStack held) {
+        if (!player.getAbilities().instabuild) held.shrink(1);
+        heal(20);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, player.getX(), player.getY() + 2.2,
+                player.getZ(), 7, 0.6, 0.4, 0.6, 0);
+        playSound(SoundEvents.DOLPHIN_EAT, 2.0F, 0.5F);
+        // It lingers where it was fed.
+        whistleCaller = null;
+        visitPosition = player.position();
+        visitTicks = VISIT_TICKS;
+        if (rideable()) {
+            // Your own whale replaces a lost whistle.
+            if (player instanceof net.minecraft.server.level.ServerPlayer server && player.getUUID().equals(owner)) {
+                WhaleBond.claim(server, this);
+            }
+            return;
+        }
+        if (++feedings >= FEEDINGS_TO_TRUST) {
+            entityData.set(TRUSTING, true);
+            wild = false;
+            player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.trusts"));
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) WhaleBond.claim(server, this);
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.fed", feedings, FEEDINGS_TO_TRUST));
+        }
+    }
+
+    /** Getting off high in the air is no fall: the whale's wake lets its riders down gently. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide() && passenger instanceof LivingEntity living && living.isAlive()) {
+            living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 600, 0));
+        }
+    }
+
+    /** Blows glance off a whale: it takes a quarter of them, and none of a fall or the walls. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!(source.getEntity() instanceof Player) && amount < 1000F) return false;
+        return super.hurtServer(level, source, amount * 0.25F);
+    }
+
+    @Override
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        playSound(SoundEvents.ELDER_GUARDIAN_AMBIENT, 3.0F, 0.5F);
+    }
+
+    @Override
+    public void baseTick() {
+        super.baseTick();
+        if (!level().isClientSide() && random.nextInt(1200) == 0) playAmbientSound();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("harnessed", harnessed());
+        output.putBoolean("trusting", entityData.get(TRUSTING));
+        output.putInt("feedings", feedings);
+        if (owner != null) {
+            output.putString("owner", owner.toString());
+            output.putInt("serial", serial);
+        }
+        output.putBoolean("wild", wild);
+        if (homed) {
+            output.putDouble("home_x", homeX);
+            output.putDouble("home_z", homeZ);
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        setHarnessed(input.getBooleanOr("harnessed", false));
+        entityData.set(TRUSTING, input.getBooleanOr("trusting", false));
+        feedings = input.getIntOr("feedings", 0);
+        String id = input.getStringOr("owner", "");
+        owner = id.isEmpty() ? null : java.util.UUID.fromString(id);
+        serial = input.getIntOr("serial", 0);
+        wild = input.getBooleanOr("wild", false);
+        double x = input.getDoubleOr("home_x", Double.NaN), z = input.getDoubleOr("home_z", Double.NaN);
+        if (!Double.isNaN(x) && !Double.isNaN(z)) {
+            homeX = x;
+            homeZ = z;
+            homed = true;
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<SkyWhale>("swim", 10, test -> test.setAndContinue(SWIM)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

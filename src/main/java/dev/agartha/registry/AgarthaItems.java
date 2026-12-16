@@ -78,6 +78,17 @@ public final class AgarthaItems {
             properties -> new dev.agartha.item.PolarCompassItem(properties.stacksTo(1))
     );
 
+    /** Quest goods of the sky whale, the gale carpet and the Astral trail. */
+    public static final DeferredItem<Item> AETHER_SILK = ITEMS.registerItem("aether_silk", Item::new);
+    public static final DeferredItem<Item> THRESHOLD_FRAGMENT = ITEMS.registerItem("threshold_fragment",
+            properties -> new Item(properties.stacksTo(16)));
+    public static final DeferredItem<Item> WHALE_HARNESS = ITEMS.registerItem("whale_harness",
+            properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<dev.agartha.item.GoldenWhistleItem> GOLDEN_WHISTLE = ITEMS.registerItem("golden_whistle",
+            properties -> new dev.agartha.item.GoldenWhistleItem(properties.stacksTo(1)));
+    public static final DeferredItem<dev.agartha.item.GaleCarpetItem> GALE_CARPET = ITEMS.registerItem("gale_carpet",
+            properties -> new dev.agartha.item.GaleCarpetItem(properties.stacksTo(1)));
+
     public static final DeferredItem<Item> VAEL_PICKAXE = ITEMS.registerItem(
             "vael_pickaxe",
             properties -> new Item(properties.pickaxe(VAEL_TOOL_MATERIAL, 1.0F, -2.8F))

@@ -1,0 +1,27 @@
+{
+  "chain": "side",
+  "icon": "minecraft:paper",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:abandoned_vael_outpost",
+      "hint": "agartha:abandoned_vael_outpost"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa",
+        "agartha:penitent"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "type": "in_location",
+      "at": "agartha:abandoned_vael_outpost"
+    }
+  ],
+  "rewards": {
+    "insight": 2
+  }
+}

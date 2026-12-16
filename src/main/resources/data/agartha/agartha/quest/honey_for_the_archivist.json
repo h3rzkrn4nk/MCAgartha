@@ -1,0 +1,25 @@
+{
+  "chain": "sky",
+  "icon": "minecraft:honey_bottle",
+  "steps": [
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:archivist"
+      ],
+      "items": [
+        {
+          "item": "minecraft:honey_bottle",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:archivist",
+  "daily": true,
+  "rewards": {
+    "standing": {
+      "seekers": 2
+    }
+  }
+}

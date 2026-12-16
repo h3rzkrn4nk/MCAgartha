@@ -1,0 +1,41 @@
+{
+  "chain": "sky",
+  "icon": "agartha:whale_harness",
+  "steps": [
+    {
+      "type": "event",
+      "target": "whale_harnessed",
+      "count": 1
+    },
+    {
+      "type": "travel",
+      "count": 600,
+      "riding": true
+    },
+    {
+      "type": "visit",
+      "target": "agartha:castle_in_the_sky",
+      "hint": "agartha:castle_in_the_sky",
+      "riding": true
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_whale_above_the_storm"
+    }
+  ],
+  "rewards": {
+    "insight": 4,
+    "standing": {
+      "wayfarers": 8
+    },
+    "items": [
+      {
+        "id": "agartha:aether_silk",
+        "count": 4
+      }
+    ]
+  }
+}

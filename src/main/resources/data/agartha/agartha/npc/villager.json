@@ -1,0 +1,48 @@
+{
+  "name": {
+    "translate": "npc.agartha.villager"
+  },
+  "title": {
+    "translate": "npc.agartha.villager.title"
+  },
+  "texture": "agartha:textures/entity/npc/villager_1.png",
+  "dialogue": "agartha:villager",
+  "trades": "agartha:villager",
+  "textures": [
+    "agartha:textures/entity/npc/villager_1.png",
+    "agartha:textures/entity/npc/villager_2.png",
+    "agartha:textures/entity/npc/villager_3.png",
+    "agartha:textures/entity/npc/villager_4.png",
+    "agartha:textures/entity/npc/villager_5.png",
+    "agartha:textures/entity/npc/villager_6.png",
+    "agartha:textures/entity/npc/villager_7.png",
+    "agartha:textures/entity/npc/villager_8.png"
+  ],
+  "names": [
+    "Hana",
+    "Bertram",
+    "Oona",
+    "Piet",
+    "Mabel",
+    "Ruben",
+    "Elsa",
+    "Tobin",
+    "Ada",
+    "Gil",
+    "Nora",
+    "Matthis"
+  ],
+  "mourned_by": [
+    "keepers",
+    "wayfarers",
+    "seekers"
+  ],
+  "female_names": [
+    "Hana",
+    "Oona",
+    "Mabel",
+    "Elsa",
+    "Ada",
+    "Nora"
+  ]
+}

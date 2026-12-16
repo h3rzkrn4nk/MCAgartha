@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:keeper_sanctum",
+  "residents": [
+    {
+      "profile": "agartha:keeper",
+      "min": 3,
+      "max": 4
+    }
+  ]
+}

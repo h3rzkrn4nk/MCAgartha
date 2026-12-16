@@ -3,6 +3,8 @@ package dev.agartha.registry;
 import dev.agartha.Agartha;
 import dev.agartha.boss.DreamFireBlock;
 import java.util.function.Supplier;
+import dev.agartha.world.structure.AtlantisMuralBlock;
+import dev.agartha.world.structure.AtlantisStageLeverBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -48,6 +50,11 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> AGARTHA_STONE_BLUE_GREY = solid("agartha_stone_blue_grey", 1.5F);
     public static final DeferredBlock<Block> AGARTHA_COBBLE_GREY = solid("agartha_cobble_grey", 2.0F);
     public static final DeferredBlock<Block> AGARTHA_COBBLE_BLUE_GREY = solid("agartha_cobble_blue_grey", 2.0F);
+    public static final DeferredBlock<AtlantisMuralBlock> ATLANTIS_MURAL = BLOCKS.registerBlock(
+            "atlantis_mural", AtlantisMuralBlock::new,
+            properties -> properties.strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noLootTable());
+    public static final DeferredBlock<AtlantisStageLeverBlock> ATLANTIS_STAGE_LEVER = BLOCKS.registerBlock(
+            "atlantis_stage_lever", AtlantisStageLeverBlock::new, () -> Properties.ofFullCopy(Blocks.LEVER).noLootTable());
     public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
     /** Temple door seals: unbreakable until their puzzle is solved (see PuzzleDoors). */
     public static final DeferredBlock<dev.agartha.world.puzzle.SealBlock> VAEL_SEAL = BLOCKS.registerBlock(

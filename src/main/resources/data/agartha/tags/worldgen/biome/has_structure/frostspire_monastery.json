@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "agartha:jagged_peaks",
+    "agartha:inland_jagged_peaks"
+  ]
 }

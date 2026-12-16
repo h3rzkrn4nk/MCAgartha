@@ -1,0 +1,10 @@
+{
+  "structure": "agartha:vael_fields_intact",
+  "residents": [
+    {
+      "profile": "agartha:villager",
+      "min": 1,
+      "max": 2
+    }
+  ]
+}

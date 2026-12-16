@@ -8,18 +8,22 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 logoFile = "assets/agartha/textures/icon/agartha.png"
-credits = "Castle in the Sky built by theio25; Jungle Temple built by BlockyNights."
+credits = "Castle in the Sky built by theio25; Jungle Temple built by BlockyNights; Frostspire Monastery built by HolyPlanet."
 description = '''Agartha: The Hollow Realm.
 
 Structure builds used with credit:
 - Castle in the Sky: built by theio25, Laputa: Castle in the Sky (planetminecraft.com/project/laputa-castle-in-the-sky-4457295), used with permission.
-- Jungle Temple: built by BlockyNights, Jungle Temple (planetminecraft.com/project/jungle-temple-3623375).'''
+- Jungle Temple: built by BlockyNights, Jungle Temple (planetminecraft.com/project/jungle-temple-3623375).
+- Frostspire Monastery: built by HolyPlanet (planetminecraft.com/member/holyplanet), Church of the Deposition of the Robe, used with permission.'''
 
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
 
 [[mixins]]
 config = "agartha.mixins.json"
+
+[[mixins]]
+config = "agartha.c2me-opencl.mixins.json"
 
 # Dependency ranges follow the 26.1 line, not an exact build.
 [[dependencies.${mod_id}]]

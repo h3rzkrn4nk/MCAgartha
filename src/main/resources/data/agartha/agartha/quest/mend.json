@@ -1,0 +1,58 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:vril_lantern",
+  "steps": [
+    {
+      "type": "defend",
+      "at": "agartha:heart_of_the_sun",
+      "hint": "agartha:heart_of_the_sun",
+      "waves": [
+        "agartha:hollowed*5",
+        "agartha:hollowed*4,agartha:hollowed_archer*3",
+        "agartha:hollowed_caster*3,agartha:hollowed_creeper*2"
+      ]
+    },
+    {
+      "type": "vigil",
+      "count": 300,
+      "at": "agartha:heart_of_the_sun"
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_three_proofs"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:a_lost_verse"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_sky_chart"
+    },
+    {
+      "type": "standing",
+      "faction": "keepers",
+      "min": "neutral"
+    },
+    {
+      "type": "corruption",
+      "min": 0.75,
+      "invert": true
+    },
+    {
+      "type": "ending",
+      "invert": true
+    }
+  ],
+  "rewards": {
+    "ending": "mend",
+    "insight": 5,
+    "standing": {
+      "keepers": 30,
+      "wayfarers": 10
+    }
+  }
+}

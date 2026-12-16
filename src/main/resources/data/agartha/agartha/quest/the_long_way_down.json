@@ -1,0 +1,35 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:spirit_skiff",
+  "steps": [
+    {
+      "type": "escort",
+      "target": "npc:agartha:wayfarer",
+      "at": "biome:agartha:dreaming_ocean",
+      "hint": "biome:agartha:dreaming_ocean"
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "trusted"
+    },
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/spirit_skiff"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:quicken"
+    ],
+    "flags": [
+      "family_saved"
+    ],
+    "standing": {
+      "wayfarers": 15
+    }
+  }
+}

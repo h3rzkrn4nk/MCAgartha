@@ -1,0 +1,29 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:glyph_scroll",
+  "steps": [
+    {
+      "type": "event",
+      "target": "deer_led",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:steed"
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:deep_bread",
+        "count": 4
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:leather",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:coconut",
+        "count": 4
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:string",
+        "count": 12
+      },
+      "result": {
+        "id": "minecraft:lead",
+        "count": 2
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:bread",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:deepwheat_seeds",
+        "count": 6
+      }
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:rimeshard",
+        "count": 1
+      }
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 4
+      },
+      "result": {
+        "id": "minecraft:saddle",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    },
+    {
+      "cost": {
+        "id": "minecraft:iron_ingot",
+        "count": 6
+      },
+      "cost_b": {
+        "id": "minecraft:glass_bottle",
+        "count": 1
+      },
+      "result": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "agartha:mist_tea"
+          }
+        }
+      },
+      "max_uses": 3,
+      "standing": "trusted"
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 6
+      },
+      "cost_b": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:polar_compass",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "revered"
+    }
+  ]
+}

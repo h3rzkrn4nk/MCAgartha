@@ -418,9 +418,12 @@ final class WarrenSettlementValidation {
                 }
             }
         }
-        if (refuge != null && homes != null) {
+        // The passage beside the refuge; on the standalone Rest's square the quarters lie diagonally across.
+        var neighbour = restOnly ? modules.stream().filter(module -> module.module().equals("penitent_memorial"))
+                .findFirst().orElse(null) : homes;
+        if (refuge != null && neighbour != null) {
             BlockPos a = refuge.at(7, 1, 7);
-            BlockPos b = homes.at(7, 1, 7);
+            BlockPos b = neighbour.at(7, 1, 7);
             checkRestSpawns(level, new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2), problems);
         }
         result.addProperty("rooms", rooms.size());

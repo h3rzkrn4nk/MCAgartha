@@ -1,0 +1,49 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "minecraft:paper",
+        "count": 8
+      },
+      "result": {
+        "id": "minecraft:book",
+        "count": 3
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:ink_sac",
+        "count": 6
+      },
+      "result": {
+        "id": "minecraft:experience_bottle",
+        "count": 3
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:book",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:glyph_fragment",
+        "count": 1
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "agartha:glyph_fragment",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:relic_tablet",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    }
+  ]
+}

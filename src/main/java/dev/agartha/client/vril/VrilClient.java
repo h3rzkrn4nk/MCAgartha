@@ -201,7 +201,8 @@ public final class VrilClient {
         }
         while (ACTION.consumeClick()) {
             if (minecraft.screen == null && !player.isSpectator()
-                    && !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff)) {
+                    && !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff)
+                    && !(player.getVehicle() instanceof dev.agartha.entity.SkyWhale)) {
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                         new dev.agartha.network.VrilActionPayload(
                                 dev.agartha.network.VrilActionPayload.BLOODLETTING, 0));
@@ -224,6 +225,9 @@ public final class VrilClient {
         DoubleJump.tick(minecraft, player);
         dev.agartha.entity.SpiritSkiff.clientDiveInput = !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff) ? 0
                 : ACTION.isDown() ? -1 : minecraft.options.keyJump.isDown() ? 1 : 0;
+        dev.agartha.entity.SkyWhale.clientFlightInput = !(player.getVehicle() instanceof dev.agartha.entity.SkyWhale)
+                || minecraft.screen != null ? 0
+                : (minecraft.options.keyJump.isDown() ? 1 : 0) - (ACTION.isDown() ? 1 : 0);
         if (!AgarthaConfig.corruptionEffects() || !player.hasEffect(AgarthaMagic.CORRUPTION_TOUCHED)) {
             whisperIn = 400;
             return;

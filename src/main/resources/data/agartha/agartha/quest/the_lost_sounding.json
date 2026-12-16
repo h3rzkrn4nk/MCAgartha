@@ -1,0 +1,33 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:threshold_fragment",
+  "steps": [
+    {
+      "type": "boss",
+      "target": "agartha:hollowed",
+      "foe": "quest.agartha.foe.drowned_warden",
+      "health": 120,
+      "at": "#agartha:wrecks",
+      "hint": "#agartha:wrecks"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sunwarden"
+    },
+    {
+      "type": "quest",
+      "id": "agartha:the_last_sounding"
+    }
+  ],
+  "rewards": {
+    "attunement": 4,
+    "items": [
+      {
+        "id": "agartha:threshold_fragment",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -545,6 +545,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             fail(serverLevel, Component.translatable("message.agartha.ritual.no_answer"));
             return;
         }
+        // Quests ask for particular rites, by ritual id ("ritual_feeding").
+        if (id != null) dev.agartha.quest.QuestEvents.fire(player, "ritual_" + id.getPath());
         if (r.result() != Ritual.Result.KINDLE_WAYSHRINE && r.attunement() > 0) Spells.attune(player, r.attunement());
         if (r.extra().corruption() != 0F) data.addCorruption(r.extra().corruption());
         r.extra().standing().forEach((faction, delta) -> Standing.change(player, faction, delta));
@@ -649,8 +651,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
 
     private static void kindlingBurst(ServerLevel level, BlockPos shrine) {
         double x = shrine.getX() + 0.5, y = shrine.getY() + 1.0, z = shrine.getZ() + 0.5;
-        // Pillar: light shafts and end rods climbing well above the shrine.
-        level.sendParticles(AgarthaParticles.LIGHT_SHAFT.get(), true, true, x, y + 3.0, z, 160, 0.35, 3.0, 0.35, 0.02);
+        // Pillar: end rods climbing above the shrine.
         level.sendParticles(ParticleTypes.END_ROD, true, true, x, y + 0.5, z, 80, 0.15, 0.4, 0.15, 0.25);
         // Rings of runes expanding outward over the ritual circle and beyond.
         for (int ring = 1; ring <= 5; ring++) {

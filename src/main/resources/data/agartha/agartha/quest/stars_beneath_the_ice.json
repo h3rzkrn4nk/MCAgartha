@@ -1,0 +1,17 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:maw_standing_stone",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:maw_standing_stone",
+      "count": 1
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:under_the_white_crown"
+    }
+  ]
+}

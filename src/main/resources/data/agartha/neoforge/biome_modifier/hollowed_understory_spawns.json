@@ -6,7 +6,25 @@
       "type": "agartha:hollowed",
       "minCount": 1,
       "maxCount": 1,
-      "weight": 12
+      "weight": 7
+    },
+    {
+      "type": "agartha:hollowed_archer",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    },
+    {
+      "type": "agartha:hollowed_caster",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    },
+    {
+      "type": "agartha:hollowed_creeper",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 1
     }
   ]
 }

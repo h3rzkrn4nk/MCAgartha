@@ -1,0 +1,23 @@
+{
+  "structure": "agartha:hollowed_warren",
+  "residents": [
+    {
+      "profile": "agartha:penitent",
+      "min": 1,
+      "max": 1,
+      "hub": true
+    },
+    {
+      "profile": "agartha:hollowed",
+      "min": 2,
+      "max": 3
+    }
+  ],
+  "modules": [
+    "penitents_rest",
+    "refuge_passage",
+    "refuge",
+    "penitent_homes",
+    "penitent_memorial"
+  ]
+}

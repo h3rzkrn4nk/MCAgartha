@@ -1,0 +1,91 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:deep_bread",
+        "count": 6
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:leather",
+        "count": 4
+      },
+      "result": {
+        "id": "agartha:coconut",
+        "count": 4
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:rimeshard",
+        "count": 1
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 3
+      },
+      "result": {
+        "id": "minecraft:saddle",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 3
+      },
+      "result": {
+        "id": "minecraft:lead",
+        "count": 4
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 5
+      },
+      "cost_b": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "result": {
+        "id": "agartha:polar_compass",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 8
+      },
+      "cost_b": {
+        "id": "minecraft:gold_ingot",
+        "count": 8
+      },
+      "result": {
+        "id": "minecraft:diamond_horse_armor",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "revered"
+    }
+  ]
+}

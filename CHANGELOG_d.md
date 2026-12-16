@@ -14,6 +14,60 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [2.2.0.0-beta-s] - 2026-12-16
+
+Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.2.0.0-beta-s.md)
+
+### Added
+
+- The **Frostspire Monastery** now generates near the summits of Jagged Peaks and Inland Jagged Peaks, and **Meditations on the Peak** can be earned. Built by [HolyPlanet](https://www.planetminecraft.com/member/holyplanet/) ([Church of the Deposition of the Robe](https://www.planetminecraft.com/project/church-of-the-deposition-of-the-robe/)), used with permission. Look in chunks you have not explored yet.
+- **Drowned Hollowed**: they swim, walk the sea floor and drag swimmers toward them with a current. Some carry tridents. They are a rare sight in dark water in Agartha's oceans, and Atlantis's spawners call them.
+- Fixed wrecked ships on dry shores floating in the air. Ones already generated stay where they are.
+- The standalone Penitent's Rest is now a square: the ladder room, refuge, memorial and quarters joined in a loop. Ones already generated are unchanged.
+- Quests: 81 of them are written, covering the campaign through its three endings, all four factions, side quests and daily errands. **They are switched off for now**. Until they return, the Carpet for the Gale, the Whale Harness and the Threshold Fragment have temporary crafting recipes.
+- **Sky whales** spawn and circle about 80 blocks above the terrain with a shoal of golden lantern fish. Step into a whale's shadow and it briefly descends to that spot, at most once every two minutes per whale. Held lures only draw whales that are within 48 blocks horizontally. Feed a whale three times or harness it and up to four can ride, climbing with jump and descending with the Agartha action key. No whale shows itself until you have stepped into four of the rare night shadows. A golden whistle then calls your whale to you.
+- Shadow fish glide over walls and ground at night.
+- Aether Silk, the Threshold Fragment, the Whale Harness and the Carpet for the Gale.
+- Hollowed kinds: the Hollowed now come in six looks, some still carrying swords, axes or armor. Among them are Hollowed Archers with bows, Hollowed Casters that throw Shadow bolts and Hollowed Creepers that burst next to you (breaking blocks where mob griefing is on). All of them leave corruption when they hurt you. In the Hollow biomes and the Understory they spawn together about as often as the Hollowed did before, and all the kinds now also wander the rest of Agartha.
+- People: Keepers, Wayfarers, Seekers, the Hollowed, settlement villagers and polar explorers now live at camps, faction hubs and intact settlements, including ones already in your world. Each has a random name, skin and height, and 42 new skins.
+- Named voices: Tolo at Waymeet, Brann and the Archivist at the High Archive, the Penitent in the Hollowed Warren, and a wandering mystic at some Wayfarer camps. Like Elder Ilsa, the named voices keep a home at their hub and are always there.
+- Harm: everyone but the named voices can be hurt and killed. Hurting one of a faction's people costs 5 standing with them and killing one costs 25. The dead don't return. Killing a settlement villager also costs 25 standing with the Keepers, Wayfarers and Seekers.
+- Waymeet has a Wayfarer in each of its eight market stalls.
+- Barter: what each person has on offer, and the price, is rolled fresh every day. Faction goods depend on your standing. Distrusted and Hostile players are refused, Trusted players see more, and the Revered pay a quarter less. The first trade of the day with a Wayfarer gives +2 Wayfarer standing.
+
+### Changed
+
+- Removed the golden light shaft particles from Verdant Canopy and from the meditation and Kindling bursts.
+- A Keeper who sees a Hollow cast now counts as a witness.
+- An NPC who points the way lowers their arm after ten seconds.
+- Vanilla animals and other neutral or friendly creatures in Agartha are 1.4 to 1.6 times their usual size. Villagers and wandering traders are unchanged.
+- Lighter skin on the older Brann, Seeker, Tolo and wandering mystic textures.
+
+### Fixed
+
+- Agartha's Maws are no longer dark: sea lanterns are set into their walls. Maws already generated get them when you next enter them.
+- Fixed Twisted and Gape Maws being sealed by rock around the return platform, which you had to dig through to cross.
+- Atlantis's spawners work: the vanilla Drowned they called were refused in Agartha. In cities already generated they stay as they were.
+- Newly generated Hollow Shrine ruins are no longer filled in with dirt. Ones already in your world stay as they are.
+
+### Atlantis
+
+- The mosaics in the 14 small temples and the two forum galleries are now detailed pictures, and no picture repeats. Athena, Poseidon, Artemis, Apollo, Hermes and Juno (who replaces Hera) appear in varied poses, the paired walls show the contest for Athens, the twins' hunt and Juno sending Hermes out, and one long gallery wall shows Perseus rescuing Andromeda. They are made of a new block, Atlantean Mosaic, which keeps the wall's own stone on its other faces.
+- The theatre has a painted backdrop and a lever on the east side of the stage wall, just above the centre doorway. It cycles through Odysseus and the Sirens, Theseus and the Minotaur, Aeneas fleeing Troy and Poseidon's chariot, and the chosen scene stays after a reload. The upper columns in front of it are gone.
+- Both appear in newly generated cities. Atlantis chunks you already explored keep their old walls.
+
+### Experimental OpenCL terrain
+
+- Agartha can generate its terrain on the GPU through C2ME's OpenCL add-on `0.4.0-alpha.0.103`. It is off unless you add `-Dagartha.terrain.opencl=true` to the JVM arguments, and worldgen is unchanged without it. See the [README](README.md#experimental-opencl-terrain-generation).
+
+### Known issue
+
+- With C2ME installed, with or without OpenCL, under 1% of Agartha's blocks generate differently than without it. Adding or removing C2ME on an existing world can leave small seams.
+
+### Credits
+
+- Frostspire Monastery: [HolyPlanet](https://www.planetminecraft.com/member/holyplanet/), used with permission.
+
 ## [2.1.0.0-beta-s] - 2026-12-16
 
 Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.1.0.0-beta-s.md)
@@ -53,7 +107,7 @@ Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%2
 - The **Heart of the Sun** is much rarer: one try per 1,536 × 1,536 blocks instead of per 512 × 512. Seed 24680 went from 74 sites in a 32,768-block square to 9, seed 12345 from 14 to 1.
 - Vael settlement lanes are worn earth with scattered stones instead of striped paving. The farmstead, village and mill paths now connect their doors, yards and fields.
 - Grounded sites sit at the median height of the ground under them instead of the lowest, and the ground around them slopes away gently. Settlements, the outpost, the faction hubs and ruined portals now blend into the terrain, so they no longer sit in pits behind dirt stairs.
-- The **Frostspire Monastery** is not in this build yet: it waits for the builder's permission.
+- The **Frostspire Monastery** is built but does not generate yet: it waits for the builder's permission.
 - With a shader pack, biome fog is no longer a black wall: the hazy biomes no longer use the pack's Darkness fog, which packs draw black. Their own fog colour and distance still reach the pack, and every biome's fog sits 1.6 times farther out under a pack (Mistwood 2 times).
 - The standalone **Penitent's Rest** is now just a ladder down from the surface into the refuge, with the quarters and memorial beside it on the same level: no entrance floors or stairs.
 - **Jungle Temples** are about half as common (grid 26 / 9, was 18 / 6).

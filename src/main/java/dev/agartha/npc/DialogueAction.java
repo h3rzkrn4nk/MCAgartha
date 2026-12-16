@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Something a dialogue node or choice does on the server.
  *
  * <ul>
+ *   <li>{@code trade}: opens the speaker's barter screen</li>
  *   <li>{@code quest_event}: reports {@code "event"} (and {@code "value"}, default 1) to the
  *       {@code agartha:quest} advancement trigger ({@link QuestEvents})</li>
  *   <li>{@code give_item}: gives {@code "item"} (an item id, or {@code id}, {@code count} and
@@ -41,7 +42,8 @@ public sealed interface DialogueAction {
             "give_item", GiveItem.CODEC,
             "point_to", PointTo.CODEC,
             "dream_unlock", DreamUnlock.CODEC,
-            "dream_status", DreamStatus.CODEC);
+            "dream_status", DreamStatus.CODEC,
+            "trade", Trade.CODEC);
 
     Codec<DialogueAction> CODEC = Codec.STRING
             .validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
@@ -72,6 +74,13 @@ public sealed interface DialogueAction {
         public void run(ServerPlayer player) {
             QuestEvents.fire(player, event, value);
         }
+    }
+
+    record Trade() implements DialogueAction {
+        static final MapCodec<Trade> CODEC = MapCodec.unit(new Trade());
+        @Override public String type() { return "trade"; }
+        @Override public void run(ServerPlayer player) { }
+        @Override public void run(ServerPlayer player, VaelNpc speaker) { speaker.openTrade(player); }
     }
 
     record DreamUnlock() implements DialogueAction {
@@ -127,15 +136,16 @@ public sealed interface DialogueAction {
         public void run(ServerPlayer player, VaelNpc speaker) {
             ServerLevel level = player.level();
             BlockPos found = nearest(level, player);
+            String pronoun = speaker != null && speaker.isFemale() ? ".she" : ".he";
             if (found == null) {
-                player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points.none"));
+                player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points.none" + pronoun));
                 return;
             }
             if (speaker != null) speaker.pointAt(found.getX() + 0.5, found.getZ() + 0.5);
             double dx = found.getX() + 0.5 - player.getX();
             double dz = found.getZ() + 0.5 - player.getZ();
             int distance = Math.max(10, (int) Math.round(Math.sqrt(dx * dx + dz * dz) / 10.0) * 10);
-            player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points",
+            player.sendSystemMessage(Component.translatable("message.agartha.dialogue.points" + pronoun,
                     Component.translatable("direction.agartha." + direction(dx, dz)), distance));
             if (mark) dev.agartha.vril.ShrineMarker.mark(player, found);
         }

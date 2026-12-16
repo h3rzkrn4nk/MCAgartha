@@ -1,0 +1,56 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:glyph_fragment",
+        "count": 1
+      }
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 4
+      },
+      "result": {
+        "id": "agartha:hollowbone_charm",
+        "count": 1
+      },
+      "max_uses": 1
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 2
+      },
+      "cost_b": {
+        "id": "minecraft:glass_bottle",
+        "count": 1
+      },
+      "result": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "agartha:vril_tonic"
+          }
+        }
+      }
+    },
+    {
+      "cost": {
+        "id": "agartha:hollowbone_shard",
+        "count": 8
+      },
+      "result": {
+        "id": "agartha:bone_focus",
+        "count": 1
+      },
+      "max_uses": 1,
+      "standing": "trusted"
+    }
+  ]
+}

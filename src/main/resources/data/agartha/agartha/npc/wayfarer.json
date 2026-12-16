@@ -1,0 +1,43 @@
+{
+  "name": {
+    "translate": "npc.agartha.wayfarer"
+  },
+  "title": {
+    "translate": "npc.agartha.wayfarer.title"
+  },
+  "texture": "agartha:textures/entity/npc/wayfarer_1.png",
+  "dialogue": "agartha:wayfarer",
+  "faction": "wayfarers",
+  "trades": "agartha:wayfarer",
+  "textures": [
+    "agartha:textures/entity/npc/wayfarer_1.png",
+    "agartha:textures/entity/npc/wayfarer_2.png",
+    "agartha:textures/entity/npc/wayfarer_3.png",
+    "agartha:textures/entity/npc/wayfarer_4.png",
+    "agartha:textures/entity/npc/wayfarer_5.png",
+    "agartha:textures/entity/npc/wayfarer_6.png",
+    "agartha:textures/entity/npc/wayfarer_7.png",
+    "agartha:textures/entity/npc/wayfarer_8.png"
+  ],
+  "names": [
+    "Bryn",
+    "Fenn",
+    "Rowan",
+    "Pia",
+    "Jasper",
+    "Marl",
+    "Teodor",
+    "Sorrel",
+    "Kit",
+    "Nessa",
+    "Gorse",
+    "Wim"
+  ],
+  "female_names": [
+    "Bryn",
+    "Pia",
+    "Sorrel",
+    "Kit",
+    "Nessa"
+  ]
+}

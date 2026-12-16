@@ -77,9 +77,10 @@ public final class HollowedWarrenStructure extends Structure {
     private static final Cell PENITENT_HOMES = new Cell(0, 2, 1), PENITENT_MEMORIAL = new Cell(0, 2, 2);
     private static final Cell ALTAR = new Cell(2, 1, -3), BURROW = new Cell(-3, 3, 0);
     /** The standalone Rest's cells: one level (its floor index only marks it as covered ground, like the
-     *  Warren's upper floors), the rooms in a row from the ladder room. */
+     *  Warren's upper floors), the ladder room and three rooms at the corners of a square. The memorial
+     *  is the far corner, so neither of its doors falls on its altar wall. */
     private static final Cell REST_MOUTH = new Cell(0, UPPER_FLOOR + 1, 0), REST_REFUGE = new Cell(0, UPPER_FLOOR + 1, 1),
-            REST_HOMES = new Cell(0, UPPER_FLOOR + 1, 2), REST_MEMORIAL = new Cell(0, UPPER_FLOOR + 1, 3);
+            REST_HOMES = new Cell(1, UPPER_FLOOR + 1, 0), REST_MEMORIAL = new Cell(1, UPPER_FLOOR + 1, 1);
     private static final Cell UPPER_GUARD = new Cell(-3, 3, -2), LOWER_GUARD = new Cell(3, 0, 1);
     /** Great halls are 21 blocks across rather than 15. */
     private static final int HALL_RADIUS = 10;
@@ -227,6 +228,8 @@ public final class HollowedWarrenStructure extends Structure {
             if (a.floor() != b.floor()) gaps[edge] = STEP;
             else if (a.equals(THRONE) || b.equals(THRONE)) gaps[edge] = Math.max(gaps[edge], 26);
         }
+        // The Rest's sides are all one length.
+        if (mouth.equals(REST_MOUTH)) zGaps[3] = xGaps[3];
         return new RoomGrid(entrance, rotation, roomOffsets(xGaps), roomOffsets(zGaps), mouth, mouthY);
     }
 
@@ -316,11 +319,11 @@ public final class HollowedWarrenStructure extends Structure {
         return links;
     }
 
-    /** The Rest alone: the ladder room, then the refuge, its quarters and the memorial in a row on the same
-     *  level, as the Warren lays them out. No entrance floors, stairs or dungeon. */
+    /** The Rest alone: the ladder room, refuge, memorial and quarters round a square on one level, joined
+     *  by four passages. No entrance floors, stairs or dungeon. */
     private static List<Link> planRest() {
         List<Link> links = new ArrayList<>();
-        route(links, REST_MOUTH, REST_REFUGE, REST_HOMES, REST_MEMORIAL);
+        route(links, REST_MOUTH, REST_REFUGE, REST_MEMORIAL, REST_HOMES, REST_MOUTH);
         return links;
     }
 

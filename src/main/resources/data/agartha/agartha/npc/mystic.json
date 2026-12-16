@@ -1,0 +1,12 @@
+{
+  "name": {
+    "translate": "npc.agartha.mystic"
+  },
+  "title": {
+    "translate": "npc.agartha.mystic.title"
+  },
+  "texture": "agartha:textures/entity/npc/wandering_mystic.png",
+  "dialogue": "agartha:mystic",
+  "trades": "agartha:mystic",
+  "female": true
+}

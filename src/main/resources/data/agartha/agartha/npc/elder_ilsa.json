@@ -6,5 +6,8 @@
     "translate": "npc.agartha.elder_ilsa.title"
   },
   "texture": "agartha:textures/entity/npc/elder_ilsa.png",
-  "dialogue": "agartha:elder_ilsa"
+  "dialogue": "agartha:elder_ilsa",
+  "faction": "keepers",
+  "essential": true,
+  "female": true
 }

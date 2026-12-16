@@ -1,0 +1,33 @@
+{
+  "chain": "wayfarers",
+  "icon": "agartha:waystone",
+  "steps": [
+    {
+      "type": "use",
+      "target": "agartha:waystone,agartha:fallen_waystone",
+      "count": 3
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "standing",
+      "faction": "wayfarers",
+      "min": "trusted"
+    }
+  ],
+  "rewards": {
+    "glyphs": [
+      "agartha:hover"
+    ],
+    "standing": {
+      "wayfarers": 10
+    }
+  }
+}

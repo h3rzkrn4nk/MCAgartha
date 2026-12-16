@@ -8,6 +8,8 @@ import dev.agartha.vril.VrilCrystalBlock;
 import dev.agartha.world.puzzle.PuzzleDoors;
 import dev.agartha.world.puzzle.SealBlock;
 import dev.agartha.world.structure.AtlantisCity;
+import dev.agartha.world.structure.AtlantisMuralBlock;
+import dev.agartha.world.structure.AtlantisStageLeverBlock;
 import dev.agartha.world.structure.AtlantisLayout;
 import dev.agartha.world.structure.TiledSiteStructure;
 import java.util.List;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.SpawnerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -244,6 +247,7 @@ final class AtlantisValidation {
         apron.add("floating_at", floatingAt);
         if (floating > 0) problems.add(floating + " reef blocks hang 4+ blocks over water on the apron");
         out.add("apron", apron);
+        validateTheatre(level, corner, out, problems);
         // Inside the city: Mining Fatigue II, and one breath in three given back under water.
         {
             FakePlayer diver = FakePlayerFactory.getMinecraft(level);
@@ -409,6 +413,29 @@ final class AtlantisValidation {
     /** Whether the dome door is still sealed. */
     private static boolean door(ServerLevel level, BlockPos corner) {
         return AtlantisLayout.DOME_DOOR.stream().allMatch(p -> level.getBlockState(corner.offset(p)).getBlock() instanceof SealBlock);
+    }
+
+    private static void validateTheatre(ServerLevel level, BlockPos corner, JsonObject out, JsonArray problems) {
+        BlockPos lever = corner.offset(AtlantisStageLeverBlock.LEVER);
+        BlockPos backdrop = corner.offset(148, 45, 224);
+        var eye = Vec3.atCenterOf(lever);
+        var hit = new BlockHitResult(eye, net.minecraft.core.Direction.EAST, lever, false);
+        var player = FakePlayerFactory.getMinecraft(level);
+        var initial = level.getBlockState(backdrop);
+        int scenes = 0;
+        var seen = new java.util.HashSet<BlockState>();
+        for (int click = 0; click < 4; click++) {
+            BlockState state = level.getBlockState(lever);
+            if (!(state.getBlock() instanceof AtlantisStageLeverBlock) || !state.getFluidState().isSource()) break;
+            if (!state.useWithoutItem(level, player, hit).consumesAction()) break;
+            BlockState next = level.getBlockState(backdrop);
+            if (!next.hasProperty(AtlantisMuralBlock.PART) || !seen.add(next)) break;
+            scenes++;
+        }
+        out.addProperty("theatre_scenes", scenes);
+        if (scenes != 4 || !initial.equals(level.getBlockState(backdrop))) {
+            problems.add("the theatre lever did not cycle all four backdrops underwater");
+        }
     }
 
     private static void offer(ServerLevel level, FakePlayer player, BlockPos bowl, Item gift) {
