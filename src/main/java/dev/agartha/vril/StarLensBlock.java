@@ -2,6 +2,7 @@ package dev.agartha.vril;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -11,32 +12,49 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * A Star Lens (Shrines.md): a Moonglass disc in a copper armillary, turned toward the Black Sun.
- * Woken by the Alignment, which needs open sky and the lens turned the one right way of four
- * ({@link #rightFacing}, fixed by its position). Crouch-using a dormant lens with an empty main hand
- * turns it a quarter; it glints when it is right. Aligned, it throws a beam up, holds a Vril field
+ * Woken by the Alignment, which needs open sky and the lens turned toward a randomly chosen target
+ * ({@link #rightFacing}), rerolled for each kindling. Crouch-using a lens with an empty main hand
+ * cycles four horizon directions and zenith; it glints when it is right. Aligned, it throws a beam up, holds a Vril field
  * like a Wayshrine, and its rest is Study, which maps the shrines and structures around it.
  */
 public final class StarLensBlock extends WayshrineBlock {
-    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = EnumProperty.create("facing", Direction.class, direction -> direction != Direction.DOWN);
+
+    /** Zero means not rolled yet; 1..5 encode north, east, south, west and up. */
+    public static final IntegerProperty TARGET = IntegerProperty.create("target", 0, 5);
+    private static final Direction[] TARGETS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP};
 
     public StarLensBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(TARGET, 0));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return rotate(state, mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING);
+        builder.add(FACING, TARGET);
     }
 
     @Override
@@ -44,29 +62,84 @@ public final class StarLensBlock extends WayshrineBlock {
         return ShrineType.STAR_LENS;
     }
 
-    /** The way the lens at {@code pos} must face for the Alignment: one of four, fixed by its column. */
-    public static Direction rightFacing(BlockPos pos) {
-        long h = net.minecraft.util.Mth.getSeed(pos.getX(), 0, pos.getZ());
-        return Direction.from2DDataValue((int) Math.floorMod(h ^ (h >>> 17), 4));
+    /** Mount telescopes on nearby ritual crystals and update only those linked to this altar. */
+    private static void syncTelescope(Level level, BlockPos pos, Direction facing) {
+        // Migrate the original floating north mount when an existing shrine is turned.
+        if (level.getBlockState(pos.north()).getBlock() instanceof StarTelescopeBlock
+                && !(level.getBlockState(pos.north().below()).getBlock() instanceof VrilCrystalBlock)) {
+            level.removeBlock(pos.north(), false);
+        }
+        for (BlockPos crystal : BlockPos.betweenClosed(pos.offset(-3, -2, -3), pos.offset(3, 2, 3))) {
+            if (!(level.getBlockState(crystal).getBlock() instanceof VrilCrystalBlock)) continue;
+            BlockPos mount = crystal.above();
+            if (!pos.equals(StarTelescopeBlock.findAltar(level, mount))) continue;
+            BlockState current = level.getBlockState(mount);
+            if (current.getBlock() instanceof StarTelescopeBlock || current.canBeReplaced()) {
+                level.setBlock(mount, AgarthaMagic.STAR_TELESCOPE.get().defaultBlockState()
+                        .setValue(StarTelescopeBlock.FACING, facing), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /** Clockwise around the horizon, then zenith, then back to north. */
+    public static Direction nextFacing(Direction facing) {
+        return switch (facing) {
+            case NORTH -> Direction.EAST;
+            case EAST -> Direction.SOUTH;
+            case SOUTH -> Direction.WEST;
+            case WEST -> Direction.UP;
+            default -> Direction.NORTH;
+        };
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide()) syncTelescope(level, pos, state.getValue(FACING));
+    }
+
+    /** Pick a target once per kindling cycle, keeping it stable while the player aligns it. */
+    public static BlockState ensureTarget(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof StarLensBlock && state.getValue(TARGET) == 0) {
+            state = rollTarget(state, level.getRandom());
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+        }
+        return state;
+    }
+
+    /** Each new cycle has a different randomly chosen direction, including zenith. */
+    public static BlockState rollTarget(BlockState state, RandomSource random) {
+        int previous = state.getValue(TARGET);
+        int next = 1 + random.nextInt(previous == 0 ? 5 : 4);
+        if (previous != 0 && next >= previous) next++;
+        return state.setValue(TARGET, next);
+    }
+
+    public static Direction rightFacing(BlockState state) {
+        return TARGETS[Math.max(1, state.getValue(TARGET)) - 1];
     }
 
     public static boolean aligned(BlockState state, BlockPos pos) {
-        return state.getBlock() instanceof StarLensBlock && state.getValue(FACING) == rightFacing(pos);
+        return state.getBlock() instanceof StarLensBlock && state.getValue(TARGET) != 0
+                && state.getValue(FACING) == rightFacing(state);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (!state.getValue(LIT) && player.isShiftKeyDown()) {
+        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.SUCCESS;
             }
+            state = ensureTarget(server, pos);
             if (level.getBlockEntity(pos.above()) instanceof OfferingBowlBlockEntity bowl && bowl.running()) {
                 serverPlayer.sendOverlayMessage(Component.translatable("shrine.agartha.star_lens.locked"));
                 return InteractionResult.SUCCESS_SERVER;
             }
-            BlockState turned = state.setValue(FACING, state.getValue(FACING).getClockWise());
+            BlockState turned = state.setValue(FACING, nextFacing(state.getValue(FACING)));
             server.setBlock(pos, turned, Block.UPDATE_ALL);
+            syncTelescope(server, pos, turned.getValue(FACING));
             server.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.7F, 1.4F);
             if (aligned(turned, pos)) {
                 server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
@@ -83,7 +156,7 @@ public final class StarLensBlock extends WayshrineBlock {
 
     /** The dialog's and the lens's hint: where the light falls short, or that it glints. */
     public static Component hint(BlockState state, BlockPos pos) {
-        Direction right = rightFacing(pos);
+        Direction right = rightFacing(state);
         if (state.getValue(FACING) == right) return Component.translatable("shrine.agartha.star_lens.glints");
         return Component.translatable("shrine.agartha.star_lens.short",
                 Component.translatable("shrine.agartha.direction." + right.getSerializedName()));

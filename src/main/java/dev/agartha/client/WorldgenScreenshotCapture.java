@@ -101,6 +101,7 @@ final class WorldgenScreenshotCapture {
     private void tick(ClientTickEvent.Post event) {
         if (finished) return;
         Minecraft client = Minecraft.getInstance();
+        if (!started && client.isGameLoadFinished()) ItemRenderCheck.skipOnboarding(client);
         if (!started && client.isGameLoadFinished() && client.screen instanceof TitleScreen) {
             started = true;
             client.options.hideGui = true;

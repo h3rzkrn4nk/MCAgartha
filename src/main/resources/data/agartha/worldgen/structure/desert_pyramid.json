@@ -1,0 +1,13 @@
+{
+  "type": "agartha:pyramid",
+  "biomes": "#agartha:has_structure/desert_pyramid",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "avoid": [
+    {
+      "set": "agartha:vael_large_settlements",
+      "chunks": 5
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:deepwheat_seeds"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.a_seed_fallen_to_earth.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.a_seed_fallen_to_earth.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "agartha:deepwheat"
+          }
+        ]
+      }
+    }
+  }
+}

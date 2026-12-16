@@ -1,0 +1,11 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/expedition_camp",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:expedition_camp",
+  "footprint": 15,
+  "max_slope": 4,
+  "grounded": true
+}

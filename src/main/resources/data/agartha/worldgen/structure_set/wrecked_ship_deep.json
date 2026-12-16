@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:wrecked_ship_deep",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 8,
+    "salt": 1173920585
+  }
+}

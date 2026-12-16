@@ -82,10 +82,22 @@
     "agartha:hollow_altar",
     "agartha:waystone",
     "agartha:star_lens",
+    "agartha:sun_temple_mirror",
+    "agartha:dawn_lens",
     "agartha:sated_altar",
     "agartha:fallen_waystone",
     "agartha:clouded_lens",
     "agartha:vril_lantern",
-    "agartha:hollowbone_lantern"
+    "agartha:hollowbone_lantern",
+    "agartha:polished_hollowed_stone",
+    "agartha:hollowed_stone_bricks",
+    "agartha:cracked_hollowed_stone_bricks",
+    "agartha:chiseled_hollowed_stone",
+    "agartha:polished_hollowed_stone_stairs",
+    "agartha:polished_hollowed_stone_slab",
+    "agartha:polished_hollowed_stone_wall",
+    "agartha:hollowed_stone_brick_stairs",
+    "agartha:hollowed_stone_brick_slab",
+    "agartha:hollowed_stone_brick_wall"
   ]
 }

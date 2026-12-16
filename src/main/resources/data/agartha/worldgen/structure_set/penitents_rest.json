@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:penitents_rest",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 10,
+    "salt": 1598501695,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "agartha:hollowed_warren",
+      "chunk_count": 8
+    }
+  }
+}

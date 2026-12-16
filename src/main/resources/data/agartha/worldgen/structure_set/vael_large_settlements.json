@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:vael_hamlet",
+      "weight": 4
+    },
+    {
+      "structure": "agartha:vael_village",
+      "weight": 2
+    },
+    {
+      "structure": "agartha:vael_dried_fields",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 1598501691
+  }
+}

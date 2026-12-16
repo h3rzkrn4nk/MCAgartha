@@ -53,7 +53,7 @@ public final class SeedValidator {
         Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")
     );
     private static final Set<String> SIGNATURE_PATHS = Set.of(
-        "water", "sugar_cane", "magma_block", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
+        "water", "bubble_column", "soul_sand", "sea_lantern", "sugar_cane", "magma_block", "lava", "snow", "snow_block", "ice", "packed_ice", "blue_ice", "grass_block",
         "amethyst_cluster", "amethyst_block",
         "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud",
         "obsidian", "crying_obsidian",
@@ -94,7 +94,17 @@ public final class SeedValidator {
         int searchVRes = intProp("agartha.validate.search_vres", 32);
         boolean stop = Boolean.parseBoolean(System.getProperty("agartha.validate.stop", "true"));
 
-        List<String> biomes = (spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
+        boolean warrenOnly = spec.equalsIgnoreCase("warren");
+        boolean millOnly = spec.equalsIgnoreCase("vael_mill_ruin") || spec.equalsIgnoreCase("vael_mill_intact");
+        boolean ruinsOnly = warrenOnly || millOnly || spec.equalsIgnoreCase("warren_settlements");
+        boolean factionPassages = spec.equalsIgnoreCase("faction_passages");
+        boolean offeringBowl = spec.equalsIgnoreCase("offering_bowl");
+        boolean sunSites = spec.equalsIgnoreCase("sun_sites");
+        boolean karst = spec.equalsIgnoreCase("karst");
+        boolean puzzles = spec.equalsIgnoreCase("puzzles");
+        boolean structureTerrain = spec.equalsIgnoreCase("structure_terrain");
+        boolean atlantis = spec.equalsIgnoreCase("atlantis");
+        List<String> biomes = (ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -114,7 +124,26 @@ public final class SeedValidator {
             biomesJson.add(path, validateBiome(level, path, radius, searchRadius, searchRes, searchVRes));
         }
         report.add("biomes", biomesJson);
-        if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
+        if (factionPassages) report.add("faction_passages", FactionPassageValidation.run(level, false));
+        else if (offeringBowl) report.add("offering_bowl", FactionPassageValidation.run(level, true));
+        else if (millOnly) {
+            String name = spec.toLowerCase(java.util.Locale.ROOT);
+            report.add(name, WarrenSettlementValidation.check(level, name));
+        }
+        else if (ruinsOnly) report.add("warren_settlements", WarrenSettlementValidation.run(level, !warrenOnly));
+        else if (sunSites) report.add("sun_sites", SunSiteValidation.run(level));
+        else if (atlantis) report.add("atlantis", AtlantisValidation.run(level));
+        else if (karst) report.add("karst", KarstValidation.run(level));
+        else if (puzzles) report.add("puzzles", PuzzleValidation.run(level));
+        else if (structureTerrain) report.add("structure_terrain", StructureValidation.terrain(level));
+        else if (spec.equalsIgnoreCase("streams")) report.add("streams", StreamValidation.run(level,
+                System.getProperty("agartha.validate.stream_at", "-3200,1700"), intProp("agartha.validate.radius", 6)));
+        else if (spec.equalsIgnoreCase("shipwreck_loot")) report.add("shipwreck_loot", ShipwreckLootValidation.run(server.overworld(),
+                intProp("agartha.validate.rolls", 2000), intProp("agartha.validate.map_rolls", 40)));
+        else if (spec.equalsIgnoreCase("blockhash")) report.add("blockhash", BlockHashValidation.run(level,
+                System.getProperty("agartha.validate.stream_at", "0,0"), intProp("agartha.validate.radius", 6)));
+        else if (spec.equalsIgnoreCase("paradise")) report.add("paradise", ParadiseValidation.run(level));
+        else if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
         else report.add("climate",ClimateValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
@@ -122,8 +151,13 @@ public final class SeedValidator {
         if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.surface_census")) report.add("surface_census", SurfaceCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
+        String terrainMap = System.getProperty("agartha.validate.terrain_map", "");
+        if (!terrainMap.isBlank()) {
+            Path mapDir = Path.of(System.getProperty("agartha.validate.out", "agartha-validation.json")).toAbsolutePath().getParent();
+            report.add("terrain_map", TerrainMap.run(level, terrainMap, mapDir));
+        }
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
-        if(!spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
+        if(!ruinsOnly && !puzzles && !factionPassages && !offeringBowl && !sunSites && !structureTerrain && !spec.equalsIgnoreCase("climate") && server.getWorldGenSettings().options().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
         report.addProperty("elapsed_ms", (System.nanoTime() - start) / 1_000_000L);
         report.add("feature_placements",FeatureEvidence.snapshot());
 
@@ -406,7 +440,7 @@ public final class SeedValidator {
             }
             out.add("cross_section_z",sectionsZ);
             // Walk each axis to the first ocean column and section across that shoreline at 1-block steps.
-            Set<String> oceans=Set.of("deep_ocean","warm_ocean","kelp_forest","ocean_shelf","coral_reef","icy_seas");
+            Set<String> oceans=Set.of("deep_ocean","warm_ocean","kelp_forest","ocean_shelf","coral_reef","icy_seas","dreaming_ocean");
             int[][] dirs={{1,0},{-1,0},{0,1},{0,-1}};int bestStep=Integer.MAX_VALUE;int[] bestDir=null;
             for(int[] dir:dirs)for(int step=8;step<=768;step+=8){
                 BlockPos q=new BlockPos(center.getX()+dir[0]*step,140,center.getZ()+dir[1]*step);

@@ -1,0 +1,10 @@
+{
+  "type": "agartha:cache_column",
+  "argument": {
+    "type": "minecraft:noise",
+    "noise": "agartha:cliff_detail",
+    "xz_scale": 0.04,
+    "y_scale": 0
+  },
+  "name": "cliff_wander"
+}

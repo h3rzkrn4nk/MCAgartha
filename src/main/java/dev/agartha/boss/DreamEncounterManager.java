@@ -63,6 +63,8 @@ public final class DreamEncounterManager {
         GuardianFight fight;
         /** A lesson dream ({@link DreamLessons}) rather than a trial or the Guardian. */
         final boolean lesson;
+        /** The night recorded before this sleep's roll, restored when the sleep is interrupted. */
+        long previousSleep=Long.MIN_VALUE;
         Session(String stage, boolean debug) { this.stage=stage; this.debug=debug; lesson=DreamLessons.isLesson(stage); }
     }
     private DreamEncounterManager() {}
@@ -242,6 +244,7 @@ public final class DreamEncounterManager {
                     ? DreamLessons.pick(p,settings.lessonConditions) : null;
             boolean trial=!alreadySlept && eligible(p);
             if(lesson==null && !trial) return;
+            long previousSleep=d.lastSleep;
             d.lastSleep=night;
             String stage=null;
             if(lesson!=null && (!settings.chance || !settings.lessonChance
@@ -256,6 +259,7 @@ public final class DreamEncounterManager {
             BlockPos bed=p.getSleepingPos().orElse(p.blockPosition());
             s.anchor=new net.minecraft.world.phys.Vec3(bed.getX()+.5,bed.getY(),bed.getZ()+.5);
             s.originDimension=p.level().dimension().identifier().toString();
+            s.previousSleep=previousSleep;
             SESSIONS.put(p.getUUID(),s);
         }
         s.ticks++;
@@ -264,7 +268,11 @@ public final class DreamEncounterManager {
                 case "sleeping" -> {
                     // Let vanilla complete its sleep/morning transition; an interrupted sleep is not an entry.
                     if(!p.isSleeping()) {
-                        if(p.getSleepTimer()<100) { SESSIONS.remove(p.getUUID()); break; }
+                        if(p.getSleepTimer()<100) {
+                            // Not an entry, and not the night's roll either: sleeping again tonight may dream.
+                            progress(p).lastSleep=s.previousSleep;
+                            SESSIONS.remove(p.getUUID()); break;
+                        }
                         offer(p,s);
                     }
                 }
@@ -279,6 +287,7 @@ public final class DreamEncounterManager {
                     if(s.trials!=null) { s.trials.intro(p.level(),s.ticks,p); s.trials.present(p); }
                     if(s.ticks>=DreamArena.introTicks(s.stage)) {
                         s.state="running"; s.ticks=0;
+                        if(s.lesson) resendArenaLight(p,s);
                         if(s.stage.equals("guardian")) {
                             s.fight=new GuardianFight(p,DreamArena.origin(s.slot),s.phase);
                             if(!s.fight.start(p.level())) { finish(p,false,"Guardian loading failed.",true); break; }
@@ -288,6 +297,7 @@ public final class DreamEncounterManager {
                 }
                 case "running" -> {
                     if(!inDream(p)) { finish(p,false,"Dream interrupted by a dimension change.",true); break; }
+                    if(s.lesson && s.ticks==40) resendArenaLight(p,s);
                     freezeSurvival(p,freezeHunger(s.stage));
                     trialMovement(p,s);
                     if(p.getAbilities().flying || p.getAbilities().mayfly) {
@@ -729,6 +739,22 @@ public final class DreamEncounterManager {
         returnHome(p); claimCore(p);
         snapshot(p,NONE,"closed","","",0,false);
         p.sendSystemMessage(Component.literal("The interrupted dream released you safely. Completed trials were kept; no new penalty was charged."));
+    }
+    /**
+     * The arena's light, sent again to the dreamer. The client got the arena's chunks before the
+     * server finished lighting them, and vanilla sends light corrections only to players at the
+     * edge of their view, so the dark labyrinths kept full sky light on the client. Vanilla
+     * rendering never showed it (the lessons turn sky light off), but shader packs read it.
+     */
+    private static void resendArenaLight(ServerPlayer p,Session s) {
+        if(!(p.level() instanceof ServerLevel level) || s.slot<0) return;
+        int[] c=arenaChunks(DreamArena.origin(s.slot),s.stage);
+        var light=level.getChunkSource().getLightEngine();
+        for(int x=c[0];x<=c[2];x++) for(int z=c[1];z<=c[3];z++) {
+            if(level.getChunkSource().getChunkNow(x,z)==null) continue;
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(
+                    new net.minecraft.world.level.ChunkPos(x,z),light,null,null));
+        }
     }
     /** Inclusive chunk envelope; scenery, animation and cleanup share the same residency. */
     static int[] arenaChunks(BlockPos origin,String stage) {

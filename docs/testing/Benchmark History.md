@@ -7,7 +7,7 @@ This file records full headless world-generation benchmarks for Agartha releases
 - **Throughput** is chunks per second generated to full status, over a 33×33-chunk measured region (1089 chunks) after an identical warmup region. Every run uses a new JVM and a new world.
 - **Ratio** is the median Agartha throughput divided by the median vanilla Minecraft throughput, measured in the same suite on the same machine.
 - **Current gate:** a release passes when the ratio is at least 0.85 and every Agartha generation stage stays at or below 20 ms at the 95th percentile. The December 2 runs used a minimum ratio of 0.75.
-- **Suite:** the benchmarks use seeds 12345, 24680 and 37015. The results table lists the repetition count for each build.
+- **Suite:** the standard seeds are 12345, 24680 and 37015. Larger suites list their additional seeds below. The results table lists the repetition count for each build.
 - **Scope:** the results cover server-side world generation on the test machine only. They do not measure client FPS, rendering, memory over long play sessions, or performance on other hardware.
 
 ## Test machine
@@ -18,6 +18,10 @@ Linux, AMD Ryzen 5 7600X, Java 25.0.5.1 (Temurin), NeoForge 26.1.2.129, Minecraf
 
 | Version | Date | Runs per build | Vanilla chunks/s | Agartha chunks/s | Ratio | Agartha p95 chunk ms | Agartha heap peak | Gate | Changes since the previous benchmark |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 2.1.0.0-beta-s (Minecraft 26.1.2) | 2026-12-16 | 15 (3 seeds × 5) | 44.48 | 48.75 | 1.096 | 35.36 | 3.86 GB | Passed | Release build. Standard three seeds, so the ratio is not directly comparable with the five-seed development run. Per-seed ratios: 12345 1.000, 24680 1.109, 37015 1.096. Evidence: `run/validation/benchmark_20261216T005654Z_132518/summary.json`. |
+| 2.1.0.0-beta-s development (Minecraft 26.1.2) | 2026-12-15 | 25 (5 seeds × 5) | 43.94 | 49.52 | 1.127 | 36.02 | 3.87 GB | Passed | Terrain masks skip unused mountain and headland samples. Reused climate, cliff, river and highland calculations. [Seed results](#terrain-optimization-on-five-seeds) |
+| 2.1.0.0-beta-s before terrain optimization | 2026-12-15 | 6 (3 seeds × 2) | 43.71 | 47.10 | 1.078 | 37.76 | 3.87 GB | Passed | Quick baseline on the standard seeds with the working tree's unreleased changes. |
+| 2.0.8.1 plus unreleased changes (Minecraft 26.1.2) | 2026-12-14 | 15 (3 seeds × 5) | 45.23 | 43.43 | 0.960 | 38.42 | 3.86 GB | Passed | Sunken Sanctuary, Heart of the Sun, grounded Vael site placement and the Dreaming Deep tunnels from 2.0.8.0. A first run failed its preflight at 0.844: the tunnels raised the noise stage on seed 12345 from 14.4 s to 17.2 s. Tunnel sheet A now uses one octave, sheet B two, and the regional noise is skipped wherever sheet A rules a tunnel out (noise stage 15.2 s). Per-seed ratios: 12345 0.948, 24680 0.976, 37015 0.973. Evidence: `run/validation/benchmark_20261214T012925Z_69894/summary.json`. |
 | 2.0.7.5-beta-s (Minecraft 26.1.2) | 2026-12-11 | 9 (3 seeds × 3) | 44.90 | 42.08 | 0.937 | 38.78 | 3.85 GB | Passed | Rare wild Hollowed and the Agartha monster cap. Evidence: `run/validation/benchmark_20261211T141938Z_293881/summary.json`. |
 | 2.0.7.3-beta-s (Minecraft 26.1.2) | 2026-12-10 | 9 (3 seeds × 3) | 42.54 | 39.67 | 0.932 | 41.88 | 3.87 GB | Passed | Right-click HUD icon alignment and Wayfarer lesson spell bindings. Evidence: `run/validation/benchmark_20261210T132119Z_68099/summary.json`. |
 | Pre-release | 2026-12-02 | 9 (3 seeds × 3) | 44.73 | 43.09 | 0.963 | 40.4 | 3.45 GB | Passed | First full benchmark. Before it, Agartha generated at about 20.7 chunks/s (0.45× vanilla). Cave-noise work is now skipped where terrain height rules caves out, and the cave checks are fused into a single density function that samples terrain height once. Terrain output is bit-identical. |
@@ -306,3 +310,19 @@ The six-pass run `benchmark_20261209T112423Z_117160` measured the working tree o
 | `37015` | 45.91 | 45.08 | 1.018× |
 
 The pooled throughput ratio was **0.994** (the preflight sample measured 0.975). The highest Agartha stage p95 was noise at **13.33 ms** (median across runs 11.79 ms); features peaked at 9.28 ms. Median heap peak was 3.82 GB. The new magma and blue ice veins and sugar cane springs, and the Jungle Temple skirt, add no measurable cost against the 2.0.7.0 two-pass run (1.007).
+
+## Terrain optimization on five seeds
+
+On December 15, 2026 the full suite reached 112.72% of vanilla throughput against a target of 95–115% overall. All 54,450 measured chunks and 54,450 warmup chunks completed across both builds. The highest individual Agartha stage p95 was 12.53 ms.
+
+| Seed | Vanilla chunks/s | Agartha chunks/s | Agartha / vanilla | Median noise stage total before → after (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 12345 | 42.07 | 42.24 | 100.40% | 14.85 → 13.85 |
+| 24680 | 49.90 | 54.37 | 108.97% | 12.72 → 12.18 |
+| 37015 | 44.88 | 48.96 | 109.10% | 14.52 → 13.89 |
+| 13579 | 43.49 | 49.18 | 113.07% | — → 13.08 |
+| 86420 | 43.09 | 60.79 | 141.08% | — → 10.28 |
+
+The two additional seeds had no pre-optimization runs. Seed 86420 exceeded the target band. The change in aggregate ratio includes the effect of adding seeds. On the three shared seeds, median Agartha throughput rose from 47.10 to 48.96 chunks/s and vanilla rose from 43.71 to 45.55. The noise stage totals are cumulative profiler times per measured region.
+
+Raw summaries are under `run/validation/benchmark_20261215T173839Z_296369/summary.json` (baseline) and `run/validation/benchmark_20261215T175450Z_305852/summary.json` (validation).

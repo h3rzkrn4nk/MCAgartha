@@ -1,45 +1,39 @@
 {
-  "type": "minecraft:cache_once",
-  "argument": {
+  "type": "minecraft:mul",
+  "argument1": {
+    "type": "agartha:smooth_band",
+    "input": "minecraft:y",
+    "a_lo": 92,
+    "a_scale": 0.07142857142857142,
+    "b_lo": 178,
+    "b_scale": 0.07142857142857142
+  },
+  "argument2": {
     "type": "minecraft:add",
     "argument1": {
       "type": "minecraft:mul",
       "argument1": {
         "type": "minecraft:add",
-        "argument1": 5,
+        "argument1": 4,
         "argument2": {
           "type": "minecraft:mul",
           "argument1": 3,
-          "argument2": {
-            "type": "minecraft:noise",
-            "noise": "agartha:cliff_detail",
-            "xz_scale": 0.04,
-            "y_scale": 0
-          }
+          "argument2": "agartha:cliff_wander"
         }
       },
       "argument2": {
-        "type": "agartha:smooth_band",
-        "input": {
-          "type": "minecraft:add",
-          "argument1": "minecraft:y",
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
           "argument2": {
-            "type": "minecraft:mul",
-            "argument1": -1,
-            "argument2": {
-              "type": "minecraft:mul",
-              "argument1": 9,
-              "argument2": {
-                "type": "minecraft:noise",
-                "noise": "agartha:rugged_hills",
-                "xz_scale": 0.6,
-                "y_scale": 0
-              }
-            }
+            "type": "agartha:smooth_band",
+            "input": "minecraft:y",
+            "a_lo": 99,
+            "a_scale": 0.02631578947368421
           }
-        },
-        "a_lo": 126,
-        "a_scale": 0.08333333333333333
+        }
       }
     },
     "argument2": {
@@ -48,68 +42,40 @@
         "type": "minecraft:mul",
         "argument1": {
           "type": "minecraft:add",
-          "argument1": -4,
+          "argument1": 10,
           "argument2": {
             "type": "minecraft:mul",
-            "argument1": -1,
-            "argument2": {
-              "type": "minecraft:mul",
-              "argument1": 2.5,
-              "argument2": {
-                "type": "minecraft:noise",
-                "noise": "agartha:rugged_hills",
-                "xz_scale": 0.6,
-                "y_scale": 0
-              }
-            }
+            "argument1": 4,
+            "argument2": "agartha:cliff_depth_variation"
           }
         },
         "argument2": {
-          "type": "agartha:smooth_band",
-          "input": {
-            "type": "minecraft:add",
-            "argument1": "minecraft:y",
-            "argument2": {
-              "type": "minecraft:mul",
-              "argument1": -1,
-              "argument2": {
-                "type": "minecraft:mul",
-                "argument1": 7,
-                "argument2": {
-                  "type": "minecraft:noise",
-                  "noise": "agartha:cliff_detail",
-                  "xz_scale": 0.04,
-                  "y_scale": 0
-                }
-              }
-            }
-          },
-          "a_lo": 105,
-          "a_scale": 0.3333333333333333,
-          "b_lo": 121,
-          "b_scale": 0.3333333333333333
+          "type": "minecraft:noise",
+          "noise": "agartha:cliff_detail",
+          "xz_scale": 0.35,
+          "y_scale": 1.1
         }
       },
       "argument2": {
         "type": "minecraft:add",
         "argument1": {
           "type": "minecraft:mul",
-          "argument1": 2,
+          "argument1": 5,
           "argument2": {
             "type": "minecraft:noise",
-            "noise": "agartha:cliff_detail",
-            "xz_scale": 0.5,
-            "y_scale": 0.9
+            "noise": "agartha:rugged_hills",
+            "xz_scale": 0.8,
+            "y_scale": 1.8
           }
         },
         "argument2": {
           "type": "minecraft:mul",
-          "argument1": 1.5,
+          "argument1": 2.5,
           "argument2": {
             "type": "minecraft:noise",
             "noise": "agartha:cliff_detail",
-            "xz_scale": 0.2,
-            "y_scale": 3.0
+            "xz_scale": 1.5,
+            "y_scale": 2.6
           }
         }
       }

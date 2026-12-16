@@ -33,7 +33,7 @@ public final class DreamTrials implements AutoCloseable {
     public static final float WATER_DOWN_PITCH = 48;
     public static final int WATER_EXPOSURE_LIMIT = 90;
     /**
-     * Per-tick lateral push at the start; with the 0.85 drag it drifts at most ~0.07 blocks/tick, well
+     * Per-tick push at the start on the strongest axis; with the 0.85 drag it drifts at most ~0.07 blocks/tick, well
      * below swim speed. It grows with distance to {@link #WATER_CURRENT_END} where the calm release begins:
      * a drift of ~0.33 blocks/tick (capped at 0.32), slightly faster than swimming (~0.30).
      */
@@ -673,14 +673,16 @@ public final class DreamTrials implements AutoCloseable {
         Input input=p.getLastClientInput();
         exposure=nextExposure(exposure,p.getXRot());
         if(waterPhase==0 && z>=WATER_DESCENT_Z) waterPhase=1;
-        double lateral=z>=WATER_RELEASE_Z || waterPhase>=3 ? 0 : waterCurrent(ticks,patternSeed)*waterCurrentScale(z);
+        Vec3 current=z>=WATER_RELEASE_Z || waterPhase>=3 ? Vec3.ZERO : waterCurrent(ticks,patternSeed).scale(waterCurrentScale(z));
+        // The first pull downward is the trial's own; the current adds no rise or sink to it.
+        if(waterPhase==1) current=new Vec3(current.x,0,current.z);
         if(waterPhase==1) {
             descentTicks++;
             // No hidden depth requirement: the shallow routes must reach an open portal too.
             if(descentTicks>=80) waterPhase=2;
         } else if(waterPhase==2 && z>=WATER_RELEASE_Z && y<=-2) waterPhase=3;
         double drift=waterPhase==1 ? -WATER_DESCENT_PULL : waterVerticalHold(y)*.3;
-        p.setDeltaMovement(waterSwimVelocity(p.getDeltaMovement(),input,p.getYRot(),p.getXRot(),lateral,drift));
+        p.setDeltaMovement(waterSwimVelocity(p.getDeltaMovement(),input,p.getYRot(),p.getXRot(),current,drift));
         p.hurtMarked=true;
         // The aperture always swirls when you are near, and brightens once it will take you.
         if(ticks%4==0 && z>WATER_GOAL_Z-48) {
@@ -710,7 +712,9 @@ public final class DreamTrials implements AutoCloseable {
                                     origin.getY()+pocket[1]+.5+side*(pocket[3]+.1),origin.getZ()+pocket[2]+.5,4,.04,.04,.04,.01);
                     }
                 }
-                p.level().sendParticles(ParticleTypes.BUBBLE,p.getX()+Math.signum(lateral)*2,p.getY(),p.getZ(),8,1,1,2,.04);
+                // Bubbles drift ahead of the player in the current's direction.
+                Vec3 flow=current.lengthSqr()>1e-8 ? current.normalize().scale(2) : Vec3.ZERO;
+                p.level().sendParticles(ParticleTypes.BUBBLE,p.getX()+flow.x,p.getY()+flow.y,p.getZ()+flow.z,8,1,1,1,.04);
             }
         }
         return "";
@@ -817,21 +821,50 @@ public final class DreamTrials implements AutoCloseable {
         double t=Math.clamp(z/WATER_RELEASE_Z,0,1);
         return 1+t*(WATER_CURRENT_END/WATER_CURRENT_MAX-1);
     }
-    static double waterCurrent(int ticks) { return waterCurrent(ticks,0); }
-    static double waterCurrent(int ticks,int seed) {
-        int step=Math.floorDiv(ticks,18);
-        double progress=Math.floorMod(ticks,18)/18.0;
+    static Vec3 waterCurrent(int ticks) { return waterCurrent(ticks,0); }
+    /**
+     * The current at {@code ticks}, before {@link #waterCurrentScale}: on two of the three axes at
+     * once, one clearly faster than the other. Which two, which is faster and which way they flow
+     * change every {@link #WATER_CURRENT_SEGMENT_STEPS} steps; strengths change every step, and
+     * each step blends smoothly into the next.
+     */
+    static Vec3 waterCurrent(int ticks,int seed) {
+        int step=Math.floorDiv(ticks,WATER_CURRENT_STEP_TICKS);
+        double progress=Math.floorMod(ticks,WATER_CURRENT_STEP_TICKS)/(double)WATER_CURRENT_STEP_TICKS;
         progress=progress*progress*(3-2*progress);
-        double from=waterCurrentTarget(step,seed),to=waterCurrentTarget(step+1,seed);
-        return from+(to-from)*progress;
+        Vec3 from=waterCurrentTarget(step,seed),to=waterCurrentTarget(step+1,seed);
+        return from.add(to.subtract(from).scale(progress));
     }
-    private static double waterCurrentTarget(int step,int seed) {
-        long value=(long)seed+step*0x9E3779B97F4A7C15L;
+    static final int WATER_CURRENT_STEP_TICKS=18, WATER_CURRENT_SEGMENT_STEPS=4;
+    /**
+     * How strong each axis can run, as a share of {@link #WATER_CURRENT_MAX}: sideways fully, along
+     * the course (forward or back) at 60%, so swimming always makes headway, and up or down at 35%,
+     * so it cannot carry a diver to the surface faster than they can swim down.
+     */
+    static final double[] WATER_CURRENT_AXIS={1,.35,.6};
+    /** The faster axis runs at 60-100% of its reach, the slower at 15-40%. */
+    static final double WATER_CURRENT_FAST_MIN=.6, WATER_CURRENT_SLOW_MAX=.4, WATER_CURRENT_SLOW_MIN=.15;
+    static Vec3 waterCurrentTarget(int step,int seed) {
+        long segment=mix((long)seed*31+Math.floorDiv(step,WATER_CURRENT_SEGMENT_STEPS));
+        long strength=mix(((long)seed<<20)^step*0x632BE59BD9B4E019L);
+        int still=(int)Math.floorMod(segment,3);
+        int a=(still+1)%3,b=(still+2)%3;
+        // The faster axis is the one with the greater reach, so the two speeds always differ.
+        int fast=WATER_CURRENT_AXIS[a]>=WATER_CURRENT_AXIS[b] ? a : b, slow=fast==a ? b : a;
+        double fastShare=WATER_CURRENT_FAST_MIN+unit(strength)*(1-WATER_CURRENT_FAST_MIN);
+        double slowShare=WATER_CURRENT_SLOW_MIN+unit(strength>>>21)*(WATER_CURRENT_SLOW_MAX-WATER_CURRENT_SLOW_MIN);
+        double[] c=new double[3];
+        c[fast]=((segment>>>8&1)==0 ? 1 : -1)*fastShare*WATER_CURRENT_AXIS[fast]*WATER_CURRENT_MAX;
+        c[slow]=((segment>>>9&1)==0 ? 1 : -1)*slowShare*WATER_CURRENT_AXIS[slow]*WATER_CURRENT_MAX;
+        return new Vec3(c[0],c[1],c[2]);
+    }
+    private static long mix(long value) {
+        value+=0x9E3779B97F4A7C15L;
         value=(value^(value>>>30))*0xBF58476D1CE4E5B9L;
         value=(value^(value>>>27))*0x94D049BB133111EBL;
-        value^=value>>>31;
-        return (((value>>>11)*0x1.0p-53)*2-1)*WATER_CURRENT_MAX;
+        return value^(value>>>31);
     }
+    private static double unit(long value) { return ((value>>>11)&((1L<<21)-1))/(double)(1L<<21); }
     static double waterVerticalHold(double y) {
         return Math.clamp((DreamArena.WATER_PORTAL_Y-y)*.06,-.05,.05);
     }
@@ -841,7 +874,7 @@ public final class DreamTrials implements AutoCloseable {
      * input is normalised first, so every direction accelerates equally; the current and the
      * depth drift are added on top. Terminal speed is about .3 blocks/tick in any direction.
      */
-    static Vec3 waterSwimVelocity(Vec3 v,Input input,float yawDeg,float pitchDeg,double lateral,double drift) {
+    static Vec3 waterSwimVelocity(Vec3 v,Input input,float yawDeg,float pitchDeg,Vec3 current,double drift) {
         double yaw=Math.toRadians(yawDeg),pitch=Math.toRadians(pitchDeg);
         double fwd=(input.forward()?1:0)-(input.backward()?1:0),side=(input.left()?1:0)-(input.right()?1:0);
         double up=(input.jump()?1:0)-(input.shift()?1:0);
@@ -849,9 +882,9 @@ public final class DreamTrials implements AutoCloseable {
         double dx=fwd*-sin*flat+side*cos,dy=fwd*-Math.sin(pitch)+up,dz=fwd*cos*flat+side*sin;
         double len=Math.sqrt(dx*dx+dy*dy+dz*dz);
         if(len>1) { dx/=len;dy/=len;dz/=len; }
-        double x=v.x*WATER_SWIM_DRAG+dx*WATER_SWIM_ACCEL+lateral;
-        double y=v.y*WATER_SWIM_DRAG+dy*WATER_SWIM_ACCEL+drift;
-        double nz=v.z*WATER_SWIM_DRAG+dz*WATER_SWIM_ACCEL;
+        double x=v.x*WATER_SWIM_DRAG+dx*WATER_SWIM_ACCEL+current.x;
+        double y=v.y*WATER_SWIM_DRAG+dy*WATER_SWIM_ACCEL+drift+current.y;
+        double nz=v.z*WATER_SWIM_DRAG+dz*WATER_SWIM_ACCEL+current.z;
         double speed=Math.sqrt(x*x+y*y+nz*nz);
         if(speed>WATER_SWIM_MAX) { double k=WATER_SWIM_MAX/speed;x*=k;y*=k;nz*=k; }
         return new Vec3(x,y,nz);

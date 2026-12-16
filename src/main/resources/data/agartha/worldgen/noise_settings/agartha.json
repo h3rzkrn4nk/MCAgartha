@@ -103,6 +103,56 @@
               "if_true": {
                 "type": "minecraft:biome",
                 "biome_is": [
+                  "agartha:dreaming_ocean"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:noise_threshold",
+                      "noise": "minecraft:surface",
+                      "min_threshold": 0.5,
+                      "max_threshold": 1000000.0
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:amethyst_block"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:noise_threshold",
+                      "noise": "minecraft:surface",
+                      "min_threshold": -1000000.0,
+                      "max_threshold": -0.25
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:dark_prismarine"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": {
+                      "Name": "minecraft:calcite"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
                   "agartha:volcano"
                 ]
               },
@@ -1048,6 +1098,30 @@
                   "type": "minecraft:block",
                   "result_state": {
                     "Name": "minecraft:coarse_dirt"
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "agartha:sunscorch_scrub"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:noise_threshold",
+                  "noise": "agartha:sunscorch_sand",
+                  "min_threshold": -0.12,
+                  "max_threshold": 1000000.0
+                },
+                "then_run": {
+                  "type": "minecraft:block",
+                  "result_state": {
+                    "Name": "minecraft:sand"
                   }
                 }
               }
@@ -2140,6 +2214,30 @@
                 ]
               },
               "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:noise_threshold",
+                  "noise": "agartha:sunscorch_sand",
+                  "min_threshold": -0.12,
+                  "max_threshold": 1000000.0
+                },
+                "then_run": {
+                  "type": "minecraft:block",
+                  "result_state": {
+                    "Name": "minecraft:sandstone"
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "agartha:sunscorch_scrub"
+                ]
+              },
+              "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
                   "Name": "minecraft:red_sandstone"
@@ -2861,6 +2959,30 @@
                 "type": "minecraft:block",
                 "result_state": {
                   "Name": "agartha:vael_stone"
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "agartha:sunscorch_scrub"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:noise_threshold",
+                  "noise": "agartha:sunscorch_sand",
+                  "min_threshold": -0.12,
+                  "max_threshold": 1000000.0
+                },
+                "then_run": {
+                  "type": "minecraft:block",
+                  "result_state": {
+                    "Name": "minecraft:sandstone"
+                  }
                 }
               }
             },

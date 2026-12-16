@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/spirit_skiff",
+  "display": {
+    "icon": {
+      "id": "agartha:spirit_skiff"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.the_boy_in_the_bubble.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.the_boy_in_the_bubble.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "skiff_dived"
+      }
+    }
+  }
+}

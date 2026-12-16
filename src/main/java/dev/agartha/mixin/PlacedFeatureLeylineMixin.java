@@ -70,10 +70,19 @@ public abstract class PlacedFeatureLeylineMixin {
      *  to four blocks above: another tree's trunk. */
     private static boolean trunkNearby(net.minecraft.world.level.WorldGenLevel level, BlockPos pos) {
         var at = new BlockPos.MutableBlockPos();
+        // The region resolves the chunk for every block read; the 245 reads here touch at most
+        // four chunks, so each column reads its chunk once (the same blocks, the same answer).
+        net.minecraft.world.level.chunk.ChunkAccess chunk = null;
+        int chunkX = Integer.MIN_VALUE, chunkZ = Integer.MIN_VALUE;
         for (int dx = -TRUNK_GAP; dx <= TRUNK_GAP; dx++) for (int dz = -TRUNK_GAP; dz <= TRUNK_GAP; dz++) {
+            int x = pos.getX() + dx, z = pos.getZ() + dz;
+            if (chunk == null || (x >> 4) != chunkX || (z >> 4) != chunkZ) {
+                chunkX = x >> 4;
+                chunkZ = z >> 4;
+                chunk = level.getChunk(chunkX, chunkZ);
+            }
             for (int dy = 0; dy <= 4; dy++) {
-                if (level.getBlockState(at.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz))
-                        .is(net.minecraft.tags.BlockTags.LOGS)) return true;
+                if (chunk.getBlockState(at.set(x, pos.getY() + dy, z)).is(net.minecraft.tags.BlockTags.LOGS)) return true;
             }
         }
         return false;

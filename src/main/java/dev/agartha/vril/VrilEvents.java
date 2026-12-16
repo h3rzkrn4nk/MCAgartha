@@ -53,14 +53,23 @@ public final class VrilEvents {
     }
 
     /** Vanilla skips block use when crouching with an item in either hand. Allow shrine rest
-     *  and rotation of a dormant Star Lens with an empty main hand. */
+     *  and rotation of a Star Lens with an empty main hand. */
     private static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (!(state.getBlock() instanceof WayshrineBlock)) return;
-        boolean turnLens = state.getBlock() instanceof StarLensBlock
-                && event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty();
-        if (state.getValue(WayshrineBlock.LIT) || turnLens) {
+        BlockPos altar = state.getBlock() instanceof StarTelescopeBlock
+                ? StarTelescopeBlock.findAltar(event.getLevel(), event.getPos()) : event.getPos();
+        if (altar == null) return;
+        BlockState shrine = event.getLevel().getBlockState(altar);
+        if (shrine.getBlock() instanceof StarLensBlock lens
+                && event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty()) {
+            // Handle explicitly: crouching otherwise bypasses normal block use with an occupied offhand.
+            var result = lens.useWithoutItem(shrine, event.getLevel(), altar, event.getEntity(), event.getHitVec());
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+            return;
+        }
+        if (shrine.getBlock() instanceof WayshrineBlock && shrine.getValue(WayshrineBlock.LIT)) {
             event.setUseBlock(net.minecraft.util.TriState.TRUE);
         }
     }

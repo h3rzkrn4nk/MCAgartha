@@ -29,6 +29,12 @@
     "facing=west,lit=true": {
       "model": "agartha:block/star_lens_lit",
       "y": 270
+    },
+    "facing=up,lit=false": {
+      "model": "agartha:block/star_lens"
+    },
+    "facing=up,lit=true": {
+      "model": "agartha:block/star_lens_lit"
     }
   }
 }

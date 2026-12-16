@@ -163,6 +163,11 @@ public final class DreamClient {
                 && (token(snapshot.stage()).equals("lesson_hollow")
                     || token(snapshot.stage()).equals("lesson_hollow_step"));
     }
+    /** Whether the client is in the Astral level for a dark lesson (any state, so it already holds
+     *  when the level changes on entry): shader packs then draw it with their Overworld program. */
+    public static boolean darkLessonLevel() {
+        return snapshot != null && inAstral() && darkLesson(token(snapshot.stage()));
+    }
     static boolean darkLesson(String stage) {
         return stage.equals("lesson_hollow") || stage.equals("lesson_hollow_step") || stage.equals("lesson_keeper");
     }
@@ -446,33 +451,40 @@ public final class DreamClient {
         return mirrorStage() && snapshot.phase() <= 0 ? Math.min(end, SHADER_MIRROR_FIRST_FOG) : end;
     }
 
-    /** Darkness light factor for shader packs: dims the pack's End lighting before the first mirror. */
+    /** Darkness light factor for shader packs: blacks out the Hollow lesson labyrinths. */
     public static float shaderLightDim() {
         if (hollowLessonWorld()) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
             var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
             return sight == null ? 1F : .5F;
         }
-        return mirrorStage() && snapshot.phase() <= 0 && dreamFogEnd() > 0F ? SHADER_MIRROR_FIRST_DIM : 0F;
+        // The mirror trial is no longer dimmed before the first mirror: with its black sky the
+        // corridor is dark enough, and dimming also hid the reflections in the walls.
+        return 0F;
     }
 
-    /** Same as after the first mirror (17 blocks), where packs already look right; that stretch is
-     *  roofed (light 0) while this one is open to the sky (light 15), so the lighting is dimmed hard. */
-    static final float SHADER_MIRROR_FIRST_FOG = 17F, SHADER_MIRROR_FIRST_DIM = .65F;
+    /** Same fog as after the first mirror (17 blocks), where packs already look right. */
+    static final float SHADER_MIRROR_FIRST_FOG = 17F;
 
     private static boolean mirrorStage() {
         return active() && inAstral() && token(snapshot.stage()).equals("mirror");
     }
 
+    /** No sky in the Guardian fight or the mirror trial: the background is pitch black. */
+    public static boolean blackDreamSky() {
+        return darkGuardianWorld() || (snapshot != null && inAstral() && token(snapshot.stage()).equals("mirror")
+                && !token(snapshot.state()).equals("result"));
+    }
+
     /** The dream's fog colour (0..1 RGB), or null when the dream adds no fog. */
     public static float[] dreamFogColor() {
         // Pure black, also with dream effects off: the sky is not drawn, so the background is this fog color.
-        if (darkGuardianWorld() || darkLessonWorld()) return new float[] {0F, 0F, 0F};
+        if (blackDreamSky() || darkLessonWorld()) return new float[] {0F, 0F, 0F};
         if (!active() || !inAstral() || !visualEffectsEnabled()) return null;
         return switch (token(snapshot.stage())) {
             case "fire" -> new float[] {0.16F, 0.09F, 0.055F};
             case "water" -> new float[] {0.035F, 0.11F, 0.18F};
-            case "mirror", "guardian" -> new float[] {0.14F, 0.12F, 0.19F};
+            case "guardian" -> new float[] {0.14F, 0.12F, 0.19F};
             default -> null;
         };
     }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=keeper": {
+      "model": "agartha:block/sun_lens_cradle_keeper"
+    },
+    "half=temple": {
+      "model": "agartha:block/sun_lens_cradle_temple"
+    }
+  }
+}

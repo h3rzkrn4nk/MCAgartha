@@ -72,6 +72,11 @@ public final class PolarMawLocator {
         return CHANCES.getOrDefault(level.dimension().identifier().toString(), DEFAULT_CHANCE);
     }
 
+    /** The Overworld rate (structures placed beside Maws use it during generation, with no level at hand). */
+    public static int overworldChance() {
+        return CHANCES.getOrDefault("minecraft:overworld", DEFAULT_CHANCE);
+    }
+
     public static boolean isMawChunk(long seed, int chunkX, int chunkZ, int chance) {
         long h = seed ^ SALT;
         h += chunkX * 0x9E3779B97F4A7C15L;
@@ -155,6 +160,56 @@ public final class PolarMawLocator {
             }
         }
         return new Result(Optional.ofNullable(best), nearestUnknown >= bestDistance);
+    }
+
+    /**
+     * The nearest Maw centre within {@code radiusChunks} of {@code from}, worked out now on the
+     * calling thread (for loot: a chest cannot wait for background predictions). Generated Maws
+     * are read where their area is loaded; other candidates are predicted from the terrain, and
+     * every answer joins the Polar Compass's cache. Null when there is none in reach.
+     */
+    public static BlockPos nearestNow(ServerLevel level, BlockPos from, int radiusChunks) {
+        LevelCache cache;
+        synchronized (CACHES) {
+            cache = CACHES.computeIfAbsent(level, l -> new LevelCache());
+            if (cache.states().size() > 200_000) cache.states().clear();
+        }
+        long seed = level.getSeed();
+        int rate = chance(level);
+        int originX = from.getX() >> 4, originZ = from.getZ() >> 4;
+        BlockPos best = null;
+        long bestDistance = Long.MAX_VALUE;
+        for (int ring = 0; ring <= radiusChunks; ring++) {
+            long ringInner = (long) Math.max(0, ring - 1) * 16;
+            if (ringInner * ringInner > bestDistance) break;
+            int side = Math.max(1, 2 * ring);
+            for (int i = 0; i < (ring == 0 ? 1 : 4 * side); i++) {
+                int edge = ring == 0 ? 0 : i / side, step = ring == 0 ? 0 : i % side;
+                int dx = switch (edge) { case 0 -> -ring + step; case 1 -> ring; case 2 -> ring - step; default -> -ring; };
+                int dz = switch (edge) { case 0 -> -ring; case 1 -> -ring + step; case 2 -> ring; default -> ring - step; };
+                int chunkX = originX + dx, chunkZ = originZ + dz;
+                if (!isMawChunk(seed, chunkX, chunkZ, rate)) continue;
+                int x = (chunkX << 4) + 8, z = (chunkZ << 4) + 8;
+                long ddx = x - from.getX(), ddz = z - from.getZ(), distance = ddx * ddx + ddz * ddz;
+                if (distance >= bestDistance) continue;
+                long key = ChunkPos.pack(chunkX, chunkZ);
+                byte state = cache.states().getOrDefault(key, UNKNOWN);
+                if (state == UNKNOWN || state == PREDICTED_MAW || state == PREDICTED_NONE) {
+                    if (areaLoaded(level, x, z)) {
+                        state = PolarMawFeature.hasGeneratedMaw(level, x, z) ? MAW : NONE;
+                        cache.states().put(key, state);
+                    } else if (state == UNKNOWN) {
+                        state = PolarMawFeature.predictSite(level, x, z) ? PREDICTED_MAW : PREDICTED_NONE;
+                        cache.states().putIfAbsent(key, state);
+                    }
+                }
+                if (state == MAW || state == PREDICTED_MAW) {
+                    best = new BlockPos(x, level.getSeaLevel(), z);
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
     }
 
     /** Cached state of a candidate, confirming it if its area has loaded and queueing a

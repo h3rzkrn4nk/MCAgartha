@@ -1,0 +1,79 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:dreambloom_sapling"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.reversed_reveries.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.reversed_reveries.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "dreaming_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "agartha:dreaming_ocean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dreaming_expanse": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "agartha:dreaming_expanse"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dreaming_deep": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "agartha:dreaming_deep"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dreaming_ocean"
+    ],
+    [
+      "dreaming_expanse"
+    ],
+    [
+      "dreaming_deep"
+    ]
+  ]
+}

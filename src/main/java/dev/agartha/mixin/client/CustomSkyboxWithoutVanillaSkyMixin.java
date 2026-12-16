@@ -35,10 +35,10 @@ public abstract class CustomSkyboxWithoutVanillaSkyMixin {
             && levelRenderState.skyRenderState.skybox == DimensionType.Skybox.NONE) {
             levelRenderState.skyRenderState.skybox = DimensionType.Skybox.OVERWORLD;
         }
-        // The Guardian fight has no sky at all: the cleared background is its black fog. A shader
+        // The Guardian fight and the mirror trial have no sky at all: the cleared background is its black fog. A shader
         // pack paints its own sky over that background, so with one the sky pass stays and the
         // astral renderer draws the black void over the pack's frame instead.
-        if (dev.agartha.client.dream.DreamClient.darkGuardianWorld()
+        if (dev.agartha.client.dream.DreamClient.blackDreamSky()
             && !dev.agartha.client.compat.IrisSkyPipelines.shaderPackInUse()) {
             levelRenderState.skyRenderState.skybox = DimensionType.Skybox.NONE;
         }

@@ -1214,7 +1214,8 @@ public final class GlyphEffects {
     private static void devourBlock(ServerLevel level, ServerPlayer c, BlockPos pos) {
         VrilData data = Spells.data(c);
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof VrilCrystalBlock && VrilCrystalBlock.charged(state)) {
+        if (state.getBlock() instanceof VrilCrystalBlock && VrilCrystalBlock.charged(state)
+                && !dev.agartha.world.structure.AtlantisCity.socketed(level, pos)) {
             VrilCrystalBlock.drain(level, pos);
             data.setVril(Math.min(data.maxVril(), data.vril() + devourGain(c, 25F)));
             data.addCorruption(devourCorruption(c, 0.01F));
@@ -1741,7 +1742,8 @@ public final class GlyphEffects {
                 for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
                     if (!level.hasChunk(cx, cz)) continue;
                     for (BlockEntity be : level.getChunk(cx, cz).getBlockEntities().values()) {
-                        if (be instanceof Container && box.isInside(be.getBlockPos())) stores.add(be.getBlockPos());
+                        if (be instanceof Container && start.getPieces().stream()
+                                .anyMatch(piece -> piece.getBoundingBox().isInside(be.getBlockPos()))) stores.add(be.getBlockPos());
                     }
                 }
             }

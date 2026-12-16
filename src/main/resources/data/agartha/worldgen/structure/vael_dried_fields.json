@@ -1,0 +1,16 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/vael_dried_fields",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:vael_dried_fields",
+  "footprint": 49,
+  "max_slope": 12,
+  "leylines": "avoid",
+  "leyline_margin": 16,
+  "min_leyline_distance": 1280,
+  "grounded": true,
+  "sparse_biomes": "agartha:plains",
+  "sparse_chance": 0.3
+}

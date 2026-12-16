@@ -77,7 +77,7 @@ public final class VrilCrystalBlock extends Block {
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-r, -r, -r), centre.offset(r, r + 1, r))) {
-            if (!charged(level.getBlockState(p))) continue;
+            if (!charged(level.getBlockState(p)) || level.getBlockState(p.below()).is(dev.agartha.world.structure.AtlantisCity.SOCKET)) continue;
             double d = p.distSqr(centre);
             if (d < bestDist) {
                 bestDist = d;

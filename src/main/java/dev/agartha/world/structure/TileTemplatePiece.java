@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -48,6 +50,20 @@ public final class TileTemplatePiece extends StructurePiece {
         this.origin = new BlockPos(tag.getIntOr("TPX", 0), tag.getIntOr("TPY", 0), tag.getIntOr("TPZ", 0));
     }
 
+    /** The tile's column and row in its site, from its template name ({@code tile_<x>_<z>}). */
+    int @Nullable [] tileIndex() {
+        String path = template.getPath();
+        int at = path.lastIndexOf("/tile_");
+        if (at < 0) return null;
+        String[] parts = path.substring(at + 6).split("_");
+        if (parts.length != 2) return null;
+        try {
+            return new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1])};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putString("Template", template.toString());
@@ -64,6 +80,11 @@ public final class TileTemplatePiece extends StructurePiece {
         // Known shape, as vanilla jigsaw pieces: the saved build already holds each block's
         // connections, so the neighbour-shape pass (half the placing time) is skipped.
         StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(chunkBox).setKnownShape(true);
+        // Atlantis stores waterlogging explicitly. Taking water from the prefilled basin
+        // would turn the dry gallery stairs and observatory buds into water sources.
+        if (template.getNamespace().equals(Agartha.MOD_ID) && template.getPath().startsWith("atlantis/tile_")) {
+            settings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        }
         tile.placeInWorld(level, origin, origin, settings, random, 2);
     }
 

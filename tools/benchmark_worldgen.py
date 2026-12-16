@@ -169,7 +169,8 @@ def benchmark_command(command, report, radius, recording=None):
     # ModDev puts JVM properties in an @argfile. Place overrides AFTER that file,
     # immediately before the classpath or jar entry, so smoke radius/output win.
     split = next(i for i, arg in enumerate(command) if arg in ("-cp", "-classpath", "--class-path", "-jar"))
-    profiling_flags = [f"-Dagartha.benchmark.jfr={recording}"] if recording else []
+    profiling_flags = ([f"-Dagartha.benchmark.jfr={recording}", "-XX:FlightRecorderOptions:stackdepth=512"]
+                       if recording else [])
     command = [*command[:split], *FLAGS, *profiling_flags, f"-Dagartha.benchmark.radius={radius}",
                f"-Dagartha.benchmark.out={report}", "-Dagartha.benchmark.discard=true", *command[split:]]
     return command
@@ -282,6 +283,7 @@ def parse_arguments(argv=None):
     parser.add_argument("--repetitions", type=int, default=3,
                         help="runs per seed with --full (default 3; more runs reduce variance)")
     parser.add_argument("--timeout", type=int, default=3600, help="maximum seconds per JVM")
+    parser.add_argument("--seeds", help="comma-separated seeds for --full (default: " + ",".join(map(str, SEEDS)) + ")")
     args = parser.parse_args(argv)
     args.diagnostic = args.diagnostic or not (args.full or args.smoke)
     if args.historical and args.skip_historical:
@@ -295,6 +297,9 @@ def parse_arguments(argv=None):
 
 def main():
     args = parse_arguments()
+    if args.seeds:
+        global SEEDS
+        SEEDS = [int(seed) for seed in args.seeds.split(",")]
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + f"_{os.getpid()}"
     out = ROOT / "run" / "validation" / f"benchmark_{stamp}"
     out.mkdir(parents=True)

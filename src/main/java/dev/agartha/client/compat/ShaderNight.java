@@ -4,34 +4,15 @@ import dev.agartha.Agartha;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.level.LightLayer;
 
 /**
- * Night values for shader-pack uniforms in Agartha. Packs light and fog the night from
- * their own constants, so Agartha's dark nights use the Darkness uniforms:
- * {@link #lightFactor()} dims lighting, {@link #fogFactor()} fades distant terrain to
- * black. Only lighting dimming depends on the camera's local light. The distant fog must
- * still match the custom sky when the player stands under a tree or next to a torch.
+ * Atmospheric night uniforms for shader packs in Agartha. Keep distant terrain and
+ * volumetric light in balance with the custom sky while the pack lights nearby blocks.
  */
 public final class ShaderNight {
-    /** Near-black night lighting, retaining a faint contribution instead of zero. */
-    private static final float NIGHT_DIM = 0.75F;
     private static final Identifier AGARTHA = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha");
 
     private ShaderNight() {}
-
-    public static float lightFactor() {
-        float dim = NIGHT_DIM * nightUnderSky();
-        var player = Minecraft.getInstance().player;
-        var sight = player == null ? null : player.getEffect(dev.agartha.registry.AgarthaMagic.SHADOWSIGHT);
-        if (sight != null) {
-            float strength = dev.agartha.vril.SpellLevels.shadowsightIntensity(sight.getAmplifier() + 1);
-            if (!sight.isInfiniteDuration()) strength *= Math.clamp(sight.getDuration() / 30F, 0F, 1F);
-            // Night dimming must not erase the shader's Shadowsight contribution.
-            dim = Math.min(dim, 1F - (float) Math.sqrt(strength));
-        }
-        return dim;
-    }
 
     public static float fogFactor() {
         Minecraft minecraft = Minecraft.getInstance();
@@ -49,14 +30,27 @@ public final class ShaderNight {
         return night(Minecraft.getInstance());
     }
 
-    private static float nightUnderSky() {
-        Minecraft minecraft = Minecraft.getInstance();
-        float night = night(minecraft);
-        if (night <= 0.0F) return 0.0F;
-        var camera = minecraft.gameRenderer.getMainCamera();
-        var level = minecraft.level;
-        float block = level.getBrightness(LightLayer.BLOCK, camera.blockPosition()) / 15F;
-        return night * (1F - block) * level.getBrightness(LightLayer.SKY, camera.blockPosition()) / 15F;
+    /** Dims moonlight and ambient lighting as Agartha approaches midnight. */
+    public static double skyDimming() {
+        long time = timeInAgartha();
+        return 0.79 * ease((time - 15_000.0) / 3_000.0) * ease((24_000.0 - time) / 5_800.0);
+    }
+
+    /** Reduces the shader pack's block-light gain while keeping the emitters visible. */
+    public static double blockDimming() {
+        long time = timeInAgartha();
+        return 0.49 * ease((time - 10_000.0) / 7_000.0) * ease((24_000.0 - time) / 3_600.0);
+    }
+
+    private static long timeInAgartha() {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !level.dimension().identifier().equals(AGARTHA)) return 0L;
+        return Math.floorMod(level.getOverworldClockTime(), 24_000L);
+    }
+
+    private static double ease(double value) {
+        double t = Math.clamp(value, 0.0, 1.0);
+        return t * t * (3.0 - 2.0 * t);
     }
 
     private static float night(Minecraft minecraft) {

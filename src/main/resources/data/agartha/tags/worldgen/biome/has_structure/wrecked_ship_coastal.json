@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:tropics_beach",
+    "agartha:reefstrand",
+    "agartha:stony_shore",
+    "agartha:snowy_beach",
+    "agartha:volcanic_beach",
+    "agartha:sunlit_shallows",
+    "agartha:coral_reef"
+  ]
+}

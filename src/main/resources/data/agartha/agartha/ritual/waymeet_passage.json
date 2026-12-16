@@ -1,0 +1,22 @@
+{
+  "offering_all": [
+    {
+      "item": "agartha:vril_crystal"
+    },
+    {
+      "item": "agartha:spirit_hide"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    }
+  ],
+  "lanterns": 4,
+  "vril_cost": 45,
+  "duration": 240,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 3600
+  },
+  "focus": "waystone_lit",
+  "result": "faction_passage"
+}

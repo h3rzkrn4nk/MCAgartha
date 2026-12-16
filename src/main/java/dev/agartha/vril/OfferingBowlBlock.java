@@ -2,6 +2,7 @@ package dev.agartha.vril;
 
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,9 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Offering Bowl (design §7 signature item): the focus block of a ritual (§15.6). Place one
- * offering in it, build the circle, then use a Vril focus on it to begin. Empty hand takes the
- * offering back while no ritual runs.
+ * The Offering Bowl is the focus block of a ritual. Add its ingredients, build the circle,
+ * then use a Vril focus on the bowl. An empty hand takes back the last stack while the bowl is idle.
  */
 public final class OfferingBowlBlock extends Block implements EntityBlock {
     /** Whether an offering lies in the bowl (model only; the block entity holds the item). */
@@ -64,11 +64,12 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof OfferingBowlBlockEntity bowl)) return InteractionResult.PASS;
+        if (stack.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (stack.is(AgarthaMagic.VRIL_FOCUS)) {
             dev.agartha.item.VrilFocusItem.Kind kind = dev.agartha.item.VrilFocusItem.kindOf(stack);
             if (kind != null && !kind.rituals()) {
                 if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                    serverPlayer.sendOverlayMessage(Component.translatable(
                             "message.agartha.ritual.focus_cannot"));
                 }
                 return InteractionResult.SUCCESS;
@@ -78,16 +79,22 @@ public final class OfferingBowlBlock extends Block implements EntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        // The bowl takes up to four kinds of offering (Cleansing asks for two), several of each; a
-        // shrine still to roll its limit takes up to five of its offering, each one more roll.
-        if (bowl.running()) return InteractionResult.PASS;
-        if (!level.isClientSide()) {
-            int now = bowl.add(stack);
-            if (now == 0) return InteractionResult.PASS;
-            stack.consume(1, player);
-            if (now > 1 && player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
-                        "message.agartha.ritual.offering_added", now, bowl.capacity()));
+        if (player instanceof ServerPlayer serverPlayer) {
+            Component itemName = stack.getHoverName();
+            if (bowl.running()) {
+                serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.ritual.running"));
+            } else {
+                int count = bowl.add(stack);
+                if (count > 0) {
+                    stack.consume(1, player);
+                    serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.ritual.offering_stored",
+                            itemName, count));
+                    dev.agartha.world.structure.SunkenSanctuary.onOffering(serverPlayer.level(), pos);
+                    dev.agartha.world.puzzle.PuzzleDoors.check(serverPlayer.level(), pos);
+                } else {
+                    serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.ritual.offering_full",
+                            itemName));
+                }
             }
         }
         return InteractionResult.SUCCESS;

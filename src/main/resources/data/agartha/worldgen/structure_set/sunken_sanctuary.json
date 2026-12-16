@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:sunken_sanctuary",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 7,
+    "salt": 1598501711
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "agartha:expedition_camp",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 10,
+    "salt": 1873202411
+  }
+}

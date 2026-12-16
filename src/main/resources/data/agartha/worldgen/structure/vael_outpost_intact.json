@@ -1,0 +1,13 @@
+{
+  "type": "agartha:vael_site",
+  "biomes": "#agartha:has_structure/abandoned_vael_outpost",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "agartha:vael_outpost_intact",
+  "footprint": 13,
+  "max_slope": 3,
+  "leylines": "near_line",
+  "leyline_margin": 4,
+  "grounded": true
+}

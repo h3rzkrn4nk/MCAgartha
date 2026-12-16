@@ -29,7 +29,7 @@ import org.joml.Vector4f;
 /**
  * The Astral realm's sky. Without a shader pack it is vanilla's End sky (this renderer steps
  * aside). Shader packs draw their own End sky for the realm (a purple nebula, end flashes),
- * so with a pack the same End sky, or the Guardian fight's black void, is drawn over the
+ * so with a pack the same End sky, or the black void of the Guardian fight and the mirror trial, is drawn over the
  * pack's finished frame, the way the Agartha skybox is.
  */
 public final class AstralSkyRenderer implements CustomSkyboxRenderer {
@@ -47,7 +47,7 @@ public final class AstralSkyRenderer implements CustomSkyboxRenderer {
         setupFog.run();
         if (levelRenderState.cameraRenderState.fogType == FogType.NONE) {
             Matrix4f modelView = new Matrix4f(modelViewMatrix);
-            boolean black = DreamClient.darkGuardianWorld();
+            boolean black = DreamClient.blackDreamSky();
             AgarthaSkyboxRenderer.queueAfterShaders((pipelines, depth) -> draw(modelView, black, pipelines, depth));
         }
         return true;

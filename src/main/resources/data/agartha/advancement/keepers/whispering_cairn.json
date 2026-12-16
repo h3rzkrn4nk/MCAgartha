@@ -1,0 +1,23 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:rimeshard"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.whispering_cairn.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.whispering_cairn.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "listened": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

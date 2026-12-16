@@ -45,13 +45,16 @@ public class AgarthaClient {
         modBus.addListener(VaelGearLook::register);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
+        modBus.addListener(CastleSkyLight::register);
+        modBus.addListener(AtlantisView::register);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
         dev.agartha.client.dream.DreamClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
-        modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST,
-                        AgarthaChestRenderer::new));
+        modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, event -> {
+            event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST, AgarthaChestRenderer::new);
+            event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMagic.MILL_WHEEL_ENTITY.get(), MillWheelRenderer::new);
+        });
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
                 event -> event.enqueueWork(() -> dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
                         .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
@@ -133,6 +136,12 @@ public class AgarthaClient {
             return;
         }
         if (event.getType() == FogType.WATER) {
+            if (AtlantisView.inside()) {
+                // Atlantis is read across its streets: clear water, whatever the sea outside.
+                event.setNearPlaneDistance(AtlantisView.FOG_START);
+                event.setFarPlaneDistance(Math.max(event.getFarPlaneDistance(), AtlantisView.FOG_END));
+                return;
+            }
             if (AgarthaConfig.biomeFog()) {
                 AgarthaBiomeVisuals visuals = visualsAt(event);
                 if (visuals != null && visuals.id().equals("deep_ocean")) {

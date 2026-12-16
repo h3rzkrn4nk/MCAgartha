@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:noise",
+    "noise": "agartha:rugged_hills",
+    "xz_scale": 1,
+    "y_scale": 0
+  }
+}

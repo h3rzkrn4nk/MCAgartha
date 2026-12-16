@@ -1,0 +1,23 @@
+{
+  "offering_all": [
+    {
+      "item": "agartha:vril_crystal"
+    },
+    {
+      "item": "agartha:moonglass"
+    },
+    {
+      "item": "minecraft:amethyst_block"
+    }
+  ],
+  "candles": 4,
+  "crystals": 2,
+  "vril_cost": 50,
+  "duration": 240,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 3600
+  },
+  "focus": "lens_lit",
+  "result": "faction_passage"
+}

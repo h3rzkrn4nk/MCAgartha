@@ -22,13 +22,14 @@ public abstract class GuardianDarkLightmapMixin {
         if (DreamClient.darkLessonWorld()) {
             // The lesson labyrinths are pitch black: only block light (Light) and night vision (Shadowsight) see.
             state.skyFactor = 0F;
-            state.ambientColor = new Vector3f(0F, 0F, 0F);
-            state.brightness = 0F;
-            state.blockFactor *= .15F;
+            // Near zero rather than zero: the vanilla shader divides by it for the brightness curve.
+            state.ambientColor = new Vector3f(0.000001F);
+            // Block light stays at full strength, on the brightest curve whatever the brightness
+            // option: in the Keeper's labyrinth Light is the only way to see. Unlit blocks stay black.
+            state.brightness = 1F;
             if (DreamClient.hollowLessonWorld()) {
                 state.blockFactor = 0F;
-                // Avoid the vanilla shader's zero-colour gamma division while remaining visually black.
-                state.ambientColor = new Vector3f(0.000001F);
+                state.brightness = 0F;
             }
             return;
         }

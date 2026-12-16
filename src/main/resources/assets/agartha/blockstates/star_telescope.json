@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "agartha:block/star_telescope",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "agartha:block/star_telescope",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "agartha:block/star_telescope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "agartha:block/star_telescope",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "agartha:block/star_telescope_up"
+    }
+  }
+}

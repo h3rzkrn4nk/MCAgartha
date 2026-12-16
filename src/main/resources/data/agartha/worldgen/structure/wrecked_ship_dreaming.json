@@ -1,0 +1,20 @@
+{
+  "type": "agartha:wreck",
+  "biomes": "#agartha:has_structure/wrecked_ship_dreaming",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "mode": "dreaming",
+  "templates": [
+    "minecraft:shipwreck/upsidedown_full",
+    "minecraft:shipwreck/upsidedown_fronthalf",
+    "minecraft:shipwreck/upsidedown_backhalf",
+    "minecraft:shipwreck/sideways_full",
+    "minecraft:shipwreck/sideways_backhalf"
+  ],
+  "loot": {
+    "supply": "agartha:chests/wreck_supply",
+    "journal": "agartha:chests/wreck_journal_dreaming",
+    "treasure": "agartha:chests/wreck_treasure"
+  },
+  "processors": "agartha:wrecked_ship_dreaming"
+}

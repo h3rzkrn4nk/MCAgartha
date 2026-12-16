@@ -31,10 +31,13 @@
           "type": "minecraft:mul",
           "argument1": 2,
           "argument2": {
-            "type": "minecraft:noise",
-            "noise": "agartha:terrain_detail",
-            "xz_scale": 0.35,
-            "y_scale": 0
+            "type": "minecraft:cache_2d",
+            "argument": {
+              "type": "minecraft:noise",
+              "noise": "agartha:terrain_detail",
+              "xz_scale": 0.35,
+              "y_scale": 0
+            }
           }
         }
       }

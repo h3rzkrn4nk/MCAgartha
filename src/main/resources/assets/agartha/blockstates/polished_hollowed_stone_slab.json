@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/polished_hollowed_stone_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/polished_hollowed_stone"
+    },
+    "type=top": {
+      "model": "agartha:block/polished_hollowed_stone_slab_top"
+    }
+  }
+}

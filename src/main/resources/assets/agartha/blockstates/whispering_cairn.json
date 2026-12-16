@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "agartha:block/whispering_cairn"
+    },
+    "facing=east": {
+      "model": "agartha:block/whispering_cairn",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "agartha:block/whispering_cairn",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "agartha:block/whispering_cairn",
+      "y": 270
+    }
+  }
+}

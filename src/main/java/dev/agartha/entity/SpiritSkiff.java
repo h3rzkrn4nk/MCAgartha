@@ -234,7 +234,12 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
                     30, 0.9, 0.7, 0.9, 0.05);
             return;
         }
-        for (var e : getPassengers()) e.setAirSupply(e.getMaxAirSupply());
+        for (var e : getPassengers()) {
+            e.setAirSupply(e.getMaxAirSupply());
+            if (e instanceof net.minecraft.server.level.ServerPlayer rider) {
+                dev.agartha.quest.QuestEvents.fire(rider, dev.agartha.quest.QuestEvents.SKIFF_DIVED);
+            }
+        }
         if (tickCount % 20 != 0 || owner == null) return;
         Player player = server.getServer().getPlayerList().getPlayer(owner);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && !sp.getAbilities().instabuild) {

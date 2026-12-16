@@ -384,6 +384,7 @@ public final class DreamSessionValidation {
                 }
             }
             report.addProperty("toggle_matrix_ineligible_chance_zero", true);
+            nights(server, fixtures, report);
             lessons(server, fixtures, report);
             gauntletCurios(server, fixtures, report);
             hindsight(server, fixtures, report);
@@ -652,6 +653,55 @@ public final class DreamSessionValidation {
         dev.agartha.vril.Hindsight.record(p);
         check(dev.agartha.vril.Hindsight.refusal(p) != null, "the mark is spent, and the past begins again");
         report.addProperty("hindsight", true);
+    }
+
+    /** One dream roll per night: a failed roll uses the night, an interrupted sleep gives it back,
+     *  and /time set day or night move the clock forward to a new night. */
+    private static void nights(MinecraftServer server, List<Sleeper> fixtures, JsonObject report) {
+        double previous = AgarthaConfig.DREAM_CHANCE.get();
+        Sleeper p = fixture(server, fixtures);
+        time(server, "time set 13000");
+        long night = server.overworld().getOverworldClockTime() / 24000;
+        AgarthaConfig.DREAM_CHANCE.set(0.0);
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        check(DreamEncounterManager.sessionId(p).equals(NONE), "a failed roll offers nothing");
+        check(DreamEncounterManager.progress(p).lastSleep == night, "a failed roll uses the night");
+        p.sleeping = false; p.sleepTimer = 0; tick(p);
+        AgarthaConfig.DREAM_CHANCE.set(1.0);
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        check(DreamEncounterManager.sessionId(p).equals(NONE), "no second roll the same night");
+        p.sleeping = false; p.sleepTimer = 0; tick(p);
+
+        time(server, "time set day");
+        time(server, "time set night");
+        long next = server.overworld().getOverworldClockTime() / 24000;
+        check(next == night + 1, "/time set day then night reach the next night: " + night + " -> " + next);
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        check(!DreamEncounterManager.sessionId(p).equals(NONE), "/time set day and night allow a new roll");
+        // Woken before the sleep completes: no dream, and the night's roll is given back.
+        p.sleeping = false; p.sleepTimer = 50; tick(p); tick(p);
+        check(DreamEncounterManager.sessionId(p).equals(NONE), "an interrupted sleep is no entry");
+        check(DreamEncounterManager.progress(p).lastSleep != next, "an interrupted sleep gives the night's roll back");
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        check(!DreamEncounterManager.sessionId(p).equals(NONE), "sleeping again after an interruption rolls again");
+        p.sleeping = false; p.sleepTimer = 50; tick(p); tick(p);
+
+        // Use this night with a failed roll, then /time set night alone (already night: a day later).
+        AgarthaConfig.DREAM_CHANCE.set(0.0);
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        p.sleeping = false; p.sleepTimer = 0; tick(p);
+        AgarthaConfig.DREAM_CHANCE.set(1.0);
+        time(server, "time set night");
+        check(server.overworld().getOverworldClockTime() / 24000 == next + 1, "/time set night at night skips a day");
+        p.sleeping = true; p.sleepTimer = 1; tick(p);
+        check(!DreamEncounterManager.sessionId(p).equals(NONE), "/time set night alone allows a new roll at night");
+        p.sleeping = false; p.sleepTimer = 50; tick(p); tick(p);
+        AgarthaConfig.DREAM_CHANCE.set(previous);
+        report.addProperty("one_roll_per_night_and_time_set", true);
+    }
+
+    private static void time(MinecraftServer server, String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
     private static Sleeper fixture(MinecraftServer server, List<Sleeper> fixtures) {

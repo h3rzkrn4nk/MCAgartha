@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "agartha:block/hollowed_stone_bricks"
+  }
+}

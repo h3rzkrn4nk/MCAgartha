@@ -129,7 +129,7 @@ public final class StagedNoiseDensity implements DensityFunction {
             if (i + 1 < n) {
                 double upper = (v1 + v2 + o.rest[i + 1]) * o.valueFactor + EPSILON;
                 if (upper + maxBoost < threshold) return Double.NEGATIVE_INFINITY;
-                // The boost costs about one octave: only ask for it once the bound is tight.
+                // The boost (or its cheap bound) costs about one octave: only ask once the bound is tight.
                 if (i >= BOOST_FROM && upper < threshold) {
                     if (Double.isNaN(added)) added = boost.compute(context);
                     if (upper + added < threshold) return Double.NEGATIVE_INFINITY;

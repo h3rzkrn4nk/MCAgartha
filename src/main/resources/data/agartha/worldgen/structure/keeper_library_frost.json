@@ -1,0 +1,13 @@
+{
+  "type": "agartha:floating_site",
+  "biomes": "#agartha:has_structure/keeper_library_frost",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "agartha:keeper_library_frost",
+  "hover": 96,
+  "min_gap": 64,
+  "archive_lift": true,
+  "lift_label": "Keeper Library",
+  "underglow": 11
+}

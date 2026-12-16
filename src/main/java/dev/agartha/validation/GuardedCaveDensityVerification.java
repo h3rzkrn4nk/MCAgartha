@@ -18,7 +18,9 @@ public final class GuardedCaveDensityVerification {
         var terrain = new Input();
         var continents = new Input();
         var caves = new Input();
-        var optimized = new GuardedCaveDensity(terrain, continents, caves, DensityFunctions.zero(), 0.0, 5, 90, 15, .62, -.32);
+        var noTunnels = DensityFunctions.constant(-1);
+        var optimized = new GuardedCaveDensity(terrain, continents, caves, DensityFunctions.zero(), 0.0, 5, 90, 15, .62, -.32, noTunnels,
+                java.util.Optional.empty());
         // Same graph as 338ece3 (cache markers are identities outside NoiseChunk).
         DensityFunction reference = DensityFunctions.rangeChoice(continents, -LIMIT, -.32, terrain,
                 DensityFunctions.rangeChoice(DensityFunctions.yClampedGradient(-4064, 4062, -4064, 4062), 5, 90,
@@ -50,7 +52,29 @@ public final class GuardedCaveDensityVerification {
         if (terrain.calls != 1 || continents.calls != 0 || caves.calls != 0)
             throw new AssertionError("Unnecessary density evaluation outside cave band");
         System.out.println("Guarded cave density: " + comparisons + " exact comparisons passed");
+        verifyTunnels();
         verifyStagedNoise();
+    }
+
+    private static void verifyTunnels() {
+        var terrain = new Input();
+        terrain.value = 20;
+        var continents = new Input();
+        var tunnels = new Input();
+        var density = new GuardedCaveDensity(terrain, continents, DensityFunctions.zero(), DensityFunctions.zero(),
+                0, 5, 90, 15, .62, -.32, tunnels, java.util.Optional.empty());
+        var inside = new DensityFunction.SinglePointContext(0, 40, 0);
+        if (density.compute(inside) != -1) throw new AssertionError("Tunnel did not open through solid rock");
+        if (density.compute(new DensityFunction.SinglePointContext(0, 90, 0)) != 20 || tunnels.calls != 1)
+            throw new AssertionError("Tunnel crossed the cave height guard");
+        continents.value = -.5;
+        if (density.compute(inside) != 20 || tunnels.calls != 1) throw new AssertionError("Tunnel reached the seabed");
+        continents.value = 0;
+        terrain.value = 14;
+        if (density.compute(inside) != 14 || tunnels.calls != 1) throw new AssertionError("Tunnel broke the roof cover");
+        terrain.value = 20;
+        tunnels.value = -.01;
+        if (density.compute(inside) != 20) throw new AssertionError("Tunnel stayed open past its end");
     }
 
     /** The staged cave noise against plain sampling: every value it finishes is bit-identical, it
@@ -64,8 +88,15 @@ public final class GuardedCaveDensityVerification {
         var terrain = new Input();
         var continents = new Input();
         var boost = new Input();
-        var optimized = new GuardedCaveDensity(terrain, continents, staged, boost, 0.5, 5, 90, 15, .62, -.32);
-        var reference = new GuardedCaveDensity(terrain, continents, plain, boost, 0.5, 5, 90, 15, .62, -.32);
+        var noTunnels = DensityFunctions.constant(-1);
+        var bound = new Input();
+        var optimized = new GuardedCaveDensity(terrain, continents, staged, boost, 0.5, 5, 90, 15, .62, -.32, noTunnels,
+                java.util.Optional.empty());
+        var reference = new GuardedCaveDensity(terrain, continents, plain, boost, 0.5, 5, 90, 15, .62, -.32, noTunnels,
+                java.util.Optional.empty());
+        // With a cheap bound of the boost: the same density as the reference, which uses no bound.
+        var bounded = new GuardedCaveDensity(terrain, continents, staged, boost, 0.5, 5, 90, 15, .62, -.32, noTunnels,
+                java.util.Optional.of(bound));
         var random = new Random(777);
         long stopped = 0, comparisons = 0;
         for (int i = 0; i < 2_000_000; i++) {
@@ -75,6 +106,7 @@ public final class GuardedCaveDensityVerification {
             if (Double.doubleToLongBits(exact) != Double.doubleToLongBits(staged.compute(context)))
                 throw new AssertionError("Staged noise compute differs at " + x + "," + y + "," + z);
             boost.value = random.nextInt(4) == 0 ? 0.0 : random.nextDouble() * 0.5;
+            bound.value = Math.min(0.5, boost.value + (random.nextBoolean() ? 0.0 : random.nextDouble() * 0.15));
             double result = staged.valueOrBelow(context, .62, 0.5, boost);
             if (result == Double.NEGATIVE_INFINITY) {
                 stopped++;
@@ -87,7 +119,9 @@ public final class GuardedCaveDensityVerification {
             continents.value = random.nextDouble() * 2 - 1;
             if (Double.doubleToLongBits(reference.compute(context)) != Double.doubleToLongBits(optimized.compute(context)))
                 throw new AssertionError("Guarded density with staged noise differs at " + x + "," + y + "," + z);
-            comparisons += 3;
+            if (Double.doubleToLongBits(reference.compute(context)) != Double.doubleToLongBits(bounded.compute(context)))
+                throw new AssertionError("Guarded density with a boost bound differs at " + x + "," + y + "," + z);
+            comparisons += 4;
         }
         System.out.println("Staged cave noise: " + comparisons + " exact comparisons passed, stopped early at "
                 + (100 * stopped / 2_000_000) + "% of samples");

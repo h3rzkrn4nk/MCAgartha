@@ -99,6 +99,10 @@ public final class AgarthaMagic {
             "star_lens", dev.agartha.vril.StarLensBlock::new,
             properties -> properties.strength(3.0F, 6.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()
                     .noOcclusion().lightLevel(state -> state.getValue(WayshrineBlock.LIT) ? 15 : 4));
+    /** The optical instrument mounted on a ritual crystal near a Star Lens shrine. */
+    public static final DeferredBlock<dev.agartha.vril.StarTelescopeBlock> STAR_TELESCOPE = AgarthaBlocks.BLOCKS.registerBlock(
+            "star_telescope", dev.agartha.vril.StarTelescopeBlock::new,
+            properties -> properties.strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion());
     public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> SATED_ALTAR = usedUp("sated_altar",
             dev.agartha.vril.ShrineType.HOLLOW_ALTAR, SoundType.BONE_BLOCK);
     public static final DeferredBlock<dev.agartha.vril.ExhaustedWayshrineBlock> FALLEN_WAYSTONE = usedUp("fallen_waystone",
@@ -128,6 +132,8 @@ public final class AgarthaMagic {
             AgarthaBlocks.ITEMS.registerSimpleBlockItem("hollow_altar", HOLLOW_ALTAR);
     public static final DeferredItem<BlockItem> WAYSTONE_ITEM =
             AgarthaBlocks.ITEMS.registerSimpleBlockItem("waystone", WAYSTONE);
+    public static final DeferredItem<BlockItem> STAR_TELESCOPE_ITEM =
+            AgarthaBlocks.ITEMS.registerSimpleBlockItem("star_telescope", STAR_TELESCOPE);
     public static final DeferredItem<BlockItem> STAR_LENS_ITEM =
             AgarthaBlocks.ITEMS.registerSimpleBlockItem("star_lens", STAR_LENS);
     public static final DeferredItem<BlockItem> SATED_ALTAR_ITEM =
@@ -146,6 +152,15 @@ public final class AgarthaMagic {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OfferingBowlBlockEntity>> OFFERING_BOWL_ENTITY =
             BLOCK_ENTITIES.register("offering_bowl",
                     () -> new BlockEntityType<>(OfferingBowlBlockEntity::new, OFFERING_BOWL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.agartha.world.cairn.WhisperingCairnBlockEntity>> WHISPERING_CAIRN_ENTITY =
+            BLOCK_ENTITIES.register("whispering_cairn",
+                    () -> new BlockEntityType<>(dev.agartha.world.cairn.WhisperingCairnBlockEntity::new,
+                            dev.agartha.registry.AgarthaBlocks.WHISPERING_CAIRN.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.agartha.world.structure.MillWheelBlock.Axle>> MILL_WHEEL_ENTITY =
+            BLOCK_ENTITIES.register("mill_wheel", () -> new BlockEntityType<>(
+                    dev.agartha.world.structure.MillWheelBlock.Axle::new, AgarthaBlocks.MILL_WHEEL.get()));
 
     // ---- Items ----
 

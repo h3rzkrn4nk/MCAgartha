@@ -1,79 +1,100 @@
 {
   "type": "agartha:cache_column",
   "argument": {
-    "type": "agartha:terrain_blend",
-    "from": "agartha:land_surface",
-    "to": {
-      "type": "minecraft:add",
-      "argument1": 100,
-      "argument2": {
-        "type": "minecraft:mul",
-        "argument1": 45,
-        "argument2": {
-          "type": "agartha:smooth_band",
-          "input": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "agartha:terrain_blend",
+      "from": "agartha:land_surface",
+      "to": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:add",
+          "argument1": 100,
+          "argument2": {
             "type": "minecraft:mul",
-            "argument1": {
-              "type": "minecraft:abs",
-              "argument": {
-                "type": "minecraft:noise",
-                "noise": "agartha:river_channels",
-                "xz_scale": 1,
-                "y_scale": 0
-              }
-            },
+            "argument1": 45,
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:river_distance",
+              "a_lo": 0.4,
+              "a_scale": 0.2173913043478261
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 12,
             "argument2": {
               "type": "minecraft:add",
-              "argument1": 85,
+              "argument1": 1,
               "argument2": {
                 "type": "minecraft:mul",
                 "argument1": -1,
                 "argument2": {
-                  "type": "minecraft:mul",
-                  "argument1": 32,
-                  "argument2": {
-                    "type": "minecraft:mul",
-                    "argument1": 1.7,
-                    "argument2": {
-                      "type": "minecraft:add",
-                      "argument1": 1,
-                      "argument2": {
-                        "type": "minecraft:mul",
-                        "argument1": -1,
-                        "argument2": {
-                          "type": "agartha:smooth_band",
-                          "input": "agartha:cached_continentalness",
-                          "a_lo": -0.32,
-                          "a_scale": 3.7037037037037033
-                        }
-                      }
-                    }
-                  }
+                  "type": "agartha:smooth_band",
+                  "input": "agartha:river_distance",
+                  "a_lo": 0.25,
+                  "a_scale": 0.5714285714285714
                 }
               }
             }
-          },
-          "a_lo": 0.25,
-          "a_scale": 0.46511627906976744
+          }
+        }
+      },
+      "alpha": "agartha:river_weight",
+      "lower_only": true
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -1,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": 4,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:river_weight",
+              "a_lo": 0.02,
+              "a_scale": 5.5555555555555545
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 1,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "agartha:smooth_band",
+                  "input": "agartha:river_weight",
+                  "a_lo": 0.5,
+                  "a_scale": 3.333333333333333
+                }
+              }
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 1,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1,
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:river_distance",
+              "a_lo": 0.15,
+              "a_scale": 1.3333333333333333
+            }
+          }
         }
       }
-    },
-    "alpha": {
-      "type": "minecraft:mul",
-      "argument1": "agartha:surface_water_mask",
-      "argument2": {
-        "type": "agartha:smooth_band",
-        "input": {
-          "type": "minecraft:noise",
-          "noise": "agartha:river_regions",
-          "xz_scale": 1,
-          "y_scale": 0
-        },
-        "a_lo": -0.1,
-        "a_scale": 3.333333333333333
-      }
-    },
-    "lower_only": true
+    }
   },
   "name": "river_surface"
 }

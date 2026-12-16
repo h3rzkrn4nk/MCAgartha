@@ -1,0 +1,22 @@
+{
+  "offering_all": [
+    {
+      "item": "agartha:vril_crystal"
+    },
+    {
+      "item": "agartha:hollowbone_shard"
+    },
+    {
+      "item": "minecraft:obsidian"
+    }
+  ],
+  "candles_unlit": 4,
+  "vril_cost": 45,
+  "duration": 240,
+  "cooldown": {
+    "scope": "player",
+    "ticks": 3600
+  },
+  "focus": "altar_lit",
+  "result": "faction_passage"
+}

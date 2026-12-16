@@ -1,8 +1,8 @@
 {
   "type": "minecraft:range_choice",
   "input": "minecraft:y",
-  "min_inclusive": 100,
-  "max_exclusive": 190,
+  "min_inclusive": 92,
+  "max_exclusive": 192,
   "when_in_range": {
     "type": "minecraft:add",
     "argument1": {
@@ -20,8 +20,8 @@
               "argument1": "agartha:cliff_face_distance",
               "argument2": "agartha:cliff_shift"
             },
-            "a_lo": -1.5,
-            "a_scale": 0.3333333333333333
+            "a_lo": -3.0,
+            "a_scale": 0.16666666666666666
           },
           "argument2": {
             "type": "minecraft:mul",
@@ -29,8 +29,8 @@
             "argument2": {
               "type": "agartha:smooth_band",
               "input": "agartha:cliff_face_distance",
-              "a_lo": -1.5,
-              "a_scale": 0.3333333333333333
+              "a_lo": -3.0,
+              "a_scale": 0.16666666666666666
             }
           }
         }
@@ -50,27 +50,41 @@
               "type": "minecraft:mul",
               "argument1": {
                 "type": "minecraft:add",
+                "argument1": 1,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1,
+                  "argument2": {
+                    "type": "agartha:smooth_band",
+                    "input": "agartha:cliff_face_distance",
+                    "a_lo": 5,
+                    "a_scale": 0.037037037037037035
+                  }
+                }
+              },
+              "argument2": {
+                "type": "minecraft:add",
                 "argument1": {
                   "type": "minecraft:mul",
                   "argument1": {
-                    "type": "minecraft:add",
-                    "argument1": 1,
-                    "argument2": {
-                      "type": "minecraft:mul",
-                      "argument1": -1,
-                      "argument2": {
-                        "type": "agartha:smooth_band",
-                        "input": "agartha:cached_continentalness",
-                        "a_lo": -0.33,
-                        "a_scale": 12.499999999999998
-                      }
-                    }
-                  },
-                  "argument2": {
                     "type": "agartha:smooth_band",
                     "input": "agartha:cliff_headland_shifted",
-                    "a_lo": 1.5,
-                    "a_scale": 0.3333333333333333
+                    "a_lo": 0,
+                    "a_scale": 0.1111111111111111
+                  },
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": 0.68,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": 0.32,
+                      "argument2": {
+                        "type": "agartha:smooth_band",
+                        "input": "agartha:cliff_headland_shifted",
+                        "a_lo": 5,
+                        "a_scale": 0.07692307692307693
+                      }
+                    }
                   }
                 },
                 "argument2": {
@@ -82,40 +96,22 @@
                       "type": "minecraft:mul",
                       "argument1": -1,
                       "argument2": {
-                        "type": "minecraft:add",
-                        "argument1": 1,
-                        "argument2": {
-                          "type": "minecraft:mul",
-                          "argument1": -1,
-                          "argument2": {
-                            "type": "agartha:smooth_band",
-                            "input": "agartha:cached_continentalness",
-                            "a_lo": -0.33,
-                            "a_scale": 12.499999999999998
-                          }
-                        }
+                        "type": "agartha:smooth_band",
+                        "input": "agartha:cliff_headland_shifted",
+                        "a_lo": 0,
+                        "a_scale": 0.1111111111111111
                       }
                     }
                   },
                   "argument2": {
-                    "type": "agartha:smooth_band",
-                    "input": "agartha:cliff_headland_shifted",
-                    "a_lo": -24,
-                    "a_scale": 0.020833333333333332
-                  }
-                }
-              },
-              "argument2": {
-                "type": "minecraft:add",
-                "argument1": 0.6,
-                "argument2": {
-                  "type": "minecraft:mul",
-                  "argument1": 0.4,
-                  "argument2": {
-                    "type": "agartha:smooth_band",
-                    "input": "agartha:cliff_headland_shifted",
-                    "a_lo": 4,
-                    "a_scale": 0.16666666666666666
+                    "type": "minecraft:mul",
+                    "argument1": 0.25,
+                    "argument2": {
+                      "type": "agartha:smooth_band",
+                      "input": "agartha:cliff_headland_shifted",
+                      "a_lo": -38,
+                      "a_scale": 0.02631578947368421
+                    }
                   }
                 }
               }
@@ -130,72 +126,25 @@
                   "argument1": -1,
                   "argument2": {
                     "type": "minecraft:add",
-                    "argument1": {
-                      "type": "minecraft:mul",
-                      "argument1": {
-                        "type": "minecraft:add",
-                        "argument1": 1,
-                        "argument2": {
-                          "type": "minecraft:mul",
-                          "argument1": -1,
-                          "argument2": {
-                            "type": "agartha:smooth_band",
-                            "input": "agartha:cached_continentalness",
-                            "a_lo": -0.33,
-                            "a_scale": 12.499999999999998
-                          }
-                        }
-                      },
-                      "argument2": {
-                        "type": "agartha:smooth_band",
-                        "input": "agartha:cliff_headland_shifted",
-                        "a_lo": 1.5,
-                        "a_scale": 0.3333333333333333
-                      }
-                    },
+                    "argument1": 1,
                     "argument2": {
                       "type": "minecraft:mul",
-                      "argument1": {
-                        "type": "minecraft:add",
-                        "argument1": 1,
-                        "argument2": {
-                          "type": "minecraft:mul",
-                          "argument1": -1,
-                          "argument2": {
-                            "type": "minecraft:add",
-                            "argument1": 1,
-                            "argument2": {
-                              "type": "minecraft:mul",
-                              "argument1": -1,
-                              "argument2": {
-                                "type": "agartha:smooth_band",
-                                "input": "agartha:cached_continentalness",
-                                "a_lo": -0.33,
-                                "a_scale": 12.499999999999998
-                              }
-                            }
-                          }
-                        }
-                      },
+                      "argument1": -1,
                       "argument2": {
                         "type": "agartha:smooth_band",
-                        "input": "agartha:cliff_headland_shifted",
-                        "a_lo": -24,
-                        "a_scale": 0.020833333333333332
+                        "input": "agartha:cliff_face_distance",
+                        "a_lo": 5,
+                        "a_scale": 0.037037037037037035
                       }
                     }
                   }
                 }
               },
               "argument2": {
-                "type": "minecraft:mul",
-                "argument1": 0.35,
-                "argument2": {
-                  "type": "agartha:smooth_band",
-                  "input": "agartha:cliff_headland_shifted",
-                  "a_lo": -40,
-                  "a_scale": 0.024096385542168676
-                }
+                "type": "agartha:smooth_band",
+                "input": "agartha:cliff_headland_shifted",
+                "a_lo": -52,
+                "a_scale": 0.011363636363636364
               }
             }
           },
@@ -208,27 +157,41 @@
                 "type": "minecraft:mul",
                 "argument1": {
                   "type": "minecraft:add",
+                  "argument1": 1,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -1,
+                    "argument2": {
+                      "type": "agartha:smooth_band",
+                      "input": "agartha:cliff_face_distance",
+                      "a_lo": 5,
+                      "a_scale": 0.037037037037037035
+                    }
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:add",
                   "argument1": {
                     "type": "minecraft:mul",
                     "argument1": {
-                      "type": "minecraft:add",
-                      "argument1": 1,
-                      "argument2": {
-                        "type": "minecraft:mul",
-                        "argument1": -1,
-                        "argument2": {
-                          "type": "agartha:smooth_band",
-                          "input": "agartha:cached_continentalness",
-                          "a_lo": -0.33,
-                          "a_scale": 12.499999999999998
-                        }
-                      }
-                    },
-                    "argument2": {
                       "type": "agartha:smooth_band",
                       "input": "agartha:cliff_headland_distance",
-                      "a_lo": 1.5,
-                      "a_scale": 0.3333333333333333
+                      "a_lo": 0,
+                      "a_scale": 0.1111111111111111
+                    },
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": 0.68,
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": 0.32,
+                        "argument2": {
+                          "type": "agartha:smooth_band",
+                          "input": "agartha:cliff_headland_distance",
+                          "a_lo": 5,
+                          "a_scale": 0.07692307692307693
+                        }
+                      }
                     }
                   },
                   "argument2": {
@@ -240,40 +203,22 @@
                         "type": "minecraft:mul",
                         "argument1": -1,
                         "argument2": {
-                          "type": "minecraft:add",
-                          "argument1": 1,
-                          "argument2": {
-                            "type": "minecraft:mul",
-                            "argument1": -1,
-                            "argument2": {
-                              "type": "agartha:smooth_band",
-                              "input": "agartha:cached_continentalness",
-                              "a_lo": -0.33,
-                              "a_scale": 12.499999999999998
-                            }
-                          }
+                          "type": "agartha:smooth_band",
+                          "input": "agartha:cliff_headland_distance",
+                          "a_lo": 0,
+                          "a_scale": 0.1111111111111111
                         }
                       }
                     },
                     "argument2": {
-                      "type": "agartha:smooth_band",
-                      "input": "agartha:cliff_headland_distance",
-                      "a_lo": -24,
-                      "a_scale": 0.020833333333333332
-                    }
-                  }
-                },
-                "argument2": {
-                  "type": "minecraft:add",
-                  "argument1": 0.6,
-                  "argument2": {
-                    "type": "minecraft:mul",
-                    "argument1": 0.4,
-                    "argument2": {
-                      "type": "agartha:smooth_band",
-                      "input": "agartha:cliff_headland_distance",
-                      "a_lo": 4,
-                      "a_scale": 0.16666666666666666
+                      "type": "minecraft:mul",
+                      "argument1": 0.25,
+                      "argument2": {
+                        "type": "agartha:smooth_band",
+                        "input": "agartha:cliff_headland_distance",
+                        "a_lo": -38,
+                        "a_scale": 0.02631578947368421
+                      }
                     }
                   }
                 }
@@ -288,72 +233,25 @@
                     "argument1": -1,
                     "argument2": {
                       "type": "minecraft:add",
-                      "argument1": {
-                        "type": "minecraft:mul",
-                        "argument1": {
-                          "type": "minecraft:add",
-                          "argument1": 1,
-                          "argument2": {
-                            "type": "minecraft:mul",
-                            "argument1": -1,
-                            "argument2": {
-                              "type": "agartha:smooth_band",
-                              "input": "agartha:cached_continentalness",
-                              "a_lo": -0.33,
-                              "a_scale": 12.499999999999998
-                            }
-                          }
-                        },
-                        "argument2": {
-                          "type": "agartha:smooth_band",
-                          "input": "agartha:cliff_headland_distance",
-                          "a_lo": 1.5,
-                          "a_scale": 0.3333333333333333
-                        }
-                      },
+                      "argument1": 1,
                       "argument2": {
                         "type": "minecraft:mul",
-                        "argument1": {
-                          "type": "minecraft:add",
-                          "argument1": 1,
-                          "argument2": {
-                            "type": "minecraft:mul",
-                            "argument1": -1,
-                            "argument2": {
-                              "type": "minecraft:add",
-                              "argument1": 1,
-                              "argument2": {
-                                "type": "minecraft:mul",
-                                "argument1": -1,
-                                "argument2": {
-                                  "type": "agartha:smooth_band",
-                                  "input": "agartha:cached_continentalness",
-                                  "a_lo": -0.33,
-                                  "a_scale": 12.499999999999998
-                                }
-                              }
-                            }
-                          }
-                        },
+                        "argument1": -1,
                         "argument2": {
                           "type": "agartha:smooth_band",
-                          "input": "agartha:cliff_headland_distance",
-                          "a_lo": -24,
-                          "a_scale": 0.020833333333333332
+                          "input": "agartha:cliff_face_distance",
+                          "a_lo": 5,
+                          "a_scale": 0.037037037037037035
                         }
                       }
                     }
                   }
                 },
                 "argument2": {
-                  "type": "minecraft:mul",
-                  "argument1": 0.35,
-                  "argument2": {
-                    "type": "agartha:smooth_band",
-                    "input": "agartha:cliff_headland_distance",
-                    "a_lo": -40,
-                    "a_scale": 0.024096385542168676
-                  }
+                  "type": "agartha:smooth_band",
+                  "input": "agartha:cliff_headland_distance",
+                  "a_lo": -52,
+                  "a_scale": 0.011363636363636364
                 }
               }
             }

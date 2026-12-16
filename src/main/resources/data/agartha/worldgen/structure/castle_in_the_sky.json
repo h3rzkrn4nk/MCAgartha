@@ -8,8 +8,8 @@
   "size_x": 388,
   "size_y": 304,
   "size_z": 389,
-  "spacing": 256,
-  "separation": 96,
+  "spacing": 160,
+  "separation": 64,
   "salt": 1937261483,
   "hover": 280,
   "min_gap": 16

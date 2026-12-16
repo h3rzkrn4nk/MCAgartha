@@ -3,10 +3,11 @@
   "category": "equipment",
   "key": {
     "C": "minecraft:compass",
+    "R": "agartha:rimeshard",
     "S": "minecraft:snowball"
   },
   "pattern": [
-    "SSS",
+    "SRS",
     "SCS",
     "SSS"
   ],

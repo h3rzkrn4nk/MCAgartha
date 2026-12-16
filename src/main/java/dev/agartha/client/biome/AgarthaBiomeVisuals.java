@@ -24,6 +24,7 @@ public record AgarthaBiomeVisuals(
         float fogFar
 ) {
     private static final Map<String, AgarthaBiomeVisuals> BIOMES = Map.ofEntries(
+            Map.entry("dreaming_ocean", new AgarthaBiomeVisuals("dreaming_ocean", 0x384766, 0x8B91B8, 0x174F59, 0x24364F, 0x9DABC0, 0xB9C9CF, 0.32f, 0.78f)),
             Map.entry("alpine_meadows", new AgarthaBiomeVisuals("alpine_meadows", 0x90B7CF, 0xCAD8D2, 0x62A8BF, 0x5F9EB8, 0x80A67C, 0x94B784, 0.60f, 0.92f)),
             Map.entry("jagged_peaks", new AgarthaBiomeVisuals("jagged_peaks", 0xA9C5E0, 0xD9E3EB, 0x62A8BF, 0x5F9EB8, 0x93B9B6, 0xBFD5CC, 0.55f, 0.90f)),
             Map.entry("inland_jagged_peaks", new AgarthaBiomeVisuals("inland_jagged_peaks", 0xA9C5E0, 0xD9E3EB, 0x62A8BF, 0x5F9EB8, 0x93B9B6, 0xBFD5CC, 0.55f, 0.90f)),

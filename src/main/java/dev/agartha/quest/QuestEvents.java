@@ -28,6 +28,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * only data.
  */
 public final class QuestEvents {
+    public static final String SKIFF_DIVED = "skiff_dived";
+    public static final String AGARTHA_TRAVEL = "agartha_travel";
+    public static final String SHRINE_WOKEN_AT_NIGHT = "shrine_woken_at_night";
+    public static final String NIGHTS_AWAKE = "nights_awake";
     public static final String MET_ILSA = "met_ilsa";
     public static final String PATH_AWAKENED = "path_awakened";
     public static final String WAYSHRINE_KINDLED = "wayshrine_kindled";

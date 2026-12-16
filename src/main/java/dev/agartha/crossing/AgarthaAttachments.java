@@ -21,6 +21,11 @@ public final class AgarthaAttachments {
     public static final java.util.function.Supplier<AttachmentType<dev.agartha.vril.SatchelData>> SATCHEL =
             ATTACHMENTS.register("satchel", () ->
                     AttachmentType.serializable(dev.agartha.vril.SatchelData::new).copyOnDeath().build());
+    /** Adventure advancement counters, persisted across logout and death without client sync. */
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.quest.AdventureProgress>> ADVENTURE =
+            ATTACHMENTS.register("adventure", () -> AttachmentType.serializable(dev.agartha.quest.AdventureProgress::new)
+                    .copyOnDeath().build());
+
     /** The UUID of the Spirit Skiff this player called last ("" for none); older Skiffs fade on their own. */
     public static final java.util.function.Supplier<AttachmentType<String>> ACTIVE_SKIFF =
             ATTACHMENTS.register("active_skiff", () ->

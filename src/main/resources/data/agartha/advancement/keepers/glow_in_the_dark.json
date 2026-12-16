@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/first_light",
+  "display": {
+    "icon": {
+      "id": "agartha:wayshrine"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.glow_in_the_dark.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.glow_in_the_dark.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "shrine_woken_at_night"
+      }
+    }
+  }
+}

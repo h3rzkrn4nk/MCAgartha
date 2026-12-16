@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "building",
+  "ingredient": "agartha:polished_hollowed_stone",
+  "result": {
+    "count": 1,
+    "id": "agartha:hollowed_stone_brick_wall"
+  }
+}

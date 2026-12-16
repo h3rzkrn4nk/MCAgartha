@@ -1,0 +1,40 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.ship_without_a_rudder.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.ship_without_a_rudder.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "agartha:wrecked_ship_coastal",
+                  "agartha:wrecked_ship_deep",
+                  "agartha:wrecked_ship_dreaming"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

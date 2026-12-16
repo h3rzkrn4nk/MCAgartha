@@ -1,0 +1,66 @@
+package dev.agartha.world.puzzle;
+
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * A Vael seal: unbreakable stone that closes a door in a temple until its puzzle is solved
+ * ({@link PuzzleDoors}). {@link #PUZZLE} says which kind of puzzle opens it and {@link #HINT}
+ * which inscription it shows when touched ({@code message.agartha.seal.<puzzle>.<hint>}).
+ */
+public final class SealBlock extends Block {
+    public enum Puzzle implements StringRepresentable {
+        /** Floor levers: each must be up or down as its hidden key says. */
+        LEVERS,
+        /** Campfires: exactly the keyed ones must burn. */
+        FIRES,
+        /** A beam from an end rod, turned by lightning-rod mirrors, must strike the seal. */
+        LIGHT,
+        /** Offering Bowls: each must hold the item its hidden key names. */
+        OFFERING,
+        /** Opened by code when a trial is won (the Sun Temple dome). */
+        TRIAL;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final EnumProperty<Puzzle> PUZZLE = EnumProperty.create("puzzle", Puzzle.class);
+    public static final IntegerProperty HINT = IntegerProperty.create("hint", 0, 7);
+
+    public SealBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(PUZZLE, Puzzle.LEVERS).setValue(HINT, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(PUZZLE, HINT);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.translatable("message.agartha.seal."
+                    + state.getValue(PUZZLE).getSerializedName() + "." + state.getValue(HINT)));
+            PuzzleDoors.check(serverPlayer.level(), pos);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

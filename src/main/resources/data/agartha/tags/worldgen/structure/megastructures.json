@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:castle_in_the_sky",
+    "agartha:frostspire_monastery",
+    "agartha:heart_of_the_sun",
+    "agartha:hollowed_warren",
+    "agartha:icebound_pyramid",
+    "agartha:keeper_library_canopy",
+    "agartha:keeper_library_frost",
+    "agartha:seeker_observatory",
+    "agartha:sun_temple_canopy",
+    "agartha:sun_temple_ember",
+    "agartha:sunken_sanctuary"
+  ]
+}

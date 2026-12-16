@@ -18,7 +18,7 @@
           "argument1": -0.39,
           "argument2": {
             "type": "minecraft:mul",
-            "argument1": 0.006,
+            "argument1": 0.009,
             "argument2": {
               "type": "minecraft:noise",
               "noise": "agartha:cliff_detail",

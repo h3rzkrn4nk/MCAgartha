@@ -6,5 +6,6 @@
   "spawn_overrides": {},
   "start_pool": "agartha:seeker_observatory",
   "hover": 64,
-  "min_gap": 8
+  "min_gap": 8,
+  "archive_lift": true
 }
