@@ -285,6 +285,13 @@ final class AtlantisValidation {
         out.addProperty("spring_levers", levers.size());
         setLevers(level, corner, levers, i -> true);
         out.addProperty("spring_all_open_gauges", gauges(level, corner));
+        BlockPos room = corner.offset(AtlantisLayout.SPRING_ROOM_MIN);
+        for (BlockPos pos : BlockPos.betweenClosed(room.offset(1, 0, 10), room.offset(2, 3, 11))) {
+            if (!AtlantisCity.inHatch(corner, pos) || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.WATER)) {
+                problems.add("running the cascade drained the entrance shaft");
+                break;
+            }
+        }
         if (marks(level, corner) != 0) problems.add("every lever up restored the spring lock");
         setLevers(level, corner, levers, AtlantisLayout.SPRING_SOLUTION::get);
         out.addProperty("spring_solution_gauges", gauges(level, corner));

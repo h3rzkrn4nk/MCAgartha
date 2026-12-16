@@ -146,6 +146,23 @@ public final class AtlantisCity {
                 && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ();
     }
 
+    /** The flooded 2 x 2 entrance shaft up through the cascade room's floor, from the hall below. It lies
+     *  inside the room's bounds, but its water is not the cascade's: a fresh run must leave it. */
+    public static boolean inHatch(BlockPos corner, BlockPos pos) {
+        BlockPos d = pos.subtract(corner.offset(AtlantisLayout.SPRING_ROOM_MIN));
+        return d.getX() >= 1 && d.getX() <= 2 && d.getY() >= 0 && d.getY() <= 3 && d.getZ() >= 10 && d.getZ() <= 11;
+    }
+
+    /** Refills an entrance shaft that was drained with the cascade (worlds from before the shaft was kept). */
+    private static void fillHatch(ServerLevel level, BlockPos corner) {
+        BlockPos min = at(corner, AtlantisLayout.SPRING_ROOM_MIN);
+        BlockPos low = min.offset(1, 0, 10), high = min.offset(2, 3, 11);
+        if (!level.isLoaded(low) || !level.isLoaded(high)) return;
+        for (BlockPos pos : BlockPos.betweenClosed(low, high)) {
+            if (level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
     /** The corner of the site whose cascade room holds this position, or null. */
     private static @Nullable BlockPos springRoomAt(ServerLevel level, BlockPos pos) {
         BlockPos corner = siteAt(level, pos);
@@ -245,6 +262,7 @@ public final class AtlantisCity {
 
     /** Reads the three locks and the dome door of the site at this corner, restoring what is solved. */
     public static void evaluate(ServerLevel level, BlockPos corner) {
+        fillHatch(level, corner);
         if (syncSluices(level, corner)) reflow(level, corner);
         if (springHolds(level, corner)) restore(level, corner, AtlantisLayout.SPRING_LOCK, 0);
         if (lanternHolds(level, corner)) restore(level, corner, AtlantisLayout.LANTERN_LOCK, 1);
@@ -280,7 +298,8 @@ public final class AtlantisCity {
     }
 
     /**
-     * Runs the cascade afresh from its spring: every other water block in the room is taken away, then the
+     * Runs the cascade afresh from its spring: every other water block in the room (bar the entrance
+     * shaft's) is taken away, then the
      * water is ticked in sweeps (top down, then by x and z) until it settles. Minecraft's water can settle
      * differently depending on what it held before, so without this the gauges a setting fills would hang
      * on the order the levers were thrown; run fresh, a setting always ends as the generator predicted.
@@ -290,7 +309,7 @@ public final class AtlantisCity {
         BlockPos source = at(corner, AtlantisLayout.SPRING_SOURCE);
         if (!level.isLoaded(min) || !level.isLoaded(max)) return;
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            if (!pos.equals(source) && level.getBlockState(pos).is(Blocks.WATER)) {
+            if (!pos.equals(source) && !inHatch(corner, pos) && level.getBlockState(pos).is(Blocks.WATER)) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }

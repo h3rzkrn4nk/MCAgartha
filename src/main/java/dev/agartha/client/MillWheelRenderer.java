@@ -65,7 +65,7 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
         state.parts = axle.hasShaft() ? wheelWithShaft : wheel;
         state.yaw = Direction.EAST.toYRot() - axle.getBlockState().getValue(MillWheelBlock.FACING).toYRot();
         long time = axle.getLevel() == null ? 0 : axle.getLevel().getGameTime();
-        state.angle = (Math.floorMod(time, TICKS_PER_TURN) + partialTick) * 360F / TICKS_PER_TURN;
+        state.angle = -(Math.floorMod(time, TICKS_PER_TURN) + partialTick) * 360F / TICKS_PER_TURN;
     }
 
     @Override

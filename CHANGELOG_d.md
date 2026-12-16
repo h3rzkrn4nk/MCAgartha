@@ -102,6 +102,8 @@ Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%2
 
 ### Fixes
 
+- **Atlantis**: working the spring lock's levers no longer drains the flooded entrance shaft under the cascade room. An already drained shaft refills when you come back to it.
+- The Vael river mill's waterwheel turns the other way.
 - Grey and blue-grey Agartha cobble inventory icons now use the actual block models and textures.
 
 ### Performance
