@@ -12,11 +12,11 @@ Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing
 
 ## Current version
 
-This branch builds **2.2.0.0-beta-s** for Minecraft 26.1.2. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. [Snapshot release notes](docs/releases/Release%20Notes%202.2.0.0-beta-s.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+This branch builds **2.2.1.0-beta-s** for Minecraft 26.1.2. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. [Snapshot release notes](docs/releases/Release%20Notes%202.2.1.0-beta-s.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current State
 
-Agartha is playable as a Beta snapshot (**2.2.0.0-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
+Agartha is playable as a Beta snapshot (**2.2.1.0-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
 

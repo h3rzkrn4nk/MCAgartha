@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "C2meOpenClCompilerMixin",
+    "C2meOpenClBindingsMixin",
     "C2meOpenClDataMixin",
     "C2meOpenClAquiferMixin"
   ],

@@ -14,6 +14,19 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [2.2.1.0-beta-s] - 2026-12-17
+
+Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.2.1.0-beta-s.md)
+
+### Changed
+
+- World generation is faster: about 32% more chunks per second without C2ME, and about 24% more with C2ME and OpenCL, where the slowest chunks take about 40% less time. Against earlier vanilla runs on the same test, that is 33% faster than vanilla without C2ME and 71% faster with OpenCL. Without C2ME, a seed generates the same terrain as in 2.2.0.0.
+
+### Fixed
+
+- The far shore in Agartha's sky no longer has a hard line across it just below the horizon.
+- Agartha Stone and Blue-Gray Agartha Stone show as blocks in the inventory and when dropped, not as flat squares.
+
 ## [2.2.0.0-beta-s] - 2026-12-16
 
 Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.2.0.0-beta-s.md)

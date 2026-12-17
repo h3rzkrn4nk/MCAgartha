@@ -12,6 +12,7 @@
     "SimpleRegionStorageProfilerMixin",
     "ChunkGeneratorStructureStateMixin",
     "ChunkGeneratorDecorationStepMixin",
+    "WorldGenRegionMixin",
     "ConfiguredFeatureVegetationMixin",
     "BiomeSeaIceMixin",
     "PlacedFeatureLeylineMixin",

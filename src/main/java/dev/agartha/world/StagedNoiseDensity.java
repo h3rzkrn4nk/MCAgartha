@@ -47,12 +47,14 @@ public final class StagedNoiseDensity implements DensityFunction {
     private final double yScale;
     /** Null until the noise is instantiated, or when its internals are out of reach. */
     private final Octaves octaves;
+    private final CubeError cubeError;
 
     public StagedNoiseDensity(NoiseHolder noise, double xzScale, double yScale) {
         this.noise = noise;
         this.xzScale = xzScale;
         this.yScale = yScale;
         this.octaves = Octaves.of(noise.noise());
+        this.cubeError = CubeError.of(octaves, xzScale, yScale);
     }
 
     /** The octave tables of both halves of a {@link NormalNoise}, in sampling order. */
@@ -91,6 +93,90 @@ public final class StagedNoiseDensity implements DensityFunction {
     /** Whether {@link #valueOrBelow} can stop early: the noise is instantiated and readable. */
     public boolean staged() {
         return octaves != null;
+    }
+
+    /**
+     * An upper bound for a 4x4x4 block cube, including the unsampled fine octaves.
+     * Only the first two octave pairs are sampled, at the eight corners. If this
+     * cannot rule out a cave the caller still samples the exact noise as usual.
+     *
+     * <p>Along any axis ImprovedNoise interpolates two affine functions a and b
+     * with quintic smoothstep s. The second derivative is
+     * 2s'(b'-a') + s''(b-a). Gradients have components in [-1,1], so the slope
+     * difference is at most 2. The two distances along this axis sum to 1; each
+     * other axis contributes at most 2 * 0.5 after averaging the corner distances
+     * with smoothstep weights. Thus {@code |b-a| <= 3, |s'| <= 1.875, |s''| < 6} and
+     * the second derivative is bounded by 26, including across lattice cells.
+     *
+     * <p>Linear interpolation at offsets 0,1,2,3 has error at most that bound
+     * times the squared octave step (max i*(3-i)/2 = 1). The three axis errors
+     * add, since each interpolation is a convex combination. Include extra margin
+     * for rounding. A corner has no interpolation error on any axis.
+     */
+    private record CubeError(double tail, double horizontal, double vertical) {
+        static CubeError of(Octaves o, double xzScale, double yScale) {
+            if (o == null || o.first.length < 2 || o.firstInput > 1 || o.secondInput > 1
+                    || Math.abs(xzScale) > 1 || Math.abs(yScale) > 1) return null;
+            double tail = o.rest[2];
+            double curvature = 0;
+            for (int i = 0; i < 2; i++) {
+                double frequency = 1 << i;
+                double first = o.firstInput * frequency;
+                double second = o.secondInput * SECOND_INPUT * frequency;
+                double a = Math.abs(o.firstAmplitudes[i]) * o.firstValue / frequency;
+                double b = Math.abs(o.secondAmplitudes[i]) * o.secondValue / frequency;
+                curvature += 26 * (a * first * first + b * second * second);
+                tail += (a + b) * 1e-6;
+            }
+            return new CubeError(tail, curvature * xzScale * xzScale * o.valueFactor,
+                    curvature * yScale * yScale * o.valueFactor);
+        }
+    }
+
+    void fillCubeBounds(double[] bounds, int x, int topY, int z) {
+        if (cubeError == null) {
+            java.util.Arrays.fill(bounds, Double.POSITIVE_INFINITY);
+            return;
+        }
+        Octaves o = octaves;
+        // Match NoiseChunk's descending Y, then X, then Z order. Fill the edges
+        // parallel to Z first, then each X row and finally the two interior planes.
+        for (int dy = 0; dy <= 3; dy += 3) {
+            for (int dx = 0; dx <= 3; dx += 3) {
+                int row = dy * 16 + dx * 4;
+                for (int dz = 0; dz <= 3; dz += 3) {
+                    double bx = (x + dx) * xzScale, by = (topY - dy) * yScale, bz = (z + dz) * xzScale;
+                    double value = coarse(o.first, o.firstAmplitudes, o.firstInput, o.firstValue, bx, by, bz)
+                            + coarse(o.second, o.secondAmplitudes, o.secondInput, o.secondValue,
+                                    bx * SECOND_INPUT, by * SECOND_INPUT, bz * SECOND_INPUT);
+                    bounds[row + dz] = (value + cubeError.tail) * o.valueFactor + EPSILON;
+                }
+                interpolateBounds(bounds, row, 1, cubeError.horizontal);
+            }
+            for (int i = 0; i < 4; i++) interpolateBounds(bounds, dy * 16 + i, 4, cubeError.horizontal);
+        }
+        for (int i = 0; i < 16; i++) interpolateBounds(bounds, i, 16, cubeError.vertical);
+    }
+
+    private static void interpolateBounds(double[] bounds, int start, int stride, double error) {
+        double a = bounds[start], b = bounds[start + 3 * stride];
+        double step = (b - a) / 3;
+        bounds[start + stride] = a + step + error;
+        bounds[start + 2 * stride] = b - step + error;
+    }
+
+    private static double coarse(ImprovedNoise[] levels, double[] amplitudes, double input, double weight,
+            double x, double y, double z) {
+        double value = 0;
+        for (int i = 0; i < 2; i++) {
+            if (levels[i] != null) {
+                value += amplitudes[i] * levels[i].noise(PerlinNoise.wrap(x * input), PerlinNoise.wrap(y * input),
+                        PerlinNoise.wrap(z * input)) * weight;
+            }
+            input *= 2;
+            weight *= 0.5;
+        }
+        return value;
     }
 
     @Override public double compute(FunctionContext context) {
