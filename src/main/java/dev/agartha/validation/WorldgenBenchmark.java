@@ -16,8 +16,9 @@ public final class WorldgenBenchmark {
         var server = event.getServer();
         try {
             GuardedCaveDensityVerification.verify();
-            var level = server.getLevel(ResourceKey.create(Registries.DIMENSION,
-                    ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha")));
+            // Dev: agartha.benchmark.dimension picks another dimension for the terrain hash.
+            var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(
+                    System.getProperty("agartha.benchmark.dimension", Agartha.MOD_ID + ":agartha"))));
             if (level == null) throw new IllegalStateException("Agartha dimension unavailable");
             String terrainHash = System.getProperty("agartha.benchmark.terrain_hash", "");
             if (!terrainHash.isEmpty()) {

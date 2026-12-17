@@ -128,12 +128,23 @@ public final class TiledSiteStructure extends Structure {
     private int chunksX() { return (sizeX + 15) >> 4; }
     private int chunksZ() { return (sizeZ + 15) >> 4; }
 
+    // Feature guards revisit the same few regions for every placement. Keep one
+    // 2x2 neighborhood per worker and structure, independent of terrain verdicts.
+    private record Centre(long seed, int x, int z, ChunkPos pos) {}
+    private final ThreadLocal<Centre[]> centres = ThreadLocal.withInitial(() -> new Centre[4]);
+
     /** The chunk a region's site is centred on. */
     public ChunkPos centre(long seed, int regionX, int regionZ) {
+        Centre[] cache = centres.get();
+        int index = (regionX & 1) * 2 + (regionZ & 1);
+        Centre hit = cache[index];
+        if (hit != null && hit.seed == seed && hit.x == regionX && hit.z == regionZ) return hit.pos;
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
         random.setLargeFeatureWithSalt(seed, regionX, regionZ, salt);
         int x = random.nextInt(spacing - separation), z = random.nextInt(spacing - separation);
-        return new ChunkPos(regionX * spacing + x, regionZ * spacing + z);
+        ChunkPos pos = new ChunkPos(regionX * spacing + x, regionZ * spacing + z);
+        cache[index] = new Centre(seed, regionX, regionZ, pos);
+        return pos;
     }
 
     /** The site's corner chunk. */

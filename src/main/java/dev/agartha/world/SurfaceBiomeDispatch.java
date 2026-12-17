@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
+import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import javax.annotation.Nullable;
 
 /**
@@ -39,8 +40,8 @@ public final class SurfaceBiomeDispatch {
         if (DISABLED) return null;
         Plan plan = PLANS.computeIfAbsent(sequence, source -> {
             Plan made = Plan.of(source);
-            if (!made.segments.isEmpty()) com.mojang.logging.LogUtils.getLogger().debug("Surface biome dispatch: {} of {} rules grouped",
-                    made.segments.stream().filter(Run.class::isInstance).mapToInt(r -> ((Run) r).followups.size()).sum(), source.size());
+            if (!made.segments.isEmpty()) com.mojang.logging.LogUtils.getLogger().debug(
+                    "Surface dispatch reduced {} rules to {} groups", source.size(), made.segments.size());
             return made;
         });
         if (plan.segments.isEmpty()) return null;
@@ -49,12 +50,61 @@ public final class SurfaceBiomeDispatch {
         return rules.length == 1 ? rules[0] : new Sequence(rules);
     }
 
-    private sealed interface Segment permits Plain, Run {
+    private sealed interface Segment permits Plain, Run, FloorLayers {
         SurfaceRules.SurfaceRule apply(SurfaceRules.Context context);
     }
 
     private record Plain(SurfaceRules.RuleSource source) implements Segment {
         @Override public SurfaceRules.SurfaceRule apply(SurfaceRules.Context context) { return source.apply(context); }
+    }
+
+    /**
+     * Agartha's outer sequence is a bottom gradient followed by fixed-depth floor rules.
+     * Most stone is too deep for every floor and too high for the gradient. Keep the
+     * original gradient (including its randomness) and run eligible layers in order.
+     */
+    private record FloorLayers(SurfaceRules.TestRuleSource bottom, int deepest, int[] depths,
+            SurfaceRules.RuleSource[] layers) implements Segment {
+        static @Nullable FloorLayers match(List<SurfaceRules.RuleSource> sequence) {
+            if (sequence.size() < 2 || !(sequence.getFirst() instanceof SurfaceRules.TestRuleSource bottom)
+                    || !(bottom.ifTrue() instanceof SurfaceRules.VerticalGradientConditionSource)) return null;
+            int[] depths = new int[sequence.size() - 1];
+            var layers = new SurfaceRules.RuleSource[depths.length];
+            int deepest = Integer.MIN_VALUE;
+            for (int i = 0; i < depths.length; i++) {
+                if (!(sequence.get(i + 1) instanceof SurfaceRules.TestRuleSource test)
+                        || !(test.ifTrue() instanceof SurfaceRules.StoneDepthCheck depth)
+                        || depth.surfaceType() != CaveSurface.FLOOR || depth.addSurfaceDepth()
+                        || depth.secondaryDepthRange() != 0) return null;
+                depths[i] = 1 + depth.offset();
+                deepest = Math.max(deepest, depths[i]);
+                layers[i] = test.thenRun();
+            }
+            return new FloorLayers(bottom, deepest, depths, layers);
+        }
+
+        @Override public SurfaceRules.SurfaceRule apply(SurfaceRules.Context context) {
+            var gradient = (SurfaceRules.VerticalGradientConditionSource) bottom.ifTrue();
+            int lastY = Math.max(gradient.trueAtAndBelow().resolveY(context.context),
+                    gradient.falseAtAndAbove().resolveY(context.context) - 1);
+            var base = bottom.apply(context);
+            var rules = new SurfaceRules.SurfaceRule[layers.length];
+            for (int i = 0; i < layers.length; i++) rules[i] = layers[i].apply(context);
+            return (x, y, z) -> {
+                if (y <= lastY) {
+                    BlockState state = base.tryApply(x, y, z);
+                    if (state != null) return state;
+                }
+                int depth = context.stoneDepthAbove;
+                if (depth > deepest) return null;
+                for (int i = 0; i < rules.length; i++) {
+                    if (depth > depths[i]) continue;
+                    BlockState state = rules[i].tryApply(x, y, z);
+                    if (state != null) return state;
+                }
+                return null;
+            };
+        }
     }
 
     /** A run of biome-tested rules: per biome, the indices of the rules that test true for it. */
@@ -77,6 +127,8 @@ public final class SurfaceBiomeDispatch {
 
     private record Plan(List<Segment> segments) {
         static Plan of(List<SurfaceRules.RuleSource> sequence) {
+            FloorLayers floors = FloorLayers.match(sequence);
+            if (floors != null) return new Plan(List.of(floors));
             List<Segment> segments = new ArrayList<>();
             boolean grouped = false;
             int i = 0;

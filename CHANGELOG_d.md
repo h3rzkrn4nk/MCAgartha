@@ -14,6 +14,21 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [2.2.1.0-beta-s] - 2026-12-17
+
+Beta snapshot for Minecraft 1.21.1. [Full release notes](docs/releases/Release%20Notes%202.2.1.0-beta-s.md)
+
+### Changed
+
+- World generation is faster, with or without C2ME, and with fewer slow chunks on the OpenCL path. Without C2ME, a seed generates the same terrain as in 2.2.0.0. On this 1.21.1 build, Agartha generates 55% more chunks per second than vanilla 1.21.1 without C2ME (2.1.0.0 was level with vanilla), and 35% more than the vanilla Overworld when pregenerating with Chunky. The 26.1.2 build measured about 32% faster without C2ME and 24% faster again with OpenCL.
+- World generation on 1.21.1 skips the search for underground water and lava pockets in the open air high above the terrain, as later Minecraft versions do. The generated blocks are unchanged; this alone made Agartha about 23% faster with Chunky.
+- Chunks unload and save with less work on 1.21.1, which also speeds up pregenerating the Overworld (7% faster than vanilla with Chunky).
+
+### Fixed
+
+- The far shore in Agartha's sky no longer has a hard line across it just below the horizon.
+- Agartha Stone and Blue-Gray Agartha Stone show as blocks in the inventory and when dropped, not as flat squares.
+
 ## [2.2.0.0-beta-s] - 2026-12-16
 
 Beta snapshot for Minecraft 1.21.1. [Full release notes](docs/releases/Release%20Notes%202.2.0.0-beta-s.md)

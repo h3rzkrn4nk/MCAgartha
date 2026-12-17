@@ -13,6 +13,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import javax.annotation.Nullable;
@@ -145,19 +146,48 @@ public final class C2meTerrainOpenCl {
         return Double.toHexString(number);
     }
 
+    /** Tag only slots first allocated after the aquifer inputs have been compiled.
+     * The numeric offsets in the generated kernel must stay unchanged. */
+    private record TerrainColumn(DensityFunction density) {}
+
+    public static void markTerrainColumns(Reference2IntLinkedOpenHashMap<Object> offsets, int firstSlot) {
+        var terrain = new ArrayList<DensityFunction>();
+        for (var entry : offsets.reference2IntEntrySet()) {
+            if (entry.getIntValue() >= firstSlot && isColumn(entry.getKey())) {
+                terrain.add((DensityFunction) entry.getKey());
+            }
+        }
+        for (DensityFunction field : terrain) {
+            int slot = offsets.removeInt(field);
+            offsets.put(new TerrainColumn(field), slot);
+        }
+    }
+
     public static Reference2IntLinkedOpenHashMap<Object> prepareColumns(
             Reference2IntLinkedOpenHashMap<Object> offsets, ChunkPos origin, int chunks, int stride) {
         if (!ENABLED) return offsets;
-        Reference2IntLinkedOpenHashMap<Object> result = null;
-        for (var entry : offsets.reference2IntEntrySet()) {
-            if (!isColumn(entry.getKey())) continue;
-            DensityFunction density = (DensityFunction) entry.getKey();
-            if (result == null) result = new Reference2IntLinkedOpenHashMap<>(offsets);
-            byte[] data = sampleColumns(density, origin, chunks, stride);
-            result.removeInt(entry.getKey());
-            result.put(newBlob(data), entry.getIntValue());
+        // The padded fields go first so the same loop can write just those at the border.
+        var columns = new ArrayList<Object>();
+        for (Object key : offsets.keySet()) {
+            if (isColumn(key)) columns.add(key);
         }
-        return result == null ? offsets : result;
+        int padded = stride == 1 ? columns.size() : 0;
+        for (Object key : offsets.keySet()) {
+            if (key instanceof TerrainColumn) columns.add(key);
+        }
+        if (columns.isEmpty()) return offsets;
+        DensityFunction[] fields = new DensityFunction[columns.size()];
+        for (int i = 0; i < fields.length; i++) {
+            Object key = columns.get(i);
+            fields[i] = key instanceof TerrainColumn column ? column.density : (DensityFunction) key;
+        }
+        ByteBuffer[] data = sampleColumns(fields, padded, origin, chunks, stride);
+        var result = new Reference2IntLinkedOpenHashMap<>(offsets);
+        for (int i = 0; i < fields.length; i++) {
+            int slot = result.removeInt(columns.get(i));
+            result.put(newBlob(data[i].array()), slot);
+        }
+        return result;
     }
 
     private static boolean isColumn(Object density) {
@@ -192,22 +222,32 @@ public final class C2meTerrainOpenCl {
         source.replace(position, position + from.length(), to);
     }
 
-    private static byte[] sampleColumns(DensityFunction density, ChunkPos origin, int chunks, int stride) {
-        // The terrain batch evaluates aquifer cells just outside its block rectangle.
-        // The surface-only pass samples on the biome grid and needs only the inclusive far edge.
-        int padding = stride == 1 ? 16 : 0;
-        int startX = origin.getMinBlockX() - padding;
-        int startZ = origin.getMinBlockZ() - padding;
-        int width = (chunks * 16 + 2 * padding) / stride + 1;
-        ByteBuffer data = ByteBuffer.allocate(16 + width * width * Double.BYTES).order(ByteOrder.nativeOrder());
-        data.putInt(startX).putInt(startZ).putInt(stride).putInt(width);
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < width; z++) {
-                data.putDouble(density.compute(new DensityFunction.SinglePointContext(
-                        startX + x * stride, 0, startZ + z * stride)));
+    // The block pass needs one chunk of padding around the aquifer inputs. Both
+    // passes include the far edge for samples at cell corners, even on the quart grid.
+    static ByteBuffer[] sampleColumns(DensityFunction[] fields, int padded, ChunkPos origin, int chunks, int stride) {
+        int startX = origin.getMinBlockX();
+        int startZ = origin.getMinBlockZ();
+        int edge = chunks * 16;
+        ByteBuffer[] data = new ByteBuffer[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            int border = i < padded ? 16 : 0;
+            int width = (edge + 2 * border) / stride + 1;
+            data[i] = ByteBuffer.allocate(16 + width * width * Double.BYTES).order(ByteOrder.nativeOrder());
+            data[i].putInt(startX - border).putInt(startZ - border).putInt(stride).putInt(width);
+        }
+        // Keep shared dependencies hot in ColumnCacheDensity by evaluating all fields
+        // at a point before moving on. Each buffer is still written in X-major order.
+        int border = padded == 0 ? 0 : 16;
+        for (int x = -border; x <= edge + border; x += stride) {
+            for (int z = -border; z <= edge + border; z += stride) {
+                int count = x < 0 || z < 0 || x > edge || z > edge ? padded : fields.length;
+                var point = new DensityFunction.SinglePointContext(startX + x, 0, startZ + z);
+                for (int i = 0; i < count; i++) {
+                    data[i].putDouble(fields[i].compute(point));
+                }
             }
         }
-        return data.array();
+        return data;
     }
 
     private static Object newBlob(byte[] data) {
