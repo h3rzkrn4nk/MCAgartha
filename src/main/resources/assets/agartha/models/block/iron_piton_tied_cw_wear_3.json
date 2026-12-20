@@ -1,0 +1,7 @@
+{
+  "parent": "agartha:block/iron_piton_tied_cw",
+  "textures": {
+    "iron": "agartha:block/iron_piton_wear_3",
+    "particle": "agartha:block/iron_piton_wear_3"
+  }
+}

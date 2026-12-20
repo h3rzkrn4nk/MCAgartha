@@ -38,6 +38,14 @@ public final class QuestEvents {
     public static final String SKIFF_RECEIVED = "skiff_received";
     public static final String DEER_LED = "deer_led";
     public static final String SHADOW_TOUCHED = "shadow_touched";
+    /** A sounding at a new place (48+ blocks from the line's logged ones). */
+    public static final String SOUNDING_TAKEN = "sounding_taken";
+    /** A sounding past the depth log's last column (100 fathoms), or bottomless. */
+    public static final String SOUNDING_DEEP = "sounding_deep";
+    /** No bottom: a sounding right above a Polar Maw's hollow. */
+    public static final String SOUNDING_BOTTOMLESS = "sounding_bottomless";
+    /** One unbroken descent on expedition rope; value = blocks descended (fired once, at 32). */
+    public static final String ROPE_DESCENT = "rope_descent";
 
     private static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =
             DeferredRegister.create(Registries.TRIGGER_TYPE, Agartha.MOD_ID);

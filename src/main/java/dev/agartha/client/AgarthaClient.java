@@ -31,6 +31,10 @@ public class AgarthaClient {
         WorldgenScreenshotCapture.register();
         ItemRenderCheck.register();
         CrossingCameraCheck.register();
+        MawCrossingLiveCheck.register();
+        ClimbingLiveCheck.register();
+        ClimbingAxesFeatureCheck.register();
+        NeoForge.EVENT_BUS.addListener(RopeLineRenderer::render);
         dev.agartha.client.vril.GlyphWheelRenderCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         // Mods menu → Agartha → Config: NeoForge's settings screen for the client and server configs.
@@ -45,7 +49,9 @@ public class AgarthaClient {
         modBus.addListener(CrossingParticleProvider::register);
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(LacedLeafTints::registerItems);
+        modBus.addListener(PitonTurnLook::register);
         modBus.addListener(BiomeAtmosphere::registerParticles);
+        ClimbingClient.register(modBus);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
         dev.agartha.client.dream.DreamClient.register(modBus);

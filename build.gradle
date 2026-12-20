@@ -52,6 +52,17 @@ neoForge {
         // 2. Same run with -PwithExtras=true adds the runtime-only extras below.
         client {
             client()
+            if (System.getenv('AGARTHA_AXES_FEATURE_CHECK')) {
+                gameDirectory = file(System.getenv('AGARTHA_AXES_FEATURE_CHECK'))
+                systemProperty 'agartha.axesFeatureCheck', gameDirectory.get().asFile.absolutePath
+                jvmArguments.addAll '-Xmx3G', '-XX:ActiveProcessorCount=4'
+            }
+            if (System.getenv('AGARTHA_CLIMBING_CHECK')) {
+                gameDirectory = file(System.getenv('AGARTHA_CLIMBING_CHECK'))
+                systemProperty 'agartha.climbingCheck', gameDirectory.get().asFile.absolutePath
+                systemProperty 'agartha.climbingCheck.minecraft', project.minecraft_version
+                jvmArguments.addAll '-Xmx3G', '-XX:ActiveProcessorCount=4'
+            }
             if (System.getenv('AGARTHA_COMPASS_CHECK')) {
                 gameDirectory = file(System.getenv('AGARTHA_COMPASS_CHECK'))
                 systemProperty 'agartha.itemCheck', gameDirectory.get().asFile.absolutePath
@@ -73,6 +84,11 @@ neoForge {
                 gameDirectory = file(System.getenv('AGARTHA_CROSSING_CHECK'))
                 systemProperty 'agartha.crossingCheck', gameDirectory.get().asFile.absolutePath
                 jvmArguments.addAll '-Xmx2G', '-XX:ActiveProcessorCount=2'
+            }
+            if (System.getenv('AGARTHA_MAW_CROSSING_LIVE')) {
+                gameDirectory = file(System.getenv('AGARTHA_MAW_CROSSING_LIVE'))
+                systemProperty 'agartha.mawCrossingLive', gameDirectory.get().asFile.absolutePath
+                jvmArguments.addAll '-Xmx3G', '-XX:ActiveProcessorCount=4'
             }
             if (System.getenv('AGARTHA_ITEM_CHECK')) {
                 // Opt-in item render check (dev.agartha.client.ItemRenderCheck) in its own game directory.
@@ -248,4 +264,9 @@ tasks.register('benchmarkAgentJar', Jar) {
             file("build/${outputName}").text = groovy.json.JsonOutput.toJson(command)
         }
     }
+}
+
+// Only these channels compile the experimental balance hooks and their menu.
+if (releaseChannel in ['p', 'd']) {
+    apply from: 'gradle/tuning.gradle'
 }

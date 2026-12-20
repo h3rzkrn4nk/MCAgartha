@@ -37,7 +37,13 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
             case SET_GAUNTLET -> setGauntlet(player, payload.arg());
             case DOUBLE_JUMP -> doubleJump(player);
-            case BLOODLETTING -> bloodletting(player);
+            case BLOODLETTING -> {
+                if (dev.agartha.climbing.RopeClip.wearsClip(player)) {
+                    dev.agartha.climbing.RopeClip.action(player);
+                } else {
+                    bloodletting(player);
+                }
+            }
             default -> { }
         }
     }

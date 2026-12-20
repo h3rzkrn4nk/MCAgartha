@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.agartha.Agartha;
-import dev.agartha.client.compat.IrisSkyPipelines;
 import dev.agartha.client.compat.SodiumSections;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.world.PolarMawFeature;
@@ -53,9 +52,10 @@ import org.lwjgl.opengl.GL13;
 /**
  * Polar Maw seams as windows up the far side's Maw.
  *
- * <p>A seam is the floor of Maw sky-view tiles at the bottom of a Maw. Its block model is a
- * flat painting; this draws over every tile's top face a quad whose shader follows the view
- * ray through. Crossing a seam keeps the heading and flips up and down, so a ray going down
+ * <p>A seam is the floor of Maw sky-view tiles at the bottom of a Maw. The return glass sits
+ * one block above it; this draws over the glass's nearest face, so the far Maw is visible through
+ * the platform both while standing on it and during the bottom turn. Crossing a seam keeps the
+ * heading and flips up and down, so a ray going down
  * into the seam continues upward on the far side: up the far Maw's shaft. The view is the one
  * from the far return pad, where a crossing arrives: the shader traces the shaft from the
  * pad's top upward, block layer by block layer (packed ice walls), and, where the ray clears
@@ -116,11 +116,9 @@ public final class SeamPortalRenderer {
     static final int SHOWN_SHAFT_LAYERS = 16;
     /** The top layers of the shown shaft, over which its walls fade into the sky. */
     static final int SHAFT_FADE_LAYERS = 8;
-    /** Wide-angle spread of the far sky: the horizontal part of a direction is multiplied by
-     *  this before the panorama lookup. A seam seen from the near return pad spans about
-     *  3 degrees either side of straight up; spread, about 19, enough to show the Black Sun
-     *  (18 degrees from overhead) and the far shore around it. */
-    static final float SKY_SPREAD = 6.0F;
+    /** Lens factor maps the low return pad's small-seam edge onto the Black Sun, 18 degrees
+     * from the far zenith; larger openings reveal a wider sweep of the panorama. */
+    static final float SKY_SPREAD = 0.26F;
     private static final ResourceLocation WALL_SPRITE = ResourceLocation.withDefaultNamespace("block/packed_ice");
 
     /** Where the near light is read: two blocks east of the centre column, inside every
@@ -136,8 +134,8 @@ public final class SeamPortalRenderer {
     private static boolean panoramasFailed;
     /** Set when drawing failed (a driver that rejects the shader, say): the painting stays. */
     private static boolean renderFailed;
-    /** Under a shader pack: this frame's window, prepared among the terrain and drawn once the
-     *  pack has finished the frame (renderAfterLevel). */
+    /** This frame's window, prepared among the terrain and drawn after translucent blocks and
+     *  any shader pack have finished the frame (renderAfterLevel). */
     private static Prepared pending;
 
     private SeamPortalRenderer() {
@@ -312,20 +310,15 @@ public final class SeamPortalRenderer {
         try {
             Prepared prepared = prepare(event);
             if (prepared == null) return;
-            if (IrisSkyPipelines.shaderPackInUse()) {
-                pending = prepared;
-            } else {
-                draw(prepared);
-            }
+            pending = prepared;
         } catch (RuntimeException e) {
             fail(e);
         }
     }
 
     /**
-     * Under a shader pack: draws the window prepared this frame, once the level is rendered
-     * and the pack has composited it. The matrices and fog are this frame's level ones, as
-     * they were when the window was prepared.
+     * Draws the window prepared this frame after the level and any shader pack have rendered.
+     * The matrices and fog are this frame's level ones, as they were when it was prepared.
      */
     public static void renderAfterLevel() {
         Prepared prepared = pending;
@@ -380,8 +373,12 @@ public final class SeamPortalRenderer {
         if (level == null || level != indexedLevel) return null;
         int minY = level.getMinBuildHeight();
         Vec3 camera = event.getCamera().getPosition();
-        // From below the seam plane no tile faces the camera (the painted face is one-sided too).
-        if (camera.y <= minY + SeamTiles.TOP) return null;
+        // Draw on the face nearest the camera so the window is visible from above and during
+        // the turn, when the camera is inside the return glass.
+        if (camera.y <= minY + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET) return null;
+        int surfaceOffset = camera.y > minY + PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET
+                ? PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET
+                : PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET;
 
         long ticks = level.getDayTime();
         Vector4f agarthaColor = SeamSky.agartha(ticks, new Vector4f());
@@ -396,7 +393,7 @@ public final class SeamPortalRenderer {
             if (!sectionOnScreen(minecraft, frustum, chunk.chunkX, sectionY, chunk.chunkZ, minY)) continue;
             Vector3f offset = new Vector3f(
                     (float) ((chunk.chunkX << 4) - camera.x),
-                    (float) (minY - camera.y),
+                    (float) (minY + surfaceOffset - SeamTiles.TOP - camera.y),
                     (float) ((chunk.chunkZ << 4) - camera.z));
             for (ShaftMesh mesh : chunk.meshes) {
                 draws.add(new Draw(mesh, offset, mesh.agartha ? agarthaColor : overworldColor, shaftParameters(wall, mesh.light)));
@@ -490,7 +487,8 @@ public final class SeamPortalRenderer {
 
     /**
      * The tiles of one chunk that open into one far shaft, as a vertex buffer: positions
-     * relative to the chunk's corner on the bottom layer (the shader adds the camera-relative
+     * relative to the chunk's corner on the seam tile (the renderer moves it onto the nearest
+     * return-glass face with the camera-relative
      * offset). Each vertex carries the shaft: its centre column's middle (UV0, relative to the
      * chunk's corner) and the radii of its bottom and top openings (colour red and green, in
      * blocks). Its light changes without the tiles changing, so it is kept beside them.

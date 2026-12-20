@@ -1,5 +1,6 @@
 package dev.agartha.command;
 
+import com.electronwill.nightconfig.toml.TomlParser;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -7,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Pair;
 import dev.agartha.Agartha;
+import dev.agartha.climbing.Climbing;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.crossing.CrossingAttachment;
@@ -16,6 +18,8 @@ import dev.agartha.world.PolarMawFeature;
 import dev.agartha.world.PolarMawFeature.MawType;
 import dev.agartha.world.WorldgenProfiler;
 import dev.agartha.world.WorldgenWarmup;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +48,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -220,10 +225,52 @@ public final class AgarthaCommands {
         return 0;
     }
 
+    private static Runnable reloadBalance = () -> {};
+
+    public static void setBalanceReload(Runnable reload) {
+        reloadBalance = reload;
+    }
+
+    private static int reload(CommandSourceStack source) {
+        try {
+            var serverConfig = ModConfigs.getModConfigs(Agartha.MOD_ID).stream()
+                    .filter(config -> config.getSpec() == AgarthaConfig.SERVER_SPEC)
+                    .findFirst().orElseThrow();
+            try (var reader = Files.newBufferedReader(serverConfig.getFullPath())) {
+                var saved = new TomlParser().parse(reader);
+                if (!AgarthaConfig.SERVER_SPEC.isCorrect(saved)) {
+                    throw new IllegalArgumentException("Invalid " + serverConfig.getFileName());
+                }
+                reloadBalance.run();
+                serverConfig.getLoadedConfig().config().putAll(saved);
+                AgarthaConfig.SERVER_SPEC.afterReload();
+            }
+        } catch (IOException | RuntimeException error) {
+            Agartha.LOGGER.error("Could not reload Agartha settings", error);
+            source.sendFailure(Component.literal("Agartha settings reload failed. Check the server log."));
+            return 0;
+        }
+        var server = source.getServer();
+        var selected = List.copyOf(server.getPackRepository().getSelectedIds());
+        source.sendSuccess(() -> Component.literal("Agartha settings reloaded. Reloading active data packs…"), false);
+        server.reloadResources(selected).whenCompleteAsync((ignored, error) -> {
+            if (error != null) {
+                Agartha.LOGGER.error("Data pack reload failed", error);
+                source.sendFailure(Component.literal("Data pack reload failed. See the server log."));
+            } else {
+                source.sendSuccess(() -> Component.literal("Agartha reload complete. Startup-only settings, registries and world generation require a restart."), true);
+            }
+        }, server);
+        return 1;
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("agartha")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("tp")
+                .then(Commands.literal("toggle")
+                        .then(Commands.literal("climbing").executes(context -> toggleClimbing(context.getSource()))))
+                .then(Commands.literal("reload").requires(AgarthaCommands::operator)
+                        .executes(context -> reload(context.getSource())))
+                .then(Commands.literal("tp").requires(AgarthaCommands::operator)
                         .executes(context -> teleportToSurface(context.getSource()))
                         .then(Commands.argument("biome", StringArgumentType.word())
                                 .suggests(BIOME_SUGGESTIONS)
@@ -240,18 +287,18 @@ public final class AgarthaCommands {
                                                         DoubleArgumentType.getDouble(context, "y"),
                                                         DoubleArgumentType.getDouble(context, "z")
                                                 ))))))
-                .then(Commands.literal("find")
+                .then(Commands.literal("find").requires(AgarthaCommands::operator)
                         .then(Commands.argument("biome", StringArgumentType.word())
                                 .suggests(BIOME_SUGGESTIONS)
                                 .executes(context -> findBiome(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "biome")
                                 ))))
-                .then(BossCommands.node())
-                .then(VrilCommands.node())
-                .then(NpcCommands.node())
-                .then(QuestCommands.node())
-                .then(Commands.literal("debug")
+                .then(BossCommands.node().requires(AgarthaCommands::operator))
+                .then(VrilCommands.node().requires(AgarthaCommands::operator))
+                .then(NpcCommands.node().requires(AgarthaCommands::operator))
+                .then(QuestCommands.node().requires(AgarthaCommands::operator))
+                .then(Commands.literal("debug").requires(AgarthaCommands::operator)
                         .then(Commands.literal("surface")
                                 .executes(context -> debugSurface(context.getSource(), 64))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(16, 512))
@@ -294,6 +341,19 @@ public final class AgarthaCommands {
                                                                         IntegerArgumentType.getInteger(context, "x"),
                                                                         IntegerArgumentType.getInteger(context, "y"),
                                                                         IntegerArgumentType.getInteger(context, "z"))))))))));
+    }
+
+    private static boolean operator(CommandSourceStack source) {
+        return source.hasPermission(2);
+    }
+
+    private static int toggleClimbing(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        boolean enabled = Climbing.toggle(player);
+        source.sendSuccess(() -> Component.translatable(
+                enabled ? "commands.agartha.toggle_climbing.enabled"
+                        : "commands.agartha.toggle_climbing.disabled"), true);
+        return enabled ? 1 : 0;
     }
 
     private static int startWorldgenProfiling(CommandSourceStack source, int intervalSeconds) {

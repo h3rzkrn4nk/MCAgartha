@@ -78,6 +78,10 @@ public final class SeedValidator {
             return;
         }
         MinecraftServer server = event.getServer();
+        if (spec.equals("climbing")) {
+            ClimbingValidation.run(server);
+            return;
+        }
         if (spec.equals("dreams")) {
             DreamPrototypeValidation.run(server);
             return;

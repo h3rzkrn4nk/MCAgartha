@@ -6,19 +6,21 @@ Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle 9.1+, ModDevGradle. Singlep
 
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21
 - Required: GeckoLib 4.9.6 for NeoForge 1.21.1
-- Optional: Curios API 9.6.1 for Minecraft 1.21.1 enables the Vril Gauntlet in a Curios hands slot. The gauntlet also works in either hand.
+- Optional: Curios API 9.6.1 for Minecraft 1.21.1 enables the Vril Gauntlet in a Curios hands slot, the Climbing Clip on the belt, and Paired Ice Axes in the separate Climbing Tools slot. The gauntlet also works in either hand.
 
 Client settings (atmosphere particles, sky, biome fog, shader-pack fog, crossing effects, seam window, leyline sparks) are under Mods → Agartha → Config, or in `config/agartha-client.toml`.
 
 ## Current version
 
-This branch builds **2.2.1.0-beta-s** for Minecraft 1.21.1. The latest Modrinth/CurseForge build is the pre-release snapshot **1.1.0.1-alpha-prs**. [Snapshot release notes](docs/releases/Release%20Notes%202.2.1.0-beta-s.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+This branch builds **2.3.0.2-beta-s** for Minecraft 1.21.1. [Snapshot release notes](docs/releases/Release%20Notes%202.3.0.2-beta-s.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current State
 
-Agartha is playable as a Beta snapshot (**2.2.1.0-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
+Agartha is playable as a Beta snapshot (**2.3.0.2-beta-s**). The main playable path currently includes the Hollow Realm dimension, rare Polar Maws, Maw and Crustglass entry routes, the Threshold crossing, the Agartha landing area, the Polar Compass, 56 Agartha surface and cave biomes, custom terrain, a leyline network, the custom sun and sky, biome-specific atmosphere, Vril magic with a shrine for each Path, the first large structures, and debug commands for travel and validation.
 
 Current implementation:
+
+- Climbing and sounding: Expedition Rope, Iron Pitons, traverses, a Climbing Clip, Rope Brake, Sounding Line and paired ice axes. Empty hands climb rough rock without a clip; alternate left/right clicks to ascend and hold Shift to descend. Worn paired axes provide the same controls on ice. Selecting rope or a piton locks vertical climbing into a gear hang. [Controls and focused live-test results](docs/testing/worn-climbing-tools.md).
 
 - Dimension, crossing, Maw generation, return attachment, and companion/elytra transfer paths. Agartha's build limit is
   Y 767: terrain uses the lower 384 blocks, the rest is sky for floating structures

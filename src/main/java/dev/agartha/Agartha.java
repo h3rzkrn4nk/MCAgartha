@@ -81,6 +81,7 @@ public class Agartha {
         dev.agartha.boss.DreamEncounterManager.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
+        dev.agartha.climbing.Climbing.register();
         AgarthaWorldgenFeatures.FEATURES.register(modBus);
         dev.agartha.world.DuskwoodFoliagePlacer.PLACERS.register(modBus);
         dev.agartha.world.AgarthaTreeTypes.TRUNKS.register(modBus);

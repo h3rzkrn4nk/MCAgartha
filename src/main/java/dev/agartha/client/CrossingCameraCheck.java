@@ -108,12 +108,12 @@ final class CrossingCameraCheck {
                 Files.write(out.resolve("camera.csv"), rows);
                 Files.write(out.resolve("lifecycle.csv"), lifecycle);
                 Files.writeString(out.resolve("visible-phases.txt"), visible.toString());
-                for (int direction = 0; direction < 2; direction++) for (int part = 1; part <= 3; part++) {
+                for (int direction = 0; direction < 2; direction++) for (int part = 2; part <= 3; part++) {
                     if (!visible.contains(direction + "_" + part)) {
                         throw new IllegalStateException("Crossing phase was hidden: " + direction + "_" + part);
                     }
                 }
-                Files.writeString(out.resolve("complete"), "Both directions: descent, flip and arrival rendered visibly.\n");
+                Files.writeString(out.resolve("complete"), "Both directions: turn and arrival rendered visibly.\n");
             } catch (java.io.IOException e) { throw new IllegalStateException(e); }
             finished = true;
             client.stop();

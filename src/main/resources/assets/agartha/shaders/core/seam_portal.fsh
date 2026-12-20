@@ -31,7 +31,7 @@ out vec4 fragColor;
 const int MAX_LAYERS = 256;
 const int LIGHT_SAMPLES = 15;
 const float LIGHT_LAYERS[LIGHT_SAMPLES] = float[LIGHT_SAMPLES](
-        45.0, 46.0, 48.0, 51.0, 55.0, 60.0, 66.0, 73.0, 81.0, 89.0, 97.0, 105.0, 113.0, 121.0, 128.0);
+        2.0, 3.0, 5.0, 8.0, 12.0, 16.0, 24.0, 32.0, 40.0, 52.0, 64.0, 80.0, 96.0, 112.0, 128.0);
 
 int lightSample(int index) {
     int word = index / 3;
@@ -67,8 +67,8 @@ float exitDistance(float p, float d, float w) {
 }
 
 // The far sky along a far-side direction. The window works as a wide-angle lens: the
-// direction's horizontal part is spread by the sky spread, so a window seen from high above
-// shows a broad piece of the sky rather than the few degrees straight overhead.
+// direction's horizontal part is scaled by the sky lens to map the low return pad's view
+// onto the far panorama.
 vec3 farSky(vec3 farSide) {
     float spread = ShaftParams[2].z;
     vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));

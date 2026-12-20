@@ -49,6 +49,12 @@ public final class CuriosCompat {
         return find(player, stack.getItem()).isPresent() ? "" : "set, but not found in the slot";
     }
 
+    /** Whether the functional slot accepts this stack under Curios' actual validators. */
+    public static boolean canEquip(Player player, String slot, ItemStack stack) {
+        return CuriosApi.getCuriosInventory(player).flatMap(inventory -> inventory.getStacksHandler(slot))
+                .map(handler -> handler.getStacks().getSlots() > 0 && handler.getStacks().isItemValid(0, stack)).orElse(false);
+    }
+
     /** Wears the worn stack by {@code amount}; a break plays as a broken curio. */
     public static void hurt(ServerPlayer player, Item item, int amount) {
         find(player, item).ifPresent(result -> result.stack().hurtAndBreak(amount, (ServerLevel) player.level(), player,

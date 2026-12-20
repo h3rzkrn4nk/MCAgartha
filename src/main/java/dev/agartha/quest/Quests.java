@@ -58,6 +58,7 @@ public final class Quests {
     private Quests() {
     }
 
+    /** See {@link dev.agartha.config.AgarthaConfig#questsEnabled()}. */
     public static boolean enabled() {
         return dev.agartha.config.AgarthaConfig.questsEnabled();
     }
@@ -135,6 +136,14 @@ public final class Quests {
             return;
         }
         log.active.remove(id);
+        if (raid(id)) {
+            String other = id.getPath().equals("the_raid") ? "the_hollow_raid" : "the_raid";
+            ResourceLocation opposite = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), other);
+            if (log.active.remove(opposite) != null)
+                foes((ServerLevel) player.level(), player, opposite).forEach(Entity::discard);
+            player.sendSystemMessage(Component.translatable("story.agartha." + id.getPath() + ".3"));
+            log.flags.add("raid_aftermath:" + id.getPath());
+        }
         log.done.put(id, day(player));
         player.sendSystemMessage(Component.translatable("message.agartha.quest.done", title(id)));
         player.sendSystemMessage(text(id, "done").copy().withStyle(net.minecraft.ChatFormatting.ITALIC));
@@ -338,6 +347,9 @@ public final class Quests {
             double angle = random.nextDouble() * Math.PI * 2;
             BlockPos base = player.blockPosition().offset((int) (Math.cos(angle) * distance), 0,
                     (int) (Math.sin(angle) * distance));
+            // The neighboring chunk can still be loading when a player enters a site.
+            // Hidden entities cannot be found by the following wave or escort check.
+            if (!level.isPositionEntityTicking(base)) continue;
             for (int dy = 4; dy >= -6; dy--) {
                 BlockPos at = base.above(dy);
                 if (level.getBlockState(at.below()).isSolid() && level.getBlockState(at).getCollisionShape(level, at).isEmpty()
@@ -378,6 +390,11 @@ public final class Quests {
         if (!player.isCreative()) mob.setTarget(player);
     }
 
+    private static boolean raid(ResourceLocation id) {
+        return id.getNamespace().equals(Agartha.MOD_ID)
+                && (id.getPath().equals("the_hollow_raid") || id.getPath().equals("the_raid"));
+    }
+
     /** The next wave of a defence; {@code active.count} is how many have been sent. */
     private static void wave(ServerPlayer player, ResourceLocation id, QuestDef.Step step, QuestLog.Active active) {
         if (active.count >= step.waves().size()) {
@@ -389,6 +406,9 @@ public final class Quests {
             for (int i = 0; i < Integer.parseInt(kind[1]); i++) {
                 spawnFoe(player, id, kind[0], Optional.empty(), 0F, false);
             }
+        }
+        if (raid(id)) {
+            player.sendSystemMessage(Component.translatable("story.agartha." + id.getPath() + "." + active.count));
         }
         active.count++;
         player.displayClientMessage(Component.translatable("message.agartha.quest.wave", active.count, step.waves().size()), true);
@@ -440,6 +460,12 @@ public final class Quests {
     }
 
     // ---- Events ----
+
+    static boolean awaitingEvent(ServerPlayer player, String target) {
+        return log(player).active.keySet().stream().anyMatch(id -> step(player, id)
+                .filter(s -> s.type() == QuestDef.Type.EVENT && target.equals(s.target()) && circumstances(player, s))
+                .isPresent());
+    }
 
     /** A story event ({@link QuestEvents}) happened to {@code player}. */
     static void onEvent(ServerPlayer player, String event) {

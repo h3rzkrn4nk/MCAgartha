@@ -41,6 +41,9 @@ public final class DreamArena {
      */
     public static final int[][] WATER_ROUTE_STARTS={{-24,-12,18},{-8,-19,22},{8,-13,16},{24,-20,20}};
     public static final int GUARDIAN_RADIUS=32;
+    /** Routes join for the portal approach; crossings there are expected and not counted. */
+    static final int WATER_ROUTE_APPROACH=58, WATER_ROUTE_CONVERGENCE_Z=WATER_PORTAL_Z-WATER_ROUTE_APPROACH;
+
     /** The four route polylines plus the dives from the spawn platform to each route's start. */
     static final int[][][] WATER_CLEARANCE=waterClearance();
     public static final int[][] WATER_POCKETS=waterPockets();
@@ -437,9 +440,6 @@ public final class DreamArena {
         }
         return routes;
     }
-
-    /** Routes join for the portal approach; crossings there are expected and not counted. */
-    static final int WATER_ROUTE_APPROACH=58, WATER_ROUTE_CONVERGENCE_Z=WATER_PORTAL_Z-WATER_ROUTE_APPROACH;
 
     /**
      * Crossings of route i with the others, seen from above, outside the shared start fan and the

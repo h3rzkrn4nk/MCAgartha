@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Under a shader pack the Maw seam window is drawn when the level is finished: Iris
- * composites the frame at the end of renderLevel, after every render stage event, and its
- * final pass would cover anything drawn earlier. Without a pack nothing is pending.
+ * The Maw seam window is drawn when the level is finished so it overlays the translucent
+ * return glass; shader packs also composite at the end of renderLevel.
  */
 @Mixin(LevelRenderer.class)
 public abstract class SeamPortalLevelEndMixin {
@@ -21,7 +20,7 @@ public abstract class SeamPortalLevelEndMixin {
     }
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
-    private void agartha$drawSeamPortalAfterShaders(CallbackInfo ci) {
+    private void agartha$drawSeamPortalAfterLevel(CallbackInfo ci) {
         SeamPortalRenderer.renderAfterLevel();
     }
 }

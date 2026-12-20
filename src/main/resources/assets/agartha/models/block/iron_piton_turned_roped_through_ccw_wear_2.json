@@ -1,0 +1,7 @@
+{
+  "parent": "agartha:block/iron_piton_turned_roped_through_ccw",
+  "textures": {
+    "iron": "agartha:block/iron_piton_wear_2",
+    "particle": "agartha:block/iron_piton_wear_2"
+  }
+}

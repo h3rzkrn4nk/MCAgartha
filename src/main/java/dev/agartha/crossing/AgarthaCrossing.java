@@ -62,8 +62,8 @@ public final class AgarthaCrossing {
     private static final int RETURN_CROSSING_TICKS = 100;
     private static final int WARMUP_RADIUS = 2;
     private static final int WARMUP_REGION_CHUNKS = (WARMUP_RADIUS * 2 + 1) * (WARMUP_RADIUS * 2 + 1);
-    private static final int MAW_PRE_TRANSFER_TURN_TICKS = 48;
-    private static final int MAW_POST_TRANSFER_LOCK_TICKS = 18;
+    private static final int MAW_PRE_TRANSFER_FADE_TICKS = 48;
+    private static final int MAW_POST_TRANSFER_FADE_TICKS = 36;
     private static final int MAW_FALL_DECELERATION_TICKS = 24;
     private static final double MAW_MAX_FALL_SPEED = 0.6;
     private static final double MAW_DESCENT_SPEED = 0.22;
@@ -71,9 +71,8 @@ public final class AgarthaCrossing {
     private static final double MAW_PLATFORM_TOP_OFFSET = PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET;
     private static final double OVERWORLD_MAW_TRIGGER_OFFSET = MAW_PLATFORM_TOP_OFFSET - 3.0;
     private static final double AGARTHA_MAW_TRIGGER_OFFSET = MAW_PLATFORM_TOP_OFFSET - 6.0;
-    /** Height above the world floor where a Maw crossing starts: two blocks below the top of
-     *  the return platform. */
-    private static final double MAW_CROSSING_START = MAW_PLATFORM_TOP_OFFSET - 2.0;
+    /** Falling items are captured shortly below the return platform, independently of players. */
+    private static final double MAW_ITEM_CROSSING_START = MAW_PLATFORM_TOP_OFFSET - 2.0;
     private static final Map<ServerLevel, BlockPos> MAW_CACHE = new WeakHashMap<>();
     /** Players held just under the seam while the far side of a mined Crustglass hole loads. */
     private static final Map<UUID, CrustHold> CRUST_HOLDS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -115,7 +114,7 @@ public final class AgarthaCrossing {
             return;
         }
         double minY = level.getMinBuildHeight();
-        if (item.getY() > minY + MAW_CROSSING_START || item.getY() < minY - 32) {
+        if (item.getY() > minY + MAW_ITEM_CROSSING_START || item.getY() < minY - 32) {
             return;
         }
         if (item.isNoGravity() && isSeamOpening(level, item.blockPosition())) {
@@ -201,26 +200,6 @@ public final class AgarthaCrossing {
         if (crossing != null && crossing.mawCrossingActive()) {
             suppressMawJumpAndSneak(player);
         }
-        if ((crossing != null && crossing.transitionTicks() > 0)
-                || player.onGround()
-                || isStandingOnReturnPlatform(player, player.serverLevel())) {
-            return;
-        }
-
-        Vec3 velocity = player.getDeltaMovement();
-        double minY = player.serverLevel().getMinBuildHeight();
-        double y = player.getY();
-        double fogBottom = minY + MAW_CROSSING_START;
-        boolean enteringFogBand = y > fogBottom && y + velocity.y <= fogBottom;
-        boolean alreadyPastSeam = y <= minY;
-        if (!alreadyPastSeam
-                && (velocity.y >= 0.0
-                        || (y > fogBottom && !enteringFogBand))) {
-            return;
-        }
-        if (isSeamOpening(player.serverLevel(), player.blockPosition()) && !hasReturnPlatformBelow(player)) {
-            startMawCrossing(player);
-        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -242,6 +221,7 @@ public final class AgarthaCrossing {
             // Destination warmup is asynchronous. Hold at the flip plane until its
             // terminal callback; do not fall or retrigger while waiting.
             player.setNoGravity(true);
+            player.setPos(data.anchorX(), data.anchorY(), data.anchorZ());
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
             return;
@@ -249,6 +229,17 @@ public final class AgarthaCrossing {
         if (data != null && data.pendingCrossDimensionTransfer() && data.transitionTicks() > 0) {
             if (data.mawDescentActive()) {
                 tickMawDescent(player, data);
+                return;
+            }
+            if (data.mawCrossingActive()) {
+                player.setNoGravity(true);
+                player.setPos(data.anchorX(), data.anchorY(), data.anchorZ());
+                player.setDeltaMovement(Vec3.ZERO);
+                player.resetFallDistance();
+                data.tickTransition();
+                if (data.transitionTicks() == 0) {
+                    completePendingTransfer(player, data);
+                }
                 return;
             }
             int elapsed = data.transitionDurationTicks() - data.transitionTicks();
@@ -268,8 +259,9 @@ public final class AgarthaCrossing {
         if (data != null && data.transitionTicks() > 0) {
             if (data.mawCrossingActive()) {
                 player.setNoGravity(true);
-                Vec3 velocity = player.getDeltaMovement();
-                player.setDeltaMovement(velocity.x, 0.0, velocity.z);
+                player.setPos(data.anchorX(), data.anchorY(), data.anchorZ());
+                player.setDeltaMovement(Vec3.ZERO);
+                player.resetFallDistance();
                 data.tickTransition();
                 if (data.transitionTicks() == 0) {
                     player.setNoGravity(data.originalNoGravity());
@@ -285,25 +277,6 @@ public final class AgarthaCrossing {
             data.tickTransition();
             if (data.transitionTicks() == 0) {
                 player.setNoGravity(data.originalNoGravity());
-            }
-            return;
-        }
-
-        if ((player.serverLevel().dimension().equals(Level.OVERWORLD)
-                        || player.serverLevel().dimension().equals(AGARTHA_LEVEL))
-                && player.getY() > player.serverLevel().getMinBuildHeight()
-                && player.getY() < player.serverLevel().getMaxBuildHeight() - 1
-                && isSeamOpening(player.serverLevel(), player.blockPosition())) {
-            double minY = player.serverLevel().getMinBuildHeight();
-            if (player.getY() <= minY + MAW_CROSSING_START) {
-                if (!player.onGround()
-                        && player.getY() > minY
-                        && player.getDeltaMovement().y < 0.0
-                        && !isStandingOnReturnPlatform(player, player.serverLevel())
-                        && !hasReturnPlatformBelow(player)) {
-                    startMawCrossing(player);
-                    return;
-                }
             }
             return;
         }
@@ -400,7 +373,7 @@ public final class AgarthaCrossing {
 
         data.setMawDescentActive(false);
         data.setTransition(
-                MAW_PRE_TRANSFER_TURN_TICKS,
+                MAW_PRE_TRANSFER_FADE_TICKS,
                 player.getX(),
                 floorY,
                 player.getZ(),
@@ -408,13 +381,13 @@ public final class AgarthaCrossing {
                 player.getXRot(),
                 data.originalNoGravity()
         );
-        data.setMawCrossing(MAW_POST_TRANSFER_LOCK_TICKS, 0.0);
+        data.setMawCrossing(MAW_POST_TRANSFER_FADE_TICKS, 0.0);
         PacketDistributor.sendToPlayer(
                 player,
                 CrossingStartedPayload.start(
                         data.currentSession(),
-                        CrossingStartedPayload.PHASE_MAW_TURN,
-                        MAW_PRE_TRANSFER_TURN_TICKS,
+                        CrossingStartedPayload.PHASE_MAW_FADE_OUT,
+                        MAW_PRE_TRANSFER_FADE_TICKS,
                         firstCrossing,
                         returning,
                         true,
@@ -428,22 +401,13 @@ public final class AgarthaCrossing {
     private static boolean isStandingOnReturnPlatform(Player player, ServerLevel level) {
         BlockPos supportPos = BlockPos.containing(player.getX(), player.getY() - 0.05, player.getZ());
         BlockState state = level.getBlockState(supportPos);
-        return state.is(AgarthaBlocks.SEAM_RING_RIM) && state.getValue(AgarthaBlocks.SEAM_RING_RIM_IS_PAD);
+        return isReturnPlatform(state);
     }
 
-    private static boolean hasReturnPlatformBelow(ServerPlayer player) {
-        int padY = player.serverLevel().getMinBuildHeight() + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET;
-        if (player.getY() < padY + 1) return false;
-        // Starting above the fog must not capture a player who is about to land
-        // on the return pad. Include the whole footprint at the pad's edge.
-        var box = player.getBoundingBox();
-        for (int x = (int) Math.floor(box.minX); x <= (int) Math.floor(box.maxX); x++) {
-            for (int z = (int) Math.floor(box.minZ); z <= (int) Math.floor(box.maxZ); z++) {
-                BlockState state = player.serverLevel().getBlockState(new BlockPos(x, padY, z));
-                if (state.is(AgarthaBlocks.SEAM_RING_RIM) && state.getValue(AgarthaBlocks.SEAM_RING_RIM_IS_PAD)) return true;
-            }
-        }
-        return false;
+    static boolean isReturnPlatform(BlockState state) {
+        return state.is(AgarthaBlocks.MAW_RETURN_GLASS)
+                || (state.is(AgarthaBlocks.SEAM_RING_RIM)
+                        && state.getValue(AgarthaBlocks.SEAM_RING_RIM_IS_PAD));
     }
 
     private static double mawTriggerLayerOffset(Level level) {
@@ -768,26 +732,14 @@ public final class AgarthaCrossing {
             );
         }
         double x = player.getX();
-        double floorY = mawFlipLevelY(source);
         double y = player.getY();
-        if (fromMaw) {
-            y = player.getY() <= source.getMinBuildHeight()
-                    ? floorY
-                    : Math.max(y, floorY);
-        }
         double z = player.getZ();
-        if (fromMaw && player.getY() < y) {
-            player.setPos(x, y, z);
-            player.resetFallDistance();
-        }
         int duration = firstCrossing
                 ? FIRST_CROSSING_TICKS
                 : returning ? RETURN_CROSSING_TICKS : REPEAT_CROSSING_TICKS;
         double initialFallSpeed = Math.clamp(-player.getDeltaMovement().y, 0.0, MAW_MAX_FALL_SPEED);
-        double mawVerticalSpeed = fromMaw ? MAW_DESCENT_SPEED : initialFallSpeed;
-        int descentTicks = fromMaw
-                ? Math.max(1, (int) Math.ceil((y - floorY) / MAW_DESCENT_SPEED))
-                : 0;
+        double mawVerticalSpeed = fromMaw ? 0.0 : initialFallSpeed;
+        int transitionTicks = fromMaw ? MAW_PRE_TRANSFER_FADE_TICKS : duration;
         boolean originalNoGravity = player.isNoGravity();
         List<Companion> companions = nearbyCompanions(source, player);
         Entity vehicle = player.getVehicle();
@@ -807,7 +759,7 @@ public final class AgarthaCrossing {
             mob.teleportTo(source, companionX, y, companionZ, Set.of(), player.getYRot(), 0.0F);
         }
         data.setTransition(
-                fromMaw ? descentTicks : duration,
+                transitionTicks,
                 x,
                 y,
                 z,
@@ -815,8 +767,8 @@ public final class AgarthaCrossing {
                 player.getXRot(),
                 originalNoGravity
         );
-        data.setMawCrossing(MAW_POST_TRANSFER_LOCK_TICKS, mawVerticalSpeed);
-        data.setMawDescentActive(fromMaw);
+        data.setMawCrossing(MAW_POST_TRANSFER_FADE_TICKS, mawVerticalSpeed);
+        data.setMawDescentActive(false);
         suppressMawJumpAndSneak(player);
         Vec3 velocity = player.getDeltaMovement();
         player.setDeltaMovement(velocity.x, -mawVerticalSpeed, velocity.z);
@@ -827,10 +779,8 @@ public final class AgarthaCrossing {
                 player,
                 CrossingStartedPayload.start(
                         session,
-                        fromMaw
-                                ? CrossingStartedPayload.PHASE_MAW_DESCENT
-                                : CrossingStartedPayload.PHASE_MAW_TURN,
-                        fromMaw ? descentTicks : duration,
+                        CrossingStartedPayload.PHASE_MAW_FADE_OUT,
+                        transitionTicks,
                         firstCrossing,
                         returning,
                         true,
@@ -1117,7 +1067,7 @@ public final class AgarthaCrossing {
                     player,
                     CrossingStartedPayload.arrive(
                             session,
-                            CrossingStartedPayload.PHASE_MAW_ARRIVAL,
+                            CrossingStartedPayload.PHASE_MAW_FADE_IN,
                             duration,
                             firstCrossing,
                             returning,

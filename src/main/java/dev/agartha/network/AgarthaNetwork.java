@@ -69,6 +69,28 @@ public final class AgarthaNetwork {
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.LeylineClearing.onPayload(payload)));
         event.registrar("1").playToClient(CastleShadePayload.TYPE, CastleShadePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.CastleSkyLight.receive(payload)));
+        event.registrar("2").playToClient(ClimbingStaminaPayload.TYPE, ClimbingStaminaPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    dev.agartha.climbing.Climbing.clientStamina = payload.stamina();
+                    dev.agartha.climbing.Climbing.clientExhausted = payload.exhausted();
+                }))
+                .playToClient(ClimbingEnabledPayload.TYPE, ClimbingEnabledPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() ->
+                                dev.agartha.climbing.Climbing.clientEnabled = payload.enabled()))
+                .playToServer(IceAxeSwingPayload.TYPE, IceAxeSwingPayload.STREAM_CODEC, IceAxeSwingPayload::handle)
+                .playToClient(RopeClipPayload.TYPE, RopeClipPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() ->
+                                dev.agartha.climbing.RopeClip.receive(payload.entityId(),
+                                        net.minecraft.client.Minecraft.getInstance().player != null
+                                                && net.minecraft.client.Minecraft.getInstance().player.getId() == payload.entityId(),
+                                        payload.anchors(), payload.active(), payload.ropeOut(), payload.chainRope())))
+                .playToClient(IceAxeStatePayload.TYPE, IceAxeStatePayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            var level = net.minecraft.client.Minecraft.getInstance().level;
+                            if (level == null || payload.accepted()) return;
+                            dev.agartha.climbing.Climbing.CLIENT_SWINGS.reconcile(
+                                    payload.hand(), payload.cooldown(), level.getGameTime());
+                        }));
         event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.AtlantisView.receive(payload)));
     }

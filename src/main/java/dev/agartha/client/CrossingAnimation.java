@@ -43,8 +43,6 @@ public final class CrossingAnimation {
             ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "textures/environment/threshold_mist.png");
     private static final int TEXTURE_SIZE = 1024;
     private static final int MAW_FALL_DECELERATION_TICKS = 24;
-    private static final float MAW_LOOK_UP_PITCH = -90.0F;
-    private static final float MAW_LOOK_DOWN_PITCH = 90.0F;
     private static long startedAt;
     private static int durationTicks;
     private static boolean firstCrossing;
@@ -53,7 +51,6 @@ public final class CrossingAnimation {
     private static int phase;
     private static int activeSession;
     private static boolean arrived;
-    private static float originalCameraPitch;
     private static boolean arrivalPending;
     private static LevelLoadingScreen loadingScreen;
     private static StoringChunkProgressListener warmupProgress;
@@ -100,11 +97,6 @@ public final class CrossingAnimation {
         activeSession = payload.session();
         arrived = false;
         arrivalPending = false;
-        boolean captureCameraPitch = payload.mawCrossing()
-                && (!mawCrossing || payload.phase() == CrossingStartedPayload.PHASE_MAW_DESCENT);
-        if (captureCameraPitch && Minecraft.getInstance().player != null) {
-            originalCameraPitch = Minecraft.getInstance().player.getXRot();
-        }
         startedAt = Util.getMillis();
         durationTicks = Math.max(1, payload.durationTicks());
         firstCrossing = payload.firstCrossing();
@@ -152,14 +144,15 @@ public final class CrossingAnimation {
             return;
         }
         closeLoadingScreen();
-        particlesStopped = true;
+        particlesStopped = !payload.mawCrossing();
         if (payload.mawCrossing()) {
+            particleLevel = Minecraft.getInstance().level;
             activeSession = payload.session();
             arrived = false;
             // 1.21.1 can keep ReceivingLevelScreen open longer than the entire
             // arrival phase. Start its clock only once the destination is visible.
             arrivalPending = true;
-            startedAt = Util.getMillis();
+            startedAt = 0L;
             durationTicks = Math.max(1, payload.durationTicks());
             mawCrossing = true;
             phase = payload.phase();
@@ -199,7 +192,6 @@ public final class CrossingAnimation {
 
     public static boolean shouldEmitParticles(int session, ClientLevel level) {
         return session == activeSession && !particlesStopped && isActive()
-                && phase != CrossingStartedPayload.PHASE_MAW_ARRIVAL
                 && level == particleLevel && Minecraft.getInstance().level == particleLevel;
     }
 
@@ -212,11 +204,12 @@ public final class CrossingAnimation {
             return;
         }
         if (particleLevel != null && minecraft.level != particleLevel) {
-            // A world switch is terminal for source-world effects even if ARRIVE
-            // is delayed. Arrival camera movement is a separate, bounded phase.
-            particlesStopped = true;
-            particleLevel = null;
-            if (phase != CrossingStartedPayload.PHASE_MAW_ARRIVAL) {
+            if (phase == CrossingStartedPayload.PHASE_MAW_FADE_IN) {
+                particleLevel = minecraft.level;
+                particlesStopped = false;
+            } else {
+                particlesStopped = true;
+                particleLevel = null;
                 closeLoadingScreen();
                 stopAnimation();
             }
@@ -270,7 +263,7 @@ public final class CrossingAnimation {
             // Descent/turn await the server's next phase, including asynchronous
             // warmup. Only arrival is timed; do not restore gravity mid-warmup.
             return phase == CrossingStartedPayload.PHASE_MAW_DESCENT
-                    || phase == CrossingStartedPayload.PHASE_MAW_TURN || progress() < 1.0F;
+                    || phase == CrossingStartedPayload.PHASE_MAW_FADE_OUT || progress() < 1.0F;
         }
         return true;
     }
@@ -293,6 +286,14 @@ public final class CrossingAnimation {
 
     public static boolean isMawCrossing() {
         return mawCrossing;
+    }
+
+    public static boolean isMawFadeOutPhase() {
+        return isActive() && mawCrossing && phase == CrossingStartedPayload.PHASE_MAW_FADE_OUT;
+    }
+
+    public static boolean isMawFadeInPhase() {
+        return isActive() && mawCrossing && phase == CrossingStartedPayload.PHASE_MAW_FADE_IN;
     }
 
     public static void renderOverlay(RenderGuiEvent.Pre event) {
@@ -332,7 +333,7 @@ public final class CrossingAnimation {
                 RenderSystem.disableBlend();
             }
         }
-        if ((!firstCrossing || returning) && motionScale > 0.0F) {
+        if (!mawCrossing && (!firstCrossing || returning) && motionScale > 0.0F) {
             graphics.drawCenteredString(
                     minecraft.font,
                     Component.translatable("agartha.crossing.skip"),
@@ -348,27 +349,33 @@ public final class CrossingAnimation {
     }
 
     private static void renderFlipBarrier(GuiGraphics graphics, float strength) {
-        float opacity = strength * 0.56F;
+        float opacity = strength;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        graphics.fill(0, 0, width, height, color(opacity, 0.025F, 0.035F, 0.08F));
+        graphics.fill(0, 0, width, height, color(opacity, 0.0F, 0.0F, 0.0F));
     }
 
     private static float flipBarrierStrength() {
         if (!mawCrossing) {
             return 0.0F;
         }
-        if (phase == CrossingStartedPayload.PHASE_MAW_TURN) {
-            return 1.0F - smoothstep(0.10F, 0.30F, progress());
-        }
-        if (phase == CrossingStartedPayload.PHASE_MAW_ARRIVAL) {
-            return 1.0F - smoothstep(0.0F, 0.20F, progress());
-        }
+        float fadeStrength = mawFadeStrength(phase, progress());
+        if (fadeStrength > 0.0F) return fadeStrength;
         if (phase == CrossingStartedPayload.PHASE_MAW_DESCENT) {
             return 0.0F;
         }
         float transferProgress = firstCrossing ? 200.0F / 280.0F : returning ? 52.0F / 100.0F : 78.0F / 120.0F;
         return 1.0F - smoothstep(0.0F, 0.06F, Math.abs(progress() - transferProgress));
+    }
+
+    static float mawFadeStrength(int phase, float progress) {
+        if (phase == CrossingStartedPayload.PHASE_MAW_FADE_OUT) {
+            return smoothstep(0.0F, 1.0F, progress);
+        }
+        if (phase == CrossingStartedPayload.PHASE_MAW_FADE_IN) {
+            return 1.0F - smoothstep(0.0F, 1.0F, progress);
+        }
+        return 0.0F;
     }
 
     public static void onKey(InputEvent.Key event) {
@@ -394,6 +401,12 @@ public final class CrossingAnimation {
         Input input = event.getInput();
         input.jumping = false;
         input.shiftKeyDown = false;
+
+        if (phase == CrossingStartedPayload.PHASE_MAW_FADE_OUT
+                || phase == CrossingStartedPayload.PHASE_MAW_FADE_IN) {
+            player.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
 
         Vec3 velocity = player.getDeltaMovement();
         if (phase == CrossingStartedPayload.PHASE_MAW_DESCENT) {
@@ -422,42 +435,11 @@ public final class CrossingAnimation {
             return;
         }
 
-        float progress = progress();
         if (mawCrossing) {
-            switch (phase) {
-                case CrossingStartedPayload.PHASE_MAW_DESCENT -> {
-                    float levelOut = smoothstep(0.0F, 0.82F, progress);
-                    float targetPitch = MAW_LOOK_UP_PITCH * (1.0F - levelOut);
-                    event.setPitch(event.getPitch() * (1.0F - motionScale)
-                            + targetPitch * motionScale);
-                    event.setRoll(event.getRoll()
-                            + (float) Math.sin(progress * Math.PI * 4.0) * 12.0F * motionScale);
-                    return;
-                }
-                case CrossingStartedPayload.PHASE_MAW_TURN -> {
-                    float turn = smoothstep(0.0F, 0.45F, progress);
-                    float lookDown = smoothstep(0.45F, 0.82F, progress);
-                    float targetPitch = MAW_LOOK_DOWN_PITCH * lookDown;
-                    event.setPitch(event.getPitch() * (1.0F - motionScale)
-                            + targetPitch * motionScale);
-                    event.setRoll(event.getRoll() + 180.0F * turn * motionScale);
-                    return;
-                }
-                case CrossingStartedPayload.PHASE_MAW_ARRIVAL -> {
-                    float turnBack = 1.0F - smoothstep(0.0F, 1.0F, progress);
-                    float targetPitch = MAW_LOOK_DOWN_PITCH
-                            + (originalCameraPitch - MAW_LOOK_DOWN_PITCH) * progress;
-                    event.setPitch(event.getPitch() * (1.0F - motionScale)
-                            + targetPitch * motionScale);
-                    event.setRoll(event.getRoll() + 180.0F * turnBack * motionScale);
-                    return;
-                }
-                default -> {
-                    return;
-                }
-            }
+            return;
         }
 
+        float progress = progress();
         float rollStart = firstCrossing ? 8.0F / 14.0F : returning ? 0.32F : 0.42F;
         float rollEnd = firstCrossing ? 10.0F / 14.0F : returning ? 0.48F : 0.62F;
         float releaseStart = firstCrossing ? 12.0F / 14.0F : 0.78F;
@@ -468,7 +450,7 @@ public final class CrossingAnimation {
     }
 
     public static int crossingFogColor() {
-        if (phase == CrossingStartedPayload.PHASE_MAW_TURN
+        if (phase == CrossingStartedPayload.PHASE_MAW_FADE_OUT
                 && progress() >= 0.30F
                 && !targetDimension.isEmpty()) {
             return targetDimension.equals("agartha:agartha") ? 0x14243F : 0x78A9D0;
@@ -588,7 +570,6 @@ public final class CrossingAnimation {
             stopAnimation();
             return;
         }
-
         float motionScale = minecraft.options.screenEffectScale().get().floatValue();
         if (AgarthaConfig.crossingEffects() && motionScale > 0.0F
                 && shouldEmitParticles(activeSession, minecraft.level) && event.getEntity().tickCount % 4 == 0) {

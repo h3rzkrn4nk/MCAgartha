@@ -16,7 +16,7 @@ final class SeamLight {
     /** Layers above the seam the light is sampled at, from the return pad's top (where the
      *  view starts) to the far shaft's top: dense near the pad, where the far shaft fills
      *  most of the window, sparse higher up. */
-    static final int[] LAYERS = {45, 46, 48, 51, 55, 60, 66, 73, 81, 89, 97, 105, 113, 121, 128};
+    static final int[] LAYERS = {2, 3, 5, 8, 12, 16, 24, 32, 40, 52, 64, 80, 96, 112, 128};
     /** Floats the samples pack into. */
     static final int PACKED = LAYERS.length / 3;
 

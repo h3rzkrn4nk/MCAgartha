@@ -29,7 +29,8 @@
     "SurfaceSequenceDispatchMixin",
     "LootTableTriggerMixin",
     "DesertPyramidPieceMixin",
-    "StructurePieceMagmaMixin"
+    "StructurePieceMagmaMixin",
+    "LivingEntityClimbingMixin"
   ],
   "client": [
     "client.CastleSkyLightMixin",
@@ -57,7 +58,9 @@
     "client.ShadowsightLightmapMixin",
     "client.GuardianBrightParticlesMixin",
     "client.GuardianShortParticlesMixin",
-    "client.SodiumWaterDreamFluidHeightMixin"
+    "client.SodiumWaterDreamFluidHeightMixin",
+    "client.WornClimbingAxesMixin",
+    "client.ThirdPersonClimbingAxesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

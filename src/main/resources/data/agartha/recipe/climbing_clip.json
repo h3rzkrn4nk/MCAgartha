@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    " N ",
+    "N N",
+    " L "
+  ],
+  "result": {
+    "id": "agartha:climbing_clip",
+    "count": 1
+  }
+}
