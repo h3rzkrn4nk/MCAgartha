@@ -30,6 +30,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import org.jspecify.annotations.Nullable;
 
 public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
@@ -63,17 +64,25 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             3, LEGACY_TWISTED_STAIR_RADIUS + 2, 6, 9, LARGE_OPENING_RADIUS + 1, 11, 12, 13
     };
     public static final int FLIP_LEVEL_BLOCK_OFFSET = 24;
-    public static final int RETURN_PLATFORM_BLOCK_OFFSET = FLIP_LEVEL_BLOCK_OFFSET + 20;
+    public static final int RETURN_PLATFORM_BLOCK_OFFSET = 1;
     public static final int RETURN_PLATFORM_TOP_OFFSET = RETURN_PLATFORM_BLOCK_OFFSET + 1;
     public static final int MAW_FOG_HEIGHT_OFFSET = RETURN_PLATFORM_TOP_OFFSET + 3;
     private static final Map<ServerLevel, Set<Long>> REFRESHED_MAWS = new WeakHashMap<>();
 
     public enum MawType {
-        CURRENT("polar_maw_current", 0),
+        CURRENT("polar_maw_small", 0),
+        /** Existing world marker only. Twisted Maws are no longer generated. */
         TWISTED("polar_maw_twisted", 1),
         LARGE("polar_maw_large", 2),
+        /** Existing world marker only. Inverted Maws are no longer generated. */
         INVERSE_LARGE("polar_maw_inverse_large", 3),
         GAPE("polar_maw_gape", 5);
+
+        private static final java.util.List<MawType> GENERATED = java.util.List.of(GAPE, CURRENT, LARGE);
+
+        public static java.util.List<MawType> generatedTypes() {
+            return GENERATED;
+        }
 
         private final String commandName;
         private final int markerId;
@@ -101,7 +110,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         public static MawType fromCommandName(String commandName) {
-            for (MawType type : values()) {
+            for (MawType type : GENERATED) {
                 if (type.commandName.equals(commandName)) {
                     return type;
                 }
@@ -123,7 +132,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
-        MawType shape = MawType.values()[context.random().nextInt(MawType.values().length)];
+        var generated = MawType.generatedTypes();
+        MawType shape = generated.get(context.random().nextInt(generated.size()));
         int x = (origin.getX() & ~15) + 8;
         int z = (origin.getZ() & ~15) + 8;
 
@@ -148,7 +158,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         // A Gape whose rim is not enclosed becomes a plain shaft instead of no Maw, so the
         // Polar Compass's prediction (PolarMawLocator) does not point at an empty chunk.
         if (shape == MawType.GAPE && !hasGapeTopCollision(level, x, z, surfaceY)) {
-            shape = MawType.values()[0];
+            shape = MawType.CURRENT;
         }
 
         buildMaw(level, x, z, surfaceY, shape, mirrored);
@@ -273,18 +283,41 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static BlockState mawWallState(BlockPos pos, int minY, int surfaceY, double temperature) {
-        BlockState ice = Blocks.PACKED_ICE.defaultBlockState();
-        if (temperature > 0.15F) {
-            return ice;
+        double depth = surfaceY - pos.getY();
+        // Broad warped frost gullies, interrupted by rough, uneven stone ribs. The noise is
+        // sampled in world coordinates so adjoining faces meet without visible chunk seams.
+        double x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        double warp = 18 * wallNoise(x / 8, y / 16, z / 8) - 9;
+        double phase = depth + warp + 15 * wallNoise(x / 13, 0, z / 13);
+        double pitch = phase - 24 * Math.floor(phase / 24);
+        double iceLength = 12 + 6 * wallNoise(x / 5, y / 12, z / 5);
+        if (depth > 3 && (pitch >= iceLength || wallNoise(x / 6, y / 6, z / 6) > .76)) {
+            double broken = wallNoise(x / 3.5, y / 4.5, z / 3.5);
+            if (depth > 50 + 14 * wallNoise(x / 9, y / 11, z / 9))
+                return (broken < .31 ? Blocks.STONE : broken < .57 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE).defaultBlockState();
+            return (broken < .58 ? Blocks.COBBLESTONE : Blocks.STONE).defaultBlockState();
         }
-
-        double halfDepth = Math.max(1.0, (surfaceY - minY) / 2.0);
-        double depth = Math.clamp((surfaceY - (double) pos.getY()) / halfDepth, 0.0, 1.0);
-        double snowChance = 1.0 - depth;
-        return Math.floorMod(pos.hashCode(), 100) < snowChance * 100.0
-                ? Blocks.SNOW_BLOCK.defaultBlockState()
-                : ice;
+        if (depth < 4 && temperature <= 0.15 && wallNoise(x / 3, y / 3, z / 3) < .36)
+            return Blocks.SNOW_BLOCK.defaultBlockState();
+        return (wallNoise(x / 3, y / 4, z / 3) > .70 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState();
     }
+
+    /** Deterministic interpolated value noise for organic rock and ice clusters. */
+    private static double wallNoise(double x, double y, double z) {
+        int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+        double tx = smooth(x - ix), ty = smooth(y - iy), tz = smooth(z - iz);
+        double result = 0;
+        for (int dx = 0; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) for (int dz = 0; dz <= 1; dz++) {
+            double weight = (dx == 0 ? 1 - tx : tx) * (dy == 0 ? 1 - ty : ty) * (dz == 0 ? 1 - tz : tz);
+            long hash = 0x9E3779B97F4A7C15L * (ix + dx) ^ 0xC2B2AE3D27D4EB4FL * (iy + dy) ^ 0x165667B19E3779F9L * (iz + dz);
+            hash = (hash ^ (hash >>> 30)) * 0xBF58476D1CE4E5B9L;
+            hash = (hash ^ (hash >>> 27)) * 0x94D049BB133111EBL;
+            result += weight * ((hash ^ (hash >>> 31)) >>> 11) * 0x1.0p-53;
+        }
+        return result;
+    }
+
+    private static double smooth(double t) { return t * t * (3 - 2 * t); }
 
     // The maw is centered in the generating chunk, so a biome lookup at the center column is
     // safe during the FEATURES step. The per-wall-block getBiome is not (walls reach adjacent
@@ -304,7 +337,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
     public static Optional<BlockPos> ensureReturnPlatform(ServerLevel level, int x, int z) {
         x = (x & ~15) + 8;
         z = (z & ~15) + 8;
-        if (findMawMarker(level, x, z) == null) {
+        MawMarker marker = findMawMarker(level, x, z);
+        if (marker == null) {
             buildMaw(
                     level,
                     x,
@@ -315,7 +349,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             );
         } else {
             refreshMawGeometry(level, x, z);
-            placeReturnPlatform(level, x, z);
+            placeReturnPlatform(level, x, z, marker.type());
         }
         return Optional.of(new BlockPos(x, returnPlatformY(level) + 1, z));
     }
@@ -587,12 +621,165 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
 
         placeMawView(level, x, z, minY, rimRadius - 1, mirrored);
         clearMawSkyOpening(level, x, z, surfaceY, shape, mirrored, ground, temperature);
-        placeReturnPlatform(level, x, z);
+        placeReturnPlatform(level, x, z, shape);
         if (mirrored) lightMawWalls(level, x, z, surfaceY);
+        placeExpeditionAnchors(level, x, z, surfaceY);
     }
 
-    /** Sets sea lanterns into an Agartha Maw's walls. The shafts are deep, the hub Maw narrows
-     *  towards the top, Twisted and Gape passages never see the sky, and Agartha's nights dim
+    /** A lip of the wall's own rock, one deep and up to three wide, with room to stand on it.
+     *  Blocks actually placed. */
+    private static int placeRestingLedge(WorldGenLevel level, BlockPos centre, Direction face, int width) {
+        Direction along = face.getClockWise();
+        int placed = 0;
+        for (int k = -(width / 2); k < -(width / 2) + width; k++) {
+            BlockPos at = centre.relative(along, k);
+            BlockPos wall = at.relative(face.getOpposite());
+            BlockState rock = level.getBlockState(wall);
+            if (!level.isEmptyBlock(at) || !level.isEmptyBlock(at.above()) || !level.isEmptyBlock(at.above(2))
+                    || !rock.isFaceSturdy(level, wall, face)) continue;
+            level.setBlock(at, rock, 2);
+            placed++;
+        }
+        return placed;
+    }
+
+    /** A rest ledge under the anchor: three below it on the same wall, else on any exposed wall of
+     *  the shaft at that height, then one up and one down. The ledge's centre, or null. */
+    private static @Nullable BlockPos tryLedge(WorldGenLevel level, int x, int z, int currentY,
+            Direction preferred, int lateral, BlockPos anchor, Direction face) {
+        int width = restingLedgeWidth(x, z, currentY, preferred);
+        if (face.getOpposite() == preferred
+                && placeRestingLedge(level, anchor.below(3), face, width) > 0) return anchor.below(3);
+        for (int y : new int[] {currentY - 3, currentY - 2, currentY - 4}) {
+            for (int offset = 0; offset < 4; offset++) {
+                Direction toward = preferred;
+                for (int turn = 0; turn < offset; turn++) toward = toward.getClockWise();
+                for (int r = 1; r <= 15; r++) {
+                    BlockPos candidate = new BlockPos(x, y, z).relative(toward, r)
+                            .relative(toward.getClockWise(), lateral);
+                    if (!level.isEmptyBlock(candidate)) continue;
+                    BlockPos wall = candidate.relative(toward);
+                    if (!level.getBlockState(wall).isFaceSturdy(level, wall, toward.getOpposite())) continue;
+                    if (placeRestingLedge(level, candidate, toward.getOpposite(), width) > 0) return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    static int restingLedgeWidth(int x, int z, int y, Direction wallDirection) {
+        return 1 + Math.floorMod(x * 31 + z * 17 + y * 7 + wallDirection.get2DDataValue(), 3);
+    }
+
+    /** Scattered abandoned anchors on reachable exposed ribs. Only during new Maw construction. */
+    private static void placeExpeditionAnchors(WorldGenLevel level, int x, int z, int surfaceY) {
+        int bottom = level.getMinY() + MAW_FOG_HEIGHT_OFFSET + 3;
+        int first = 4 + (int) (wallNoise(x, 0, z) * 4);
+        Direction preferred = Direction.Plane.HORIZONTAL.stream().toList().get(Math.floorMod(x / 16 + z / 16, 4));
+        // Anchors are kept so the Maw still gets its minimum of rest ledges when the one-in-four
+        // roll and the same-wall search both fail.
+        List<BlockPos> anchorPos = new ArrayList<>();
+        List<Direction> anchorFace = new ArrayList<>();
+        List<Integer> anchorY = new ArrayList<>();
+        List<Integer> anchorLateral = new ArrayList<>();
+        List<BlockPos> ledgeCentres = new ArrayList<>();
+        for (int y = surfaceY - first, pitch = 0; y > bottom; pitch++) {
+            int spacing = 6 + (int) (wallNoise(x / 7.0, y / 4.0, z / 7.0) * 6);
+            int lateral = (int) Math.round(wallNoise(x / 11.0, y / 5.0, z / 11.0) * 6) - 3;
+            int currentY = y;
+            y -= spacing;
+            // Search within the generating chunk's central neighborhood, including twisting shafts.
+            BlockPos selected = null;
+            Direction face = preferred;
+            for (int offset = 0; offset < 4 && selected == null; offset++) {
+                Direction toward = preferred;
+                for (int turn = 0; turn < offset; turn++) toward = toward.getClockWise();
+                for (int r = 1; r <= 15 && selected == null; r++) {
+                    BlockPos candidate = new BlockPos(x, currentY, z).relative(toward, r)
+                            .relative(toward.getClockWise(), lateral);
+                    if (!level.isEmptyBlock(candidate) || !level.isEmptyBlock(candidate.relative(toward.getOpposite())) || !level.isEmptyBlock(candidate.below())
+                            || !level.isEmptyBlock(candidate.above())) continue;
+                    BlockPos wall = candidate.relative(toward);
+                    if (!level.getBlockState(wall).isFaceSturdy(level, wall, toward.getOpposite())) continue;
+                    selected = candidate;
+                    face = toward.getOpposite();
+                }
+            }
+            if (selected == null) continue;
+            // Old anchors are part worn (rusted): they hold less than a fresh piton of the player's own.
+            int wear = 1 + (int) (wallNoise(x / 2.0, currentY / 2.0, z / 2.0) * 2 + 0.3) % 2;
+            var piton = AgarthaBlocks.IRON_PITON.get().defaultBlockState()
+                    .setValue(dev.agartha.climbing.IronPitonBlock.FACING, face)
+                    .setValue(dev.agartha.climbing.IronPitonBlock.WEAR, wear);
+            // Rest ledges alternate around the shaft and are more common than the old one-in-four
+            // placement, with the first four pitches checking each wall.
+            Direction ledgeSide = preferred;
+            for (int turn = 0; turn < pitch % 4; turn++) ledgeSide = ledgeSide.getClockWise();
+            if (pitch < 4 || Math.floorMod(x * 31 + z * 17 + currentY * 7, 2) == 0) {
+                BlockPos centre = tryLedge(level, x, z, currentY, ledgeSide, lateral, selected, face);
+                if (centre != null) ledgeCentres.add(centre);
+            }
+            // Leave most eyes empty. A few have a short remnant of fixed rope from the old explorers.
+            if (wallNoise(x / 3.0, currentY / 5.0, z / 3.0) < .42 && level.isEmptyBlock(selected.below(2))) {
+                piton = piton.setValue(dev.agartha.climbing.IronPitonBlock.ROPED, true);
+                level.setBlock(selected, piton, 2);
+                for (int n = 1; n <= 2; n++) {
+                    var rope = AgarthaBlocks.EXPEDITION_ROPE.get().defaultBlockState()
+                            .setValue(dev.agartha.climbing.ExpeditionRopeBlock.SIDE, dev.agartha.climbing.ExpeditionRopeBlock.Side.of(face))
+                            .setValue(dev.agartha.climbing.ExpeditionRopeBlock.BOTTOM, n == 2);
+                    level.setBlock(selected.below(n), rope, 2);
+                }
+            } else {
+                level.setBlock(selected, piton, 2);
+                // A short abandoned traverse links two exposed points on the same face when
+                // the shaft is wide enough. A climbing party can use it to bypass the rock rib.
+                Direction along = wallNoise(x / 4.0, currentY / 3.0, z / 4.0) < .5
+                        ? face.getClockWise() : face.getCounterClockWise();
+                int longest = 3 + (int) (wallNoise(x / 6.0, currentY / 6.0, z / 6.0) * 4);
+                for (int span = longest; span >= 2; span--) {
+                    BlockPos end = selected.relative(along, span);
+                    boolean clear = true;
+                    for (int n = 1; n <= span; n++) {
+                        BlockPos at = selected.relative(along, n);
+                        if (!level.isEmptyBlock(at) || !level.isEmptyBlock(at.below())) { clear = false; break; }
+                    }
+                    if (!clear || !level.getBlockState(end.relative(face.getOpposite()))
+                            .isFaceSturdy(level, end.relative(face.getOpposite()), face)) continue;
+                    level.setBlock(selected, dev.agartha.climbing.IronPitonBlock.withLine(piton, along, true).setValue(dev.agartha.climbing.IronPitonBlock.TURNED, true), 2);
+                    level.setBlock(end, dev.agartha.climbing.IronPitonBlock.withLine(piton, along.getOpposite(), true).setValue(dev.agartha.climbing.IronPitonBlock.TURNED, true), 2);
+                    for (int n = 1; n < span; n++) level.setBlock(selected.relative(along, n),
+                            AgarthaBlocks.EXPEDITION_ROPE.get().defaultBlockState()
+                                    .setValue(dev.agartha.climbing.ExpeditionRopeBlock.TRAVERSE, true)
+                                    .setValue(dev.agartha.climbing.ExpeditionRopeBlock.SIDE, dev.agartha.climbing.ExpeditionRopeBlock.Side.of(face))
+                                    .setValue(dev.agartha.climbing.ExpeditionRopeBlock.BOTTOM, false), 2);
+                    break;
+                }
+            }
+            anchorPos.add(selected);
+            anchorFace.add(face);
+            anchorY.add(currentY);
+            anchorLateral.add(lateral);
+        }
+        // At least this many ledges, at least ten blocks apart, no matter how the rolls went.
+        int min = Math.max(2, (surfaceY - 1 - bottom) / 40);
+        while (ledgeCentres.size() < min) {
+            boolean placedAny = false;
+            for (int i = 0; i < anchorPos.size() && ledgeCentres.size() < min; i++) {
+                BlockPos at = anchorPos.get(i);
+                if (ledgeCentres.stream().anyMatch(centre -> at.distSqr(centre) <= 100.0)) continue;
+                Direction side = anchorFace.get(i).getOpposite();
+                BlockPos centre = tryLedge(level, x, z, anchorY.get(i), side, anchorLateral.get(i), at, anchorFace.get(i));
+                if (centre != null) {
+                    ledgeCentres.add(centre);
+                    placedAny = true;
+                }
+            }
+            if (!placedAny) break; // no anchor can take a ledge
+        }
+    }
+
+    /** Sets sea lanterns into an Agartha Maw's walls. The shafts are deep, older Twisted passages
+     *  never see the sky, and Agartha's nights dim
      *  sky light to almost nothing. Lamps follow the air reached from the seam and the platform, so one pass fits
      *  every shape. A Maw that already holds a lamp is left alone. */
     private static void lightMawWalls(WorldGenLevel level, int x, int z, int surfaceY) {
@@ -617,7 +804,7 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
                     if (air.add(next)) queue.add(next);
                 } else if (state.is(Blocks.SEA_LANTERN)) {
                     return;
-                } else if (state.is(Blocks.PACKED_ICE) || state.is(Blocks.SNOW_BLOCK)
+                } else if (state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE) || state.is(Blocks.SNOW_BLOCK) || state.is(dev.agartha.climbing.Climbing.HAND_GRIP)
                         // Twisted and Gape shafts below the platform are cut into bare rock.
                         || next.getY() <= shaftTopY && reach <= SMALL_OPENING_RADIUS + 1 && state.isSolidRender()) {
                     walls.add(next);
@@ -627,7 +814,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
 
         List<BlockPos> lamps = new ArrayList<>();
         for (BlockPos wall : walls) {
-            if (lamps.stream().allMatch(lamp -> lamp.distManhattan(wall) >= LAMP_SPACING)) {
+            int gap = LAMP_SPACING - 2 + (int) (wallNoise(wall.getX() / 4.0, wall.getY() / 4.0, wall.getZ() / 4.0) * 5);
+            if (lamps.stream().allMatch(lamp -> lamp.distManhattan(wall) >= gap)) {
                 lamps.add(wall);
                 level.setBlock(wall, Blocks.SEA_LANTERN.defaultBlockState(), 2);
             }
@@ -781,20 +969,42 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private static void placeReturnPlatform(WorldGenLevel level, int x, int z) {
+    private static void placeReturnPlatform(WorldGenLevel level, int x, int z, MawType shape) {
         removeLegacyReturnPlatform(level, x, z);
         int platformY = returnPlatformY(level);
-        BlockState pad = AgarthaBlocks.SEAM_RING_RIM.get().defaultBlockState()
-                .setValue(AgarthaBlocks.SEAM_RING_RIM_IS_PAD, true);
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                level.setBlock(
-                        new BlockPos(x + dx, platformY, z + dz),
-                        pad,
-                        2
-                );
+        BlockState platform = AgarthaBlocks.MAW_RETURN_GLASS.get().defaultBlockState();
+        for (BlockPos pos : returnPlatformPositions(shape, x, platformY, z)) {
+            level.setBlock(pos, platform, 2);
+        }
+    }
+
+    static List<BlockPos> returnPlatformPositions(MawType shape, int x, int y, int z) {
+        List<BlockPos> positions = new ArrayList<>();
+        if (shape == MawType.GAPE) {
+            boolean alongX = gapeRunsAlongX(x, z);
+            int axisX = alongX ? 1 : 0;
+            int axisZ = alongX ? 0 : 1;
+            int normalX = -axisZ;
+            int normalZ = axisX;
+            int length = gapeLength(x, z);
+            for (int along = 0; along < length; along++) {
+                int offset = along - length / 2;
+                for (int across = -1; across <= 1; across++) {
+                    positions.add(new BlockPos(
+                            x + axisX * offset + normalX * across,
+                            y,
+                            z + axisZ * offset + normalZ * across));
+                }
+            }
+        } else {
+            int radius = openingRadius(shape, y, y, y, false);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    positions.add(new BlockPos(x + dx, y, z + dz));
+                }
             }
         }
+        return List.copyOf(positions);
     }
 
     private static void removeLegacyReturnPlatform(WorldGenLevel level, int x, int z) {
@@ -802,6 +1012,8 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         removeLegacyReturnPlatformAt(level, x, z, level.getMinY() + 12);
         removeLegacyReturnPlatformAt(level, x, z, level.getMinY() + 20);
         removeLegacyReturnPlatformAt(level, x, z, level.getMinY() + 23);
+        removeLegacyReturnPlatformAt(level, x, z,
+                level.getMinY() + RETURN_PLATFORM_BLOCK_OFFSET - 4);
     }
 
     private static void removeLegacyReturnPlatformAt(WorldGenLevel level, int x, int z, int legacyY) {
@@ -828,20 +1040,13 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
         return level.getMinY() + RETURN_PLATFORM_BLOCK_OFFSET;
     }
 
-    private static int openingRadius(MawType shape, int y, int minY, int surfaceY, boolean mirrored) {
+    static int openingRadius(MawType shape, int y, int minY, int surfaceY, boolean mirrored) {
         if (shape == MawType.CURRENT || shape == MawType.TWISTED || shape == MawType.GAPE) {
             return SMALL_OPENING_RADIUS;
         }
 
-        double progress = Math.clamp((double) (y - minY) / (surfaceY - minY), 0.0, 1.0);
-        if (mirrored) {
-            progress = 1.0 - progress;
-        }
-        return shape == MawType.LARGE
-                ? (int) Math.round(SMALL_OPENING_RADIUS
-                        + (LARGE_OPENING_RADIUS - SMALL_OPENING_RADIUS) * progress)
-                : (int) Math.round(LARGE_OPENING_RADIUS
-                        - (LARGE_OPENING_RADIUS - SMALL_OPENING_RADIUS) * progress);
+        // A constant radius gives climbers a wall without an overhang at any height.
+        return LARGE_OPENING_RADIUS;
     }
 
     private static void buildGapeRift(
@@ -854,33 +1059,20 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             double temperature,
             Ground ground
     ) {
-        int platformY = returnPlatformY(level);
         int riftTopY = surfaceY + 1;
-        int riftBottomY = platformY + 1;
-        int riftDepth = riftTopY - riftBottomY;
+        int riftBottomY = minY;
         int maxLength = gapeLength(x, z);
         boolean alongX = gapeRunsAlongX(x, z);
         int axisX = alongX ? 1 : 0;
         int axisZ = alongX ? 0 : 1;
         int normalX = -axisZ;
         int normalZ = axisX;
-        double phase = Math.floorMod(31L * x + 17L * z, 6283L) / 1000.0;
-
-        if (riftDepth > 0) {
+        if (riftTopY > riftBottomY) {
             for (int y = riftTopY; y >= riftBottomY; y--) {
-                double progress = (riftTopY - y) / (double) riftDepth;
-                double envelope = Math.sin(Math.PI * progress);
-                double sideShift = Math.sin(progress * Math.PI * 4.0 + phase)
-                        * 4.0 * envelope * (mirrored ? -1.0 : 1.0);
-                double axisShift = Math.sin(progress * Math.PI * 3.0 + phase) * 2.0 * envelope;
-                int centerX = (int) Math.round(normalX * sideShift + axisX * axisShift);
-                int centerZ = (int) Math.round(normalZ * sideShift + axisZ * axisShift);
-                int length = (int) Math.round(maxLength + (3 - maxLength) * progress);
-
-                for (int along = 0; along < length; along++) {
-                    int offset = along - length / 2;
-                    int lineX = x + centerX + axisX * offset;
-                    int lineZ = z + centerZ + axisZ * offset;
+                for (int along = 0; along < maxLength; along++) {
+                    int offset = along - maxLength / 2;
+                    int lineX = x + axisX * offset;
+                    int lineZ = z + axisZ * offset;
                     for (int across = -2; across <= 2; across++) {
                         BlockPos pos = new BlockPos(lineX + normalX * across, y, lineZ + normalZ * across);
                         if (Math.abs(across) <= 1) {
@@ -893,28 +1085,6 @@ public final class PolarMawFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        for (int y = minY; y <= platformY; y++) {
-            for (int dx = -SMALL_OPENING_RADIUS; dx <= SMALL_OPENING_RADIUS; dx++) {
-                for (int dz = -SMALL_OPENING_RADIUS; dz <= SMALL_OPENING_RADIUS; dz++) {
-                    level.setBlock(
-                            new BlockPos(x + dx, y, z + dz),
-                            Blocks.AIR.defaultBlockState(),
-                            2
-                    );
-                }
-            }
-        }
-        for (int y = platformY + 1; y <= platformY + 3; y++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    level.setBlock(
-                            new BlockPos(x + dx, y, z + dz),
-                            Blocks.AIR.defaultBlockState(),
-                            2
-                    );
-                }
-            }
-        }
     }
 
     private static int gapeLength(int x, int z) {

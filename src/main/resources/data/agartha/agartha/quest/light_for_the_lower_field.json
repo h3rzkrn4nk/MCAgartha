@@ -1,0 +1,53 @@
+{
+  "chain": "side",
+  "icon": "minecraft:wheat",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:vael_farmstead_intact",
+      "hint": "agartha:vael_farmstead_intact"
+    },
+    {
+      "type": "event",
+      "target": "field_ready",
+      "count": 1,
+      "at": "agartha:vael_farmstead_intact"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:villager"
+      ],
+      "items": [
+        {
+          "item": "minecraft:wheat",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:villager",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/meet_ilsa"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:iron_hoe",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:unbreaking": 2
+          }
+        }
+      },
+      {
+        "id": "minecraft:bone_meal",
+        "count": 8
+      }
+    ]
+  }
+}

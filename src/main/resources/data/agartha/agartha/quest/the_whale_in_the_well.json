@@ -1,0 +1,46 @@
+{
+  "chain": "side",
+  "icon": "minecraft:tropical_fish_bucket",
+  "steps": [
+    {
+      "type": "have",
+      "target": "minecraft:tropical_fish_bucket",
+      "count": 1
+    },
+    {
+      "type": "advancement",
+      "target": "agartha:keepers/mill_fish",
+      "hint": "agartha:vael_mill_ruin"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:villager"
+      ]
+    }
+  ],
+  "giver": "agartha:villager",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_lantern_shoal"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:bread",
+        "count": 6
+      },
+      {
+        "id": "minecraft:tropical_fish_bucket",
+        "count": 1,
+        "components": {
+          "minecraft:custom_name": {
+            "text": "Little Dipper"
+          }
+        }
+      }
+    ]
+  }
+}

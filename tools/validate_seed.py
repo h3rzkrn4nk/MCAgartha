@@ -50,6 +50,10 @@ def main():
     with (base/'server.log').open('w') as stream:
         subprocess.run(command,cwd=base,env=env,stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,check=True)
     d=json.loads(report.read_text())
+    if args.biomes == 'climbing':
+        if not d.get('ok'): raise RuntimeError(f"Climbing validation failed: {d.get('error')}")
+        print('Report:',report,flush=True)
+        return
     if d['seed']!=args.seed:raise RuntimeError('Seed mismatch')
     print('Report:',report,flush=True)
     if 'surface_census' in d: print(json.dumps(d['surface_census'],indent=1),flush=True)

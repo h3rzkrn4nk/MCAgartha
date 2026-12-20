@@ -1,0 +1,40 @@
+{
+  "chain": "side",
+  "icon": "minecraft:bell",
+  "steps": [
+    {
+      "type": "use",
+      "target": "minecraft:bell",
+      "count": 1,
+      "at": "#agartha:expedition_sites",
+      "hint": "#agartha:expedition_sites"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:elder_ilsa"
+      ],
+      "items": [
+        {
+          "item": "minecraft:paper",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:expedition",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hollow_sounding"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:bell",
+        "count": 1
+      }
+    ]
+  }
+}

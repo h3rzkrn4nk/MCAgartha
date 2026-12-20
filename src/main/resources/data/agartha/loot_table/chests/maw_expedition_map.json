@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "functions": [
+            {
+              "function": "minecraft:exploration_map",
+              "destination": "agartha:on_maw_camp_maps",
+              "decoration": "minecraft:red_x",
+              "zoom": 2,
+              "search_radius": 512,
+              "skip_existing_chunks": false
+            },
+            {
+              "function": "minecraft:filtered",
+              "item_filter": {
+                "items": "minecraft:filled_map"
+              },
+              "on_pass": {
+                "function": "minecraft:set_name",
+                "name": {
+                  "translate": "filled_map.agartha.maw_expedition"
+                },
+                "target": "item_name"
+              },
+              "on_fail": {
+                "function": "minecraft:set_count",
+                "count": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:iron_piton",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "agartha:iron_piton",
+              "properties": [
+                "wear"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "agartha:iron_piton",
+                    "properties": {
+                      "wear": "0"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "agartha:blocks/iron_piton"
+}

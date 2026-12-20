@@ -60,12 +60,17 @@ public final class NpcSpawner extends SavedData {
     private static final int POST_RANGE = 1;
     /** How far from home a named voice may be and still count as there. */
     private static final double PRESENT_RANGE = 48.0;
+    private static final Identifier EXPEDITION_CAMP_MAW = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "expedition_camp_maw");
+    private static final Identifier EXPEDITION = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "expedition");
+    private static final Identifier MAGNUS = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "magnus");
 
     private static final Codec<NpcSpawner> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().optionalFieldOf("peopled", List.of()).forGetter(s -> List.copyOf(s.peopled)),
             Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("traded", Map.of()).forGetter(s -> s.traded),
             Codec.unboundedMap(Identifier.CODEC, BlockPos.CODEC).optionalFieldOf("hub_homes", Map.of())
-                    .forGetter(s -> s.hubHomes)
+                    .forGetter(s -> s.hubHomes),
+            Codec.STRING.listOf().optionalFieldOf("byrd_placed", List.of()).forGetter(s -> List.copyOf(s.byrdPlaced)),
+            Codec.STRING.listOf().optionalFieldOf("magnus_placed", List.of()).forGetter(s -> List.copyOf(s.magnusPlaced))
     ).apply(i, NpcSpawner::new));
     private static final SavedDataType<NpcSpawner> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "npc_residents"), NpcSpawner::new, CODEC);
@@ -73,18 +78,23 @@ public final class NpcSpawner extends SavedData {
     private final Set<String> peopled;
     private final Map<String, Long> traded;
     private final Map<Identifier, BlockPos> hubHomes;
+    private final Set<String> byrdPlaced;
+    private final Set<String> magnusPlaced;
     private final Map<String, Integer> failures = new HashMap<>();
     /** Structures with hub residents that turned out not to be the hub (this session). */
     private final Set<String> notHubs = new java.util.HashSet<>();
 
     private NpcSpawner() {
-        this(List.of(), Map.of(), Map.of());
+        this(List.of(), Map.of(), Map.of(), List.of(), List.of());
     }
 
-    private NpcSpawner(List<String> peopled, Map<String, Long> traded, Map<Identifier, BlockPos> hubHomes) {
+    private NpcSpawner(List<String> peopled, Map<String, Long> traded, Map<Identifier, BlockPos> hubHomes,
+            List<String> byrdPlaced, List<String> magnusPlaced) {
         this.peopled = new java.util.HashSet<>(peopled);
         this.traded = new HashMap<>(traded);
         this.hubHomes = new HashMap<>(hubHomes);
+        this.byrdPlaced = new java.util.HashSet<>(byrdPlaced);
+        this.magnusPlaced = new java.util.HashSet<>(magnusPlaced);
     }
 
     public static NpcSpawner get(ServerLevel level) {
@@ -141,7 +151,7 @@ public final class NpcSpawner extends SavedData {
      * A resident, the block they are to stand in and how far they stray from it; a {@code hub}
      * resident keeps that block as a permanent home.
      */
-    public record Placement(Identifier profile, BlockPos pos, boolean hub, int range) {
+    public record Placement(Identifier profile, BlockPos pos, boolean hub, int range, java.util.Optional<String> name) {
     }
 
     /** Gives the named voices of {@code start} their homes, if it is their faction's hub. */
@@ -175,7 +185,13 @@ public final class NpcSpawner extends SavedData {
     private void people(ServerLevel level, NpcResidents residents, StructureStart start) {
         if (!start.isValid()) return;
         String key = residents.structure() + "@" + start.getChunkPos().pack();
-        if (peopled.contains(key)) return;
+        if (peopled.contains(key)) {
+            if (residents.structure().equals(EXPEDITION_CAMP_MAW)) {
+                ensureCampResident(level, residents, start, key, EXPEDITION, "Byrd", byrdPlaced);
+                ensureCampResident(level, residents, start, key, MAGNUS, "Magnus", magnusPlaced);
+            }
+            return;
+        }
         List<Placement> plan = plan(level, residents, start, true);
         if (plan == null) return; // part of the area isn't loaded yet
         if (plan.isEmpty() && !residents.modules().isEmpty() && boxes(residents, start).isEmpty()) {
@@ -190,9 +206,45 @@ public final class NpcSpawner extends SavedData {
             return;
         }
         for (Placement placement : plan) {
-            if (!placement.hub()) spawn(level, placement.profile(), placement.pos(), placement.range());
+            if (!placement.hub() && spawn(level, placement.profile(), placement.pos(), placement.range(), placement.name())) {
+                if (placement.name().filter("Byrd"::equals).isPresent()) {
+                    byrdPlaced.add(key);
+                    setDirty();
+                }
+                if (placement.profile().equals(MAGNUS)) {
+                    magnusPlaced.add(key);
+                    setDirty();
+                }
+            }
         }
         done(key);
+    }
+
+    /** Give camps peopled by older versions their named residents once. */
+    private void ensureCampResident(ServerLevel level, NpcResidents residents, StructureStart start, String key,
+            Identifier profile, String name, Set<String> placed) {
+        if (placed.contains(key)) return;
+        BlockPos middle = start.getBoundingBox().getCenter();
+        if (!level.areEntitiesLoaded(ChunkPos.pack(middle)) || !level.isPositionEntityTicking(middle)) return;
+        boolean present = !level.getEntitiesOfClass(VaelNpc.class,
+                new net.minecraft.world.phys.AABB(middle).inflate(24),
+                npc -> npc.profile().equals(profile) && npc.getCustomName() != null
+                        && npc.getCustomName().getString().equals(name)).isEmpty();
+        if (present) {
+            placed.add(key);
+            setDirty();
+            return;
+        }
+        List<Placement> plan = plan(level, residents, start, true);
+        if (plan == null) return;
+        for (Placement placement : plan) {
+            if (placement.profile().equals(profile) && placement.name().filter(name::equals).isPresent()
+                    && spawn(level, placement.profile(), placement.pos(), placement.range(), placement.name())) {
+                placed.add(key);
+                setDirty();
+                return;
+            }
+        }
     }
 
     /**
@@ -227,7 +279,7 @@ public final class NpcSpawner extends SavedData {
                     if (level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) == null) return null;
                     if (!standable(level, at)) continue; // built over
                     taken.add(at);
-                    plan.add(new Placement(resident.profile(), at, resident.hub(), POST_RANGE));
+                    plan.add(new Placement(resident.profile(), at, resident.hub(), POST_RANGE, resident.name()));
                 }
                 continue;
             }
@@ -236,7 +288,7 @@ public final class NpcSpawner extends SavedData {
                 BlockPos spot = pick(spots, taken, random);
                 if (spot == null) break;
                 taken.add(spot);
-                plan.add(new Placement(resident.profile(), spot, resident.hub(), VaelNpc.HOME_RADIUS));
+                plan.add(new Placement(resident.profile(), spot, resident.hub(), VaelNpc.HOME_RADIUS, resident.name()));
             }
         }
         return plan;
@@ -341,10 +393,15 @@ public final class NpcSpawner extends SavedData {
     }
 
     public static boolean spawn(ServerLevel level, Identifier profile, BlockPos home, int range) {
+        return spawn(level, profile, home, range, java.util.Optional.empty());
+    }
+
+    public static boolean spawn(ServerLevel level, Identifier profile, BlockPos home, int range,
+            java.util.Optional<String> name) {
         VaelNpc npc = AgarthaEntities.VAEL_NPC.get().create(level, EntitySpawnReason.STRUCTURE);
         if (npc == null) return false;
         npc.snapTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
-        npc.setProfile(profile);
+        npc.setProfile(profile, name.orElse(null));
         npc.setHomeTo(home, range);
         return level.addFreshEntity(npc);
     }

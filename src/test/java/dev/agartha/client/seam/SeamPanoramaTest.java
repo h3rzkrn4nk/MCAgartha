@@ -213,8 +213,7 @@ class SeamPanoramaTest {
         return new Vector3d(lensed.x, -lensed.y, -lensed.z);
     }
 
-    /** From the near return pad (45 blocks above the seam) a small seam spans about 3
-     *  degrees either side of straight down; through the lens that reaches the Black Sun,
+    /** From the low return pad, the lens maps the small seam's edge to the Black Sun,
      *  18 degrees east of the far zenith, and the brighter sky beyond it. */
     @ParameterizedTest @ValueSource(strings = {"agartha_day", "agartha_night"})
     void lensShowsTheBlackSunFromTheReturnPad(String name) {

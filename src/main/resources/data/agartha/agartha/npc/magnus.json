@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "npc.agartha.magnus"
+  },
+  "title": {
+    "translate": "npc.agartha.magnus.title"
+  },
+  "texture": "agartha:textures/entity/npc/expedition_2.png",
+  "dialogue": "agartha:magnus",
+  "essential": true
+}

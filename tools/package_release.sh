@@ -150,6 +150,20 @@ case "$RELEASE_CHANNEL" in
         ;;
 esac
 
+# Include current climbing validation and the build scripts needed by source consumers.
+for document in climbing-live-validation.md worn-climbing-tools.md; do
+    if [[ -f "$ROOT/docs/testing/$document" ]]; then
+        mkdir -p "$DESTINATION/docs/testing"
+        cp "$ROOT/docs/testing/$document" "$DESTINATION/docs/testing/"
+    fi
+done
+for script in validate_climbing_live.sh compare_climbing_live.py validate_climbing_axes.sh; do
+    if [[ -f "$ROOT/tools/$script" ]]; then cp "$ROOT/tools/$script" "$DESTINATION/tools/"; fi
+done
+if [[ -f "$ROOT/gradle/tuning.gradle" ]]; then cp "$ROOT/gradle/tuning.gradle" "$DESTINATION/gradle/"; fi
+cp "$ROOT/CHANGELOG.md" "$DESTINATION/"
+cp "$ROOT/docs/releases/Release Notes 2.2.1.0-beta-s.md" "$DESTINATION/docs/releases/"
+
 JAR_NAME="$(basename "${JARS[0]}")"
 cp "${JARS[0]}" "$DESTINATION/$JAR_NAME"
 
@@ -166,5 +180,10 @@ PRIVATE_BRANCH="$(git -C "$ROOT" branch --show-current 2>/dev/null || printf 'un
     printf 'jar_sha256=%s\n' "$JAR_SHA256"
     printf 'private_commit=%s\n' "$PRIVATE_COMMIT"
     printf 'private_branch=%s\n' "$PRIVATE_BRANCH"
+    if [[ -n "$(git -C "$ROOT" status --porcelain)" ]]; then
+        printf 'working_tree_dirty=true\n'
+    else
+        printf 'working_tree_dirty=false\n'
+    fi
 } > "$DESTINATION/release-manifest.txt"
 printf 'Packaged %s into %s\n' "$JAR_NAME" "$DESTINATION"

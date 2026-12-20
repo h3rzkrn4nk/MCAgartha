@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Pair;
 import dev.agartha.Agartha;
+import dev.agartha.climbing.Climbing;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.crossing.CrossingAttachment;
@@ -55,7 +56,7 @@ public final class AgarthaCommands {
     );
     private static final List<String> MAW_TARGETS = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("polar_maw"),
-            java.util.Arrays.stream(MawType.values()).map(MawType::commandName)
+            MawType.generatedTypes().stream().map(MawType::commandName)
     ).toList();
     private static final int MAW_SEARCH_RADIUS_CHUNKS = 64;
     /** {@code leyline}: the closest point on any line; {@code leyline_node}: the closest node;
@@ -224,8 +225,9 @@ public final class AgarthaCommands {
 
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("agartha")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                .then(Commands.literal("tp")
+                .then(Commands.literal("toggle")
+                        .then(Commands.literal("climbing").executes(context -> toggleClimbing(context.getSource()))))
+                .then(Commands.literal("tp").requires(AgarthaCommands::operator)
                         .executes(context -> teleportToSurface(context.getSource()))
                         .then(Commands.argument("biome", StringArgumentType.word())
                                 .suggests(BIOME_SUGGESTIONS)
@@ -242,18 +244,18 @@ public final class AgarthaCommands {
                                                         DoubleArgumentType.getDouble(context, "y"),
                                                         DoubleArgumentType.getDouble(context, "z")
                                                 ))))))
-                .then(Commands.literal("find")
+                .then(Commands.literal("find").requires(AgarthaCommands::operator)
                         .then(Commands.argument("biome", StringArgumentType.word())
                                 .suggests(BIOME_SUGGESTIONS)
                                 .executes(context -> findBiome(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "biome")
                                 ))))
-                .then(BossCommands.node())
-                .then(VrilCommands.node())
-                .then(NpcCommands.node())
-                .then(QuestCommands.node())
-                .then(Commands.literal("debug")
+                .then(BossCommands.node().requires(AgarthaCommands::operator))
+                .then(VrilCommands.node().requires(AgarthaCommands::operator))
+                .then(NpcCommands.node().requires(AgarthaCommands::operator))
+                .then(QuestCommands.node().requires(AgarthaCommands::operator))
+                .then(Commands.literal("debug").requires(AgarthaCommands::operator)
                         .then(Commands.literal("surface")
                                 .executes(context -> debugSurface(context.getSource(), 64))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(16, 512))
@@ -296,6 +298,19 @@ public final class AgarthaCommands {
                                                                         IntegerArgumentType.getInteger(context, "x"),
                                                                         IntegerArgumentType.getInteger(context, "y"),
                                                                         IntegerArgumentType.getInteger(context, "z"))))))))));
+    }
+
+    private static boolean operator(CommandSourceStack source) {
+        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    private static int toggleClimbing(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        boolean enabled = Climbing.toggle(player);
+        source.sendSuccess(() -> Component.translatable(
+                enabled ? "commands.agartha.toggle_climbing.enabled"
+                        : "commands.agartha.toggle_climbing.disabled"), true);
+        return enabled ? 1 : 0;
     }
 
     private static int startWorldgenProfiling(CommandSourceStack source, int intervalSeconds) {

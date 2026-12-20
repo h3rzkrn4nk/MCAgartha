@@ -10,6 +10,8 @@ uniform samplerCube Sampler1;
 uniform sampler2D Sampler2;
 // The lightmap, as for terrain.
 uniform sampler2D Sampler3;
+// The return platform texture, composited over the mirrored shaft.
+uniform sampler2D Sampler4;
 
 in vec3 viewRay;
 flat in vec2 shaftCentre;
@@ -18,13 +20,13 @@ flat in vec2 shaftRadii;
 out vec4 fragColor;
 
 // TextureMat carries the far shaft (SeamPortalRenderer.shaftParameters):
-// [0] = (depth in layers, view height, -, light 0), [1] = wall sprite (u0, v0, u1, v1),
+// [0] = (depth in layers, view height, glass flag, light 0), [1] = wall sprite (u0, v0, u1, v1),
 // [2] = (shaft layers shown, layers they fade over, sky spread, -), [3] = light 1-4. The light is SeamLight's: the near shaft's light at these
 // heights above the seam, block * 16 + sky, three 8-bit samples to a float.
 const int MAX_LAYERS = 256;
 const int LIGHT_SAMPLES = 15;
 const float LIGHT_LAYERS[LIGHT_SAMPLES] = float[LIGHT_SAMPLES](
-        45.0, 46.0, 48.0, 51.0, 55.0, 60.0, 66.0, 73.0, 81.0, 89.0, 97.0, 105.0, 113.0, 121.0, 128.0);
+        2.0, 3.0, 5.0, 8.0, 12.0, 16.0, 24.0, 32.0, 40.0, 52.0, 64.0, 80.0, 96.0, 112.0, 128.0);
 
 int lightSample(int index) {
     int word = index / 3;
@@ -60,8 +62,8 @@ float exitDistance(float p, float d, float w) {
 }
 
 // The far sky along a far-side direction. The window works as a wide-angle lens: the
-// direction's horizontal part is spread by the sky spread, so a window seen from high above
-// shows a broad piece of the sky rather than the few degrees straight overhead.
+// direction's horizontal part is scaled by the sky lens to map the low return pad's view
+// onto the far panorama.
 vec3 farSky(vec3 farSide) {
     float spread = TextureMat[2].z;
     vec3 lensed = normalize(vec3(farSide.x * spread, farSide.y, farSide.z * spread));
@@ -162,4 +164,14 @@ void main() {
     vec3 travelled = viewRay + dir * distanceAlong;
     fragColor = apply_fog(color, fog_spherical_distance(travelled), fog_cylindrical_distance(travelled),
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    if (TextureMat[0].z > 0.5) {
+        // The texture and tile edges follow the actual glass surface, not the distant shaft.
+        vec2 tile = fract(start + 0.5);
+        vec4 glass = texture(Sampler4, tile);
+        vec2 edge = min(tile, 1.0 - tile);
+        float border = 1.0 - smoothstep(0.025, 0.075, min(edge.x, edge.y));
+        vec3 surface = mix(glass.rgb * vec3(0.62, 0.79, 0.88), vec3(0.53, 0.75, 0.84), border);
+        float opacity = mix(glass.a * 0.75, 0.84, border);
+        fragColor.rgb = mix(fragColor.rgb, surface, opacity);
+    }
 }

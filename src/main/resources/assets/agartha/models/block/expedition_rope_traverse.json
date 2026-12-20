@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "particle": "agartha:block/expedition_rope",
+    "rope": "agartha:block/expedition_rope"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        7.5,
+        8
+      ],
+      "to": [
+        16,
+        9.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope"
+        },
+        "down": {
+          "texture": "#rope"
+        }
+      }
+    }
+  ]
+}

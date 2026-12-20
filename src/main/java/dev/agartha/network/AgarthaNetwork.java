@@ -58,6 +58,11 @@ public final class AgarthaNetwork {
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
         event.registrar("1").playToClient(CastleShadePayload.TYPE, CastleShadePayload.STREAM_CODEC);
+        event.registrar("2").playToClient(ClimbingStaminaPayload.TYPE, ClimbingStaminaPayload.STREAM_CODEC)
+                .playToClient(ClimbingEnabledPayload.TYPE, ClimbingEnabledPayload.STREAM_CODEC)
+                .playToServer(IceAxeSwingPayload.TYPE, IceAxeSwingPayload.STREAM_CODEC, IceAxeSwingPayload::handle)
+                .playToClient(RopeClipPayload.TYPE, RopeClipPayload.STREAM_CODEC)
+                .playToClient(IceAxeStatePayload.TYPE, IceAxeStatePayload.STREAM_CODEC);
         event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC);
     }
 }

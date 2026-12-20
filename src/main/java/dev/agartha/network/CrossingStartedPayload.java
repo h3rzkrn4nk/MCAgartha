@@ -51,10 +51,10 @@ public record CrossingStartedPayload(
     public static final int PHASE_STANDARD = 0;
     /** Maw descent animation. */
     public static final int PHASE_MAW_DESCENT = 1;
-    /** Maw flip/turn animation. */
-    public static final int PHASE_MAW_TURN = 2;
-    /** Maw arrival animation. */
-    public static final int PHASE_MAW_ARRIVAL = 3;
+    /** Maw fade-to-black before transfer. */
+    public static final int PHASE_MAW_FADE_OUT = 2;
+    /** Maw fade-from-black after transfer. */
+    public static final int PHASE_MAW_FADE_IN = 3;
 
     public static final Type<CrossingStartedPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "crossing_started")

@@ -7,8 +7,6 @@ import dev.agartha.world.structure.AtlantisMuralBlock;
 import dev.agartha.world.structure.AtlantisStageLeverBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -30,9 +28,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -75,6 +75,16 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<dev.agartha.world.cairn.WhisperingCairnBlock> WHISPERING_CAIRN = BLOCKS.registerBlock(
             "whispering_cairn", dev.agartha.world.cairn.WhisperingCairnBlock::new,
             properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).lightLevel(s -> 5).noLootTable());
+    /** Climbing gear (see dev.agartha.climbing.Climbing): hanging expedition rope and its wall anchor. */
+    public static final DeferredBlock<dev.agartha.climbing.ExpeditionRopeBlock> EXPEDITION_ROPE = BLOCKS.registerBlock(
+            "expedition_rope", dev.agartha.climbing.ExpeditionRopeBlock::new,
+            properties -> properties.noCollision().noOcclusion().strength(0.2F).sound(SoundType.WOOL)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+    public static final DeferredBlock<dev.agartha.climbing.IronPitonBlock> IRON_PITON = BLOCKS.registerBlock(
+            "iron_piton", dev.agartha.climbing.IronPitonBlock::new,
+            // Pulled out by hand in a moment (strength 0.15): unscrewing is easy, setting takes a hold.
+            properties -> properties.noCollision().noOcclusion().strength(0.15F).sound(SoundType.CHAIN)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
     public static final DeferredBlock<DreamFireBlock> DREAM_FIRE = BLOCKS.registerBlock(
             "dream_fire", DreamFireBlock::new, properties -> Properties.ofFullCopy(Blocks.FIRE));
     public static final DeferredBlock<Block> MIRROR = BLOCKS.registerSimpleBlock("mirror",
@@ -115,6 +125,12 @@ public final class AgarthaBlocks {
                     .lightLevel(state -> 5)
                     .noOcclusion()
                     .sound(SoundType.GLASS)
+    );
+    public static final DeferredBlock<Block> MAW_RETURN_GLASS = BLOCKS.registerBlock(
+            "maw_return_glass",
+            MawReturnPlatformBlock::new,
+            properties -> properties.strength(3.0F, 6.0F).requiresCorrectToolForDrops()
+                    .noOcclusion().noLootTable().sound(SoundType.GLASS)
     );
     /** Operator-placed, invisible, non-colliding trigger for the explicit crossing route. */
     public static final DeferredBlock<Block> CROSSING_DEBUG_TRIGGER = BLOCKS.registerSimpleBlock(
@@ -277,6 +293,10 @@ public final class AgarthaBlocks {
         registerItem("sun_temple_mirror", SUN_TEMPLE_MIRROR);
         registerItem("dawn_lens", DAWN_LENS);
         registerItem("whispering_cairn", WHISPERING_CAIRN);
+        ITEMS.registerItem("expedition_rope",
+                properties -> new dev.agartha.climbing.ExpeditionRopeItem(EXPEDITION_ROPE.get(), properties.useBlockDescriptionPrefix()));
+        ITEMS.registerItem("iron_piton",
+                properties -> new dev.agartha.climbing.IronPitonItem(IRON_PITON.get(), properties.useBlockDescriptionPrefix()));
         registerItem("seam_ring_rim", SEAM_RING_RIM);
         registerItem("crustglass", CRUSTGLASS);
         registerItem("maw_standing_stone", MAW_STANDING_STONE);
@@ -423,50 +443,26 @@ public final class AgarthaBlocks {
             builder.add(SEAM_RING_RIM_IS_PAD);
         }
 
-        @Override
-        public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
-            if (state.getValue(SEAM_RING_RIM_IS_PAD) && !entity.isSuppressingBounce()) {
-                entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
-            } else {
-                super.fallOn(level, state, pos, entity, fallDistance);
-            }
+    }
+
+    private static class MawReturnPlatformBlock extends Block {
+        private MawReturnPlatformBlock(Properties properties) {
+            super(properties);
         }
 
         @Override
-        public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
-            if (isPadAt(level, entity) && !entity.isSuppressingBounce()) {
-                bounceUp(entity);
-            } else {
-                super.updateEntityMovementAfterFallOn(level, entity);
+        public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(
+                BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            if (context instanceof EntityCollisionContext entityContext
+                    && entityContext.getEntity() instanceof Player player
+                    && ((player.isShiftKeyDown() && !player.getAbilities().flying
+                            && player.getY() >= pos.getY() + 0.95
+                            && player.getY() < pos.getY() + 1.05)
+                            || player.isNoGravity()
+                            && player.getY() >= pos.getY() - 0.05 && player.getY() < pos.getY() + 1.0)) {
+                return Shapes.empty();
             }
-        }
-
-        @Override
-        public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-            if (state.getValue(SEAM_RING_RIM_IS_PAD)) {
-                double verticalMotion = Math.abs(entity.getDeltaMovement().y);
-                if (verticalMotion < 0.1 && !entity.isSteppingCarefully()) {
-                    double factor = 0.4 + 0.2 * verticalMotion;
-                    entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, factor, 1.0));
-                }
-            }
-            super.stepOn(level, pos, state, entity);
-        }
-
-        private boolean isPadAt(BlockGetter level, Entity entity) {
-            BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() - 0.1, entity.getZ());
-            BlockState state = level.getBlockState(pos);
-            return state.is(this) && state.getValue(SEAM_RING_RIM_IS_PAD);
-        }
-
-        private void bounceUp(Entity entity) {
-            Vec3 motion = entity.getDeltaMovement();
-            if (motion.y < 0.0) {
-                double factor = entity instanceof LivingEntity ? 0.25 : 0.20;
-                double rebound = Math.min(0.35, -motion.y * factor);
-                if (rebound < 0.08) rebound = 0.0;
-                entity.setDeltaMovement(motion.x, rebound, motion.z);
-            }
+            return super.getCollisionShape(state, level, pos, context);
         }
     }
 

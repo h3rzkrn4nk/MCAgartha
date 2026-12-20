@@ -605,7 +605,11 @@ public final class DreamEncounterManager {
             // Both attachments serialize together in player data; these main-thread mutations cannot interleave with a save.
             d.outcome=success?"success":"failure";
             if(success) {
-                if(s.stage.equals("guardian")) { d.victory=true; QuestEvents.fire(p,"guardian_victory"); }
+                if(s.stage.equals("guardian")) {
+                    d.victory=true;
+                    QuestEvents.fire(p,"guardian_victory");
+                    p.sendSystemMessage(Component.translatable("story.agartha.witness.question"));
+                }
                 else {
                     int i=TRIALS.indexOf(s.stage);
                     d.completed|=1<<i; QuestEvents.fire(p,"guardian_trial",i+1);

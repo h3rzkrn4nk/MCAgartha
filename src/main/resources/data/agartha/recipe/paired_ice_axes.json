@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "agartha:ice_axe",
+    "agartha:ice_axe"
+  ],
+  "result": {
+    "id": "agartha:paired_ice_axes",
+    "count": 1
+  }
+}

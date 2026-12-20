@@ -37,13 +37,14 @@ public record NpcTrades(List<Offer> offers) {
     }
 
     public record Offer(Cost cost, Optional<Cost> costB, ItemStackTemplate result, int maxUses,
-            Faction.Level standing) {
+            Faction.Level standing, Optional<net.minecraft.resources.Identifier> quest) {
         public static final Codec<Offer> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Cost.CODEC.fieldOf("cost").forGetter(Offer::cost),
                 Cost.CODEC.optionalFieldOf("cost_b").forGetter(Offer::costB),
                 ItemStackTemplate.CODEC.fieldOf("result").forGetter(Offer::result),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("max_uses", 4).forGetter(Offer::maxUses),
-                Faction.Level.CODEC.optionalFieldOf("standing", Faction.Level.NEUTRAL).forGetter(Offer::standing)
+                Faction.Level.CODEC.optionalFieldOf("standing", Faction.Level.NEUTRAL).forGetter(Offer::standing),
+                net.minecraft.resources.Identifier.CODEC.optionalFieldOf("quest").forGetter(Offer::quest)
         ).apply(i, Offer::new));
     }
 }

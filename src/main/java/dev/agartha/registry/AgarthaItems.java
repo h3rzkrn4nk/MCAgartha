@@ -78,6 +78,23 @@ public final class AgarthaItems {
             properties -> new dev.agartha.item.PolarCompassItem(properties.stacksTo(1))
     );
 
+    /** The expedition's sounding line: depth readings and the bell's echo lead toward a Polar Maw. */
+    public static final DeferredItem<dev.agartha.item.SoundingLineItem> SOUNDING_LINE = ITEMS.registerItem(
+            "sounding_line", properties -> new dev.agartha.item.SoundingLineItem(properties.durability(64)));
+    /** Climbing gear (see dev.agartha.climbing.Climbing). The rope and piton are block items in AgarthaBlocks. */
+    public static final DeferredItem<Item> ICE_AXE = ITEMS.registerItem("ice_axe",
+            properties -> new Item(properties.pickaxe(ToolMaterial.IRON, 1.0F, -2.8F)));
+    /** Two Ice Axes bound together so one held stack fills both virtual climbing hands. */
+    public static final DeferredItem<Item> PAIRED_ICE_AXES = ITEMS.registerItem("paired_ice_axes",
+            properties -> new Item(properties.pickaxe(ToolMaterial.IRON, 1.0F, -2.8F).durability(500).stacksTo(1)));
+    /** Worn on the belt (a Curios belt slot; without Curios, carried): clips into rope. See RopeClip. */
+    public static final DeferredItem<Item> CLIMBING_CLIP = ITEMS.registerItem("climbing_clip",
+            properties -> new dev.agartha.climbing.ClimbingClipItem(properties.stacksTo(1)));
+
+    /** Held in either hand: locks onto the rope so a climber can let go and rest. See Climbing. */
+    public static final DeferredItem<Item> ROPE_BRAKE = ITEMS.registerItem("rope_brake",
+            properties -> new Item(properties.stacksTo(1)));
+
     /** Quest goods of the sky whale, the gale carpet and the Astral trail. */
     public static final DeferredItem<Item> AETHER_SILK = ITEMS.registerItem("aether_silk", Item::new);
     public static final DeferredItem<Item> THRESHOLD_FRAGMENT = ITEMS.registerItem("threshold_fragment",

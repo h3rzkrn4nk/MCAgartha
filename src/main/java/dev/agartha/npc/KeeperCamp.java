@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -100,10 +101,30 @@ public final class KeeperCamp extends SavedData {
             Agartha.LOGGER.warn("No spot for Elder Ilsa near the hub Maw at {}", hub);
             return null;
         }
+        placeMineSupports(level, spot);
         camp.ilsaHome = spot;
         camp.setDirty();
         spawnIlsa(level, spot);
         return spot;
+    }
+
+    /** The same misplaced birch plank seen at the expedition camp, above the landing rail. */
+    private static void placeMineSupports(ServerLevel level, BlockPos home) {
+        BlockPos base = home.offset(-2, 0, 3);
+        for (int x = 0; x <= 4; x++) {
+            BlockPos foot = base.offset(x, 0, 0);
+            if (!level.getBlockState(foot.below()).isFaceSturdy(level, foot.below(), Direction.UP)) return;
+            for (int y = 0; y <= 2; y++) if (!level.isEmptyBlock(foot.above(y))) return;
+        }
+        for (int x = 0; x <= 4; x++) {
+            BlockPos foot = base.offset(x, 0, 0);
+            if (x == 0 || x == 4) {
+                level.setBlockAndUpdate(foot, Blocks.SPRUCE_LOG.defaultBlockState());
+                level.setBlockAndUpdate(foot.above(), Blocks.SPRUCE_LOG.defaultBlockState());
+            }
+            level.setBlockAndUpdate(foot.above(2), (x == 1 ? Blocks.BIRCH_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState());
+        }
+        level.setBlockAndUpdate(base.east(2), Blocks.RAIL.defaultBlockState());
     }
 
     /** Moves Ilsa's home to {@code pos} and places her there (debug command). */

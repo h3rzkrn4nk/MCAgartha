@@ -118,6 +118,11 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
 
     /** Becomes {@code id}: takes its name and skin (server side). */
     public void setProfile(Identifier id) {
+        setProfile(id, null);
+    }
+
+    /** Becomes {@code id}, optionally using a fixed name for a structure resident. */
+    public void setProfile(Identifier id, @Nullable String fixedName) {
         this.profile = id;
         this.skin = "";
         this.givenName = "";
@@ -127,7 +132,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
                 skin = p.textures().get(getRandom().nextInt(p.textures().size())).toString();
             }
             if (!p.names().isEmpty()) {
-                givenName = p.names().get(getRandom().nextInt(p.names().size()));
+                givenName = fixedName == null ? p.names().get(getRandom().nextInt(p.names().size())) : fixedName;
                 AttributeInstance scale = getAttribute(Attributes.SCALE);
                 if (scale != null) scale.setBaseValue(0.93 + getRandom().nextDouble() * 0.12);
             }
@@ -228,20 +233,26 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
             player.sendOverlayMessage(Component.translatable("message.agartha.trade.busy" + (isFemale() ? ".she" : ".he")));
             return;
         }
-        prepareOffers(table, standing, level.getGameTime() / 24000L);
+        prepareOffers(player, table, standing, level.getGameTime() / 24000L);
         setTradingPlayer(player);
         openTradingScreen(player, plainName(p), 1);
     }
 
     /** The offers this standing sees: stock refills each day, and the Revered pay a quarter less. */
-    private void prepareOffers(NpcTrades table, Faction.Level standing, long day) {
+    private void prepareOffers(ServerPlayer player, NpcTrades table, Faction.Level standing, long day) {
         if (day != restockDay || used.length != table.offers().size()) {
             used = new int[table.offers().size()];
             restockDay = day;
         }
         offers = new MerchantOffers();
         offerRows.clear();
-        for (int row : stock(table, standing, day)) {
+        List<Integer> available = stock(table, standing, day);
+        for (int row = 0; row < table.offers().size(); row++) {
+            var offer = table.offers().get(row);
+            if (offer.standing().compareTo(standing) <= 0
+                    && offer.quest().filter(dev.agartha.quest.Quests.log(player).done::containsKey).isPresent()) available.add(row);
+        }
+        for (int row : available) {
             NpcTrades.Offer offer = table.offers().get(row);
             int price = offer.cost().count();
             // Prices haggle up or down a quarter; a single item is always a single item.
@@ -260,7 +271,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
             if (tier.compareTo(standing) > 0) break;
             List<Integer> rows = new ArrayList<>();
             for (int row = 0; row < table.offers().size(); row++) {
-                if (table.offers().get(row).standing() == tier) rows.add(row);
+                if (table.offers().get(row).quest().isEmpty() && table.offers().get(row).standing() == tier) rows.add(row);
             }
             if (rows.isEmpty()) continue;
             int keep = Math.max(1, Math.round(rows.size() * 0.6F));

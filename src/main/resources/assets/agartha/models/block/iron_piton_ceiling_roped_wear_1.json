@@ -1,0 +1,7 @@
+{
+  "parent": "agartha:block/iron_piton_ceiling_roped",
+  "textures": {
+    "iron": "agartha:block/iron_piton_wear_1",
+    "particle": "agartha:block/iron_piton_wear_1"
+  }
+}

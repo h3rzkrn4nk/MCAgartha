@@ -162,11 +162,9 @@ public final class AgarthaConfig {
         return DEBUG_CROSSING_BLOCK.get();
     }
 
-    /** Whether the story quests run. They are unfinished, so players have no setting for them: only
-     *  the {@code -Dagartha.quests=true} development flag and the quest validation turn them on. */
+    /** Story quests are disabled by default. Enable explicitly in development test worlds. */
     public static boolean questsEnabled() {
-        return Boolean.getBoolean("agartha.quests")
-                || System.getProperty("agartha.validate", "").contains("quest");
+        return Boolean.parseBoolean(System.getProperty("agartha.quests", "false"));
     }
 
     /** The hostile mob cap for the Agartha dimension (0 disables it); 70 before the server config loads. */

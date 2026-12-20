@@ -41,6 +41,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -74,6 +75,7 @@ final class QuestValidation {
             waves(player, problems, report);
             escort(player, problems, report);
             sky(player, problems, report);
+            bellStory(player, problems, report);
         } catch (RuntimeException e) {
             Agartha.LOGGER.error("[QuestValidation] failed", e);
             problems.add("exception: " + e);
@@ -294,6 +296,56 @@ final class QuestValidation {
     private static void kill(ServerPlayer player, LivingEntity foe) {
         foe.invulnerableTime = 0;
         foe.hurtServer(player.level(), player.damageSources().playerAttack(player), 100_000F);
+    }
+
+    /** Use the installed bells, bread hopper and NPC choice in a generated monastery. */
+    private static void bellStory(ServerPlayer player, JsonArray problems, JsonObject report) {
+        reset(player);
+        if (!goTo(player, "agartha:frostspire_monastery")) {
+            problems.add("Frostspire not found for the lower noon");
+            return;
+        }
+        var level = player.level();
+        BlockPos center = player.blockPosition();
+        BlockPos[] bells = new BlockPos[4];
+        BlockPos hopper = null;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-21, -2, -21), center.offset(21, 14, 21))) {
+            var state = level.getBlockState(pos);
+            if (state.is(Blocks.HOPPER)) hopper = pos.immutable();
+            if (!state.is(Blocks.BELL)) continue;
+            int gold = 0;
+            while (gold < 4 && level.getBlockState(pos.below(gold + 1)).is(Blocks.GOLD_BLOCK)) gold++;
+            if (gold > 0 && gold < 4) bells[gold] = pos.immutable();
+        }
+        if (hopper == null || bells[1] == null || bells[2] == null || bells[3] == null) {
+            problems.add("Frostspire is missing bells or hopper");
+            return;
+        }
+        Identifier hour = id("the_hour_below_noon");
+        Quests.start(player, hour);
+        Quests.look(player);
+        for (int height : new int[]{3, 1, 3, 2, 1}) useSiteBlock(player, bells[height], ItemStack.EMPTY);
+        var active = Quests.log(player).active.get(hour);
+        if (active == null || active.step != 4) problems.add("Frostspire bell sequence failed");
+        QuestDialogue.open(player, id("archivist"), "give|" + hour, false);
+        Identifier bread = id("the_bread_at_the_pole");
+        QuestDialogue.open(player, id("archivist"), "accept|" + bread, false);
+        ItemStack loaves = new ItemStack(net.minecraft.world.item.Items.BREAD, 2);
+        useSiteBlock(player, hopper, loaves);
+        if (loaves.getCount() != 1) problems.add("Frostspire did not accept exactly one bread");
+        QuestDialogue.open(player, id("archivist"), "choose|" + bread + "|moon", false);
+        boolean done = Quests.log(player).done.containsKey(bread) && Quests.log(player).flags.contains("the_bread_at_the_pole:moon");
+        report.addProperty("lower_noon_and_moon_reply", done);
+        if (!done) problems.add("bread reply did not complete");
+        reset(player);
+    }
+
+    private static void useSiteBlock(ServerPlayer player, BlockPos pos, ItemStack held) {
+        player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                net.minecraft.core.Direction.UP, pos, false);
+        player.gameMode.useItemOn(player, player.level(), held, InteractionHand.MAIN_HAND, hit);
     }
 
     private static void boss(ServerPlayer player, JsonArray problems, JsonObject report) {

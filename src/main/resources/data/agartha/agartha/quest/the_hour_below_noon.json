@@ -1,0 +1,50 @@
+{
+  "chain": "side",
+  "icon": "minecraft:spyglass",
+  "steps": [
+    {
+      "type": "visit",
+      "target": "agartha:frostspire_monastery",
+      "hint": "agartha:frostspire_monastery"
+    },
+    {
+      "type": "event",
+      "target": "bell_3",
+      "count": 1,
+      "at": "agartha:frostspire_monastery"
+    },
+    {
+      "type": "event",
+      "target": "bell_2",
+      "count": 1,
+      "at": "agartha:frostspire_monastery"
+    },
+    {
+      "type": "event",
+      "target": "bell_1",
+      "count": 1,
+      "at": "agartha:frostspire_monastery"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:archivist"
+      ]
+    }
+  ],
+  "giver": "agartha:elder_ilsa",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_tenth_bell"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:spyglass",
+        "count": 1
+      }
+    ]
+  }
+}

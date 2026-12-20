@@ -1,0 +1,38 @@
+{
+  "chain": "side",
+  "icon": "minecraft:name_tag",
+  "steps": [
+    {
+      "type": "event",
+      "target": "pell_named",
+      "count": 1,
+      "at": "agartha:hollowed_warren",
+      "hint": "agartha:hollowed_warren"
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:penitent"
+      ],
+      "options": [
+        "speak",
+        "keep"
+      ]
+    }
+  ],
+  "giver": "agartha:penitent",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:names_crossed_out"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:blue_banner",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "bottom=false,side=none,traverse=false": {
+      "model": "agartha:block/expedition_rope"
+    },
+    "bottom=false,side=none,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse"
+    },
+    "bottom=false,side=north,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded"
+    },
+    "bottom=false,side=north,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse"
+    },
+    "bottom=false,side=east,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded",
+      "y": 90
+    },
+    "bottom=false,side=east,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 90
+    },
+    "bottom=false,side=south,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded",
+      "y": 180
+    },
+    "bottom=false,side=south,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 180
+    },
+    "bottom=false,side=west,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded",
+      "y": 270
+    },
+    "bottom=false,side=west,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 270
+    },
+    "bottom=true,side=none,traverse=false": {
+      "model": "agartha:block/expedition_rope_bottom"
+    },
+    "bottom=true,side=none,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse"
+    },
+    "bottom=true,side=north,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded_bottom"
+    },
+    "bottom=true,side=north,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse"
+    },
+    "bottom=true,side=east,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded_bottom",
+      "y": 90
+    },
+    "bottom=true,side=east,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 90
+    },
+    "bottom=true,side=south,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded_bottom",
+      "y": 180
+    },
+    "bottom=true,side=south,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 180
+    },
+    "bottom=true,side=west,traverse=false": {
+      "model": "agartha:block/expedition_rope_threaded_bottom",
+      "y": 270
+    },
+    "bottom=true,side=west,traverse=true": {
+      "model": "agartha:block/expedition_rope_traverse",
+      "y": 270
+    }
+  }
+}

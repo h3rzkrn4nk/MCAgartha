@@ -129,7 +129,8 @@ class ContentPrototypeDataTest {
         Set<String> fired = new TreeSet<>(Set.of(QuestEvents.MET_ILSA, QuestEvents.PATH_AWAKENED,
                 QuestEvents.WAYSHRINE_KINDLED, QuestEvents.SKIFF_RECEIVED, QuestEvents.DEER_LED,
                 "guardian_route", "guardian_trial", "guardian_victory", QuestEvents.SKIFF_DIVED,
-                QuestEvents.AGARTHA_TRAVEL, QuestEvents.SHRINE_WOKEN_AT_NIGHT, QuestEvents.NIGHTS_AWAKE));
+                QuestEvents.AGARTHA_TRAVEL, QuestEvents.SHRINE_WOKEN_AT_NIGHT, QuestEvents.NIGHTS_AWAKE,
+                QuestEvents.SOUNDING_BOTTOMLESS, QuestEvents.ROPE_DESCENT));
         Pattern event = Pattern.compile("\"event\"\\s*:\\s*\"([a-z_]+)\"");
         for (Path file : files(DATA.resolve("agartha/dialogue"), ".json")) {
             Matcher m = event.matcher(Files.readString(file));

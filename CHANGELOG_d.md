@@ -14,6 +14,65 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [2.3.0.2-beta-s] - 2026-12-20
+
+Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.3.0.2-beta-s.md)
+
+### Fixed
+
+- Right-clicking an existing rope with an Iron Piton starts setting the piton in either hand beside it. The existing rope is not consumed or replaced.
+- Rope in either hand extends fixed lines and traverses without triggering retrieval. Right-clicking a rope or piton takes priority over climbing strokes.
+- Holding rope or a piton alongside Paired Ice Axes enters a gear hang, preserving access to placement and stopping vertical movement until the gear is stowed.
+- Holding rope or a piton while clipped in no longer stops a fall in mid-air: the gear hang takes over only once the rope has caught the fall.
+- Grabbing a traverse, or jumping onto rope overhead, out of a fall now deals the fall's normal damage, as rope and walls already did. Rope also keeps its impact damage with climbing toggled off.
+- The climbing on/off setting survives death and returning from the End, and the client is told again on respawn. Turning climbing off unclips you and returns the rope out.
+- Spent and hanging in the harness without a Rope Brake, your arms slowly come back to the grip threshold (25), so you can haul up or grip again instead of hanging stuck.
+- Clipping through a piton that already has rope only attaches the lead; a second click extends the line.
+- Mining protection covers unclipped climbers on a rope or traverse, and the whole fixed line between a clipped climber and their anchor, however long the lead.
+- Rope pays out over snow layers, grass and vines; it stops at water with a message instead of failing silently. A junction made where the rope already ends now reports success.
+- Fixed a singleplayer thread race on the clip state, and stamina is now saved only when it changes.
+- Paired Ice Axes held in one hand are drawn as an ice axe in each hand, in first and third person (an empty other hand takes the second axe). Worn axes in use on ice now also show their picks in third person.
+
+## [2.3.0.1-beta-s] - 2026-12-20
+
+Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.3.0.1-beta-s.md)
+
+### Fixed
+
+- Maw expedition camp journal chests always provide the complete climbing kit, including Paired Ice Axes, a Climbing Clip, a Rope Brake, 4–6 Iron Pitons and 32–48 Expedition Rope.
+- Clipped-in free climbing and descent can pay out the rope carried in the inventory from a single anchor. The eight-length cap is removed, with movement still limited by the available rope.
+
+## [2.3.0.0-beta-s] - 2026-12-20
+
+Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.3.0.0-beta-s.md)
+
+Quests are disabled by default on Main; `-Dagartha.quests=true` enables them for development. Quest progression was not revalidated in the focused climbing run.
+
+### Added
+
+- Sounding Line, expedition ropes, Iron Pitons, Rope Brake and Climbing Clip, with fixed pitches, traverses, floor/ceiling anchors, stamina, harness catches and rope retrieval.
+- A separate **Climbing Tools** Curios slot for Paired Ice Axes, alongside the existing belt clip.
+- Expedition Maw chests now contain one Paired Ice Axes item instead of two single axes.
+- A focused live client test for worn tools, empty-hand controls, cooldowns, durability, breakage and gear hangs.
+
+### Changed
+
+- Players can disable or re-enable all climbing behavior with `/agartha toggle climbing` or an optional, unbound controls shortcut.
+- Rough rock is climbed with empty hands and **no clip requirement**. Alternate left/right clicks to ascend; hold Shift to descend. Space no longer automatically climbs rough rock.
+- On ice, worn paired axes render one pick in each empty hand and show the axe cooldown HUD. Rough rock shows bare hands without axe icons.
+- Holding a piton or expedition rope enters a stable gear hang, blocks vertical climbing and shows a gold pause indicator while keeping the actual item available.
+- Accepted ice strokes wear the equipped axes; rock strokes do not. Broken or removed tools release ice grip and remove their hand models/HUD.
+
+### Fixed
+
+- Hanging rope movement and saved catches retain their locked geometry; hauling does not leave a residual upward impulse when it stops.
+- Polar Maw crossings no longer rotate the camera: transformation particles lead into a fade to black, the dimension transfer happens, and a slower fade from black reveals the destination.
+
+### Validation status
+
+- The isolated Curios/empty-hand feature passed **86 matching live assertions and 11 screenshots per Minecraft version**.
+- The expanded general climbing suite remains separate. Its historic results predate the final control changes; no updated full-suite or multiplayer acceptance is claimed for this snapshot.
+
 ## [2.2.1.0-beta-s] - 2026-12-17
 
 Beta snapshot for Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%202.2.1.0-beta-s.md)

@@ -111,10 +111,19 @@ final class NpcValidation {
             if (plan == null) {
                 problems.add(name + ": area not loaded");
             } else {
+                if (name.equals("expedition_camp_maw") && plan.stream()
+                        .filter(spot -> spot.name().filter("Byrd"::equals).isPresent()).count() != 1) {
+                    problems.add(name + ": Byrd must have exactly one placement");
+                }
+                if (name.equals("expedition_camp_maw") && plan.stream()
+                        .filter(spot -> spot.profile().getPath().equals("magnus")
+                                && spot.name().filter("Magnus"::equals).isPresent()).count() != 1) {
+                    problems.add(name + ": Magnus must have exactly one placement");
+                }
                 JsonArray placed = new JsonArray();
                 for (NpcSpawner.Placement spot : plan) {
-                    if (!NpcSpawner.spawn(level, spot.profile(), spot.pos(), spot.range())) problems.add(name + ": spawn failed");
-                    placed.add(spot.profile().getPath() + " " + spot.pos().toShortString());
+                    if (!NpcSpawner.spawn(level, spot.profile(), spot.pos(), spot.range(), spot.name())) problems.add(name + ": spawn failed");
+                    placed.add(spot.name().orElse(spot.profile().getPath()) + " " + spot.pos().toShortString());
                 }
                 row.add("residents", placed);
                 long posts = residents.residents().stream().mapToLong(r -> r.posts().size()).sum();

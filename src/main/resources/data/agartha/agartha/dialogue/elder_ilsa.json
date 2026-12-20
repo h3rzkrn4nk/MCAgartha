@@ -75,6 +75,12 @@
         },
         {
           "text": {
+            "translate": "story.agartha.second_face.ask"
+          },
+          "next": "second_face"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
           },
           "next": "hollowed"
@@ -449,6 +455,32 @@
           "text": {
             "translate": "dialogue.agartha.elder_ilsa.farewell"
           }
+        }
+      ]
+    },
+    "second_face": {
+      "text": {
+        "translate": "story.agartha.second_face.reply"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "story.agartha.second_face.which"
+          },
+          "next": "the_other_side"
+        }
+      ]
+    },
+    "the_other_side": {
+      "text": {
+        "translate": "story.agartha.second_face.both"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_help"
+          },
+          "next": "task"
         }
       ]
     }

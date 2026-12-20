@@ -57,6 +57,8 @@ public class Agartha {
         dev.agartha.quest.QuestEvents.register(modBus);
         dev.agartha.quest.AdventureEvents.register();
         dev.agartha.quest.Quests.register();
+        dev.agartha.item.SoundingLineItem.register();
+        dev.agartha.climbing.Climbing.register();
         dev.agartha.quest.Endings.register();
         dev.agartha.entity.SkyLife.register();
         dev.agartha.world.structure.CastleShade.register();
@@ -86,7 +88,6 @@ public class Agartha {
         dev.agartha.world.AgarthaBiomeSource.SOURCES.register(modBus);
         dev.agartha.world.AgarthaPlacements.MODIFIERS.register(modBus);
         dev.agartha.world.ColumnCacheDensity.TYPES.register(modBus);
-        dev.agartha.loot.PolarMawMapFunction.TYPES.register(modBus);
         AgarthaCreativeTabs.register(modBus);
         NeoForge.EVENT_BUS.addListener(AgarthaCommands::register);
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.SeedValidator::onServerStarted);

@@ -205,4 +205,11 @@ class RecipeTest {
                 if (c != ' ') counts.merge(recipe.getAsJsonObject("key").get(String.valueOf(c)).getAsString(), 1L, Long::sum);
         assertEquals(Map.of("minecraft:compass", 1L, "agartha:rimeshard", 1L, "minecraft:snowball", 7L), counts);
     }
+
+    @Test void pairedIceAxesCraftFromTwoIceAxes() {
+        JsonObject recipe = recipes().get("paired_ice_axes");
+        assertEquals("agartha:paired_ice_axes", resultId(recipe));
+        assertEquals(List.of("agartha:ice_axe", "agartha:ice_axe"), ingredients(recipe));
+        assertEquals(1, RecipeTestData.resultCount(recipe));
+    }
 }

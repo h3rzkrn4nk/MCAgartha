@@ -17,7 +17,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.agartha.Agartha;
-import dev.agartha.client.compat.IrisSkyPipelines;
 import dev.agartha.client.compat.SodiumSections;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.world.PolarMawFeature;
@@ -63,9 +62,10 @@ import org.joml.Vector4f;
 /**
  * Polar Maw seams as windows up the far side's Maw.
  *
- * <p>A seam is the floor of Maw sky-view tiles at the bottom of a Maw. Its block model is a
- * flat painting; this draws over every tile's top face a quad whose shader follows the view
- * ray through. Crossing a seam keeps the heading and flips up and down, so a ray going down
+ * <p>A seam is the floor of Maw sky-view tiles at the bottom of a Maw. The return glass sits
+ * one block above it; this draws over the glass's nearest face, so the far Maw is visible through
+ * the platform both while standing on it and during the bottom turn. Crossing a seam keeps the
+ * heading and flips up and down, so a ray going down
  * into the seam continues upward on the far side: up the far Maw's shaft. The view is the one
  * from the far return pad, where a crossing arrives: the shader traces the shaft from the
  * pad's top upward, block layer by block layer (packed ice walls), and, where the ray clears
@@ -113,6 +113,7 @@ public final class SeamPortalRenderer {
             .withSampler("Sampler1")
             .withSampler("Sampler2")
             .withSampler("Sampler3")
+            .withSampler("Sampler4")
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
             .withCull(false)
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
@@ -129,16 +130,14 @@ public final class SeamPortalRenderer {
     /** Where the view up the far Maw starts: the top of its return pad, this many blocks
      *  above the far seam block's base. */
     static final int VIEW_HEIGHT = PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET;
-    /** Layers of the far shaft drawn above the return pad. The whole shaft would close the
-     *  sky down to a few degrees overhead; above these layers the view is open sky. */
-    static final int SHOWN_SHAFT_LAYERS = 16;
-    /** The top layers of the shown shaft, over which its walls fade into the sky. */
-    static final int SHAFT_FADE_LAYERS = 8;
-    /** Wide-angle spread of the far sky: the horizontal part of a direction is multiplied by
-     *  this before the panorama lookup. A seam seen from the near return pad spans about
-     *  3 degrees either side of straight up; spread, about 19, enough to show the Black Sun
-     *  (18 degrees from overhead) and the far shore around it. */
-    static final float SKY_SPREAD = 6.0F;
+    /** Layers of the far shaft drawn above the return pad, with a distant sky opening. */
+    static final int SHOWN_SHAFT_LAYERS = 64;
+    /** The upper shaft walls fade into the distant sky. */
+    static final int SHAFT_FADE_LAYERS = 12;
+    /** Lens factor maps the low return pad's small-seam edge onto the Black Sun, 18 degrees
+     * from the far zenith; larger openings reveal a wider sweep of the panorama. */
+    static final float SKY_SPREAD = 0.26F;
+    private static final Identifier GLASS_TEXTURE = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/block/maw_return_glass.png");
     private static final Identifier WALL_SPRITE = Identifier.withDefaultNamespace("block/packed_ice");
 
     /** Where the near light is read: two blocks east of the centre column, inside every
@@ -154,8 +153,8 @@ public final class SeamPortalRenderer {
     private static boolean panoramasFailed;
     /** Set when drawing failed (a driver that rejects the shader, say): the painting stays. */
     private static boolean renderFailed;
-    /** Under a shader pack: this frame's window, prepared among the terrain and drawn once the
-     *  pack has finished the frame (renderAfterLevel). */
+    /** This frame's window, prepared among the terrain and drawn after translucent blocks and
+     *  any shader pack have finished the frame (renderAfterLevel). */
     private static Prepared pending;
 
     private SeamPortalRenderer() {
@@ -323,20 +322,15 @@ public final class SeamPortalRenderer {
         try {
             Prepared prepared = prepare(event);
             if (prepared == null) return;
-            if (IrisSkyPipelines.shaderPackInUse()) {
-                pending = prepared;
-            } else {
-                draw(prepared);
-            }
+            pending = prepared;
         } catch (RuntimeException e) {
             fail(e);
         }
     }
 
     /**
-     * Under a shader pack: draws the window prepared this frame, once the level is rendered
-     * and the pack has composited it. The projection and fog are this frame's level ones,
-     * as they were when the window was prepared.
+     * Draws the window prepared this frame after the level and any shader pack have rendered.
+     * The projection and fog are this frame's level ones, as they were when it was prepared.
      */
     public static void renderAfterLevel() {
         Prepared prepared = pending;
@@ -374,8 +368,12 @@ public final class SeamPortalRenderer {
         if (level == null || level != indexedLevel) return null;
         int minY = level.getMinY();
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-        // From below the seam plane no tile faces the camera (the painted face is one-sided too).
-        if (camera.y <= minY + SeamTiles.TOP) return null;
+        // Draw on the face nearest the camera so the window is visible from above and during
+        // the turn, when the camera is inside the return glass.
+        if (camera.y <= minY + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET) return null;
+        int surfaceOffset = camera.y > minY + PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET
+                ? PolarMawFeature.RETURN_PLATFORM_TOP_OFFSET
+                : PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET;
 
         long ticks = level.getOverworldClockTime();
         Vector4f agarthaColor = SeamSky.agartha(ticks, new Vector4f());
@@ -390,12 +388,14 @@ public final class SeamPortalRenderer {
         int maxQuads = 0;
         for (SeamChunk chunk : CHUNKS.values()) {
             if (!sectionOnScreen(minecraft, chunk.chunkX, sectionY, chunk.chunkZ, minY)) continue;
-            Vector3f offset = new Vector3f(
-                    (float) ((chunk.chunkX << 4) - camera.x),
-                    (float) (minY - camera.y),
-                    (float) ((chunk.chunkZ << 4) - camera.z));
             for (ShaftMesh mesh : chunk.meshes) {
-                Matrix4f shaft = shaftParameters(wall, mesh.light);
+                // Only real glass blocks lift the portal onto the platform surface.
+                float faceY = mesh.glass ? minY + surfaceOffset : minY + SeamTiles.TOP;
+                Vector3f offset = new Vector3f(
+                        (float) ((chunk.chunkX << 4) - camera.x),
+                        (float) (faceY - SeamTiles.TOP - camera.y),
+                        (float) ((chunk.chunkZ << 4) - camera.z));
+                Matrix4f shaft = shaftParameters(wall, mesh.light, mesh.glass);
                 draws.add(new Draw(mesh, RenderSystem.getDynamicUniforms().writeTransform(
                         event.getModelViewMatrix(), mesh.agartha ? agarthaColor : overworldColor, offset, shaft)));
                 maxQuads = Math.max(maxQuads, mesh.quads);
@@ -414,6 +414,8 @@ public final class SeamPortalRenderer {
         GpuSampler sampler = RenderSystem.getSamplerCache()
                 .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
         GpuSampler lightmapSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        AbstractTexture glass = minecraft.getTextureManager().getTexture(GLASS_TEXTURE);
+        GpuSampler glassSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         RenderTarget target = minecraft.getMainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "Agartha seam portal",
@@ -424,6 +426,7 @@ public final class SeamPortalRenderer {
             pass.setIndexBuffer(indexBuffer, indices.type());
             pass.bindTexture("Sampler2", blocks.getTextureView(), blocks.getSampler());
             pass.bindTexture("Sampler3", minecraft.gameRenderer.lightmap(), lightmapSampler);
+            pass.bindTexture("Sampler4", glass.getTextureView(), glassSampler);
             for (Draw draw : prepared.draws) {
                 AbstractTexture day = panoramas[draw.mesh.agartha ? 0 : 2];
                 AbstractTexture night = panoramas[draw.mesh.agartha ? 1 : 3];
@@ -438,15 +441,16 @@ public final class SeamPortalRenderer {
 
     /**
      * One far shaft's parameters, passed in TextureMat (seam_portal.fsh reads its columns):
-     * (depth, view height, unused, light 0), the wall sprite's atlas rectangle (u0, v0, u1,
+     * (depth, view height, glass flag, light 0), the wall sprite's atlas rectangle (u0, v0, u1,
      * v1), (shaft layers shown, fade layers, sky spread, unused), and (light 1-4): the packed
      * SeamLight samples.
      */
-    private static Matrix4f shaftParameters(TextureAtlasSprite wall, float[] light) {
+    private static Matrix4f shaftParameters(TextureAtlasSprite wall, float[] light, boolean glass) {
         return new Matrix4f(
-                new Vector4f(FAR_DEPTH, VIEW_HEIGHT, 0.0F, light[0]),
+                new Vector4f(FAR_DEPTH, VIEW_HEIGHT, glass ? 1.0F : 0.0F, light[0]),
                 new Vector4f(wall.getU0(), wall.getV0(), wall.getU1(), wall.getV1()),
-                new Vector4f(SHOWN_SHAFT_LAYERS, SHAFT_FADE_LAYERS, SKY_SPREAD, 0.0F),
+                new Vector4f(SHOWN_SHAFT_LAYERS, SHAFT_FADE_LAYERS,
+                        dev.agartha.client.CrossingAnimation.isMawFadeOutPhase() ? 0.65F : SKY_SPREAD, 0.0F),
                 new Vector4f(light[1], light[2], light[3], light[4]));
     }
 
@@ -463,7 +467,8 @@ public final class SeamPortalRenderer {
 
     /**
      * The tiles of one chunk that open into one far shaft, as a vertex buffer: positions
-     * relative to the chunk's corner on the bottom layer (the shader adds the camera-relative
+     * relative to the chunk's corner on the seam tile (the renderer moves it onto the nearest
+     * return-glass face with the camera-relative
      * offset). Each vertex carries the shaft: its centre column's middle (UV0, relative to the
      * chunk's corner) and the radii of its bottom and top openings (colour red and green, in
      * blocks). Its light changes without the tiles changing, so it is kept beside them.
@@ -471,18 +476,20 @@ public final class SeamPortalRenderer {
     private static final class ShaftMesh {
         final SeamTiles.Shaft shaft;
         final boolean agartha;
+        final boolean glass;
         final GpuBuffer buffer;
         final int quads;
         float[] light = SeamLight.pack(new int[SeamLight.LAYERS.length]);
 
-        private ShaftMesh(SeamTiles.Shaft shaft, boolean agartha, GpuBuffer buffer, int quads) {
+        private ShaftMesh(SeamTiles.Shaft shaft, boolean agartha, boolean glass, GpuBuffer buffer, int quads) {
             this.shaft = shaft;
             this.agartha = agartha;
+            this.glass = glass;
             this.buffer = buffer;
             this.quads = quads;
         }
 
-        static ShaftMesh build(int chunkX, int chunkZ, SeamTiles.Shaft shaft, BitSet tiles, int topRadius, boolean agartha) {
+        static ShaftMesh build(int chunkX, int chunkZ, SeamTiles.Shaft shaft, BitSet tiles, int topRadius, boolean agartha, boolean glass) {
             List<int[]> runs = SeamTiles.runs(tiles);
             int vertexSize = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
             float centreU = shaft.centreX() - (chunkX << 4) + 0.5F;
@@ -504,7 +511,7 @@ public final class SeamPortalRenderer {
                 try (MeshData mesh = builder.buildOrThrow()) {
                     GpuBuffer buffer = RenderSystem.getDevice()
                             .createBuffer(() -> "Agartha seam portal tiles", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
-                    return new ShaftMesh(shaft, agartha, buffer, runs.size());
+                    return new ShaftMesh(shaft, agartha, glass, buffer, runs.size());
                 }
             }
         }
@@ -514,11 +521,21 @@ public final class SeamPortalRenderer {
                              List<ShaftMesh> meshes) {
         static SeamChunk build(int chunkX, int chunkZ, SeamTiles tiles, Map<SeamTiles.Shaft, Integer> tops) {
             List<ShaftMesh> meshes = new ArrayList<>();
-            tiles.agartha().forEach((shaft, bits) -> meshes.add(
-                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.viewRadius()), true)));
-            tiles.overworld().forEach((shaft, bits) -> meshes.add(
-                    ShaftMesh.build(chunkX, chunkZ, shaft, bits, tops.getOrDefault(shaft, shaft.viewRadius()), false)));
+            tiles.agartha().forEach((shaft, bits) -> addMeshes(meshes, chunkX, chunkZ, shaft, bits,
+                    tiles.glass(), tops.getOrDefault(shaft, shaft.viewRadius()), true));
+            tiles.overworld().forEach((shaft, bits) -> addMeshes(meshes, chunkX, chunkZ, shaft, bits,
+                    tiles.glass(), tops.getOrDefault(shaft, shaft.viewRadius()), false));
             return new SeamChunk(chunkX, chunkZ, tiles, tops, meshes);
+        }
+
+        private static void addMeshes(List<ShaftMesh> meshes, int chunkX, int chunkZ, SeamTiles.Shaft shaft,
+                BitSet tiles, BitSet glass, int topRadius, boolean agartha) {
+            BitSet covered = (BitSet) tiles.clone();
+            covered.and(glass);
+            BitSet exposed = (BitSet) tiles.clone();
+            exposed.andNot(glass);
+            if (!covered.isEmpty()) meshes.add(ShaftMesh.build(chunkX, chunkZ, shaft, covered, topRadius, agartha, true));
+            if (!exposed.isEmpty()) meshes.add(ShaftMesh.build(chunkX, chunkZ, shaft, exposed, topRadius, agartha, false));
         }
 
         void updateLight(Map<SeamTiles.Shaft, float[]> lights) {

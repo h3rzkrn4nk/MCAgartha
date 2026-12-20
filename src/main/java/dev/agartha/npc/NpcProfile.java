@@ -21,7 +21,8 @@ import net.minecraft.resources.Identifier;
  * each faction in {@code mourned_by}, whoever's person they are.
  *
  * <p>Messages about an NPC say "he" or "she": {@code female} marks a named woman, and
- * {@code female_names} the women among a generic profile's {@code names}.
+ * {@code female_names} the women among a generic profile's {@code names}, including older names
+ * retained so people already saved in a world keep the right pronouns.
  */
 public record NpcProfile(Component name, Optional<Component> title, Identifier texture, Identifier dialogue,
         Optional<Faction> faction, Optional<Identifier> trades, List<Identifier> textures, List<String> names, boolean essential, List<Faction> mournedBy,

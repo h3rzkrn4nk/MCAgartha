@@ -67,6 +67,13 @@ public final class Dialogues {
             close(player);
             return;
         }
+        if (npc.profile().getPath().equals("villager") && dev.agartha.quest.Quests.enabled()) {
+            for (String raid : List.of("the_hollow_raid", "the_raid")) {
+                if (dev.agartha.quest.Quests.log(player).flags.remove("raid_aftermath:" + raid)) {
+                    player.sendSystemMessage(Component.translatable("story.agartha." + raid + ".4"));
+                }
+            }
+        }
         for (DialogueAction action : node.actions()) action.run(player, npc);
         List<Integer> shown = new ArrayList<>();
         List<Component> texts = new ArrayList<>();

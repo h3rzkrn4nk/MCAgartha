@@ -1,0 +1,52 @@
+{
+  "chain": "side",
+  "icon": "minecraft:chest_minecart",
+  "steps": [
+    {
+      "type": "event",
+      "target": "cart_arrived",
+      "count": 1,
+      "at": "#agartha:wayfarer_sites",
+      "hint": "#agartha:wayfarer_sites"
+    },
+    {
+      "type": "event",
+      "target": "soil_sent",
+      "count": 1,
+      "at": "#agartha:wayfarer_sites"
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/meet_ilsa"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:minecart",
+        "count": 1
+      },
+      {
+        "id": "minecraft:rail",
+        "count": 16
+      },
+      {
+        "id": "minecraft:paper",
+        "components": {
+          "minecraft:custom_name": {
+            "text": "ADMIT ONE, EITHER WAY UP"
+          }
+        }
+      }
+    ]
+  }
+}

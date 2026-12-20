@@ -1,8 +1,9 @@
-version=2.2.1.0-beta-s
+version=2.3.0.2-beta-s
 minecraft=26.1.2
 stage=beta
 channel=s
-jar=agartha-26.1.2-2.2.1.0-beta-s.jar
-jar_sha256=688a4e3d9386f39565d87e13e3b11b269e0a171d61d8eebde004018c6925936b
-private_commit=b95ef91c2795f9cf878711ce8c687d6e2300f30a
+jar=agartha-26.1.2-2.3.0.2-beta-s.jar
+jar_sha256=ca4362cb3eea2480ad4fa2b1b0a7bc86027bcea2137872e9394c82f8db26b346
+private_commit=c007edc5991f509d48ad86c6c2def7cc9283f9e9
 private_branch=main
+working_tree_dirty=true

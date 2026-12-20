@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_pickaxe",
+    "minecraft:leather",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "agartha:ice_axe",
+    "count": 1
+  }
+}

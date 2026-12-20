@@ -1,0 +1,184 @@
+{
+  "openings": [
+    {
+      "node": "greeting"
+    }
+  ],
+  "nodes": {
+    "greeting": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.greeting"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_ice"
+          },
+          "next": "ice"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_rock"
+          },
+          "next": "rock"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_rope"
+          },
+          "next": "rope"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_safety"
+          },
+          "next": "safety"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "ice": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.ice"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "rock": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.rock"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "rope": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.rope"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_traverse"
+          },
+          "next": "traverse"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "clip": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.clip"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "stamina": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.stamina"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "traverse": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.traverse"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "safety": {
+      "text": {
+        "translate": "dialogue.agartha.magnus.safety"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_clip"
+          },
+          "next": "clip"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.ask_stamina"
+          },
+          "next": "stamina"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.magnus.back"
+          },
+          "next": "greeting"
+        }
+      ]
+    }
+  }
+}

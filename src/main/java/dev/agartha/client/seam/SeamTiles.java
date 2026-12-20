@@ -16,8 +16,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 /** The seam tiles of one chunk: the Maw sky-view blocks on the bottom layer of the world,
  *  split by which sky they open onto and by the Maw they belong to. Bit {@code z * 16 + x}
  *  is the column at (x, z) of the chunk. */
-record SeamTiles(Map<Shaft, BitSet> agartha, Map<Shaft, BitSet> overworld) {
-    static final SeamTiles NONE = new SeamTiles(Map.of(), Map.of());
+record SeamTiles(Map<Shaft, BitSet> agartha, Map<Shaft, BitSet> overworld, BitSet glass) {
+    static final SeamTiles NONE = new SeamTiles(Map.of(), Map.of(), new BitSet());
 
     /** Height of a seam tile's top face above its block's base (the model is 1 pixel thick). */
     static final float TOP = 1.0F / 16.0F;
@@ -66,15 +66,22 @@ record SeamTiles(Map<Shaft, BitSet> agartha, Map<Shaft, BitSet> overworld) {
         int y = SectionPos.sectionRelative(minY);
         int baseX = chunk.getPos().getMinBlockX(), baseZ = chunk.getPos().getMinBlockZ();
         Map<Shaft, BitSet> agartha = new LinkedHashMap<>(), overworld = new LinkedHashMap<>();
+        BitSet glass = new BitSet(256);
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 BlockState state = section.getBlockState(x, y, z);
                 if (!isSeam(state)) continue;
                 Map<Shaft, BitSet> kind = showsAgartha(state) ? agartha : overworld;
-                kind.computeIfAbsent(shaft(state, baseX + x, baseZ + z), ignored -> new BitSet(256)).set(z * 16 + x);
+                int tile = z * 16 + x;
+                kind.computeIfAbsent(shaft(state, baseX + x, baseZ + z), ignored -> new BitSet(256)).set(tile);
+                if (chunk.getBlockState(new net.minecraft.core.BlockPos(baseX + x,
+                        minY + PolarMawFeature.RETURN_PLATFORM_BLOCK_OFFSET, baseZ + z))
+                        .is(AgarthaBlocks.MAW_RETURN_GLASS)) {
+                    glass.set(tile);
+                }
             }
         }
-        return agartha.isEmpty() && overworld.isEmpty() ? NONE : new SeamTiles(agartha, overworld);
+        return agartha.isEmpty() && overworld.isEmpty() ? NONE : new SeamTiles(agartha, overworld, glass);
     }
 
     /** One quad per run of adjacent tiles along x: {x0, z, x1} covers x0 <= x < x1 in row z. */

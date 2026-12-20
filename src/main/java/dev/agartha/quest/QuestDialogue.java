@@ -140,6 +140,11 @@ public final class QuestDialogue {
                     Quests.log(player).flags.add(id.getPath() + ":" + profile.getPath());
                     Quests.advance(player, id);
                     Spells.sync(player);
+                    if (id.getPath().equals("the_guardians_witness")) {
+                        page.add(ui("back"), "list");
+                        page.add(ui("farewell"), CLOSE);
+                        return page.say(Component.translatable("story.agartha.witness." + profile.getPath()));
+                    }
                 }
                 return open(player, profile, "turn|" + id, female);
             }

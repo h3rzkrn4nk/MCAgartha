@@ -1,0 +1,42 @@
+{
+  "chain": "side",
+  "icon": "minecraft:bread",
+  "steps": [
+    {
+      "type": "event",
+      "target": "bread_sent",
+      "count": 1,
+      "at": "agartha:frostspire_monastery"
+    },
+    {
+      "type": "choose",
+      "npc": [
+        "agartha:archivist"
+      ],
+      "options": [
+        "sun",
+        "moon"
+      ]
+    }
+  ],
+  "giver": "agartha:archivist",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hour_below_noon"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "agartha:polar_compass",
+        "count": 1,
+        "components": {
+          "minecraft:custom_name": {
+            "text": "Marlo\u2019s Compass"
+          }
+        }
+      }
+    ]
+  }
+}

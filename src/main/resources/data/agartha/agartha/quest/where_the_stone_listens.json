@@ -1,0 +1,46 @@
+{
+  "chain": "side",
+  "icon": "minecraft:sculk_sensor",
+  "steps": [
+    {
+      "type": "event",
+      "target": "stone_listened",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:brann"
+      ],
+      "items": [
+        {
+          "item": "minecraft:paper",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "giver": "agartha:brann",
+  "requires": [
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/meet_ilsa"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:sculk_sensor",
+        "count": 1
+      },
+      {
+        "id": "minecraft:enchanted_book",
+        "components": {
+          "minecraft:stored_enchantments": {
+            "minecraft:silk_touch": 1
+          }
+        }
+      }
+    ]
+  }
+}
