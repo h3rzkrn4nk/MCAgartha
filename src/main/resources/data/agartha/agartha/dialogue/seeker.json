@@ -72,6 +72,12 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.seeker.ask_tooth"
+          },
+          "next": "tooth"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
@@ -128,6 +134,168 @@
         {
           "text": {
             "translate": "dialogue.agartha.seeker.ask_lore"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "tooth": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.tooth"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.seeker.ask_row"
+          },
+          "next": "row"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.seeker.ask_dome"
+          },
+          "next": "dome",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:a_city_below_the_reflection"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "row": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.row"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "dome": {
+      "text": {
+        "translate": "dialogue.agartha.seeker.dome"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
           },
           "next": "lore"
         },

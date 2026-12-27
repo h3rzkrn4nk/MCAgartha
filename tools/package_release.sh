@@ -4,8 +4,8 @@ set -euo pipefail
 usage() {
     echo "Usage: $0 <release-folder>" >&2
     echo "Packages the version from gradle.properties: major.minor.patch.index-stage-channel." >&2
-    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, benchmark history," >&2
     echo "Channels: p=private, d=public GitHub development, prs=public pre-release test build, r=official stable, s=general snapshot." >&2
+    echo "Copies the public Agartha JAR, source code, tools, and release documentation (README, player wiki," >&2
     echo "magic system guide, and this version's release notes)." >&2
 }
 
@@ -74,8 +74,13 @@ fi
 
 cp "$ROOT/README.md" "$DESTINATION/"
 # Documents keep their docs/ subfolders, so the README's and changelog's links still resolve.
-mkdir -p "$DESTINATION/docs/testing" "$DESTINATION/docs/general" "$DESTINATION/docs/magic" "$DESTINATION/docs/releases"
-cp "$ROOT/docs/testing/Benchmark History.md" "$DESTINATION/docs/testing/"
+mkdir -p "$DESTINATION/docs/magic" "$DESTINATION/docs/releases"
+# The player wiki, with its pictures. Its pages link only to each other and to documents packaged here.
+tar -C "$ROOT/docs" --exclude='.DS_Store' -cf - wiki | tar -C "$DESTINATION/docs" -xf -
+# The same wiki for https://moddedmc.wiki, which reads it from the public repository, and the workflow that publishes it.
+tar -C "$ROOT" --exclude='.DS_Store' -cf - docs/moddedmc-wiki .github/workflows/deploy-wiki.yml | tar -C "$DESTINATION" -xf -
+# The workflow that publishes docs/wiki as the public repository's GitHub wiki, with tools/github_wiki.py.
+tar -C "$ROOT" -cf - .github/workflows/publish-github-wiki.yml | tar -C "$DESTINATION" -xf -
 cp "$ROOT/docs/magic/Vril Magic System.md" "$DESTINATION/docs/magic/"
 NOTES_FILE=""
 for candidate in \
@@ -105,6 +110,8 @@ cp -a \
     "$ROOT/tools/benchmark_worldgen.sh" \
     "$ROOT/tools/test_benchmark_worldgen.py" \
     "$ROOT/tools/package_release.sh" \
+    "$ROOT/tools/package_textures.py" \
+    "$ROOT/tools/github_wiki.py" \
     "$ROOT/tools/feature_order.py" \
     "$ROOT/tools/sample_screenshots.py" \
     "$ROOT/tools/compress_screenshots.py" \

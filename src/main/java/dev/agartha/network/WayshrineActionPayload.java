@@ -44,6 +44,10 @@ public record WayshrineActionPayload(BlockPos pos, int action, int path, int qui
     public static final int SPELL_LEVEL = 11;
     /** Respite's second button at a marked Waystone: set the respawn point here. */
     public static final int REST_HERE = 12;
+    /** Asks for the list of shrines to travel to ({@link dev.agartha.vril.ShrineTravel}). */
+    public static final int TRAVEL = 13;
+    /** Asks for the box to name this shrine in, for the travel list. */
+    public static final int NAME = 14;
 
     public WayshrineActionPayload(BlockPos pos, int action) {
         this(pos, action, 0);

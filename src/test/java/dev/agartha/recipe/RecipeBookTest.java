@@ -19,7 +19,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  *  advancement (written by dev/generators/generate_recipe_advancements.py) that grants it when the
  *  player picks up a key ingredient. */
 class RecipeBookTest {
-    static Stream<String> recipeNames() { return RecipeTestData.recipeNames(); }
+    /** Milling has no page in the book (MillingRecipe.isSpecial). */
+    static Stream<String> recipeNames() {
+        return RecipeTestData.recipeNames().filter(name -> !RecipeTestData.recipes().get(name).get("type").getAsString().equals("agartha:milling"));
+    }
 
     @ParameterizedTest @MethodSource("recipeNames")
     void everyRecipeHasAnUnlockAdvancement(String name) {

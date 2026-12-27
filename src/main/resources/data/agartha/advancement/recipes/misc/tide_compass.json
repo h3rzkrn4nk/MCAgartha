@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:tide_compass"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_drowned_coin": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:drowned_coin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_drowned_coin"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:tide_compass"
+    ]
+  }
+}

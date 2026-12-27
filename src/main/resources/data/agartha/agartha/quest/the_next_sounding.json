@@ -1,0 +1,30 @@
+{
+  "chain": "campaign",
+  "icon": "minecraft:compass",
+  "steps": [
+    {
+      "type": "have",
+      "target": "minecraft:compass",
+      "count": 1
+    }
+  ],
+  "requires": [
+    {
+      "type": "any",
+      "of": [
+        {
+          "type": "quest",
+          "id": "agartha:mend"
+        },
+        {
+          "type": "quest",
+          "id": "agartha:wake"
+        },
+        {
+          "type": "quest",
+          "id": "agartha:release"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:hollowbone"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "agartha:hollowbone_wings"
+      }
+    ]
+  }
+}

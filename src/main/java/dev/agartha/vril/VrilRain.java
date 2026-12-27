@@ -1,12 +1,12 @@
 package dev.agartha.vril;
 
 import dev.agartha.registry.AgarthaMagic;
+import dev.agartha.registry.AgarthaParticles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -89,13 +89,14 @@ public final class VrilRain {
         RandomSource random = level.getRandom();
         for (ServerPlayer p : level.players()) {
             if (horizontal(rain.centre(), p.blockPosition()) > (double) rain.radius() * rain.radius()) continue;
-            for (int i = 0; i < 12; i++) {
+            for (int i = 0; i < 36; i++) {
                 double x = p.getX() + (random.nextDouble() - 0.5) * 24, z = p.getZ() + (random.nextDouble() - 0.5) * 24;
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
-                double y = Math.max(top, p.getY()) + 6 + random.nextDouble() * 6;
-                level.sendParticles(p, ParticleTypes.FALLING_WATER, false, false, x, y, z, 1, 0, 0, 0, 0);
-                if (i % 4 == 0) {
-                    level.sendParticles(p, AgarthaMagic.SPELL_LIGHT.get(), false, false, x, y - 3, z, 1, 0, -0.3, 0, 0.1);
+                double y = top + 2.5 + random.nextDouble() * 7;
+                // A count of 0 makes the offsets a velocity: straight down.
+                level.sendParticles(p, AgarthaParticles.VRIL_RAIN.get(), false, false, x, y, z, 0, 0, -0.32, 0, 1);
+                if (i % 12 == 0) {
+                    level.sendParticles(p, AgarthaMagic.SPELL_LIGHT.get(), false, false, x, y, z, 1, 0, -0.3, 0, 0.1);
                 }
             }
         }

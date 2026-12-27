@@ -65,6 +65,15 @@ public final class AgarthaBlocks {
             "sun_lens_cradle", dev.agartha.world.puzzle.SunLensCradleBlock::new,
             properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.METAL).noOcclusion()
                     .lightLevel(s -> 9).noLootTable());
+    /** The chime frame at the heart of the Gale's Broken Ring (Castle in the Sky). */
+    public static final DeferredBlock<dev.agartha.boss.ChimeStandBlock> GALE_CHIME_STAND = BLOCKS.registerBlock(
+            "gale_chime_stand", dev.agartha.boss.ChimeStandBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(s -> s.getValue(dev.agartha.boss.ChimeStandBlock.HUNG) ? 10 : 6).noLootTable());
+    /** The seat that steers a harnessed sky whale from its deck. */
+    public static final DeferredBlock<dev.agartha.entity.WhaleHelmBlock> WHALE_HELM = BLOCKS.registerBlock(
+            "whale_helm", dev.agartha.entity.WhaleHelmBlock::new,
+            properties -> properties.strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<dev.agartha.world.puzzle.SunOpticBlock> SUN_TEMPLE_MIRROR = BLOCKS.registerBlock(
             "sun_temple_mirror", properties -> new dev.agartha.world.puzzle.SunOpticBlock(properties, true),
             properties -> properties.strength(0.65F).sound(SoundType.GLASS).noOcclusion());
@@ -118,6 +127,24 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> MAW_SKY_AGARTHA_WIDE = mawSkyView("maw_sky_agartha_wide");
     public static final DeferredBlock<Block> MAW_SKY_OVERWORLD_NARROW = mawSkyView("maw_sky_overworld_narrow");
     public static final DeferredBlock<Block> MAW_SKY_OVERWORLD_WIDE = mawSkyView("maw_sky_overworld_wide");
+    public static final DeferredBlock<Block> CELESTIAL_VAULT = BLOCKS.registerBlock("celestial_vault",
+            properties -> new Block(properties) {
+                @Override
+                public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+                    // Local glints break up repeated sky tiles without ticking the vault on the server.
+                    if (random.nextInt(64) != 0) return;
+                    for (Direction side : Direction.values()) {
+                        if (!level.isEmptyBlock(pos.relative(side))) continue;
+                        var center = net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(side, 0.6);
+                        double dx = side.getStepX() == 0 ? 0.055 : 0;
+                        double dz = side.getStepX() == 0 ? 0 : 0.055;
+                        level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                center.x, center.y, center.z, dx, -0.025, dz);
+                        return;
+                    }
+                }
+            },
+            properties -> properties.strength(3.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(state -> 9).noLootTable());
     public static final DeferredBlock<Block> CRUSTGLASS = BLOCKS.registerSimpleBlock(
             "crustglass",
             properties -> properties.strength(3.0F, 6.0F)
@@ -147,7 +174,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> FLOATING_STONE = solid("floating_stone", 2.0F);
     public static final DeferredBlock<dev.agartha.world.structure.MillWheelBlock> MILL_WHEEL = BLOCKS.registerBlock(
             "mill_wheel", dev.agartha.world.structure.MillWheelBlock::new,
-            p -> p.strength(1.5F).sound(SoundType.WOOD).noOcclusion().noLootTable());
+            p -> p.strength(1.5F).sound(SoundType.WOOD).noOcclusion());
     /** Wagon wheels (decorative): the Wayfarers' camps and wagon camp. */
     public static final DeferredBlock<WagonWheelBlock> WAGON_WHEEL = BLOCKS.registerBlock(
             "wagon_wheel", WagonWheelBlock::new,
@@ -190,7 +217,7 @@ public final class AgarthaBlocks {
                     .lightLevel(dev.agartha.vril.VrilCrystalBlock::light)
     );
     public static final DeferredBlock<Block> SPIRITWOOD_PLANKS = BLOCKS.registerBlock("spiritwood_planks", FloraFireBlocks.Wood::new, p -> p.strength(2,3).sound(SoundType.WOOD).ignitedByLava());
-    public static final DeferredBlock<Block> GREAT_TREE_BARK = BLOCKS.registerBlock("great_tree_bark", FloraFireBlocks.Wood::new, p -> p.strength(2).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<RotatedPillarBlock> GREAT_TREE_BARK = BLOCKS.registerBlock("great_tree_bark", FloraFireBlocks.Pillar::new, p -> p.strength(2).sound(SoundType.WOOD).ignitedByLava());
 
     public static final DeferredBlock<RotatedPillarBlock> SPIRITWOOD_LOG = log("spiritwood_log");
     public static final DeferredBlock<RotatedPillarBlock> STRIPPED_SPIRITWOOD_LOG = log("stripped_spiritwood_log");
@@ -277,6 +304,7 @@ public final class AgarthaBlocks {
 
     static {
         registerItem("mirror",MIRROR);
+        registerItem("gale_chime_stand", GALE_CHIME_STAND);
         registerItem("mirror_corrupted",MIRROR_CORRUPTED);
         registerItem("mirror_frame",MIRROR_FRAME);
         registerItem("vael_stone", VAEL_BRICKS);
@@ -325,6 +353,7 @@ public final class AgarthaBlocks {
         registerItem("giant_fern", GIANT_FERN);
         registerItem("dreamroot", DREAMROOT);
         registerItem("deepwheat_bale", DEEPWHEAT_BALE);
+        registerItem("whale_helm", WHALE_HELM);
         // Lanternfruit is eaten as well as planted: +6 Vril on top of its food (Focuses and Items.md).
         ITEMS.registerItem("lanternfruit", p -> new net.minecraft.world.item.BlockItem(LANTERNFRUIT.get(),
                 p.useBlockDescriptionPrefix().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2F)

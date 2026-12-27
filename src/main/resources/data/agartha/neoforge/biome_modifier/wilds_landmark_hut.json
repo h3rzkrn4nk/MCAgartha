@@ -1,0 +1,20 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:woodland_edge",
+    "agartha:lush_forest",
+    "agartha:alpine_meadows",
+    "agartha:frost_heath",
+    "agartha:mistwood",
+    "agartha:windward_steppe",
+    "agartha:foggy_hills",
+    "agartha:taiga",
+    "agartha:plains",
+    "agartha:forest",
+    "agartha:mystic_grove",
+    "agartha:old_growth_spruce_taiga",
+    "agartha:verdant_canopy"
+  ],
+  "features": "agartha:landmark_hut",
+  "step": "surface_structures"
+}

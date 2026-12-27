@@ -26,19 +26,45 @@
             "predicate": {
               "equipment": {
                 "head": {
-                  "items": "agartha:vael_helmet"
+                  "items": [
+                    "agartha:vael_helmet",
+                    "agartha:sun_forged_helmet",
+                    "agartha:hollowbone_helmet",
+                    "agartha:galewoven_helmet",
+                    "agartha:moonglass_helmet"
+                  ]
                 },
                 "chest": {
                   "items": [
                     "agartha:vael_chestplate",
-                    "agartha:vael_winged_chestplate"
+                    "agartha:vael_winged_chestplate",
+                    "agartha:sun_forged_chestplate",
+                    "agartha:hollowbone_chestplate",
+                    "agartha:galewoven_chestplate",
+                    "agartha:moonglass_chestplate",
+                    "agartha:sun_forged_winged_chestplate",
+                    "agartha:hollowbone_winged_chestplate",
+                    "agartha:galewoven_winged_chestplate",
+                    "agartha:moonglass_winged_chestplate"
                   ]
                 },
                 "legs": {
-                  "items": "agartha:vael_leggings"
+                  "items": [
+                    "agartha:vael_leggings",
+                    "agartha:sun_forged_leggings",
+                    "agartha:hollowbone_leggings",
+                    "agartha:galewoven_leggings",
+                    "agartha:moonglass_leggings"
+                  ]
                 },
                 "feet": {
-                  "items": "agartha:vael_boots"
+                  "items": [
+                    "agartha:vael_boots",
+                    "agartha:sun_forged_boots",
+                    "agartha:hollowbone_boots",
+                    "agartha:galewoven_boots",
+                    "agartha:moonglass_boots"
+                  ]
                 }
               }
             }

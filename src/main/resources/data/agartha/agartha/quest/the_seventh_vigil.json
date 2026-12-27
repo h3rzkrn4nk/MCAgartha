@@ -1,0 +1,28 @@
+{
+  "chain": "hollowed",
+  "icon": "agartha:hollow_crown",
+  "steps": [
+    {
+      "type": "event",
+      "target": "seventh_vigil",
+      "count": 1,
+      "hint": "agartha:hollowed_warren"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hollow_king"
+    },
+    {
+      "type": "advancement",
+      "id": "agartha:keepers/the_divine_right_of_kings"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "seventh_vigil"
+    ],
+    "insight": 3
+  }
+}

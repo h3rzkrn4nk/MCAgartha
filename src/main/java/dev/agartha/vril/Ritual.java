@@ -67,6 +67,24 @@ public record Ritual(
         return offering.isPresent() || !extra.offeringAll().isEmpty();
     }
 
+    /** Whether everything in {@code stacks} belongs to this ritual's offering: the start of it, or all of
+     *  it. One item the offering doesn't ask for (or a ritual that takes no offering) answers false. */
+    public boolean offeringPart(List<ItemStack> stacks) {
+        List<java.util.function.Predicate<ItemStack>> parts = new java.util.ArrayList<>();
+        offering.ifPresent(parts::add);
+        for (Part part : extra.offeringAll()) parts.add(part.item());
+        return allBelong(stacks.stream().filter(s -> !s.isEmpty()).toList(), parts);
+    }
+
+    /** Whether there is at least one item and each one matches some part. */
+    static <T> boolean allBelong(List<T> items, List<? extends java.util.function.Predicate<T>> parts) {
+        if (items.isEmpty() || parts.isEmpty()) return false;
+        for (T item : items) {
+            if (parts.stream().noneMatch(p -> p.test(item))) return false;
+        }
+        return true;
+    }
+
     /** How many items in {@code stacks} match {@code ingredient}. */
     public static int count(List<ItemStack> stacks, Ingredient ingredient) {
         int n = 0;

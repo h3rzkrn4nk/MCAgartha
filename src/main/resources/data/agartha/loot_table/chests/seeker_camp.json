@@ -129,6 +129,22 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:moonpearl",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "agartha:chests/seeker_camp"

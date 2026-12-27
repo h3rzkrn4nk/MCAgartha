@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:ash_flower",
+    "agartha:cooked_dinosaur_steak",
+    "minecraft:brown_mushroom",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "agartha:ember_broth",
+    "count": 1
+  }
+}

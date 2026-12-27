@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:hot_springs"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:frog",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 8
+    }
+  ]
+}

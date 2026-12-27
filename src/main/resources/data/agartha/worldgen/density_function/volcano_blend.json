@@ -9,7 +9,7 @@
         "argument1": {
           "type": "agartha:smooth_band",
           "input": "agartha:climate_temperature",
-          "a_lo": 0.64,
+          "a_lo": 0.48,
           "a_scale": 10.000000000000002
         },
         "argument2": {
@@ -30,7 +30,7 @@
       "argument2": {
         "type": "agartha:smooth_band",
         "input": "agartha:cached_continentalness",
-        "a_lo": 0,
+        "a_lo": -0.12,
         "a_scale": 6.666666666666667
       }
     },

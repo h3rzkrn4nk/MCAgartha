@@ -14,13 +14,30 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.trading.ItemCost;
 
 /**
- * What an NPC barters (datapack registry {@code agartha:npc_trades}, server only). Each offer may
- * ask for a standing with the NPC's faction; factionless traders show their neutral stock.
+ * What an NPC barters (datapack registry {@code agartha:npc_trades}, server only), in emeralds: offers
+ * whose result is emeralds are what the NPC buys, the rest what it sells. Every offer is out every day
+ * unless the table is {@code rotating} (a wandering trader's few wares). Each offer may ask for a
+ * standing with the NPC's faction, which only counts while reputation is on.
  */
-public record NpcTrades(List<Offer> offers) {
+public record NpcTrades(List<Offer> offers, boolean rotating) {
     public static final Codec<NpcTrades> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Offer.CODEC.listOf(1, 32).fieldOf("offers").forGetter(NpcTrades::offers)
+            Offer.CODEC.listOf(1, 32).fieldOf("offers").forGetter(NpcTrades::offers),
+            Codec.BOOL.optionalFieldOf("rotating", false).forGetter(NpcTrades::rotating)
     ).apply(i, NpcTrades::new));
+
+    /** Price steps from demand: each day an offer sells out it costs a quarter more, up to half again. */
+    public static final int MAX_DEMAND = 2;
+
+    /** An offer's price at this demand. Single items stay single; the NPC's own payments never shrink. */
+    public static int price(int base, int demand) {
+        if (base <= 1) return base;
+        return Math.max(1, Math.round(base * (1 + 0.25F * Math.clamp(demand, 0, MAX_DEMAND))));
+    }
+
+    /** Tomorrow's demand: up after a sold-out day, back down after one with stock left. */
+    public static int nextDemand(int demand, boolean soldOut) {
+        return Math.clamp(demand + (soldOut ? 1 : -1), 0, MAX_DEMAND);
+    }
 
     /** Kept as an item and a count: a vanilla item cost reads item components, which aren't bound yet
      *  while datapack registries load. */

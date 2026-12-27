@@ -3,14 +3,10 @@
   "icon": "agartha:hollowbone_shard",
   "steps": [
     {
-      "type": "defend",
-      "at": "agartha:heart_of_the_sun",
-      "hint": "agartha:heart_of_the_sun",
-      "waves": [
-        "agartha:hollowed*4",
-        "agartha:hollowed*6",
-        "agartha:hollowed*4,agartha:hollowed_caster*4"
-      ]
+      "type": "event",
+      "target": "avatar_release",
+      "count": 1,
+      "hint": "agartha:heart_of_the_sun"
     },
     {
       "type": "vigil",

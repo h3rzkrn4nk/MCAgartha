@@ -51,6 +51,12 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.expedition.ask_roll"
+          },
+          "next": "roll"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
@@ -58,6 +64,168 @@
               "type": "trade"
             }
           ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "roll": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.roll"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.expedition.ask_nine"
+          },
+          "next": "nine"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.expedition.ask_bell"
+          },
+          "next": "bell",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:the_tenth_bell"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "nine": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.nine"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "bell": {
+      "text": {
+        "translate": "dialogue.agartha.expedition.bell"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
         },
         {
           "text": {

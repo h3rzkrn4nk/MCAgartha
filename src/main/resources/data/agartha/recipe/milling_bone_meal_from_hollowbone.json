@@ -1,0 +1,9 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": "agartha:hollowbone_shard",
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 6
+  }
+}

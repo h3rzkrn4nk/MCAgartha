@@ -90,7 +90,9 @@ final class PuzzleValidation {
         if (dev.agartha.quest.SunLens.assemble(player, lens)) problems.add("joined with one half");
         dev.agartha.quest.SunLens.takeHalf(player, templeCradle, templeHalf);
         if (dev.agartha.quest.SunLens.assemble(player, templeCradle)) problems.add("joined away from the High Archive");
-        if (dev.agartha.quest.SunLens.assemble(player, lens)) problems.add("joined without the Seekers' trust");
+        // With reputation off (this build's default) the lens takes anyone, so there is no refusal to check.
+        if (dev.agartha.vril.Standing.enabled() && dev.agartha.quest.SunLens.assemble(player, lens))
+            problems.add("joined without the Seekers' trust");
         dev.agartha.vril.Standing.set(player, dev.agartha.vril.Faction.SEEKERS, dev.agartha.vril.VrilBalance.TRUSTED);
         boolean joined = dev.agartha.quest.SunLens.assemble(player, lens);
         out.addProperty("joined", joined);
@@ -193,23 +195,26 @@ final class PuzzleValidation {
             if (SunTempleTrial.won(level, piece)) problems.add("the balcony stair stands before the trial");
             int before = count(level, box).getOrDefault(SealBlock.Puzzle.TRIAL, 0);
             var simulation = SunTempleTrial.simulate(level, piece);
-            List<Integer> waves = simulation.waves();
-            trial.addProperty("waves", waves.toString());
+            trial.addProperty("phases", simulation.phases().toString());
             trial.addProperty("seals_before", before);
             trial.addProperty("seals_after", count(level, box).getOrDefault(SealBlock.Puzzle.TRIAL, 0));
             trial.addProperty("stair", SunTempleTrial.won(level, piece));
             boolean freed = SunTempleTrial.stairFreesStandingEntity(level, piece);
             trial.addProperty("standing_entity_freed", freed);
             trial.addProperty("waited_for_clear_entrance", simulation.waitedForClearEntrance());
-            trial.addProperty("entrance_closed_during_waves", simulation.entranceClosedDuringWaves());
+            trial.addProperty("entrance_closed_during_fight", simulation.entranceClosedDuringFight());
+            trial.addProperty("boss_spawned", simulation.bossSpawned());
+            trial.addProperty("props_removed_on_reset", simulation.propsRemovedOnReset());
             trial.addProperty("entrance_reopened_on_reset", simulation.entranceReopenedOnReset());
             trial.addProperty("entrance_reopened_on_victory", simulation.entranceReopenedOnVictory());
             if (!simulation.waitedForClearEntrance()) problems.add("the trial sealed an occupied entrance");
-            if (!simulation.entranceClosedDuringWaves()) problems.add("the entrance was open during the trial");
-            if (!simulation.entranceReopenedOnReset()) problems.add("abandoning the trial did not reopen the entrance");
-            if (!simulation.entranceReopenedOnVictory()) problems.add("winning the trial did not reopen the entrance");
+            if (!simulation.entranceClosedDuringFight()) problems.add("the entrance was open during the fight");
+            if (!simulation.bossSpawned()) problems.add("the Sunwarden did not appear");
+            if (!simulation.propsRemovedOnReset()) problems.add("abandoning the fight left its mirrors or pillars");
+            if (!simulation.entranceReopenedOnReset()) problems.add("abandoning the fight did not reopen the entrance");
+            if (!simulation.entranceReopenedOnVictory()) problems.add("winning the fight did not reopen the entrance");
+            if (!simulation.phases().equals(dev.agartha.boss.SunwardenFight.PHASES)) problems.add("the fight's phases ran " + simulation.phases());
             if (!freed) problems.add("an entity standing where the stair rises stays stuck in it");
-            if (waves.size() != 3) problems.add("the trial ran " + waves.size() + " waves, not 3");
             if (!SunTempleTrial.won(level, piece)) problems.add("no stair after the trial");
             if (before == 0 || count(level, box).getOrDefault(SealBlock.Puzzle.TRIAL, 0) != 0) {
                 problems.add("the balcony seal did not open with the trial");

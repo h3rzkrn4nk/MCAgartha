@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "minecraft:bone"
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:bone_meal",
+      "count": 5
+    }
+  }
+}

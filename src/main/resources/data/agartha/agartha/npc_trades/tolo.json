@@ -2,40 +2,28 @@
   "offers": [
     {
       "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 1
+        "id": "agartha:spirit_hide"
       },
       "result": {
-        "id": "agartha:deep_bread",
-        "count": 6
+        "id": "minecraft:emerald",
+        "count": 2
       },
-      "max_uses": 8
+      "max_uses": 10
     },
     {
       "cost": {
         "id": "minecraft:leather",
-        "count": 4
+        "count": 8
       },
       "result": {
-        "id": "agartha:coconut",
-        "count": 4
+        "id": "minecraft:emerald",
+        "count": 1
       },
       "max_uses": 8
     },
     {
       "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 2
-      },
-      "result": {
-        "id": "agartha:rimeshard",
-        "count": 1
-      },
-      "max_uses": 6
-    },
-    {
-      "cost": {
-        "id": "agartha:spirit_hide",
+        "id": "minecraft:emerald",
         "count": 3
       },
       "result": {
@@ -46,46 +34,80 @@
     },
     {
       "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 3
+        "id": "minecraft:emerald"
       },
       "result": {
         "id": "minecraft:lead",
+        "count": 2
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "minecraft:golden_horse_armor",
+        "count": 1
+      },
+      "max_uses": 1
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 2
+      },
+      "result": {
+        "id": "minecraft:cooked_mutton",
         "count": 4
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 12
+      },
+      "result": {
+        "id": "agartha:gale_carpet",
+        "count": 1
+      },
+      "max_uses": 1,
+      "cost_b": {
+        "id": "agartha:spirit_hide",
+        "count": 4
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:waymarking"
+          }
+        }
       },
       "max_uses": 2
     },
     {
       "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 5
-      },
-      "cost_b": {
-        "id": "minecraft:compass",
-        "count": 1
-      },
-      "result": {
-        "id": "agartha:polar_compass",
-        "count": 1
-      },
-      "max_uses": 1,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 8
-      },
-      "cost_b": {
-        "id": "minecraft:gold_ingot",
+        "id": "minecraft:emerald",
         "count": 8
       },
       "result": {
-        "id": "minecraft:diamond_horse_armor",
-        "count": 1
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:waymeet_passage"
+          }
+        }
       },
-      "max_uses": 1,
-      "standing": "revered"
+      "max_uses": 2
     }
   ]
 }

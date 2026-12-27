@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:windward_steppe",
+    "agartha:savanna",
+    "agartha:sparse_jungle",
+    "agartha:woodland_edge"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:tyrannosaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "axis=x,turning=false": {
+      "model": "agartha:block/mill_grindstone"
+    },
+    "axis=x,turning=true": {
+      "model": "agartha:block/mill_grindstone"
+    },
+    "axis=y,turning=false": {
+      "model": "agartha:block/mill_grindstone"
+    },
+    "axis=y,turning=true": {
+      "model": "agartha:block/mill_grindstone"
+    },
+    "axis=z,turning=false": {
+      "model": "agartha:block/mill_grindstone",
+      "y": 90
+    },
+    "axis=z,turning=true": {
+      "model": "agartha:block/mill_grindstone",
+      "y": 90
+    }
+  }
+}

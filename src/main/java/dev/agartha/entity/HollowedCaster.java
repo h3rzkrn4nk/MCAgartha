@@ -13,7 +13,7 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 
 /** A Hollowed that kept the words and lost the sense of them: it throws Shadow bolts from range. */
-public final class HollowedCaster extends Hollowed implements RangedAttackMob {
+public class HollowedCaster extends Hollowed implements RangedAttackMob {
     private static final float BOLT_DAMAGE = 5F;
     private static final int CAST_INTERVAL = 50;
 

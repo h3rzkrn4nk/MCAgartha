@@ -2,6 +2,9 @@ package dev.agartha.quest;
 
 import dev.agartha.Agartha;
 import dev.agartha.boss.DreamEncounterManager;
+import dev.agartha.entity.DrownedWarden;
+import dev.agartha.boss.HeartOfTheSun;
+import dev.agartha.boss.AvatarFight;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.npc.DialogueCondition;
 import dev.agartha.npc.NpcRegistries;
@@ -11,6 +14,7 @@ import dev.agartha.vril.Spells;
 import dev.agartha.vril.Standing;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilEvents;
+import dev.agartha.world.structure.WreckEncounters;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -51,6 +55,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Quests {
     /** Entity tags naming the quest and player a boss, raider or escorted traveller belongs to. */
     static final String FOE_TAG = "agartha_foe|", ESCORT_TAG = "agartha_escort|";
+    private static final Identifier LOST_SOUNDING = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "the_lost_sounding");
     private static final double FOE_RANGE = 96;
     private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
     private static final Map<UUID, net.minecraft.world.phys.Vec3> LAST_SEEN = new HashMap<>();
@@ -130,6 +135,7 @@ public final class Quests {
         QuestLog.Active active = log.active.get(id);
         QuestDef quest = get(player, id).orElse(null);
         if (active == null || quest == null) return;
+        if (quest.chain().equals("campaign")) player.getData(AgarthaAttachments.ADVENTURE).resetQuietDays();
         active.nextStep();
         if (active.step < quest.steps().size()) {
             player.sendSystemMessage(Component.translatable("message.agartha.quest.updated", title(id)));
@@ -145,6 +151,7 @@ public final class Quests {
             log.flags.add("raid_aftermath:" + id.getPath());
         }
         log.done.put(id, day(player));
+        AdventureEvents.checkQuests(player);
         player.sendSystemMessage(Component.translatable("message.agartha.quest.done", title(id)));
         player.sendSystemMessage(text(id, "done").copy().withStyle(net.minecraft.ChatFormatting.ITALIC));
         player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
@@ -247,11 +254,11 @@ public final class Quests {
 
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0
-                || !enabled() || player.isSpectator() || !player.isAlive()
-                || DreamEncounterManager.inDream(player)) {
+                || player.isSpectator() || !player.isAlive() || DreamEncounterManager.inDream(player)) {
             return;
         }
-        look(player);
+        WreckEncounters.visit(player, player.blockPosition(), false);
+        if (enabled()) look(player);
     }
 
     /** Starts what can start by itself and checks the steps that are looked for. */
@@ -274,7 +281,25 @@ public final class Quests {
 
     private static void look(ServerPlayer player, Identifier id, QuestDef.Step step, QuestLog.Active active, double moved) {
         ServerLevel level = player.level();
+        AvatarFight.Ending route = id.getNamespace().equals(Agartha.MOD_ID) ? AvatarFight.Ending.of(id.getPath()) : null;
+        if (route != null) {
+            if (!Endings.sun(level.getServer()).isEmpty()) {
+                drop(player, id);
+                return;
+            }
+            // Old saves may have reached the vigil by defending against the placeholder waves.
+            if (active.step == 1 && !HeartOfTheSun.passed(player, route)) {
+                active.step = active.count = 0;
+                active.seen.clear();
+                return;
+            }
+        }
         switch (step.type()) {
+            case EVENT -> {
+                if (route != null && HeartOfTheSun.passed(player, route)) advance(player, id);
+                else if (log(player).flags.contains("witnessed:" + step.target()) && circumstances(player, step))
+                    advance(player, id);
+            }
             case HAVE -> {
                 if (count(player, step.target()) >= step.count() && circumstances(player, step)) advance(player, id);
             }
@@ -294,7 +319,8 @@ public final class Quests {
                 if (active.count >= step.count()) advance(player, id);
             }
             case VIGIL -> {
-                if (!player.isShiftKeyDown() || !circumstances(player, step)) {
+                if (!player.isShiftKeyDown() || !circumstances(player, step)
+                        || (route != null && !HeartOfTheSun.canConfirm(player, route))) {
                     active.count = 0;
                     return;
                 }
@@ -305,6 +331,8 @@ public final class Quests {
             }
             case ESCORT -> escort(player, id, step);
             case BOSS -> {
+                // The wreck owns this encounter even if nobody is on the campaign yet.
+                if (id.equals(LOST_SOUNDING)) return;
                 if (circumstances(player, step) && foes(level, player, id).isEmpty()) {
                     spawnFoe(player, id, step.target(), step.foe(), step.health(), true);
                 }
@@ -462,7 +490,7 @@ public final class Quests {
 
     // ---- Events ----
 
-    static boolean awaitingEvent(ServerPlayer player, String target) {
+    public static boolean awaitingEvent(ServerPlayer player, String target) {
         return log(player).active.keySet().stream().anyMatch(id -> step(player, id)
                 .filter(s -> s.type() == QuestDef.Type.EVENT && target.equals(s.target()) && circumstances(player, s))
                 .isPresent());
@@ -470,6 +498,9 @@ public final class Quests {
 
     /** A story event ({@link QuestEvents}) happened to {@code player}. */
     static void onEvent(ServerPlayer player, String event) {
+        // Unique sites may already be cleared when a player finds the corresponding record.
+        if (event.equals("sunwarden_victory") || event.equals("hollow_king_victory") || event.equals("unsung_gale_victory"))
+            log(player).flags.add("witnessed:" + event);
         if (!enabled()) return;
         for (Identifier id : List.copyOf(log(player).active.keySet())) {
             QuestDef.Step step = step(player, id).orElse(null);
@@ -485,6 +516,9 @@ public final class Quests {
         QuestLog.Active active = log(player).active.get(id);
         if (key != null && !active.seen.add(key)) return false;
         active.count++;
+        if (id.getNamespace().equals(Agartha.MOD_ID) && id.getPath().equals("a_city_below_the_reflection")
+                && step.type() == QuestDef.Type.USE)
+            player.sendSystemMessage(Component.translatable("story.agartha.archive." + active.count));
         if (active.count >= step.count()) {
             advance(player, id);
         } else {
@@ -499,8 +533,17 @@ public final class Quests {
         if (!(dead.level() instanceof ServerLevel level)) return;
         ServerBossEvent bar = BARS.remove(dead.getUUID());
         if (bar != null) bar.removeAllPlayers();
-        for (String tag : dead.entityTags()) {
-            if (tag.startsWith(FOE_TAG)) foeFell(level, dead, tag);
+        if (dead instanceof DrownedWarden) {
+            // A shared Warden can predate the quest. Give campaign credit or drop one physical key.
+            if (!enabled() || !foeFell(level, dead, LOST_SOUNDING)) {
+                dead.spawnAtLocation(level, new ItemStack(dev.agartha.registry.AgarthaItems.THRESHOLD_FRAGMENT.get()));
+            }
+        } else {
+            for (String tag : dead.entityTags()) {
+                if (tag.startsWith(FOE_TAG)) {
+                    foeFell(level, dead, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, tag.split("\\|")[1]));
+                }
+            }
         }
         if (!enabled() || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         for (Identifier id : List.copyOf(log(player).active.keySet())) {
@@ -513,20 +556,27 @@ public final class Quests {
     }
 
     /** A boss or a raider died: everyone nearby on that step shares the credit. */
-    private static void foeFell(ServerLevel level, LivingEntity foe, String tag) {
-        Identifier id = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, tag.split("\\|")[1]);
+    private static boolean foeFell(ServerLevel level, LivingEntity foe, Identifier id) {
+        boolean credited = false;
         for (ServerPlayer player : new ArrayList<>(level.players())) {
             if (player.distanceTo(foe) > FOE_RANGE) continue;
             QuestDef.Step step = step(player, id).orElse(null);
-            if (step != null && step.type() == QuestDef.Type.BOSS) advance(player, id);
+            if (step != null && step.type() == QuestDef.Type.BOSS) {
+                advance(player, id);
+                credited = true;
+            }
         }
+        return credited;
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!enabled() || !(event.getEntity() instanceof ServerPlayer player)
-                || event.getHand() != InteractionHand.MAIN_HAND) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND) return;
+        boolean shell = player.getMainHandItem().is(net.minecraft.world.item.Items.NAUTILUS_SHELL);
+        if (WreckEncounters.visit(player, event.getPos(), shell) && shell) {
+            event.setCanceled(true);
             return;
         }
+        if (!enabled()) return;
         var state = player.level().getBlockState(event.getPos());
         for (Identifier id : List.copyOf(log(player).active.keySet())) {
             QuestDef.Step step = step(player, id).orElse(null);

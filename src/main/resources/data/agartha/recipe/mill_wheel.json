@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks",
+    "S": "agartha:mill_shaft"
+  },
+  "pattern": [
+    "LPL",
+    "PSP",
+    "LPL"
+  ],
+  "result": {
+    "id": "agartha:mill_wheel"
+  }
+}

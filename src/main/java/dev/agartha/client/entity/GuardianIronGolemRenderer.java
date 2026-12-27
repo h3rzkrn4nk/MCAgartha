@@ -2,6 +2,9 @@ package dev.agartha.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.agartha.Agartha;
+import dev.agartha.boss.BossPose;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.IronGolemRenderer;
@@ -13,23 +16,23 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Guardian textures use a motionless golem mesh without vanilla animation or damage layers. */
+/** The dream Guardian shares its animated mesh with the emissive layer. */
 final class GuardianIronGolemRenderer extends IronGolemRenderer {
-    private static final Identifier VANILLA_TEXTURE = Identifier.withDefaultNamespace(
-            "textures/entity/iron_golem/iron_golem.png");
+    private final ThresholdRenderer threshold;
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM,
                 GuardianIronGolemRenderer::new);
     }
 
-    private static final class State extends IronGolemRenderState {
+    static final class State extends IronGolemRenderState {
         int guardianPhase;
+        BossPose poseId = BossPose.NONE;
     }
 
     GuardianIronGolemRenderer(EntityRendererProvider.Context context) {
         super(context);
-        addLayer(new EmissiveLayer(this));
+        threshold = new ThresholdRenderer(context);
     }
 
     @Override
@@ -39,6 +42,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
     public void extractRenderState(IronGolem entity, IronGolemRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         if(state instanceof State guardianState) {
+            guardianState.poseId = BossPose.of(entity);
             guardianState.guardianPhase=guardianPhase(entity);
             if(guardianState.guardianPhase>0) {
                 // The red flash stays: the server only lets a hit through while the core is exposed.
@@ -73,16 +77,10 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
     }
 
     @Override
-    protected void setupRotations(IronGolemRenderState state,PoseStack poses,float bodyRot,float scale) {
-        if(state instanceof State guardianState && guardianState.guardianPhase>0) {
-            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180-bodyRot));
-        } else super.setupRotations(state,poses,bodyRot,scale);
-    }
-
-    @Override
-    public Identifier getTextureLocation(IronGolemRenderState state) {
-        return state instanceof State guardianState && guardianState.guardianPhase>0
-                ? texture(guardianState.guardianPhase,false) : VANILLA_TEXTURE;
+    public void submit(IronGolemRenderState state, PoseStack stack, SubmitNodeCollector nodes, CameraRenderState camera) {
+        if (state instanceof State guardian && guardian.guardianPhase > 0)
+            threshold.submit(guardian, stack, nodes, camera);
+        else super.submit(state, stack, nodes, camera);
     }
 
     /** Only the dream's scripted golem (no AI, in a running Guardian dream) wears the Guardian textures. */
@@ -99,20 +97,28 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 +phase+(emissive ? "_emissive" : "")+".png");
     }
 
-    private static final class EmissiveLayer extends RenderLayer<IronGolemRenderState,
-            net.minecraft.client.model.animal.golem.IronGolemModel> {
-        EmissiveLayer(GuardianIronGolemRenderer renderer) { super(renderer); }
+    private static final class ThresholdRenderer extends MobRenderer<IronGolem, State, ThresholdModel> {
+        ThresholdRenderer(EntityRendererProvider.Context context) {
+            super(context, new ThresholdModel(), .7F);
+            addLayer(new EmissiveLayer(this));
+        }
+
+        @Override public State createRenderState() { return new State(); }
+
+        @Override public Identifier getTextureLocation(State state) {
+            return texture(state.guardianPhase, false);
+        }
+    }
+
+    private static final class EmissiveLayer extends RenderLayer<State, ThresholdModel> {
+        EmissiveLayer(ThresholdRenderer renderer) { super(renderer); }
 
         @Override
-        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
-                IronGolemRenderState state, float yRot, float xRot) {
-            // Part of the Guardian's look, not a cosmetic effect: drawn even with dream effects off.
-            if(!(state instanceof State guardianState) || guardianState.guardianPhase==0 || state.isInvisible) return;
-            // Drawn twice: the additive layer then glows clearly brighter than the lit body.
-            for(int pass=1;pass<=2;pass++)
-                collector.order(pass).submitModel(getParentModel(),state,poseStack,
-                        RenderTypes.eyes(texture(guardianState.guardianPhase,true)),0xF000F0,
-                        LivingEntityRenderer.getOverlayCoords(state,0F),-1,null,state.outlineColor,null);
+        public void submit(PoseStack stack, SubmitNodeCollector collector, int light, State state, float yaw, float pitch) {
+            if (state.isInvisible) return;
+            collector.order(1).submitModel(getParentModel(), state, stack,
+                    RenderTypes.eyes(texture(state.guardianPhase, true)), 0xF000F0,
+                    LivingEntityRenderer.getOverlayCoords(state, 0F), -1, null, state.outlineColor, null);
         }
     }
 }

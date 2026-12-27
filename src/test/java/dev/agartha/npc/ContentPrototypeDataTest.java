@@ -66,6 +66,31 @@ class ContentPrototypeDataTest {
         assertEquals(List.of(), problems);
     }
 
+    @Test void everySpeakerHasOnePersonalAnswerPerWorldEnding() throws IOException {
+        var lang = json(RESOURCES.resolve("assets/agartha/lang/en_us.json")).getAsJsonObject();
+        for (Path file : files(DATA.resolve("agartha/dialogue"), ".json")) {
+            var source = json(file).getAsJsonObject();
+            Dialogue tree = Dialogue.CODEC.parse(JsonOps.INSTANCE, source).getOrThrow(AssertionError::new);
+            Set<String> rites = new TreeSet<>();
+            Set<String> answers = new TreeSet<>();
+            for (var node : tree.nodes().values()) {
+                for (var choice : node.choices()) {
+                    for (var condition : choice.when()) {
+                        if (condition instanceof DialogueCondition.Ending ending && ending.rite().isPresent()) {
+                            String rite = ending.rite().get();
+                            assertTrue(rites.add(rite) && !ending.invert(), file + " " + rite);
+                            String target = choice.next().orElseThrow();
+                            String key = source.getAsJsonObject("nodes").getAsJsonObject(target)
+                                    .getAsJsonObject("text").get("translate").getAsString();
+                            assertTrue(lang.has(key) && answers.add(lang.get(key).getAsString()), file + " " + key);
+                        }
+                    }
+                }
+            }
+            assertEquals(Set.of("mend", "wake", "release"), rites, file.toString());
+        }
+    }
+
     @Test void ilsaGivesTheSkiffOnlyAfterTheChapter() throws IOException {
         Dialogue ilsa = Dialogue.CODEC.parse(JsonOps.INSTANCE, json(DATA.resolve("agartha/dialogue/elder_ilsa.json")))
                 .getOrThrow(AssertionError::new);
@@ -92,15 +117,17 @@ class ContentPrototypeDataTest {
                 "the reward needs a Path, the staff and three Wayshrines (design §11)");
     }
 
-    @Test void guardianRouteRequiresSkiffAndOffersRecovery() throws IOException {
+    @Test void ilsaOnlyHintsAtTheObservatoryRouteAndOffersRecovery() throws IOException {
         Dialogue ilsa = Dialogue.CODEC.parse(JsonOps.INSTANCE, json(DATA.resolve("agartha/dialogue/elder_ilsa.json")))
                 .getOrThrow(AssertionError::new);
         var choices = ilsa.nodes().get("hub").choices();
-        var unlocks = choices.stream().filter(c -> c.actions().stream()
-                .anyMatch(a -> a instanceof DialogueAction.DreamUnlock)).toList();
-        assertEquals(1, unlocks.size());
-        assertTrue(unlocks.get(0).when().stream().anyMatch(c -> c instanceof DialogueCondition.AdvancementDone a
-                && !a.invert() && a.id().toString().equals("agartha:keepers/spirit_skiff")));
+        // The Atlantis observatory opens the Astral road now (SealBlock, StarLensBlock); Ilsa only points there.
+        assertTrue(choices.stream().noneMatch(c -> c.actions().stream()
+                .anyMatch(a -> a instanceof DialogueAction.DreamUnlock)));
+        var hint = choices.stream().filter(c -> "astral_road".equals(c.next().orElse(null))).toList();
+        assertEquals(1, hint.size());
+        assertTrue(hint.get(0).when().stream().anyMatch(c -> c instanceof DialogueCondition.AdvancementDone a
+                && a.invert() && a.id().toString().equals("agartha:keepers/guardian_route")));
         assertTrue(choices.stream().anyMatch(c -> c.actions().stream()
                 .anyMatch(a -> a instanceof DialogueAction.DreamStatus) && c.when().stream()
                 .anyMatch(condition -> condition instanceof DialogueCondition.AdvancementDone a
@@ -130,7 +157,13 @@ class ContentPrototypeDataTest {
                 QuestEvents.WAYSHRINE_KINDLED, QuestEvents.SKIFF_RECEIVED, QuestEvents.DEER_LED,
                 "guardian_route", "guardian_trial", "guardian_victory", QuestEvents.SKIFF_DIVED,
                 QuestEvents.AGARTHA_TRAVEL, QuestEvents.SHRINE_WOKEN_AT_NIGHT, QuestEvents.NIGHTS_AWAKE,
-                QuestEvents.SOUNDING_BOTTOMLESS, QuestEvents.ROPE_DESCENT));
+                QuestEvents.SOUNDING_BOTTOMLESS, QuestEvents.ROPE_DESCENT, QuestEvents.THRONE_SAT,
+                "a_spectre_is_haunting_agartha", "hier_kommt_die_sonne", "history_never_ends",
+                "icarus_was_right", "negatur_argumentum", "nothing_ever_happens", "past_and_present",
+                "the_divine_right_of_kings", "the_gig_economy", "the_king_is_dead", "the_last_human",
+                "the_man_who_sold_the_world", "world_peace", "seventh_vigil", "crowned",
+                "ending_wake", "ending_release", dev.agartha.boss.SkyCastle.VICTORY_EVENT,
+                dev.agartha.vril.Spells.RIDING_THE_TIGER));
         Pattern event = Pattern.compile("\"event\"\\s*:\\s*\"([a-z_]+)\"");
         for (Path file : files(DATA.resolve("agartha/dialogue"), ".json")) {
             Matcher m = event.matcher(Files.readString(file));

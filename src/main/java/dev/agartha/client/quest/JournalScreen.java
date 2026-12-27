@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The journal ({@code J}) has Chapter, Discoveries, and Rituals tabs. The left page lists
+ * The journal ({@code J}) has Discoveries and Rituals tabs (the Keepers chapter is off in this build). The left page lists
  * entries and the right page shows the selected entry. Quests and discoveries arrive in a
  * {@link JournalPayload}; ritual ingredients come from the synced ritual registry.
  */
@@ -40,22 +40,37 @@ public final class JournalScreen extends Screen {
     private static final int LIST_TOP = PAGE_TOP + 14, ROW_HEIGHT = 20, ROWS = 6;
     private static final int ARROW_WIDTH = 23, ARROW_HEIGHT = 13, ARROW_Y = PAGE_BOTTOM - 12;
     private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_GAP = 2, TAB_OVERLAP = 3, TAB_LEFT = 14;
+    /** Below the book: the hint toggle and up to {@link #HINT_LINES} lines of hint. */
+    private static final int HINT_LINES = 2, LINE_GAP = 12, FOOTER = 6 + LINE_GAP + HINT_LINES * 10;
+    private static final int HINT_LABEL = 0xFFD8C8A0, HINT_TEXT = 0xFFF3E2B0;
     private static final int INK = 0xFF3B2A18, MUTED = 0xFF7A6A4F, GOAL = 0xFF9A6A12, LINE = 9;
-    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2, TAB_QUESTS = 3;
-    private static final String[] TAB_NAMES = {"chapter", "discoveries", "rituals", "quests"};
-    /** How many tabs show: the Quests tab, the last one, is hidden while quests are off. */
-    private static int tabs() {
-        return dev.agartha.quest.Quests.enabled() ? TAB_NAMES.length : TAB_QUESTS;
+    private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2, TAB_QUESTS = 3, TAB_BIOMES = 4, TAB_CREATURES = 5;
+    private static final String[] TAB_NAMES = {"chapter", "discoveries", "rituals", "quests", "biomes", "creatures"};
+    /**
+     * The tabs that show, left to right. The Keepers chapter is left out of this build (its steps are the
+     * progress hint's now), and the Quests tab shows only while quests are on.
+     */
+    private static int[] shownTabs() {
+        return dev.agartha.quest.Quests.enabled() ? new int[] {TAB_DISCOVERIES, TAB_RITUALS, TAB_BIOMES, TAB_CREATURES, TAB_QUESTS}
+                : new int[] {TAB_DISCOVERIES, TAB_RITUALS, TAB_BIOMES, TAB_CREATURES};
+    }
+
+    private static int tabPosition(int tab) {
+        int[] shown = shownTabs();
+        for (int i = 0; i < shown.length; i++) if (shown[i] == tab) return i;
+        return 0;
     }
 
     private static final ItemStack[] TAB_ICONS = {icon("wayshrine"), icon("polar_compass"), icon("offering_bowl"),
-            icon("glyph_scroll")};
+            icon("glyph_scroll"), icon("spiritwood_sapling"), icon("spirit_deer_spawn_egg")};
 
     private List<JournalPayload.Entry> entries;
+    /** The next-step hint the server sent, shown below the book while hints are on. */
+    private Component hint = Component.empty();
     private List<RitualGuide.Recipe> rituals = List.of();
     private List<RitualRow> ritualRows = List.of();
     private int selectedRitual;
-    private int tab = TAB_CHAPTER;
+    private int tab = TAB_DISCOVERIES;
     /** The list page shown on the left, and the entry open on the right (an index into the tab's list). */
     private int page, selected = -1;
     /** Reading scroll in lines for journal entries and in pixels for recipes. */
@@ -84,13 +99,25 @@ public final class JournalScreen extends Screen {
     public static void onPayload(JournalPayload payload) {
         if (Minecraft.getInstance().screen instanceof JournalScreen screen) {
             screen.entries = payload.entries();
+            screen.hint = payload.hint();
+            screen.known = payload.rituals();
+            screen.rebuildRituals();
+            if (screen.tab == TAB_RITUALS) screen.selectDefault();
             if (screen.tab != TAB_RITUALS) screen.selectDefault();
         }
     }
 
+    /** Rites the server says this player has learned; the rest show as unknown. */
+    private List<Identifier> known = List.of();
+
+    private void rebuildRituals() {
+        rituals = minecraft == null || minecraft.level == null ? List.of()
+                : RitualGuide.recipes(minecraft.level.registryAccess(), known);
+    }
+
     @Override
     protected void init() {
-        rituals = minecraft.level == null ? List.of() : RitualGuide.recipes(minecraft.level.registryAccess());
+        rebuildRituals();
         if (tab == TAB_RITUALS) selectDefault();
     }
 
@@ -113,6 +140,8 @@ public final class JournalScreen extends Screen {
             int in = switch (entry.state()) {
                 case JournalPayload.Entry.FOUND -> TAB_DISCOVERIES;
                 case JournalPayload.Entry.QUEST_ACTIVE, JournalPayload.Entry.QUEST_DONE -> TAB_QUESTS;
+                case JournalPayload.Entry.BIOME -> TAB_BIOMES;
+                case JournalPayload.Entry.CREATURE -> TAB_CREATURES;
                 default -> TAB_CHAPTER;
             };
             if (in == tab) list.add(entry);
@@ -181,7 +210,11 @@ public final class JournalScreen extends Screen {
             return true;
         }
         switch (event.key()) {
-            case GLFW.GLFW_KEY_TAB -> selectTab((tab + (event.hasShiftDown() ? tabs() - 1 : 1)) % tabs());
+            case GLFW.GLFW_KEY_H -> toggleHints();
+            case GLFW.GLFW_KEY_TAB -> {
+                int[] shown = shownTabs();
+                selectTab(shown[(tabPosition(tab) + (event.hasShiftDown() ? shown.length - 1 : 1)) % shown.length]);
+            }
             case GLFW.GLFW_KEY_UP -> select(selected - 1);
             case GLFW.GLFW_KEY_DOWN -> select(selected + 1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> turnPage(-1);
@@ -196,6 +229,10 @@ public final class JournalScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
+            if (overHintToggle(event.x(), event.y())) {
+                toggleHints();
+                return true;
+            }
             int hitTab = tabAt(event.x(), event.y());
             if (hitTab >= 0) {
                 selectTab(hitTab);
@@ -238,7 +275,7 @@ public final class JournalScreen extends Screen {
 
     private int bookY() {
         // Room above the book for the tabs.
-        return Math.max(TAB_HEIGHT - TAB_OVERLAP + 2, (height - BOOK_HEIGHT) / 2);
+        return Math.max(TAB_HEIGHT - TAB_OVERLAP + 2, (height - BOOK_HEIGHT - FOOTER) / 2);
     }
 
     private int tabX(int t) {
@@ -250,9 +287,10 @@ public final class JournalScreen extends Screen {
     }
 
     private int tabAt(double x, double y) {
-        for (int t = 0; t < tabs(); t++) {
-            int tx = tabX(t), ty = tabY();
-            if (x >= tx && x < tx + TAB_WIDTH && y >= ty && y < ty + TAB_HEIGHT - TAB_OVERLAP) return t;
+        int[] shown = shownTabs();
+        for (int i = 0; i < shown.length; i++) {
+            int tx = tabX(i), ty = tabY();
+            if (x >= tx && x < tx + TAB_WIDTH && y >= ty && y < ty + TAB_HEIGHT - TAB_OVERLAP) return shown[i];
         }
         return -1;
     }
@@ -275,6 +313,41 @@ public final class JournalScreen extends Screen {
         return page < pages() - 1 && x >= ax && x < ax + ARROW_WIDTH && y >= ay && y < ay + ARROW_HEIGHT;
     }
 
+    private Component hintToggleLabel() {
+        return Component.translatable(dev.agartha.config.AgarthaConfig.journalHints()
+                ? "screen.agartha.journal.hint.on" : "screen.agartha.journal.hint.off");
+    }
+
+    private int hintToggleY() {
+        return bookY() + BOOK_HEIGHT + 4;
+    }
+
+    private boolean overHintToggle(double x, double y) {
+        int tx = bookX() + PAGE_LEFT_X, ty = hintToggleY();
+        return x >= tx && x < tx + font.width(hintToggleLabel()) && y >= ty - 1 && y < ty + LINE + 1;
+    }
+
+    private void toggleHints() {
+        dev.agartha.config.AgarthaConfig.setJournalHints(!dev.agartha.config.AgarthaConfig.journalHints());
+        click();
+    }
+
+    /** The toggle below the book and, while it is on, the next-step hint under it. */
+    private void drawHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = bookX() + PAGE_LEFT_X, y = hintToggleY();
+        Component label = hintToggleLabel();
+        if (overHintToggle(mouseX, mouseY)) label = label.copy().withStyle(ChatFormatting.UNDERLINE);
+        graphics.text(font, label, x, y, HINT_LABEL, true);
+        if (!dev.agartha.config.AgarthaConfig.journalHints() || hint.getString().isEmpty()) return;
+        List<FormattedCharSequence> lines = font.split(hint.copy().withStyle(ChatFormatting.ITALIC),
+                BOOK_WIDTH - 2 * PAGE_LEFT_X);
+        y += LINE_GAP;
+        for (int i = 0; i < lines.size() && i < HINT_LINES; i++) {
+            graphics.text(font, lines.get(i), x, y, HINT_TEXT, true);
+            y += 10;
+        }
+    }
+
     // ---- Drawing ----
 
     @Override
@@ -291,6 +364,7 @@ public final class JournalScreen extends Screen {
         } else {
             drawEntries(graphics, left, y, mouseX, mouseY);
         }
+        drawHint(graphics, mouseX, mouseY);
         int hoveredTab = tabAt(mouseX, mouseY);
         if (hoveredTab >= 0) {
             graphics.setTooltipForNextFrame(font, List.of(Component.translatable(
@@ -331,7 +405,7 @@ public final class JournalScreen extends Screen {
         for (int row = 0; row < ROWS; row++) {
             int index = page * ROWS + row;
             if (index >= rituals.size()) break;
-            drawRow(graphics, rituals.get(index).title(), Optional.empty(), INK, left, y + LIST_TOP + row * ROW_HEIGHT,
+            drawRow(graphics, rituals.get(index).title(), Optional.empty(), rituals.get(index).known() ? INK : MUTED, left, y + LIST_TOP + row * ROW_HEIGHT,
                     index == selected, index == hovered);
         }
         drawArrows(graphics, mouseX, mouseY);
@@ -346,10 +420,12 @@ public final class JournalScreen extends Screen {
     }
 
     private void drawTabs(GuiGraphicsExtractor graphics, boolean selectedPass) {
-        for (int t = 0; t < tabs(); t++) {
+        int[] shown = shownTabs();
+        for (int i = 0; i < shown.length; i++) {
+            int t = shown[i];
             boolean isSelected = t == tab;
             if (isSelected != selectedPass) continue;
-            int tx = tabX(t), ty = tabY() + (isSelected ? 0 : 2);
+            int tx = tabX(i), ty = tabY() + (isSelected ? 0 : 2);
             graphics.blit(RenderPipelines.GUI_TEXTURED, isSelected ? TAB_SELECTED : TAB, tx, ty, 0, 0,
                     TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
             graphics.item(TAB_ICONS[t], tx + (TAB_WIDTH - 16) / 2, ty + 4);

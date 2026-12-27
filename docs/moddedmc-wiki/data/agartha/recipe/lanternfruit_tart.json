@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:lanternfruit",
+    "agartha:deepwheat",
+    "minecraft:sugar",
+    "minecraft:egg"
+  ],
+  "result": {
+    "id": "agartha:lanternfruit_tart",
+    "count": 1
+  }
+}

@@ -143,6 +143,12 @@ public class ExpeditionRopeBlock extends Block {
         return !state.getValue(TRAVERSE);
     }
 
+    /** Only an anchor can take a fixed length's place without breaking the line. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context) {
+        return context.getItemInHand().getItem() instanceof IronPitonItem;
+    }
+
     /** The side a length hanging below {@code above} takes: its piton's, or the rope's above it. */
     static Side sideBelow(BlockState above) {
         if (above.getBlock() instanceof IronPitonBlock) return above.getValue(IronPitonBlock.CEILING) ? Side.NONE : Side.of(above.getValue(IronPitonBlock.FACING));
@@ -181,7 +187,7 @@ public class ExpeditionRopeBlock extends Block {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        // A piton is screwed in from the item (beside the rope, or under its end), not a tug.
+        // Let the piton item handle timed insertion without reeling in the pitch.
         if (stack.getItem() instanceof IronPitonItem) return InteractionResult.PASS;
         if (!stack.is(asItem())) return InteractionResult.TRY_WITH_EMPTY_HAND;
         return state.getValue(TRAVERSE)

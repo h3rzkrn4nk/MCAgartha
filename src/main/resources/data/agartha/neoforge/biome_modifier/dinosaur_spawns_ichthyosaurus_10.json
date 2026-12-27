@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:ocean_shelf",
+    "agartha:coral_reef",
+    "agartha:warm_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:ichthyosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 10
+    }
+  ]
+}

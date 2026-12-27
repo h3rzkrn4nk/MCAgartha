@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "agartha:aether_silk",
+    "count": 1
+  }
+}

@@ -38,13 +38,13 @@ import net.minecraft.world.phys.Vec3;
  * toward it with a current; on dry ground the current fails it. Spawns in dark water in the ocean
  * biomes of {@code #agartha:drowned_hollowed_biomes} and from Atlantis's spawners.
  */
-public final class HollowedDrowned extends Hollowed {
+public class HollowedDrowned extends Hollowed {
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("move.swim");
     private static final float TRIDENT_CHANCE = 0.15F;
     private static final int LASH_COOLDOWN = 100;
     private static final double LASH_MIN = 3.0, LASH_RANGE = 8.0, LASH_PULL = 0.8;
     /** One natural spawn attempt in this many succeeds: the ocean has no other monster to outweigh it. */
-    private static final int WATER_SPAWN_CHANCE = 80;
+    private static final int WATER_SPAWN_CHANCE = 1200;
 
     private int lash = LASH_COOLDOWN;
 
@@ -149,14 +149,18 @@ public final class HollowedDrowned extends Hollowed {
             level.sendParticles(ParticleTypes.WITCH, at.x, at.y + 1.0, at.z, 3, 0.1, 0.1, 0.1, 0.0);
         }
         playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 0.6F);
-        triggerAnim("attack", "cast");
+        triggerAnim("current", "lash");
+    }
+
+    @Override
+    protected RawAnimation locomotion(boolean moving) {
+        return moving && isInWater() ? SWIM : super.locomotion(moving);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
-        // Over the walk, so a swimmer kicks instead of striding.
-        controllers.add(new AnimationController<HollowedDrowned>("swim", 4,
-                test -> isInWater() && test.isMoving() ? test.setAndContinue(SWIM) : PlayState.STOP));
+        controllers.add(new AnimationController<HollowedDrowned>("current", 1, test -> PlayState.STOP)
+                .triggerableAnim("lash", RawAnimation.begin().thenPlay("attack.lash")));
     }
 }

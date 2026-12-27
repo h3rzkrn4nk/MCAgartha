@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:dreaming_deep",
+    "agartha:frostspire_ranges"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:bat",
+      "minCount": 3,
+      "maxCount": 6,
+      "weight": 4
+    }
+  ]
+}

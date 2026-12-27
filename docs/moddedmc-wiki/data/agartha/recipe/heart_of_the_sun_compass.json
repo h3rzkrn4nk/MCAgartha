@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": "agartha:bright_feather",
+    "T": "minecraft:netherite_scrap",
+    "V": "agartha:vael_ingot",
+    "P": "agartha:polar_compass",
+    "C": "agartha:colossus_core",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "FTF",
+    "VPV",
+    "DCD"
+  ],
+  "result": {
+    "id": "agartha:heart_of_the_sun_compass",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:cloudbreak_highlands"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:goat",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 5
+    }
+  ]
+}

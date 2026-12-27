@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:glow_sac",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "agartha:glow_jelly",
+    "count": 2
+  }
+}

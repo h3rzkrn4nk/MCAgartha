@@ -785,6 +785,10 @@
     "agartha:vael_laced_stripped_spruce_wood",
     "agartha:offering_bowl",
     "agartha:wagon_wheel",
-    "agartha:broken_wagon_wheel"
+    "agartha:broken_wagon_wheel",
+    "agartha:whale_helm",
+    "agartha:mill_wheel",
+    "agartha:mill_shaft",
+    "agartha:mill_grindstone"
   ]
 }

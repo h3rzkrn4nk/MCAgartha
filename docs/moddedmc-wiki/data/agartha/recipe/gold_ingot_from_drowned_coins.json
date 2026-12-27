@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin",
+    "agartha:drowned_coin"
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  }
+}

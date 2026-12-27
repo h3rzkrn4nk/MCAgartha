@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:ember_basin"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:tyrannosaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 3
+    }
+  ]
+}

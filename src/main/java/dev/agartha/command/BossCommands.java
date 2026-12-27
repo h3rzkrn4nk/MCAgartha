@@ -63,10 +63,86 @@ final class BossCommands {
         var debug = Commands.literal("debug")
                 .then(targets(Commands.literal("clear"), DreamEncounterManager::clearDebug, "debug clear"))
                 .then(effects);
-        return Commands.literal("boss").then(lesson).then(guardian.then(start).then(phase).then(trialsNode).then(chance).then(conditions)
+        return Commands.literal("boss").then(lesson).then(avatar()).then(sunwarden()).then(hollowKing()).then(gale()).then(guardian.then(start).then(phase).then(trialsNode).then(chance).then(conditions)
                 .then(targets(Commands.literal("status"), p -> {}, null))
                 .then(targets(Commands.literal("stop"), DreamEncounterManager::stopDebug, "stop"))
                 .then(debug));
+    }
+
+    @FunctionalInterface
+    private interface Report { String run(ServerPlayer player); }
+
+    /** /agartha boss avatar: the Black Sun's Avatar, fought where the player stands in a Heart of the Sun. */
+    private static LiteralArgumentBuilder<CommandSourceStack> avatar() {
+        var start = report(Commands.literal("start"), dev.agartha.boss.HeartOfTheSun::debugStart);
+        var phase = Commands.literal("phase");
+        for (String name : dev.agartha.boss.AvatarFight.PHASES)
+            phase.then(report(Commands.literal(name), p -> dev.agartha.boss.HeartOfTheSun.debugPhase(p, name)));
+        var stage = Commands.literal("stage");
+        for (int n = 0; n <= 3; n++) {
+            int chosen = n;
+            stage.then(report(Commands.literal(Integer.toString(n)), p -> {
+                dev.agartha.quest.SunStages.set(p.level().getServer(), chosen);
+                return "Sun stage set to " + dev.agartha.quest.SunStages.NAMES[chosen] + ".";
+            }));
+        }
+        var ending = Commands.literal("ending").then(report(Commands.literal("reset"), p -> {
+            dev.agartha.quest.Endings.reset(p.level().getServer());
+            return "The world's ending is forgotten.";
+        }));
+        return Commands.literal("avatar").then(start).then(phase).then(stage).then(ending)
+                .then(report(Commands.literal("stop"), dev.agartha.boss.HeartOfTheSun::debugStop))
+                .then(report(Commands.literal("reset"), dev.agartha.boss.HeartOfTheSun::debugReset))
+                .then(report(Commands.literal("status"), dev.agartha.boss.HeartOfTheSun::status));
+    }
+
+    /** /agartha boss sunwarden: the Sunwarden, in the dome of the Sun Temple the player stands in. */
+    private static LiteralArgumentBuilder<CommandSourceStack> sunwarden() {
+        var phase = Commands.literal("phase");
+        for (String name : dev.agartha.boss.SunwardenFight.PHASES)
+            phase.then(report(Commands.literal(name), p -> dev.agartha.world.puzzle.SunTempleTrial.debugPhase(p, name)));
+        return Commands.literal("sunwarden")
+                .then(report(Commands.literal("start"), dev.agartha.world.puzzle.SunTempleTrial::debugStart))
+                .then(phase)
+                .then(report(Commands.literal("stop"), dev.agartha.world.puzzle.SunTempleTrial::debugStop))
+                .then(report(Commands.literal("status"), dev.agartha.world.puzzle.SunTempleTrial::status));
+    }
+
+    /** /agartha boss hollow_king: the Hollow King, in the throne hall of the Hollowed Warren the player stands in. */
+    private static LiteralArgumentBuilder<CommandSourceStack> hollowKing() {
+        var phase = Commands.literal("phase");
+        for (String name : dev.agartha.boss.HollowKingFight.PHASES)
+            phase.then(report(Commands.literal(name), p -> dev.agartha.boss.HollowThrone.debugPhase(p, name)));
+        return Commands.literal("hollow_king")
+                .then(report(Commands.literal("start"), dev.agartha.boss.HollowThrone::debugStart))
+                .then(phase)
+                .then(report(Commands.literal("stop"), dev.agartha.boss.HollowThrone::debugStop))
+                .then(report(Commands.literal("reset"), dev.agartha.boss.HollowThrone::debugReset))
+                .then(report(Commands.literal("status"), dev.agartha.boss.HollowThrone::status));
+    }
+
+    /** /agartha boss gale: the Unsung Gale, called from the Castle in the Sky the player stands in. */
+    private static LiteralArgumentBuilder<CommandSourceStack> gale() {
+        var phase = Commands.literal("phase");
+        for (String name : dev.agartha.boss.GaleFight.PHASES)
+            phase.then(report(Commands.literal(name), p -> dev.agartha.boss.SkyCastle.debugPhase(p, name)));
+        return Commands.literal("gale")
+                .then(report(Commands.literal("start"), dev.agartha.boss.SkyCastle::debugStart))
+                .then(phase)
+                .then(report(Commands.literal("stop"), dev.agartha.boss.SkyCastle::debugStop))
+                .then(report(Commands.literal("reset"), dev.agartha.boss.SkyCastle::debugReset))
+                .then(report(Commands.literal("status"), dev.agartha.boss.SkyCastle::status));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> report(
+            LiteralArgumentBuilder<CommandSourceStack> node, Report report) {
+        return node.executes(c -> {
+            ServerPlayer player = c.getSource().getPlayerOrException();
+            String text = report.run(player);
+            Agartha.LOGGER.info("{} used boss debug {} for {}", c.getSource().getTextName(), c.getInput(), player.getGameProfile().name());
+            c.getSource().sendSuccess(() -> Component.literal(text), false);
+            return 1;
+        });
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> targets(

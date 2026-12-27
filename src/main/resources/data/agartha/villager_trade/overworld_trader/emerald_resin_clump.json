@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "minecraft:resin_clump",
+    "count": 4
+  },
+  "max_uses": 8.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2.0
+  }
+}

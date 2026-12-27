@@ -165,10 +165,11 @@ final class NpcValidation {
                 if (npc.isDeadOrDying() == p.essential() || (afterBlow < npc.getMaxHealth()) == p.essential()) {
                     problems.add(id.getPath() + ": essential=" + p.essential() + " but health " + afterBlow);
                 }
-                boolean penalised = !p.essential() && p.faction().isPresent();
+                // With reputation off (this build's default) harm changes no standing at all.
+                boolean penalised = Standing.enabled() && !p.essential() && p.faction().isPresent();
                 for (Faction f : Faction.values()) {
                     if (p.faction().orElse(null) == f) continue;
-                    int expected = p.mournedBy().contains(f) ? -25 : 0;
+                    int expected = Standing.enabled() && p.mournedBy().contains(f) ? -25 : 0;
                     int actual = Spells.data(player).standing(f);
                     if (actual != expected) problems.add(id.getPath() + ": " + f.getSerializedName() + " " + actual);
                 }
@@ -231,7 +232,8 @@ final class NpcValidation {
                     npc.openTrade(player);
                     boolean trading = npc.getTradingPlayer() == player;
                     offers.addProperty(Integer.toString(standing), trading ? npc.getOffers().size() : 0);
-                    boolean expected = p.trades().isPresent() && (p.faction().isEmpty() || standing > -25);
+                    boolean expected = p.trades().isPresent()
+                            && (!Standing.enabled() || p.faction().isEmpty() || standing > -25);
                     if (trading != expected) problems.add(id.getPath() + " at " + standing + ": trading=" + trading);
                     if (trading) {
                         var offer = npc.getOffers().getFirst();

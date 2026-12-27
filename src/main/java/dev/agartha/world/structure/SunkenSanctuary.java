@@ -46,6 +46,11 @@ public final class SunkenSanctuary {
         return level.structureManager().getStructureWithPieceAt(pos, holder.value());
     }
 
+    /** Whether a bowl in a Sunken Sanctuary holds one of the sea's gifts (the bowl glows for it). */
+    public static boolean holdsGift(ServerLevel level, BlockPos bowlPos, List<net.minecraft.world.item.ItemStack> stacks) {
+        return stacks.stream().anyMatch(stack -> stack.is(SEA_GIFTS)) && startAt(level, bowlPos).isValid();
+    }
+
     /** Called after an item is laid in an Offering Bowl. Opens the seals if this completes the offering. */
     public static void onOffering(ServerLevel level, BlockPos bowlPos) {
         StructureStart start = startAt(level, bowlPos);

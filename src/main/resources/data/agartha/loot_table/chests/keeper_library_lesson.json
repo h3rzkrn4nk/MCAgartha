@@ -132,6 +132,41 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:rite_scroll",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "ritual": "agartha:sigil_making"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "agartha:rite_scroll",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "ritual": "agartha:cleansing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 4
+        }
+      ]
     }
   ],
   "random_sequence": "agartha:chests/keeper_library_lesson"

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:hollowbone"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:hollowbone"
+      }
+    ]
+  }
+}

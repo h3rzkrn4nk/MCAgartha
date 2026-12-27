@@ -9,12 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 /** The air bubble a diving Spirit Skiff carries: a faint shell around the hull and its riders
- *  while it is under water (Deep skiff), and around an empty one left hovering there. Only a look; the riders' air is kept by the Skiff
+ *  while it is under water, and around an empty one left hovering there. Only a look; the riders' air is kept by the Skiff
  *  itself. The shell is drawn without culling, so the rower sees it from inside too. */
 public final class SkiffBubbleRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "textures/misc/skiff_bubble.png");
@@ -22,8 +23,10 @@ public final class SkiffBubbleRenderer {
     /** Half the width of the soft glow inside the bubble (it fades out well before its edge). */
     private static final float GLOW_SIZE = 1.9F * 1.15F;
     private static final double DRAW_DISTANCE = 48;
-    /** Wide enough to hold the hull and a seated rider's head. */
+    /** Half the shell's width and height: enough for the fins and a seated rider's head. */
     private static final float RADIUS = 1.9F;
+    /** Half its length, and how far its middle lies ahead of the Skiff's: the lantern hangs out before the prow. */
+    private static final float LENGTH = 2.35F, AHEAD = 0.2F;
     /** The shell's centre above the Skiff's base, about a seated rider's chest. */
     private static final double LIFT = 0.9;
     private static final int RED = 200, GREEN = 235, BLUE = 255, ALPHA = 255;
@@ -48,7 +51,9 @@ public final class SkiffBubbleRenderer {
             float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
             for (SpiritSkiff skiff : skiffs) {
                 Vec3 at = skiff.getPosition(partial);
-                shell(pose, consumer, (float) (at.x - camera.x), (float) (at.y + LIFT - camera.y), (float) (at.z - camera.z), cos, sin);
+                float yaw = skiff.getYRot(partial) * Mth.DEG_TO_RAD, ahead = Mth.cos(yaw), aside = -Mth.sin(yaw);
+                shell(pose, consumer, (float) (at.x - camera.x) + aside * AHEAD, (float) (at.y + LIFT - camera.y),
+                        (float) (at.z - camera.z) + ahead * AHEAD, cos, sin, ahead, aside);
             }
         });
         // A soft, slowly breathing glow filling each bubble, turned to face the camera. Seen from
@@ -57,8 +62,10 @@ public final class SkiffBubbleRenderer {
         event.getSubmitNodeCollector().submitCustomGeometry(poses, RenderTypes.eyes(GLOW), (pose, consumer) -> {
             for (SpiritSkiff skiff : skiffs) {
                 Vec3 at = skiff.getPosition(partial);
-                float x = (float) (at.x - camera.x), y = (float) (at.y + LIFT - camera.y), z = (float) (at.z - camera.z);
-                boolean inside = x * x + y * y + z * z < RADIUS * RADIUS;
+                float yaw = skiff.getYRot(partial) * Mth.DEG_TO_RAD, ahead = Mth.cos(yaw), aside = -Mth.sin(yaw);
+                float x = (float) (at.x - camera.x) + aside * AHEAD, y = (float) (at.y + LIFT - camera.y), z = (float) (at.z - camera.z) + ahead * AHEAD;
+                float along = (x * aside + z * ahead) / LENGTH, across = (x * ahead - z * aside) / RADIUS;
+                boolean inside = along * along + across * across + y * y / (RADIUS * RADIUS) < 1F;
                 glow(pose, consumer, x, y, z, Math.round((inside ? 70 : 150) * breath));
             }
         });
@@ -97,20 +104,24 @@ public final class SkiffBubbleRenderer {
         }
     }
 
-    private static void shell(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float cos, float sin) {
+    private static void shell(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float cos, float sin,
+            float ahead, float aside) {
         for (int lat = 0; lat < DreamBubbleRenderer.LATITUDES; lat++) for (int lon = 0; lon < DreamBubbleRenderer.LONGITUDES; lon++) {
             int a = lat * ROW + lon, b = a + ROW;
-            vertex(pose, consumer, x, y, z, cos, sin, UNIT[a]);
-            vertex(pose, consumer, x, y, z, cos, sin, UNIT[b]);
-            vertex(pose, consumer, x, y, z, cos, sin, UNIT[b + 1]);
-            vertex(pose, consumer, x, y, z, cos, sin, UNIT[a + 1]);
+            vertex(pose, consumer, x, y, z, cos, sin, ahead, aside, UNIT[a]);
+            vertex(pose, consumer, x, y, z, cos, sin, ahead, aside, UNIT[b]);
+            vertex(pose, consumer, x, y, z, cos, sin, ahead, aside, UNIT[b + 1]);
+            vertex(pose, consumer, x, y, z, cos, sin, ahead, aside, UNIT[a + 1]);
         }
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float cos, float sin,
-            float[] unit) {
-        float nx = unit[0] * cos - unit[2] * sin, nz = unit[0] * sin + unit[2] * cos;
-        consumer.addVertex(pose, x + nx * RADIUS, y + unit[1] * RADIUS, z + nz * RADIUS)
+            float ahead, float aside, float[] unit) {
+        // Turned with the streaks first, then drawn out along the hull.
+        float across = unit[0] * cos - unit[2] * sin, along = unit[0] * sin + unit[2] * cos;
+        float nx = across * ahead + along * aside, nz = along * ahead - across * aside;
+        float dx = across * RADIUS * ahead + along * LENGTH * aside, dz = along * LENGTH * ahead - across * RADIUS * aside;
+        consumer.addVertex(pose, x + dx, y + unit[1] * RADIUS, z + dz)
                 .setColor(RED, GREEN, BLUE, ALPHA)
                 .setUv(unit[3], unit[4])
                 .setOverlay(OverlayTexture.NO_OVERLAY)

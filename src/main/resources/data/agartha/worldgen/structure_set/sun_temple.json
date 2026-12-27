@@ -11,8 +11,8 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 32,
-    "separation": 12,
+    "spacing": 86,
+    "separation": 34,
     "salt": 2034661187,
     "exclusion_zone": {
       "other_set": "agartha:jungle_temple",

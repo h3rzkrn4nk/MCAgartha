@@ -4,7 +4,7 @@
   "steps": [
     {
       "type": "boss",
-      "target": "agartha:hollowed",
+      "target": "agartha:drowned_warden",
       "foe": "quest.agartha.foe.drowned_warden",
       "health": 120,
       "at": "#agartha:wrecks",

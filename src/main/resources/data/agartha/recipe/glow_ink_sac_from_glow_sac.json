@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:glow_sac",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "minecraft:glow_ink_sac",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:dreaming_ocean",
+    "agartha:warm_ocean",
+    "agartha:icy_seas"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:mosasaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    }
+  ]
+}

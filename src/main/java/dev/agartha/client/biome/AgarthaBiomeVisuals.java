@@ -27,6 +27,7 @@ public record AgarthaBiomeVisuals(
             Map.entry("dreaming_ocean", new AgarthaBiomeVisuals("dreaming_ocean", 0x384766, 0x8B91B8, 0x174F59, 0x24364F, 0x9DABC0, 0xB9C9CF, 0.32f, 0.78f)),
             Map.entry("alpine_meadows", new AgarthaBiomeVisuals("alpine_meadows", 0x90B7CF, 0xCAD8D2, 0x62A8BF, 0x5F9EB8, 0x80A67C, 0x94B784, 0.60f, 0.92f)),
             Map.entry("jagged_peaks", new AgarthaBiomeVisuals("jagged_peaks", 0xA9C5E0, 0xD9E3EB, 0x62A8BF, 0x5F9EB8, 0x93B9B6, 0xBFD5CC, 0.55f, 0.90f)),
+            Map.entry("razor_cliffs", new AgarthaBiomeVisuals("razor_cliffs", 0x7C8FA6, 0xB9C4CE, 0x5E8494, 0x3F5C6B, 0x6F8478, 0x86937C, 0.46f, 0.84f)),
             Map.entry("inland_jagged_peaks", new AgarthaBiomeVisuals("inland_jagged_peaks", 0xA9C5E0, 0xD9E3EB, 0x62A8BF, 0x5F9EB8, 0x93B9B6, 0xBFD5CC, 0.55f, 0.90f)),
             Map.entry("crystal_highlands", new AgarthaBiomeVisuals("crystal_highlands", 0x9F9BCA, 0xC8C0DE, 0x91A5D1, 0x626B99, 0x91A2A3, 0xA6B7B0, 0.48f, 0.85f)),
             Map.entry("auroral_den", new AgarthaBiomeVisuals("auroral_den", 0x5A7294, 0xBDD9E7, 0x4593AD, 0x5289A8, 0x8BBFAE, 0xBFD5CC, 0.34f, 0.68f)),

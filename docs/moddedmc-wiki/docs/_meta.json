@@ -1,0 +1,22 @@
+{
+  "start_here": {
+    "name": "Start here",
+    "icon": "Rocket"
+  },
+  "the_world": {
+    "name": "The world",
+    "icon": "Globe"
+  },
+  "magic": {
+    "name": "Magic",
+    "icon": "Sparkles"
+  },
+  "the_road_to_the_black_sun": {
+    "name": "The road to the Black Sun",
+    "icon": "Sun"
+  },
+  "gear_and_travel": {
+    "name": "Gear and travel",
+    "icon": "Backpack"
+  }
+}

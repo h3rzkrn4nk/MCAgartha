@@ -57,6 +57,7 @@ public final class AgarthaNetwork {
                 DreamChoicePayload::handle
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC);
+        event.registrar("1").optional().playToClient(WeatherOrderPayload.TYPE, WeatherOrderPayload.STREAM_CODEC);
         event.registrar("1").playToClient(CastleShadePayload.TYPE, CastleShadePayload.STREAM_CODEC);
         event.registrar("2").playToClient(ClimbingStaminaPayload.TYPE, ClimbingStaminaPayload.STREAM_CODEC)
                 .playToClient(ClimbingEnabledPayload.TYPE, ClimbingEnabledPayload.STREAM_CODEC)
@@ -64,5 +65,10 @@ public final class AgarthaNetwork {
                 .playToClient(RopeClipPayload.TYPE, RopeClipPayload.STREAM_CODEC)
                 .playToClient(IceAxeStatePayload.TYPE, IceAxeStatePayload.STREAM_CODEC);
         event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC);
+        event.registrar("1").playToClient(DangerZonePayload.TYPE, DangerZonePayload.STREAM_CODEC);
+        event.registrar("2").playToClient(WhaleDeckPayload.TYPE, WhaleDeckPayload.STREAM_CODEC)
+                .playToClient(WhaleDeckEventPayload.TYPE, WhaleDeckEventPayload.STREAM_CODEC)
+                .playBidirectional(WhaleDeckWalkPayload.TYPE, WhaleDeckWalkPayload.STREAM_CODEC, WhaleDeckWalkPayload::handle)
+                .playToServer(WhaleDeckActionPayload.TYPE, WhaleDeckActionPayload.STREAM_CODEC, WhaleDeckActionPayload::handle);
     }
 }

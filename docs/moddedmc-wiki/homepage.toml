@@ -1,0 +1,19 @@
+# Written by dev/generators/generate_moddedmc_wiki.py
+summary = "A hollow world beneath the polar ice, lit by a black sun that is slowly going out."
+layout = ["description", "gallery", "navigation", "links"]
+featured = ["$start_here/getting_started", "$start_here/reaching_agartha", "$magic/magic", "$the_road_to_the_black_sun/the_black_sun"]
+
+[links]
+source = "https://github.com/h3rzkrn4nk/MCAgartha"
+issues = "https://github.com/h3rzkrn4nk/MCAgartha/issues"
+
+[sections.description]
+body = '''
+![Agartha seen from above](@:wiki/hero.jpg)
+
+Climb down a Polar Maw into Agartha, a land inside the world. Learn the old magic, tame the whales of its sky, face the wardens of the Black Sun, and decide what becomes of it.
+
+This wiki describes Agartha **3.0.0.0-full-prs** for Minecraft 26.1.2 on NeoForge 26.1.2.129. There is a separate build for **Minecraft 1.21.1**: see [Install]($start_here/getting_started#install) and [what differs]($start_here/faq#what-differs-on-minecraft-1211). See the [release notes](https://github.com/h3rzkrn4nk/MCAgartha/blob/main/docs/releases/Release%20Notes%203.0.0.0-full-prs.md) for what's new.
+
+New here? Start with [$start_here/getting_started].
+'''

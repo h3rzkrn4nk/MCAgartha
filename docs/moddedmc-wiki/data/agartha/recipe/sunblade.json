@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:vael_sword",
+    "agartha:sunshard"
+  ],
+  "result": {
+    "id": "agartha:sunblade",
+    "count": 1
+  }
+}

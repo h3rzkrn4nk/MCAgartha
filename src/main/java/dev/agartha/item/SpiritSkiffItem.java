@@ -61,7 +61,7 @@ public final class SpiritSkiffItem extends Item {
         SpiritSkiff skiff = AgarthaEntities.SPIRIT_SKIFF.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (skiff == null) return InteractionResult.FAIL;
         skiff.setYRot(player.getYRot());
-        Vec3 at = findRoom(level, skiff, hit.getLocation());
+        Vec3 at = findRoom(level, skiff, hit.getLocation(), SEARCH_RINGS);
         if (at == null) {
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendOverlayMessage(Component.translatable("message.agartha.skiff.no_room"));
@@ -93,12 +93,13 @@ public final class SpiritSkiffItem extends Item {
     private static final double[] SEARCH_RINGS = {0.0, 0.75, 1.5, 2.25};
 
     /**
-     * Where the Skiff fits on the water near {@code aim}: the aimed spot, or the nearest free one
+     * Where a boat fits on the water near {@code aim}: the aimed spot, or the nearest free one
      * a few blocks around it (aiming close to a shore, reeds or another boat no longer fails).
-     * The Skiff floats on the water's surface there. Null if there is no room.
+     * It floats on the water's surface there. Null if there is no room.
      */
-    private static @org.jspecify.annotations.Nullable Vec3 findRoom(Level level, SpiritSkiff skiff, Vec3 aim) {
-        for (double ring : SEARCH_RINGS) {
+    static @org.jspecify.annotations.Nullable Vec3 findRoom(Level level,
+            net.minecraft.world.entity.vehicle.boat.AbstractBoat boat, Vec3 aim, double[] rings) {
+        for (double ring : rings) {
             int steps = ring == 0.0 ? 1 : 8;
             for (int i = 0; i < steps; i++) {
                 double angle = i * Math.PI / 4.0;
@@ -108,8 +109,8 @@ public final class SpiritSkiffItem extends Item {
                     var fluid = level.getFluidState(water);
                     if (!fluid.is(FluidTags.WATER) || level.getFluidState(water.above()).is(FluidTags.WATER)) continue;
                     double y = water.getY() + fluid.getHeight(level, water);
-                    skiff.setPos(x, y, z);
-                    if (level.noCollision(skiff, skiff.getBoundingBox())) return new Vec3(x, y, z);
+                    boat.setPos(x, y, z);
+                    if (level.noCollision(boat, boat.getBoundingBox())) return new Vec3(x, y, z);
                 }
             }
         }

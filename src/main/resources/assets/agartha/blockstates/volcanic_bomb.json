@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/volcanic_bomb"
+      },
+      {
+        "model": "agartha:block/volcanic_bomb",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/volcanic_bomb",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/volcanic_bomb",
+        "y": 270
+      }
+    ]
+  }
+}

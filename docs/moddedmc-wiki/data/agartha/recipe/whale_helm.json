@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  P",
+    "WSW",
+    "PGP"
+  ],
+  "key": {
+    "P": "minecraft:dark_oak_planks",
+    "W": "minecraft:light_blue_wool",
+    "S": "agartha:aether_silk",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "agartha:whale_helm",
+    "count": 1
+  }
+}

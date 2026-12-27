@@ -22,6 +22,13 @@ class VrilBalanceTest {
         assertArrayEquals(new int[]{0,5},VrilBalance.maxVrilDebugState(100));
     }
 
+    @Test void aLeapSparesOnlyTheFallBackToWhereItBegan() {
+        assertEquals(0, GlyphEvents.leapFall(6, 64, 64), "back on the same ground");
+        assertEquals(0, GlyphEvents.leapFall(3, 64, 67), "up on a ledge");
+        assertEquals(40, GlyphEvents.leapFall(46, 64, 24), "off a cliff");
+        assertEquals(5, GlyphEvents.leapFall(5, 64, 24), "a fall broken on the way down counts from there");
+    }
+
     @Test void tierUpGrants30VrilAndWideningStaysSeparate() {
         assertEquals(3,VrilBalance.LEVEL_UP_FREE_WIDENINGS);
         assertEquals(30,VrilBalance.VRIL_PER_WIDENING*VrilBalance.LEVEL_UP_FREE_WIDENINGS);

@@ -61,6 +61,16 @@ public class IronPitonBlock extends Block {
     /** Screwed into a sturdy underside, with its eye hanging beneath the ceiling. */
     public static final BooleanProperty CEILING = BooleanProperty.create("ceiling");
 
+    /** The paid length inside this eye survives changes to the neighboring connections. */
+    public enum Strand implements net.minecraft.util.StringRepresentable {
+        NONE, VERTICAL, TRAVERSE;
+
+        @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
+
+    public static final EnumProperty<Strand> STRAND =
+            EnumProperty.create("strand", Strand.class);
+
     public static boolean wallMounted(BlockState state) {
         return !state.getValue(FLOOR) && !state.getValue(CEILING);
     }
@@ -85,7 +95,7 @@ public class IronPitonBlock extends Block {
 
     /** Rope set in the eye, any way: hanging below, coming down from above or running sideways. */
     public static boolean hasRope(BlockState state) {
-        return state.getValue(ROPED) || state.getValue(THROUGH) || state.getValue(LINED);
+        return state.getValue(STRAND) != Strand.NONE || state.getValue(ROPED) || state.getValue(THROUGH) || state.getValue(LINED);
     }
     /** How far from the body a piton can be set: only blocks touching it or right beside it (half a
      *  block), not the usual building reach. */
@@ -98,7 +108,7 @@ public class IronPitonBlock extends Block {
 
     public IronPitonBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(WEAR, 0).setValue(FACING, Direction.NORTH).setValue(ROPED, false).setValue(THROUGH, false).setValue(LINED, false).setValue(LINE_CW, false).setValue(LINE_CCW, false).setValue(FLOOR, false).setValue(CEILING, false).setValue(TURNED, false));
+        registerDefaultState(stateDefinition.any().setValue(STRAND, Strand.NONE).setValue(WEAR, 0).setValue(FACING, Direction.NORTH).setValue(ROPED, false).setValue(THROUGH, false).setValue(LINED, false).setValue(LINE_CW, false).setValue(LINE_CCW, false).setValue(FLOOR, false).setValue(CEILING, false).setValue(TURNED, false));
     }
 
     @Override
@@ -108,7 +118,7 @@ public class IronPitonBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WEAR, FACING, ROPED, THROUGH, LINED, LINE_CW, LINE_CCW, FLOOR, CEILING, TURNED);
+        builder.add(STRAND, WEAR, FACING, ROPED, THROUGH, LINED, LINE_CW, LINE_CCW, FLOOR, CEILING, TURNED);
     }
 
     @Override
@@ -242,7 +252,7 @@ public class IronPitonBlock extends Block {
             return state;
         }
         if (direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos)) {
-            return Blocks.AIR.defaultBlockState();
+            return remainingRope(state, level, pos);
         }
         if (direction == Direction.DOWN) return state.setValue(ROPED,
                 neighbourState.getBlock() instanceof ExpeditionRopeBlock && !Traverse.isTraverse(neighbourState)
@@ -266,8 +276,23 @@ public class IronPitonBlock extends Block {
             }
             return null;
         }
-        // Rope is never replaced by a piton (it is not replaceable): a piton goes beside it. A traverse
-        // gets a junction piton only from rope paid down into it (Traverse.autoJunction).
+        BlockState replacing = context.getLevel().getBlockState(pos);
+        if (replacing.is(Climbing.ropeBlock())) {
+            boolean traverse = Traverse.isTraverse(replacing);
+            var side = replacing.getValue(ExpeditionRopeBlock.SIDE);
+            if (side != ExpeditionRopeBlock.Side.NONE) {
+                BlockState state = wallPlacement(context, pos, side.facing(), traverse);
+                if (state != null) return state.setValue(STRAND, traverse ? Strand.TRAVERSE : Strand.VERTICAL);
+                if (traverse) return null; // must preserve the horizontal rope's aligned wall
+            }
+            // A centered vertical rope can be threaded into the first neighboring sturdy wall.
+            for (Direction direction : context.getNearestLookingDirections()) {
+                if (!direction.getAxis().isHorizontal()) continue;
+                BlockState state = wallPlacement(context, pos, direction.getOpposite(), traverse);
+                if (state != null) return state.setValue(STRAND, Strand.VERTICAL);
+            }
+            return null;
+        }
         if (context.getClickedFace() == Direction.DOWN) {
             BlockState state = defaultBlockState().setValue(CEILING, true)
                     .setValue(FACING, context.getHorizontalDirection())
@@ -453,13 +478,15 @@ public class IronPitonBlock extends Block {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        Climbing.reelIn(level, ropeTop(state, pos), player);
+        // Preserve the original axis only while the strand can still stand without this eye.
+        Strand keep = remainingRope(state, level, pos).isAir() ? Strand.NONE : state.getValue(STRAND);
+        if (keep != Strand.VERTICAL) Climbing.reelIn(level, ropeTop(state, pos), player);
         if (tiedLength(state) && !level.isClientSide() && !player.getAbilities().instabuild) {
             // The length tied into the eye comes back.
             ItemStack length = new ItemStack(Climbing.ropeItem());
             if (!player.getInventory().add(length)) player.drop(length, false);
         }
-        if (wallMounted(state)) {
+        if (wallMounted(state) && keep != Strand.TRAVERSE) {
             Traverse.detachAdjacent(level, pos, state, player);
             Direction along = state.getValue(FACING).getClockWise();
             Traverse.reelIn(level, pos.relative(along), player, false);
@@ -468,12 +495,35 @@ public class IronPitonBlock extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    private static BlockState remainingRope(BlockState state, LevelReader level, BlockPos pos) {
+        BlockState strand = switch (state.getValue(STRAND)) {
+            case NONE -> Blocks.AIR.defaultBlockState();
+            case VERTICAL -> ((ExpeditionRopeBlock) Climbing.ropeBlock()).stateAt(level, pos);
+            case TRAVERSE -> Traverse.strand(state.getValue(FACING));
+        };
+        return strand.canSurvive(level, pos) ? strand : Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
+            ItemStack tool, boolean harvest, net.minecraft.world.level.material.FluidState fluid) {
+        if (state.getValue(STRAND) == Strand.NONE) {
+            return super.onDestroyedByPlayer(state, level, pos, player, tool, harvest, fluid);
+        }
+        BlockState rope = remainingRope(state, level, pos);
+        if (!level.setBlock(pos, rope, level.isClientSide() ? 11 : Block.UPDATE_ALL)) return false;
+        if (rope.isAir() && !level.isClientSide() && !player.getAbilities().instabuild) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(Climbing.ropeItem()));
+        }
+        return true;
+    }
+
     /** A floor piton gone some other way (its ground mined out): the rope over the edge drops. */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
             boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        if (wallMounted(state)) Traverse.detachAdjacent(level, pos, state, null);
+        if (wallMounted(state) && state.getValue(STRAND) != Strand.TRAVERSE) Traverse.detachAdjacent(level, pos, state, null);
         if (!state.getValue(FLOOR)) return;
         BlockPos top = ropeTop(state, pos);
         BlockState rope = level.getBlockState(top);
@@ -485,7 +535,7 @@ public class IronPitonBlock extends Block {
     /** With rope through its eye it is climbed past like the rope. */
     @Override
     public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
-        return !state.getValue(FLOOR) && (state.getValue(ROPED) || wallMounted(state) && state.getValue(THROUGH));
+        return Climbing.isRope(state);
     }
 
     @Override

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:hot_springs"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:moss_backed_river_beast",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 10
+    }
+  ]
+}

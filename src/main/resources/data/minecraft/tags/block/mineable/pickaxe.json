@@ -1,7 +1,9 @@
 {
   "replace": false,
   "values": [
+    "agartha:volcanic_bomb",
     "agartha:atlantis_mural",
+    "agartha:celestial_vault",
     "agartha:crustglass",
     "agartha:maw_return_glass",
     "agartha:vril_crystal",
@@ -100,6 +102,8 @@
     "agartha:polished_hollowed_stone_wall",
     "agartha:hollowed_stone_brick_stairs",
     "agartha:hollowed_stone_brick_slab",
-    "agartha:hollowed_stone_brick_wall"
+    "agartha:hollowed_stone_brick_wall",
+    "agartha:millstone",
+    "agartha:mill_grindstone"
   ]
 }

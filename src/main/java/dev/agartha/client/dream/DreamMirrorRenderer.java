@@ -343,7 +343,11 @@ final class DreamMirrorRenderer extends ArmorStandRenderer {
 
     @Override
     public void submit(ArmorStandRenderState target, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
-        State state = (State) target;
+        // The smithing table draws its preview stand with a plain vanilla state.
+        if (!(target instanceof State state)) {
+            super.submit(target, poses, collector, camera);
+            return;
+        }
         if (state.dreamActor && state.hidden) return;
         if (state.avatar == null) {
             super.submit(target, poses, collector, camera);

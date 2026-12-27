@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.past_and_present.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.past_and_present.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "past_and_present"
+      }
+    }
+  }
+}

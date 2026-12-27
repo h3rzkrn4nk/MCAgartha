@@ -1,0 +1,701 @@
+{
+  "agartha:aether_silk": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:agartha_cobble_blue_grey_vael_ore": {
+    "stack_size": 64,
+    "required_tool": "minecraft:diamond_pickaxe",
+    "blast_resistance": 9.0,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:agartha_cobble_grey_vael_ore": {
+    "stack_size": 64,
+    "required_tool": "minecraft:diamond_pickaxe",
+    "blast_resistance": 9.0,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:agartha_stone_blue_grey_vael_ore": {
+    "stack_size": 64,
+    "required_tool": "minecraft:diamond_pickaxe",
+    "blast_resistance": 9.0,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:agartha_stone_grey_vael_ore": {
+    "stack_size": 64,
+    "required_tool": "minecraft:diamond_pickaxe",
+    "blast_resistance": 9.0,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:ash_flower": {
+    "stack_size": 64,
+    "blast_resistance": 0.0,
+    "hardness": 0.0,
+    "flammable": false
+  },
+  "agartha:atlantis_compass": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:bone_focus": {
+    "stack_size": 1,
+    "rarity": "uncommon",
+    "durability": 200,
+    "enchantability": 12
+  },
+  "agartha:bright_feather": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:castle_in_the_sky_compass": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:choir_bread": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 6
+  },
+  "agartha:climbing_clip": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:cloudsilk_cord": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:coconut": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:coconut_fish_stew": {
+    "stack_size": 16,
+    "rarity": "common",
+    "nutrition": 9
+  },
+  "agartha:coconut_half": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 3
+  },
+  "agartha:colossus_core": {
+    "stack_size": 64,
+    "rarity": "rare"
+  },
+  "agartha:cooked_dinosaur_steak": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 9
+  },
+  "agartha:corona_charm": {
+    "stack_size": 1,
+    "rarity": "epic"
+  },
+  "agartha:deep_bread": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 6
+  },
+  "agartha:deepwheat": {
+    "stack_size": 64,
+    "blast_resistance": 0.0,
+    "hardness": 0.0,
+    "flammable": false
+  },
+  "agartha:deepwheat_bale": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_hoe",
+    "blast_resistance": 0.5,
+    "hardness": 0.5,
+    "flammable": false
+  },
+  "agartha:deepwheat_flour": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:deepwheat_seeds": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:diving_fins": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 156,
+    "enchantability": 12
+  },
+  "agartha:diving_hood": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 132,
+    "enchantability": 12
+  },
+  "agartha:diving_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 180,
+    "enchantability": 12
+  },
+  "agartha:diving_vest": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 192,
+    "enchantability": 12
+  },
+  "agartha:dreamroot": {
+    "stack_size": 64,
+    "blast_resistance": 0.0,
+    "hardness": 0.0,
+    "flammable": false
+  },
+  "agartha:dried_lanternfruit": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 3
+  },
+  "agartha:drowned_coin": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:ember_broth": {
+    "stack_size": 16,
+    "rarity": "common",
+    "nutrition": 8
+  },
+  "agartha:ember_verse": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:expedition_rope": {
+    "stack_size": 64,
+    "blast_resistance": 0.2,
+    "hardness": 0.2,
+    "flammable": false
+  },
+  "agartha:flour": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:gale_carpet": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:galefeather_cloak": {
+    "stack_size": 1,
+    "rarity": "epic"
+  },
+  "agartha:galewoven_boots": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 624,
+    "enchantability": 20
+  },
+  "agartha:galewoven_chestplate": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:galewoven_helmet": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 528,
+    "enchantability": 20
+  },
+  "agartha:galewoven_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 720,
+    "enchantability": 20
+  },
+  "agartha:galewoven_winged_chestplate": {
+    "stack_size": 1,
+    "rarity": "epic",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:glow_jelly": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 2
+  },
+  "agartha:glow_sac": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:glyph_chisel": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 64
+  },
+  "agartha:glyph_fragment": {
+    "stack_size": 64,
+    "rarity": "uncommon"
+  },
+  "agartha:glyph_scroll": {
+    "stack_size": 64,
+    "rarity": "uncommon"
+  },
+  "agartha:golden_whistle": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:heart_of_the_sun_compass": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:hollow_court_bracelet": {
+    "stack_size": 1,
+    "rarity": "epic"
+  },
+  "agartha:hollow_verse": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:hollowbone_boots": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 624,
+    "enchantability": 20
+  },
+  "agartha:hollowbone_charm": {
+    "stack_size": 1,
+    "rarity": "uncommon"
+  },
+  "agartha:hollowbone_chestplate": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:hollowbone_helmet": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 528,
+    "enchantability": 20
+  },
+  "agartha:hollowbone_lantern": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_pickaxe",
+    "blast_resistance": 3.5,
+    "hardness": 3.5,
+    "flammable": false
+  },
+  "agartha:hollowbone_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 720,
+    "enchantability": 20
+  },
+  "agartha:hollowbone_shard": {
+    "stack_size": 64,
+    "rarity": "uncommon"
+  },
+  "agartha:hollowbone_winged_chestplate": {
+    "stack_size": 1,
+    "rarity": "epic",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:hollowed_warren_compass": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:ice_axe": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 250,
+    "mining_speed": 6.0,
+    "attack_damage": 4.0,
+    "attack_speed": 1.2,
+    "enchantability": 14
+  },
+  "agartha:iron_piton": {
+    "stack_size": 64,
+    "blast_resistance": 0.15,
+    "hardness": 0.15,
+    "flammable": false
+  },
+  "agartha:lanternfruit": {
+    "stack_size": 64,
+    "blast_resistance": 0.0,
+    "hardness": 0.0,
+    "flammable": false
+  },
+  "agartha:lanternfruit_tart": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 7
+  },
+  "agartha:mill_grindstone": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_pickaxe",
+    "blast_resistance": 6.0,
+    "hardness": 2.5,
+    "flammable": false
+  },
+  "agartha:mill_shaft": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 3.0,
+    "hardness": 2.0,
+    "flammable": false
+  },
+  "agartha:mill_wheel": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 1.5,
+    "hardness": 1.5,
+    "flammable": false
+  },
+  "agartha:millstone": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_pickaxe",
+    "blast_resistance": 6.0,
+    "hardness": 2.5,
+    "flammable": false
+  },
+  "agartha:moonglass": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:moonglass_boots": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 624,
+    "enchantability": 20
+  },
+  "agartha:moonglass_chestplate": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:moonglass_dust": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:moonglass_helmet": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 528,
+    "enchantability": 20
+  },
+  "agartha:moonglass_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 720,
+    "enchantability": 20
+  },
+  "agartha:moonglass_staff": {
+    "stack_size": 1,
+    "rarity": "uncommon",
+    "durability": 500,
+    "enchantability": 18
+  },
+  "agartha:moonglass_winged_chestplate": {
+    "stack_size": 1,
+    "rarity": "epic",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:moonpearl": {
+    "stack_size": 64,
+    "rarity": "rare"
+  },
+  "agartha:moss_hide": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:offering_bowl": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 1.0,
+    "hardness": 1.0,
+    "flammable": false
+  },
+  "agartha:paired_ice_axes": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 500,
+    "mining_speed": 6.0,
+    "attack_damage": 4.0,
+    "attack_speed": 1.2,
+    "enchantability": 14
+  },
+  "agartha:polar_compass": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:raw_dinosaur_meat": {
+    "stack_size": 64,
+    "rarity": "common",
+    "nutrition": 3
+  },
+  "agartha:raw_vael": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:rimeshard": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:rope_brake": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:sky_verse": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:skyiron_clapper": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:sounding_line": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 64
+  },
+  "agartha:spiritwood_log": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 2.0,
+    "hardness": 2.0,
+    "flammable": false
+  },
+  "agartha:spiritwood_planks": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 3.0,
+    "hardness": 2.0,
+    "flammable": true
+  },
+  "agartha:spiritwood_staff": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 250,
+    "enchantability": 15
+  },
+  "agartha:stormglass_bell": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:sun_forged_boots": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 624,
+    "enchantability": 20
+  },
+  "agartha:sun_forged_chestplate": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:sun_forged_helmet": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 528,
+    "enchantability": 20
+  },
+  "agartha:sun_forged_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 720,
+    "enchantability": 20
+  },
+  "agartha:sun_forged_winged_chestplate": {
+    "stack_size": 1,
+    "rarity": "epic",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:sun_temple_compass": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:sunblade": {
+    "stack_size": 1,
+    "rarity": "rare",
+    "durability": 3200,
+    "mining_speed": 15.0,
+    "attack_damage": 11.0,
+    "attack_speed": 1.6,
+    "enchantability": 20
+  },
+  "agartha:sunheart_ember": {
+    "stack_size": 64,
+    "rarity": "rare"
+  },
+  "agartha:sunshard": {
+    "stack_size": 64,
+    "rarity": "uncommon"
+  },
+  "agartha:sunwarden_signet": {
+    "stack_size": 1,
+    "rarity": "epic"
+  },
+  "agartha:threshold_fragment": {
+    "stack_size": 16,
+    "rarity": "common"
+  },
+  "agartha:threshold_verse": {
+    "stack_size": 1,
+    "rarity": "rare"
+  },
+  "agartha:threshold_ward": {
+    "stack_size": 1,
+    "rarity": "epic"
+  },
+  "agartha:tide_compass": {
+    "stack_size": 1,
+    "rarity": "uncommon"
+  },
+  "agartha:vael_axe": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 3200,
+    "mining_speed": 12.0,
+    "attack_damage": 11.0,
+    "attack_speed": 0.9,
+    "enchantability": 20
+  },
+  "agartha:vael_boots": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 624,
+    "enchantability": 20
+  },
+  "agartha:vael_chestplate": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:vael_helmet": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 528,
+    "enchantability": 20
+  },
+  "agartha:vael_hoe": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 3200,
+    "mining_speed": 12.0,
+    "attack_damage": 6.0,
+    "attack_speed": 1.0,
+    "enchantability": 20
+  },
+  "agartha:vael_ingot": {
+    "stack_size": 64,
+    "rarity": "common"
+  },
+  "agartha:vael_leggings": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 720,
+    "enchantability": 20
+  },
+  "agartha:vael_pickaxe": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 3200,
+    "mining_speed": 12.0,
+    "attack_damage": 7.0,
+    "attack_speed": 1.2,
+    "enchantability": 20
+  },
+  "agartha:vael_shovel": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 3200,
+    "mining_speed": 12.0,
+    "attack_damage": 7.5,
+    "attack_speed": 1.0,
+    "enchantability": 20
+  },
+  "agartha:vael_stone_vael_ore": {
+    "stack_size": 64,
+    "required_tool": "minecraft:diamond_pickaxe",
+    "blast_resistance": 9.0,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:vael_sword": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 3200,
+    "mining_speed": 15.0,
+    "attack_damage": 9.0,
+    "attack_speed": 1.6,
+    "enchantability": 20
+  },
+  "agartha:vael_tidefarer": {
+    "stack_size": 1,
+    "rarity": "uncommon"
+  },
+  "agartha:vael_winged_chestplate": {
+    "stack_size": 1,
+    "rarity": "epic",
+    "durability": 768,
+    "enchantability": 20
+  },
+  "agartha:vril_crystal": {
+    "stack_size": 64,
+    "required_tool": "minecraft:iron_pickaxe",
+    "blast_resistance": 4.5,
+    "hardness": 3.0,
+    "flammable": false
+  },
+  "agartha:vril_gauntlet": {
+    "stack_size": 1,
+    "rarity": "rare",
+    "durability": 800,
+    "enchantability": 15
+  },
+  "agartha:vril_lantern": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_pickaxe",
+    "blast_resistance": 3.5,
+    "hardness": 3.5,
+    "flammable": false
+  },
+  "agartha:vril_rod": {
+    "stack_size": 1,
+    "rarity": "common",
+    "durability": 150,
+    "enchantability": 15
+  },
+  "agartha:wagon_wheel": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 1.5,
+    "hardness": 1.5,
+    "flammable": true
+  },
+  "agartha:wayfarers_hotpot": {
+    "stack_size": 16,
+    "rarity": "common",
+    "nutrition": 12
+  },
+  "agartha:whale_harness": {
+    "stack_size": 1,
+    "rarity": "common"
+  },
+  "agartha:whale_helm": {
+    "stack_size": 64,
+    "required_tool": "minecraft:wooden_axe",
+    "blast_resistance": 3.0,
+    "hardness": 2.0,
+    "flammable": false
+  },
+  "agartha:windcaller_chime": {
+    "stack_size": 1,
+    "rarity": "rare"
+  }
+}

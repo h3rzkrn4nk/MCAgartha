@@ -2,35 +2,25 @@
   "offers": [
     {
       "cost": {
-        "id": "minecraft:iron_ingot",
-        "count": 4
-      },
-      "result": {
-        "id": "minecraft:compass",
-        "count": 1
-      },
-      "max_uses": 3
-    },
-    {
-      "cost": {
-        "id": "minecraft:leather",
-        "count": 4
-      },
-      "result": {
-        "id": "minecraft:powder_snow_bucket",
-        "count": 1
-      },
-      "max_uses": 2
-    },
-    {
-      "cost": {
         "id": "minecraft:coal",
-        "count": 10
+        "count": 12
       },
       "result": {
-        "id": "minecraft:campfire",
-        "count": 2
-      }
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:cooked_cod",
+        "count": 8
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
     },
     {
       "cost": {
@@ -48,15 +38,76 @@
         "id": "minecraft:emerald",
         "count": 14
       },
-      "cost_b": {
-        "id": "agartha:rimeshard",
-        "count": 1
-      },
       "result": {
         "id": "agartha:polar_compass",
         "count": 1
       },
-      "max_uses": 1
+      "max_uses": 1,
+      "cost_b": {
+        "id": "agartha:rimeshard"
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 4
+      },
+      "result": {
+        "id": "agartha:sounding_line",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald"
+      },
+      "result": {
+        "id": "minecraft:campfire",
+        "count": 2
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 2
+      },
+      "result": {
+        "id": "minecraft:lantern",
+        "count": 2
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:return"
+          }
+        }
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 8
+      },
+      "result": {
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:rain"
+          }
+        }
+      },
+      "max_uses": 2
     }
   ]
 }

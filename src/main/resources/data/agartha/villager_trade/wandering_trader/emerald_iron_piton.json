@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "count": 4,
+    "id": "agartha:iron_piton"
+  },
+  "max_uses": 4.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 2.0,
+    "id": "minecraft:emerald"
+  }
+}

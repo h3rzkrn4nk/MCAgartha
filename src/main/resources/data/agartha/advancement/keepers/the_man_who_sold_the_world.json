@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.the_man_who_sold_the_world.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.the_man_who_sold_the_world.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "the_man_who_sold_the_world"
+      }
+    }
+  }
+}

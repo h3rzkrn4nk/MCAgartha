@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:savanna"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:triceratops",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 8
+    }
+  ]
+}

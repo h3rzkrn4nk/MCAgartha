@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wandering_trader/emerald_oak_sapling",
+    "minecraft:wandering_trader/emerald_birch_sapling",
+    "minecraft:wandering_trader/emerald_spruce_sapling",
+    "minecraft:wandering_trader/emerald_jungle_sapling",
+    "minecraft:wandering_trader/emerald_acacia_sapling",
+    "minecraft:wandering_trader/emerald_dark_oak_sapling",
+    "minecraft:wandering_trader/emerald_cherry_sapling",
+    "minecraft:wandering_trader/emerald_pale_oak_sapling",
+    "minecraft:wandering_trader/emerald_mangrove_propagule"
+  ]
+}

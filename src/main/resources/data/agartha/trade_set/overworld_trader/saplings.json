@@ -1,0 +1,5 @@
+{
+  "amount": 3.0,
+  "random_sequence": "agartha:trade_set/overworld_trader/saplings",
+  "trades": "#agartha:overworld_trader/saplings"
+}

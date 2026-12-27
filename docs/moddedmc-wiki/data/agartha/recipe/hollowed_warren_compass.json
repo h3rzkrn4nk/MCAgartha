@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": "agartha:bright_feather",
+    "T": "agartha:hollowbone_shard",
+    "V": "agartha:vael_ingot",
+    "P": "agartha:polar_compass",
+    "C": "agartha:colossus_core",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "FTF",
+    "VPV",
+    "DCD"
+  ],
+  "result": {
+    "id": "agartha:hollowed_warren_compass",
+    "count": 1
+  }
+}

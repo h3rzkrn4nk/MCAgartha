@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:verdant_canopy",
+    "agartha:lush_forest"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:pig",
+      "minCount": 2,
+      "maxCount": 3,
+      "weight": 6
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:snowy_beach"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:polar_bear",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 2
+    }
+  ]
+}

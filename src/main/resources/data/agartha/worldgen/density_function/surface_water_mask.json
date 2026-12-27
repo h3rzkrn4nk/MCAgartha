@@ -25,16 +25,16 @@
             "input": "agartha:climate_temperature",
             "a_lo": -0.84,
             "a_scale": 8.333333333333334,
-            "b_lo": 0.6,
-            "b_scale": 8.333333333333334
+            "b_lo": 0.44,
+            "b_scale": 8.33333333333333
           },
           "argument2": {
             "type": "minecraft:mul",
             "argument1": {
               "type": "agartha:smooth_band",
               "input": "agartha:climate_temperature",
-              "a_lo": 0.5,
-              "a_scale": 6.666666666666666
+              "a_lo": 0.34,
+              "a_scale": 6.666666666666668
             },
             "argument2": {
               "type": "agartha:smooth_band",

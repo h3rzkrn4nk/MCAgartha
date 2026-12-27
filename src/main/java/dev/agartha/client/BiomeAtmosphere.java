@@ -38,6 +38,12 @@ public final class BiomeAtmosphere {
                         ashColor(level, x, y, z), 0x66544A, 0.001F, 72, 0.10F, 0.12F
                 )
         );
+        event.registerSpriteSet(AgarthaParticles.ASH_FLAKE.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
+                VolcanicParticle.flake(level, x, y, z, sprites, random));
+        event.registerSpriteSet(AgarthaParticles.ASH_PLUME.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
+                VolcanicParticle.plume(level, x, y, z, sprites, random));
+        event.registerSpriteSet(AgarthaParticles.LAVA_SPRAY.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
+                VolcanicParticle.lava(level, x, y, z, sprites, random));
         event.registerSpriteSet(
                 AgarthaParticles.EMBER.get(),
                 sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(
@@ -74,20 +80,31 @@ public final class BiomeAtmosphere {
         if (minecraft.player != player
                 || !(minecraft.level instanceof ClientLevel level)
                 || CrossingAnimation.isInMawInterior()
-                || !level.dimension().identifier().equals(AGARTHA_DIMENSION)
-                || !AgarthaConfig.atmosphereParticles()
-                || LeylineClearing.amount() > 0.5F) {
+                || !level.dimension().identifier().equals(AGARTHA_DIMENSION)) {
+            return;
+        }
+        // The weather's fog and aurora do not depend on the particles below.
+        String biome = VisualStateCache.INSTANCE.biomeIdAt(level, player.blockPosition());
+        dev.agartha.client.biome.RegionalWeatherView.tick(level, biome);
+        if (!AgarthaConfig.atmosphereParticles() || LeylineClearing.amount() > 0.5F) {
             return;
         }
 
         int tick = player.tickCount;
-        String biome = VisualStateCache.INSTANCE.biomeIdAt(level, player.blockPosition());
         RandomSource random = player.getRandom();
 
         if ((biome.equals("tropics") || biome.equals("tropics_beach"))
                 && tick % 2 == 0
                 && level.getRainLevel(1.0F) > 0.0F) {
             spawnVrilRain(level, player, random);
+        }
+
+        float ash = dev.agartha.client.biome.RegionalWeatherView.ash();
+        if (ash > 0.0F && level.canSeeSky(player.blockPosition().above())) {
+            for (int i = 0; i < 10.0F * ash; i++) {
+                level.addParticle(AgarthaParticles.ASH_FLAKE.get(), player.getX() + random.nextDouble() * 32.0 - 16.0,
+                        player.getY() + random.nextDouble() * 14.0, player.getZ() + random.nextDouble() * 32.0 - 16.0, 0.0, 0.0, 0.0);
+            }
         }
 
         switch (biome) {

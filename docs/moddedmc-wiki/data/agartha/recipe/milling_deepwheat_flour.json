@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "agartha:deepwheat"
+  },
+  "output": {
+    "out": {
+      "id": "agartha:deepwheat_flour",
+      "count": 1
+    }
+  }
+}

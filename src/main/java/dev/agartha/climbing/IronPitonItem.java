@@ -18,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
@@ -31,7 +32,10 @@ public class IronPitonItem extends BlockItem {
     /** Ticks to screw a piton in. */
     public static final int SET_TICKS = 16;
 
-    private record Pending(BlockHitResult hit, InteractionHand hand, BlockPos target, int support) {
+    private record Pending(BlockHitResult hit, InteractionHand hand, BlockPos target, int support, BlockState original) {
+        boolean valid(Level level, Player player) {
+            return IronPitonBlock.withinReach(player, target) && level.getBlockState(target) == original;
+        }
     }
 
     /** Pitons being screwed in, per side (the client and server have their own players). */
@@ -66,10 +70,11 @@ public class IronPitonItem extends BlockItem {
         if (place == null || !place.canPlace()) return InteractionResult.FAIL;
         var state = getPlacementState(place);
         if (state == null) return InteractionResult.FAIL;
-        // The support is read from the wall now: the target is still air until the piton is set.
+        // Keep the original target so a line changed during the hold cannot be consumed or refunded.
         int support = IronPitonBlock.supportStrengthRating(context.getLevel().getBlockState(
                 IronPitonBlock.supportPos(state, place.getClickedPos())));
-        pending(context.getLevel()).put(player, new Pending(hit, context.getHand(), place.getClickedPos(), support));
+        pending(context.getLevel()).put(player, new Pending(hit, context.getHand(), place.getClickedPos(), support,
+                context.getLevel().getBlockState(place.getClickedPos())));
         player.startUsingItem(context.getHand());
         return InteractionResult.CONSUME;
     }
@@ -88,7 +93,7 @@ public class IronPitonItem extends BlockItem {
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (!(entity instanceof Player player)) return;
         Pending pending = pending(level).get(player);
-        if (pending == null || !IronPitonBlock.withinReach(player, pending.target()) || !open(level, pending.target())) {
+        if (pending == null || !pending.valid(level, player)) {
             pending(level).remove(player);
             player.stopUsingItem();
             return;
@@ -112,7 +117,7 @@ public class IronPitonItem extends BlockItem {
             if (pending != null) {
                 BlockPlaceContext placement = updatePlacementContext(new BlockPlaceContext(level, player, pending.hand(), stack, pending.hit()));
                 if (placement == null || !placement.getClickedPos().equals(pending.target())
-                        || !IronPitonBlock.withinReach(player, pending.target()) || !open(level, pending.target())) return stack;
+                        || !pending.valid(level, player)) return stack;
                 place(placement);
             }
         }
@@ -124,12 +129,6 @@ public class IronPitonItem extends BlockItem {
         // Let go before it bites: nothing is set.
         if (entity instanceof Player player) pending(level).remove(player);
         return false;
-    }
-
-    /** Air (or the like) where a piton can be set. Existing rope stays in place. */
-    private static boolean open(Level level, BlockPos pos) {
-        var state = level.getBlockState(pos);
-        return state.canBeReplaced();
     }
 
     /** Validation: whether {@code player} is screwing a piton in, and where. */

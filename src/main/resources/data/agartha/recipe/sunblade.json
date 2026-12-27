@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "agartha:vael_sword",
+  "material": "agartha:sunshard",
+  "result": {
+    "id": "agartha:sunblade"
+  }
+}

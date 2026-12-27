@@ -379,6 +379,16 @@ public final class PuzzleDoors {
         return level.getBlockState(pos.below(2)).is(KEY);
     }
 
+    /**
+     * For a puzzle bowl (one with an answer block two below it): whether {@code stacks} hold its answer.
+     * Empty for any other bowl.
+     */
+    public static java.util.Optional<Boolean> answers(ServerLevel level, BlockPos bowlPos, List<ItemStack> stacks) {
+        Predicate<ItemStack> answer = ANSWERS.get(level.getBlockState(bowlPos.below(2)).getBlock());
+        if (answer == null) return java.util.Optional.empty();
+        return java.util.Optional.of(stacks.stream().anyMatch(answer));
+    }
+
     private static boolean answered(ServerLevel level, BlockPos bowlPos) {
         Predicate<ItemStack> answer = ANSWERS.get(level.getBlockState(bowlPos.below(2)).getBlock());
         if (answer == null) return true; // an unkeyed bowl takes part in nothing

@@ -2,11 +2,11 @@ package dev.agartha.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.agartha.mill.MillPower;
 import dev.agartha.world.structure.MillWheel;
 import dev.agartha.world.structure.MillWheelBlock;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -27,17 +27,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlock.Axle, MillWheelRenderer.State> {
-    private static final int TICKS_PER_TURN = 200;
     private BlockStateModelSet models;
     private List<Wood> wheel = List.of();
-    private List<Wood> wheelWithShaft = List.of();
 
     public MillWheelRenderer(BlockEntityRendererProvider.Context context) {}
 
     private record Wood(BlockPos offset, List<BlockStateModelPart> model) {}
 
     public static final class State extends BlockEntityRenderState {
-        private List<Wood> parts = List.of();
         private float yaw;
         private float angle;
     }
@@ -54,18 +51,16 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
         BlockStateModelSet current = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
         if (current != models) {
             var random = RandomSource.create(42L);
-            wheelWithShaft = Stream.concat(MillWheel.parts().stream(), MillWheel.shaftParts().stream()).map(part -> {
+            wheel = MillWheel.parts().stream().map(part -> {
                 var baked = new ArrayList<BlockStateModelPart>();
                 current.get(part.state()).collectParts(BlockAndTintGetter.EMPTY, part.offset(), part.state(), random, baked);
                 return new Wood(part.offset(), List.copyOf(baked));
             }).toList();
-            wheel = wheelWithShaft.subList(0, MillWheel.parts().size());
             models = current;
         }
-        state.parts = axle.hasShaft() ? wheelWithShaft : wheel;
         state.yaw = Direction.EAST.toYRot() - axle.getBlockState().getValue(MillWheelBlock.FACING).toYRot();
         long time = axle.getLevel() == null ? 0 : axle.getLevel().getGameTime();
-        state.angle = -(Math.floorMod(time, TICKS_PER_TURN) + partialTick) * 360F / TICKS_PER_TURN;
+        state.angle = axle.getBlockState().getValue(MillPower.TURNING) ? MillPower.angle(time, partialTick) : 0;
     }
 
     @Override
@@ -75,7 +70,7 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
         pose.mulPose(Axis.YP.rotationDegrees(state.yaw));
         pose.mulPose(Axis.XP.rotationDegrees(state.angle));
         pose.translate(-0.5, -0.5, -0.5);
-        for (Wood part : state.parts) {
+        for (Wood part : wheel) {
             pose.pushPose();
             pose.translate(part.offset().getX(), part.offset().getY(), part.offset().getZ());
             collector.submitBlockModel(pose, Sheets.cutoutBlockSheet(), part.model(), BlockModelRenderState.EMPTY_TINTS,
@@ -88,7 +83,6 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
     @Override
     public AABB getRenderBoundingBox(MillWheelBlock.Axle axle) {
         boolean eastWest = axle.getBlockState().getValue(MillWheelBlock.FACING).getAxis() == Direction.Axis.X;
-        int shaftReach = axle.hasShaft() ? 10 : 0;
-        return new AABB(axle.getBlockPos()).inflate(eastWest ? shaftReach : 5, 5, eastWest ? 5 : shaftReach);
+        return new AABB(axle.getBlockPos()).inflate(eastWest ? 0 : 5, 5, eastWest ? 5 : 0);
     }
 }

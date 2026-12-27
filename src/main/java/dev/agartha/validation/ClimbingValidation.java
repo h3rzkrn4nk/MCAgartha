@@ -1503,15 +1503,26 @@ public final class ClimbingValidation {
         player.snapTo(mid.getX() + .5, mid.getY() - 1, mid.getZ() + .5, -90F, 0F);
         var pitonItem = (dev.agartha.climbing.IronPitonItem) block.asItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(pitonItem));
-        // Hit the wall behind the rope: a piton is never screwed into the traverse itself.
+        // A click on the wall behind the narrow strand should insert into the same cell.
+        BlockState original = level.getBlockState(mid);
         var wallHit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(mid.east()).add(-.5, 0, 0),
                 Direction.WEST, mid.east(), false);
         var result = pitonItem.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, wallHit));
         if (dev.agartha.climbing.IronPitonItem.turningAt(player) != null) pitonItem.finishUsingItem(player.getMainHandItem(), level, player);
         player.stopUsingItem();
-        boolean refused = !result.consumesAction() && dev.agartha.climbing.Traverse.isTraverse(level.getBlockState(mid));
-        out.addProperty("junction_insert_into_traverse_refused", refused);
-        if (!refused) throw new IllegalStateException("piton replaced a traverse length");
+        var junction = level.getBlockState(mid);
+        boolean threaded = result.consumesAction() && junction.is(block)
+                && junction.getValue(dev.agartha.climbing.IronPitonBlock.LINE_CW)
+                && junction.getValue(dev.agartha.climbing.IronPitonBlock.LINE_CCW)
+                && dev.agartha.climbing.Traverse.isTraverse(level.getBlockState(mid.north()))
+                && dev.agartha.climbing.Traverse.isTraverse(level.getBlockState(mid.south()))
+                && player.getInventory().countItem(ROPE.asItem()) == 0;
+        out.addProperty("junction_insert_into_traverse", threaded);
+        if (!threaded) throw new IllegalStateException("manual traverse insertion changed the rope supply or lost a connection");
+        if (!player.gameMode.destroyBlock(mid) || level.getBlockState(mid) != original
+                || player.getInventory().countItem(ROPE.asItem()) != 0) {
+            throw new IllegalStateException("pulling the piton did not leave the original traverse intact");
+        }
 
         // Rope paid down from a piton above into the traverse makes the junction (one piton from the pack).
         BlockPos upper = mid.above(2);
@@ -1528,7 +1539,7 @@ public final class ClimbingValidation {
                 && inserted.getValue(dev.agartha.climbing.IronPitonBlock.THROUGH)
                 && dev.agartha.climbing.Traverse.isTraverse(level.getBlockState(mid.north()))
                 && dev.agartha.climbing.Traverse.isTraverse(level.getBlockState(mid.south()))
-                && player.getInventory().countItem(pitonItem) == 0;
+                && player.getInventory().countItem(pitonItem) == 0 && player.getInventory().countItem(ROPE.asItem()) == 4;
         out.addProperty("junction_paid_into_traverse", horizontal);
         if (!horizontal) throw new IllegalStateException("rope paid down did not make a junction in the traverse");
         player.getInventory().clearContent();
@@ -1550,12 +1561,14 @@ public final class ClimbingValidation {
         BlockPos turningAt = dev.agartha.climbing.IronPitonItem.turningAt(player);
         if (turningAt != null) pitonItem.finishUsingItem(player.getMainHandItem(), level, player);
         player.stopUsingItem();
-        // Nor into a vertical strand: the rope stays where it hangs.
-        boolean verticalKept = Climbing.verticalRope(level.getBlockState(below))
-                && Climbing.verticalRope(level.getBlockState(below.above()))
-                && (turningAt == null || !level.getBlockState(turningAt).is(ROPE));
-        out.addProperty("junction_insert_into_vertical_refused", verticalKept);
-        if (!verticalKept) throw new IllegalStateException("piton replaced a vertical rope length");
+        var vertical = level.getBlockState(below);
+        boolean verticalInserted = result.consumesAction() && vertical.is(block)
+                && dev.agartha.climbing.IronPitonBlock.wallMounted(vertical)
+                && vertical.getValue(dev.agartha.climbing.IronPitonBlock.ROPED)
+                && vertical.getValue(dev.agartha.climbing.IronPitonBlock.THROUGH)
+                && Climbing.verticalRope(level.getBlockState(below.below()));
+        out.addProperty("junction_insert_into_vertical", verticalInserted);
+        if (!verticalInserted) throw new IllegalStateException("cannot insert piton into vertical rope");
 
         BlockPos adjacent = origin.above(3), next = adjacent.south();
         level.setBlock(adjacent, base.setValue(dev.agartha.climbing.IronPitonBlock.TURNED, true), 3);
@@ -1980,8 +1993,7 @@ public final class ClimbingValidation {
         player.getInventory().clearContent();
     }
 
-    /** A second piton screwed into the wall partway down a pitch, beside the hanging rope; or the rope
-     *  itself clicked, which a piton never replaces: the whole pitch must stay. */
+    /** Both insertion and placement beside the pitch leave all six lengths intact. */
     private static void pitonIntoPitch(ServerLevel level, JsonObject out) {
         BlockPos top = new BlockPos(208, level.getMaxY() - 30, 0);
         level.getChunk(top.getX() >> 4, 0, ChunkStatus.FULL, true);
@@ -2018,17 +2030,16 @@ public final class ClimbingValidation {
                 result = player.gameMode.useItemOn(player, level, player.getOffhandItem(), InteractionHand.OFF_HAND, hit);
             }
             BlockPos turning = dev.agartha.climbing.IronPitonItem.turningAt(player);
-            if (side == 0) {
-                // Clicking the rope itself: the rope is never replaced (a piton goes only beside it).
-                if (turning != null && level.getBlockState(turning).is(ROPE))
-                    throw new IllegalStateException("piton started setting into hanging rope with " + hand);
-            } else if (!result.consumesAction() || !set.equals(turning)) {
+            if (!result.consumesAction() || !set.equals(turning)) {
                 throw new IllegalStateException("right-click did not start piton placement in " + hand);
             }
             if (side == 0 && !level.getBlockState(set).is(ROPE)) {
                 throw new IllegalStateException("right-click retrieved the rope instead of setting a piton");
             }
-            if (turning != null) pitonItem.finishUsingItem(player.getItemInHand(hand), level, player);
+            for (int ticks = pitonItem.getUseDuration(player.getItemInHand(hand), player); ticks > 0; ticks--) {
+                pitonItem.onUseTick(level, player, player.getItemInHand(hand), ticks);
+            }
+            pitonItem.finishUsingItem(player.getItemInHand(hand), level, player);
             player.stopUsingItem();
             int above = 0;
             for (BlockPos at = top.below(); level.getBlockState(at).is(ROPE); at = at.below()) above++;
@@ -2039,10 +2050,19 @@ public final class ClimbingValidation {
                     .append(": set=").append(setState.is(AgarthaBlocks.IRON_PITON.get()))
                     .append(" top_roped=").append(topState.is(AgarthaBlocks.IRON_PITON.get()) && topState.getValue(dev.agartha.climbing.IronPitonBlock.ROPED))
                     .append(" lengths_under_top=").append(above).append(" rope_in_column=").append(column).append("; ");
-            boolean ok = side == 0
-                    ? setState.is(ROPE) && above == 6 && column == 6 && player.getInventory().countItem(ROPE.asItem()) == 0
-                    : setState.is(AgarthaBlocks.IRON_PITON.get()) && topState.getValue(dev.agartha.climbing.IronPitonBlock.ROPED)
-                            && above == 6 && column == 6 && player.getInventory().countItem(ROPE.asItem()) == 0;
+            boolean ok = setState.is(AgarthaBlocks.IRON_PITON.get())
+                    && topState.getValue(dev.agartha.climbing.IronPitonBlock.ROPED)
+                    && player.getInventory().countItem(pitonItem) == 1
+                    && player.getInventory().countItem(ROPE.asItem()) == 0
+                    && (side == 0 ? above == 3 && column == 5
+                            && setState.getValue(dev.agartha.climbing.IronPitonBlock.THROUGH)
+                            && setState.getValue(dev.agartha.climbing.IronPitonBlock.ROPED)
+                            : above == 6 && column == 6);
+            if (ok && side == 0) {
+                ok = Climbing.isRope(setState) && player.gameMode.destroyBlock(set)
+                        && player.getInventory().countItem(ROPE.asItem()) == 0;
+                for (int n = 1; n <= 6; n++) ok &= Climbing.verticalRope(level.getBlockState(top.below(n)));
+            }
             if (!ok) failed.append(scenario).append(' ');
         }
         player.getInventory().clearContent();
@@ -2222,7 +2242,7 @@ public final class ClimbingValidation {
         out.addProperty("traverse_one_click", left == 0 && returned == 3 && anchorsRemain);
         if (left != 0 || returned != 3 || !anchorsRemain) throw new IllegalStateException("one-click traverse recovery failed");
 
-        // A piton screwed in beside a hanging rope: the rope stays and no rope item is returned.
+        // Setting a piton directly on a hanging rope keeps the original length in the eye.
         Climbing.payOut(level, a.below(), player, player.getInventory().getItem(10), 6);
         BlockPos mid = a.below(3);
         player.snapTo(mid.getX() + 0.5, mid.getY() - 0.5, mid.getZ() + 1.5, -90F, 0F);
@@ -2234,16 +2254,23 @@ public final class ClimbingValidation {
         var started = pitonItem.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.OFF_HAND, hit));
         pitonItem.finishUsingItem(player.getOffhandItem(), level, player);
         player.stopUsingItem();
-        BlockPos beside = mid.relative(Direction.WEST);
-        BlockState set = level.getBlockState(beside);
-        boolean ropeStays = level.getBlockState(mid).is(AgarthaBlocks.EXPEDITION_ROPE.get());
+        BlockState set = level.getBlockState(mid);
         int ropeBack = player.getInventory().countItem(ropeItem) - before;
         boolean placed = started.consumesAction() && set.is(AgarthaBlocks.IRON_PITON.get())
-                && ropeStays && ropeBack == 0;
-        out.addProperty("piton_beside_rope", placed + " piton=" + set.is(AgarthaBlocks.IRON_PITON.get())
-                + " rope_stays=" + ropeStays + " rope_back=" + ropeBack
-                + " rope_below=" + level.getBlockState(mid.below()).is(AgarthaBlocks.EXPEDITION_ROPE.get()));
-        if (!placed) throw new IllegalStateException("piton placement replaced or consumed the existing rope");
+                && set.getValue(dev.agartha.climbing.IronPitonBlock.THROUGH)
+                && set.getValue(dev.agartha.climbing.IronPitonBlock.ROPED)
+                && Climbing.verticalRope(level.getBlockState(mid.below())) && ropeBack == 0;
+        out.addProperty("piton_into_rope", placed);
+        if (!placed) throw new IllegalStateException("offhand piton changed the pitch or rope supply");
+        // After reeling in the upper line, pulling the eye recovers the retained length and the lower line.
+        int paid = 1;
+        for (BlockPos at = mid.below(); Climbing.verticalRope(level.getBlockState(at)); at = at.below()) paid++;
+        Climbing.reelIn(level, a.below(), player);
+        int afterUpper = player.getInventory().countItem(ropeItem);
+        if (!player.gameMode.destroyBlock(mid) || !level.getBlockState(mid).isAir()
+                || player.getInventory().countItem(ropeItem) != afterUpper + paid) {
+            throw new IllegalStateException("unsupported pitch did not return its remaining rope exactly once");
+        }
         player.getInventory().clearContent();
     }
 }

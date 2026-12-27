@@ -17,7 +17,7 @@ def main():
     p.add_argument('search_radius',type=int,nargs='?',default=24000)
     p.add_argument('--define',action='append',default=[],metavar='KEY=VALUE',help='Extra JVM system property for controlled comparisons (repeatable)')
     p.add_argument('--resources',type=Path,help='Disposable processed resource tree for controlled before/after comparisons')
-    p.add_argument('--leylines',action='store_true',help='Also survey vegetation on and off a leyline near a forested node');p.add_argument('--deepwheat',action='store_true',help='Also count natural deepwheat and grow test crops');p.add_argument('--crust',action='store_true',help='Also check the Overworld Crustglass floor and Crustglass-hole cave landings');p.add_argument('--structures',action='store_true',help='Also find, generate and check the phase 5 structures and place Elder Ilsa');p.add_argument('--surface-census',action='store_true',help='Report surface biome shares and land flatness (climate only, no chunks)');p.add_argument('--census-radius',type=int,default=4096);p.add_argument('--stream-at',help='x,z for the streams check');p.add_argument('--terrain-map',help='centreX,centreZ,size,step: write a shaded height map PNG and slope statistics');p.add_argument('--skip-build',action='store_true');p.add_argument('--label',default='phases')
+    p.add_argument('--leylines',action='store_true',help='Also survey vegetation on and off a leyline near a forested node');p.add_argument('--deepwheat',action='store_true',help='Also count natural deepwheat and grow test crops');p.add_argument('--crust',action='store_true',help='Also check the Overworld Crustglass floor and Crustglass-hole cave landings');p.add_argument('--structures',action='store_true',help='Also find, generate and check the phase 5 structures');p.add_argument('--surface-census',action='store_true',help='Report surface biome shares and land flatness (climate only, no chunks)');p.add_argument('--census-radius',type=int,default=4096);p.add_argument('--stream-at',help='x,z for the streams check');p.add_argument('--terrain-map',help='centreX,centreZ,size,step: write a shaded height map PNG and slope statistics');p.add_argument('--skip-build',action='store_true');p.add_argument('--heap',default='4G',help='Server heap; --structures keeps every checked chunk loaded and needs 8G');p.add_argument('--label',default='phases')
     args=p.parse_args()
     env=dict(os.environ);env.setdefault('JAVA_HOME','/home/lucas/.local/jdks/temurin-25')
     env['PATH']=env['JAVA_HOME']+'/bin:'+env['PATH']
@@ -30,7 +30,7 @@ def main():
     command[0]=env['JAVA_HOME']+'/bin/java'
     split=next(i for i,v in enumerate(command) if v in ('-cp','-classpath','--class-path','-jar'))
     report=base/'result.json'
-    flags=['-Xms1G','-Xmx4G','-XX:ActiveProcessorCount=4','-Dagartha.benchmark=',f'-Dagartha.validate={args.biomes}',f'-Dagartha.validate.radius={args.radius}',
+    flags=['-Xms1G','-Xmx'+args.heap,'-XX:ActiveProcessorCount=4','-Dagartha.benchmark=',f'-Dagartha.validate={args.biomes}',f'-Dagartha.validate.radius={args.radius}',
        f'-Dagartha.validate.search_radius={args.search_radius}','-Dagartha.validate.stop=true','-Dagartha.validate.discard=true',f'-Dagartha.validate.out={report}']
     if args.leylines: flags.append('-Dagartha.validate.leylines=true')
     if args.deepwheat: flags.append('-Dagartha.validate.deepwheat=true')

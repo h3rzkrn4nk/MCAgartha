@@ -110,7 +110,7 @@ public final class SunLens {
             return false;
         }
         if (!player.getAbilities().instabuild
-                && Standing.level(Spells.data(player), Faction.SEEKERS).compareTo(Faction.Level.TRUSTED) < 0) {
+                && !Standing.meets(Spells.data(player), Faction.SEEKERS, Faction.Level.TRUSTED)) {
             player.sendSystemMessage(Component.translatable("message.agartha.sun_lens.untrusted"));
             return false;
         }

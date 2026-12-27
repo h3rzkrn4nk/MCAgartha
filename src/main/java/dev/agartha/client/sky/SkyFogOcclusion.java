@@ -39,8 +39,8 @@ public final class SkyFogOcclusion {
         blue = event.getBlue();
     }
 
-    /** The biome's target amount, 0..1. */
-    static float target(float fogFar) {
+    /** How hazy a biome with this fog distance is: 0 (open, the sky stays clear) to 1 (its fog is the biome). */
+    public static float target(float fogFar) {
         float t = Math.clamp((fogFar - FULL_AT) / (NONE_AT - FULL_AT), 0.0F, 1.0F);
         return 1.0F - t * t * (3.0F - 2.0F * t);
     }
@@ -57,6 +57,9 @@ public final class SkyFogOcclusion {
         amount += (goal - amount) * (1.0F - (float) Math.exp(-EASE * seconds));
         return amount;
     }
+
+    /** The eased amount of the last frame drawn. */
+    public static float current() { return amount; }
 
     static float red() { return red; }
     static float green() { return green; }

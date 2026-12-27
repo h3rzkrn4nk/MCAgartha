@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:mystic_grove"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:frog",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 5
+    }
+  ]
+}

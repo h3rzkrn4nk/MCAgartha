@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:azure_caverns",
+    "agartha:dreaming_deep"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:geode_crawler",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 10
+    }
+  ]
+}

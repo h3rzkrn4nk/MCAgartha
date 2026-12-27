@@ -46,10 +46,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The Sun Temple's dome trial. A player who steps into the Sunwarden chamber wakes it: three waves
- * of the temple's dead rise from the ring and the entrance seals behind the player. When the last
- * falls, the entrance reopens and the stair to the sun balcony rises. The stair records victory.
- * The trial resets if no one stays in the chamber for a minute.
+ * The Sun Temple's dome trial: the Sunwarden ({@link dev.agartha.boss.SunwardenFight}). A player who
+ * steps into the chamber wakes it and the entrance seals behind them. When it falls, the entrance
+ * reopens and the stair to the sun balcony rises. The stair records victory. The fight gives up if no
+ * one stays in the chamber for 30 seconds. In Peaceful the Sunwarden does not fight: it yields, and
+ * the stair rises.
  *
  * <p>Positions are in the temple template's coordinates (see generate_sun_temple.py: centre line
  * x 39, walking level y 6, chamber centre z 20, radius 10, balcony stair z 17 to 11).
@@ -65,14 +66,6 @@ public final class SunTempleTrial {
     private static final BlockPos ENTRANCE_MAX = new BlockPos(CX + 1, F + 3, 31);
     private static final int ENTRANCE_HINT = 2;
     private static final String TAG = "agartha_sun_trial";
-    private static final int TICK_EVERY = 10, IDLE_LIMIT = 120 /* checks: one minute */, PAUSE = 4;
-    private static final List<List<Supplier<EntityType<? extends Mob>>>> WAVES = List.of(
-            List.of(() -> EntityType.HUSK, () -> EntityType.HUSK, () -> EntityType.HUSK, () -> EntityType.HUSK),
-            List.of(() -> EntityType.HUSK, () -> EntityType.HUSK, () -> EntityType.SKELETON, () -> EntityType.SKELETON,
-                    () -> EntityType.SPIDER),
-            List.of(() -> AgarthaEntities.HOLLOWED.get(), () -> AgarthaEntities.HOLLOWED.get(),
-                    () -> AgarthaEntities.HOLLOWED.get(), () -> EntityType.SKELETON, () -> EntityType.SKELETON,
-                    () -> EntityType.HUSK));
     private static final Map<Site, Trial> ACTIVE = new HashMap<>();
 
     private record Site(ServerLevel level, ChunkPos start) {}
@@ -86,12 +79,13 @@ public final class SunTempleTrial {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(SunTempleTrial::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
-            if (ACTIVE.isEmpty() || event.getServer().getTickCount() % TICK_EVERY != 0) return;
+            if (ACTIVE.isEmpty()) return;
             ACTIVE.values().removeIf(trial -> trial.level.getServer() == event.getServer() && !trial.tick());
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> {
             ACTIVE.values().removeIf(trial -> {
                 if (trial.level.getServer() != event.getServer()) return false;
+                trial.fight.end(false);
                 trial.end();
                 return true;
             });
@@ -118,14 +112,31 @@ public final class SunTempleTrial {
             // A seal saved during a lost server session must not block the next visit.
             BoundingBox entrance = entrance(piece);
             openEntrance(level, entrance);
+            dev.agartha.boss.SunwardenFight.restore(level, local -> world(piece, local));
             BlockPos centre = world(piece, CENTRE);
             if (!insideChamber(centre, player.blockPosition(), RADIUS - 1.5) || won(level, piece)) continue;
-            if (closeEntrance(level, entrance)) {
-                ACTIVE.put(site, new Trial(level, piece, centre));
-                level.playSound(null, centre, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2F, 1.2F);
-            }
+            begin(level, site, piece);
             return;
         }
+    }
+
+    /** Seals the dome and wakes the Sunwarden; in Peaceful it yields at once. False if the doorway is occupied. */
+    private static boolean begin(ServerLevel level, Site site, PoolElementStructurePiece piece) {
+        BlockPos centre = world(piece, CENTRE);
+        if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+            Trial trial = new Trial(level, piece, centre);
+            trial.win(level.players().stream().filter(p -> insideChamber(centre, p.blockPosition(), RADIUS)).toList(), true);
+            return true;
+        }
+        if (!closeEntrance(level, entrance(piece))) return false;
+        Trial trial = new Trial(level, piece, centre);
+        if (!trial.fight.start()) {
+            openEntrance(level, entrance(piece));
+            return false;
+        }
+        ACTIVE.put(site, trial);
+        level.playSound(null, centre, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2F, 1.2F);
+        return true;
     }
 
     private static boolean insideChamber(BlockPos centre, BlockPos pos, double radius) {
@@ -178,77 +189,27 @@ public final class SunTempleTrial {
         private final ServerLevel level;
         private final PoolElementStructurePiece piece;
         private final BlockPos centre;
-        private final List<UUID> mobs = new ArrayList<>();
-        private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(),
-                BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_6);
-        private int wave, idle, pause = PAUSE, total = 1;
+        final dev.agartha.boss.SunwardenFight fight;
 
         Trial(ServerLevel level, PoolElementStructurePiece piece, BlockPos centre) {
             this.level = level;
             this.piece = piece;
             this.centre = centre;
+            this.fight = new dev.agartha.boss.SunwardenFight(level, local -> world(piece, local));
         }
 
         /** False when the trial is over (won or abandoned). */
         boolean tick() {
-            List<ServerPlayer> near = level.players().stream()
-                    .filter(p -> !p.isSpectator() && p.isAlive() && insideChamber(centre, p.blockPosition(), RADIUS - 0.5)).toList();
-            for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
-                if (!near.contains(player)) bar.removePlayer(player);
-            }
-            near.forEach(bar::addPlayer);
-            if (near.isEmpty()) {
-                if (++idle >= IDLE_LIMIT) {
-                    end();
-                    return false;
-                }
-                return true;
-            }
-            idle = 0;
-            return advance();
+            String result = fight.tick();
+            if (result.isEmpty()) return true;
+            List<ServerPlayer> present = List.copyOf(fight.participants());
+            fight.end(result.equals("success"));
+            if (result.equals("success")) win(present, false);
+            else end();
+            return false;
         }
 
-        private boolean advance() {
-            mobs.removeIf(id -> {
-                Entity entity = level.getEntity(id);
-                return entity == null || !entity.isAlive();
-            });
-            bar.setName(Component.translatable("message.agartha.sun_trial.wave", Math.min(wave, WAVES.size()), WAVES.size()));
-            bar.setProgress(wave == 0 ? 1F : mobs.size() / (float) total);
-            if (!mobs.isEmpty()) return true;
-            if (pause-- > 0) return true;
-            if (wave == WAVES.size()) {
-                win();
-                return false;
-            }
-            spawn(WAVES.get(wave++));
-            pause = PAUSE;
-            return true;
-        }
-
-        private void spawn(List<Supplier<EntityType<? extends Mob>>> types) {
-            total = types.size();
-            for (int i = 0; i < types.size(); i++) {
-                double angle = Math.PI * 2 * i / types.size() + wave;
-                BlockPos at = centre.offset((int) Math.round(Math.cos(angle) * 6), 0, (int) Math.round(Math.sin(angle) * 6));
-                for (int lift = 0; lift < 4 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); lift++) at = at.above();
-                Mob mob = types.get(i).get().create(level, EntitySpawnReason.EVENT);
-                if (mob == null) continue;
-                mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(angle) + 90F, 0F);
-                mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
-                mob.setPersistenceRequired();
-                mob.addTag(TAG);
-                level.addFreshEntity(mob);
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, at.getX() + 0.5, at.getY() + 0.5,
-                        at.getZ() + 0.5, 12, 0.3, 0.6, 0.3, 0.02);
-                mobs.add(mob.getUUID());
-            }
-            level.playSound(null, centre, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 1.5F, 0.7F);
-            bar.getPlayers().forEach(p -> p.sendOverlayMessage(
-                    Component.translatable("message.agartha.sun_trial.rise", wave, WAVES.size())));
-        }
-
-        private void win() {
+        private void win(List<ServerPlayer> present, boolean yielded) {
             Direction north = piece.getRotation().rotate(Direction.NORTH);
             for (int k = 0; k < 7; k++) {
                 for (int x = CX - 2; x <= CX + 2; x++) {
@@ -267,58 +228,126 @@ public final class SunTempleTrial {
             PuzzleDoors.open(level, PuzzleDoors.sealsNear(level, door, 3, SealBlock.Puzzle.TRIAL), centre);
             openEntrance(level, entrance(piece));
             level.playSound(null, centre, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1F, 1F);
-            bar.getPlayers().forEach(p -> p.sendSystemMessage(Component.translatable("message.agartha.sun_trial.won")));
-            bar.removeAllPlayers();
+            for (ServerPlayer p : present) {
+                if (!yielded) dev.agartha.quest.QuestEvents.fire(p, "hier_kommt_die_sonne");
+                dev.agartha.quest.QuestEvents.fire(p, "sunwarden_victory");
+                dev.agartha.boss.BossRewards.grant(p, dev.agartha.boss.BossRewards.Boss.SUNWARDEN);
+            }
         }
 
         private void end() {
-            for (UUID id : mobs) {
-                Entity entity = level.getEntity(id);
-                if (entity != null) entity.discard();
-            }
             openEntrance(level, entrance(piece));
-            bar.removeAllPlayers();
         }
     }
 
-    public record Simulation(List<Integer> waves, boolean waitedForClearEntrance, boolean entranceClosedDuringWaves,
-            boolean entranceReopenedOnReset, boolean entranceReopenedOnVictory) {}
+    // ---- Operator controls (/agartha boss sunwarden) ----
 
-    /** For validation: exercise an occupied entrance, an abandoned trial, then a completed run. */
-    public static Simulation simulate(ServerLevel level, PoolElementStructurePiece piece) {
+    private static java.util.Optional<StructureStart> templeAt(ServerPlayer player) {
+        return templeStarts(player.level(), player.chunkPosition()).stream()
+                .filter(start -> start.getPieces().getFirst() instanceof PoolElementStructurePiece).findFirst();
+    }
+
+    /** Wakes the Sunwarden at the temple the player stands in, even if it was already beaten. */
+    public static String debugStart(ServerPlayer player) {
+        var start = templeAt(player);
+        if (start.isEmpty()) return "Stand in a Sun Temple first.";
+        PoolElementStructurePiece piece = (PoolElementStructurePiece) start.get().getPieces().getFirst();
+        Site site = new Site(player.level(), start.get().getChunkPos());
+        Trial old = ACTIVE.remove(site);
+        if (old != null) { old.fight.end(false); old.end(); }
         BlockPos centre = world(piece, CENTRE);
-        BoundingBox entrance = entrance(piece);
-        BlockPos threshold = world(piece, new BlockPos(CX, F, 31));
-        var stand = EntityType.ARMOR_STAND.create(level, EntitySpawnReason.COMMAND);
-        boolean waited = false;
-        if (stand != null) {
-            stand.snapTo(threshold.getX() + 0.5, threshold.getY(), threshold.getZ() + 0.5, 0, 0);
-            level.addFreshEntity(stand);
-            waited = !closeEntrance(level, entrance) && entranceSeals(level, entrance).isEmpty();
-            stand.discard();
-        }
+        if (!insideChamber(centre, player.blockPosition(), RADIUS - 1.5))
+            player.teleportTo(player.level(), centre.getX() + .5, centre.getY(), centre.getZ() + 6.5, java.util.Set.of(), player.getYRot(), 0, true);
+        if (player.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return "The Sunwarden only fights outside Peaceful.";
+        return begin(player.level(), site, piece) ? "The Sunwarden wakes." : "Could not seal the dome: clear the doorway.";
+    }
 
-        Trial abandoned = new Trial(level, piece, centre);
-        boolean closed = closeEntrance(level, entrance) && entranceSeals(level, entrance).size() == 12;
-        for (int i = 0; i < IDLE_LIMIT && abandoned.tick(); i++) {
-            closed &= entranceSeals(level, entrance).size() == 12;
-        }
-        boolean reopenedOnReset = entranceSeals(level, entrance).isEmpty() && !won(level, piece);
+    public static String debugPhase(ServerPlayer player, String phase) {
+        for (Trial trial : ACTIVE.values())
+            if (trial.level == player.level() && insideChamber(trial.centre, player.blockPosition(), RADIUS)) {
+                trial.fight.jump(phase, dev.agartha.boss.SunwardenFight.phaseHealth(phase));
+                return "The Sunwarden jumps to " + phase + ".";
+            }
+        return "No Sunwarden fight here.";
+    }
 
-        Trial trial = new Trial(level, piece, centre);
-        closed &= closeEntrance(level, entrance) && entranceSeals(level, entrance).size() == 12;
-        List<Integer> waves = new ArrayList<>();
-        for (int i = 0; i < 200 && trial.advance(); i++) {
-            closed &= entranceSeals(level, entrance).size() == 12;
-            if (!trial.mobs.isEmpty() && trial.wave > waves.size()) {
-                waves.add(trial.mobs.size());
-                for (UUID id : trial.mobs) {
-                    Entity entity = level.getEntity(id);
-                    if (entity != null) entity.discard();
+    public static String status(ServerPlayer player) {
+        for (Trial trial : ACTIVE.values())
+            if (trial.level == player.level() && insideChamber(trial.centre, player.blockPosition(), RADIUS + 2) && trial.fight.boss() != null)
+                return "Sunwarden: " + trial.fight.phase() + ", " + Math.round(trial.fight.boss().getHealth()) + "/"
+                        + Math.round(trial.fight.boss().getMaxHealth()) + ", " + trial.fight.participants().size() + " in the dome.";
+        var start = templeAt(player);
+        if (start.isEmpty()) return "No Sun Temple here.";
+        return won(player.level(), (PoolElementStructurePiece) start.get().getPieces().getFirst())
+                ? "The Sunwarden has been beaten here." : "The Sunwarden waits under the oculus.";
+    }
+
+    public static String debugStop(ServerPlayer player) {
+        for (var entry : List.copyOf(ACTIVE.entrySet()))
+            if (entry.getKey().level() == player.level() && insideChamber(entry.getValue().centre, player.blockPosition(), RADIUS + 2)) {
+                ACTIVE.remove(entry.getKey());
+                entry.getValue().fight.end(false);
+                entry.getValue().end();
+                return "Sunwarden fight stopped.";
+            }
+        return "No Sunwarden fight here.";
+    }
+
+    public record Simulation(boolean waitedForClearEntrance, boolean entranceClosedDuringFight, boolean bossSpawned,
+            boolean propsRemovedOnReset, boolean entranceReopenedOnReset, boolean entranceReopenedOnVictory, List<String> phases) {}
+
+    /** For validation: an occupied entrance, an abandoned fight, then a won one (with every phase entered). */
+    public static Simulation simulate(ServerLevel level, PoolElementStructurePiece piece) {
+        var server = level.getServer();
+        var difficulty = level.getDifficulty();
+        if (difficulty == net.minecraft.world.Difficulty.PEACEFUL) server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        try {
+            BlockPos centre = world(piece, CENTRE);
+            BoundingBox entrance = entrance(piece);
+            BlockPos threshold = world(piece, new BlockPos(CX, F, 31));
+            var stand = EntityType.ARMOR_STAND.create(level, EntitySpawnReason.COMMAND);
+            boolean waited = false;
+            if (stand != null) {
+                stand.snapTo(threshold.getX() + 0.5, threshold.getY(), threshold.getZ() + 0.5, 0, 0);
+                level.addFreshEntity(stand);
+                waited = !closeEntrance(level, entrance) && entranceSeals(level, entrance).isEmpty();
+                stand.discard();
+            }
+            Site site = new Site(level, ChunkPos.containing(centre));
+            // An abandoned fight: the bar runs out with no one inside.
+            boolean began = begin(level, site, piece);
+            Trial abandoned = ACTIVE.remove(site);
+            boolean closed = began && !entranceSeals(level, entrance).isEmpty();
+            boolean spawned = abandoned != null && abandoned.fight.boss() != null && abandoned.fight.boss().isAlive();
+            // Abandoned in the Mirror Court, with its mirrors and pillars up.
+            boolean raised = false;
+            if (abandoned != null) {
+                abandoned.fight.jump(dev.agartha.boss.SunwardenFight.MIRRORS, dev.agartha.boss.SunwardenFight.phaseHealth(dev.agartha.boss.SunwardenFight.MIRRORS));
+                raised = !dev.agartha.boss.SunwardenFight.cleared(level, local -> world(piece, local));
+                for (int i = 0; i < 2000 && abandoned.tick(); i++) {}
+            }
+            boolean reopenedOnReset = entranceSeals(level, entrance).isEmpty();
+            boolean propsGone = raised && dev.agartha.boss.SunwardenFight.cleared(level, local -> world(piece, local));
+            // A won fight: walk every phase, then the boss falls.
+            List<String> phases = new java.util.ArrayList<>();
+            boolean reopenedOnVictory = false;
+            if (begin(level, site, piece)) {
+                Trial trial = ACTIVE.remove(site);
+                if (trial != null) {
+                    for (String phase : dev.agartha.boss.SunwardenFight.PHASES) {
+                        trial.fight.jump(phase, dev.agartha.boss.SunwardenFight.phaseHealth(phase));
+                        phases.add(trial.fight.phase());
+                    }
+                    trial.fight.boss().setHealth(0);
+                    trial.fight.boss().die(level.damageSources().generic());
+                    trial.tick();
+                    reopenedOnVictory = entranceSeals(level, entrance).isEmpty();
                 }
             }
+            return new Simulation(waited, closed, spawned, propsGone, reopenedOnReset, reopenedOnVictory, phases);
+        } finally {
+            if (difficulty == net.minecraft.world.Difficulty.PEACEFUL) server.setDifficulty(difficulty, true);
         }
-        return new Simulation(waves, waited, closed, reopenedOnReset, entranceSeals(level, entrance).isEmpty());
     }
 
     /** Anyone the rising stair closed in on (a player standing where a step appeared, a mob, a
@@ -353,7 +382,7 @@ public final class SunTempleTrial {
         stand.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(stand);
         Trial trial = new Trial(level, piece, world(piece, CENTRE));
-        trial.win();
+        trial.win(List.of(), false);
         boolean free = level.noCollision(stand, stand.getBoundingBox()) && stand.getY() >= spot.getY() + 2;
         stand.discard();
         return free;

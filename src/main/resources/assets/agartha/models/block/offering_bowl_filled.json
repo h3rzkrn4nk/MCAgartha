@@ -3,7 +3,7 @@
   "textures": {
     "bowl": "agartha:block/offering_bowl",
     "particle": "agartha:block/offering_bowl",
-    "offering": "agartha:block/offering_bowl_offering"
+    "inlay": "agartha:block/offering_bowl_offering"
   },
   "elements": [
     {
@@ -168,33 +168,105 @@
     },
     {
       "from": [
-        5,
-        1,
-        5
+        4,
+        4,
+        3.125
       ],
       "to": [
-        11,
-        3,
-        11
+        12,
+        4.02,
+        3.875
       ],
+      "light_emission": 13,
+      "shade": false,
       "faces": {
-        "down": {
-          "texture": "#offering"
-        },
         "up": {
-          "texture": "#offering"
-        },
-        "north": {
-          "texture": "#offering"
-        },
-        "south": {
-          "texture": "#offering"
-        },
-        "west": {
-          "texture": "#offering"
-        },
-        "east": {
-          "texture": "#offering"
+          "texture": "#inlay",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        12.125
+      ],
+      "to": [
+        12,
+        4.02,
+        12.875
+      ],
+      "light_emission": 13,
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#inlay",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3.125,
+        4,
+        4
+      ],
+      "to": [
+        3.875,
+        4.02,
+        12
+      ],
+      "light_emission": 13,
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#inlay",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        12.125,
+        4,
+        4
+      ],
+      "to": [
+        12.875,
+        4.02,
+        12
+      ],
+      "light_emission": 13,
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#inlay",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 90
         }
       }
     }

@@ -32,17 +32,24 @@ public final class Traverse {
     private Traverse() {
     }
 
+    static BlockState strand(Direction facing) {
+        return Climbing.ropeBlock().defaultBlockState().setValue(ExpeditionRopeBlock.TRAVERSE, true)
+                .setValue(ExpeditionRopeBlock.BOTTOM, false)
+                .setValue(ExpeditionRopeBlock.SIDE, ExpeditionRopeBlock.Side.of(facing));
+    }
+
     public static boolean isTraverse(BlockState state) {
         return state.getBlock() instanceof ExpeditionRopeBlock && state.getValue(ExpeditionRopeBlock.TRAVERSE);
     }
 
-    /** A descending fixed line meets a traverse: replace its crossing length with a piton eye. */
+    /** A descending fixed line meets a traverse: thread the crossing through a piton eye. */
     static boolean autoJunction(Level level, BlockPos pos, Player player) {
         BlockState crossing = level.getBlockState(pos);
         if (!isTraverse(crossing) || !Climbing.verticalRope(level.getBlockState(pos.above()))) return false;
         Direction facing = crossing.getValue(ExpeditionRopeBlock.SIDE).facing();
         BlockState piton = dev.agartha.registry.AgarthaBlocks.IRON_PITON.get().defaultBlockState()
                 .setValue(IronPitonBlock.FACING, facing)
+                .setValue(IronPitonBlock.STRAND, IronPitonBlock.Strand.TRAVERSE)
                 .setValue(IronPitonBlock.THROUGH, true)
                 .setValue(IronPitonBlock.TURNED, true);
         piton = IronPitonBlock.refreshLines(piton, level, pos);
@@ -64,12 +71,8 @@ public final class Traverse {
             if (wear != null) piton = piton.setValue(IronPitonBlock.WEAR, Math.clamp(wear, 0, IronPitonBlock.MAX_WEAR));
         }
         if (!level.isClientSide()) {
-            level.setBlock(pos, piton, Block.UPDATE_ALL);
-            if (!free) {
-                supplied.shrink(1);
-                ItemStack replaced = new ItemStack(Climbing.ropeItem());
-                if (!player.getInventory().add(replaced)) player.drop(replaced, false);
-            }
+            if (!level.setBlock(pos, piton, Block.UPDATE_ALL)) return false;
+            if (!free) supplied.shrink(1);
             IronPitonBlock.clipThrough(level, pos, player);
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.9F, 1.0F);
             if (player instanceof ServerPlayer server) server.sendOverlayMessage(Component.translatable("message.agartha.rope.junction"));
@@ -146,9 +149,7 @@ public final class Traverse {
         boolean free = player.getAbilities().instabuild;
         if (!free && (stack.isEmpty() || stack.getCount() < lengths)) return say(player, "message.agartha.traverse.need", Math.max(1, lengths));
         if (!level.isClientSide()) {
-            BlockState rope = Climbing.ropeBlock().defaultBlockState().setValue(ExpeditionRopeBlock.TRAVERSE, true)
-                    .setValue(ExpeditionRopeBlock.BOTTOM, false)
-                    .setValue(ExpeditionRopeBlock.SIDE, ExpeditionRopeBlock.Side.of(facing));
+            BlockState rope = strand(facing);
             int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
             for (int n = 1; n <= lengths; n++) level.setBlock(from.relative(along, n), rope, quiet);
             BlockPos far = from.relative(along, end);

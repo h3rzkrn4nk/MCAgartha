@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:frostspire_ranges",
+    "agartha:auroral_den",
+    "agartha:snowy_taiga",
+    "agartha:grove"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:pachyrhinosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 8
+    }
+  ]
+}

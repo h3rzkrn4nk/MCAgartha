@@ -1,0 +1,33 @@
+{
+  "type": "agartha:stronghold",
+  "biomes": "#agartha:has_structure/stronghold",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "bury",
+  "spawn_overrides": {},
+  "avoid": [
+    {
+      "set": "agartha:atlantis",
+      "chunks": 16
+    },
+    {
+      "set": "agartha:hollowed_warren",
+      "chunks": 14
+    },
+    {
+      "set": "agartha:heart_of_the_sun",
+      "chunks": 12
+    },
+    {
+      "set": "agartha:sun_temple",
+      "chunks": 12
+    },
+    {
+      "set": "agartha:penitents_rest",
+      "chunks": 10
+    },
+    {
+      "set": "agartha:icebound_pyramid",
+      "chunks": 8
+    }
+  ]
+}

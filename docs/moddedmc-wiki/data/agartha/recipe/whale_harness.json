@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LSL",
+    "I I",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "agartha:aether_silk",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "agartha:whale_harness",
+    "count": 1
+  }
+}

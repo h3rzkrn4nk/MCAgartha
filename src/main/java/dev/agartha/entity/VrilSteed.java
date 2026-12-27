@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Vril Steed (design §8): a stag of Vril called with {@code Self · Steed} (Wayfarer tier 2).
+ * The Vril Steed (design §8): a bound spirit called with {@code Self · Steed} (Wayfarer tier 2).
  * Only its summoner rides it. It draws {@link VrilBalance#STEED_UPKEEP_PER_SECOND} Vril a second
  * from them and fades when that runs dry, when they go too far, leave or die, or when they cast
  * the spell again. It is never saved: a new cast calls a new steed, so it can't be lost.
@@ -49,16 +49,31 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("move.run");
 
+    private static final RawAnimation LEAP = RawAnimation.begin().thenPlayAndHold("move.leap");
+    private static final RawAnimation WATER = RawAnimation.begin().thenLoop("move.water");
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID owner;
     /** Steed 5: it runs on water as on the ground. Synced, because the rider's client moves it. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> WATER_WALKER =
             net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
                     net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
-    /** The form the Binding gave it: 0 stag, 1 cat, 2 serpent (synced, for its colour). */
+    /** The form the Binding gave it: 0 stag, 1 cat, 2 serpent (synced for the model and animation rig). */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FORM =
             net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
                     net.minecraft.network.syncher.EntityDataSerializers.INT);
+    /** Ticks left of the stag's Antler Charge (synced: the rider's client drives it). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> CHARGE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
+    /** The serpent is diving: water no longer holds it up (synced, so the server's move check agrees). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DIVING =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VrilSteed.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    /** The rider's dive keys on their own client: +1 rise (jump), -1 sink (Agartha Action), 0 hold depth. */
+    public static int clientDiveInput;
+    private final java.util.Set<UUID> chargeHits = new java.util.HashSet<>();
+    private int airTicks;
     private float playerJumpPendingScale;
     private boolean jumping;
 
@@ -94,6 +109,10 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         // The serpent runs on water; the cat is quicker and leaps higher (the Binding, Rituals.md).
         steed.entityData.set(WATER_WALKER, dev.agartha.vril.SpellLevels.steedWalksOnWater(player)
                 || form == dev.agartha.vril.RitualResults.SERPENT);
+        if (form == dev.agartha.vril.RitualResults.SERPENT) {
+            var speed = steed.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.setBaseValue(speed.getBaseValue() * VrilBalance.SERPENT_LAND_SPEED);
+        }
         if (form == dev.agartha.vril.RitualResults.CAT) {
             var speed = steed.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) speed.setBaseValue(speed.getBaseValue() * 1.15);
@@ -133,10 +152,26 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         super.defineSynchedData(builder);
         builder.define(WATER_WALKER, false);
         builder.define(FORM, 0);
+        builder.define(CHARGE, 0);
+        builder.define(DIVING, false);
     }
 
     public int form() {
         return entityData.get(FORM);
+    }
+
+    public boolean diving() {
+        return entityData.get(DIVING);
+    }
+
+    public int charge() {
+        return entityData.get(CHARGE);
+    }
+
+    /** Tiger: it claws its way up any wall it runs into. */
+    @Override
+    public boolean onClimbable() {
+        return form() == dev.agartha.vril.RitualResults.CAT && isVehicle() && horizontalCollision || super.onClimbable();
     }
 
     public boolean walksOnWater() {
@@ -146,7 +181,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     /** Steed 5: water holds it up like ground. */
     @Override
     public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) {
-        return walksOnWater() && fluid.is(net.minecraft.tags.FluidTags.WATER);
+        return walksOnWater() && !diving() && fluid.is(net.minecraft.tags.FluidTags.WATER);
     }
 
     public @Nullable UUID owner() {
@@ -164,7 +199,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         super.tick();
         if (onGround()) jumping = false;
         // A water-walking steed that slipped under the surface bobs back up onto it.
-        if (walksOnWater() && isInWater()) {
+        if (walksOnWater() && isInWater() && !diving()) {
             Vec3 m = getDeltaMovement();
             setDeltaMovement(m.x, Math.max(m.y, 0.12), m.z);
             if (level().getFluidState(blockPosition().above()).isEmpty()) jumping = false;
@@ -172,6 +207,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         if (level() instanceof ServerLevel server) {
             // A steed loaded with its rider (who logged out riding it) has no summoner: it fades at once.
             if (owner == null || tickCount % 20 == 0) upkeep(server);
+            abilityTick(server);
         } else if (random.nextInt(3) == 0) {
             level().addParticle(AgarthaMagic.SPELL_WARD.get(), getRandomX(0.6), getRandomY(), getRandomZ(0.6),
                     0, 0.02, 0);
@@ -185,9 +221,14 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
      */
     @Override
     public void travel(Vec3 input) {
+        if (diving() && isInWater() && isVehicle() && isLocalInstanceAuthoritative()) {
+            swim(input);
+            return;
+        }
         super.travel(input);
         Vec3 motion = getDeltaMovement();
-        if (isVehicle() && !onGround() && !isInWater() && (jumping || fallDistance > 1.0)
+        if (form() == dev.agartha.vril.RitualResults.STAG && isVehicle() && !onGround() && !isInWater()
+                && (jumping || fallDistance > 1.0)
                 && motion.y < -VrilBalance.STEED_GLIDE_FALL_SPEED) {
             setDeltaMovement(motion.x, -VrilBalance.STEED_GLIDE_FALL_SPEED, motion.z);
             if (level().isClientSide() && random.nextInt(2) == 0) {
@@ -205,7 +246,18 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             fade(null);
             return;
         }
+        // Serpent under water: its rider breathes and sees, and the dive draws more Vril.
+        boolean under = diving() && isUnderWater();
+        if (under) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.WATER_BREATHING, 60, 0, true, false));
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 260, 0, true, false));
+        }
         if (player.getAbilities().instabuild) return;
+        if (under && !Spells.data(player).spend(VrilBalance.SERPENT_DIVE_PER_SECOND)) {
+            entityData.set(DIVING, false);
+        }
         // Leyline stride (Wayfarer 5): the Steed runs free on a leyline.
         if (player instanceof ServerPlayer sp && dev.agartha.vril.PathPassives.freeSteed(sp)) return;
         VrilData data = Spells.data(player);
@@ -266,6 +318,11 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             if (playerJumpPendingScale > 0.0F && !jumping) executeRidersJump(playerJumpPendingScale, riddenInput);
             playerJumpPendingScale = 0.0F;
         }
+        // Stag: the Antler Charge drives it straight on at a gallop no horse could hold.
+        if (isLocalInstanceAuthoritative() && charge() > 0) {
+            Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(VrilBalance.STAG_CHARGE_SPEED);
+            setDeltaMovement(ahead.x, getDeltaMovement().y, ahead.z);
+        }
     }
 
     @Override
@@ -283,14 +340,22 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
 
     private void executeRidersJump(float amount, Vec3 input) {
         Vec3 movement = getDeltaMovement();
-        setDeltaMovement(movement.x, getJumpPower(amount), movement.z);
+        int form = form();
+        // Serpent: out of the water it breaches, half again as high.
+        boolean breach = form == dev.agartha.vril.RitualResults.SERPENT && level().getFluidState(
+                net.minecraft.core.BlockPos.containing(getX(), getY() - 0.1, getZ())).is(net.minecraft.tags.FluidTags.WATER);
+        float up = getJumpPower(amount) * (breach ? VrilBalance.SERPENT_BREACH_JUMP : 1F);
+        // Tiger: a pounce, long and low.
+        if (form == dev.agartha.vril.RitualResults.CAT) up *= 0.85F;
+        setDeltaMovement(movement.x, up, movement.z);
         jumping = true;
         needsSync = true;
         net.neoforged.neoforge.common.CommonHooks.onLivingJump(this);
         if (input.z > 0.0) {
             float sin = Mth.sin(getYRot() * Mth.DEG_TO_RAD);
             float cos = Mth.cos(getYRot() * Mth.DEG_TO_RAD);
-            setDeltaMovement(getDeltaMovement().add(-0.4F * sin * amount, 0.0, 0.4F * cos * amount));
+            double push = form == dev.agartha.vril.RitualResults.CAT ? VrilBalance.TIGER_POUNCE_FORWARD : 0.4;
+            setDeltaMovement(getDeltaMovement().add(-push * sin * amount, 0.0, push * cos * amount));
         }
     }
 
@@ -334,13 +399,133 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         if (passenger instanceof LivingEntity living) living.yBodyRot = yBodyRot;
     }
 
+    // ---- Each form's own move (the Agartha Action key) ----
+
+    /** The cooldown every form's move shares in the rider's Vril data (shown on the HUD). */
+    public static final net.minecraft.resources.Identifier ABILITY =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha", "steed_ability");
+
+    /**
+     * The rider pressed the Agartha Action key: the stag charges, the tiger roars, the serpent dives
+     * (on or in water). Each costs Vril and shares one cooldown. Server side.
+     */
+    public void action(ServerPlayer rider) {
+        if (!(level() instanceof ServerLevel level) || getControllingPassenger() != rider
+                || !rider.getUUID().equals(owner)) return;
+        int form = form();
+        boolean water = isInWater() || walksOnWater() && level.getFluidState(
+                net.minecraft.core.BlockPos.containing(getX(), getY() - 0.1, getZ())).is(net.minecraft.tags.FluidTags.WATER);
+        if (form == dev.agartha.vril.RitualResults.SERPENT && (diving() || !water)) return;
+        if (form == dev.agartha.vril.RitualResults.STAG && charge() > 0) return;
+        VrilData data = Spells.data(rider);
+        long now = level.getGameTime();
+        if (data.cooldownUntil(ABILITY) > now) return;
+        if (!rider.getAbilities().instabuild && !data.spend(VrilBalance.STEED_ABILITY_COST[form])) {
+            rider.sendOverlayMessage(Component.translatable("message.agartha.steed.no_vril"));
+            return;
+        }
+        data.setCooldownUntil(ABILITY, now + VrilBalance.STEED_ABILITY_COOLDOWN[form]);
+        Spells.sync(rider);
+        switch (form) {
+            case dev.agartha.vril.RitualResults.CAT -> roar(level, rider);
+            case dev.agartha.vril.RitualResults.SERPENT -> {
+                entityData.set(DIVING, true);
+                level.playSound(null, blockPosition(), SoundEvents.DOLPHIN_SPLASH, SoundSource.NEUTRAL, 1F, 0.8F);
+                level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.5, getZ(), 30, 0.8, 0.2, 0.8, 0.1);
+            }
+            default -> {
+                entityData.set(CHARGE, VrilBalance.STAG_CHARGE_TICKS);
+                chargeHits.clear();
+                level.playSound(null, blockPosition(), SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 1F, 0.8F);
+            }
+        }
+    }
+
+    private void abilityTick(ServerLevel level) {
+        if (!(getControllingPassenger() instanceof ServerPlayer rider)) {
+            entityData.set(CHARGE, 0);
+            entityData.set(DIVING, false);
+            return;
+        }
+        int charge = charge();
+        if (charge > 0) {
+            entityData.set(CHARGE, charge - 1);
+            if (charge % 3 == 0) level.sendParticles(AgarthaMagic.SPELL_WARD.get(), getX(), getY() + 1.4, getZ(),
+                    6, 0.5, 0.3, 0.5, 0.02);
+            for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.6),
+                    e -> e != rider && e != this && dev.agartha.item.AbilityWeaponItem.hostile(rider, e)
+                            && !chargeHits.contains(e.getUUID()))) {
+                chargeHits.add(hit.getUUID());
+                hit.hurtServer(level, damageSources().playerAttack(rider), VrilBalance.STAG_CHARGE_DAMAGE);
+                Vec3 away = hit.position().subtract(position());
+                hit.knockback(1.2, -away.x, -away.z);
+            }
+        }
+        if (diving() && !isInWater()) entityData.set(DIVING, false);
+        // Tiger: a pounce that lands beside a foe strikes it.
+        if (form() == dev.agartha.vril.RitualResults.CAT) {
+            if (!onGround()) airTicks++;
+            else {
+                if (airTicks >= 8) pounce(level, rider);
+                airTicks = 0;
+            }
+        }
+    }
+
+    private void pounce(ServerLevel level, ServerPlayer rider) {
+        for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class,
+                getBoundingBox().inflate(VrilBalance.TIGER_POUNCE_REACH),
+                e -> e != rider && e != this && dev.agartha.item.AbilityWeaponItem.hostile(rider, e))) {
+            if (hit.hurtServer(level, damageSources().playerAttack(rider), VrilBalance.TIGER_POUNCE_DAMAGE)) {
+                hit.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 1), rider);
+                level.sendParticles(ParticleTypes.CRIT, hit.getX(), hit.getY(0.6), hit.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
+            }
+        }
+    }
+
+    private void roar(ServerLevel level, ServerPlayer rider) {
+        Vec3 from = position();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+                getBoundingBox().inflate(VrilBalance.TIGER_ROAR_RADIUS),
+                e -> e != this && dev.agartha.item.AbilityWeaponItem.hostile(rider, e)
+                        && e.distanceTo(this) <= VrilBalance.TIGER_ROAR_RADIUS)) {
+            if (dev.agartha.item.AbilityWeaponItem.boss(e)) continue;
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(AgarthaMagic.FEAR, VrilBalance.TIGER_ROAR_TICKS, 0), rider);
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.WEAKNESS, VrilBalance.TIGER_ROAR_TICKS, 0), rider);
+            e.getPersistentData().putDouble(dev.agartha.vril.GlyphEvents.FEAR_X, from.x);
+            e.getPersistentData().putDouble(dev.agartha.vril.GlyphEvents.FEAR_Y, from.y);
+            e.getPersistentData().putDouble(dev.agartha.vril.GlyphEvents.FEAR_Z, from.z);
+            if (e instanceof net.minecraft.world.entity.Mob mob) mob.setTarget(null);
+        }
+        level.playSound(null, blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.NEUTRAL, 1.2F, 1.25F);
+        level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 1.2, getZ(), 1, 0, 0, 0, 0);
+    }
+
+    /** Serpent under water: it swims where the rider looks; jump rises, the Agartha Action key sinks. */
+    private void swim(Vec3 input) {
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+        Vec3 side = new Vec3(ahead.z, 0, -ahead.x);
+        double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.9;
+        Vec3 move = ahead.scale(input.z * speed).add(side.scale(input.x * speed * 0.5))
+                .add(0, clientDiveInput * 0.18, 0);
+        setDeltaMovement(getDeltaMovement().scale(0.5).add(move.scale(0.5)));
+        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+    }
+
     // ---- GeckoLib ----
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<VrilSteed>("move", 4, test -> {
+            boolean water = isInWater() || (walksOnWater() && level().getFluidState(
+                    net.minecraft.core.BlockPos.containing(getX(), getY() - 0.1, getZ()))
+                    .is(net.minecraft.tags.FluidTags.WATER));
+            if (!onGround() && !water) return test.setAndContinue(LEAP);
             if (!test.isMoving()) return test.setAndContinue(IDLE);
-            return test.setAndContinue(test.animatable().isVehicle() ? RUN : WALK);
+            if (water) return test.setAndContinue(WATER);
+            return test.setAndContinue(isVehicle() ? RUN : WALK);
         }));
     }
 

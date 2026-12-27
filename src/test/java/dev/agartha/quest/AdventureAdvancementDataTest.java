@@ -43,7 +43,7 @@ class AdventureAdvancementDataTest {
         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         var lang = json(RES.resolve("assets/agartha/lang/en_us.json"));
         for (String name : List.of("the_boy_in_the_bubble", "a_seed_fallen_to_earth", "regained_dynamism",
-                "glow_in_the_dark", "children_who_chase_lost_voices", "night_owls", "dogwhistler")) {
+                "reject_modernity", "glow_in_the_dark", "children_who_chase_lost_voices", "night_owls", "dogwhistler")) {
             var data = json(RES.resolve("data/agartha/advancement/keepers/" + name + ".json"));
             var display = data.getAsJsonObject("display");
             assertTrue(display.get("hidden").getAsBoolean(), "Unearned advancement must stay hidden: " + name);
@@ -60,6 +60,8 @@ class AdventureAdvancementDataTest {
                 assertTrue(data.toString().contains("agartha:castle_in_the_sky"));
             }
         }
+        assertEquals(QuestEvents.THRONE_SAT, criterion("reject_modernity")
+                .getAsJsonObject("conditions").get("event").getAsString());
         var planted = criterion("a_seed_fallen_to_earth");
         assertEquals("minecraft:placed_block", planted.get("trigger").getAsString());
         assertEquals("agartha:deepwheat", planted.getAsJsonObject("conditions").getAsJsonArray("location")
@@ -70,6 +72,34 @@ class AdventureAdvancementDataTest {
                 .getAsJsonObject("predicate").getAsJsonObject("location").get("dimension").getAsString());
         assertEquals(20_000, minimum("regained_dynamism"));
         assertEquals(14, minimum("night_owls"));
+    }
+
+    @Test void discoveryPagesResolveTheirIconsCriteriaAndJournalText() throws Exception {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        var lang = json(RES.resolve("assets/agartha/lang/en_us.json"));
+        for (String name : List.of("nothing_ever_happens", "as_above_so_below", "icarus_was_right",
+                "the_man_who_sold_the_world", "a_spectre_is_haunting_agartha", "the_king_is_dead",
+                "the_divine_right_of_kings", "world_peace", "the_last_human", "the_gig_economy",
+                "sentinels_of_the_starry_skies", "past_and_present", "negatur_argumentum",
+                "hier_kommt_die_sonne", "history_never_ends", "riding_the_tiger")) {
+            var id = net.minecraft.resources.Identifier.parse("agartha:keepers/" + name);
+            assertTrue(Journal.DISCOVERIES.contains(id), name);
+            assertTrue(lang.has(Journal.detailKey(id)), name);
+            var data = json(RES.resolve("data/agartha/advancement/keepers/" + name + ".json"));
+            var display = data.getAsJsonObject("display");
+            for (String key : List.of("title", "description"))
+                assertTrue(lang.has(display.getAsJsonObject(key).get("translate").getAsString()), name);
+            if (name.equals("sentinels_of_the_starry_skies")) {
+                assertTrue(data.toString().contains("agartha:seeker_observatory"));
+                assertTrue(Files.exists(RES.resolve("data/agartha/worldgen/structure/seeker_observatory.json")));
+            } else {
+                var parsed = Advancement.CODEC.parse(ops, data);
+                assertTrue(parsed.isSuccess(), name + ": " + parsed);
+                if (!name.equals("as_above_so_below"))
+                    assertEquals(name, criterion(name).getAsJsonObject("conditions").get("event").getAsString());
+            }
+        }
+        assertEquals("We Step Over What Exists", lang.get("advancement.agartha.keepers.guardian_victory.title").getAsString());
     }
 
     private static JsonObject criterion(String name) throws Exception {

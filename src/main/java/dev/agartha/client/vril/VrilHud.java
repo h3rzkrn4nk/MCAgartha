@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Vril HUD (design §6): the Vril meter and, once corrupted, the corruption meter, stacked above
@@ -140,6 +141,10 @@ final class VrilHud {
         int quickGap = Math.min(1, Math.max(0, (graphics.guiWidth() - quickX - 4 - quickIcon * 5) / 4));
         int quickStride = quickIcon + quickGap;
         int preparedX = graphics.guiWidth() / 2 - 91 - SLOT - 6 - leftShift;
+        // A two-handed weapon's special move takes the first slot left of the hotbar; spells step past it.
+        if (drawWeaponAbility(graphics, player, preparedX, effectY, delta)) preparedX -= SLOT + 4;
+        // Riding one's Vril Steed: its form's move, on the Agartha Action key.
+        if (drawSteedAbility(graphics, player, data, preparedX, effectY)) preparedX -= SLOT + 4;
         leftSpellEdge = preparedX;
         if (registry.isEmpty()) return;
         VrilFocusItem.Kind heldFocus = VrilFocusItem.held(player);
@@ -166,6 +171,8 @@ final class VrilHud {
                         RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
             }
         }
+
+        drawSignature(graphics, minecraft, player, data, heldFocus, preparedX, effectY, gameTime);
 
         // A focus in either hand shows its own saved spells; with none, an equipped Gauntlet (either
         // hand or Curios) shows its three spells, which the first three quick-cast keys then cast.
@@ -258,6 +265,28 @@ final class VrilHud {
     }
 
     /** Left click (with a focus in the main hand) casts saved spell 1. */
+    /** The held focus's signature (FocusSignatures), as a small mark on the prepared spell's slot:
+     *  "R" rooted, the Rod's charges, "W" a weave ready, "O" Overcast ready, "!" a Reflex open. */
+    private static void drawSignature(GuiGraphicsExtractor graphics, Minecraft minecraft, net.minecraft.world.entity.player.Player player,
+                                      dev.agartha.vril.VrilData data, VrilFocusItem.Kind held, int x, int y, long now) {
+        var s = data.signature();
+        VrilFocusItem.Kind kind = held != null ? held
+                : dev.agartha.item.VrilGauntletItem.worn(player) != null ? VrilFocusItem.Kind.GAUNTLET : null;
+        if (kind == null) return;
+        String mark;
+        int color;
+        switch (kind) {
+            case STAFF -> { mark = s.rooted() ? "R" : null; color = 0xFF8FE36B; }
+            case ROD -> { int n = s.charges(now); mark = n > 0 ? Integer.toString(n) : null; color = 0xFF7FD8FF; }
+            case MOONGLASS -> { mark = s.weaveReady(now) ? "W" : null; color = 0xFFC9B8FF; }
+            case BONE -> { mark = s.overcastReady(now) ? "O" : null; color = 0xFFE07A7A; }
+            case GAUNTLET -> { mark = s.reflexOpen(now) ? "!" : null; color = 0xFFFFD25A; }
+            default -> { mark = null; color = 0; }
+        }
+        if (mark == null) return;
+        graphics.text(minecraft.font, mark, x + SLOT - minecraft.font.width(mark), y + SLOT - minecraft.font.lineHeight + 1, color, true);
+    }
+
     private static final Identifier LEFT_CLICK = sprite("hud/left_click");
     private static final int LEFT_CLICK_WIDTH = 7;
     private static final int LEFT_CLICK_HEIGHT = 10;
@@ -325,6 +354,66 @@ final class VrilHud {
             top = timerY;
         }
         return top - STACK_GAP;
+    }
+
+    private static final String[] STEED_ABILITIES = {"charge", "roar", "dive"};
+
+    /** The ridden steed's move: its icon, the shared steed cooldown over it, and the key that does it. */
+    private static boolean drawSteedAbility(GuiGraphicsExtractor graphics, LocalPlayer player, VrilData data, int x, int y) {
+        if (!(player.getVehicle() instanceof dev.agartha.entity.VrilSteed steed)) return false;
+        int form = Math.clamp(steed.form(), 0, STEED_ABILITIES.length - 1);
+        int drawnSize = Math.min(QUICK_ICON, SLOT - 8);
+        int iconX = x + (SLOT - drawnSize) / 2, iconY = y + (SLOT - drawnSize) / 2;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, y, SLOT, SLOT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("steed_ability/" + STEED_ABILITIES[form]),
+                iconX, iconY, drawnSize, drawnSize);
+        long remaining = data.cooldownUntil(dev.agartha.entity.VrilSteed.ABILITY) - Minecraft.getInstance().level.getGameTime();
+        int cooldown = dev.agartha.vril.VrilBalance.STEED_ABILITY_COOLDOWN[form];
+        var font = Minecraft.getInstance().font;
+        if (remaining > 0 && cooldown > 0) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("spell_state/cooldown_" + Math.clamp(
+                    (int) (COOLDOWN_FRAMES * remaining / cooldown), 0, COOLDOWN_FRAMES - 1)), iconX, iconY, drawnSize, drawnSize);
+            float seconds = remaining / 20F;
+            String text = seconds < 10F ? String.format(java.util.Locale.ROOT, "%.1f", seconds)
+                    : Integer.toString((int) Math.ceil(seconds));
+            smallText(graphics, font, text, iconX + drawnSize / 2F,
+                    iconY + (drawnSize - font.lineHeight * COOLDOWN_SCALE) / 2F + 1, 0xFFFFFFFF, COOLDOWN_SCALE);
+        } else if (!player.getAbilities().instabuild
+                && data.vril() + 1.0E-4F < dev.agartha.vril.VrilBalance.STEED_ABILITY_COST[form]) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NO_VRIL, iconX, iconY, drawnSize, drawnSize);
+        }
+        var key = VrilClient.ACTION;
+        if (!key.isUnbound()) {
+            String label = font.plainSubstrByWidth(key.getTranslatedKeyMessage().getString(), SLOT - 1);
+            graphics.text(font, label, x + (SLOT - font.width(label)) / 2, y - STACK_GAP - font.lineHeight, 0xFFE7E0CE, true);
+        }
+        return true;
+    }
+
+    /** The held weapon's right-click move: its icon in a spell frame with the item cooldown over it. */
+    private static boolean drawWeaponAbility(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y,
+            DeltaTracker delta) {
+        ItemStack held = player.getMainHandItem();
+        var ability = dev.agartha.item.AbilityWeaponItem.ability(held);
+        if (ability == null) return false;
+        int drawnSize = Math.min(QUICK_ICON, SLOT - 8);
+        int iconX = x + (SLOT - drawnSize) / 2, iconY = y + (SLOT - drawnSize) / 2;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, READY_FRAME, x, y, SLOT, SLOT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ability.icon(), iconX, iconY, drawnSize, drawnSize);
+        float left = player.getCooldowns().getCooldownPercent(held, delta.getGameTimeDeltaPartialTick(true));
+        if (left > 0) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("spell_state/cooldown_"
+                    + Math.clamp((int) (COOLDOWN_FRAMES * left), 0, COOLDOWN_FRAMES - 1)), iconX, iconY, drawnSize, drawnSize);
+            float seconds = left * ability.cooldown / 20F;
+            String text = seconds < 10F ? String.format(java.util.Locale.ROOT, "%.1f", seconds)
+                    : Integer.toString((int) Math.ceil(seconds));
+            var font = Minecraft.getInstance().font;
+            smallText(graphics, font, text, iconX + drawnSize / 2F,
+                    iconY + (drawnSize - font.lineHeight * COOLDOWN_SCALE) / 2F + 1, 0xFFFFFFFF, COOLDOWN_SCALE);
+        }
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RIGHT_CLICK, x + (SLOT - RIGHT_CLICK_WIDTH) / 2,
+                y - STACK_GAP - RIGHT_CLICK_HEIGHT, RIGHT_CLICK_WIDTH, RIGHT_CLICK_HEIGHT);
+        return true;
     }
 
     private static void smallText(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, String text,

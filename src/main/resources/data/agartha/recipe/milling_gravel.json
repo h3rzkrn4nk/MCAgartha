@@ -1,0 +1,11 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": [
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate"
+  ],
+  "result": {
+    "id": "minecraft:gravel"
+  }
+}

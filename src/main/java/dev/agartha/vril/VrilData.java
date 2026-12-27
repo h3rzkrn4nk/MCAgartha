@@ -72,6 +72,8 @@ public final class VrilData implements ValueIOSerializable {
     /** The Wayshrines this player has kindled, as "dimension@position" keys: the chapter 3 quest
      *  counts distinct shrines, not Kindlings. */
     private final Set<String> kindledShrines = new LinkedHashSet<>();
+    /** What the player calls some of them, by the same keys. */
+    private final Map<String, String> shrineNames = new java.util.HashMap<>();
     /** Max Vril widenings bought at shrines ({@link VrilBalance#maxVril(int, int)}). */
     private int widenings;
     /** The node count as synced to the client, which does not receive the node set itself. */
@@ -108,6 +110,8 @@ public final class VrilData implements ValueIOSerializable {
     private final Map<String, Long> ritualCooldowns = new LinkedHashMap<>();
     /** Hollow Calm (Communion at a fed altar): game time it ends. */
     private long hollowCalmUntil;
+    /** The held focus's signature (FocusSignatures): live state, synced for the HUD, never saved. */
+    private final FocusSignatures.State signature = new FocusSignatures.State();
     /** Vril foods and the Vril tonic: game time the next one gives Vril. */
     private long vrilFoodReadyAt;
     /** The Vril Gauntlet's loadout: {@link VrilBalance#GAUNTLET_LOADOUT} spells, set at a shrine. */
@@ -737,6 +741,20 @@ public final class VrilData implements ValueIOSerializable {
         return kindledShrines.add(dimension + "@" + pos);
     }
 
+    /** The player's own name for a shrine they have kindled, or "" (server side only; not synced). */
+    public String shrineName(net.minecraft.resources.Identifier dimension, long pos) {
+        return shrineNames.getOrDefault(dimension + "@" + pos, "");
+    }
+
+    /** Names a shrine this player has kindled; an empty name forgets it. False when they never kindled it. */
+    public boolean nameShrine(net.minecraft.resources.Identifier dimension, long pos, String name) {
+        String key = dimension + "@" + pos;
+        if (!kindledShrines.contains(key)) return false;
+        if (name.isEmpty()) shrineNames.remove(key);
+        else shrineNames.put(key, name);
+        return true;
+    }
+
     /** How many different Wayshrines this player has kindled (server side only; not synced). */
     public int kindledShrineCount() {
         return kindledShrines.size();
@@ -820,6 +838,7 @@ public final class VrilData implements ValueIOSerializable {
         meditationReadyAt = 0L;
         kindlings = 0;
         kindledShrines.clear();
+        shrineNames.clear();
         widenings = 0;
         discoveryVril = 0F;
         quieted.clear();
@@ -892,6 +911,11 @@ public final class VrilData implements ValueIOSerializable {
 
     public void setRitualReadyAt(String ritual, long gameTime) {
         ritualCooldowns.put(ritual, gameTime);
+    }
+
+    /** The focus signatures' live state (FocusSignatures). */
+    public FocusSignatures.State signature() {
+        return signature;
     }
 
     public long hollowCalmUntil() {
@@ -1054,6 +1078,7 @@ public final class VrilData implements ValueIOSerializable {
         output.putInt("kindlings", kindlings);
         ValueOutput.TypedOutputList<String> shrineList = output.list("kindled_shrines", Codec.STRING);
         kindledShrines.forEach(shrineList::add);
+        output.store("shrine_names", SHRINE_NAMES_CODEC, Map.copyOf(shrineNames));
         output.putInt("widenings", widenings);
         ValueOutput.TypedOutputList<List<Identifier>> slotList = output.list("spell_slots", Identifier.CODEC.listOf());
         slots.forEach(slotList::add);
@@ -1087,6 +1112,7 @@ public final class VrilData implements ValueIOSerializable {
         output.store("deeds", DEEDS_CODEC, Map.copyOf(deeds));
     }
 
+    private static final Codec<Map<String, String>> SHRINE_NAMES_CODEC = Codec.unboundedMap(Codec.STRING, Codec.STRING);
     private static final Codec<Map<String, Integer>> DEEDS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
 
     private static final Codec<Map<Faction, Integer>> STANDING_CODEC =
@@ -1142,6 +1168,8 @@ public final class VrilData implements ValueIOSerializable {
         kindlings = Math.max(0, input.getIntOr("kindlings", 0));
         kindledShrines.clear();
         input.listOrEmpty("kindled_shrines", Codec.STRING).stream().forEach(kindledShrines::add);
+        shrineNames.clear();
+        input.read("shrine_names", SHRINE_NAMES_CODEC).ifPresent(shrineNames::putAll);
         List<List<Identifier>> saved = input.listOrEmpty("spell_slots", Identifier.CODEC.listOf()).stream().toList();
         for (int i = 0; i < SPELL_SLOTS; i++) slots.set(i, i < saved.size() ? List.copyOf(saved.get(i)) : List.of());
         spellSlotProfiles.clear();
@@ -1286,6 +1314,7 @@ public final class VrilData implements ValueIOSerializable {
         }
         buf.writeVarInt(d.steedForm);
         buf.writeVarLong(d.hollowCalmUntil);
+        d.signature.write(buf);
         buf.writeFloat(d.travelled);
         buf.writeBoolean(d.waymarked);
         // Elder Ilsa's marked Wayshrine: the client draws its glow from any distance.
@@ -1396,6 +1425,7 @@ public final class VrilData implements ValueIOSerializable {
         }
         d.steedForm = Math.clamp(buf.readVarInt(), 0, 2);
         d.hollowCalmUntil = buf.readVarLong();
+        d.signature.read(buf);
         d.travelled = Math.max(0F, buf.readFloat());
         d.waymarked = buf.readBoolean();
         d.setShrineMark(buf.readLong(), buf.readBoolean());

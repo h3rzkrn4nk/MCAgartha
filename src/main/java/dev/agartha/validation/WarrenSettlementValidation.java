@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import dev.agartha.Agartha;
+import dev.agartha.mill.MillPower;
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.AgarthaMills;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.vril.OfferingBowlBlockEntity;
@@ -131,12 +133,13 @@ final class WarrenSettlementValidation {
                 checkIntact(level, box, lines, mill, result, problems);
                 return result;
             }
+            int remote = mill ? dev.agartha.world.structure.VaelMillRuinStructure.LEYLINE_DISTANCE : 1280;
             for (int x : new int[]{box.minX() - 16, box.maxX() + 16}) {
                 for (int z : new int[]{box.minZ() - 16, box.maxZ() + 16}) {
                     double[] nearest = lines.nearestPoint(x, z);
-                    if (lines.nodeNear(x, z, 1280) != null
-                            || nearest != null && Math.hypot(nearest[0] - x, nearest[1] - z) < 1280) {
-                        problems.add("a padded settlement corner is within 1,280 blocks of a leyline or node");
+                    if (lines.nodeNear(x, z, remote) != null
+                            || nearest != null && Math.hypot(nearest[0] - x, nearest[1] - z) < remote) {
+                        problems.add("a padded settlement corner is within " + remote + " blocks of a leyline or node");
                     }
                 }
             }
@@ -179,7 +182,7 @@ final class WarrenSettlementValidation {
         BlockPos axle = MillWheel.axle(piece);
         var rotation = piece.getRotation();
         var expected = AgarthaBlocks.MILL_WHEEL.get().defaultBlockState()
-                .setValue(MillWheelBlock.FACING, rotation.rotate(Direction.EAST));
+                .setValue(MillWheelBlock.FACING, rotation.rotate(Direction.EAST)).setValue(MillPower.TURNING, true);
         result.addProperty("wheel_axle", axle.toShortString());
         result.addProperty("wheel_facing", expected.getValue(MillWheelBlock.FACING).getName());
         if (!level.getBlockState(axle).equals(expected) || !(level.getBlockEntity(axle) instanceof MillWheelBlock.Axle)) {
@@ -196,14 +199,16 @@ final class WarrenSettlementValidation {
         }
 
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-        if (!(level.getBlockEntity(axle) instanceof MillWheelBlock.Axle wheel) || !wheel.hasShaft()) {
-            problems.add("generated wheel is missing its rotating shaft");
-        }
+        var turningShaft = AgarthaMills.MILL_SHAFT.get().defaultBlockState().setValue(MillPower.TURNING, true).rotate(rotation);
         for (var part : MillWheel.shaftParts()) {
-            if (!level.getBlockState(axle.offset(part.offset().rotate(rotation))).isAir()) {
-                problems.add("static wood or an obstruction remains in the shaft at " + part.offset().toShortString());
+            if (!level.getBlockState(axle.offset(part.offset().rotate(rotation))).equals(turningShaft)) {
+                problems.add("the turning shaft is missing or broken at " + part.offset().toShortString());
                 break;
             }
+        }
+        BlockPos stone = axle.offset(MillWheel.GRINDSTONE.rotate(rotation));
+        if (!level.getBlockState(stone).equals(AgarthaMills.MILL_GRINDSTONE.get().defaultBlockState().setValue(MillPower.TURNING, true).rotate(rotation))) {
+            problems.add("the shaft does not end at a turning grindstone");
         }
 
         // Recreate a mill where the wheel already turns but the shaft is still built from blocks.
@@ -211,34 +216,33 @@ final class WarrenSettlementValidation {
         level.setBlock(axle, expected, flags);
         var shaft = MillWheel.shaftParts();
         for (var part : shaft) {
-            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.state().rotate(rotation), flags);
+            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.old().rotate(rotation), flags);
         }
         var end = shaft.getFirst();
         BlockPos endPos = axle.offset(end.offset().rotate(rotation));
         level.setBlock(endPos, Blocks.AIR.defaultBlockState(), flags);
         if (MillWheel.tryUpgrade(level, piece)) problems.add("a dismantled shaft was replaced");
-        level.setBlock(endPos, end.state().rotate(rotation), flags);
+        level.setBlock(endPos, end.old().rotate(rotation), flags);
         boolean shaftUpgraded = MillWheel.tryUpgrade(level, piece)
-                && level.getBlockEntity(axle) instanceof MillWheelBlock.Axle upgradedWheel && upgradedWheel.hasShaft()
-                && shaft.stream().allMatch(part -> level.getBlockState(axle.offset(part.offset().rotate(rotation))).isAir())
+                && shaft.stream().allMatch(part -> level.getBlockState(axle.offset(part.offset().rotate(rotation))).is(AgarthaMills.MILL_SHAFT.get()))
                 && !MillWheel.tryUpgrade(level, piece);
         result.addProperty("legacy_shaft_upgraded", shaftUpgraded);
         if (!shaftUpgraded) problems.add("legacy shaft did not attach exactly once");
 
         // Recreate the older, fully static wheel and shaft as well.
         for (var part : shaft) {
-            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.state().rotate(rotation), flags);
+            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.old().rotate(rotation), flags);
         }
         for (var part : MillWheel.parts()) {
-            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.state().rotate(rotation), flags);
+            level.setBlock(axle.offset(part.offset().rotate(rotation)), part.old().rotate(rotation), flags);
         }
         var spoke = MillWheel.parts().getFirst();
         BlockPos spokePos = axle.offset(spoke.offset().rotate(rotation));
         level.setBlock(spokePos, Blocks.AIR.defaultBlockState(), flags);
         if (MillWheel.tryUpgrade(level, piece)) problems.add("a dismantled legacy wheel was replaced");
-        level.setBlock(spokePos, spoke.state().rotate(rotation), flags);
-        boolean upgraded = MillWheel.tryUpgrade(level, piece) && level.getBlockState(axle).equals(expected)
-                && level.getBlockEntity(axle) instanceof MillWheelBlock.Axle upgradedWheel && upgradedWheel.hasShaft()
+        level.setBlock(spokePos, spoke.old().rotate(rotation), flags);
+        boolean upgraded = MillWheel.tryUpgrade(level, piece) && level.getBlockState(axle).is(AgarthaBlocks.MILL_WHEEL.get())
+                && shaft.stream().allMatch(part -> level.getBlockState(axle.offset(part.offset().rotate(rotation))).is(AgarthaMills.MILL_SHAFT.get()))
                 && !MillWheel.tryUpgrade(level, piece);
         result.addProperty("legacy_wheel_upgraded", upgraded);
         if (!upgraded) problems.add("legacy wheel did not upgrade exactly once");
@@ -266,7 +270,7 @@ final class WarrenSettlementValidation {
             int depth = 0;
             while (level.getFluidState(surface.below(depth)).is(FluidTags.WATER)) depth++;
             depths.add(depth);
-            if (depth < 8) problems.add("shallow or dry natural river outside the mill at " + surface.toShortString());
+            if (depth < dev.agartha.world.structure.VaelMillRuinStructure.RACE_DEPTH) problems.add("shallow or dry natural river outside the mill at " + surface.toShortString());
         }
         result.add("natural_river_depths", depths);
 
@@ -474,6 +478,10 @@ final class WarrenSettlementValidation {
         if (mouth != null && throne != null) {
             checkDescent(rooms, passages, mouth, throne, result, problems);
             checkMiningFatigue(level, start, throne.at(14, 1, 16), result, problems);
+        }
+        if (throne != null) {
+            result.add("hollow_king", dev.agartha.boss.HollowThrone.validate(level, new dev.agartha.boss.HollowThrone.Throne(
+                    level, start.getChunkPos(), throne, returnShaft.orElse(null)), problems));
         }
         for (String required : new String[]{"entry_mouth", "penitents_rest", "penitent_homes", "penitent_memorial",
                 "altar", "throne", "burrow"}) {

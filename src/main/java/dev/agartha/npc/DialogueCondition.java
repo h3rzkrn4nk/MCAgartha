@@ -44,7 +44,9 @@ public sealed interface DialogueCondition {
             Map.entry("corruption", Corruption.CODEC),
             Map.entry("in_location", InLocation.CODEC),
             Map.entry("ending", Ending.CODEC),
-            Map.entry("any", AnyOf.CODEC));
+            Map.entry("any", AnyOf.CODEC),
+            Map.entry("boss_beaten", BossBeaten.CODEC),
+            Map.entry("regalia", Regalia.CODEC));
 
     Codec<DialogueCondition> CODEC = Codec.STRING
             .validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
@@ -220,8 +222,11 @@ public sealed interface DialogueCondition {
     }
 
     /** The world's Sun has been decided. */
-    record Ending(boolean invert) implements DialogueCondition {
+    record Ending(Optional<String> rite, boolean invert) implements DialogueCondition {
         static final MapCodec<Ending> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.validate(id -> List.of("mend", "wake", "release").contains(id)
+                        ? DataResult.success(id) : DataResult.error(() -> "Unknown rite: " + id))
+                        .optionalFieldOf("rite").forGetter(Ending::rite),
                 Codec.BOOL.optionalFieldOf("invert", false).forGetter(Ending::invert)
         ).apply(i, Ending::new));
 
@@ -232,7 +237,8 @@ public sealed interface DialogueCondition {
 
         @Override
         public boolean holds(ServerPlayer player) {
-            return !dev.agartha.quest.Endings.sun(player.level().getServer()).isEmpty();
+            String sun = dev.agartha.quest.Endings.sun(player.level().getServer());
+            return !sun.isEmpty() && (rite.isEmpty() || rite.get().equals(sun));
         }
     }
 
@@ -268,6 +274,44 @@ public sealed interface DialogueCondition {
         @Override
         public boolean holds(ServerPlayer player) {
             return Spells.data(player).kindledShrineCount() >= min;
+        }
+    }
+
+    /** The player has beaten {@code boss} (e.g. {@code "hollow_king"}): they carry its verse or got its relic. */
+    record BossBeaten(String boss, boolean invert) implements DialogueCondition {
+        static final MapCodec<BossBeaten> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("boss").forGetter(BossBeaten::boss),
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(BossBeaten::invert)
+        ).apply(i, BossBeaten::new));
+
+        @Override
+        public String type() {
+            return "boss_beaten";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            for (var b : dev.agartha.boss.BossRewards.Boss.values()) {
+                if (b.id().equals(boss)) return dev.agartha.boss.BossRewards.beaten(player, b);
+            }
+            return false;
+        }
+    }
+
+    /** The player took up the Hollow regalia from a fallen King's throne ({@code dev.agartha.boss.ThroneRegalia}). */
+    record Regalia(boolean invert) implements DialogueCondition {
+        static final MapCodec<Regalia> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.BOOL.optionalFieldOf("invert", false).forGetter(Regalia::invert)
+        ).apply(i, Regalia::new));
+
+        @Override
+        public String type() {
+            return "regalia";
+        }
+
+        @Override
+        public boolean holds(ServerPlayer player) {
+            return player.entityTags().contains(dev.agartha.boss.ThroneRegalia.CLAIMED);
         }
     }
 }

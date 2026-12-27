@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "agartha:block/mill_wheel" }
+    "": {
+      "model": "agartha:block/mill_wheel"
+    }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:ocean_shelf",
+    "agartha:lush_forest",
+    "agartha:mystic_grove",
+    "agartha:woodland_edge",
+    "agartha:windward_steppe",
+    "agartha:mistwood",
+    "agartha:taiga",
+    "agartha:old_growth_spruce_taiga"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:salmon",
+      "minCount": 1,
+      "maxCount": 5,
+      "weight": 5
+    }
+  ]
+}

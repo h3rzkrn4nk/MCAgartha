@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wandering_trader/emerald_pale_moss_block",
+    "minecraft:wandering_trader/emerald_pale_hanging_moss",
+    "minecraft:wandering_trader/emerald_open_eyeblossom",
+    "minecraft:wandering_trader/emerald_blue_orchid",
+    "minecraft:wandering_trader/emerald_small_dripleaf",
+    "agartha:overworld_trader/emerald_azalea",
+    "agartha:overworld_trader/emerald_sunflower",
+    "agartha:overworld_trader/emerald_pink_petals",
+    "agartha:overworld_trader/emerald_torchflower_seeds",
+    "agartha:overworld_trader/emerald_pitcher_pod"
+  ]
+}

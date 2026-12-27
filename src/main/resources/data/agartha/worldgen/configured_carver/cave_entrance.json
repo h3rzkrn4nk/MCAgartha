@@ -1,0 +1,14 @@
+{
+  "type": "agartha:cave_entrance",
+  "config": {
+    "probability": 0.004,
+    "y": {
+      "absolute": 0
+    },
+    "yScale": 1.0,
+    "lava_level": {
+      "absolute": 0
+    },
+    "replaceable": "#minecraft:overworld_carver_replaceables"
+  }
+}

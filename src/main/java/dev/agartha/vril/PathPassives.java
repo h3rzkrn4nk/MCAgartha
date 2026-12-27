@@ -37,7 +37,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <li>Hollow 2, Vampyrism: kills cleanse corruption ({@link PassiveVril}).</li>
  * <li>Hollow 5, the Embrace: Hollowed leave the player alone unless struck ({@code Hollowed}).</li>
  * <li>Wayfarer 1, Light step: fall damage −25%.</li>
- * <li>Wayfarer 2, Deep skiff: the Spirit Skiff dives ({@code SpiritSkiff}).</li>
  * <li>Wayfarer 4, Double jump: once per jump, for 2 Vril ({@code DoubleJumpPayload}).</li>
  * <li>Wayfarer 5, Leyline stride: +20% speed on a leyline; the Steed's upkeep is free there.</li>
  * <li>Seeker 1, Line-sense: crouch 2 s for a spark trail toward the nearest living leyline node.</li>

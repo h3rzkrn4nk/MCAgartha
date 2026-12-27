@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SWS",
+    "SWS"
+  ],
+  "key": {
+    "S": "agartha:aether_silk",
+    "W": "#minecraft:wool"
+  },
+  "result": {
+    "id": "agartha:gale_carpet",
+    "count": 1
+  }
+}

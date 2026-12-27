@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "agartha:flour",
+  "result": {
+    "id": "minecraft:bread"
+  },
+  "experience": 0.1,
+  "cookingtime": 600
+}

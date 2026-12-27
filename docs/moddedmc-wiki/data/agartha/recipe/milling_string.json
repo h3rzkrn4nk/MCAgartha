@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "#minecraft:wool"
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:string",
+      "count": 3
+    }
+  }
+}

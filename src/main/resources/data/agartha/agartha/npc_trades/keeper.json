@@ -2,54 +2,52 @@
   "offers": [
     {
       "cost": {
-        "id": "minecraft:candle",
-        "count": 4
+        "id": "agartha:lanternfruit",
+        "count": 6
       },
       "result": {
-        "id": "agartha:choir_bread",
-        "count": 2
-      },
-      "max_uses": 8
-    },
-    {
-      "cost": {
-        "id": "minecraft:gold_ingot",
-        "count": 2
-      },
-      "result": {
-        "id": "agartha:vril_lantern",
+        "id": "minecraft:emerald",
         "count": 1
-      }
-    },
-    {
-      "cost": {
-        "id": "agartha:deepwheat",
-        "count": 10
-      },
-      "result": {
-        "id": "agartha:dried_lanternfruit",
-        "count": 3
       },
       "max_uses": 8
     },
     {
       "cost": {
         "id": "minecraft:amethyst_shard",
+        "count": 8
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 4
+      },
+      "result": {
+        "id": "agartha:vril_lantern",
+        "count": 1
+      },
+      "max_uses": 3
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
         "count": 6
       },
       "result": {
         "id": "agartha:moonglass",
         "count": 1
-      }
+      },
+      "max_uses": 3
     },
     {
       "cost": {
-        "id": "minecraft:gold_ingot",
-        "count": 4
-      },
-      "cost_b": {
-        "id": "minecraft:glass_bottle",
-        "count": 1
+        "id": "minecraft:emerald",
+        "count": 3
       },
       "result": {
         "id": "minecraft:potion",
@@ -61,35 +59,23 @@
         }
       },
       "max_uses": 3,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "minecraft:diamond",
-        "count": 3
-      },
-      "result": {
-        "id": "agartha:spiritwood_staff",
-        "count": 1
-      },
-      "max_uses": 1,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "minecraft:diamond",
-        "count": 6
-      },
       "cost_b": {
-        "id": "agartha:moonglass",
-        "count": 2
+        "id": "minecraft:glass_bottle"
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 14
       },
       "result": {
         "id": "agartha:moonglass_staff",
         "count": 1
       },
       "max_uses": 1,
-      "standing": "revered"
+      "cost_b": {
+        "id": "agartha:spiritwood_staff"
+      }
     }
   ]
 }

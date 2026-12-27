@@ -7,5 +7,6 @@
   },
   "texture": "agartha:textures/entity/npc/expedition_2.png",
   "dialogue": "agartha:magnus",
+  "trades": "agartha:magnus",
   "essential": true
 }

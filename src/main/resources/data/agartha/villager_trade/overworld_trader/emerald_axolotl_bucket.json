@@ -1,0 +1,11 @@
+{
+  "gives": {
+    "id": "minecraft:axolotl_bucket"
+  },
+  "max_uses": 2.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6.0
+  }
+}

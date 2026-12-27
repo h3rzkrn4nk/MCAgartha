@@ -1,6 +1,6 @@
 # Vril Magic System
 
-How magic works in Agartha as of `2.0.7.0-beta`. The first part is for players and playtesters; [For developers](#for-developers) at the end lists where each rule lives. All numbers are first-pass solo balance and will change.
+How magic works in the current build. The first part is for players and playtesters; [For developers](#for-developers) at the end lists where each rule lives. All numbers are first-pass solo balance and will change.
 
 ## Contents
 
@@ -65,7 +65,7 @@ A **Hollow** with that Path active also regains Vril from every kill (**Hunger**
 
 **Vril crystals** hold 4 charges of 25 Vril. A spent crystal goes dark. On a leyline it regrows about one charge a day (twice that at a node), unless corruption covers it.
 
-**The Vril field** is how strongly the leylines reach you: up to 0.75 on a line, up to 1 near a node, 0.6 within 24 blocks of a lit Wayshrine or Star Lens, 0 elsewhere. It makes the Power and Leyline modifiers cheaper.
+**The Vril field** is how strongly the leylines reach you: up to 0.75 on a line, up to 1 near a node, 0.6 within 24 blocks of a lit Wayshrine or Star Lens, 0 elsewhere. It makes the Power and Leyline modifiers cheaper. A fed Hollow Altar makes a corruption field of 0.4 around it instead, where crystals don't regrow.
 
 ## Shrines and waking them
 
@@ -76,7 +76,7 @@ A **Hollow** with that Path active also regains Vril from every kill (**Hunger**
 | **Waystone** | Wayfarer | Wayfarer camps, on leylines between nodes | The Waymarking |
 | **Star Lens** | Seeker | Seeker camps, in open high country | The Alignment |
 
-To wake a shrine, place an **Offering Bowl** on top of it, build the circle within 3 blocks, put the offering in one item at a time, and use a Spiritwood or Moonglass Staff on the bowl. Stay within 16 blocks until it ends; if the circle breaks or you leave, the offering and Vril are lost. The shrine's dialog lists what is still missing.
+To wake a shrine, place an **Offering Bowl** on top of it, build the circle within 3 blocks, put the offering in one item at a time, and use a **Spiritwood Staff** on the bowl; no other focus can lead a ritual. Stay within 16 blocks until it ends; if the circle breaks or you leave, the offering and Vril are lost. The shrine's dialog lists what is still missing.
 
 | Ritual | Offering | Circle and conditions | Vril |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Each shrine can only be woken **1 to 5 times**, ever. When it has used its last 
 
 | Tab | What you do there |
 | --- | --- |
-| **Rest** | Rest (see [Rest and meditation](#rest-and-meditation)), or extinguish the flame |
+| **Rest** | Rest (see [Rest and meditation](#rest-and-meditation)), travel to another shrine, name this one, or extinguish the flame |
 | **Paths** | Awaken, quiet or reopen a Path, and choose your primary |
 | **Level up** | Deepen the shrine's Path, or widen your maximum Vril |
 | **Learn a glyph** | Take a random lesson |
@@ -125,13 +125,15 @@ Passives work while their Path is active.
 | Tier | Keeper | Hollow | Wayfarer | Seeker |
 | --- | --- | --- | --- | --- |
 | 1 | **Hearthkeeper:** the Kindling costs 20 Vril | **Hunger:** kills restore Vril | **Light step:** a quarter less fall damage | **Line-sense:** crouch 2 s for a spark trail to the nearest living node |
-| 2 | **Shrinewarden:** you can rest again twice as soon | **Vampyrism:** creature kills remove 0.5 percentage points of corruption | **Deep skiff:** the Spirit Skiff dives (hold the Agartha Action key, default V, to go down; jump to come up), drawing Vril | **Lore-reader:** 1 attunement the first time you enter each Vael site |
+| 2 | **Shrinewarden:** you can rest again twice as soon | **Vampyrism:** creature kills remove 0.5 percentage points of corruption | None (diving the Spirit Skiff is open to everyone) | **Lore-reader:** 1 attunement the first time you enter each Vael site |
 | 4 | **Sun-touched:** 15% more damage to the Hollowed and corrupted | **Hollow tolerance:** casting short of Vril corrupts less | **Double jump**, for 2 Vril | **Gatewright:** Gate costs a quarter less |
 | 5 | **Rekindling:** the ritual, and shrines you wake first roll their limit twice | **The Embrace:** the Hollowed leave you alone unless struck; corruption's Hollow bonuses go one stage further | **Leyline stride:** 20% faster on a leyline, where the Steed costs nothing | **True cartography:** Line-sense reaches 2,048 blocks and tells the shrine's state |
 
 ## Faction standing
 
-You have a standing with each of the four factions, from −100 to 100. The factions' people aren't in the game yet; the standing is.
+**Off in this build.** Everyone counts as Neutral, nothing raises or lowers standing, and no lesson, ritual or shrine waits for it. The rest of this section applies only with `-Dagartha.reputation=true`.
+
+You have a standing with each of the four factions, from −100 to 100.
 
 | Level | Standing | That Path's spells cost | Also |
 | --- | --- | --- | --- |
@@ -168,9 +170,9 @@ Each tier-up adds 30 maximum Vril and 1 Insight. The faction choice also grants 
 | Source | Which glyphs |
 | --- | --- |
 | **Shrine lesson** (10 attunement) | A random one that your tier can cast. A shrine teaches its own Path's Effects and the Forms; see the glyph tables for which Modifiers and Pathless glyphs each teaches. Your first two lessons always give you a castable spell, and a Keeper learns Invert early |
-| **Glyph Scroll** | A free lesson. Found at Vael Wayshrine sites; Elder Ilsa gives you one. Three Glyph Fragments make a scroll of Invert |
+| **Glyph Scroll** | A free lesson. Found at Vael Wayshrine sites, in Keeper Libraries, Atlantis, Sun Temples, Hollowed Warrens and other large structures. Three Glyph Fragments make a scroll of Invert |
 | **Glyph Chisel** | Copies a glyph you know onto a scroll, for 5 attunement |
-| **Vael Relic Tablet** | A relic glyph, which no shrine teaches. Found at Vael Wayshrine sites and abandoned outposts |
+| **Vael Relic Tablet** | A relic glyph, which no shrine teaches. Found at Vael Wayshrine sites, abandoned outposts and many larger structures ([where](Focuses%20and%20Items.md#where-relics-are-found)); the Hollow King leaves one, and the Archivist sells them |
 | **Leyline node** | The Leyline modifier, at your third node (your first as a Seeker) |
 | **Faction choice** | Dawn, Void Collapse, Rift or Hindsight |
 | **Lesson dream** | Shadowsight, Hollow Step, Light, Dash, Glide and Far Eye. A dream can come on any sleep while an active Path has one of these you haven't learned. It lends you its glyphs; reach the end to keep them. Failing costs nothing |
@@ -182,11 +184,21 @@ You cast through a focus. The glyph wheel opens only with one to hand.
 
 | Focus | Made from | Modifiers | Notes |
 | --- | --- | --- | --- |
-| **Spiritwood Staff** | A Vril crystal over two Spiritwood logs | 2 | Starts rituals. Durability 250 |
-| **Moonglass Staff** | Spiritwood Staff, Moonglass and a Vril crystal at a smithing table | 3 | Starts rituals; Beams reach 4 blocks farther. Durability 500 |
+| **Spiritwood Staff** | A Vril crystal over two Spiritwood logs | 2 | The only focus that starts rituals. Durability 250 |
+| **Moonglass Staff** | Spiritwood Staff, Moonglass and a Vril crystal at a smithing table | 3 | Beams reach 4 blocks farther. No rituals. Durability 500 |
 | **Vril Rod** | Vril crystal, stick, Spiritwood planks | 1 | One-handed; Beams last 2 s. No rituals. Durability 150 |
 | **Hollowbone Focus** | A Vril Rod and two Hollowbone Shards | 2 | Using both adds 0.5% corruption a cast. Beams last 2 s. No rituals. Durability 200 |
 | **Vril Gauntlet** | Vael ingots, Vril crystals and a Sunshard | 1 | Held in either hand, or a **Curios** hands slot if Curios API is installed. Holds three spells at 10% extra cost. No Beams, Runes or rituals. Durability 800 |
+
+Each focus also has Forms it is better or worse at, and a **signature**. A small mark on the prepared-spell slot shows when the signature is ready:
+
+| Focus | Stronger or cheaper | Weaker or dearer | Signature |
+| --- | --- | --- | --- |
+| **Spiritwood Staff** | Rune, Self: +15% strength | – | **Rooted:** stand still for 1 s and your next spell costs 20% less |
+| **Vril Rod** | Touch, Projectile: −15% cost | – | **Charge:** each weapon hit stores a charge, up to 3; the next spell is 10% stronger for each |
+| **Moonglass Staff** | Beam, Projectile: +15% strength | Touch, Ring: +15% cost | **Weave:** cast two different Forms within 3 s, and the next spell of another Form costs 30% less and is 15% stronger |
+| **Hollowbone Focus** | Touch, Ring: +15% strength | Projectile, Beam: −25% range | **Overcast:** cast a spell still on cooldown for double Vril and 1% corruption, once every 10 s |
+| **Vril Gauntlet** | – | Everything: +10% cost | **Reflex:** for 1 s after you are hurt, its spells skip their cooldown, once every 8 s |
 
 **Repair:** Spiritwood Staff, Vril Rod and Gauntlet with Vril crystal; Moonglass Staff with Moonglass; Hollowbone Focus with Hollowbone Shards.
 
@@ -196,7 +208,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 
 - **Hold `C`**, hover glyphs and release, or **tap `C`** to keep the wheel open (left-click adds, right-click undoes, Enter confirms). Each active Path has its own ring.
 - **With a focus in your main hand**, right click casts the spell bound on the wheel and left click casts saved spell 1. Left click doesn't attack or break blocks while you hold one.
-- **Saved spells:** inscribe up to five at a lit shrine. Each kind of focus keeps its own five, for each pair of active Paths. Bind them with `1`–`5` in the wheel, or set *Quick Cast* keys in Controls to cast them at once.
+- **Saved spells:** inscribe up to six at a lit shrine. Each kind of focus keeps its own six, for each pair of active Paths. Bind them with `1`–`6` in the wheel, or set the five *Quick Cast* keys in Controls to cast saved spells 2 to 6 at once.
 - **Gauntlet:** with no focus in either hand, *Quick Cast 1–3* cast its three spells, and the HUD beside the hotbar shows them.
 - **Cooldowns:** a recast of the same Effect waits; other Effects don't.
 - **Cost** is the Form's plus the Effect's, times each Modifier's factor.
@@ -226,7 +238,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 | --- | --- | --- | --- | --- | --- | --- |
 | **Heal** | 1 | 18 | 3 s | Shrine | Self, Touch, Projectile, Ring, Beam, Rune | Mends wounds over a few seconds. |
 | **Light** | 1 | 8 | 1 s | Dream | Self, Touch, Projectile, Ring, Rune | A floating light for two minutes. |
-| **Radiance** | 1 | 10 | 1 s | Shrine | Touch, Projectile, Beam, Cone | A shaft of clean light. 5 damage, 1.6× against what fears the light (the undead and the Hollowed); the target glows for 3 s. |
+| **Radiance** | 1 | 10 | 1 s | Shrine | Touch, Projectile, Beam, Cone | A shaft of clean light. 5 damage, 1.5× against what fears the light (the undead and the Hollowed; 1.75× from spell level 5); the target glows for 3 s. |
 | **Barrier** | 2 | 20 | 15 s | Shrine | Self, Touch, Projectile, Ring, Rune | Raises a wall of light that keeps mobs and projectiles out and lets allies through. |
 | **Grow** | 2 | 12 | 2 s | Shrine | Touch, Projectile, Ring, Rune, Cone | Bone-meals the blocks it reaches. Inverted: Blight, crops wither and mobs slow. |
 | **Restore** | 2 | 24 | 6 s | Shrine | Self, Touch, Projectile, Ring, Beam, Rune | Heals at once. Inverted: Wound, damage that ignores armour. |
@@ -263,7 +275,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 | **Windcut** | 1 | 8 | 1.5 s | Shrine | Touch, Projectile, Ring, Cone | The air you carry, sharpened. 4 damage, plus up to 6 more the faster you move: strongest straight out of a Dash or a Glide. |
 | **Homeward** | 2 | 30 | 10 min | Shrine | Self | Carries you at once to your bed or respawn point, or the world spawn without one. Only within this world until level 10. |
 | **Push** | 2 | 10 | 3 s | Shrine | Self, Touch, Projectile, Ring, Beam, Rune, Cone | On yourself a high leap; on others a shove that deals 2 damage. Inverted: Pull. |
-| **Steed** | 2 | 20 | – | Shrine | Self | Calls a Vril stag under you, with no cooldown. It drinks your Vril while it runs and fades when you have none. Cast again to dismiss it. |
+| **Steed** | 2 | 20 | – | Shrine | Self | Calls a Vril Steed under you, with no cooldown: a stag, or the tiger or serpent once a Binding has changed its form ([moves](Glyph%20Compendium.md#steed)). It drinks your Vril while it runs and fades when you have none. Cast again to dismiss it. |
 | **Waterstride** | 2 | 10 | 10 s | Relic | Self, Touch, Ring | Walk on water; crouch to sink. |
 | **Hover** | 4 | 14 | 10 s | Shrine | Self | Hold your height: jump rises, crouch sinks. Costs 1 Vril a second. |
 | **Recall** | 4 | 5 | 10 min | Shrine | Self | First cast sets an anchor; the next returns you to it after a 3 s stand. Crouch to move the anchor. |
@@ -276,7 +288,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 | **Mark** | 1 | 2 | 1 s | Shrine | Touch, Projectile, Beam | Outlines a creature for you, or sets a waypoint beam on a block. Inverted: Obscure. |
 | **Remembrance** | 1 | 10 | 30 s | Relic | Touch | Touch a Vael structure to see a vision of what happened there. |
 | **Sense** | 1 | 6 | 5 s | Shrine | Self, Ring | Shows Vril crystals, Wayshrines and the nearest leyline around you. Inverted: Veil. |
-| **Truestrike** | 1 | 10 | 1 s | Shrine | Touch, Projectile, Beam | Knowing exactly where to strike. 5 damage that ignores armour, doubled against a Marked target, whose mark it renews. |
+| **Truestrike** | 1 | 10 | 1 s | Shrine | Touch, Projectile, Beam | Knowing exactly where to strike. 5 damage that ignores armour, 1.6× against a Marked target (2× from spell level 5), whose mark it renews. |
 | **Far Eye** | 2 | 18 | 30 s | Dream | Self | See from a waypoint or a shrine you kindled, while your body waits. |
 | **Reveal** | 2 | 16 | 8 s | Deed | Self, Touch, Projectile | Shows containers and spawners nearby, or what a chest or creature holds. Inverted: Conceal. |
 | **Hindsight** | 5 | 60 | 1 min | Faction | Self | Step back to where you stood a moment ago, with the health you had then: 1 s back at level 1, up to 9 s at level 9. |
@@ -336,9 +348,13 @@ At a lit shrine, use the Rest tab, or crouch and use the shrine. It takes 3 seco
 | **Waystone** | Can be set as your respawn point |
 | **Star Lens** | Marks lit shrines and structures within 256 blocks as waypoints |
 
+### Travelling between shrines
+
+A lit Wayshrine's Rest tab has a **Travel** button. It lists the 30 nearest shrines you have kindled in that dimension; the far one must still be lit. A journey costs 5 Vril plus 1 for every 150 blocks, at most 60. **Name this shrine** on the same tab gives it a name for your list.
+
 ## Rituals
 
-Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl, a circle within 3 blocks, the offering, then a Spiritwood or Moonglass Staff. Candles are lit and crystals charged.
+Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl, a circle within 3 blocks, the offering, then a Spiritwood Staff. Candles are lit and crystals charged.
 
 | Ritual | Effect | Where the bowl goes | Offering | Candles / crystals | Vril |
 | --- | --- | --- | --- | --- | --- |
@@ -350,10 +366,11 @@ Rituals work like [waking a shrine](#shrines-and-waking-them): an Offering Bowl,
 | **Sigil-making** | One Turning Sigil | Near a leyline node | 1 Crustglass, 1 Rimeshard | 4 / 2 | 40 |
 | **Rekindling** | An Exhausted Wayshrine can be kindled again; needs Keeper tier 5 | On an Exhausted Wayshrine | 1 Sunshard | 8 / 3 | 100 |
 
-- **Binding:** a Spirit Bloom gives a wisp. In the Verdant Canopy, a Wayfarer of tier 2 gets the cat Steed instead. An Ender Pearl gives the serpent (water nearby) and a Spiritwood Sapling the stag, both Wayfarer tier 2.
+- **Binding:** a Spirit Bloom gives a wisp. In the Verdant Canopy, a Wayfarer of tier 2 gets the tiger Steed instead. An Ender Pearl gives the serpent (water nearby) and a Spiritwood Sapling the stag, both Wayfarer tier 2.
 - **Return:** with a bed in the circle and Wayfarer or Seeker tier 4, the door leads to your spawn point, for 80 Vril.
 - **Turning Sigil:** used inside a circle of lit candles, it starts a crossing from where you stand.
-- **Not listed in game:** apart from waking a shrine, nothing in game tells you these yet.
+- **Learning rites:** the journal's Rituals tab writes out every rite you know. Kindling and Binding are known from the start; the rest show as *Unknown rites* with a hint. Performing a rite teaches it, and so does reading its **Rite Scroll**, sold by faction elders and found in some chests ([list](Rituals.md#how-every-ritual-works)). An unknown rite still works.
+- **The bowl glows** only while everything in it belongs to some ritual's offering.
 
 ### Faction passages
 
@@ -366,7 +383,7 @@ An awake shrine in Agartha can send you directly to its faction hub.
 | Awake Star Lens | Archive Passage | The High Archive | 50 |
 | Fed Hollow Altar | Penitent Passage | The Penitent's Rest inside the Hollowed Warren | 45 |
 
-Use a staff on the bowl after adding the offerings and setting up the circle. Each passage takes
+Use a Spiritwood Staff on the bowl after adding the offerings and setting up the circle. Each passage takes
 12 seconds and has a three-minute player cooldown. A successful arrival consumes the three offerings
 and the listed Vril. A missing hub or blocked landing preserves both. See the [passage recipes](Rituals.md#faction-passages).
 
@@ -376,14 +393,14 @@ While Hollow is active as either primary or secondary Path, natural health regen
 
 | Stage | From | Effect |
 | --- | --- | --- |
-| Touched | 25% | A purple veil and whispers. Hollow casts cost ×0.9 |
-| Marked | 50% | Hollow casts ×0.8 cost and ×1.15 strength; Keeper casts cost ×1.1. Darker veil |
-| Hollowing | 75% | Hollow ×0.65 cost and ×1.3 strength; Keeper ×1.25. Your own healing spells heal you half. The Satchel closes |
+| Touched | 25% | A purple veil and whispers. Hollow casts ×0.9 cost and ×1.1 strength |
+| Marked | 50% | Hollow casts ×0.8 cost and ×1.2 strength; Keeper casts cost ×1.1. Darker veil |
+| Hollowing | 75% | Hollow ×0.65 cost and ×1.35 strength; Keeper ×1.25. Your own healing spells heal you half. The Satchel closes |
 | Hollowed | 100% | **Burn-out:** Vril drops to 0 for 10 minutes, no casting or rituals, and the Hollowed leave you alone. Corruption falls to 90% |
 
 **With the Hollow Path active you don't burn out.** Instead, from 75% every cast costs more, rising to ×1.5 at 100%.
 
-**It comes from:** Hollow Effects (1.5× the figure in their data; Shadow +3%), Invert (+1%), Devour (+1% or +2%), casting short of Vril, strain, standing in Dead Vael Roots, and Hollowbone Shards.
+**It comes from:** Hollow Effects (1.5× the figure in their data; Shadow +3%), Invert (+1%), Devour (+1% or +2%), casting short of Vril, strain, standing in Dead Vael Roots, each hit from a Hollowed (+1%), and Hollowbone Shards.
 
 **It goes down with:** meditating at a Wayshrine, the Cleanse Effect, the Cleansing ritual (not from 75%) and Mist Tea (not from 75%).
 
@@ -480,6 +497,8 @@ Under `/agartha vril`; they need operator permission and act on you.
 | `node` | Show the nearest leyline node |
 | `standing <faction> <value>` | Set faction standing |
 | `rain start\|stop [radius]` | Start or stop Vril rain |
+| `rite learn <ritual\|all>`, `rite forget`, `rite list` | Teach, forget or list rites |
+| `steed <stag\|tiger\|serpent>`, `steed summon`, `steed dismiss` | Bind a Steed form; call or dismiss the Steed |
 | `unbound true\|false` | Mark the Unbinding as done, for testing |
 
 `/agartha boss guardian start lesson_hollow|lesson_hollow_step|lesson_keeper|lesson_wayfarer|lesson_seeker` starts a lesson dream.
@@ -495,7 +514,9 @@ The creative menu also has a **Debug Wayshrine** (always lit, no Kindling needed
 | Rituals | `data/agartha/agartha/ritual/*.json`, `OfferingBowlBlockEntity`, `RitualResults` |
 | Shrines and resting | `ShrineType`, `ShrineRest` |
 | Path passives, faction standing, deeds | `PathPassives`, `Standing`, `Deeds` |
-| Focuses | `item.VrilFocusItem`, `item.VrilGauntletItem` |
+| Focuses | `item.VrilFocusItem`, `item.VrilGauntletItem`, `FocusSignatures` |
+| Known rites | `RitualKnowledge`, `item.RiteScrollItem` |
+| Travel between shrines | `ShrineTravel` |
 | Lesson dreams | `boss.DreamLessons`, `boss.LessonArenas` |
 | Grammar | `SpellGrammar` |
 | Casting, lessons, Paths, tiers, widening | `Spells` |

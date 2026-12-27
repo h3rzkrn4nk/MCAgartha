@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:diving_gear"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:diving_gear"
+      }
+    ]
+  }
+}

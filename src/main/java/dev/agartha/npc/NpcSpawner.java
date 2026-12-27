@@ -171,6 +171,19 @@ public final class NpcSpawner extends SavedData {
         }
     }
 
+    /** Moves a named voice's home to {@code pos} and places them there (debug command). */
+    public static void moveHome(ServerLevel level, Identifier profile, BlockPos pos) {
+        NpcSpawner data = get(level);
+        BlockPos old = data.hubHomes.get(profile);
+        if (old != null) {
+            level.getEntitiesOfClass(VaelNpc.class, new net.minecraft.world.phys.AABB(old).inflate(PRESENT_RANGE),
+                    npc -> profile.equals(npc.profile())).forEach(VaelNpc::discard);
+        }
+        data.hubHomes.put(profile, pos.immutable());
+        data.setDirty();
+        spawn(level, profile, pos.immutable(), VaelNpc.HOME_RADIUS);
+    }
+
     /** Puts back any named voice who is missing from a home that is loaded. */
     private void bringHome(ServerLevel level) {
         hubHomes.forEach((profile, home) -> {

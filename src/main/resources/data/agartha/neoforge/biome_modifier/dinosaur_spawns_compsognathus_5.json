@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:woodland_edge",
+    "agartha:birch_forest",
+    "agartha:forest"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:compsognathus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 5
+    }
+  ]
+}

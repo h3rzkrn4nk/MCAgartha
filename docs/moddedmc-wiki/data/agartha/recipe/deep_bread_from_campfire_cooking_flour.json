@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "ingredient": "agartha:deepwheat_flour",
+  "result": {
+    "id": "agartha:deep_bread",
+    "count": 1
+  },
+  "experience": 0.1,
+  "cookingtime": 600
+}

@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:reefstrand",
+    "agartha:sadistic_swamp",
+    "agartha:sadistic_swamp_hills",
+    "agartha:mangrove_swamp",
+    "agartha:tropics_beach"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:halszkaraptor",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 8
+    }
+  ]
+}

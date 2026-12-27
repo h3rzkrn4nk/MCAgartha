@@ -51,6 +51,20 @@ public final class Dialogues {
             player.sendOverlayMessage(Component.translatable("message.agartha.dialogue.silent"));
             return;
         }
+        // Four witnesses remark on the regalia once, the first time they see a player wearing them.
+        String witness = npc.profile().getPath();
+        if (List.of("elder_ilsa", "brann", "penitent", "tolo").contains(witness)
+                && dev.agartha.quest.AdventureEvents.wearsRegalia(player) && player.addTag("agartha_regalia_seen_" + witness))
+            player.sendSystemMessage(Component.translatable("story.agartha.regalia." + witness));
+        if (dev.agartha.quest.Quests.enabled()) {
+            String name = npc.profile().getPath();
+            var flags = dev.agartha.quest.Quests.log(player).flags;
+            if (name.equals("tolo")) {
+                String sun = dev.agartha.quest.Endings.sun(level.getServer());
+                if (!sun.isEmpty() && flags.add("road_after:" + sun))
+                    player.sendSystemMessage(Component.translatable("story.agartha.road." + sun));
+            }
+        }
         for (Dialogue.Opening opening : dialogue.get().openings()) {
             if (DialogueCondition.all(opening.when(), player)) {
                 show(player, npc, profile.get(), dialogue.get(), profile.get().dialogue(), opening.node());

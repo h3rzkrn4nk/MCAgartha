@@ -28,6 +28,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * only data.
  */
 public final class QuestEvents {
+    /** Sitting on the Hollow Throne after its King has fallen ("Reject Modernity"). */
+    public static final String THRONE_SAT = "hollow_throne_sat";
     public static final String SKIFF_DIVED = "skiff_dived";
     public static final String AGARTHA_TRAVEL = "agartha_travel";
     public static final String SHRINE_WOKEN_AT_NIGHT = "shrine_woken_at_night";
@@ -62,6 +64,7 @@ public final class QuestEvents {
     public static void fire(ServerPlayer player, String event, int value) {
         QUEST.get().trigger(player, event, value);
         Quests.onEvent(player, event);
+        SunStages.onEvent(player, event);
     }
 
     public static void fire(ServerPlayer player, String event) {

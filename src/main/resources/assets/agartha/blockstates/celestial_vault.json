@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/celestial_vault_0"
+      },
+      {
+        "model": "agartha:block/celestial_vault_1"
+      },
+      {
+        "model": "agartha:block/celestial_vault_2"
+      },
+      {
+        "model": "agartha:block/celestial_vault_3"
+      },
+      {
+        "model": "agartha:block/celestial_vault_4"
+      },
+      {
+        "model": "agartha:block/celestial_vault_5"
+      },
+      {
+        "model": "agartha:block/celestial_vault_6"
+      },
+      {
+        "model": "agartha:block/celestial_vault_7"
+      },
+      {
+        "model": "agartha:block/celestial_vault_8"
+      },
+      {
+        "model": "agartha:block/celestial_vault_9"
+      },
+      {
+        "model": "agartha:block/celestial_vault_10"
+      },
+      {
+        "model": "agartha:block/celestial_vault_11"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:sunscorch_scrub",
+    "agartha:wooded_badlands"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:ankylosaurus",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 5
+    }
+  ]
+}

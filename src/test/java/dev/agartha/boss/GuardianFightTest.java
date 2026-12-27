@@ -6,12 +6,12 @@ import org.junit.jupiter.api.Test;
 class GuardianFightTest {
     @Test void burstDamageCannotSkipObjectivesOrTheNextPhase() {
         float forms=GuardianFight.phaseHealth("guardian_forms"),fin=GuardianFight.phaseHealth("collapsing_threshold");
-        // Astral 100–75%, forms 75–45%, collapsing threshold 45–0% of 745.
-        assertEquals(186.25F, GuardianFight.limitPhaseDamage("astral_trials", 745, 1000), .01);
+        // Astral 100–75%, forms 75–45%, collapsing threshold 45–0% of 1000.
+        assertEquals(250F, GuardianFight.limitPhaseDamage("astral_trials", 1000, 1000), .01);
         assertEquals(0, GuardianFight.limitPhaseDamage("astral_trials", forms, 1000), .01);
         assertEquals("", GuardianFight.nextPhase("astral_trials", forms, 2, 0));
         assertEquals("guardian_forms", GuardianFight.nextPhase("astral_trials", forms, 3, 0));
-        assertEquals(223.5F, GuardianFight.limitPhaseDamage("guardian_forms", forms, 1000), .01);
+        assertEquals(300F, GuardianFight.limitPhaseDamage("guardian_forms", forms, 1000), .01);
         assertEquals(0, GuardianFight.limitPhaseDamage("guardian_forms", fin, 1000), .01);
         assertEquals("", GuardianFight.nextPhase("guardian_forms", fin, 3, 3));
         assertEquals("collapsing_threshold", GuardianFight.nextPhase("guardian_forms", fin, 3, 7));
@@ -23,7 +23,7 @@ class GuardianFightTest {
         assertEquals(desperate-last, GuardianFight.limitPhaseDamage("collapsing_threshold", desperate, 1000), .01);
         assertEquals(last, GuardianFight.limitPhaseDamage("collapsing_threshold", last, 1000), .01, "the last stretch runs to 0");
         assertFalse(GuardianFight.reachesThreshold("collapsing_threshold", last, 1000), "the killing blow isn't a threshold");
-        assertTrue(GuardianFight.reachesThreshold("astral_trials", 745, 1000));
+        assertTrue(GuardianFight.reachesThreshold("astral_trials", 1000, 1000));
     }
 
     @Test void everyHitDealsOneMoreHeartAndLowHealthVolleysMixSpells() {
@@ -64,9 +64,9 @@ class GuardianFightTest {
         assertTrue(GuardianFight.platformOverdue(GuardianFight.PLATFORM_GRACE+1));
         assertTrue(GuardianFight.PLATFORM_LIFETIME>=160);
         assertEquals(110,GuardianFight.PHASE_EXPOSURE_TICKS_FOR_TEST);
-        assertEquals(745,GuardianFight.phaseHealth("astral_trials"),.01);
-        assertEquals(558.75,GuardianFight.phaseHealth("guardian_forms"),.01);
-        assertEquals(335.25,GuardianFight.phaseHealth("collapsing_threshold"),.01);
+        assertEquals(1000,GuardianFight.phaseHealth("astral_trials"),.01);
+        assertEquals(750,GuardianFight.phaseHealth("guardian_forms"),.01);
+        assertEquals(450,GuardianFight.phaseHealth("collapsing_threshold"),.01);
         assertTrue(GuardianFight.TELEGRAPH>=20 && GuardianFight.ASTRAL_CYCLE<90 && GuardianFight.FORMS_CYCLE<60,
                 "the Guardian casts faster but still telegraphs for at least a second");
         assertTrue(GuardianFight.WATER_FORM_TELEGRAPH>GuardianFight.FORMS_TELEGRAPH

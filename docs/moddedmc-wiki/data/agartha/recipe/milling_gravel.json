@@ -1,0 +1,15 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": [
+      "minecraft:cobblestone",
+      "minecraft:cobbled_deepslate"
+    ]
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:gravel",
+      "count": 1
+    }
+  }
+}

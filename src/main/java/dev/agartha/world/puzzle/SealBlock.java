@@ -1,8 +1,11 @@
 package dev.agartha.world.puzzle;
 
+import dev.agartha.quest.Quests;
+import dev.agartha.registry.AgarthaItems;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -52,12 +55,34 @@ public final class SealBlock extends Block {
         builder.add(PUZZLE, HINT);
     }
 
+    private static boolean openObservatory(ServerPlayer player, BlockPos pos) {
+        if (!player.getMainHandItem().is(AgarthaItems.THRESHOLD_FRAGMENT.get())
+                && !Quests.log(player).done.containsKey(Identifier.fromNamespaceAndPath("agartha", "beyond_the_threshold"))) {
+            return false;
+        }
+        var level = player.level();
+        // Every tile of the 3 by 3 panel is within two blocks of the one touched.
+        var panel = PuzzleDoors.sealsNear(level, pos, 2, Puzzle.TRIAL).stream()
+                .filter(p -> p.getZ() == pos.getZ() && level.getBlockState(p).getValue(HINT) == 5).toList();
+        PuzzleDoors.open(level, panel, pos);
+        // The observatory charts the Astral road: everyone who saw it open may now dream toward the Guardian.
+        for (ServerPlayer near : level.players()) {
+            if (near.blockPosition().closerThan(pos, 16)) dev.agartha.boss.DreamEncounterManager.unlock(near);
+        }
+        return true;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (player instanceof ServerPlayer serverPlayer) {
+            boolean observatory = state.getValue(PUZZLE) == Puzzle.TRIAL && state.getValue(HINT) == 5;
+            if (observatory && openObservatory(serverPlayer, pos)) return InteractionResult.SUCCESS_SERVER;
             serverPlayer.sendSystemMessage(Component.translatable("message.agartha.seal."
                     + state.getValue(PUZZLE).getSerializedName() + "." + state.getValue(HINT)));
+            if (observatory) {
+                serverPlayer.sendSystemMessage(Component.translatable("message.agartha.warden.shell"));
+            }
             PuzzleDoors.check(serverPlayer.level(), pos);
             return InteractionResult.SUCCESS_SERVER;
         }

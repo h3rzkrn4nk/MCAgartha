@@ -32,7 +32,10 @@
   },
   "spawn_costs": {},
   "carvers": [
-    "agartha:dreaming_deep_vaults"
+    "agartha:dreaming_deep_vaults",
+    "agartha:cave_entrance",
+    "agartha:azure_caverns",
+    "agartha:surface_caves"
   ],
   "features": [
     [],

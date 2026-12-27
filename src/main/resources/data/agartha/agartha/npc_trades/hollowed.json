@@ -2,84 +2,87 @@
   "offers": [
     {
       "cost": {
-        "id": "minecraft:bone",
-        "count": 12
+        "id": "minecraft:rotten_flesh",
+        "count": 20
       },
       "result": {
-        "id": "agartha:moonglass_dust",
-        "count": 2
+        "id": "minecraft:emerald",
+        "count": 1
       },
-      "max_uses": 8
+      "max_uses": 10
     },
     {
       "cost": {
-        "id": "minecraft:rotten_flesh",
+        "id": "minecraft:bone",
         "count": 16
       },
       "result": {
-        "id": "minecraft:amethyst_shard",
-        "count": 3
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 10
+    },
+    {
+      "cost": {
+        "id": "minecraft:spider_eye",
+        "count": 8
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
       },
       "max_uses": 8
     },
     {
       "cost": {
-        "id": "agartha:hollowbone_shard",
-        "count": 3
+        "id": "minecraft:emerald",
+        "count": 2
       },
       "result": {
-        "id": "agartha:glyph_fragment",
-        "count": 1
-      },
-      "max_uses": 3
-    },
-    {
-      "cost": {
         "id": "agartha:hollowbone_shard",
         "count": 2
       },
-      "cost_b": {
-        "id": "minecraft:glass_bottle",
-        "count": 1
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald"
+      },
+      "result": {
+        "id": "minecraft:glow_lichen",
+        "count": 6
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:dead_vael_roots",
+        "count": 4
+      },
+      "max_uses": 4
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 4
       },
       "result": {
         "id": "minecraft:potion",
         "count": 1,
         "components": {
           "minecraft:potion_contents": {
-            "potion": "agartha:vril_tonic"
+            "potion": "agartha:dreamroot_tonic"
           }
         }
       },
-      "max_uses": 3
-    },
-    {
-      "cost": {
-        "id": "agartha:hollowbone_shard",
-        "count": 6
-      },
-      "result": {
-        "id": "agartha:hollowbone_charm",
-        "count": 1
-      },
-      "max_uses": 1,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "agartha:hollowbone_shard",
-        "count": 10
-      },
+      "max_uses": 3,
       "cost_b": {
-        "id": "minecraft:diamond",
-        "count": 2
-      },
-      "result": {
-        "id": "agartha:bone_focus",
-        "count": 1
-      },
-      "max_uses": 1,
-      "standing": "revered"
+        "id": "minecraft:glass_bottle"
+      }
     }
   ]
 }

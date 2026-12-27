@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:mill_grindstone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_mill_shaft": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:mill_shaft"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_millstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:millstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mill_shaft",
+      "has_millstone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:mill_grindstone"
+    ]
+  }
+}

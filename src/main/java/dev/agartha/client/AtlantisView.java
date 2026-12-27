@@ -21,6 +21,9 @@ public final class AtlantisView {
 
     public static void register(RegisterClientPayloadHandlersEvent event) {
         event.register(AtlantisViewPayload.TYPE, (payload, context) -> context.enqueueWork(AtlantisView::heard));
+        event.register(dev.agartha.network.WeatherOrderPayload.TYPE, (payload, context) -> context.enqueueWork(() ->
+                dev.agartha.world.weather.RegionalWeather.force(dev.agartha.world.weather.RegionalWeather.Kind.values()[payload.kind()],
+                        payload.on(), payload.until())));
     }
 
     private static void heard() {

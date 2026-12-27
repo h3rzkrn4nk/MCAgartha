@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:azure_caverns",
+    "agartha:ominous_woods"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:bat",
+      "minCount": 3,
+      "maxCount": 6,
+      "weight": 8
+    }
+  ]
+}

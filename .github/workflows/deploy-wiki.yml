@@ -1,0 +1,20 @@
+# Publishes docs/moddedmc-wiki on https://moddedmc.wiki when it changes. Setup: see "Player wiki" in CONTRIBUTING.md.
+# Runs only where the repository variable MODDEDMC_WIKI is "true", so nothing fails before the project is registered.
+name: Deploy wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/moddedmc-wiki/**']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: vars.MODDEDMC_WIKI == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # The wiki checks that the request comes from the registered repository; no secret is needed.
+    steps:
+      - uses: sinytra/wiki-deploy-action@v1
+        with:
+          project: agartha

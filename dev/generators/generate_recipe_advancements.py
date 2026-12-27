@@ -28,7 +28,7 @@ ADVANCEMENTS = DATA / "advancement/recipes"
 FILLER = {"minecraft:stick", "minecraft:string", "minecraft:iron_nugget", "minecraft:gold_nugget",
           "minecraft:redstone", "minecraft:coal", "minecraft:charcoal", "#minecraft:planks",
           "#minecraft:wooden_slabs", "#minecraft:logs"}
-COMBAT = ("sword", "helmet", "chestplate", "leggings", "boots", "shield", "bow")
+COMBAT = ("sword", "sunblade", "helmet", "chestplate", "leggings", "boots", "shield", "bow")
 
 
 def ingredients(recipe):
@@ -97,6 +97,8 @@ def main():
     for file in sorted(RECIPES.glob("*.json")):
         recipe = json.loads(file.read_text())
         name = file.stem
+        if recipe["type"] == "agartha:milling":  # the recipe book has no page for the mill
+            continue
         path = ADVANCEMENTS / tab(name, recipe) / f"{name}.json"
         wanted[path] = advancement(f"agartha:{name}", key_ingredients(recipe))
     written = removed = 0

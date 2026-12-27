@@ -34,7 +34,9 @@
   "carvers": [],
   "features": [
     [],
-    ["agartha:volcano_caldera"],
+    [
+      "agartha:volcano_caldera"
+    ],
     [],
     [],
     [],

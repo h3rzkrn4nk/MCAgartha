@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:frost_heath"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:pachyrhinosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 10
+    }
+  ]
+}

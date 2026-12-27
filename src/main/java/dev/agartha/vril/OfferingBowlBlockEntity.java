@@ -154,10 +154,21 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         return consumed;
     }
 
+    private boolean glows(ServerLevel serverLevel) {
+        var puzzle = dev.agartha.world.puzzle.PuzzleDoors.answers(serverLevel, worldPosition, stacks);
+        if (puzzle.isPresent()) return puzzle.get();
+        // Any ritual whose offering this is, whole or in part: a wrong item anywhere puts it out.
+        return serverLevel.registryAccess().lookupOrThrow(VrilRegistries.RITUAL).listElements()
+                        .anyMatch(h -> h.value().offeringPart(stacks))
+                || dev.agartha.world.structure.SunkenSanctuary.holdsGift(serverLevel, worldPosition, stacks);
+    }
+
     private void updateFilled() {
         if (level == null || level.isClientSide()) return;
         BlockState state = getBlockState();
-        boolean filled = !stacks.isEmpty();
+        // The inlay glows only for a right offering, not for whatever was dropped in: a puzzle bowl's
+        // answer, a sea gift in a Sunken Sanctuary, or all or part of some ritual's offering.
+        boolean filled = !stacks.isEmpty() && level instanceof ServerLevel serverLevel && glows(serverLevel);
         if (state.hasProperty(OfferingBowlBlock.FILLED) && state.getValue(OfferingBowlBlock.FILLED) != filled) {
             level.setBlock(worldPosition, state.setValue(OfferingBowlBlock.FILLED, filled), 3);
         }
@@ -367,7 +378,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             }
             if (req.standing().isPresent()) {
                 Faction f = Faction.of(req.path());
-                if (f != null && Standing.level(data, f).ordinal() < req.standing().get().ordinal()) {
+                if (f != null && !Standing.meets(data, f, req.standing().get())) {
                     return Component.translatable("message.agartha.ritual.needs_standing",
                             Component.translatable("faction.agartha." + f.getSerializedName()),
                             Component.translatable(req.standing().get().key()));
@@ -545,6 +556,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             fail(serverLevel, Component.translatable("message.agartha.ritual.no_answer"));
             return;
         }
+        // Performing a rite, learned or not, writes it into the journal.
+        if (id != null) RitualKnowledge.learn(player, id);
         // Quests ask for particular rites, by ritual id ("ritual_feeding").
         if (id != null) dev.agartha.quest.QuestEvents.fire(player, "ritual_" + id.getPath());
         if (r.result() != Ritual.Result.KINDLE_WAYSHRINE && r.attunement() > 0) Spells.attune(player, r.attunement());

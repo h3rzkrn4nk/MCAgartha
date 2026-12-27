@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:woodland_edge",
+    "agartha:forest",
+    "agartha:birch_forest"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:stegosaurus",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 6
+    }
+  ]
+}

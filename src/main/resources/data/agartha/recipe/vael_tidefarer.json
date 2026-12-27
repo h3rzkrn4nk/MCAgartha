@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "R": "minecraft:lead",
+    "L": "#minecraft:logs",
+    "B": "#minecraft:boats",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "WWW",
+    "RLR",
+    "BCB"
+  ],
+  "result": {
+    "id": "agartha:vael_tidefarer"
+  }
+}

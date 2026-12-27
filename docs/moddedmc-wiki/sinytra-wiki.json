@@ -1,0 +1,15 @@
+{
+  "schema": "1",
+  "id": "agartha",
+  "modid": "agartha",
+  "platforms": {},
+  "owners": [
+    "h3rzkrn4nk"
+  ],
+  "licenses": {
+    "project": {
+      "id": "MIT",
+      "url": "https://github.com/h3rzkrn4nk/MCAgartha/blob/main/LICENSE"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:string",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "SS",
+    "SS",
+    "I "
+  ],
+  "result": {
+    "id": "agartha:sounding_line",
+    "count": 1
+  }
+}

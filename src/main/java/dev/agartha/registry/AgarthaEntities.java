@@ -3,8 +3,10 @@ package dev.agartha.registry;
 import dev.agartha.Agartha;
 import dev.agartha.entity.Hollowed;
 import dev.agartha.entity.HollowedCreeper;
+import dev.agartha.entity.DrownedWarden;
 import dev.agartha.entity.HollowedDrowned;
 import dev.agartha.entity.HollowedCaster;
+import dev.agartha.entity.HollowKing;
 import dev.agartha.entity.HollowedArcher;
 import dev.agartha.entity.SpiritDeer;
 import dev.agartha.entity.SpiritSkiff;
@@ -61,6 +63,11 @@ public final class AgarthaEntities {
             id -> EntityType.Builder.<HollowedCaster>of(HollowedCaster::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowKing>> HOLLOW_KING = ENTITIES.register(
+            "hollow_king",
+            id -> EntityType.Builder.<HollowKing>of(HollowKing::new, MobCategory.MONSTER)
+                    .noSummon().sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<HollowedCreeper>> HOLLOWED_CREEPER = ENTITIES.register(
             "hollowed_creeper",
             id -> EntityType.Builder.<HollowedCreeper>of(HollowedCreeper::new, MobCategory.MONSTER)
@@ -69,6 +76,11 @@ public final class AgarthaEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<HollowedDrowned>> HOLLOWED_DROWNED = ENTITIES.register(
             "hollowed_drowned",
             id -> EntityType.Builder.<HollowedDrowned>of(HollowedDrowned::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<DrownedWarden>> DROWNED_WARDEN = ENTITIES.register(
+            "drowned_warden",
+            id -> EntityType.Builder.<DrownedWarden>of(DrownedWarden::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.SkyWhale>> SKY_WHALE = ENTITIES.register(
@@ -144,6 +156,10 @@ public final class AgarthaEntities {
     public static final DeferredItem<dev.agartha.item.GlyphScrollItem> GLYPH_SCROLL = AgarthaItems.ITEMS.registerItem(
             "glyph_scroll", properties -> new dev.agartha.item.GlyphScrollItem(properties.rarity(Rarity.UNCOMMON)));
 
+    /** Teaches one ritual when read (faction elders' shops, chests). */
+    public static final DeferredItem<dev.agartha.item.RiteScrollItem> RITE_SCROLL = AgarthaItems.ITEMS.registerItem(
+            "rite_scroll", properties -> new dev.agartha.item.RiteScrollItem(properties.rarity(Rarity.UNCOMMON)));
+
     private AgarthaEntities() {
     }
 
@@ -160,8 +176,10 @@ public final class AgarthaEntities {
         event.put(HOLLOWED.get(), Hollowed.createAttributes().build());
         event.put(SKY_WHALE.get(), dev.agartha.entity.SkyWhale.createAttributes().build());
         event.put(HOLLOWED_ARCHER.get(), dev.agartha.entity.HollowedArcher.createAttributes().build());
+        event.put(HOLLOW_KING.get(), HollowedCaster.createAttributes().build());
         event.put(HOLLOWED_CASTER.get(), dev.agartha.entity.HollowedCaster.createAttributes().build());
         event.put(HOLLOWED_CREEPER.get(), dev.agartha.entity.HollowedCreeper.createAttributes().build());
+        event.put(DROWNED_WARDEN.get(), DrownedWarden.createAttributes().build());
         event.put(HOLLOWED_DROWNED.get(), HollowedDrowned.createAttributes().build());
         event.put(VRIL_STEED.get(), VrilSteed.createAttributes().build());
         event.put(VAEL_NPC.get(), VaelNpc.createAttributes().build());

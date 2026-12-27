@@ -27,17 +27,21 @@ import net.minecraft.util.profiling.ProfilerFiller;
 @Mod(value = Agartha.MOD_ID, dist = Dist.CLIENT)
 public class AgarthaClient {
     private static final float MAX_BIOME_FOG_DISTANCE = 192.0F;
+    private static final float CLEAR_SIGHT_FOG = 3.0F;
+    /** Where the fog of an open biome starts on curved land, as a share of the view distance. */
+    private static final float OPEN_FOG_START = 0.92F;
 
     public AgarthaClient(IEventBus modBus, ModContainer container) {
         WorldgenScreenshotCapture.register();
         ItemRenderCheck.register();
+        RecipePictureCapture.register();
         ClimbingLiveCheck.register();
         MawCrossingLiveCheck.register();
         ClimbingAxesFeatureCheck.register();
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         // Mods menu → Agartha → Config: NeoForge's settings screen for the client and server configs.
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-                net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
+                (mod, parent) -> new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod, parent, AgarthaConfigSection::new));
         modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
@@ -47,25 +51,46 @@ public class AgarthaClient {
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(VaelGearLook::register);
         modBus.addListener(PitonTurnLook::register);
+        modBus.addListener(ExecutionerSwing::register);
+        NeoForge.EVENT_BUS.addListener(ExecutionerSwing::tick);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(CastleSkyLight::register);
         ClimbingClient.register(modBus);
+        WhaleDeckClient.register(modBus);
+        DangerZoneRenderer.register(modBus);
         modBus.addListener(AtlantisView::register);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
         dev.agartha.client.dream.DreamClient.register(modBus);
         dev.agartha.client.entity.AgarthaEntityRenderers.register(modBus);
+        modBus.addListener(DivingGearLook::register);
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
+                    event -> event.enqueueWork(() -> {
+                        dev.agartha.client.compat.CrownRenderer.register();
+                        dev.agartha.client.compat.DivingGearRenderer.register();
+                    }));
+        }
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, event -> {
             event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST, AgarthaChestRenderer::new);
             event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMagic.MILL_WHEEL_ENTITY.get(), MillWheelRenderer::new);
+            event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMills.MILL_SHAFT_ENTITY.get(), MillPartRenderer::new);
+            event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMills.MILL_GRINDSTONE_ENTITY.get(), MillPartRenderer::new);
         });
+        if (Boolean.getBoolean("agartha.devMuted")) {
+            // Set only by build.gradle's runClient: development clients start muted. Players' launches never set it.
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
+                    event -> event.enqueueWork(() -> net.minecraft.client.Minecraft.getInstance().options
+                            .getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0)));
+        }
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
                 event -> event.enqueueWork(() -> dev.agartha.registry.AgarthaFlora.WOOD_TYPES.values()
                         .forEach(net.minecraft.client.renderer.Sheets::addWoodType)));
         NeoForge.EVENT_BUS.addListener(this::adjustBiomeFog);
         NeoForge.EVENT_BUS.addListener(this::colorBiomeFog);
         dev.agartha.client.sky.SkyFogOcclusion.register();
+        dev.agartha.client.hollow.HollowCurve.register();
         NeoForge.EVENT_BUS.addListener(BiomeAtmosphere::tickPlayer);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::adjustCamera);
         NeoForge.EVENT_BUS.addListener(CrossingAnimation::renderOverlay);
@@ -206,11 +231,28 @@ public class AgarthaClient {
                 ? dev.agartha.client.compat.ShaderBiomeFog.distanceScale(visuals.id()) : 1.0F;
         float far = Math.min(fogRange * visuals.fogFar() * scale, event.getFarPlaneDistance());
         float near = Math.min(fogRange * visuals.fogNear() * scale, far - 1.0F);
+        // Where the land curves up, its far edge is the view: open biomes keep only a thin band of
+        // fog there. Hazy biomes keep theirs.
+        if (dev.agartha.client.hollow.HollowCurve.active()) {
+            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals.fogFar());
+            far += (event.getFarPlaneDistance() - far) * open;
+            near += (far * OPEN_FOG_START - near) * open;
+        }
+        // A fog bank or falling ash closes the view in.
+        float thick = 1.0F - 0.55F * dev.agartha.client.biome.RegionalWeatherView.haze();
+        far *= thick;
+        near *= thick;
         // Leylines are clear air: the biome fog lifts back to the normal render-distance fog.
         float clear = LeylineClearing.amount();
         if (clear > 0.0F) {
             far += (event.getFarPlaneDistance() - far) * clear;
             near += (event.getNearPlaneDistance() - near) * clear;
+        }
+        // Clear Sight (Seeker's salve, Moonglass armour): biome fog stands three times as far off.
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.hasEffect(dev.agartha.registry.AgarthaVrilItems.CLEAR_SIGHT)) {
+            far = Math.min(far * CLEAR_SIGHT_FOG, event.getFarPlaneDistance());
+            near *= CLEAR_SIGHT_FOG;
         }
         event.setNearPlaneDistance(Math.min(near, far - 1.0F));
         event.setFarPlaneDistance(far);
@@ -264,8 +306,14 @@ public class AgarthaClient {
         }
 
         // Includes native biome blending and the dimension's day/dusk timeline.
-        setFogColor(event, event.getCamera().attributeProbe().getValue(
-                net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR, (float)event.getPartialTick()));
+        int color = event.getCamera().attributeProbe().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR, (float)event.getPartialTick());
+        // Open biomes: the land fades into the far shore's land instead of into a bank of fog.
+        if (AgarthaConfig.customSkybox()) {
+            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals.fogFar());
+            color = net.minecraft.util.ARGB.linearLerp(open, color, dev.agartha.client.sky.AgarthaSkyboxRenderer.landColor());
+        }
+        setFogColor(event, color);
     }
 
     private static void setFogColor(ViewportEvent.ComputeFogColor event, int color) {

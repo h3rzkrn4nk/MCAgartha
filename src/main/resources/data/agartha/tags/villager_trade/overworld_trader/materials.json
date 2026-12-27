@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:overworld_trader/emerald_sponge",
+    "agartha:overworld_trader/emerald_resin_clump",
+    "agartha:overworld_trader/emerald_turtle_scute",
+    "agartha:overworld_trader/emerald_breeze_rod",
+    "agartha:overworld_trader/emerald_axolotl_bucket",
+    "agartha:overworld_trader/emerald_sniffer_egg"
+  ]
+}

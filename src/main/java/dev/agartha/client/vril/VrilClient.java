@@ -35,7 +35,7 @@ public final class VrilClient {
     public static final KeyMapping JOURNAL = new KeyMapping("key.agartha.journal",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
     /** The Agartha action key: special actions on Agartha things. Held in a Spirit Skiff, it dives
-     *  (Deep skiff, Wayfarer 2); jump rises. */
+     *  (anyone can dive); jump rises. */
     public static final KeyMapping ACTION = new KeyMapping("key.agartha.action",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     /** Cast saved spell 2-6 straight away with the focus in hand (left click casts spell 1); unbound
@@ -200,7 +200,10 @@ public final class VrilClient {
             }
         }
         while (ACTION.consumeClick()) {
-            if (minecraft.screen == null && !player.isSpectator()
+            if (minecraft.screen == null && player.getVehicle() instanceof dev.agartha.entity.VrilSteed) {
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                        new dev.agartha.network.VrilActionPayload(dev.agartha.network.VrilActionPayload.STEED, 0));
+            } else if (minecraft.screen == null && !player.isSpectator()
                     && !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff)
                     && !(player.getVehicle() instanceof dev.agartha.entity.SkyWhale)) {
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
@@ -225,6 +228,9 @@ public final class VrilClient {
         DoubleJump.tick(minecraft, player);
         dev.agartha.entity.SpiritSkiff.clientDiveInput = !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff) ? 0
                 : ACTION.isDown() ? -1 : minecraft.options.keyJump.isDown() ? 1 : 0;
+        dev.agartha.entity.VrilSteed.clientDiveInput = !(player.getVehicle() instanceof dev.agartha.entity.VrilSteed)
+                || minecraft.screen != null ? 0
+                : (minecraft.options.keyJump.isDown() ? 1 : 0) - (ACTION.isDown() ? 1 : 0);
         dev.agartha.entity.SkyWhale.clientFlightInput = !(player.getVehicle() instanceof dev.agartha.entity.SkyWhale)
                 || minecraft.screen != null ? 0
                 : (minecraft.options.keyJump.isDown() ? 1 : 0) - (ACTION.isDown() ? 1 : 0);

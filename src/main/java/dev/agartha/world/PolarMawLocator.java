@@ -77,6 +77,11 @@ public final class PolarMawLocator {
         return CHANCES.getOrDefault("minecraft:overworld", DEFAULT_CHANCE);
     }
 
+    /** The Agartha rate, for structures there. */
+    public static int agarthaChance() {
+        return CHANCES.getOrDefault("agartha:agartha", DEFAULT_CHANCE);
+    }
+
     public static boolean isMawChunk(long seed, int chunkX, int chunkZ, int chance) {
         long h = seed ^ SALT;
         h += chunkX * 0x9E3779B97F4A7C15L;

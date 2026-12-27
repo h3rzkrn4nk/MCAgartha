@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:frostspire_ranges",
+    "agartha:razor_cliffs"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:goat",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 6
+    }
+  ]
+}

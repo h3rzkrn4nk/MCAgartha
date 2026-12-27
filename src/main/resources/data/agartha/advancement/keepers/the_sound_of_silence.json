@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:aether_silk"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.the_sound_of_silence.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.the_sound_of_silence.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "agartha:quest",
+      "conditions": {
+        "event": "unsung_gale_victory"
+      }
+    }
+  }
+}

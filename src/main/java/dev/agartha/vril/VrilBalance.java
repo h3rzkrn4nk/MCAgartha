@@ -213,6 +213,23 @@ public final class VrilBalance {
     public static final double STEED_SPEED = 0.4;
     public static final double STEED_GLIDE_FALL_SPEED = 0.1;
     public static final double STEED_LEASH_RANGE = 48.0;
+    /** Each form's Agartha Action move: Vril cost and cooldown in ticks (the stag's Antler Charge, the
+     *  tiger's Roar, the serpent's Dive, which then costs {@link #SERPENT_DIVE_PER_SECOND} a second). */
+    public static final float[] STEED_ABILITY_COST = {5F, 6F, 2F};
+    public static final int[] STEED_ABILITY_COOLDOWN = {200, 400, 20};
+    /** Stag: the charge's length (ticks), speed (blocks per tick), and what it does to those it runs down. */
+    public static final int STAG_CHARGE_TICKS = 30;
+    public static final double STAG_CHARGE_SPEED = 0.75;
+    public static final float STAG_CHARGE_DAMAGE = 5F;
+    /** Tiger: Roar's reach and how long the frightened flee; Pounce's landing blow, reach and lift. */
+    public static final double TIGER_ROAR_RADIUS = 10.0;
+    public static final int TIGER_ROAR_TICKS = 100;
+    public static final float TIGER_POUNCE_DAMAGE = 6F;
+    public static final double TIGER_POUNCE_REACH = 2.5, TIGER_POUNCE_FORWARD = 1.0;
+    /** Serpent: Vril a second while under water; the leap out of water (×jump); its ground speed (×). */
+    public static final float SERPENT_DIVE_PER_SECOND = 1F;
+    public static final float SERPENT_BREACH_JUMP = 1.5F;
+    public static final double SERPENT_LAND_SPEED = 0.9;
 
     /** Spirit Skiff: Vril the bound wisp takes to call the Skiff. */
     public static final float SKIFF_CALL_COST = 5F;
@@ -443,6 +460,8 @@ public final class VrilBalance {
     /** Wayfarer 4: a double jump's Vril and its upward speed. */
     public static final float DOUBLE_JUMP_VRIL = 2F;
     public static final double DOUBLE_JUMP_SPEED = 0.52;
+    /** Wayfarer 4: share of the fall so far that a double jump leaves. */
+    public static final double DOUBLE_JUMP_FALL = 0.5;
     /** Wayfarer 5, Leyline stride: speed on a leyline. */
     public static final double LEYLINE_STRIDE_SPEED = 0.2;
     /** Seeker 1, Line-sense: ticks crouching, and how far it reaches (tier 5: True cartography). */
@@ -477,6 +496,24 @@ public final class VrilBalance {
     public static final float GAUNTLET_COST = 1.1F;
     /** Bone Focus: corruption from a cast that carries two Modifiers. */
     public static final float BONE_FOCUS_CORRUPTION = 0.005F;
+    /** Focus roles (Focuses and Items.md "A role for each focus"): a focus's best Forms are this
+     *  much stronger or cheaper, its weak ones this much dearer or shorter. */
+    public static final float FOCUS_STRONG = 1.15F, FOCUS_CHEAP = 0.85F, FOCUS_DEAR = 1.15F;
+    public static final float BONE_FOCUS_RANGE = 0.75F;
+    /** Rooted (Spiritwood): ticks standing still to root, and the next spell's cost. */
+    public static final int ROOTED_TICKS = 20;
+    public static final float ROOTED_COST = 0.8F;
+    /** Charge (Rod): most charges, how long they last, and the strength each adds. */
+    public static final int ROD_MAX_CHARGES = 3, ROD_CHARGE_TICKS = 120;
+    public static final float ROD_CHARGE_STRENGTH = 0.1F;
+    /** Weave (Moonglass): two different Forms within this many ticks ready a weave for so long. */
+    public static final int WEAVE_WINDOW = 60, WEAVE_TICKS = 100;
+    public static final float WEAVE_COST = 0.7F, WEAVE_STRENGTH = 1.15F;
+    /** Overcast (Bone): once per so many ticks a spell on cooldown casts, for this much more Vril and corruption. */
+    public static final int OVERCAST_COOLDOWN = 200;
+    public static final float OVERCAST_COST = 2F, OVERCAST_CORRUPTION = 0.01F;
+    /** Reflex (Gauntlet): a hit opens a window this long, at most once per so many ticks. */
+    public static final int REFLEX_WINDOW = 20, REFLEX_COOLDOWN = 160;
     /** Hollowbone Charm: Hollow Effects' cost, and the corruption it gives each interval it is held. */
     public static final float CHARM_HOLLOW_COST = 0.85F, CHARM_CORRUPTION = 0.01F;
     public static final int CHARM_INTERVAL = 2400;

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:sun_forged"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:sun_forged"
+      }
+    ]
+  }
+}

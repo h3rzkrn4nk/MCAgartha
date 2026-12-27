@@ -11,6 +11,8 @@ import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
 import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 import dev.agartha.Agartha;
 import dev.agartha.entity.Hollowed;
+import dev.agartha.entity.VrilSteed;
+import dev.agartha.vril.RitualResults;
 import dev.agartha.npc.VaelNpc;
 import dev.agartha.registry.AgarthaEntities;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,6 +52,13 @@ public final class AgarthaEntityRenderers {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         GuardianIronGolemRenderer.register(event);
+        ArenaRenderers.register(event);
+        DinosaurRenderer.register(event);
+        WildlifeRenderer.register(event);
+        event.registerEntityRenderer(AgarthaEntities.HOLLOW_KING.get(), HollowKingRenderer::new);
+        event.registerEntityRenderer(dev.agartha.registry.AgarthaWilds.CRYSTAL_COLOSSUS.get(), context -> new Renderer<>(context,
+                new DefaultedEntityGeoModel<dev.agartha.entity.CrystalColossus>(id("creature/crystal_colossus")),
+                id("textures/entity/creature/crystal_colossus_glow.png"), 1.0F, 1.1F));
         event.registerEntityRenderer(AgarthaEntities.SPIRIT_DEER.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<>(id("creature/spirit_deer")), id("textures/entity/creature/spirit_deer_glow.png"),
                 1.0F, 0.5F));
@@ -73,18 +82,21 @@ public final class AgarthaEntityRenderers {
                                 .withAltModel(id("creature/hollowed"))
                                 .withAltAnimations(id("creature/hollowed")),
                         id("textures/entity/creature/hollowed_glow.png"), 0.9375F, 0.5F)));
+        event.registerEntityRenderer(AgarthaEntities.DROWNED_WARDEN.get(), context -> armored(context,
+                new Renderer<>(context,
+                        new DefaultedEntityGeoModel<dev.agartha.entity.DrownedWarden>(id("creature/drowned_warden"))
+                                .withAltModel(id("creature/hollowed"))
+                                .withAltAnimations(id("creature/hollowed")),
+                        id("textures/entity/creature/drowned_warden_glow.png"), 0.9375F, 0.5F)));
         event.registerEntityRenderer(AgarthaEntities.SKY_WHALE.get(), AgarthaEntityRenderers::whale);
         // Nothing to see but its shadow (SkyShadowRenderer).
         event.registerEntityRenderer(AgarthaEntities.SHADOW_FISH.get(),
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(AgarthaEntities.VRIL_STEED.get(), context -> new Renderer<>(context,
-                new DefaultedEntityGeoModel<dev.agartha.entity.VrilSteed>(id("creature/vril_steed"))
-                        .withAltModel(id("creature/spirit_deer"))
-                        .withAltAnimations(id("creature/spirit_deer")),
-                id("textures/entity/creature/vril_steed_glow.png"), 1.6F, 0.8F));
+        event.registerEntityRenderer(AgarthaEntities.VRIL_STEED.get(), SteedRenderer::new);
         event.registerEntityRenderer(AgarthaEntities.SPIRIT_SKIFF.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<>(id("vehicle/spirit_skiff")), id("textures/entity/vehicle/spirit_skiff_glow.png"),
                 1.0F, 0.8F));
+        event.registerEntityRenderer(dev.agartha.registry.AgarthaSeafaring.VAEL_TIDEFARER.get(), AgarthaEntityRenderers::tidefarer);
         event.registerEntityRenderer(AgarthaEntities.VAEL_NPC.get(), context -> new Renderer<>(context, new NpcModel(),
                 null, 0.9375F, 0.5F));
     }
@@ -118,6 +130,62 @@ public final class AgarthaEntityRenderers {
         return renderer;
     }
 
+    private static final DataTicket<Integer> STEED_FORM = DataTicket.create("agartha_steed_form", Integer.class);
+
+    private static final class SteedModel extends DefaultedEntityGeoModel<VrilSteed> {
+        private static final Identifier STAG = id("creature/vril_steed");
+        private static final Identifier CAT = id("creature/vril_steed_cat");
+        private static final Identifier SERPENT = id("creature/vril_steed_serpent");
+
+        SteedModel() {
+            super(STAG);
+        }
+
+        private static Identifier asset(int form) {
+            return switch (form) {
+                case RitualResults.CAT -> CAT;
+                case RitualResults.SERPENT -> SERPENT;
+                default -> STAG;
+            };
+        }
+
+        @Override
+        public Identifier getModelResource(GeoRenderState state) {
+            return buildFormattedModelPath(asset(state.getOrDefaultGeckolibData(STEED_FORM, 0)));
+        }
+
+        @Override
+        public Identifier getTextureResource(GeoRenderState state) {
+            return buildFormattedTexturePath(asset(state.getOrDefaultGeckolibData(STEED_FORM, 0)));
+        }
+
+        @Override
+        public Identifier getAnimationResource(VrilSteed steed) {
+            return buildFormattedAnimationPath(asset(steed.form()));
+        }
+    }
+
+    private static final class SteedRenderer<R extends LivingEntityRenderState & GeoRenderState>
+            extends Renderer<VrilSteed, R> {
+        SteedRenderer(EntityRendererProvider.Context context) {
+            super(context, new SteedModel(), null, 1.6F, 0.6F);
+            withRenderLayer(new TextureLayerGeoLayer<VrilSteed, Void, R>(this,
+                    id("textures/entity/creature/vril_steed_glow.png"), RenderTypes::eyes) {
+                @Override
+                protected Identifier getTextureResource(R state) {
+                    var path = SteedModel.asset(state.getOrDefaultGeckolibData(STEED_FORM, 0));
+                    return id("textures/entity/" + path.getPath() + "_glow.png");
+                }
+            });
+        }
+
+        @Override
+        public void captureDefaultRenderState(VrilSteed steed, Void context, R state, float partialTick) {
+            state.addGeckolibData(STEED_FORM, steed.form());
+            super.captureDefaultRenderState(steed, context, state, partialTick);
+        }
+    }
+
     private static final DataTicket<Integer> HOLLOWED_SKIN = DataTicket.create("agartha_hollowed_skin", Integer.class);
 
     private static final class HollowedModel extends DefaultedEntityGeoModel<Hollowed> {
@@ -140,8 +208,21 @@ public final class AgarthaEntityRenderers {
         }
     }
 
+    private static <R extends LivingEntityRenderState & GeoRenderState> Renderer<dev.agartha.entity.VaelTidefarer, R> tidefarer(
+            EntityRendererProvider.Context context) {
+        return new Renderer<dev.agartha.entity.VaelTidefarer, R>(context, new DefaultedEntityGeoModel<>(id("vehicle/vael_tidefarer")),
+                id("textures/entity/vehicle/vael_tidefarer_glow.png"), 1.0F, 1.6F) {
+            // Bowsprit and mast reach far past the hitbox.
+            @Override
+            protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(dev.agartha.entity.VaelTidefarer ship) {
+                return ship.getBoundingBox().inflate(3, 6, 3);
+            }
+        };
+    }
+
     private static <R extends LivingEntityRenderState & GeoRenderState> Renderer<dev.agartha.entity.SkyWhale, R> whale(
             EntityRendererProvider.Context context) {
+        var blocks = context.getBlockModelResolver();
         return new Renderer<dev.agartha.entity.SkyWhale, R>(context, new WhaleModel(),
                 id("textures/entity/creature/sky_whale_glow.png"), 6.0F, 2.0F) {
             // The body and fins reach far past the hitbox.
@@ -149,10 +230,90 @@ public final class AgarthaEntityRenderers {
             protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(dev.agartha.entity.SkyWhale whale) {
                 return whale.getBoundingBox().inflate(75, 30, 75);
             }
+
+            @Override
+            public void captureDefaultRenderState(dev.agartha.entity.SkyWhale whale, Void relatedObject, R renderState,
+                    float partialTick) {
+                super.captureDefaultRenderState(whale, relatedObject, renderState, partialTick);
+                renderState.addGeckolibData(DECK, whale.harnessed() ? deck(whale, renderState.lightCoords, partialTick) : java.util.List.of());
+            }
+
+            /** What is built on the deck, turned with the whale (see WhaleDeck for its frame). */
+            @Override
+            public void submit(R state, com.mojang.blaze3d.vertex.PoseStack poseStack,
+                    net.minecraft.client.renderer.SubmitNodeCollector collector,
+                    net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+                super.submit(state, poseStack, collector, camera);
+                java.util.List<DeckBlock> cells = state.getOrDefaultGeckolibData(DECK, java.util.List.of());
+                if (cells.isEmpty()) return;
+                java.util.Map<net.minecraft.world.level.block.state.BlockState,
+                        net.minecraft.client.renderer.block.BlockModelRenderState> models = new java.util.HashMap<>();
+                poseStack.pushPose();
+                poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-state.bodyRot));
+                var entities = net.minecraft.client.Minecraft.getInstance().getBlockEntityRenderDispatcher();
+                for (var cell : cells) {
+                    poseStack.pushPose();
+                    poseStack.translate(cell.pos().getX(), dev.agartha.entity.WhaleDeck.DECK_Y + cell.pos().getY(), cell.pos().getZ());
+                    if (cell.entity() != null) entities.submit(cell.entity(), poseStack, collector, camera);
+                    if (!cell.model()) {
+                        poseStack.popPose();
+                        continue;
+                    }
+                    var model = models.computeIfAbsent(cell.state(), blockState -> {
+                        var made = new net.minecraft.client.renderer.block.BlockModelRenderState();
+                        blocks.update(made, blockState, net.minecraft.client.renderer.entity.DisplayRenderer.BLOCK_DISPLAY_CONTEXT);
+                        return made;
+                    });
+                    model.submit(poseStack, collector, state.lightCoords, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0);
+                    poseStack.popPose();
+                }
+                poseStack.popPose();
+            }
         };
     }
 
     private static final DataTicket<Boolean> HARNESSED = DataTicket.create("agartha_harnessed", Boolean.class);
+    @SuppressWarnings("unchecked")
+    private static final DataTicket<java.util.List<DeckBlock>> DECK = DataTicket.create(
+            "agartha_whale_deck", (Class<java.util.List<DeckBlock>>) (Class<?>) java.util.List.class);
+
+    /** A block of a whale's deck to draw: its model, what its block entity draws (a lid, a sign's text), or both. */
+    private record DeckBlock(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, boolean model,
+            net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState entity) {}
+
+    private static java.util.List<DeckBlock> deck(dev.agartha.entity.SkyWhale whale, int light, float partialTick) {
+        java.util.List<DeckBlock> out = new java.util.ArrayList<>(whale.deck().size());
+        for (var cell : whale.deck().cells()) {
+            var entity = whale.deckEntities().get(cell.pos());
+            var drawn = entity == null || STILL.contains(entity.getType()) ? null : drawn(entity, light, partialTick);
+            out.add(new DeckBlock(cell.pos(), cell.state(), drawn == null || !WHOLE.contains(entity.getType()), drawn));
+        }
+        return out;
+    }
+
+    /** Block entities that draw all of their block. */
+    private static final java.util.Set<net.minecraft.world.level.block.entity.BlockEntityType<?>> WHOLE = java.util.Set.of(
+            net.minecraft.world.level.block.entity.BlockEntityType.CHEST, net.minecraft.world.level.block.entity.BlockEntityType.TRAPPED_CHEST,
+            net.minecraft.world.level.block.entity.BlockEntityType.ENDER_CHEST, net.minecraft.world.level.block.entity.BlockEntityType.BED,
+            net.minecraft.world.level.block.entity.BlockEntityType.SIGN, net.minecraft.world.level.block.entity.BlockEntityType.HANGING_SIGN,
+            net.minecraft.world.level.block.entity.BlockEntityType.BANNER, net.minecraft.world.level.block.entity.BlockEntityType.SHULKER_BOX,
+            net.minecraft.world.level.block.entity.BlockEntityType.SKULL, net.minecraft.world.level.block.entity.BlockEntityType.DECORATED_POT,
+            net.minecraft.world.level.block.entity.BlockEntityType.COPPER_GOLEM_STATUE);
+    /** Those whose block's own model already shows what they would draw. */
+    private static final java.util.Set<net.minecraft.world.level.block.entity.BlockEntityType<?>> STILL = java.util.Set.of(
+            net.minecraft.world.level.block.entity.BlockEntityType.BELL, net.minecraft.world.level.block.entity.BlockEntityType.ENCHANTING_TABLE);
+
+    private static <E extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> S drawn(E entity, int light, float partialTick) {
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderer<E, S> renderer =
+                net.minecraft.client.Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(entity);
+        if (renderer == null || !entity.getType().isValid(entity.getBlockState())) return null;
+        S state = renderer.createRenderState();
+        // As if the camera were beside it: it stands in its plot, far from where it is seen.
+        renderer.extractRenderState(entity, state, partialTick, net.minecraft.world.phys.Vec3.atCenterOf(entity.getBlockPos()), null);
+        state.lightCoords = light;
+        return state;
+    }
 
     private static final class WhaleModel extends DefaultedEntityGeoModel<dev.agartha.entity.SkyWhale> {
         WhaleModel() {
@@ -230,11 +391,6 @@ public final class AgarthaEntityRenderers {
             int color = super.getRenderColor(entity, relatedObject, partialTick);
             if (entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing()) {
                 return (color & 0x00FFFFFF) | 0x70000000;
-            }
-            // The Binding's Steed forms: the cat amber, the serpent sea-green.
-            if (entity instanceof dev.agartha.entity.VrilSteed steed && steed.form() != 0) {
-                int tint = steed.form() == 1 ? 0xFFFFC890 : 0xFF90F0D8;
-                return net.minecraft.util.ARGB.multiply(color, tint);
             }
             return color;
         }

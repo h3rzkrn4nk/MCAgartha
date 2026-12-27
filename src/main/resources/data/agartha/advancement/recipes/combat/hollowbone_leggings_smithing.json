@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:hollowbone_leggings_smithing"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vril_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vril_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_vael_leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vael_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_hollowbone_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:hollowbone_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vril_crystal",
+      "has_vael_leggings",
+      "has_hollowbone_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:hollowbone_leggings_smithing"
+    ]
+  }
+}

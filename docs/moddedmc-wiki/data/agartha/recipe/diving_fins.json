@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "H": "agartha:moss_hide",
+    "K": "minecraft:dried_kelp"
+  },
+  "pattern": [
+    "H H",
+    "K K"
+  ],
+  "result": {
+    "id": "agartha:diving_fins",
+    "count": 1
+  }
+}

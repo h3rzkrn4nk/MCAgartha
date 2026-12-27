@@ -87,6 +87,8 @@ final class VrilCommands {
                         .then(Commands.literal("stop").executes(c -> rainStop(c.getSource(), dev.agartha.vril.VrilBalance.RAIN_SPACING))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(1, 4096))
                                         .executes(c -> rainStop(c.getSource(), IntegerArgumentType.getInteger(c, "radius"))))))
+                .then(steed())
+                .then(rite())
                 .then(Commands.literal("unbound")
                         .then(Commands.literal("true").executes(c -> unbound(c.getSource(), true)))
                         .then(Commands.literal("false").executes(c -> unbound(c.getSource(), false))));
@@ -228,6 +230,92 @@ final class VrilCommands {
     private static int rainStop(CommandSourceStack source, int radius) {
         int n = dev.agartha.vril.VrilRain.stop(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius);
         source.sendSuccess(() -> Component.translatable("commands.agartha.vril.rain.stop", n), true);
+        return n;
+    }
+
+    private static final String[] STEED_FORMS = {"stag", "tiger", "serpent"};
+
+    /** {@code rite learn <ritual|all>}, {@code rite forget} (back to the starters), {@code rite list}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> rite() {
+        return Commands.literal("rite")
+                .then(Commands.literal("learn")
+                        .then(Commands.literal("all").executes(c -> riteLearnAll(c.getSource())))
+                        .then(Commands.argument("ritual", IdentifierArgument.id())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                                        c.getSource().registryAccess().lookupOrThrow(dev.agartha.vril.VrilRegistries.RITUAL)
+                                                .listElementIds().map(net.minecraft.resources.ResourceKey::identifier), b))
+                                .executes(c -> riteLearn(c.getSource(), IdentifierArgument.getId(c, "ritual")))))
+                .then(Commands.literal("forget").executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    dev.agartha.vril.RitualKnowledge.forgetAll(player);
+                    c.getSource().sendSuccess(() -> Component.literal("Forgot every rite but the starters."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("list").executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    var known = dev.agartha.vril.RitualKnowledge.known(player);
+                    c.getSource().sendSuccess(() -> Component.literal("Known rites (" + known.size() + "): " + known), false);
+                    return known.size();
+                }));
+    }
+
+    private static int riteLearn(CommandSourceStack source, net.minecraft.resources.Identifier ritual) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (source.registryAccess().lookupOrThrow(dev.agartha.vril.VrilRegistries.RITUAL)
+                .get(net.minecraft.resources.ResourceKey.create(dev.agartha.vril.VrilRegistries.RITUAL, ritual)).isEmpty()) {
+            source.sendFailure(Component.literal("No such ritual: " + ritual));
+            return 0;
+        }
+        boolean learned = dev.agartha.vril.RitualKnowledge.learn(player, ritual);
+        if (!learned) source.sendSuccess(() -> Component.literal("Already known: " + ritual), false);
+        return learned ? 1 : 0;
+    }
+
+    private static int riteLearnAll(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        int[] count = {0};
+        source.registryAccess().lookupOrThrow(dev.agartha.vril.VrilRegistries.RITUAL).listElementIds()
+                .forEach(key -> { if (dev.agartha.vril.RitualKnowledge.learn(player, key.identifier())) count[0]++; });
+        source.sendSuccess(() -> Component.literal("Learned " + count[0] + " rites."), false);
+        return count[0];
+    }
+
+    /** {@code steed <stag|tiger|serpent>} binds that form (re-calling an out steed in it); {@code summon}, {@code dismiss}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> steed() {
+        var node = Commands.literal("steed")
+                .then(Commands.literal("summon").executes(c -> steedSummon(c.getSource())))
+                .then(Commands.literal("dismiss").executes(c -> steedDismiss(c.getSource())));
+        for (int form = 0; form < STEED_FORMS.length; form++) {
+            int chosen = form;
+            node.then(Commands.literal(STEED_FORMS[form]).executes(c -> steedForm(c.getSource(), chosen)));
+        }
+        return node;
+    }
+
+    private static int steedForm(CommandSourceStack source, int form) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Spells.data(player).setSteedForm(form);
+        Spells.sync(player);
+        // A steed already out takes the new form at once.
+        boolean out = dev.agartha.entity.VrilSteed.dismissAll(player.level(), player) > 0;
+        if (out) dev.agartha.entity.VrilSteed.summon(player.level(), player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.steed.form",
+                Component.translatable("steed.agartha.form." + form)), true);
+        return 1;
+    }
+
+    private static int steedSummon(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        dev.agartha.entity.VrilSteed.summon(player.level(), player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.steed.summon",
+                Component.translatable("steed.agartha.form." + Spells.data(player).steedForm())), true);
+        return 1;
+    }
+
+    private static int steedDismiss(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        int n = dev.agartha.entity.VrilSteed.dismissAll(player.level(), player);
+        source.sendSuccess(() -> Component.translatable("commands.agartha.vril.steed.dismiss", n), true);
         return n;
     }
 

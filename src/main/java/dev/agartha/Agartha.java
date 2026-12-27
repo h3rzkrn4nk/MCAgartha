@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 public class Agartha {
     public static final String MOD_ID = "agartha";
     public static final Logger LOGGER = LoggerFactory.getLogger("Agartha");
-    private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
+    public static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
         Registries.DIMENSION, Identifier.fromNamespaceAndPath(MOD_ID, "agartha"));
 
     public Agartha(IEventBus modBus, ModContainer container) {
@@ -51,6 +51,7 @@ public class Agartha {
         AgarthaBlocks.BLOCKS.register(modBus);
         AgarthaBlocks.ITEMS.register(modBus);
         AgarthaItems.ITEMS.register(modBus);
+        dev.agartha.item.VaelSet.register();
         dev.agartha.registry.AgarthaMagic.register(modBus);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onServerTick);
@@ -60,27 +61,46 @@ public class Agartha {
         dev.agartha.item.SoundingLineItem.register();
         dev.agartha.climbing.Climbing.register();
         dev.agartha.quest.Endings.register();
+        dev.agartha.quest.SunStages.register();
         dev.agartha.entity.SkyLife.register();
         dev.agartha.world.structure.CastleShade.register();
         dev.agartha.world.puzzle.PuzzleDoors.register();
         dev.agartha.world.puzzle.SunTempleTrial.register();
+        dev.agartha.boss.HeartOfTheSun.register();
+        dev.agartha.entity.WhaleDeckPhysics.register();
+        dev.agartha.entity.WhalePlots.register();
+        dev.agartha.boss.WorldBosses.register();
+        dev.agartha.item.ExecutionerHands.register();
+        dev.agartha.boss.HollowThrone.register();
+        dev.agartha.boss.SkyCastle.register();
         dev.agartha.world.structure.AtlantisCity.register();
         dev.agartha.quest.SunLens.register();
         dev.agartha.registry.AgarthaEntities.register(modBus);
+        dev.agartha.registry.AgarthaDinosaurs.register(modBus);
+        dev.agartha.registry.AgarthaWildlife.register(modBus);
+        dev.agartha.registry.AgarthaFoods.init();
+        dev.agartha.registry.AgarthaWilds.register(modBus);
+        dev.agartha.registry.AgarthaMills.register(modBus);
+        dev.agartha.registry.AgarthaSeafaring.register(modBus);
+        dev.agartha.quest.FieldGuide.register();
         dev.agartha.world.structure.AgarthaStructures.register(modBus);
         dev.agartha.npc.Dialogues.register();
         dev.agartha.npc.KeeperCamp.register();
         dev.agartha.npc.NpcSpawner.register();
+        dev.agartha.npc.OverworldTraders.register();
         dev.agartha.world.LargerCreatures.register();
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
         modBus.addListener(dev.agartha.npc.NpcRegistries::register);
         dev.agartha.vril.VrilEvents.register();
+        dev.agartha.vril.FocusEvents.register();
         dev.agartha.vril.Deeds.register();
         dev.agartha.vril.HollowSleep.register();
         dev.agartha.vril.Hindsight.register();
         dev.agartha.boss.DreamEncounterManager.register();
+        dev.agartha.boss.RelicEffects.register();
         AgarthaParticles.PARTICLES.register(modBus);
         AgarthaAttachments.ATTACHMENTS.register(modBus);
+        dev.agartha.crossing.NetherLinks.register();
         AgarthaWorldgenFeatures.FEATURES.register(modBus);
         dev.agartha.world.DuskwoodFoliagePlacer.PLACERS.register(modBus);
         dev.agartha.world.AgarthaTreeTypes.TRUNKS.register(modBus);
@@ -96,9 +116,12 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveLift::onUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(Agartha::onGeneratedMonsterJoin);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.entity.dinosaur.KeepDistanceGoal::onJoin);
         NeoForge.EVENT_BUS.addListener(dev.agartha.registry.AgarthaFlora::strip);
         dev.agartha.effect.ToxicWater.register();
         dev.agartha.effect.HealingWater.register();
+        dev.agartha.world.weather.WeatherEffects.register();
+        dev.agartha.world.weather.VolcanoEruptions.register();
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.LeylineParticles::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MegastructureFatigue::onPlayerTick);
         dev.agartha.item.VaelWingAnvil.register();
@@ -143,7 +166,6 @@ public class Agartha {
         }
 
         if (vanilla) {
-            // Vanilla monsters do not belong in Agartha.
             event.setSpawnCancelled(true);
             return;
         }
@@ -163,8 +185,14 @@ public class Agartha {
 
     private static void onGeneratedMonsterJoin(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(AGARTHA_LEVEL)
-                || !event.getEntity().getPersistentData().contains(PENDING_MONSTER_CAP)) {
+                || !level.dimension().equals(AGARTHA_LEVEL)) return;
+        // Retire ordinary guardians saved before Atlantis stopped spawning them. Keep player-kept mobs.
+        if (event.getEntity() instanceof Mob mob && mob.getType() == EntityType.GUARDIAN
+                && mob.getSpawnType() == EntitySpawnReason.NATURAL && !mob.isPersistenceRequired() && !mob.hasCustomName()) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!event.getEntity().getPersistentData().contains(PENDING_MONSTER_CAP)) {
             return;
         }
         event.getEntity().getPersistentData().remove(PENDING_MONSTER_CAP);

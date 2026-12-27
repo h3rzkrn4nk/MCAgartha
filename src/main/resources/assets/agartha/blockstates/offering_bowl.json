@@ -4,7 +4,7 @@
       "model": "agartha:block/offering_bowl"
     },
     "filled=true": {
-      "model": "agartha:block/offering_bowl"
+      "model": "agartha:block/offering_bowl_filled"
     }
   }
 }

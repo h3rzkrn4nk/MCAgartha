@@ -39,6 +39,8 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     public static final float WISP_PULL = 0.035F;
     /** Extra pull backwards (a boat adds 0.005 in reverse, about 1 block a second; the Skiff about 4). */
     public static final float WISP_PULL_BACK = 0.015F;
+    /** The top of the thwarts (dev/generators/generate_vessels.py), in blocks. */
+    private static final double SEAT_HEIGHT = 0.5;
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("misc.idle");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -60,7 +62,13 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
 
     @Override
     protected double rideHeight(EntityDimensions dimensions) {
-        return dimensions.height() / 3.0F;
+        return SEAT_HEIGHT;
+    }
+
+    /** A lone rower sits on the forward thwart, as the first of two does. */
+    @Override
+    protected float getSinglePassengerXOffset() {
+        return 0.2F;
     }
 
     @Override
@@ -72,7 +80,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
 
     /** The rower's dive input, set by the client each tick: −1 dive (Agartha action key), +1 rise (jump), 0 hold. */
     public static int clientDiveInput;
-    /** Whether this client is steering the Skiff under water (Deep skiff). */
+    /** Whether this client is steering the Skiff under water. */
     private boolean diving;
     /** Inside the boat's own tick, where a boat under water throws its riders off. */
     private boolean boatTick;
@@ -116,14 +124,13 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
         }
     }
 
-    /** Deep skiff (Wayfarer 2): the rower's client steers it down (Agartha action key) and up (jump)
-     *  under water. Diving needs
-     *  3 blocks of water below and Vril; out of Vril, it floats back up on its own. */
+    /** Diving: the rower's client steers it down (Agartha action key) and up (jump) under water.
+     *  Anyone can dive (no Path needed since 3.0.0.0); it needs 3 blocks of water below and Vril,
+     *  and out of Vril it floats back up on its own. */
     private void dive() {
         if (!(getControllingPassenger() instanceof Player rower)) return;
         dev.agartha.vril.VrilData data = rower.getData(AgarthaAttachments.VRIL);
-        boolean able = data.activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2
-                && (data.vril() > 0F || rower.getAbilities().instabuild);
+        boolean able = data.vril() > 0F || rower.getAbilities().instabuild;
         int input = clientDiveInput;
         if (!diving) {
             // Already under water (the world was reloaded, or the rower climbed back in after one):
@@ -225,7 +232,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
 
     /** Server side of a dive: its riders breathe in the Skiff's air bubble, and the bound player
      *  pays {@link dev.agartha.vril.VrilBalance#SKIFF_DIVE_VRIL_PER_SECOND} Vril a second. When the
-     *  bound player runs out of Vril (or loses Deep skiff, or is gone), the bubble bursts and the
+     *  bound player runs out of Vril (or is gone), the bubble bursts and the
      *  riders are thrown off where they are. */
     private void underwater(ServerLevel server) {
         if (!ownerCanDive(server)) {
@@ -251,14 +258,13 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
                 4, 0.8, 0.6, 0.8, 0.02);
     }
 
-    /** Whether the bound player is online, has Deep skiff (Wayfarer 2) and Vril left (or is in creative). */
+    /** Whether the bound player is online and has Vril left (or is in creative). */
     private boolean ownerCanDive(ServerLevel server) {
         if (owner == null) return false;
         Player player = server.getServer().getPlayerList().getPlayer(owner);
         if (player == null) return false;
         dev.agartha.vril.VrilData data = dev.agartha.vril.Spells.data(player);
-        return (data.vril() > 0F || player.getAbilities().instabuild)
-                && data.activeTier(dev.agartha.vril.VrilPath.WAYFARER) >= 2;
+        return data.vril() > 0F || player.getAbilities().instabuild;
     }
 
     /** A diving Skiff keeps its riders (a boat under water would throw them off) while its owner can dive. */

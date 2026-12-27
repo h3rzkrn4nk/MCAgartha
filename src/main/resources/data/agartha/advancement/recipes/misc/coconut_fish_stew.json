@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:coconut_fish_stew"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_coconut_half": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:coconut_half"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_coconut_half"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:coconut_fish_stew"
+    ]
+  }
+}

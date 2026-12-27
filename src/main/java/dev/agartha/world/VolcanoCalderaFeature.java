@@ -38,6 +38,11 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
         super(codec);
     }
 
+    /** The volcano cones of {@code level}'s terrain, or null if it has none. */
+    public static VolcanoConeDensity cones(net.minecraft.server.level.ServerLevel level) {
+        return VolcanoConeDensity.forNoise(level.getChunkSource().randomState().getOrCreateNoise(JITTER));
+    }
+
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();

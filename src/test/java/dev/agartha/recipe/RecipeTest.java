@@ -154,6 +154,20 @@ class RecipeTest {
         return symbol == ' ' ? "_" : key.get(symbol);
     }
 
+    /** A tag for enchanting that vanilla doesn't have is read by no enchantment: it would do nothing, quietly. */
+    @Test void enchantingTagsAreOnesTheGameReads() throws java.io.IOException {
+        List<String> unknown = new ArrayList<>();
+        String folder = "data/minecraft/tags/item/enchantable/";
+        try (Stream<java.nio.file.Path> files = java.nio.file.Files.list(RecipeTestData.RESOURCES.resolve(folder))) {
+            for (var file : files.toList()) {
+                // Another copy of the same path, besides the mod's own, is the game's.
+                var copies = java.util.Collections.list(RecipeTest.class.getClassLoader().getResources(folder + file.getFileName()));
+                if (copies.stream().noneMatch(url -> url.getProtocol().equals("jar"))) unknown.add(file.getFileName().toString());
+            }
+        }
+        assertEquals(List.of(), unknown);
+    }
+
     @Test void recipeNamesAreTheirOwnIdentifiers() {
         List<String> invalid = recipes().keySet().stream().filter(n -> !Identifier.isValidPath(n)).toList();
         assertEquals(List.of(), invalid);

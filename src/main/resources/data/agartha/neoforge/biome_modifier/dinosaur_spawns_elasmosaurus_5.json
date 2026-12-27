@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:kelp_forest",
+    "agartha:dreaming_ocean",
+    "agartha:icy_seas"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:elasmosaurus",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 5
+    }
+  ]
+}

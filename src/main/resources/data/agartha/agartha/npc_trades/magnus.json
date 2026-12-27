@@ -1,0 +1,81 @@
+{
+  "offers": [
+    {
+      "cost": {
+        "id": "minecraft:leather",
+        "count": 6
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:iron_ingot",
+        "count": 4
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 2
+      },
+      "result": {
+        "id": "agartha:iron_piton",
+        "count": 4
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:expedition_rope",
+        "count": 8
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:ice_axe",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 5
+      },
+      "result": {
+        "id": "agartha:climbing_clip",
+        "count": 1
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:rope_brake",
+        "count": 1
+      },
+      "max_uses": 2
+    }
+  ]
+}

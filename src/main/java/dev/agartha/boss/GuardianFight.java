@@ -32,18 +32,18 @@ public final class GuardianFight {
     static final float BONUS_DAMAGE=1F;
     private static final int FLOOR_FIRE_RADIUS=29;
     /** 438 until 2.0.5.2, raised by 70% when spells began to cost Vril in the fight again. */
-    static final float MAX_HEALTH=745;
+    static final float MAX_HEALTH=1000;
     /** Astral runs from full health to 75%, the forms to 45%, the collapsing threshold to the end. */
     static final float FORMS_START=.75F, FINAL_START=.45F;
     /** At or below these shares of health the threshold volleys mix 1–2, then 2–3 random spells. Each is
      *  also a threshold a hit can't pass: the hit stops there and the exposure window ends. */
     static final float DESPERATE=.30F, LAST_STAND=.12F;
     /** Attack cycle lengths and telegraph durations, in ticks. */
-    static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=22, FORMS_TELEGRAPH=20;
+    static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=26, FORMS_TELEGRAPH=26;
     /** The astral current channels a little longer than the other attacks. */
-    static final int ASTRAL_TELEGRAPH=25;
+    static final int ASTRAL_TELEGRAPH=29;
     /** Collapsing water (rain) winds up longer and repeats less often than the other forms. */
-    static final int WATER_FORM_CYCLE=60, WATER_FORM_TELEGRAPH=26;
+    static final int WATER_FORM_CYCLE=60, WATER_FORM_TELEGRAPH=31;
     /** Radius of one astral current, and how far extra currents sit from the first. */
     static final double ASTRAL_RADIUS=3.0, ASTRAL_EXTRA_MIN=5.0, ASTRAL_EXTRA_MAX=7.0;
     /** Telegraph looks; each attack reads differently. */
@@ -59,6 +59,7 @@ public final class GuardianFight {
     private String phase;
     private ServerLevel level;
     private Mob guardian;
+    private DangerZones zones;
     private final List<BlockPos> platforms = new ArrayList<>();
     private final List<BlockPos> floorFire = new ArrayList<>();
     private boolean floorBurning;
@@ -138,6 +139,9 @@ public final class GuardianFight {
         float floor = phaseFloor(phase, health);
         return floor > 0 && amount >= health - floor;
     }
+
+    /** Whether the Guardian is guarded right now: spells then pass it by entirely. */
+    public boolean shielded() { return guardian != null && !phaseDamageAllowed(phase, vulnerabilityTicks); }
 
     public float limitedDamage(Entity entity, float amount) {
         if (!owns(entity) || guardian == null) return amount;
@@ -224,6 +228,7 @@ public final class GuardianFight {
         mob.setInvulnerable(false);
         if (!level.addFreshEntity(mob)) return false;
         guardian = mob;
+        zones = new DangerZones(level, mob.getId());
         guardianId = mob.getUUID();
         rollDodgeRequirement();
         return true;
@@ -241,6 +246,7 @@ public final class GuardianFight {
         outcome = "";
         extinguishFloor();
         clearPlatforms();
+        if (zones != null) zones.clear();
         if (guardian != null) guardian.discard();
         guardian = null;
         guardianId = null;
@@ -315,6 +321,7 @@ public final class GuardianFight {
 
     /** The Guardian guards again: dodges count from zero toward a new requirement. */
     private void closeExposure() {
+        BossPose.IDLE.apply(guardian);
         phaseDodges=0;
         rollDodgeRequirement();
         sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,1.6F,1.4F);
@@ -327,6 +334,7 @@ public final class GuardianFight {
         if(!exposureReady(phase,phaseDodges,requiredDodges)) return;
         phaseDodges=0;
         vulnerabilityTicks=PHASE_EXPOSURE_TICKS;
+        BossPose.DOWN.apply(guardian);
         exposureHit=false;
         guardian.setDeltaMovement(0,0,0);
         sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE,2F,.5F);
@@ -369,6 +377,7 @@ public final class GuardianFight {
             if(platforms.isEmpty()) makePlatforms(player);
             currentCount=1+level.getRandom().nextInt(3);
             placeCurrents(player.getX(),player.getZ(),currentCount,level.getRandom(),currents);
+            for(int i=0;i<currentCount;i++) mark(currents[i][0],currents[i][1],ASTRAL_RADIUS,ASTRAL_TELEGRAPH);
             cast(player.getX(),player.getZ());
         }
         if (cycle > 0 && cycle <= ASTRAL_TELEGRAPH)
@@ -407,6 +416,7 @@ public final class GuardianFight {
         Style style = form == 0 ? Style.SENTINEL : form == 1 ? Style.REFLECTION : Style.WATER;
         if (cycle == 1) {
             markedX = player.getX(); markedZ = player.getZ();
+            mark(form == 0 ? guardian.getX() : markedX, form == 0 ? guardian.getZ() : markedZ, formRadius(form), telegraph);
             cast(markedX, markedZ);
         }
         if (cycle > 0 && cycle <= telegraph)
@@ -435,6 +445,7 @@ public final class GuardianFight {
             placeCurrents(player.getX(),player.getZ(),volleyCount,level.getRandom(),volley);
             Style[] all=Style.values();
             for(int i=0;i<volleyCount;i++) volleyStyles[i]=spells==0 ? Style.COLLAPSE : all[level.getRandom().nextInt(all.length)];
+            for(int i=0;i<volleyCount;i++) mark(volley[i][0],volley[i][1],spellRadius(volleyStyles[i]),TELEGRAPH);
             cast(player.getX(), player.getZ());
         }
         if (cycle > 0 && cycle <= TELEGRAPH)
@@ -455,6 +466,8 @@ public final class GuardianFight {
         }
         if (age % 10 == 0) {
             ring(origin.getX() + 0.5, origin.getZ() + 0.5, safe);
+            // The closing threshold: a burning band where the safe floor ends.
+            zones.set(0, DangerZone.ring(DangerZone.Kind.DANGER, origin.getX() + .5, origin.getY() + 1, origin.getZ() + .5, safe + .5, safe + 2, 0).holding(14));
             // Outside the threshold you are burned and pulled back in, never pushed further out.
             if (radius > safe + .5) zoneBurn(player, radius);
         }
@@ -713,10 +726,16 @@ public final class GuardianFight {
 
     /** The Guardian turns to its target, swings, and a casting cue rises around it. */
     private void cast(double x,double z) {
+        BossPose.CHARGE.apply(guardian);
         face(x,z);
         level.broadcastEntityEvent(guardian,(byte)4);
         level.sendParticles(ParticleTypes.ENCHANT,guardian.getX(),guardian.getY()+2.2,guardian.getZ(),30,.8,.6,.8,.6);
         sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.EVOKER_PREPARE_ATTACK,1.4F,.6F);
+    }
+
+    /** Paints a circle that is about to be struck. Called on a cycle's first tick, so one tick is already gone. */
+    private void mark(double x,double z,double radius,int telegraph) {
+        zones.mark(DangerZone.disc(DangerZone.Kind.DANGER,x,origin.getY()+1,z,radius,telegraph-1));
     }
 
     /**
@@ -766,6 +785,7 @@ public final class GuardianFight {
 
     /** The moment of the strike, so a dodge or a hit is easy to read. */
     private void release(Style style,double x,double z,double radius) {
+        BossPose.IDLE.apply(guardian);
         double y=origin.getY()+1.1;
         level.broadcastEntityEvent(guardian,(byte)4);
         switch(style) {
@@ -822,7 +842,13 @@ public final class GuardianFight {
     }
 
     private void announce(ServerPlayer player) {
-        bar.setName(Component.literal("Guardian of the Threshold — " + phase.replace('_', ' ')));
+        player.sendSystemMessage(Component.translatable("story.agartha.guardian." + switch (phase) {
+            case ASTRAL -> "enter";
+            case FORMS -> "mirror";
+            default -> "height";
+        }));
+        bar.setName(Component.literal("Guardian of the Threshold — " + switch (phase) {
+            case ASTRAL -> "Astral Trials"; case FORMS -> "Guardian Forms"; default -> "Collapsing Threshold"; }));
         bar.setProgress(phaseHealth(phase) / MAX_HEALTH);
     }
 
@@ -858,6 +884,7 @@ public final class GuardianFight {
         bar.removeAllPlayers();
         extinguishFloor();
         clearPlatforms();
+        if (zones != null) zones.clear();
         if (guardian != null && guardian.level() == level) guardian.discard();
         guardian = null;
         guardianId = null;

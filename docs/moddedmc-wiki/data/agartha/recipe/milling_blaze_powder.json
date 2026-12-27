@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "minecraft:blaze_rod"
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:blaze_powder",
+      "count": 3
+    }
+  }
+}

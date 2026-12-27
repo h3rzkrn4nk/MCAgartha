@@ -42,6 +42,7 @@ public final class BeamChannels {
         float pulseCost;
         int left = PULSES - 1;
         double reachBonus;
+        double reachFactor = 1;
         long next;
 
         Channel(SpellCast cast, ServerPlayer player, Item focus, long next) {
@@ -71,6 +72,7 @@ public final class BeamChannels {
                 ? p.getMainHandItem().getItem() : p.getOffhandItem().getItem();
         Channel channel = new Channel(cast, p, focus, cast.level().getGameTime() + INTERVAL);
         channel.reachBonus = kind.beamReach();
+        channel.reachFactor = kind.rangeFactor("beam");
         // Beam 10: a longer channel. The Rod channels 2 s at most.
         channel.left = kind.beamPulses(SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL) ? PULSES_LEVELLED : PULSES) - 1;
         CHANNELS.put(p.getUUID(), channel);
@@ -131,7 +133,7 @@ public final class BeamChannels {
         SpellCast cast = c.cast;
         ServerLevel level = cast.level();
         double reach = (REACH + c.reachBonus + (SpellLevels.has(p, "beam", SpellLevels.SECOND_SPECIAL) ? REACH_LEVELLED_BONUS : 0))
-                * (cast.has(SpellCast.MOD_RANGE) ? 2 : 1);
+                * (cast.has(SpellCast.MOD_RANGE) ? 2 : 1) * c.reachFactor;
         Vec3 eye = p.getEyePosition();
         Vec3 end = eye.add(p.getViewVector(1F).scale(reach));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
