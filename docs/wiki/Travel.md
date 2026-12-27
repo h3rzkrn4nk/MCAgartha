@@ -20,8 +20,6 @@ The [Binding](Shrines-and-Rituals.md#rites) rite changes its shape, for Wayfarer
 
 ![Vael Tidefarer](images/items/vael_tidefarer.png)
 
-*On Minecraft 1.21.1 it is still called the Vael Sloop.*
-
 A sailing ship for five, with a hold as big as a double chest. [Craft it](Recipes.md#travel) and launch it in at least three blocks of open water.
 
 - **Forward** sets more sail, **back** takes it in, **left and right** steer.

@@ -20,7 +20,7 @@ public final class EffectTimers {
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player == null || minecraft.level == null) return;
+        if (player == null || minecraft.level == null || minecraft.options.hideGui) return;
         var effects = player.getActiveEffects();
         if (effects.isEmpty() || minecraft.screen != null && minecraft.screen.showsActiveEffects()) return;
         float tickRate = minecraft.level.tickRateManager().tickrate();

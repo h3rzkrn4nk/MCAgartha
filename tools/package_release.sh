@@ -169,7 +169,9 @@ for script in validate_climbing_live.sh compare_climbing_live.py validate_climbi
 done
 if [[ -f "$ROOT/gradle/tuning.gradle" ]]; then cp "$ROOT/gradle/tuning.gradle" "$DESTINATION/gradle/"; fi
 cp "$ROOT/CHANGELOG.md" "$DESTINATION/"
-cp "$ROOT/docs/releases/Release Notes 2.2.1.0-beta-s.md" "$DESTINATION/docs/releases/"
+cp "$ROOT/docs/releases/Release Notes 2.2.1.0-beta-s.md" "$ROOT/docs/releases/Release Notes 3.0.0.0-full-prs.md" "$DESTINATION/docs/releases/"
+# The mod icon in the sizes the download sites ask for.
+tar -C "$ROOT/docs" --exclude='.DS_Store' -cf - icon | tar -C "$DESTINATION/docs" -xf -
 
 JAR_NAME="$(basename "${JARS[0]}")"
 cp "${JARS[0]}" "$DESTINATION/$JAR_NAME"

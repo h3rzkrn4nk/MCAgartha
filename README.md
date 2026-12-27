@@ -32,9 +32,9 @@ Client settings are under Mods → Agartha → Config, or in `config/agartha-cli
 
 ## Current version
 
-This branch holds **Full Release Preview 1, 3.0.0.0-full-prs**, for Minecraft 26.1.2. **Start a new world for it:** biomes, terrain and structure positions have changed.
+This branch holds **Full Release Preview 1, 3.0.0.1-full-prs**, for Minecraft 26.1.2. **Start a new world for it:** biomes, terrain and structure positions have changed.
 
-[Release notes](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+[Release notes](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current state
 
@@ -230,19 +230,28 @@ existing world can leave small seams where new chunks meet old ones.
 
 ### Benchmark snapshot
 
-This is the last full acceptance run, made with Beta 2.0.7.1. The current build hasn't been measured in the same suite.
+These are the latest results, measured with **2.1.1.0-beta-s** on December 16, 2026. 3.0 hasn't been measured yet.
 
-Beta 2.0.7.1 generated a median of **45.91 chunks/s** across 18 Agartha runs, **99.4%** of the **46.18 chunks/s** vanilla Minecraft 26.1.2 baseline measured in the same six-pass suite, with the build limit at Y 767 and all structures of that build. All 36 runs completed without warmup or measured chunk failures.
+Without other mods, Agartha generated chunks slightly faster than vanilla Minecraft on both versions: **108.3%** of vanilla speed on 26.1.2 and **105.2%** on 1.21.1.
 
-| Seed (six runs each) | Agartha median chunks/s | Vanilla median chunks/s | Agartha / vanilla |
-| --- | ---: | ---: | ---: |
-| `12345` | 41.43 | 42.32 | 97.9% |
-| `24680` | 51.29 | 49.49 | 103.6% |
-| `37015` | 45.91 | 45.08 | 101.8% |
+| Minecraft | Setup | Median chunks/s | Speed vs vanilla | p95 chunk time |
+| --- | --- | ---: | ---: | ---: |
+| 26.1.2 | Vanilla | 44.70 | 100% | 43.9 ms |
+| 26.1.2 | **Agartha** | **50.93** | **108.3%** | 35.4 ms |
+| 26.1.2 | Agartha + C2ME | 43.58 | 89.4% | 40.3 ms |
+| 26.1.2 | Agartha + C2ME + OpenCL | 61.76 | 130.1% | 103.9 ms |
+| 1.21.1 | Vanilla | 37.61 | 100% | 48.1 ms |
+| 1.21.1 | **Agartha** | **40.56** | **105.2%** | 42.9 ms |
+| 1.21.1 | Agartha + C2ME | 36.47 | 97.6% | 46.7 ms |
+| 1.21.1 | Agartha + C2ME + OpenCL | 62.26 | 162.6% | 105.2 ms |
 
-Noise had the highest generation-stage p95 at **13.33 ms**, below the 20 ms limit. Median per-run chunk p95 was **38.66 ms** for Agartha and **43.23 ms** for vanilla. Median sampled heap peaks were **3.82 GB** and **3.12 GB**, respectively. Chunks around a Castle in the Sky generate about 12% slower than the same area without one.
+"Speed vs vanilla" is the median of run-by-run comparisons on the same seed, so it differs a little from dividing the two medians.
 
-The benchmark measured server-side world generation on Linux with an AMD Ryzen 5 7600X, Java 25.0.5.1, and NeoForge 26.1.2.129. Each run measured a 33×33 chunk region with a 4 GiB JVM heap and four active processors.
+- **OpenCL** gave the highest throughput, but the slowest chunks (p95) took more than twice as long as without it.
+- **C2ME without OpenCL** was slower here. The benchmark requests one chunk at a time, which leaves C2ME little to run in parallel, so this doesn't show how it performs in play or pregeneration.
+- **Memory:** with a 4 GiB heap, the first C2ME run on 26.1.2 ran out of memory. The results above use 8 GiB.
+
+Each setup ran 20 times (five seeds, four passes), and all 160 runs completed. Each run measured server-side generation of a 33×33 chunk region on Linux with an AMD Ryzen 5 7600X (four active processors), an NVIDIA RTX 3090 Ti, Java 25 and an 8 GiB heap. Results on other hardware will differ, and they say nothing about client FPS.
 
 ## Shaderpacks
 

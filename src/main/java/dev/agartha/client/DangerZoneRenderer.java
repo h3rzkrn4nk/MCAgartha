@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.agartha.boss.DangerZone;
 import dev.agartha.boss.DangerZone.Kind;
 import dev.agartha.boss.DangerZone.Shape;
+import dev.agartha.client.compat.IrisSkyPipelines;
+import dev.agartha.client.hollow.HollowCurve;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.network.DangerZonePayload;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
@@ -105,6 +107,7 @@ public final class DangerZoneRenderer {
 
     private static void submit(SubmitCustomGeometryEvent event) {
         if (ZONES.isEmpty() || level == null || !AgarthaConfig.BOSS_MARKERS.get()) return;
+        bend = HollowCurve.active() && !IrisSkyPipelines.shaderPackInUse();
         Minecraft minecraft = Minecraft.getInstance();
         double time = now + (minecraft.isPaused() ? 0 : minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
@@ -213,8 +216,13 @@ public final class DangerZoneRenderer {
         private static int argb(double alpha, int rgb) { return (int) Math.round(Math.clamp(alpha, 0, 1) * 255) << 24 | rgb; }
     }
 
+    /** Whether the points must follow the hollow world's curve here: plain colours use a shader that stays flat,
+     *  except under a shader pack, where every shader is bent. */
+    private static boolean bend;
+
+    /** Raises a point, given relative to the camera, as far as the floor under it is drawn raised. */
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, float z, int colour) {
-        out.addVertex(pose, x, y, z).setColor(colour);
+        out.addVertex(pose, x, bend ? y + HollowCurve.lift(Math.sqrt(x * x + z * z)) : y, z).setColor(colour);
     }
 
     // ---- The marking on the floor ----

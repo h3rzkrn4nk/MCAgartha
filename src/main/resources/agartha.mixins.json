@@ -58,6 +58,7 @@
     "client.IrisNightLightingUniformsMixin",
     "client.IrisNightVolumetricsMixin",
     "client.IrisOreMaterialsMixin",
+    "client.IrisPackCloudsMixin",
     "client.IrisSkyCompositeMixin",
     "client.CustomSkyboxWithoutVanillaSkyMixin",
     "client.ClientChunkCacheProfilerMixin",

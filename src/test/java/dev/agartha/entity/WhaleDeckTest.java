@@ -53,6 +53,18 @@ class WhaleDeckTest {
     }
 
     @Test
+    void feetAHairInsideTheDeckAreLiftedBackOntoIt() {
+        WhaleDeck deck = new WhaleDeck();
+        for (double depth : new double[] {2e-5, 0.0784, 0.2}) {
+            assertEquals(depth, deck.collide(player(0.5, D - depth, 0.5), new Vec3(0, -0.0784, 0), 0.6F, false).y, 1e-9);
+        }
+        // Deeper than that they are somewhere else, and in a block up to the knees there is no way up.
+        assertEquals(-0.1, deck.collide(player(0.5, D - 0.6, 0.5), new Vec3(0, -0.1, 0), 0.6F, false).y, 1e-9);
+        deck.put(new BlockPos(0, 0, 0), Blocks.STONE.defaultBlockState());
+        assertEquals(-0.1, deck.collide(player(0.5, D - 0.1, 0.5), new Vec3(0, -0.1, 0), 0.6F, false).y, 1e-9);
+    }
+
+    @Test
     void aPlayerStepsUpOntoASlab() {
         WhaleDeck deck = new WhaleDeck();
         deck.put(new BlockPos(1, 0, 0), Blocks.OAK_SLAB.defaultBlockState());

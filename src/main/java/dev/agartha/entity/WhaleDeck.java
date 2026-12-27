@@ -236,6 +236,8 @@ public final class WhaleDeck {
     public Vec3 collide(AABB box, Vec3 movement, float maxUpStep, boolean onGround) {
         List<VoxelShape> shapes = shapes(box.expandTowards(movement).inflate(1));
         if (shapes.isEmpty()) return movement;
+        double sunk = sunk(box, shapes);
+        if (sunk > 0) return collide(box.move(0, sunk, 0), movement, maxUpStep, true).add(0, sunk, 0);
         Vec3 step = collideWithShapes(movement, box, shapes);
         boolean xCol = movement.x != step.x, zCol = movement.z != step.z, yCol = movement.y != step.y;
         boolean landed = yCol && movement.y < 0;
@@ -257,6 +259,25 @@ public final class WhaleDeck {
             }
         }
         return step;
+    }
+
+    /** How deep feet may be in the deck and still be lifted back onto it. */
+    private static final double SINK = 0.25;
+
+    /**
+     * How far a box's feet are inside what it should be standing on, 0 if they aren't or there is no room above.
+     * The two sides never have the whale in quite the same place (its position is rounded on the way to the client), so
+     * someone the server puts on the deck can arrive a hair inside it, and nothing stops a box that is already inside.
+     */
+    private double sunk(AABB box, List<VoxelShape> shapes) {
+        AABB inner = box.deflate(1e-7);
+        double up = 0;
+        for (VoxelShape shape : shapes) {
+            for (AABB solid : shape.toAabbs()) {
+                if (solid.intersects(inner) && solid.maxY - box.minY <= SINK) up = Math.max(up, solid.maxY - box.minY);
+            }
+        }
+        return up > 0 && !blocks(box.move(0, up, 0).deflate(1e-7)) ? up : 0;
     }
 
     private static Vec3 collideWithShapes(Vec3 movement, AABB box, List<VoxelShape> shapes) {

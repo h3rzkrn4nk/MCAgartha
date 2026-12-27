@@ -14,6 +14,22 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [3.0.0.1-full-prs] - 2026-12-27
+
+Fixes for Full Release Preview 1. Worlds from 3.0.0.0-full-prs carry over. [Full release notes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md)
+
+### Changed
+
+- New mod icon: Agartha as a hollow world around the Black Sun.
+
+### Fixed
+
+- Agartha's sky no longer shows through the sea under water, as a band of painted land where the loaded water ends, most visibly in Atlantis.
+- A player who arrives a hair inside the sky whale's deck is lifted back onto it instead of sinking through.
+- Boss floor markings no longer disappear beyond about 26 blocks in Agartha, where the floor is drawn curved. In the Heart of the Sun, half of the Black Sun's Avatar's burning floor could go unmarked.
+- Shader packs' own clouds no longer show as cut-off white blocks in front of Agartha's mountains (Complementary Reimagined and Unbound).
+- The time labels on active effects are now hidden with the rest of the HUD (F1).
+
 ## [3.0.0.0-full-prs] - 2026-12-23
 
 Full Release Preview 1 for Minecraft 26.1.2, covering everything since 2.3.0.2-beta-s: [full release notes](docs/releases/Release%20Notes%203.0.0.0-full-prs.md)

@@ -221,14 +221,15 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
 
         setupFog.run();
         CameraRenderState camera = levelRenderState.cameraRenderState;
+        // Under water only the water's fog colour belongs behind the terrain, and the frame is already cleared to it.
+        // The sky takes no fog, so it would show wherever the loaded water ends.
+        if (camera.fogType != FogType.NONE) return true;
         if (IrisSkyPipelines.shaderPackInUse()) {
-            if (camera.fogType == FogType.NONE) {
-                long gameTime = levelRenderState.gameTime;
-                float starAngle = skyRenderState.starAngle, starBrightness = skyRenderState.starBrightness;
-                Matrix4f modelView = new Matrix4f(modelViewMatrix);
-                queueAfterShaders((pipelines, depth) ->
-                    drawSky(camera, modelView, gameTime, starAngle, starBrightness, pipelines, depth));
-            }
+            long gameTime = levelRenderState.gameTime;
+            float starAngle = skyRenderState.starAngle, starBrightness = skyRenderState.starBrightness;
+            Matrix4f modelView = new Matrix4f(modelViewMatrix);
+            queueAfterShaders((pipelines, depth) ->
+                drawSky(camera, modelView, gameTime, starAngle, starBrightness, pipelines, depth));
         } else {
             drawSky(camera, modelViewMatrix, levelRenderState.gameTime, skyRenderState.starAngle,
                 skyRenderState.starBrightness, VANILLA, null);
