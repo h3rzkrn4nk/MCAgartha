@@ -2,7 +2,9 @@
   "schema": "1",
   "id": "agartha",
   "modid": "agartha",
-  "platforms": {},
+  "platforms": {
+    "curseforge": "1847427"
+  },
   "owners": [
     "h3rzkrn4nk"
   ],
