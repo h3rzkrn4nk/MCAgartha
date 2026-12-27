@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:ichthyosaurus",
+    "agartha:elasmosaurus",
+    "agartha:mosasaurus",
+    "agartha:glow_jellyfish",
+    "agartha:dream_ray"
+  ]
+}

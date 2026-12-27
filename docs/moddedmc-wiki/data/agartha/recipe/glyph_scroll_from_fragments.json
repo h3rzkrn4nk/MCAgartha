@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:glyph_fragment",
+    "agartha:glyph_fragment",
+    "agartha:glyph_fragment"
+  ],
+  "result": {
+    "id": "agartha:glyph_scroll",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "agartha:vril_crystal",
+  "base": "agartha:vael_leggings",
+  "addition": "agartha:sunheart_ember",
+  "result": {
+    "id": "agartha:sun_forged_leggings",
+    "count": 1
+  }
+}

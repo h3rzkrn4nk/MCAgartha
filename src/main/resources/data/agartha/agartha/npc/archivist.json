@@ -9,6 +9,5 @@
   "dialogue": "agartha:archivist",
   "faction": "seekers",
   "trades": "agartha:archivist",
-  "essential": true,
-  "female": true
+  "essential": true
 }

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    },
+    {
+      "item": "agartha:drowned_coin"
+    }
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot"
+  }
+}

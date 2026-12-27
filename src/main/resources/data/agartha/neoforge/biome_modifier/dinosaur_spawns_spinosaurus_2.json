@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:spinosaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 2
+    }
+  ]
+}

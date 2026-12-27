@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:sadistic_swamp",
+    "agartha:sadistic_swamp_hills"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:spinosaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 4
+    }
+  ]
+}

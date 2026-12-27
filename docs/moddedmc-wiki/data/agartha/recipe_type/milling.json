@@ -1,0 +1,15 @@
+{
+  "background": "agartha:wiki/milling",
+  "input_slots": {
+    "in": {
+      "x": 14,
+      "y": 14
+    }
+  },
+  "output_slots": {
+    "out": {
+      "x": 118,
+      "y": 14
+    }
+  }
+}

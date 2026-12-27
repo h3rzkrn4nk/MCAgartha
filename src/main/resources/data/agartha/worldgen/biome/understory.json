@@ -30,7 +30,10 @@
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "agartha:understory_caverns"
+      "agartha:understory_caverns",
+      "agartha:cave_entrance",
+      "agartha:azure_caverns",
+      "agartha:surface_caves"
     ]
   },
   "features": [

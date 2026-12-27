@@ -72,6 +72,12 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.wayfarer.ask_road"
+          },
+          "next": "road"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
@@ -128,6 +134,168 @@
         {
           "text": {
             "translate": "dialogue.agartha.wayfarer.ask_lore"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "road": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.road"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.wayfarer.ask_toll"
+          },
+          "next": "toll"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.wayfarer.ask_beds"
+          },
+          "next": "beds",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:the_long_way_down"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "toll": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.toll"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "beds": {
+      "text": {
+        "translate": "dialogue.agartha.wayfarer.beds"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
           },
           "next": "lore"
         },

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:stick",
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "ISI",
+    "SPS",
+    "ISI"
+  ],
+  "result": {
+    "id": "agartha:wagon_wheel",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:woodland_edge"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:fox",
+      "minCount": 2,
+      "maxCount": 3,
+      "weight": 4
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:warm_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:dolphin",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 3
+    }
+  ]
+}

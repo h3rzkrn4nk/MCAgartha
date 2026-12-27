@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:bread_from_campfire_cooking_flour"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_flour": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:flour"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_flour"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:bread_from_campfire_cooking_flour"
+    ]
+  }
+}

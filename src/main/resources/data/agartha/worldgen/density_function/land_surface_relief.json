@@ -3,103 +3,85 @@
   "argument": {
     "type": "agartha:terrain_blend",
     "from": {
-      "type": "minecraft:add",
-      "argument1": {
-        "type": "agartha:terrain_blend",
-        "from": "agartha:land_surface_flat",
-        "to": "agartha:land_surface_base",
-        "alpha": {
-          "type": "agartha:smooth_band",
-          "input": {
-            "type": "minecraft:mul",
-            "argument1": -1,
-            "argument2": "agartha:climate_erosion"
-          },
-          "a_lo": -0.25,
-          "a_scale": 1.1764705882352942
-        },
-        "lower_only": false
-      },
-      "argument2": {
-        "type": "minecraft:mul",
+      "type": "agartha:terrain_blend",
+      "from": {
+        "type": "minecraft:add",
         "argument1": {
-          "type": "minecraft:mul",
-          "argument1": {
+          "type": "agartha:terrain_blend",
+          "from": "agartha:land_surface_flat",
+          "to": "agartha:land_surface_base",
+          "alpha": {
             "type": "agartha:smooth_band",
             "input": {
               "type": "minecraft:mul",
               "argument1": -1,
               "argument2": "agartha:climate_erosion"
             },
-            "a_lo": 0.25,
-            "a_scale": 2.0
+            "a_lo": -0.25,
+            "a_scale": 1.1764705882352942
           },
-          "argument2": {
-            "type": "agartha:smooth_band",
-            "input": "agartha:cached_continentalness",
-            "a_lo": -0.12,
-            "a_scale": 3.3333333333333335
-          }
+          "lower_only": false
         },
         "argument2": {
-          "type": "minecraft:add",
-          "argument1": "agartha:land_surface_highlands",
-          "argument2": {
-            "type": "minecraft:mul",
-            "argument1": -1,
-            "argument2": "agartha:land_surface_base"
-          }
-        }
-      }
-    },
-    "to": {
-      "type": "minecraft:add",
-      "argument1": {
-        "type": "minecraft:add",
-        "argument1": "agartha:land_surface_flat",
-        "argument2": {
-          "type": "minecraft:add",
-          "argument1": 70,
-          "argument2": {
-            "type": "minecraft:mul",
-            "argument1": 8,
-            "argument2": {
-              "type": "minecraft:noise",
-              "noise": "agartha:plateaus",
-              "xz_scale": 1,
-              "y_scale": 0
-            }
-          }
-        }
-      },
-      "argument2": {
-        "type": "minecraft:mul",
-        "argument1": -1,
-        "argument2": {
-          "type": "minecraft:add",
+          "type": "minecraft:mul",
           "argument1": {
             "type": "minecraft:mul",
-            "argument1": 22,
-            "argument2": {
-              "type": "minecraft:add",
-              "argument1": 1,
-              "argument2": {
+            "argument1": {
+              "type": "agartha:smooth_band",
+              "input": {
                 "type": "minecraft:mul",
                 "argument1": -1,
-                "argument2": {
-                  "type": "agartha:smooth_band",
-                  "input": "agartha:gorge_distance",
-                  "a_lo": 0.24,
-                  "a_scale": 66.66666666666661
-                }
-              }
+                "argument2": "agartha:climate_erosion"
+              },
+              "a_lo": 0.25,
+              "a_scale": 2.0
+            },
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:cached_continentalness",
+              "a_lo": -0.12,
+              "a_scale": 3.3333333333333335
             }
           },
           "argument2": {
             "type": "minecraft:add",
+            "argument1": "agartha:land_surface_highlands",
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1,
+              "argument2": "agartha:land_surface_base"
+            }
+          }
+        }
+      },
+      "to": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:add",
+          "argument1": "agartha:land_surface_flat",
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 70,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 8,
+              "argument2": {
+                "type": "minecraft:noise",
+                "noise": "agartha:plateaus",
+                "xz_scale": 1,
+                "y_scale": 0
+              }
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": {
+            "type": "minecraft:add",
             "argument1": {
               "type": "minecraft:mul",
-              "argument1": 20,
+              "argument1": 22,
               "argument2": {
                 "type": "minecraft:add",
                 "argument1": 1,
@@ -109,43 +91,125 @@
                   "argument2": {
                     "type": "agartha:smooth_band",
                     "input": "agartha:gorge_distance",
-                    "a_lo": 0.15,
+                    "a_lo": 0.24,
                     "a_scale": 66.66666666666661
                   }
                 }
               }
             },
             "argument2": {
-              "type": "minecraft:mul",
-              "argument1": 20,
-              "argument2": {
-                "type": "minecraft:add",
-                "argument1": 1,
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": 20,
                 "argument2": {
-                  "type": "minecraft:mul",
-                  "argument1": -1,
+                  "type": "minecraft:add",
+                  "argument1": 1,
                   "argument2": {
-                    "type": "agartha:smooth_band",
-                    "input": "agartha:gorge_distance",
-                    "a_lo": 0.07,
-                    "a_scale": 66.66666666666667
+                    "type": "minecraft:mul",
+                    "argument1": -1,
+                    "argument2": {
+                      "type": "agartha:smooth_band",
+                      "input": "agartha:gorge_distance",
+                      "a_lo": 0.15,
+                      "a_scale": 66.66666666666661
+                    }
+                  }
+                }
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": 20,
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": 1,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -1,
+                    "argument2": {
+                      "type": "agartha:smooth_band",
+                      "input": "agartha:gorge_distance",
+                      "a_lo": 0.07,
+                      "a_scale": 66.66666666666667
+                    }
                   }
                 }
               }
             }
           }
         }
-      }
-    },
-    "alpha": {
-      "type": "minecraft:add",
-      "argument1": {
+      },
+      "alpha": {
         "type": "minecraft:add",
         "argument1": {
           "type": "minecraft:add",
           "argument1": {
             "type": "minecraft:add",
-            "argument1": 0,
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": 0,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": 0.25,
+                "argument2": {
+                  "type": "agartha:smooth_band",
+                  "input": {
+                    "type": "minecraft:mul",
+                    "argument1": {
+                      "type": "agartha:smooth_band",
+                      "input": "agartha:climate_temperature",
+                      "a_lo": 0.1,
+                      "a_scale": 10.0,
+                      "b_lo": 0.48,
+                      "b_scale": 10.000000000000002
+                    },
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "agartha:smooth_band",
+                        "input": "agartha:climate_humidity",
+                        "a_lo": -1.1,
+                        "a_scale": 9.999999999999991,
+                        "b_lo": -0.1,
+                        "b_scale": 10.0
+                      },
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": {
+                          "type": "agartha:smooth_band",
+                          "input": "agartha:cached_continentalness",
+                          "a_lo": -0.30000000000000004,
+                          "a_scale": 9.999999999999996,
+                          "b_lo": 0.75,
+                          "b_scale": 10.000000000000002
+                        },
+                        "argument2": {
+                          "type": "minecraft:mul",
+                          "argument1": {
+                            "type": "agartha:smooth_band",
+                            "input": "agartha:climate_erosion",
+                            "a_lo": -1.1,
+                            "a_scale": 9.999999999999991,
+                            "b_lo": -0.35,
+                            "b_scale": 10.0
+                          },
+                          "argument2": {
+                            "type": "agartha:smooth_band",
+                            "input": "agartha:climate_ridges",
+                            "a_lo": 0.039999999999999994,
+                            "a_scale": 12.5,
+                            "b_lo": 0.82,
+                            "b_scale": 12.500000000000007
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "a_lo": 0.095,
+                  "a_scale": 16.666666666666668
+                }
+              }
+            },
             "argument2": {
               "type": "minecraft:mul",
               "argument1": 0.25,
@@ -156,9 +220,9 @@
                   "argument1": {
                     "type": "agartha:smooth_band",
                     "input": "agartha:climate_temperature",
-                    "a_lo": 0.24999999999999997,
+                    "a_lo": 0.1,
                     "a_scale": 10.0,
-                    "b_lo": 0.85,
+                    "b_lo": 0.48,
                     "b_scale": 10.000000000000002
                   },
                   "argument2": {
@@ -203,8 +267,8 @@
                     }
                   }
                 },
-                "a_lo": 0.095,
-                "a_scale": 16.666666666666668
+                "a_lo": 0.345,
+                "a_scale": 16.666666666666654
               }
             }
           },
@@ -218,9 +282,9 @@
                 "argument1": {
                   "type": "agartha:smooth_band",
                   "input": "agartha:climate_temperature",
-                  "a_lo": 0.24999999999999997,
+                  "a_lo": 0.1,
                   "a_scale": 10.0,
-                  "b_lo": 0.85,
+                  "b_lo": 0.48,
                   "b_scale": 10.000000000000002
                 },
                 "argument2": {
@@ -265,7 +329,7 @@
                   }
                 }
               },
-              "a_lo": 0.345,
+              "a_lo": 0.595,
               "a_scale": 16.666666666666654
             }
           }
@@ -280,9 +344,9 @@
               "argument1": {
                 "type": "agartha:smooth_band",
                 "input": "agartha:climate_temperature",
-                "a_lo": 0.24999999999999997,
+                "a_lo": 0.1,
                 "a_scale": 10.0,
-                "b_lo": 0.85,
+                "b_lo": 0.48,
                 "b_scale": 10.000000000000002
               },
               "argument2": {
@@ -327,70 +391,175 @@
                 }
               }
             },
-            "a_lo": 0.595,
+            "a_lo": 0.845,
             "a_scale": 16.666666666666654
           }
         }
       },
+      "lower_only": false
+    },
+    "to": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": "agartha:land_surface_flat",
+        "argument2": 6
+      },
       "argument2": {
         "type": "minecraft:mul",
-        "argument1": 0.25,
-        "argument2": {
-          "type": "agartha:smooth_band",
-          "input": {
+        "argument1": {
+          "type": "minecraft:add",
+          "argument1": 85,
+          "argument2": {
             "type": "minecraft:mul",
-            "argument1": {
+            "argument1": 75,
+            "argument2": {
               "type": "agartha:smooth_band",
-              "input": "agartha:climate_temperature",
-              "a_lo": 0.24999999999999997,
-              "a_scale": 10.0,
-              "b_lo": 0.85,
-              "b_scale": 10.000000000000002
+              "input": {
+                "type": "minecraft:noise",
+                "noise": "agartha:rugged_hills",
+                "xz_scale": 0.4,
+                "y_scale": 0
+              },
+              "a_lo": -0.5,
+              "a_scale": 0.9090909090909091
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:max",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": 0.4,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 1,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1,
+                  "argument2": {
+                    "type": "agartha:smooth_band",
+                    "input": "agartha:razor_blade_distance",
+                    "a_lo": 0.07,
+                    "a_scale": 33.333333333333336
+                  }
+                }
+              }
             },
             "argument2": {
               "type": "minecraft:mul",
-              "argument1": {
-                "type": "agartha:smooth_band",
-                "input": "agartha:climate_humidity",
-                "a_lo": -1.1,
-                "a_scale": 9.999999999999991,
-                "b_lo": -0.1,
-                "b_scale": 10.0
-              },
+              "argument1": 0.6,
               "argument2": {
-                "type": "minecraft:mul",
-                "argument1": {
-                  "type": "agartha:smooth_band",
-                  "input": "agartha:cached_continentalness",
-                  "a_lo": -0.30000000000000004,
-                  "a_scale": 9.999999999999996,
-                  "b_lo": 0.75,
-                  "b_scale": 10.000000000000002
-                },
+                "type": "minecraft:add",
+                "argument1": 1,
                 "argument2": {
                   "type": "minecraft:mul",
-                  "argument1": {
-                    "type": "agartha:smooth_band",
-                    "input": "agartha:climate_erosion",
-                    "a_lo": -1.1,
-                    "a_scale": 9.999999999999991,
-                    "b_lo": -0.35,
-                    "b_scale": 10.0
-                  },
+                  "argument1": -1,
                   "argument2": {
                     "type": "agartha:smooth_band",
-                    "input": "agartha:climate_ridges",
-                    "a_lo": 0.039999999999999994,
-                    "a_scale": 12.5,
-                    "b_lo": 0.82,
-                    "b_scale": 12.500000000000007
+                    "input": "agartha:razor_blade_distance",
+                    "a_lo": 0,
+                    "a_scale": 12.5
                   }
                 }
               }
             }
           },
-          "a_lo": 0.845,
-          "a_scale": 16.666666666666654
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 0.7,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": 0.4,
+                "argument2": {
+                  "type": "agartha:smooth_band",
+                  "input": {
+                    "type": "minecraft:noise",
+                    "noise": "agartha:razor_shards",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  },
+                  "a_lo": 0.5,
+                  "a_scale": 16.666666666666654
+                }
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": 0.6,
+                "argument2": {
+                  "type": "agartha:smooth_band",
+                  "input": {
+                    "type": "minecraft:noise",
+                    "noise": "agartha:razor_shards",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  },
+                  "a_lo": 0.54,
+                  "a_scale": 3.225806451612904
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "alpha": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "agartha:climate_temperature",
+          "a_lo": -0.39999999999999997,
+          "a_scale": 20.000000000000004,
+          "b_lo": 0.0,
+          "b_scale": 20.0
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 1,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1,
+            "argument2": {
+              "type": "agartha:smooth_band",
+              "input": "agartha:climate_humidity",
+              "a_lo": 0.04,
+              "a_scale": 16.666666666666664
+            }
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "agartha:smooth_band",
+          "input": "agartha:cached_continentalness",
+          "a_lo": 0.05,
+          "a_scale": 16.666666666666668
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:climate_erosion",
+            "a_lo": -0.54,
+            "a_scale": 24.99999999999998,
+            "b_lo": -0.34,
+            "b_scale": 25.000000000000014
+          },
+          "argument2": {
+            "type": "agartha:smooth_band",
+            "input": "agartha:climate_ridges",
+            "a_lo": -0.7,
+            "a_scale": 16.666666666666682,
+            "b_lo": 0.64,
+            "b_scale": 16.666666666666682
+          }
         }
       }
     },

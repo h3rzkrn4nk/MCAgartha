@@ -21,21 +21,35 @@ import net.minecraft.world.item.crafting.Ingredient;
 final class RitualGuide {
     private static final String KEY = "screen.agartha.ritual_guide";
 
-    record Recipe(Component title, List<Line> lines) {}
+    record Recipe(Component title, List<Line> lines, boolean known) {}
     record Line(Component text, ItemStack icon, boolean muted) {}
     private record Material(Component name, ItemStack icon) {}
 
     private RitualGuide() {}
 
-    static List<Recipe> recipes(RegistryAccess registries) {
+    /**
+     * Every ritual, learned ones written out in full (alphabetically), then the unknown ones as
+     * "Unknown rite" with a vague word on where it is kept.
+     */
+    static List<Recipe> recipes(RegistryAccess registries, java.util.Collection<ResourceLocation> known) {
         return registries.lookup(VrilRegistries.RITUAL).stream().flatMap(registry -> registry.listElements())
                 .map(ritual -> {
                     ResourceLocation id = ritual.key().location();
                     String key = id.toLanguageKey("ritual");
+                    if (!known.contains(id)) {
+                        String learn = key + ".learn";
+                        List<Line> lines = new ArrayList<>();
+                        lines.add(note("unknown"));
+                        if (I18n.exists(learn)) {
+                            lines.add(new Line(Component.translatable(learn).withStyle(ChatFormatting.ITALIC), ItemStack.EMPTY, true));
+                        }
+                        return new Recipe(Component.translatable(KEY + ".unknown_title"), List.copyOf(lines), false);
+                    }
                     Component title = I18n.exists(key) ? Component.translatable(key) : Component.literal(id.toString());
-                    return new Recipe(title, ingredients(ritual.value()));
+                    return new Recipe(title, ingredients(ritual.value()), true);
                 })
-                .sorted(Comparator.comparing(recipe -> recipe.title().getString(), String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing((Recipe recipe) -> !recipe.known())
+                        .thenComparing(recipe -> recipe.title().getString(), String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 

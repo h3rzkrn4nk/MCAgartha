@@ -1,0 +1,10 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": {
+    "item": "agartha:deepwheat"
+  },
+  "result": {
+    "id": "agartha:deepwheat_flour"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "agartha:deepwheat",
+    "L": "agartha:lanternfruit"
+  },
+  "pattern": [
+    "WLW"
+  ],
+  "result": {
+    "id": "agartha:choir_bread",
+    "count": 2
+  }
+}

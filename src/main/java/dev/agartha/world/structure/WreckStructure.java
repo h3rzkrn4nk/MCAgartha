@@ -33,8 +33,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * </ul>
  *
  * The height is read from the generator's terrain when the start is made, so every chunk of the
- * wreck agrees on it. Only templates with a {@code map_chest} marker should be listed: that chest
- * holds the explorer's journal.
+ * wreck agrees on it. A ship should only list templates with a {@code map_chest} marker: that chest
+ * holds the explorer's journal. Sunken treasure uses the same placement with its own templates, which
+ * hold a {@code treasure_chest} only.
  */
 public final class WreckStructure extends Structure {
     public enum Mode implements StringRepresentable {
@@ -58,7 +59,8 @@ public final class WreckStructure extends Structure {
             Mode.CODEC.fieldOf("mode").forGetter(s -> s.mode),
             ResourceLocation.CODEC.listOf().fieldOf("templates").forGetter(s -> s.templates),
             WreckPiece.Loot.CODEC.fieldOf("loot").forGetter(s -> s.loot),
-            net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.LIST_CODEC.optionalFieldOf("processors").forGetter(s -> s.processors)
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.LIST_CODEC.optionalFieldOf("processors").forGetter(s -> s.processors),
+            Codec.intRange(0, 16).optionalFieldOf("sunk", 0).forGetter(s -> s.sunk)
     ).apply(i, WreckStructure::new));
 
     /** The deepest water a coastal wreck lies in. */
@@ -74,9 +76,13 @@ public final class WreckStructure extends Structure {
     private final List<ResourceLocation> templates;
     private final WreckPiece.Loot loot;
     private final Optional<Holder<StructureProcessorList>> processors;
+    /** How many of the template's lowest layers lie buried in the seabed. */
+    private final int sunk;
+
     public WreckStructure(StructureSettings settings, Mode mode, List<ResourceLocation> templates, WreckPiece.Loot loot,
-            Optional<Holder<StructureProcessorList>> processors) {
+            Optional<Holder<StructureProcessorList>> processors, int sunk) {
         super(settings);
+        this.sunk = sunk;
         this.mode = mode;
         this.templates = templates;
         this.loot = loot;
@@ -135,7 +141,7 @@ public final class WreckStructure extends Structure {
             y = Structure.getLowestY(context, box.minX(), box.minZ(), box.getXSpan(), box.getZSpan()) - height / 2 - random.nextInt(3);
         } else {
             int seabed = seabed(context, box);
-            y = mode == Mode.DREAMING ? seabed + Math.max(0, (depth - 2 * height - ECHO_COVER) / 2) : seabed;
+            y = mode == Mode.DREAMING ? seabed + Math.max(0, (depth - 2 * height - ECHO_COVER) / 2) : seabed - sunk;
         }
         wreck.moveTo(y);
         StructurePiecesBuilder builder = new StructurePiecesBuilder();

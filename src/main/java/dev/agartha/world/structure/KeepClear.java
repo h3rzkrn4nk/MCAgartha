@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import javax.annotation.Nullable;
 
 /**
  * Another structure set a site keeps clear of: no start of that set may be possible within
@@ -27,11 +28,17 @@ public record KeepClear(ResourceLocation set, int chunks) {
 
     /** Whether any of the listed sets could start a structure near this chunk. */
     public static boolean crowded(Structure.GenerationContext context, List<KeepClear> avoid) {
-        for (KeepClear clear : avoid) if (clear.near(context)) return true;
+        for (KeepClear clear : avoid) if (clear.near(context, null)) return true;
         return false;
     }
 
-    boolean near(Structure.GenerationContext context) {
+    /** The same, reading the biome at {@code biomeY} rather than at the ground, which is slow to work out. */
+    static boolean crowded(Structure.GenerationContext context, List<KeepClear> avoid, int biomeY) {
+        for (KeepClear clear : avoid) if (clear.near(context, biomeY)) return true;
+        return false;
+    }
+
+    private boolean near(Structure.GenerationContext context, @Nullable Integer biomeY) {
         var found = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET)
                 .getHolder(ResourceKey.create(Registries.STRUCTURE_SET, set));
         if (found.isEmpty()) return false;
@@ -43,16 +50,16 @@ public record KeepClear(ResourceLocation set, int chunks) {
             for (int rz = Math.floorDiv(at.z - chunks, spacing); rz <= Math.floorDiv(at.z + chunks, spacing); rz++) {
                 ChunkPos candidate = spread.getPotentialStructureChunk(context.seed(), rx * spacing, rz * spacing);
                 if (Math.abs(candidate.x - at.x) > chunks || Math.abs(candidate.z - at.z) > chunks) continue;
-                if (fits(context, other, candidate)) return true;
+                if (fits(context, other, candidate, biomeY)) return true;
             }
         }
         return false;
     }
 
-    /** Whether the candidate's biome (at the surface of its middle) suits one of the set's structures. */
-    private static boolean fits(Structure.GenerationContext context, StructureSet set, ChunkPos chunk) {
+    /** Whether the candidate's biome (at the surface of its middle, or at {@code biomeY}) suits one of the set's structures. */
+    private static boolean fits(Structure.GenerationContext context, StructureSet set, ChunkPos chunk, @Nullable Integer biomeY) {
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
-        int y = context.chunkGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+        int y = biomeY != null ? biomeY : context.chunkGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
                 context.heightAccessor(), context.randomState());
         var biome = context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
                 context.randomState().sampler());

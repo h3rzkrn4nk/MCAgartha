@@ -87,6 +87,8 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     private final List<Integer> offerRows = new ArrayList<>();
     /** Uses of each table row since {@link #restockDay}. */
     private int[] used = new int[0];
+    /** Demand on each table row (NpcTrades.price): rises after a sold-out day, falls after one with stock left. */
+    private int[] demand = new int[0];
     private long restockDay;
     /** Unharmable. Holds until a known, non-essential profile says otherwise. */
     private boolean essential = true;
@@ -118,6 +120,11 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
 
     /** Becomes {@code id}: takes its name and skin (server side). */
     public void setProfile(ResourceLocation id) {
+        setProfile(id, null);
+    }
+
+    /** As {@link #setProfile(ResourceLocation)}, with a name of their own instead of one the profile draws. */
+    public void setProfile(ResourceLocation id, @Nullable String fixedName) {
         this.profile = id;
         this.skin = "";
         this.givenName = "";
@@ -127,7 +134,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
                 skin = p.textures().get(getRandom().nextInt(p.textures().size())).toString();
             }
             if (!p.names().isEmpty()) {
-                givenName = p.names().get(getRandom().nextInt(p.names().size()));
+                givenName = fixedName == null ? p.names().get(getRandom().nextInt(p.names().size())) : fixedName;
                 AttributeInstance scale = getAttribute(Attributes.SCALE);
                 if (scale != null) scale.setBaseValue(0.93 + getRandom().nextDouble() * 0.12);
             }
@@ -228,24 +235,39 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
             player.displayClientMessage(Component.translatable("message.agartha.trade.busy" + (isFemale() ? ".she" : ".he")), true);
             return;
         }
-        prepareOffers(table, standing, level.getGameTime() / 24000L);
+        prepareOffers(player, table, standing, level.getGameTime() / 24000L);
         setTradingPlayer(player);
         openTradingScreen(player, plainName(p), 1);
     }
 
-    /** The offers this standing sees: stock refills each day, and the Revered pay a quarter less. */
-    private void prepareOffers(NpcTrades table, Faction.Level standing, long day) {
-        if (day != restockDay || used.length != table.offers().size()) {
-            used = new int[table.offers().size()];
+    /** The offers out today. Stock refills each morning; an offer that sold out costs more the next day
+     *  (NpcTrades.price). With reputation on, standing gates rows and the Revered pay a quarter less. */
+    private void prepareOffers(ServerPlayer player, NpcTrades table, Faction.Level standing, long day) {
+        int rows = table.offers().size();
+        if (demand.length != rows) demand = new int[rows];
+        if (used.length != rows) {
+            used = new int[rows];
+            restockDay = day;
+        } else if (day != restockDay) {
+            for (int row = 0; row < rows; row++)
+                demand[row] = NpcTrades.nextDemand(demand[row], used[row] >= table.offers().get(row).maxUses());
+            used = new int[rows];
             restockDay = day;
         }
         offers = new MerchantOffers();
         offerRows.clear();
-        for (int row : stock(table, standing, day)) {
+        // What a finished quest unlocks is always out, on top of the day's stock.
+        List<Integer> available = stock(table, standing, day);
+        for (int row = 0; row < table.offers().size(); row++) {
+            var offer = table.offers().get(row);
+            if (offer.standing().compareTo(standing) <= 0
+                    && offer.quest().filter(dev.agartha.quest.Quests.log(player).done::containsKey).isPresent()) available.add(row);
+        }
+        for (int row : available) {
             NpcTrades.Offer offer = table.offers().get(row);
-            int price = offer.cost().count();
-            // Prices haggle up or down a quarter; a single item is always a single item.
-            if (price > 1) price = Math.max(1, Math.round(price * (0.75F + 0.5F * dice(day, row).nextFloat())));
+            // What the NPC sells gets dearer with demand; what it buys (for emeralds) keeps its price.
+            boolean buying = offer.result().is(net.minecraft.world.item.Items.EMERALD);
+            int price = buying ? offer.cost().count() : NpcTrades.price(offer.cost().count(), demand[row]);
             if (standing == Faction.Level.REVERED) price = (price * 3 + 3) / 4;
             offers.add(new MerchantOffer(offer.cost().of(price), offer.costB().map(b -> b.of(b.count())),
                     offer.result().copy(), used[row], offer.maxUses(), 0, 0F));
@@ -253,17 +275,18 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         }
     }
 
-    /** The rows this NPC has out today: about three in five of each standing's offers, at least one. */
+    /** The rows this NPC has out today: every offer its standing allows (all, with reputation off); a rotating
+     *  table shows about three in five of them, at least one. */
     private List<Integer> stock(NpcTrades table, Faction.Level standing, long day) {
         List<Integer> stock = new ArrayList<>();
         for (Faction.Level tier : Faction.Level.values()) {
-            if (tier.compareTo(standing) > 0) break;
+            if (dev.agartha.vril.Standing.enabled() && tier.compareTo(standing) > 0) break;
             List<Integer> rows = new ArrayList<>();
             for (int row = 0; row < table.offers().size(); row++) {
-                if (table.offers().get(row).standing() == tier) rows.add(row);
+                if (table.offers().get(row).quest().isEmpty() && table.offers().get(row).standing() == tier) rows.add(row);
             }
             if (rows.isEmpty()) continue;
-            int keep = Math.max(1, Math.round(rows.size() * 0.6F));
+            int keep = table.rotating() ? Math.max(1, Math.round(rows.size() * 0.6F)) : rows.size();
             RandomSource random = dice(day, -1 - tier.ordinal());
             while (rows.size() > keep) rows.remove(random.nextInt(rows.size()));
             stock.addAll(rows);
@@ -444,6 +467,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         output.putString("skin", skin);
         output.putString("given_name", givenName);
         tag.putIntArray("trade_uses", used);
+        tag.putIntArray("trade_demand", demand);
         output.putLong("trade_day", restockDay);
     }
 
@@ -456,6 +480,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         skin = input.getStringOr("skin", "");
         givenName = input.getStringOr("given_name", "");
         used = tag.getIntArray("trade_uses");
+        demand = tag.getIntArray("trade_demand");
         restockDay = input.getLongOr("trade_day", 0L);
         applyProfile();
     }

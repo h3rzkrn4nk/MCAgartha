@@ -2,19 +2,40 @@
   "offers": [
     {
       "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 1
+        "id": "minecraft:white_wool",
+        "count": 12
       },
       "result": {
-        "id": "agartha:deep_bread",
-        "count": 4
+        "id": "minecraft:emerald",
+        "count": 1
       },
       "max_uses": 8
     },
     {
       "cost": {
-        "id": "minecraft:leather",
-        "count": 6
+        "id": "minecraft:string",
+        "count": 16
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "max_uses": 8
+    },
+    {
+      "cost": {
+        "id": "agartha:spirit_hide",
+        "count": 2
+      },
+      "result": {
+        "id": "minecraft:emerald",
+        "count": 3
+      },
+      "max_uses": 6
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald"
       },
       "result": {
         "id": "agartha:coconut",
@@ -24,82 +45,46 @@
     },
     {
       "cost": {
-        "id": "minecraft:string",
-        "count": 12
+        "id": "minecraft:emerald"
       },
       "result": {
-        "id": "minecraft:lead",
-        "count": 2
-      }
+        "id": "agartha:dried_lanternfruit",
+        "count": 4
+      },
+      "max_uses": 8
     },
     {
       "cost": {
-        "id": "minecraft:bread",
-        "count": 6
+        "id": "minecraft:emerald",
+        "count": 2
       },
       "result": {
         "id": "agartha:deepwheat_seeds",
-        "count": 6
-      }
-    },
-    {
-      "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 2
+        "count": 8
       },
-      "result": {
-        "id": "agartha:rimeshard",
-        "count": 1
-      }
+      "max_uses": 6
     },
     {
       "cost": {
-        "id": "agartha:spirit_hide",
+        "id": "minecraft:emerald",
         "count": 4
       },
       "result": {
-        "id": "minecraft:saddle",
+        "id": "agartha:turning_sigil",
         "count": 1
       },
-      "max_uses": 1,
-      "standing": "trusted"
+      "max_uses": 2
     },
     {
       "cost": {
-        "id": "minecraft:iron_ingot",
+        "id": "agartha:drowned_coin",
         "count": 6
       },
-      "cost_b": {
-        "id": "minecraft:glass_bottle",
-        "count": 1
-      },
       "result": {
-        "id": "minecraft:potion",
-        "count": 1,
-        "components": {
-          "minecraft:potion_contents": {
-            "potion": "agartha:mist_tea"
-          }
-        }
-      },
-      "max_uses": 3,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "agartha:spirit_hide",
-        "count": 6
-      },
-      "cost_b": {
-        "id": "minecraft:compass",
+        "id": "minecraft:emerald",
         "count": 1
       },
-      "result": {
-        "id": "agartha:polar_compass",
-        "count": 1
-      },
-      "max_uses": 1,
-      "standing": "revered"
+      "max_uses": 12
     }
   ]
 }

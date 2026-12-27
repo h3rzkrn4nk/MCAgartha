@@ -47,16 +47,22 @@ public final class VaelMillRuinStructure extends Structure {
     private static final int RACE_CENTER = 19;
     private static final int RACE_MIDDLE = 14;
     private static final int RACE_LENGTH = 28;
-    private static final int MIN_RIVER_DEPTH = 8;
+    /** Depth the noise must give at both ends; the race itself is {@link #RACE_DEPTH} deep, and features may
+     *  raise the finished bed a little. */
+    private static final int MIN_RIVER_DEPTH = 5;
+    public static final int RACE_DEPTH = 2;
     /** How far the land around the mill may rise above the waterline: more is a gorge. */
-    private static final int MAX_BANK_RISE = 8;
+    private static final int MAX_BANK_RISE = 12;
     /** Template-local x, z points around the footprint (x 0-22 across the river, z 0-27 along it). */
     private static final int[][] GORGE_RING = {{-8, -8}, {-8, 14}, {-8, 35}, {4, -10}, {4, 37}, {12, -10}, {12, 37},
             {34, -8}, {34, 14}, {34, 35}, {42, 14}};
-    private static final int LEYLINE_DISTANCE = 1280;
+    /** The ruin stands at least this far from every leyline. Smaller than the other ruins' distance, since few
+     *  places have a river; the intact mill keeps inside it, so the two never claim the same bank. */
+    public static final int LEYLINE_DISTANCE = 600;
     private static final int PADDED_MILL_RADIUS = 42;
-    // Keep the search close enough to the start for chunk references and the spacing between sites.
-    private static final int SEARCH_RADIUS = 34;
+    // Twice this plus the mill's length must stay within the sets' separation (8 chunks), so mills cannot overlap.
+    private static final int SEARCH_RADIUS = 48;
+    private static final int SEARCH_STEP = 3;
 
     private final Holder<StructureTemplatePool> startPool;
     private final boolean nearLeylines;
@@ -67,11 +73,11 @@ public final class VaelMillRuinStructure extends Structure {
         this.nearLeylines = nearLeylines;
     }
 
+    /** The intact mill's reach to a leyline or node: wider than the settlements', since it also needs a river. */
+    public static final int NEAR_REACH = 600;
+
     /** Whether a mill centred here keeps its leyline rule: far from every line (the ruin), or beside
      *  one without standing on it (the intact mill). */
-    /** The intact mill's reach to a leyline or node: wider than the settlements', since it also needs a deep river. */
-    public static final int NEAR_REACH = 320;
-
     private boolean leylinesFit(long seed, int x, int z, int pad) {
         if (!nearLeylines) return VaelSiteStructure.remoteEnough(seed, x, z, LEYLINE_DISTANCE + pad);
         if (!VaelSiteStructure.nearLeyline(seed, x, z, NEAR_REACH)) return false;
@@ -98,8 +104,8 @@ public final class VaelMillRuinStructure extends Structure {
         NormalNoise channels = context.randomState().getOrCreateNoise(LowlandWaterFeature.CHANNELS);
         Rotation[] rotations = Rotation.values();
         int firstRotation = context.random().nextInt(rotations.length);
-        for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx += 4) {
-            for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz += 4) {
+        for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx += SEARCH_STEP) {
+            for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz += SEARCH_STEP) {
                 BlockPos middle = new BlockPos(chunk.getMiddleBlockX() + dx, BASE_Y, chunk.getMiddleBlockZ() + dz);
                 if (!nearChannel(channels, middle) || surface(context, middle) > WATERLINE - MIN_RIVER_DEPTH) continue;
                 for (int i = 0; i < rotations.length; i++) {
@@ -128,7 +134,8 @@ public final class VaelMillRuinStructure extends Structure {
 
         // A river must continue beyond both ends. Let the millrace straighten small bends
         // inside the footprint, and use the depth at each end to rule out shallow basins.
-        for (int z : new int[]{-5, -1, RACE_MIDDLE, RACE_LENGTH, RACE_LENGTH + 4}) {
+        if (surface(context, at(origin, rotation, RACE_CENTER, BANK_LEVEL, RACE_MIDDLE)) > WATERLINE - 1) return false;
+        for (int z : new int[]{-5, -1, RACE_LENGTH, RACE_LENGTH + 4}) {
             BlockPos center = at(origin, rotation, RACE_CENTER, BANK_LEVEL, z);
             if (!nearChannel(channels, center) || surface(context, center) > WATERLINE - MIN_RIVER_DEPTH
                     || !LowlandWaterFeature.canFill(biome(context, center), channels, center)) return false;
@@ -161,7 +168,7 @@ public final class VaelMillRuinStructure extends Structure {
     }
 
     private static boolean nearChannel(NormalNoise channels, BlockPos pos) {
-        return Math.abs(channels.getValue(pos.getX(), 0, pos.getZ())) < 0.045;
+        return Math.abs(channels.getValue(pos.getX(), 0, pos.getZ())) < 0.06; // where LowlandWaterFeature fills rivers
     }
 
     private static double surface(GenerationContext context, BlockPos pos) {

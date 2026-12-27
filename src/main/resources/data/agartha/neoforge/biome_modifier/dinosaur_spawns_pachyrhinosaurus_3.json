@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:jagged_peaks"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:pachyrhinosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 3
+    }
+  ]
+}

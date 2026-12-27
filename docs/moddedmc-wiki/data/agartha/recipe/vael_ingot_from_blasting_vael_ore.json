@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "ingredient": "#agartha:vael_ores",
+  "result": {
+    "id": "agartha:vael_ingot",
+    "count": 1
+  }
+}

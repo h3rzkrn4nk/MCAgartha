@@ -2,41 +2,30 @@
   "offers": [
     {
       "cost": {
-        "id": "minecraft:paper",
-        "count": 16
+        "id": "minecraft:copper_ingot",
+        "count": 10
       },
       "result": {
-        "id": "minecraft:compass",
+        "id": "minecraft:emerald",
         "count": 1
-      },
-      "max_uses": 3
-    },
-    {
-      "cost": {
-        "id": "minecraft:amethyst_shard",
-        "count": 4
-      },
-      "result": {
-        "id": "agartha:moonglass_dust",
-        "count": 3
       },
       "max_uses": 8
     },
     {
       "cost": {
-        "id": "agartha:glyph_fragment",
-        "count": 1
+        "id": "minecraft:amethyst_shard",
+        "count": 6
       },
       "result": {
-        "id": "minecraft:experience_bottle",
-        "count": 4
+        "id": "minecraft:emerald",
+        "count": 1
       },
-      "max_uses": 6
+      "max_uses": 8
     },
     {
       "cost": {
-        "id": "minecraft:copper_ingot",
-        "count": 8
+        "id": "minecraft:emerald",
+        "count": 3
       },
       "result": {
         "id": "minecraft:spyglass",
@@ -46,24 +35,30 @@
     },
     {
       "cost": {
-        "id": "agartha:glyph_fragment",
+        "id": "minecraft:emerald",
         "count": 2
       },
       "result": {
-        "id": "agartha:glyph_chisel",
-        "count": 1
+        "id": "agartha:moonglass_dust",
+        "count": 3
       },
-      "max_uses": 1,
-      "standing": "trusted"
+      "max_uses": 6
     },
     {
       "cost": {
-        "id": "minecraft:gold_ingot",
+        "id": "minecraft:emerald",
         "count": 3
       },
-      "cost_b": {
-        "id": "minecraft:glass_bottle",
+      "result": {
+        "id": "minecraft:map",
         "count": 1
+      },
+      "max_uses": 4
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 3
       },
       "result": {
         "id": "minecraft:potion",
@@ -75,31 +70,20 @@
         }
       },
       "max_uses": 3,
-      "standing": "trusted"
+      "cost_b": {
+        "id": "minecraft:glass_bottle"
+      }
     },
     {
       "cost": {
-        "id": "agartha:relic_tablet",
-        "count": 1
+        "id": "minecraft:emerald",
+        "count": 14
       },
       "result": {
-        "id": "agartha:sunshard",
-        "count": 2
-      },
-      "max_uses": 3,
-      "standing": "trusted"
-    },
-    {
-      "cost": {
-        "id": "agartha:glyph_fragment",
-        "count": 8
-      },
-      "result": {
-        "id": "agartha:vril_rod",
+        "id": "agartha:tide_compass",
         "count": 1
       },
-      "max_uses": 1,
-      "standing": "revered"
+      "max_uses": 2
     }
   ]
 }

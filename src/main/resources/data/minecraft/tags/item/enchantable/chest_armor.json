@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:vael_chestplate",
+    "agartha:vael_winged_chestplate",
+    "agartha:sun_forged_chestplate",
+    "agartha:hollowbone_chestplate",
+    "agartha:galewoven_chestplate",
+    "agartha:moonglass_chestplate",
+    "agartha:sun_forged_winged_chestplate",
+    "agartha:hollowbone_winged_chestplate",
+    "agartha:galewoven_winged_chestplate",
+    "agartha:moonglass_winged_chestplate",
+    "agartha:diving_vest"
+  ]
+}

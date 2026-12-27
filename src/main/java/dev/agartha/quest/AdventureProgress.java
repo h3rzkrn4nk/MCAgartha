@@ -9,6 +9,15 @@ import dev.agartha.compat.ValueIOSerializable;
 public final class AdventureProgress implements ValueIOSerializable {
     public static final double TRAVEL_GOAL = 20_000;
     public static final int NIGHT_GOAL = 14;
+    static final int QUIET_GOAL = 100 * 24_000;
+    private int quietTicks;
+
+    boolean quietTick() {
+        return quietTicks < QUIET_GOAL && ++quietTicks == QUIET_GOAL;
+    }
+
+    void resetQuietDays() { quietTicks = 0; }
+
     private double distance;
     private int nights;
     private long lastCompletedNight = -1;
@@ -83,6 +92,7 @@ public final class AdventureProgress implements ValueIOSerializable {
     public void interruptMovement() { lastPosition = null; }
 
     @Override public void serialize(ValueOutput output) {
+        output.putInt("quiet_ticks", quietTicks);
         output.putDouble("distance", distance);
         output.putInt("nights", nights);
         output.putLong("last_completed_night", lastCompletedNight);
@@ -92,6 +102,7 @@ public final class AdventureProgress implements ValueIOSerializable {
     }
 
     @Override public void deserialize(ValueInput input) {
+        quietTicks = Math.clamp(input.getIntOr("quiet_ticks", 0), 0, QUIET_GOAL);
         distance = Math.clamp(input.getDoubleOr("distance", 0), 0, TRAVEL_GOAL);
         nights = Math.clamp(input.getIntOr("nights", 0), 0, NIGHT_GOAL);
         lastCompletedNight = input.getLongOr("last_completed_night", -1);

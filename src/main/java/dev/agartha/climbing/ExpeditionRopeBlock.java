@@ -148,6 +148,12 @@ public class ExpeditionRopeBlock extends Block {
         return !state.getValue(TRAVERSE);
     }
 
+    /** Only an anchor can take a fixed length's place without breaking the line. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context) {
+        return context.getItemInHand().getItem() instanceof IronPitonItem;
+    }
+
     /** The side a length hanging below {@code above} takes: its piton's, or the rope's above it. */
     static Side sideBelow(BlockState above) {
         if (above.getBlock() instanceof IronPitonBlock) return above.getValue(IronPitonBlock.CEILING) ? Side.NONE : Side.of(above.getValue(IronPitonBlock.FACING));
@@ -183,6 +189,17 @@ public class ExpeditionRopeBlock extends Block {
         return stateAt(context.getLevel(), context.getClickedPos());
     }
 
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        // Let the piton item handle timed insertion without reeling in the pitch.
+        if (stack.getItem() instanceof IronPitonItem) return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(asItem())) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        InteractionResult result = state.getValue(TRAVERSE)
+                ? (Traverse.extendFromLine(level, pos, player, stack) ? InteractionResult.SUCCESS : InteractionResult.FAIL)
+                : extend(level, pos, player, stack);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.FAIL;
+    }
 
     static InteractionResult extend(Level level, BlockPos pos, Player player, ItemStack stack) {
         BlockPos end = pos;

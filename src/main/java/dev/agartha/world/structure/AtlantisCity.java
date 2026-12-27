@@ -51,8 +51,11 @@ import javax.annotation.Nullable;
  *   <li>Spring lock: water from the spring runs into all three gauges at once. The nymphaeum's levers
  *       work its copper sluices (a lever up opens its sluice); its room cannot be dug, built in or
  *       filled from a bucket, so the levers are the only way to steer the water.</li>
- *   <li>Lantern lock: the crystals with a key under them burn and the others are dark. A touch with an
- *       empty hand wakes or stills a crystal on its copper socket; socketed crystals give no Vril.</li>
+ *   <li>Lantern lock: three passes. In each the mural shows a pattern of lit and dark lanterns, and the
+ *       crystals below must be set to match it. A touch with an empty hand wakes or stills a crystal on its
+ *       copper socket; socketed crystals give no Vril. A matched pass darkens the crystals and shows the
+ *       next pattern; a pass not matched within {@link #LANTERN_PASS_TICKS} sends the lock back to the
+ *       first. The mural is the lock's state; only the running pass's deadline is kept in memory.</li>
  *   <li>Tithe lock: its alcove seals are gone (its Offering Bowls open them through {@link PuzzleDoors}).</li>
  * </ul>
  *
@@ -67,6 +70,17 @@ public final class AtlantisCity {
     public static final Block SOCKET = Blocks.WAXED_CHISELED_COPPER;
     /** A shut sluice in the nymphaeum's cascade. */
     public static final Block SLUICE = Blocks.WAXED_OXIDIZED_COPPER;
+
+    /** The lantern lock's three passes: which of the mural's seven lanterns burn in each. The first is
+     *  the pattern the tile was built with. */
+    static final boolean[][] LANTERN_PASSES = {
+            {true, false, true, true, false, false, true},
+            {false, true, true, false, true, false, false},
+            {true, true, false, false, true, true, false}};
+    /** How long a pass of the lantern lock may take, in ticks, from its first touch (or from the last pass). */
+    public static final int LANTERN_PASS_TICKS = 100; // 5 s (30 s before 3.0.0.0-full-prs)
+    /** When the running pass of each site's lantern lock runs out (by dimension and corner). */
+    private static final java.util.Map<String, Long> LANTERN_DEADLINES = new java.util.HashMap<>();
 
     private AtlantisCity() {}
 
@@ -265,7 +279,7 @@ public final class AtlantisCity {
         fillHatch(level, corner);
         if (syncSluices(level, corner)) reflow(level, corner);
         if (springHolds(level, corner)) restore(level, corner, AtlantisLayout.SPRING_LOCK, 0);
-        if (lanternHolds(level, corner)) restore(level, corner, AtlantisLayout.LANTERN_LOCK, 1);
+        tickLantern(level, corner);
         if (titheHolds(level, corner)) restore(level, corner, AtlantisLayout.TITHE_LOCK, 2);
         openDome(level, corner);
     }
@@ -354,16 +368,109 @@ public final class AtlantisCity {
         return all;
     }
 
-    static boolean lanternHolds(ServerLevel level, BlockPos corner) {
-        for (BlockPos relative : AtlantisLayout.LANTERN_CRYSTALS) {
-            BlockPos pos = at(corner, relative);
-            if (!level.isLoaded(pos)) return false;
-            BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof VrilCrystalBlock)) return false;
-            boolean lit = state.getValue(VrilCrystalBlock.CHARGE) > 0;
-            if (lit != level.getBlockState(pos.below(2)).is(PuzzleDoors.KEY)) return false;
+    private static String lanternKey(ServerLevel level, BlockPos corner) {
+        return level.dimension().location() + "|" + corner.asLong();
+    }
+
+    /** Which pass the mural shows (0-2), or -1 if it is not loaded or matches none. */
+    public static int lanternPass(ServerLevel level, BlockPos corner) {
+        boolean[] shown = new boolean[AtlantisLayout.LANTERN_MURAL.size()];
+        for (int i = 0; i < shown.length; i++) {
+            BlockPos pos = at(corner, AtlantisLayout.LANTERN_MURAL.get(i));
+            if (!level.isLoaded(pos)) return -1;
+            shown[i] = level.getBlockState(pos).is(Blocks.SEA_LANTERN);
         }
-        return true;
+        for (int pass = 0; pass < LANTERN_PASSES.length; pass++) {
+            if (java.util.Arrays.equals(shown, LANTERN_PASSES[pass])) return pass;
+        }
+        return -1;
+    }
+
+    /** Lit state of each crystal, or null if one is not loaded or not a crystal. */
+    @Nullable
+    private static boolean[] lanternCrystals(ServerLevel level, BlockPos corner) {
+        boolean[] lit = new boolean[AtlantisLayout.LANTERN_CRYSTALS.size()];
+        for (int i = 0; i < lit.length; i++) {
+            BlockPos pos = at(corner, AtlantisLayout.LANTERN_CRYSTALS.get(i));
+            if (!level.isLoaded(pos)) return null;
+            BlockState state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof VrilCrystalBlock)) return null;
+            lit[i] = state.getValue(VrilCrystalBlock.CHARGE) > 0;
+        }
+        return lit;
+    }
+
+    /** Shows pass {@code pass} on the mural and darkens every crystal. */
+    private static void showLanternPass(ServerLevel level, BlockPos corner, int pass) {
+        for (int i = 0; i < AtlantisLayout.LANTERN_MURAL.size(); i++) {
+            BlockPos lamp = at(corner, AtlantisLayout.LANTERN_MURAL.get(i));
+            level.setBlock(lamp, (LANTERN_PASSES[pass][i] ? Blocks.SEA_LANTERN : Blocks.BLACK_CONCRETE).defaultBlockState(),
+                    Block.UPDATE_ALL);
+            BlockPos crystal = at(corner, AtlantisLayout.LANTERN_CRYSTALS.get(i));
+            BlockState state = level.getBlockState(crystal);
+            if (state.getBlock() instanceof VrilCrystalBlock && state.getValue(VrilCrystalBlock.CHARGE) > 0) {
+                level.setBlock(crystal, state.setValue(VrilCrystalBlock.CHARGE, 0), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /**
+     * The lantern lock, read once a second and on every touch: a matched pass shows the next (the third
+     * restores the lock); a pass running past its deadline sends the lock back to the first pattern.
+     */
+    static void tickLantern(ServerLevel level, BlockPos corner) {
+        BlockPos lock = at(corner, AtlantisLayout.LANTERN_LOCK);
+        String key = lanternKey(level, corner);
+        if (!level.isLoaded(lock) || !isSeal(level, lock)) {
+            LANTERN_DEADLINES.remove(key);
+            return;
+        }
+        int pass = lanternPass(level, corner);
+        boolean[] lit = lanternCrystals(level, corner);
+        if (pass < 0 || lit == null) return;
+        long now = level.getGameTime();
+        BlockPos mural = at(corner, AtlantisLayout.LANTERN_MURAL.get(AtlantisLayout.LANTERN_MURAL.size() / 2));
+        if (java.util.Arrays.equals(lit, LANTERN_PASSES[pass])) {
+            if (pass == LANTERN_PASSES.length - 1) {
+                LANTERN_DEADLINES.remove(key);
+                restore(level, corner, AtlantisLayout.LANTERN_LOCK, 1);
+                return;
+            }
+            showLanternPass(level, corner, pass + 1);
+            LANTERN_DEADLINES.put(key, now + LANTERN_PASS_TICKS);
+            level.playSound(null, mural, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 0.8F + 0.2F * pass);
+            tell(level, mural, Component.translatable("message.agartha.atlantis.lantern_pass", pass + 2, LANTERN_PASSES.length));
+            return;
+        }
+        Long deadline = LANTERN_DEADLINES.get(key);
+        boolean begun = pass > 0;
+        for (boolean b : lit) begun |= b;
+        if (deadline == null) {
+            // The first touch of a pass starts its clock (and a later pass found without one, after a restart).
+            if (begun) LANTERN_DEADLINES.put(key, now + LANTERN_PASS_TICKS);
+            return;
+        }
+        long left = deadline - now;
+        if (left <= 0) {
+            LANTERN_DEADLINES.remove(key);
+            showLanternPass(level, corner, 0);
+            level.playSound(null, mural, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 0.6F);
+            tell(level, mural, Component.translatable("message.agartha.atlantis.lantern_reset"));
+        } else {
+            // The whole pass ticks away (it is only five seconds long).
+            level.playSound(null, mural, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.8F, 1.4F);
+        }
+    }
+
+    private static void tell(ServerLevel level, BlockPos pos, Component message) {
+        for (ServerPlayer player : level.players()) {
+            if (player.blockPosition().closerThan(pos, 48)) player.displayClientMessage(message, true);
+        }
+    }
+
+    /** Validation: lets the running pass of this site's lantern lock run out at the next read. */
+    public static void expireLanternPass(ServerLevel level, BlockPos corner) {
+        LANTERN_DEADLINES.computeIfPresent(lanternKey(level, corner), (k, v) -> Long.MIN_VALUE);
     }
 
     static boolean titheHolds(ServerLevel level, BlockPos corner) {

@@ -1,0 +1,6 @@
+{
+  "parent": "agartha:block/celestial_vault",
+  "textures": {
+    "all": "agartha:block/celestial_vault_0"
+  }
+}

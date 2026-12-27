@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:paired_ice_axes"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_ice_axe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:ice_axe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ice_axe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:paired_ice_axes"
+    ]
+  }
+}

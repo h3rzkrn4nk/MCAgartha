@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:verdant_canopy",
+    "agartha:tropics",
+    "agartha:mystic_grove",
+    "agartha:sparse_jungle"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:compsognathus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 8
+    }
+  ]
+}

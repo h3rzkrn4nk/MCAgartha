@@ -128,6 +128,19 @@ class CaveBiomeSelectionTest {
         }
     }
 
+    /** Minecraft takes a chunk's carvers from the biome at Y0, which under land is always one of these two. */
+    @Test void inlandCarversAreListedWhereLandLooksForThem() {
+        for (String cave : new String[] {"understory", "dreaming_deep"}) {
+            var carvers = BiomeTestData.resolve("worldgen/biome", "agartha:" + cave).getAsJsonObject("carvers").getAsJsonArray("air");
+            for (String carver : new String[] {"cave_entrance", "azure_caverns", "surface_caves"}) {
+                assertTrue(carvers.asList().stream().anyMatch(c -> c.getAsString().equals("agartha:" + carver)), cave + ": " + carver);
+            }
+        }
+        var carver = BiomeTestData.resolve("worldgen/configured_carver", "agartha:cave_entrance");
+        assertEquals("agartha:cave_entrance", carver.get("type").getAsString());
+        assertTrue(carver.getAsJsonObject("config").get("probability").getAsFloat() < 0.01F, "entrances are occasional");
+    }
+
     /** The depth thresholds expressed as the block heights they are documented at. */
     @Test void thresholdsSitAtTheDocumentedHeights() {
         assertEquals(53.3, (DEEP_MAX + 1.5) / 0.015, 0.1, "deep layer top");

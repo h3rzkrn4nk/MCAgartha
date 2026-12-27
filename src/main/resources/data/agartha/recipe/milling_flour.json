@@ -1,0 +1,10 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": {
+    "item": "minecraft:wheat"
+  },
+  "result": {
+    "id": "agartha:flour"
+  }
+}

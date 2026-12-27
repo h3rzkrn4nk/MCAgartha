@@ -178,7 +178,7 @@ final class ClimbingLiveScenarios {
         }
         BlockPos target = gearTarget();
         boolean piton = phase == 17 || phase == 18 || phase == 23 || phase == 28;
-        BlockPos placement = phase == 28 ? target.south() : target.relative(Direction.WEST);
+        BlockPos placement = phase == 28 ? target.south() : target;
         String name = switch (phase) {
             case 17 -> "main-hand piton into vertical rope";
             case 18 -> "offhand piton with paired axes into vertical rope";
@@ -220,15 +220,12 @@ final class ClimbingLiveScenarios {
                 check.accept(state.is(AgarthaBlocks.IRON_PITON.get()) && state.getValue(IronPitonBlock.TURNED), name + " turns anchor instead of swinging");
             } else if (piton) {
                 var state = mc.level.getBlockState(placement);
-                check.accept(state.is(AgarthaBlocks.IRON_PITON.get()), name + " installs anchor beside the rope");
+                check.accept(state.is(AgarthaBlocks.IRON_PITON.get()) && (phase == 23
+                                ? state.getValue(IronPitonBlock.LINE_CW) && state.getValue(IronPitonBlock.LINE_CCW)
+                                : state.getValue(IronPitonBlock.THROUGH) && state.getValue(IronPitonBlock.ROPED)),
+                        name + " threads both ends through the new eye");
                 check.accept(rope == beforeRope && mc.player.getInventory().countItem(AgarthaBlocks.IRON_PITON.get().asItem()) == beforePitons - 1,
-                        name + " consumes one piton and preserves the rope");
-                check.accept(mc.level.getBlockState(placement).is(AgarthaBlocks.IRON_PITON.get()),
-                        name + " places piton beside the existing rope");
-                check.accept(phase == 23
-                                ? dev.agartha.climbing.Traverse.isTraverse(mc.level.getBlockState(target))
-                                : Climbing.verticalRope(mc.level.getBlockState(target)),
-                        name + " preserves the existing rope");
+                        name + " consumes one piton and leaves the rope in place");
                 check.accept(phase == 23 ? dev.agartha.climbing.Traverse.isTraverse(mc.level.getBlockState(target.north()))
                                 && dev.agartha.climbing.Traverse.isTraverse(mc.level.getBlockState(target.south()))
                                 : Climbing.verticalRope(mc.level.getBlockState(target.above()))

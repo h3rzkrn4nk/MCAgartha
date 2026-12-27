@@ -60,6 +60,8 @@ public final class AgarthaBiomeSource extends BiomeSource {
      *  beyond the slack at band edges. */
     static final long BUCKET_WIDTH = Climate.quantizeCoord(0.05F);
     private final Climate.ParameterList<Holder<Biome>>[] fallbackBuckets;
+    /** Biomes whose terrain is made for them alone: they never win outside their own climate. */
+    static final Set<String> EXTREME_TERRAIN = Set.of("volcano", "canyon", "razor_cliffs", "jagged_peaks", "inland_jagged_peaks");
 
     private static volatile AgarthaBiomeSource latest;
     /** The most recently decoded Agartha biome source (datapack-defined, identical per world). */
@@ -76,7 +78,7 @@ public final class AgarthaBiomeSource extends BiomeSource {
                 .filter(p -> !OCEANS.contains(path(p)) && !COASTS.contains(path(p)) && !CAVES.contains(path(p))).toList());
         inlandWithoutExtremeTerrain = new Climate.ParameterList<>(parameters.values().stream()
                 .filter(p -> !OCEANS.contains(path(p)) && !COASTS.contains(path(p)) && !CAVES.contains(path(p)))
-                .filter(p -> !Set.of("volcano", "canyon", "jagged_peaks", "inland_jagged_peaks").contains(path(p))).toList());
+                .filter(p -> !EXTREME_TERRAIN.contains(path(p))).toList());
         understory = parameters.values().stream().filter(p -> path(p).equals("understory"))
                 .findFirst().orElseThrow().getSecond();
         azureCaverns = parameters.values().stream().filter(p -> path(p).equals("azure_caverns"))
@@ -245,22 +247,30 @@ public final class AgarthaBiomeSource extends BiomeSource {
         // outside its own climate (e.g. Volcano in a temperate coastal transition).
         String path = selected.unwrapKey().orElseThrow().location().getPath();
         if (path.equals("volcano")
-                && (point.temperature() < Climate.quantizeCoord(.64F)
+                && (point.temperature() < Climate.quantizeCoord(.48F)
                 || point.humidity() > Climate.quantizeCoord(.25F)
-                || c < Climate.quantizeCoord(0.0F)
+                || c < Climate.quantizeCoord(-.12F)
                 || point.erosion() > Climate.quantizeCoord(-.05F))) {
             return withinTemperature(inlandWithoutExtremeTerrain.findValue(point), point);
         }
-        if (path.equals("canyon") && (point.temperature() < Climate.quantizeCoord(.32F)
+        if (path.equals("canyon") && (point.temperature() < Climate.quantizeCoord(.18F)
                 || point.humidity() > Climate.quantizeCoord(-.08F)
                 || c < Climate.quantizeCoord(-.12F)
                 || point.erosion() > Climate.quantizeCoord(-.32F)))
             return withinTemperature(inlandWithoutExtremeTerrain.findValue(point), point);
+        // The blades stand only inside the biome's own climate (razor_mask in generate_terrain.py).
+        if (path.equals("razor_cliffs") && (point.temperature() < Climate.quantizeCoord(-.41F)
+                || point.temperature() > Climate.quantizeCoord(.06F)
+                || point.humidity() > Climate.quantizeCoord(.11F)
+                || c < Climate.quantizeCoord(.04F)
+                || point.erosion() < Climate.quantizeCoord(-.55F)
+                || point.erosion() > Climate.quantizeCoord(-.29F)))
+            return withinTemperature(inlandWithoutExtremeTerrain.findValue(point), point);
         if (path.equals("jagged_peaks") && (c < Climate.quantizeCoord(.18F)
                 || point.erosion() > Climate.quantizeCoord(-.55F)))
             return withinTemperature(inlandWithoutExtremeTerrain.findValue(point), point);
-        if (path.equals("inland_jagged_peaks") && (c < Climate.quantizeCoord(.30F)
-                || point.erosion() > Climate.quantizeCoord(-.65F)
+        if (path.equals("inland_jagged_peaks") && (c < Climate.quantizeCoord(.18F)
+                || point.erosion() > Climate.quantizeCoord(-.55F)
                 || point.temperature() < Climate.quantizeCoord(0.0F)
                 || point.temperature() > Climate.quantizeCoord(.42F)))
             return withinTemperature(inlandWithoutExtremeTerrain.findValue(point), point);

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:deep_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:ichthyosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 5
+    }
+  ]
+}

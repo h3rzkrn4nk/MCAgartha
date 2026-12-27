@@ -1,3 +1,11 @@
+// With -PmoddedmcWiki: the tools of https://moddedmc.wiki, for docs/moddedmc-wiki (see CONTRIBUTING.md). Off, they aren't even downloaded.
+buildscript {
+    if (gradle.startParameter.projectProperties.containsKey('moddedmcWiki')) {
+        repositories { gradlePluginPortal() }
+        dependencies { classpath 'org.moddedmc.wiki.toolkit:org.moddedmc.wiki.toolkit.gradle.plugin:0.6.0' }
+    }
+}
+
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.141' // use the newest 2.x
@@ -52,6 +60,8 @@ neoForge {
         // 2. Same run with -PwithExtras=true adds the runtime-only extras below.
         client {
             client()
+            // Dev clients start muted (master volume 0 at launch; turn it up in-game if needed). -PdevSound=true keeps the sound.
+            if (!project.hasProperty('devSound')) systemProperty 'agartha.devMuted', 'true'
             if (System.getenv('AGARTHA_AXES_FEATURE_CHECK')) {
                 gameDirectory = file(System.getenv('AGARTHA_AXES_FEATURE_CHECK'))
                 systemProperty 'agartha.axesFeatureCheck', gameDirectory.get().asFile.absolutePath
@@ -96,11 +106,26 @@ neoForge {
                 systemProperty 'agartha.itemCheck', gameDirectory.get().asFile.absolutePath
                 systemProperty 'agartha.itemCheck.subject', System.getenv('AGARTHA_ITEM_CHECK_SUBJECT') ?: ''
             }
+            if (System.getenv('AGARTHA_WHALE_DECK_CHECK')) {
+                gameDirectory = file(System.getenv('AGARTHA_WHALE_DECK_CHECK'))
+                systemProperty 'agartha.whaleDeckCheck', gameDirectory.get().asFile.absolutePath
+                jvmArguments.addAll '-Xmx2G', '-XX:ActiveProcessorCount=4'
+            }
+            if (System.getenv('AGARTHA_RECIPE_PICTURES')) {
+                // Recipe pictures of the player wiki (dev/generators/generate_wiki.py --pictures).
+                gameDirectory = file(System.getenv('AGARTHA_RECIPE_PICTURES'))
+                systemProperty 'agartha.recipePictures', gameDirectory.get().asFile.absolutePath
+                jvmArguments.add '-Xmx3G'
+                programArguments.addAll '--width', '1920', '--height', '1080'
+            }
             if (System.getenv('AGARTHA_SCREENSHOT_JOB')) {
                 gameDirectory = file(System.getenv('AGARTHA_SCREENSHOT_JOB'))
                 systemProperty 'agartha.screenshotJob', gameDirectory.get().asFile.absolutePath
                 programArguments.addAll '--width', '1920', '--height', '1080'
-                jvmArguments.addAll '-Xmx6G'
+                jvmArguments.addAll '-Xmx' + (System.getenv('AGARTHA_SCREENSHOT_HEAP') ?: '6G')
+                // Iris draws glowing entity layers into its shadow map without an overlay texture; only the
+                // development client's extra GL checks object to that.
+                systemProperty 'neoforge.disableGlValidation', 'true'
             }
         }
         server {
@@ -269,4 +294,17 @@ tasks.register('benchmarkAgentJar', Jar) {
 // Only these channels compile the experimental balance hooks and their menu.
 if (releaseChannel in ['p', 'd']) {
     apply from: 'gradle/tuning.gradle'
+}
+
+if (project.hasProperty('moddedmcWiki')) {
+    apply plugin: 'org.moddedmc.wiki.toolkit'
+    wiki {
+        docs {
+            agartha { root = file('docs/moddedmc-wiki') }
+        }
+        // The plugin only looks at the newest exporter, which is for a newer Minecraft.
+        exporter { version = "2.7.0+${project.minecraft_version}" }
+        // For revalidateAgarthaDocs. Keep it in ~/.gradle/gradle.properties, never in this project.
+        if (project.hasProperty('moddedmcWikiToken')) wikiAccessToken = project.property('moddedmcWikiToken')
+    }
 }

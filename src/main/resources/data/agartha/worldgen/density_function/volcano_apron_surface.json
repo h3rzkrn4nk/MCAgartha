@@ -21,8 +21,8 @@
             "argument1": {
               "type": "agartha:smooth_band",
               "input": "agartha:climate_temperature",
-              "a_lo": 0.56,
-              "a_scale": 12.500000000000007,
+              "a_lo": 0.39999999999999997,
+              "a_scale": 12.499999999999998,
               "b_lo": 1,
               "b_scale": 12.49999999999999
             },
@@ -41,7 +41,7 @@
                 "argument1": {
                   "type": "agartha:smooth_band",
                   "input": "agartha:cached_continentalness",
-                  "a_lo": -0.1,
+                  "a_lo": -0.2,
                   "a_scale": 10.0,
                   "b_lo": 1,
                   "b_scale": 9.999999999999991
@@ -59,9 +59,9 @@
                   "argument2": {
                     "type": "agartha:smooth_band",
                     "input": "agartha:climate_ridges",
-                    "a_lo": -0.5,
+                    "a_lo": -0.6,
                     "a_scale": 10.000000000000002,
-                    "b_lo": 0.6,
+                    "b_lo": 0.7,
                     "b_scale": 10.000000000000002
                   }
                 }

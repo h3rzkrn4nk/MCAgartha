@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ADA",
+    "DSD",
+    "ADA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "D": "agartha:dreamroot",
+    "S": "agartha:aether_silk"
+  },
+  "result": {
+    "id": "agartha:threshold_fragment",
+    "count": 1
+  }
+}

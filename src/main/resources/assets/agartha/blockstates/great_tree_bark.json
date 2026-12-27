@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"agartha:block/great_tree_bark"}}}
+{"variants":{"axis=x":{"model":"agartha:block/great_tree_bark","x":90,"y":90},"axis=y":{"model":"agartha:block/great_tree_bark"},"axis=z":{"model":"agartha:block/great_tree_bark","x":90}}}

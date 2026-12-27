@@ -67,6 +67,13 @@ public final class AgarthaNetwork {
         );
         event.registrar("1").optional().playToClient(LeylineStatePayload.TYPE, LeylineStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.LeylineClearing.onPayload(payload)));
+        event.registrar("1").optional().playToClient(WeatherOrderPayload.TYPE, WeatherOrderPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.world.weather.RegionalWeather.force(
+                        dev.agartha.world.weather.RegionalWeather.Kind.values()[payload.kind()], payload.on(), payload.until())));
+        event.registrar("1").playToClient(ShrineTravelPayload.TYPE, ShrineTravelPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.vril.ShrineTravelScreen.open(payload)));
+        event.registrar("1").playToClient(ShrineNamePayload.TYPE, ShrineNamePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.vril.ShrineNameScreen.open(payload)));
         event.registrar("1").playToClient(CastleShadePayload.TYPE, CastleShadePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.CastleSkyLight.receive(payload)));
         event.registrar("2").playToClient(ClimbingStaminaPayload.TYPE, ClimbingStaminaPayload.STREAM_CODEC,
@@ -93,5 +100,16 @@ public final class AgarthaNetwork {
                         }));
         event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.AtlantisView.receive(payload)));
+        event.registrar("1").playToClient(DangerZonePayload.TYPE, DangerZonePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.DangerZoneRenderer.receive(payload)));
+        event.registrar("2").playToClient(WhaleDeckPayload.TYPE, WhaleDeckPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> dev.agartha.client.WhaleDeckClient.show(payload)))
+                .playToClient(WhaleDeckEventPayload.TYPE, WhaleDeckEventPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> dev.agartha.client.WhaleDeckClient.happened(payload)))
+                .playBidirectional(WhaleDeckWalkPayload.TYPE, WhaleDeckWalkPayload.STREAM_CODEC,
+                        new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(
+                                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.WhaleDeckClient.walked(payload)),
+                                WhaleDeckWalkPayload::handle))
+                .playToServer(WhaleDeckActionPayload.TYPE, WhaleDeckActionPayload.STREAM_CODEC, WhaleDeckActionPayload::handle);
     }
 }

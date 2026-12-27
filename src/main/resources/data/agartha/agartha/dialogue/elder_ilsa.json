@@ -75,6 +75,12 @@
         },
         {
           "text": {
+            "translate": "story.agartha.second_face.ask"
+          },
+          "next": "second_face"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
           },
           "next": "hollowed"
@@ -184,20 +190,16 @@
       "choices": [
         {
           "text": {
-            "translate": "dialogue.agartha.elder_ilsa.guardian_prototype"
+            "translate": "dialogue.agartha.elder_ilsa.astral_road"
           },
           "when": [
             {
               "type": "advancement",
-              "id": "agartha:keepers/spirit_skiff"
+              "id": "agartha:keepers/guardian_route",
+              "invert": true
             }
           ],
-          "actions": [
-            {
-              "type": "dream_unlock"
-            }
-          ],
-          "next": "guardian_prototype"
+          "next": "astral_road"
         },
         {
           "text": {
@@ -299,32 +301,23 @@
         },
         {
           "text": {
-            "translate": "dialogue.agartha.elder_ilsa.ask_task"
-          },
-          "next": "task"
-        },
-        {
-          "text": {
-            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+            "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
             {
-              "type": "point_to",
-              "structures": "#agartha:wayshrine_sites",
-              "mark": true
+              "type": "trade"
             }
-          ],
-          "next": "pointed"
+          ]
         },
         {
           "text": {
-            "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
+            "translate": "dialogue.agartha.elder_ilsa.ask_more"
           },
-          "next": "hollowed"
+          "next": "questions"
         },
         {
           "text": {
-            "translate": "dialogue.agartha.elder_ilsa.farewell"
+            "translate": "dialogue.agartha.common.farewell"
           }
         }
       ]
@@ -440,14 +433,311 @@
         }
       ]
     },
-    "guardian_prototype": {
+    "astral_road": {
       "text": {
-        "translate": "dialogue.agartha.elder_ilsa.guardian_prototype_explanation"
+        "translate": "dialogue.agartha.elder_ilsa.astral_road_explanation"
       },
       "choices": [
         {
           "text": {
             "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "second_face": {
+      "text": {
+        "translate": "story.agartha.second_face.reply"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "story.agartha.second_face.which"
+          },
+          "next": "the_other_side"
+        }
+      ]
+    },
+    "the_other_side": {
+      "text": {
+        "translate": "story.agartha.second_face.both"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_help"
+          },
+          "next": "task"
+        }
+      ]
+    },
+    "household": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.household"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_pins"
+          },
+          "next": "pins"
+        },
+        {
+          "text": {
+            "translate": "story.agartha.second_face.ask"
+          },
+          "next": "second_face"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_task"
+          },
+          "next": "task"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_hollowed"
+          },
+          "next": "hollowed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "pins": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.pins"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_heel"
+          },
+          "next": "heel"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_watch"
+          },
+          "next": "watch",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:the_hollow_king"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "heel": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.heel"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "watch": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.watch"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "heart": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.heart"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wardens"
+          },
+          "next": "wardens"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wardens": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.wardens"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "questions": {
+      "text": {
+        "translate": "dialogue.agartha.elder_ilsa.questions"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_household"
+          },
+          "next": "household"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_wayshrine"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:wayshrine_sites",
+              "mark": true
+            }
+          ],
+          "next": "pointed"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.elder_ilsa.ask_heart"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:heart_of_the_sun"
+            }
+          ],
+          "next": "heart"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
           }
         }
       ]

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "agartha:drowned_coin",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    " D ",
+    "DCD",
+    " D "
+  ],
+  "result": {
+    "id": "agartha:tide_compass",
+    "count": 1
+  }
+}

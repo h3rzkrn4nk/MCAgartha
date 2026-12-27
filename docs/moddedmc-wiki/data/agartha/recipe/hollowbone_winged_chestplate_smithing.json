@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "agartha:vril_crystal",
+  "base": "agartha:vael_winged_chestplate",
+  "addition": "agartha:hollowbone_shard",
+  "result": {
+    "id": "agartha:hollowbone_winged_chestplate",
+    "count": 1
+  }
+}

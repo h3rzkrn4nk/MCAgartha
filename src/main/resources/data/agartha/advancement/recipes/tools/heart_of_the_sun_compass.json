@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agartha:heart_of_the_sun_compass"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_bright_feather": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:bright_feather"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_vael_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:vael_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_polar_compass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:polar_compass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_colossus_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:colossus_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bright_feather",
+      "has_vael_ingot",
+      "has_polar_compass",
+      "has_colossus_core"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:heart_of_the_sun_compass"
+    ]
+  }
+}

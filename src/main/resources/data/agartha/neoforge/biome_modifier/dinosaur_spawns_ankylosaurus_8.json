@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:volcanic_beach",
+    "agartha:volcanic_cliffs"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:ankylosaurus",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 8
+    }
+  ]
+}

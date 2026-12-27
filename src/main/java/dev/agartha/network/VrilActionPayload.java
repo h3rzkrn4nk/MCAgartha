@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * client has already made (it owns its own movement).
  */
 public record VrilActionPayload(int action, int arg) implements CustomPacketPayload {
-    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3;
+    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3, STEED = 4;
 
     public static final Type<VrilActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vril_action"));
@@ -37,6 +37,11 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
             case SET_GAUNTLET -> setGauntlet(player, payload.arg());
             case DOUBLE_JUMP -> doubleJump(player);
+            // The action key on one's own Vril Steed: its form's move (charge, roar, dive).
+            case STEED -> {
+                if (player.getVehicle() instanceof dev.agartha.entity.VrilSteed steed) steed.action(player);
+            }
+            // The action key: the Climbing Clip first (clip in or out), then bloodletting.
             case BLOODLETTING -> {
                 if (dev.agartha.climbing.RopeClip.wearsClip(player)) {
                     dev.agartha.climbing.RopeClip.action(player);
@@ -107,12 +112,12 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
     }
 
     /** Wayfarer 4: a jump in mid-air, for 2 Vril. The client checked it may and moved already;
-     *  the server only takes the Vril (and resets the fall, so a late jump doesn't hurt). */
+     *  the server only takes the Vril and breaks the fall by half, so a late jump is no free landing. */
     private static void doubleJump(ServerPlayer player) {
         VrilData data = Spells.data(player);
         if (data.activeTier(VrilPath.WAYFARER) < 4 || player.onGround()) return;
         if (!player.getAbilities().instabuild) data.spend(VrilBalance.DOUBLE_JUMP_VRIL);
-        player.resetFallDistance();
+        player.fallDistance *= VrilBalance.DOUBLE_JUMP_FALL;
         Spells.sync(player);
     }
 

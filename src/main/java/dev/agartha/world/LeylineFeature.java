@@ -23,6 +23,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  */
 public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     private static final int RING_RADIUS = 7;
+    /** Chance per column, times the line's strength, of a healing herb or (one in three) a glow
+     *  fungus, on top of the biome's own plants: about one in every 40 blocks of soil. */
+    private static final double FLORA_CHANCE = 0.06;
     /** Blocks east of the node centre where the ring's Wayshrine stands. */
     public static final int SHRINE_OFFSET = 3;
 
@@ -51,7 +54,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos top = surface(level, x, z);
                 if (top == null) continue;
                 BlockPos ground = top.below();
-                if (random.nextDouble() < 0.20 * s && level.getBlockState(ground).is(BlockTags.DIRT)
+                if (random.nextDouble() < FLORA_CHANCE * s && level.getBlockState(ground).is(BlockTags.DIRT)
                         && lines.nodeNear(x + 0.5, z + 0.5, LeylineGrowth.WELL_CLEARING) == null) {
                     BlockState flora = random.nextInt(3) == 0
                             ? AgarthaBlocks.GLOW_FUNGI.get().defaultBlockState()

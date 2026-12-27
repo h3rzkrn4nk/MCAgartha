@@ -3,10 +3,9 @@
   "icon": "agartha:sunshard",
   "steps": [
     {
-      "type": "boss",
-      "target": "agartha:hollowed",
-      "foe": "quest.agartha.foe.sunwarden",
-      "health": 160,
+      "type": "event",
+      "target": "sunwarden_victory",
+      "count": 1,
       "at": "#agartha:sun_temples",
       "hint": "#agartha:sun_temples"
     },

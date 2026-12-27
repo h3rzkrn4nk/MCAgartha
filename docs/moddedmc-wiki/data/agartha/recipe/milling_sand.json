@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "minecraft:gravel"
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:sand",
+      "count": 1
+    }
+  }
+}

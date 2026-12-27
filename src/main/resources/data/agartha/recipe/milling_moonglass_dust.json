@@ -1,0 +1,11 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": {
+    "item": "agartha:moonglass"
+  },
+  "result": {
+    "id": "agartha:moonglass_dust",
+    "count": 3
+  }
+}

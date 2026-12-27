@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "agartha:hollowed_drowned"
+    "agartha:hollowed_drowned",
+    "agartha:drowned_warden",
+    "agartha:ichthyosaurus",
+    "agartha:elasmosaurus",
+    "agartha:mosasaurus",
+    "agartha:halszkaraptor",
+    "agartha:spinosaurus",
+    "agartha:glow_jellyfish",
+    "agartha:dream_ray"
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": {
+      "item": "agartha:bright_feather"
+    },
+    "T": {
+      "item": "agartha:aether_silk"
+    },
+    "V": {
+      "item": "agartha:vael_ingot"
+    },
+    "P": {
+      "item": "agartha:polar_compass"
+    },
+    "C": {
+      "item": "agartha:colossus_core"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    "FTF",
+    "VPV",
+    "DCD"
+  ],
+  "result": {
+    "id": "agartha:castle_in_the_sky_compass"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "agartha:vril_crystal",
+  "base": "agartha:vael_chestplate",
+  "addition": "agartha:sunheart_ember",
+  "result": {
+    "id": "agartha:sun_forged_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "agartha:flour"
+  },
+  "result": {
+    "id": "minecraft:bread"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

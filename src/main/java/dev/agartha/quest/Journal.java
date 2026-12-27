@@ -31,13 +31,37 @@ public final class Journal {
     public static final int SHRINES_FOR_THREE_FLAMES = 3;
     /** Things found along the way, shown once done. */
     public static final List<ResourceLocation> DISCOVERIES = List.of(
+            id("keepers/on_rope"), id("keepers/no_bottom"), id("keepers/a_land_down_under"),
+            id("keepers/steiners_gate"), id("keepers/empedocles"),
             id("keepers/wayshrine_site"), id("keepers/vael_outpost"), id("keepers/frostspire_monastery"), id("keepers/untersberg"), id("keepers/kritias"), id("keepers/reversed_reveries"), id("keepers/sun_lens"),
-            id("keepers/armor_of_contempt"), id("keepers/ship_without_a_rudder"),
+            id("keepers/armor_of_contempt"), id("keepers/sun_and_steel"),
+            id("keepers/reject_modernity"), id("keepers/ship_without_a_rudder"),
             id("keepers/whispering_cairn"), id("keepers/ilsa_lesson"),
             id("keepers/deers_path"), id("keepers/emptied"),
             id("keepers/the_boy_in_the_bubble"), id("keepers/a_seed_fallen_to_earth"),
             id("keepers/regained_dynamism"), id("keepers/glow_in_the_dark"),
             id("keepers/children_who_chase_lost_voices"), id("keepers/night_owls"), id("keepers/dogwhistler"),
+            id("keepers/nothing_ever_happens"),
+            id("keepers/as_above_so_below"),
+            id("keepers/icarus_was_right"),
+            id("keepers/the_man_who_sold_the_world"),
+            id("keepers/a_spectre_is_haunting_agartha"),
+            id("keepers/the_king_is_dead"),
+            id("keepers/the_divine_right_of_kings"),
+            id("keepers/world_peace"),
+            id("keepers/the_last_human"),
+            id("keepers/the_gig_economy"),
+            id("keepers/sentinels_of_the_starry_skies"),
+            id("keepers/past_and_present"),
+            id("keepers/negatur_argumentum"),
+            id("keepers/hier_kommt_die_sonne"),
+            id("keepers/history_never_ends"),
+            id("keepers/riding_the_tiger"),
+            id("keepers/the_sound_of_silence"),
+            id("keepers/the_once_and_future_king"),
+            id("keepers/the_return_of_the_king"),
+            id("keepers/zeitenwende"),
+            id("keepers/gotterdammerung"),
             id("keepers/paradise_lost"));
 
     private Journal() {
@@ -49,7 +73,8 @@ public final class Journal {
 
     /** Sends {@code player} their journal. */
     public static void send(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new JournalPayload(entries(player)));
+        PacketDistributor.sendToPlayer(player, new JournalPayload(entries(player), ProgressHint.hint(player),
+                dev.agartha.vril.RitualKnowledge.known(player)));
     }
 
     public static List<JournalPayload.Entry> entries(ServerPlayer player) {
@@ -64,6 +89,7 @@ public final class Journal {
             JournalPayload.Entry entry = entry(player, id, true);
             if (entry != null && entry.state() == JournalPayload.Entry.FOUND) entries.add(entry);
         }
+        FieldGuide.entries(player, entries);
         if (Quests.enabled()) quests(player, entries);
         return entries;
     }

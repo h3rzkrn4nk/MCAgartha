@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:kelp_forest"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:cod",
+      "minCount": 3,
+      "maxCount": 6,
+      "weight": 14
+    }
+  ]
+}

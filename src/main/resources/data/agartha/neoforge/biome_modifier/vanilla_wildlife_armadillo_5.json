@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:canyon"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:armadillo",
+      "minCount": 2,
+      "maxCount": 3,
+      "weight": 5
+    }
+  ]
+}

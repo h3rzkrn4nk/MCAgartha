@@ -3,12 +3,42 @@ package dev.agartha.quest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import dev.agartha.compat.ValueInput;
 import dev.agartha.compat.ValueOutput;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import dev.agartha.vril.Faction;
+import dev.agartha.vril.VrilData;
+import dev.agartha.vril.VrilBalance;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class AdventureProgressTest {
+    @Test void quietDaysPersistResetAndAwardOnlyOnceAtOneHundredDays() {
+        var progress = new AdventureProgress();
+        for (int tick = 0; tick < 99 * 24_000; tick++) assertFalse(progress.quietTick());
+        progress = copy(progress);
+        for (int tick = 0; tick < 23_999; tick++) assertFalse(progress.quietTick());
+        assertTrue(progress.quietTick());
+        assertFalse(progress.quietTick());
+        progress.resetQuietDays();
+        for (int tick = 0; tick < 100 * 24_000 - 1; tick++) assertFalse(progress.quietTick());
+        assertTrue(progress.quietTick());
+    }
+
+    @Test void allFourFactionsMustAgreeAtOnce() {
+        var data = new VrilData();
+        assertEquals("", AdventureEvents.standingMilestone(data));
+        for (Faction faction : Faction.values()) data.setStanding(faction, VrilBalance.TRUSTED);
+        assertEquals("world_peace", AdventureEvents.standingMilestone(data));
+        data.setStanding(Faction.KEEPERS, VrilBalance.TRUSTED - 1);
+        assertEquals("", AdventureEvents.standingMilestone(data));
+        for (Faction faction : Faction.values()) data.setStanding(faction, VrilBalance.HOSTILE);
+        assertEquals("a_spectre_is_haunting_agartha", AdventureEvents.standingMilestone(data));
+        data.setStanding(Faction.SEEKERS, VrilBalance.HOSTILE + 1);
+        assertEquals("", AdventureEvents.standingMilestone(data));
+    }
+
     private static void awake(AdventureProgress p, long from, long to) {
         for (long tick = from; tick <= to; tick++) {
             p.sample("agartha", Vec3.ZERO, tick, tick, false, true, false, false);

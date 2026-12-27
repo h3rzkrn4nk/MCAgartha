@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:azure_caverns",
+    "agartha:understory"
+  ],
+  "features": "agartha:cave_lake",
+  "step": "local_modifications"
+}

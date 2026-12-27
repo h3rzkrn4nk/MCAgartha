@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:warm_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:tropical_fish",
+      "minCount": 4,
+      "maxCount": 8,
+      "weight": 20
+    }
+  ]
+}

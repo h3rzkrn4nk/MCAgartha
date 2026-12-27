@@ -1,0 +1,36 @@
+{
+  "chain": "side",
+  "icon": "minecraft:oak_fence_gate",
+  "steps": [
+    {
+      "type": "event",
+      "target": "deer_gate",
+      "count": 1
+    },
+    {
+      "type": "talk",
+      "npc": [
+        "agartha:tolo"
+      ]
+    }
+  ],
+  "giver": "agartha:tolo",
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_hunters_truce"
+    }
+  ],
+  "rewards": {
+    "items": [
+      {
+        "id": "minecraft:golden_apple",
+        "count": 2
+      },
+      {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      }
+    ]
+  }
+}

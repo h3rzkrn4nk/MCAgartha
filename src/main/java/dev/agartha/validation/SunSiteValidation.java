@@ -226,6 +226,8 @@ final class SunSiteValidation {
         // Both gates shut as found, and open once the rose's fires and the Sun Gate's gifts are set right.
         out.add("puzzles", PuzzleValidation.solve(level,
                 new net.minecraft.world.level.levelgen.structure.BoundingBox(minX, minY, minZ, maxX, maxY, maxZ), problems));
+        // The Black Sun's Avatar: found from its chamber, every ending set up and put back.
+        out.add("avatar", dev.agartha.boss.HeartOfTheSun.validate(level, new BlockPos(minX, minY, minZ), problems));
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 if (level.getBlockState(new BlockPos(x, minY - 1, z)).canBeReplaced()) {

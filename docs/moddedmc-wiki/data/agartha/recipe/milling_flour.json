@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "minecraft:wheat"
+  },
+  "output": {
+    "out": {
+      "id": "agartha:flour",
+      "count": 1
+    }
+  }
+}

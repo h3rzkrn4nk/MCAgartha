@@ -12,6 +12,7 @@ import dev.agartha.client.CrossingAnimation;
 import dev.agartha.client.biome.AgarthaBiomeVisuals;
 import dev.agartha.client.compat.IrisSkyDepth;
 import dev.agartha.client.compat.IrisSkyPipelines;
+import dev.agartha.client.hollow.HollowCurve;
 import dev.agartha.config.AgarthaConfig;
 import dev.agartha.world.AgarthaTimeline;
 import java.io.IOException;
@@ -25,6 +26,7 @@ import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
@@ -71,18 +73,37 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
     private static AfterShadersSky pendingSky;
 
     private static VertexBuffer domeBuffer;
-    /** The shore dome with vertex alpha fading out toward the zenith, and the cap drawn
-     *  under it. The shore texture is a flat painted map: on a sphere its top rows converge
-     *  to one point and swirl, and they are painted as a brown band. The cap instead maps a
-     *  plain patch of mid-latitude terrain flat across the zenith, at the shore's own scale,
-     *  so the sky overhead (and around the Black Sun) shows land rather than a brown smudge. */
+    /** The upper half of the shore's sphere. The shore is painted as seen from inside the hollow
+     *  (dev/asset-generators/far_shore.py), the zenith included, so it needs no cap; the mesh is
+     *  finer than the other domes' to keep the texture straight where its columns converge.
+     *  {@link ShoreShape} joins it to the rim of the visible land. */
     private static VertexBuffer shoreDomeBuffer;
-    private static VertexBuffer shoreCapBuffer;
-    /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above eye
-     *  level, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the far
-     *  shore's horizon while the sky overhead stays clear. */
+    private static final int SHORE_LONGITUDES = 128, SHORE_LATITUDES = 73;
+    /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above the rim of
+     *  the loaded land, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the
+     *  far shore's foot while the sky overhead stays clear. */
     private static VertexBuffer veilBuffer;
-    private static final float VEIL_SOLID_TO = (float) Math.toRadians(6.0), VEIL_CLEAR_FROM = (float) Math.toRadians(24.0);
+    private static final float VEIL_SOLID_TO = (float) Math.toRadians(4.0), VEIL_CLEAR_FROM = (float) Math.toRadians(16.0);
+    /** Mean colours of the painted land a few hundred blocks out, day, bleached and starry (ShoreShapeTest). */
+    static final int NEAR_LAND = 0xFF6B794C, NEAR_LAND_BLEACHED = 0xFF9D9E80, NEAR_LAND_STARRY = 0xFF2E454B;
+    /** How opaque the sky_fog texture is over that land. */
+    private static final float NEAR_LAND_AIR = 0.5F;
+    private static int landColor = NEAR_LAND;
+
+    /** The far shore's colour at the rim of the loaded land, as last drawn. */
+    public static int landColor() {
+        return landColor;
+    }
+
+    /** The rim haze: the same in every biome, but only a thin band. The land curving up fades into
+     *  fog at the render distance; this lets the far shore rise out of that fog. */
+    private static VertexBuffer rimBuffer;
+    private static final float RIM_SOLID_TO = (float) Math.toRadians(-0.5), RIM_CLEAR_FROM = (float) Math.toRadians(4.0);
+    /** Below the rim the haze fades out again over this angle: the painted land goes on there. */
+    private static final float RIM_FOOT = (float) Math.toRadians(5.0);
+    private static final float RIM_OPACITY = 0.96F;
+    /** Elevation of the land's rim (HollowCurve) the two bands were last built for. */
+    private static float bandRim = Float.NaN;
     private static VertexBuffer sunQuadBuffer;
     private static VertexBuffer[] coronaFrameBuffers;
     private static VertexBuffer islandBuffer;
@@ -160,12 +181,13 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
             return false;
         }
         setupFog.run();
+        // Under water only the water's fog colour belongs behind the terrain, and the frame is already cleared to it.
+        // The sky takes no fog, so it would show wherever the loaded water ends.
+        if (camera.getFluidInCamera() != FogType.NONE) return true;
         Frame frame = new Frame(camera.getBlockPosition(), new Matrix4f(modelViewMatrix),
             new Matrix4f(projectionMatrix), level.getGameTime(), level.getDayTime());
         if (IrisSkyPipelines.shaderPackInUse()) {
-            if (camera.getFluidInCamera() == FogType.NONE) {
-                queueAfterShaders((shader, depth) -> drawSky(frame, shader, depth));
-            }
+            queueAfterShaders((shader, depth) -> drawSky(frame, shader, depth));
         } else {
             drawSky(frame, skyShader, null);
         }
@@ -225,12 +247,31 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         float vanillaDarkness = Math.clamp(minecraft.level.getSkyDarken() / 11.0F, 0.0F, 1.0F);
         float lightLevel = Math.max(0.30F, 1.0F - vanillaDarkness);
         float nightProgress = nightProgress(timeOfDay);
+        String ending = minecraft.player == null ? "" :
+                minecraft.player.getData(dev.agartha.crossing.AgarthaAttachments.SUN_ENDING.get());
+        int sunStage = minecraft.player == null ? 0
+                : minecraft.player.getData(dev.agartha.crossing.AgarthaAttachments.SUN_STAGE.get());
+        State state = switch (ending) {
+            case "wake" -> State.WAKE;
+            case "release" -> State.RELEASE;
+            case "mend" -> nightProgress >= 1F ? State.RELEASE : State.RADIANT;
+            default -> staged(this.state, sunStage);
+        };
+        // The Sun's stages (SunStages) dim the whole sky until an ending is chosen.
+        if (ending.isEmpty()) lightLevel *= stageLight(sunStage);
+        if (ending.equals("release")) {
+            nightProgress = 1F;
+            lightLevel = .42F;
+        } else if (ending.equals("wake")) {
+            nightProgress = 0F;
+            lightLevel = 1F;
+        }
         float warmth = nightProgress;
         cycleRed = lightLevel + 0.04F * warmth;
         cycleGreen = lightLevel - 0.02F * warmth;
         cycleBlue = lightLevel - 0.08F * warmth;
         float starAngle = AgarthaTimeline.starAngle(frame.dayTime);
-        float starBrightness = AgarthaTimeline.starBrightness(frame.dayTime);
+        float starBrightness = ending.equals("wake") ? 0F : AgarthaTimeline.starBrightness(frame.dayTime);
         float starAlpha = Math.max(state.starAlpha, Math.max(nightProgress, starBrightness));
         float clampedStarAlpha = Math.clamp(Math.max(state.starAlpha, nightProgress), 0.0F, 1.0F);
         float starryShoreAlpha = clampedStarAlpha * clampedStarAlpha * (3.0F - 2.0F * clampedStarAlpha);
@@ -238,6 +279,8 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
 
         AgarthaBiomeVisuals visuals = AgarthaBiomeVisuals.forPosition(minecraft.level, frame.cameraBlock);
         boolean mawInterior = CrossingAnimation.isInMawInterior();
+        if (mawInterior) followRim(0.0F, (float) ShoreShape.EYE, 0.0F);
+        else followRim(HollowCurve.rimElevation(), HollowCurve.heightAboveRim(), HollowCurve.riseAtRim());
         float atmosphere = mawInterior
             ? 0.0F
             : Math.clamp((1.0F - visuals.fogFar()) * 0.20F, 0.04F, 0.16F);
@@ -247,9 +290,19 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         float shoreRed = fogTint(state.red, visuals.fog(), 16, atmosphere);
         float shoreGreen = fogTint(state.green, visuals.fog(), 8, atmosphere);
         float shoreBlue = fogTint(state.blue, visuals.fog(), 0, atmosphere);
+        // What the painted land looks like where the loaded land ends, for the fog that joins them.
+        int land = state.shoreTexture.endsWith("bleached") ? NEAR_LAND_BLEACHED
+            : state.shoreTexture.endsWith("starry") ? NEAR_LAND_STARRY
+            : lerpColor(starryShoreAlpha, NEAR_LAND, NEAR_LAND_STARRY);
         float fogColorRed = ((visuals.fog() >> 16) & 0xFF) / 255.0F;
         float fogColorGreen = ((visuals.fog() >> 8) & 0xFF) / 255.0F;
         float fogColorBlue = (visuals.fog() & 0xFF) / 255.0F;
+        // As drawn: dimmed by the day cycle, under the thin haze of the atmosphere.
+        float air = atmosphereOpacity * NEAR_LAND_AIR;
+        landColor = FastColor.ARGB32.colorFromFloat(1.0F,
+            Math.clamp((((land >> 16) & 0xFF) / 255.0F * shoreRed * (1.0F - air) + fogColorRed * air) * cycleRed, 0.0F, 1.0F),
+            Math.clamp((((land >> 8) & 0xFF) / 255.0F * shoreGreen * (1.0F - air) + fogColorGreen * air) * cycleGreen, 0.0F, 1.0F),
+            Math.clamp(((land & 0xFF) / 255.0F * shoreBlue * (1.0F - air) + fogColorBlue * air) * cycleBlue, 0.0F, 1.0F));
         float fogRed = fogTint(1.0F, visuals.fog(), 16, atmosphere);
         float fogGreen = fogTint(1.0F, visuals.fog(), 8, atmosphere);
         float fogBlue = fogTint(1.0F, visuals.fog(), 0, atmosphere);
@@ -287,6 +340,17 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
                 domeTransform(modelViewMatrix, SKY_RADIUS - 1.0F, starAngle);
                 draw(shader, frame, Blend.SKY, "stars", domeBuffer, state.red, state.green, state.blue, starAlpha, true);
             }
+            // The aurora: two curtains drifting past each other.
+            float aurora = mawInterior ? 0.0F : dev.agartha.client.biome.RegionalWeatherView.aurora();
+            if (aurora > 0.004F) {
+                float drift = (frame.gameTime % 72_000L) * (float) (Math.PI * 2.0 / 72_000.0);
+                domeTransform(modelViewMatrix, SKY_RADIUS - 2.0F, drift * 3.0F);
+                draw(shader, frame, Blend.ADDITIVE, "aurora", domeBuffer, 1.6F, 1.6F, 1.6F,
+                    aurora * (0.80F + 0.20F * (float) Math.sin(frame.gameTime * 0.021)), true);
+                domeTransform(modelViewMatrix, SKY_RADIUS - 2.5F, 2.1F - drift * 2.0F);
+                draw(shader, frame, Blend.ADDITIVE, "aurora", domeBuffer, 1.1F, 1.3F, 1.8F,
+                    aurora * (0.45F + 0.25F * (float) Math.sin(frame.gameTime * 0.013 + 1.7)), true);
+            }
             if (!mawInterior) {
                 float[] alphas = {0.68F, 0.48F, 0.36F};
                 for (int layer = 0; layer < 3; layer++) {
@@ -320,12 +384,15 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         }
     }
 
-    /** The horizon haze over everything, then the fog veil. */
+    /** The horizon haze over everything, the haze at the rim of the land, then the fog veil. */
     private void drawHaze(ShaderInstance shader, Frame frame, boolean mawInterior, float red, float green, float blue,
                           float atmosphereOpacity, float occlusion) {
         if (!mawInterior) {
             shoreTransform(frame.modelView, SKY_RADIUS - 0.5F, 0.0F);
-            draw(shader, frame, Blend.CLOUDS, "sky_fog", domeBuffer, red, green, blue, atmosphereOpacity, true);
+            draw(shader, frame, Blend.CLOUDS, "sky_fog", shoreDomeBuffer, red, green, blue, atmosphereOpacity, true);
+            transform.set(frame.modelView).scale(SKY_RADIUS - 8.0F);
+            draw(shader, frame, Blend.CLOUDS, "sky_occlusion", rimBuffer,
+                SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), RIM_OPACITY, false);
         }
         if (occlusion > 0.004F) {
             // The fog veil: this frame's fog colour as is (it already follows the day cycle).
@@ -335,13 +402,11 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         }
     }
 
-    /** Solid top-colour cap, then the shore fading in away from the zenith. {@code opaque}
-     *  is false for overlays (starry shore). */
+    /** The far shore. {@code opaque} is false for overlays (starry shore). */
     private void drawShore(ShaderInstance shader, Frame frame, String texture, float radius,
                            float red, float green, float blue, float alpha, boolean opaque) {
         shoreTransform(frame.modelView, radius, 0.0F);
-        draw(shader, frame, opaque ? Blend.SKY : Blend.CLOUDS, texture, shoreCapBuffer, red, green, blue, alpha, true);
-        draw(shader, frame, Blend.CLOUDS, texture, shoreDomeBuffer, red, green, blue, alpha, true);
+        draw(shader, frame, opaque ? Blend.SKY : Blend.CLOUDS, texture, shoreDomeBuffer, red, green, blue, alpha, true);
     }
 
     private static void beginSky() {
@@ -377,6 +442,11 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         RenderSystem.setShaderTexture(0, textureId(texture));
         buffer.bind();
         buffer.drawWithShader(transform, frame.projection, shader);
+    }
+
+    /** {@code from} blended toward {@code to}, channel by channel (26.1's ARGB.linearLerp). */
+    public static int lerpColor(float amount, int from, int to) {
+        return FastColor.ARGB32.lerp(amount, from, to);
     }
 
     private static float fogTint(float base, int fogColor, int shift, float strength) {
@@ -431,9 +501,6 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         }
 
         domeBuffer = buildDome();
-        shoreDomeBuffer = buildShoreDome(false);
-        shoreCapBuffer = buildShoreDome(true);
-        veilBuffer = buildVeil();
         sunQuadBuffer = buildSunQuad();
         coronaFrameBuffers = buildCoronaFrames();
         islandBuffer = buildIslands();
@@ -459,85 +526,87 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         }
     }
 
-    /** Polar angle (as dome v, 0 = zenith) where the shore starts fading in, and where it is opaque. */
-    private static final float SHORE_FADE_START = 14.0F / 180.0F, SHORE_FADE_END = 34.0F / 180.0F;
-
-    private static VertexBuffer buildShoreDome(boolean cap) {
-        int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
+    private static VertexBuffer buildShoreDome(float height, float rise) {
+        int quads = SHORE_LONGITUDES * SHORE_LATITUDES;
+        float[] east = new float[SHORE_LONGITUDES + 1], south = new float[SHORE_LONGITUDES + 1];
+        for (int i = 0; i <= SHORE_LONGITUDES; i++) {
+            east[i] = (float) Math.sin(i * TWO_PI / SHORE_LONGITUDES);
+            south[i] = (float) Math.cos(i * TWO_PI / SHORE_LONGITUDES);
+        }
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (int latitude = 0; latitude < LATITUDE_SEGMENTS; latitude++) {
-                float v0 = latitude / (float) LATITUDE_SEGMENTS;
-                float v1 = (latitude + 1) / (float) LATITUDE_SEGMENTS;
-                for (int longitude = 0; longitude < LONGITUDE_SEGMENTS; longitude++) {
-                    float u0 = longitude / (float) LONGITUDE_SEGMENTS;
-                    float u1 = (longitude + 1) / (float) LONGITUDE_SEGMENTS;
-                    if (cap) {
-                        addCapVertex(builder, u0, v0);
-                        addCapVertex(builder, u1, v0);
-                        addCapVertex(builder, u1, v1);
-                        addCapVertex(builder, u0, v1);
-                    } else {
-                        addSphereVertex(builder, u0, v0, u0, v0, shoreFade(v0));
-                        addSphereVertex(builder, u1, v0, u1, v0, shoreFade(v0));
-                        addSphereVertex(builder, u1, v1, u1, v1, shoreFade(v1));
-                        addSphereVertex(builder, u0, v1, u0, v1, shoreFade(v1));
-                    }
+            for (int latitude = 0; latitude < SHORE_LATITUDES; latitude++) {
+                boolean below = latitude == SHORE_LATITUDES - 1;      // the last row only closes the sky underneath
+                double from = ShoreShape.row(latitude, SHORE_LATITUDES - 1);
+                double to = ShoreShape.row(Math.min(latitude + 1, SHORE_LATITUDES - 1), SHORE_LATITUDES - 1);
+                float v0 = 0.5F - (float) (ShoreShape.painted(from) / Math.PI);
+                float v1 = below ? 1.0F : 0.5F - (float) (ShoreShape.painted(to) / Math.PI);
+                float e0 = (float) ShoreShape.drawn(from, height, rise);
+                float e1 = below ? (float) (-Math.PI / 2.0) : (float) ShoreShape.drawn(to, height, rise);
+                float y0 = (float) Math.sin(e0), r0 = (float) Math.cos(e0), y1 = (float) Math.sin(e1), r1 = (float) Math.cos(e1);
+                for (int i = 0; i < SHORE_LONGITUDES; i++) {
+                    float u0 = i / (float) SHORE_LONGITUDES, u1 = (i + 1) / (float) SHORE_LONGITUDES;
+                    // At the zenith both upper corners are one point: give it the middle column.
+                    float top0 = latitude == 0 ? (u0 + u1) / 2.0F : u0, top1 = latitude == 0 ? top0 : u1;
+                    builder.addVertex(east[i] * r0, y0, south[i] * r0).setUv(top0, v0).setColor(-1);
+                    builder.addVertex(east[i + 1] * r0, y0, south[i + 1] * r0).setUv(top1, v0).setColor(-1);
+                    builder.addVertex(east[i + 1] * r1, y1, south[i + 1] * r1).setUv(u1, v1).setColor(-1);
+                    builder.addVertex(east[i] * r1, y1, south[i] * r1).setUv(u0, v1).setColor(-1);
                 }
             }
             return upload(builder);
         }
     }
 
-    /** Centre (texture u, v) of the terrain patch the zenith cap shows: plain land in the
-     *  lower half of the map, clear of the v = 0.5 seam and of landmarks (glades, ice, volcanoes). */
-    private static final float CAP_U = 0.22F, CAP_V = 0.69F;
-    /** Beyond this planar radius (sin of the polar angle, about 44 degrees) the opaque shore
-     *  hides the cap; clamping keeps its samples inside the patch. */
-    private static final float CAP_MAX_RADIUS = 0.7F;
-
-    /** A cap vertex whose texture coordinates project the dome straight down onto the patch:
-     *  one radian of arc near the zenith covers 1/(2 pi) of the map's width and 1/pi of its
-     *  height, as at the equator, so the patch has the shore's scale. */
-    private static void addCapVertex(BufferBuilder builder, float u, float v) {
-        float longitude = u * TWO_PI;
-        float radius = Math.min((float) Math.sin(v * (float) Math.PI), CAP_MAX_RADIUS);
-        float x = (float) Math.sin(longitude) * radius, z = (float) Math.cos(longitude) * radius;
-        addSphereVertex(builder, u, v, CAP_U + x / TWO_PI, CAP_V + z / (float) Math.PI, -1);
+    /** The shore's foot and the bands of fog follow the rim of the land, which moves with the
+     *  render distance and with the camera's height above the land. */
+    private static void followRim(float rim, float height, float rise) {
+        if (veilBuffer != null && Math.abs(rim - bandRim) < 1.0E-3F) return;
+        if (veilBuffer != null) {
+            shoreDomeBuffer.close();
+            veilBuffer.close();
+            rimBuffer.close();
+        }
+        shoreDomeBuffer = buildShoreDome(height, rise);
+        veilBuffer = buildBand(rim * 0.5F + VEIL_SOLID_TO, rim * 0.5F + VEIL_CLEAR_FROM, 0.0F);
+        rimBuffer = buildBand(rim + RIM_SOLID_TO, rim + RIM_CLEAR_FROM, RIM_FOOT);
+        bandRim = rim;
     }
 
-    private static VertexBuffer buildVeil() {
+    /** @param foot angle over which the band fades out below {@code solidTo}; 0 keeps it solid all the way down */
+    private static VertexBuffer buildBand(float solidTo, float clearFrom, float foot) {
         int quads = LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS;
         int rows = LATITUDE_SEGMENTS;
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int latitude = 0; latitude < rows; latitude++) {
-                float v0 = latitude / (float) rows;
-                float v1 = (latitude + 1) / (float) rows;
+                float v0 = bandRow(latitude, rows, solidTo - foot, clearFrom);
+                float v1 = bandRow(latitude + 1, rows, solidTo - foot, clearFrom);
                 for (int longitude = 0; longitude < LONGITUDE_SEGMENTS; longitude++) {
                     float u0 = longitude / (float) LONGITUDE_SEGMENTS;
                     float u1 = (longitude + 1) / (float) LONGITUDE_SEGMENTS;
-                    addSphereVertex(builder, u0, v0, 0.5F, 0.5F, veilAlpha(v0));
-                    addSphereVertex(builder, u1, v0, 0.5F, 0.5F, veilAlpha(v0));
-                    addSphereVertex(builder, u1, v1, 0.5F, 0.5F, veilAlpha(v1));
-                    addSphereVertex(builder, u0, v1, 0.5F, 0.5F, veilAlpha(v1));
+                    addSphereVertex(builder, u0, v0, 0.5F, 0.5F, bandAlpha(v0, solidTo, clearFrom, foot));
+                    addSphereVertex(builder, u1, v0, 0.5F, 0.5F, bandAlpha(v0, solidTo, clearFrom, foot));
+                    addSphereVertex(builder, u1, v1, 0.5F, 0.5F, bandAlpha(v1, solidTo, clearFrom, foot));
+                    addSphereVertex(builder, u0, v1, 0.5F, 0.5F, bandAlpha(v1, solidTo, clearFrom, foot));
                 }
             }
             return upload(builder);
         }
     }
 
-    /** Veil opacity at dome v (0 = zenith): elevation above eye level decides. */
-    private static int veilAlpha(float v) {
-        float elevation = (0.5F - v) * (float) Math.PI;
-        float t = Math.clamp((elevation - VEIL_SOLID_TO) / (VEIL_CLEAR_FROM - VEIL_SOLID_TO), 0.0F, 1.0F);
-        int alpha = Math.round(255.0F * (1.0F - t * t * (3.0F - 2.0F * t)));
-        return alpha << 24 | 0xFFFFFF;
+    /** Dome v of a band's mesh row: most rows go where the band fades, the last closes it below. */
+    private static float bandRow(int row, int rows, float lowest, float clearFrom) {
+        float top = 0.5F - clearFrom / (float) Math.PI, foot = 0.5F - lowest / (float) Math.PI;
+        return row == rows ? 1.0F : top + (foot - top) * row / (rows - 1);
     }
 
-    private static int shoreFade(float v) {
-        float t = Math.clamp((v - SHORE_FADE_START) / (SHORE_FADE_END - SHORE_FADE_START), 0.0F, 1.0F);
-        int alpha = Math.round(255.0F * t * t * (3.0F - 2.0F * t));
+    /** Band opacity at dome v (0 = zenith): elevation above eye level decides. */
+    private static int bandAlpha(float v, float solidTo, float clearFrom, float foot) {
+        float elevation = (0.5F - v) * (float) Math.PI;
+        float t = Math.clamp((elevation - solidTo) / (clearFrom - solidTo), 0.0F, 1.0F);
+        float below = foot <= 0.0F ? 0.0F : Math.clamp((solidTo - elevation) / foot, 0.0F, 1.0F);
+        int alpha = Math.round(255.0F * (1.0F - t * t * (3.0F - 2.0F * t)) * (1.0F - below * below * (3.0F - 2.0F * below)));
         return alpha << 24 | 0xFFFFFF;
     }
 
@@ -636,11 +705,37 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         return buffer;
     }
 
+    /** The sky of a stage: never brighter than the biome's own, darker as the wardens fall. */
+    static State staged(State biome, int stage) {
+        State byStage = switch (Math.clamp(stage, 0, 3)) {
+            case 0 -> State.WANING;
+            case 1 -> State.DIMMED;
+            default -> State.ECLIPSE;
+        };
+        if (darkness(biome) < 0) return biome;
+        return darkness(byStage) > darkness(biome) ? byStage : biome;
+    }
+
+    private static int darkness(State state) {
+        return switch (state) {
+            case RADIANT -> 0;
+            case WANING -> 1;
+            case DIMMED -> 2;
+            case ECLIPSE -> 3;
+            default -> -1; // the endings' skies and the starry release are never replaced
+        };
+    }
+
+    /** How much light the sky keeps at each stage; Black Noon is the Eclipse at its darkest. */
+    static float stageLight(int stage) {
+        return switch (Math.clamp(stage, 0, 3)) { case 0 -> 1F; case 1 -> .9F; case 2 -> .8F; default -> .62F; };
+    }
+
     public enum State {
         RADIANT("far_shore", "corona_radiant", 2, 2.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 1.0F, true),
         WANING("far_shore", "corona_waning", 2, 2.0F, 1.0F, 0.70F, 0.80F, 0.90F, 0.0F, 0.45F, true),
         ECLIPSE("far_shore", "corona_eclipse", 3, 2.0F, 1.0F, 0.32F, 0.55F, 0.58F, 0.25F, 0.15F, true),
-        DIMMED("far_shore", "corona_dimmed", 4, 2.0F, 1.0F, 0.42F, 0.42F, 0.56F, 0.90F, 0.25F, true),
+        DIMMED("far_shore", "corona_dimmed", 4, 2.0F, 1.0F, 0.52F, 0.68F, 0.74F, 0.12F, 0.30F, true),
         WAKE("far_shore_bleached", "corona_blazing", 1, 3.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 1.0F, true),
         RELEASE("far_shore_starry", null, 0, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, false);
 

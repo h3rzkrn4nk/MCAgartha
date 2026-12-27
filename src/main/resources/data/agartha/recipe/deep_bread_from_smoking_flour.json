@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "agartha:deepwheat_flour"
+  },
+  "result": {
+    "id": "agartha:deep_bread"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

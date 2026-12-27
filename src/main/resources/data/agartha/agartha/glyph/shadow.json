@@ -3,7 +3,7 @@
   "path": "hollow",
   "tier": 1,
   "cost": 14,
-  "magnitude": 9,
+  "magnitude": 8,
   "corruption": 0.02,
   "cooldown": 20,
   "forms": [

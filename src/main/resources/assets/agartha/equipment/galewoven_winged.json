@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:galewoven"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "agartha:galewoven_wings"
+      }
+    ]
+  }
+}

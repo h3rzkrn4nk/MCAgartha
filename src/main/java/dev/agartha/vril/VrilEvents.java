@@ -79,6 +79,7 @@ public final class VrilEvents {
         if (dev.agartha.boss.DreamEncounterManager.inDream(player)) return;
         VrilData data = Spells.data(player);
         if (data.meditating()) tickMeditation(player, data);
+        if (data.stage() == 4) dev.agartha.quest.QuestEvents.QUEST.get().trigger(player, "the_last_human", 1);
         // A Hollow doesn't burn out at 100%: their casts cost more instead (VrilBalance.hollowStrain).
         if (data.corruption() >= VrilBalance.CORRUPTION_CAP && !data.burntOut() && !data.active(VrilPath.HOLLOW)) {
             burnOut(player, data);

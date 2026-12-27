@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "agartha:raw_dinosaur_meat"
+  },
+  "result": {
+    "id": "agartha:cooked_dinosaur_steak"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

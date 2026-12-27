@@ -28,6 +28,9 @@ public final class AgarthaStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<PyramidStructure>> PYRAMID =
             TYPES.register("pyramid", () -> () -> PyramidStructure.CODEC);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<AgarthaStrongholdStructure>> STRONGHOLD =
+            TYPES.register("stronghold", () -> () -> AgarthaStrongholdStructure.CODEC);
+
     private static final DeferredRegister<StructurePieceType> PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, Agartha.MOD_ID);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> TILE_PIECE =

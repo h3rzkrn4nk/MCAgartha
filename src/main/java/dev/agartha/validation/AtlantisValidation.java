@@ -43,7 +43,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 /**
  * Finds, generates and checks Atlantis ({@code atlantis}): where its sites stand, the nearest one in
  * full (every tile, its footing, its dry rooms sealed from the sea, its caches, spawners and seals),
- * then plays its three pressure locks, the dome door, the shortcut and the shut observatory.
+ * then plays its three pressure locks, the dome door, the shortcut and the keyed observatory.
  */
 final class AtlantisValidation {
     private AtlantisValidation() {}
@@ -138,7 +138,7 @@ final class AtlantisValidation {
         if (minY + AtlantisLayout.LIGHTHOUSE_TOP_Y <= sea) problems.add("the lighthouses stay under the sea");
 
         // Footing, dry rooms, caches, spawners and seals.
-        int hanging = 0, dry = 0, leaks = 0, spawners = 0, lenses = 0;
+        int hanging = 0, dry = 0, leaks = 0, spawners = 0, lenses = 0, sky = 0;
         Map<String, Integer> caches = new TreeMap<>(), seals = new TreeMap<>();
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
@@ -164,6 +164,7 @@ final class AtlantisValidation {
             }
             if (state.getBlock() instanceof SpawnerBlock) spawners++;
             if (state.is(dev.agartha.registry.AgarthaMagic.STAR_LENS.get())) lenses++;
+            if (state.is(dev.agartha.registry.AgarthaBlocks.CELESTIAL_VAULT.get())) sky++;
             if (level.getBlockEntity(pos) instanceof RandomizableContainer container && container.getLootTable() != null) {
                 caches.merge(container.getLootTable().location().getPath(), 1, Integer::sum);
             }
@@ -177,6 +178,8 @@ final class AtlantisValidation {
         if (hanging > 0) problems.add(hanging + " columns stand over water or air");
         if (dry < 2000) problems.add("only " + dry + " dry cells below sea level: the stations, archive, bells or observatory flooded");
         if (spawners != AtlantisLayout.SPAWNERS) problems.add("expected " + AtlantisLayout.SPAWNERS + " Drowned spawners, found " + spawners);
+        out.addProperty("celestial_vault_blocks", sky);
+        if (sky < 500) problems.add("incomplete observatory sky");
         if (lenses != 1) problems.add("expected the observatory's Star Lens");
         Map<String, Integer> expectedCaches = AtlantisLayout.CACHES;
         expectedCaches.forEach((table, count) -> {
@@ -255,6 +258,20 @@ final class AtlantisValidation {
             diver.setPos(swim.getX() + 0.5, swim.getY(), swim.getZ() + 0.5);
             diver.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             diver.baseTick();
+            // Exercise the non-campaign reward in open water before trying the key below.
+            var warden = dev.agartha.registry.AgarthaEntities.DROWNED_WARDEN.get().create(level);
+            if (warden == null || warden.getMaxHealth() != 120) {
+                problems.add("missing or misconfigured Drowned Warden");
+            } else {
+                warden.moveTo(diver.getX() + 4, diver.getY(), diver.getZ(), 0, 0);
+                level.addFreshEntity(warden);
+                warden.hurt(level.damageSources().playerAttack(diver), 1000F);
+                boolean dropped = !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        warden.getBoundingBox().inflate(3), item -> item.getItem().is(
+                                dev.agartha.registry.AgarthaItems.THRESHOLD_FRAGMENT.get())).isEmpty();
+                out.addProperty("warden_fragment", dropped);
+                if (!dropped) problems.add("Drowned Warden failed to drop the fragment");
+            }
             diver.setAirSupply(100);
             boolean inside = corner.equals(AtlantisCity.siteAt(level, diver.blockPosition()));
             boolean breathed = AtlantisCity.breathe(diver) && diver.getAirSupply() == 101;
@@ -276,7 +293,7 @@ final class AtlantisValidation {
     }
 
     /** Plays the city: each lock shut as found and against a wrong answer, then restored by the right
-     *  one; the dome opens only after the third; the shortcut opens from inside; the observatory stays shut. */
+     *  one; the dome opens only after the third; the shortcut opens from inside; the observatory needs its own key. */
     private static JsonObject play(ServerLevel level, BlockPos corner, JsonArray problems) {
         JsonObject out = new JsonObject();
         AtlantisCity.evaluate(level, corner);
@@ -327,12 +344,34 @@ final class AtlantisValidation {
         if (VrilCrystalBlock.nearestCharged(level, crystals.getFirst()) != null) {
             problems.add("a socketed crystal gives Vril");
         }
+        // The first pass matched (the keys under the crystals mark it): the mural moves on, the crystals go dark.
         for (BlockPos crystal : crystals) {
             if (!level.getBlockState(crystal.below(2)).is(PuzzleDoors.KEY)) AtlantisCity.toggle(level, crystal);
         }
         AtlantisCity.evaluate(level, corner);
+        if (marks(level, corner) != 1) problems.add("one pass restored the lantern lock");
+        if (AtlantisCity.lanternPass(level, corner) != 1) problems.add("a matched pass did not show the second pattern");
+        for (BlockPos crystal : crystals) {
+            if (level.getBlockState(crystal).getValue(VrilCrystalBlock.CHARGE) > 0) problems.add("a crystal stayed lit after a pass");
+        }
+        // Too slow: the second pass runs out and the lock starts over.
+        AtlantisCity.toggle(level, crystals.getFirst());
+        AtlantisCity.expireLanternPass(level, corner);
+        AtlantisCity.evaluate(level, corner);
+        if (AtlantisCity.lanternPass(level, corner) != 0) problems.add("a slow pass did not reset the lantern lock");
+        // Three passes, each matched to the mural it shows.
+        for (int pass = 0; pass < 3; pass++) {
+            int shown = AtlantisCity.lanternPass(level, corner);
+            if (shown != pass) problems.add("the mural showed pattern " + shown + " for pass " + pass);
+            for (int i = 0; i < crystals.size(); i++) {
+                boolean want = level.getBlockState(corner.offset(AtlantisLayout.LANTERN_MURAL.get(i))).is(Blocks.SEA_LANTERN);
+                boolean lit = level.getBlockState(crystals.get(i)).getValue(VrilCrystalBlock.CHARGE) > 0;
+                if (want != lit) AtlantisCity.toggle(level, crystals.get(i));
+            }
+            AtlantisCity.evaluate(level, corner);
+        }
         out.addProperty("after_lantern", marks(level, corner));
-        if (marks(level, corner) != 2) problems.add("the mural's pattern did not restore the lantern lock");
+        if (marks(level, corner) != 2) problems.add("three matched passes did not restore the lantern lock");
         if (!door(level, corner)) problems.add("the dome opened with only two locks");
 
         // The tithe lock: the right gifts in the wrong bowls keep the alcove shut.
@@ -369,7 +408,15 @@ final class AtlantisValidation {
         }
         boolean observatory = AtlantisLayout.OBSERVATORY_SEAL.stream().allMatch(p -> level.getBlockState(corner.offset(p)).getBlock() instanceof SealBlock);
         out.addProperty("observatory_sealed", observatory);
-        if (!observatory) problems.add("the observatory opened");
+        if (!observatory) problems.add("the observatory opened before the fragment was presented");
+        BlockPos panel = corner.offset(AtlantisLayout.OBSERVATORY_SEAL.getFirst());
+        offer(level, player, panel, Items.AIR);
+        if (!(level.getBlockState(panel).getBlock() instanceof SealBlock)) problems.add("empty hand opened observatory");
+        offer(level, player, panel, dev.agartha.registry.AgarthaItems.THRESHOLD_FRAGMENT.get());
+        boolean unlocked = player.getMainHandItem().getCount() == 1
+                && AtlantisLayout.OBSERVATORY_SEAL.stream().noneMatch(p -> level.getBlockState(corner.offset(p)).getBlock() instanceof SealBlock);
+        out.addProperty("observatory_unlocked", unlocked);
+        if (!unlocked) problems.add("fragment failed to open the full observatory seal intact");
         return out;
     }
 

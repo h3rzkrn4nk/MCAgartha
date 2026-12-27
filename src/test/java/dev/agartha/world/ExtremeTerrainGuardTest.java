@@ -21,10 +21,11 @@ class ExtremeTerrainGuardTest {
     static boolean allowed(String biome, double t, double h, double c, double e) {
         long qt = q(t), qh = q(h), qc = q(c), qe = q(e);
         return switch (biome) {
-            case "volcano" -> qt >= q(0.64) && qh <= q(0.25) && qc >= q(0.0) && qe <= q(-0.05);
-            case "canyon" -> qt >= q(0.32) && qh <= q(-0.08) && qc >= q(-0.12) && qe <= q(-0.32);
+            case "volcano" -> qt >= q(0.48) && qh <= q(0.25) && qc >= q(-0.12) && qe <= q(-0.05);
+            case "canyon" -> qt >= q(0.18) && qh <= q(-0.08) && qc >= q(-0.12) && qe <= q(-0.32);
+            case "razor_cliffs" -> qt >= q(-0.41) && qt <= q(0.06) && qh <= q(0.11) && qc >= q(0.04) && qe >= q(-0.55) && qe <= q(-0.29);
             case "jagged_peaks" -> qc >= q(0.18) && qe <= q(-0.55);
-            case "inland_jagged_peaks" -> qc >= q(0.30) && qe <= q(-0.65) && qt >= q(0.0) && qt <= q(0.42);
+            case "inland_jagged_peaks" -> qc >= q(0.18) && qe <= q(-0.55) && qt >= q(0.0) && qt <= q(0.42);
             default -> true;
         };
     }
@@ -43,7 +44,7 @@ class ExtremeTerrainGuardTest {
                 wrong.add(b + " at T " + t + " H " + h + " C " + c + " E " + e);
         }
         assertEquals(List.of(), wrong);
-        for (String guarded : List.of("volcano", "canyon", "jagged_peaks", "inland_jagged_peaks"))
+        for (String guarded : AgarthaBiomeSource.EXTREME_TERRAIN)
             assertTrue(seen.getOrDefault(guarded, 0) > 0, guarded + " never appears: its guard shuts it out entirely");
     }
 
@@ -51,9 +52,9 @@ class ExtremeTerrainGuardTest {
         // Find a climate where Volcano wins, then cool it just past the guard.
         var s = new BiomeTestData.Samples(32);
         for (int i = 0; i < 200_000; i++) {
-            double t = s.between(0.64, 1), h = s.between(-1, 0.25), c = s.between(0, 0.9), e = s.between(-1, -0.05), w = s.climate();
+            double t = s.between(0.48, 1), h = s.between(-1, 0.25), c = s.between(0, 0.9), e = s.between(-1, -0.05), w = s.climate();
             if (!select(t, h, c, e, 0.5, w).equals("volcano")) continue;
-            assertNotEquals("volcano", select(0.6395, h, c, e, 0.5, w));
+            assertNotEquals("volcano", select(0.4795, h, c, e, 0.5, w));
             assertNotEquals("volcano", select(t, 0.2505, c, e, 0.5, w));
             assertNotEquals("volcano", select(t, h, c, -0.0495, 0.5, w));
             return;
@@ -67,7 +68,7 @@ class ExtremeTerrainGuardTest {
         for (int i = 0; i < 200_000; i++) {
             double t = s.climate(), h = s.climate(), c = s.between(INLAND_MIN, 1), e = s.climate();
             String b = select(t, h, c, e, 0.5, s.climate());
-            if (b.equals("volcano") || b.equals("canyon") || b.equals("jagged_peaks") || b.equals("inland_jagged_peaks"))
+            if (AgarthaBiomeSource.EXTREME_TERRAIN.contains(b))
                 assertTrue(allowed(b, t, h, c, e), b);
         }
     }

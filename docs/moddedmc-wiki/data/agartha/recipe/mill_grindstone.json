@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "agartha:mill_shaft",
+    "M": "agartha:millstone",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "SMS",
+    "PPP"
+  ],
+  "result": {
+    "id": "agartha:mill_grindstone",
+    "count": 1
+  }
+}

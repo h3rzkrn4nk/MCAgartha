@@ -1,0 +1,12 @@
+{
+  "type": "agartha:milling",
+  "input": {
+    "in": "minecraft:sugar_cane"
+  },
+  "output": {
+    "out": {
+      "id": "minecraft:sugar",
+      "count": 2
+    }
+  }
+}

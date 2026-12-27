@@ -1,0 +1,40 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.as_above_so_below.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.as_above_so_below.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "visited_both": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "agartha:keepers/untersberg": true,
+                  "agartha:keepers/children_who_chase_lost_voices": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

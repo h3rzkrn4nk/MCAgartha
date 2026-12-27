@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:vael_chestplate",
+    "minecraft:elytra"
+  ],
+  "result": {
+    "id": "agartha:vael_winged_chestplate",
+    "count": 1
+  }
+}

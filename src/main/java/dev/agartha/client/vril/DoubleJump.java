@@ -39,7 +39,7 @@ final class DoubleJump {
         used = true;
         Vec3 v = player.getDeltaMovement();
         player.setDeltaMovement(v.x, VrilBalance.DOUBLE_JUMP_SPEED, v.z);
-        player.resetFallDistance();
+        player.fallDistance *= VrilBalance.DOUBLE_JUMP_FALL;
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4;
             minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, player.getX() + Math.cos(a) * 0.4,

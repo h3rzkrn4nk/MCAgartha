@@ -40,6 +40,12 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.mystic.ask_knot"
+          },
+          "next": "knot"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
@@ -47,6 +53,168 @@
               "type": "trade"
             }
           ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "knot": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.knot"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.mystic.ask_first"
+          },
+          "next": "first"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.mystic.ask_whale"
+          },
+          "next": "whale",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:the_lantern_shoal"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "first": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.first"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "whale": {
+      "text": {
+        "translate": "dialogue.agartha.mystic.whale"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
         },
         {
           "text": {

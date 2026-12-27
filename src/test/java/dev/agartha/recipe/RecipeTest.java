@@ -4,6 +4,7 @@ import static dev.agartha.recipe.RecipeTestData.ingredients;
 import static dev.agartha.recipe.RecipeTestData.recipes;
 import static dev.agartha.recipe.RecipeTestData.resultId;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -78,6 +79,11 @@ class RecipeTest {
     @ParameterizedTest @MethodSource("recipeNames")
     void hasARecipeBookCategory(String name) {
         JsonObject recipe = recipes().get(name);
+        // 1.21.1 smithing recipes have no category field; the converter drops it.
+        if (recipe.get("type").getAsString().equals("minecraft:smithing_transform")) {
+            assertFalse(recipe.has("category"), name + ": smithing recipes have no category");
+            return;
+        }
         assertTrue(recipe.has("category") && CATEGORIES.contains(recipe.get("category").getAsString()),
                 name + ": category " + recipe.get("category"));
     }
@@ -165,6 +171,21 @@ class RecipeTest {
 
     private static String cell(Map<Character, String> key, char symbol) {
         return symbol == ' ' ? "_" : key.get(symbol);
+    }
+
+    /** A tag for enchanting that vanilla doesn't have is read by no enchantment: it would do nothing, quietly. */
+    @Test void enchantingTagsAreOnesTheGameReads() throws Exception {
+        // The game's data is not on the test classpath here, so its own constants say which tags there are.
+        Set<String> known = new java.util.HashSet<>();
+        for (var field : net.minecraft.tags.ItemTags.class.getFields()) {
+            if (field.get(null) instanceof net.minecraft.tags.TagKey<?> tag) known.add(tag.location().getPath() + ".json");
+        }
+        assertTrue(known.contains("enchantable/sword.json"));
+        List<String> unknown = new ArrayList<>();
+        try (Stream<java.nio.file.Path> files = java.nio.file.Files.list(RecipeTestData.RESOURCES.resolve("data/minecraft/tags/item/enchantable"))) {
+            files.map(file -> "enchantable/" + file.getFileName()).filter(name -> !known.contains(name)).forEach(unknown::add);
+        }
+        assertEquals(List.of(), unknown);
     }
 
     @Test void recipeNamesAreTheirOwnResourceLocations() {

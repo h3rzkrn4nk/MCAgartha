@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "I",
+    "L",
+    "L"
+  ],
+  "result": {
+    "id": "agartha:mill_shaft",
+    "count": 4
+  }
+}

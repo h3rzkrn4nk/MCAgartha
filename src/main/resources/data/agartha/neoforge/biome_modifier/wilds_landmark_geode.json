@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:crystal_highlands",
+    "agartha:alpine_meadows",
+    "agartha:cloudbreak_highlands",
+    "agartha:frostspire_ranges",
+    "agartha:dreaming_expanse",
+    "agartha:auroral_den",
+    "agartha:windswept_hills",
+    "agartha:frost_heath",
+    "agartha:razor_cliffs"
+  ],
+  "features": "agartha:landmark_geode",
+  "step": "surface_structures"
+}

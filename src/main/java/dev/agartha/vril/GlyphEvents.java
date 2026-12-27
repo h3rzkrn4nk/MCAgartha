@@ -40,7 +40,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class GlyphEvents {
     public static final String EDGE_BONUS = "agartha.edge";
     public static final String FEAR_X = "agartha.fear_x", FEAR_Y = "agartha.fear_y", FEAR_Z = "agartha.fear_z";
-    public static final String SKYSTEP = "agartha.skystep";
+    /** When and from what height a leap began ({@link #startLeap}). */
+    private static final String SKYSTEP = "agartha.skystep", SKYSTEP_Y = "agartha.skystep_y";
+    /** A leap is over after this long, so one that ended in water spares no later fall. */
+    private static final int LEAP_TICKS = 100;
     public static final String RIFTING = "agartha.rifting";
     private static final String VISION = "agartha.far_eye";
     public static final float BANE_FACTOR = 1.25F, MARKED_FACTOR = 1.25F, SLUMBER_WAKE_FACTOR = 1.5F;
@@ -131,10 +134,26 @@ public final class GlyphEvents {
     private static void onFall(LivingFallEvent event) {
         LivingEntity e = event.getEntity();
         CompoundTag tag = e.getPersistentData();
-        if ((tag.contains(SKYSTEP, net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? tag.getBoolean(SKYSTEP) : false) || e.hasEffect(AgarthaMagic.HOVER)) {
+        if (tag.contains(SKYSTEP)) {
+            long age = e.level().getGameTime() - tag.getLong(SKYSTEP);
+            double from = tag.contains(SKYSTEP_Y) ? tag.getDouble(SKYSTEP_Y) : e.getY();
             tag.remove(SKYSTEP);
-            event.setDamageMultiplier(0F);
+            tag.remove(SKYSTEP_Y);
+            if (age >= 0 && age <= LEAP_TICKS) event.setDistance((float) leapFall(event.getDistance(), from, e.getY()));
         }
+        if (e.hasEffect(AgarthaMagic.HOVER)) event.setDamageMultiplier(0F);
+    }
+
+    /** A Skystep or launch pad throws {@code e} up from here: {@link #onFall} spares the fall back to this height. */
+    static void startLeap(LivingEntity e) {
+        CompoundTag tag = e.getPersistentData();
+        tag.putLong(SKYSTEP, e.level().getGameTime());
+        tag.putDouble(SKYSTEP_Y, e.getY());
+    }
+
+    /** What counts of a fall of {@code distance} after a leap from height {@code from}: only what lies below it. */
+    static double leapFall(double distance, double from, double landing) {
+        return Math.min(distance, Math.max(0, from - landing));
     }
 
     // ---- Minds: Veil, Thrall, Slumber, Fear, Lure ----

@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics_beach",
+    "agartha:reefstrand"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:spinosaurus",
+      "minCount": 1,
+      "maxCount": 1,
+      "weight": 3
+    }
+  ]
+}

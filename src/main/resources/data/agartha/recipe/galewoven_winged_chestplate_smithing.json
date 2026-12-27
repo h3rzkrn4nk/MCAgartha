@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "agartha:vril_crystal"
+  },
+  "base": {
+    "item": "agartha:vael_winged_chestplate"
+  },
+  "addition": {
+    "item": "agartha:bright_feather"
+  },
+  "result": {
+    "id": "agartha:galewoven_winged_chestplate"
+  }
+}

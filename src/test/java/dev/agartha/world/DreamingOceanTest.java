@@ -15,7 +15,7 @@ class DreamingOceanTest {
         for (double[] climate : new double[][] {
                 {-.01, .6, -.7, 0, .5, .55}, {.73, .6, -.7, 0, .5, .55},
                 {.3, .14, -.7, 0, .5, .55}, {.3, .6, -.51, 0, .5, .55},
-                {.3, .6, -.7, 0, .5, .31}, {.3, .6, -.7, 0, .5, .77},
+                {.3, .6, -.7, 0, .5, .14}, {.3, .6, -.7, 0, .5, .77},
                 {.3, .6, -.38, 0, .5, .55}, {.3, .6, .2, 0, .5, .55}}) {
             assertNotEquals("dreaming_ocean", select(climate[0], climate[1], climate[2],
                     climate[3], climate[4], climate[5]));

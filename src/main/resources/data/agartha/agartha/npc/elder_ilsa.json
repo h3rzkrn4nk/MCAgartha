@@ -8,6 +8,7 @@
   "texture": "agartha:textures/entity/npc/elder_ilsa.png",
   "dialogue": "agartha:elder_ilsa",
   "faction": "keepers",
-  "essential": true,
-  "female": true
+  "female": true,
+  "trades": "agartha:elder_ilsa",
+  "essential": true
 }

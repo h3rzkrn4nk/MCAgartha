@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hung=false": {
+      "model": "agartha:block/gale_chime_stand"
+    },
+    "hung=true": {
+      "model": "agartha:block/gale_chime_stand_hung"
+    }
+  }
+}

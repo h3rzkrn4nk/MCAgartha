@@ -3,6 +3,23 @@
     {
       "when": [
         {
+          "type": "regalia"
+        }
+      ],
+      "node": "heir"
+    },
+    {
+      "when": [
+        {
+          "type": "boss_beaten",
+          "boss": "hollow_king"
+        }
+      ],
+      "node": "fallen"
+    },
+    {
+      "when": [
+        {
           "type": "standing",
           "faction": "hollowed",
           "min": "neutral",
@@ -72,6 +89,12 @@
       "choices": [
         {
           "text": {
+            "translate": "dialogue.agartha.penitent.ask_hand"
+          },
+          "next": "hand"
+        },
+        {
+          "text": {
             "translate": "dialogue.agartha.common.trade"
           },
           "actions": [
@@ -130,6 +153,326 @@
             "translate": "dialogue.agartha.penitent.ask_lore"
           },
           "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "mend": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.mend"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "wake": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.wake"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "release": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.release"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "hand": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.hand"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_ink"
+          },
+          "next": "ink"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_oath"
+          },
+          "next": "oath",
+          "when": [
+            {
+              "type": "quest",
+              "id": "agartha:the_seventh_vigil"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "mend",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "mend"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "wake",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "wake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.tomorrow"
+          },
+          "next": "release",
+          "when": [
+            {
+              "type": "ending",
+              "rite": "release"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "ink": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.ink"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "oath": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.oath"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.return"
+          },
+          "next": "lore"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "heir": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.heir"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_heir"
+          },
+          "next": "heir_more"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_way"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:hollow_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "heir_more": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.heir_more"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_heir_2"
+          },
+          "next": "heir_end"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "heir_end": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.heir_end"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "fallen": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.fallen"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_fallen"
+          },
+          "next": "fallen_more"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_way"
+          },
+          "actions": [
+            {
+              "type": "point_to",
+              "structures": "#agartha:hollow_sites"
+            }
+          ]
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "fallen_more": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.fallen_more"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.penitent.ask_fallen_2"
+          },
+          "next": "fallen_end"
+        },
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.farewell"
+          }
+        }
+      ]
+    },
+    "fallen_end": {
+      "text": {
+        "translate": "dialogue.agartha.penitent.fallen_end"
+      },
+      "choices": [
+        {
+          "text": {
+            "translate": "dialogue.agartha.common.trade"
+          },
+          "actions": [
+            {
+              "type": "trade"
+            }
+          ]
         },
         {
           "text": {

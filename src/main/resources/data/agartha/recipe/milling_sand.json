@@ -1,0 +1,10 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": {
+    "item": "minecraft:gravel"
+  },
+  "result": {
+    "id": "minecraft:sand"
+  }
+}

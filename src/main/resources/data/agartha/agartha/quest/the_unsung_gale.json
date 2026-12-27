@@ -1,0 +1,27 @@
+{
+  "chain": "campaign",
+  "icon": "agartha:aether_silk",
+  "steps": [
+    {
+      "type": "event",
+      "target": "unsung_gale_victory",
+      "count": 1,
+      "hint": "agartha:castle_in_the_sky"
+    }
+  ],
+  "requires": [
+    {
+      "type": "quest",
+      "id": "agartha:the_sky_chart"
+    }
+  ],
+  "rewards": {
+    "flags": [
+      "sky_verse"
+    ],
+    "insight": 3,
+    "standing": {
+      "keepers": 5
+    }
+  }
+}

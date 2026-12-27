@@ -28,7 +28,7 @@ class VaelWingedChestplateRecipeTest {
     }
 
     @Test void wingedChestplateTakesTheChestplatesEnchantments() {
-        for (String tag : List.of("durability", "armor_chest", "armor", "vanishing")) {
+        for (String tag : List.of("durability", "chest_armor", "armor", "vanishing")) {
             Set<String> values = new java.util.HashSet<>();
             RecipeTestData.read(RecipeTestData.RESOURCES.resolve("data/minecraft/tags/item/enchantable/" + tag + ".json"))
                     .getAsJsonArray("values").forEach(v -> values.add(v.getAsString()));

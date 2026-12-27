@@ -7,6 +7,5 @@
   },
   "texture": "agartha:textures/entity/npc/wandering_mystic.png",
   "dialogue": "agartha:mystic",
-  "trades": "agartha:mystic",
-  "female": true
+  "trades": "agartha:mystic"
 }

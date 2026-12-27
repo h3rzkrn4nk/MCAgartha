@@ -280,10 +280,14 @@ public class Hollowed extends Monster implements GeoEntity {
 
     // ---- GeckoLib ----
 
+    protected RawAnimation locomotion(boolean moving) {
+        return moving ? WALK : IDLE;
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<Hollowed>(this, "move", 4,
-                test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+                test -> test.setAndContinue(locomotion(test.isMoving()))));
         controllers.add(new AnimationController<Hollowed>(this, "attack", 2, test -> software.bernie.geckolib.animation.PlayState.STOP)
                 .triggerableAnim("swing", ATTACK)
                 .triggerableAnim("cast", CAST));

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:moonglass"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "agartha:moonglass_wings"
+      }
+    ]
+  }
+}

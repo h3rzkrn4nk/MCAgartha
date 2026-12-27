@@ -23,14 +23,18 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * Which whale answers a player's golden whistle. A whale that is far off, or in unloaded land, is
  * not fetched: one with its bond and tack arrives instead, and {@code serial} goes up so the one
- * left behind drifts away when it is next loaded.
+ * left behind drifts away when it is next loaded. The new one takes over the old one's deck, plot and
+ * all ({@link WhalePlots}); {@code deck} and {@code stores} are only read, from bonds saved before decks had plots.
  */
-public record WhaleBond(Optional<UUID> whale, int serial, boolean harnessed) {
-    public static final WhaleBond NONE = new WhaleBond(Optional.empty(), 0, false);
+public record WhaleBond(Optional<UUID> whale, int serial, boolean harnessed, java.util.List<WhaleDeck.Cell> deck,
+        java.util.List<WhaleDeck.Store> stores) {
+    public static final WhaleBond NONE = new WhaleBond(Optional.empty(), 0, false, java.util.List.of(), java.util.List.of());
     public static final MapCodec<WhaleBond> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             UUIDUtil.CODEC.optionalFieldOf("whale").forGetter(WhaleBond::whale),
             Codec.INT.optionalFieldOf("serial", 0).forGetter(WhaleBond::serial),
-            Codec.BOOL.optionalFieldOf("harnessed", false).forGetter(WhaleBond::harnessed)
+            Codec.BOOL.optionalFieldOf("harnessed", false).forGetter(WhaleBond::harnessed),
+            WhaleDeck.CODEC.optionalFieldOf("deck", java.util.List.of()).forGetter(WhaleBond::deck),
+            WhaleDeck.STORES_CODEC.optionalFieldOf("stores", java.util.List.of()).forGetter(WhaleBond::stores)
     ).apply(i, WhaleBond::new));
     /** How far off and how high the called whale appears before it comes down. */
     private static final int AWAY = 80, ABOVE = 46;
@@ -44,7 +48,7 @@ public record WhaleBond(Optional<UUID> whale, int serial, boolean harnessed) {
         WhaleBond bond = of(player);
         whale.setOwner(player.getUUID(), bond.serial());
         player.setData(AgarthaAttachments.WHALE,
-                new WhaleBond(Optional.of(whale.getUUID()), bond.serial(), whale.harnessed()));
+                new WhaleBond(Optional.of(whale.getUUID()), bond.serial(), whale.harnessed(), java.util.List.of(), java.util.List.of()));
         if (player.getInventory().contains(new ItemStack(AgarthaItems.GOLDEN_WHISTLE.get()))) return;
         player.getInventory().placeItemBackInInventory(new ItemStack(AgarthaItems.GOLDEN_WHISTLE.get()));
         player.sendSystemMessage(Component.translatable("message.agartha.sky_whale.whistle_given"));
@@ -81,10 +85,13 @@ public record WhaleBond(Optional<UUID> whale, int serial, boolean harnessed) {
         } else {
             whale = AgarthaEntities.SKY_WHALE.get().create(level);
             whale.moveTo(x, y, z, player.getRandom().nextFloat() * 360F, 0F);
-            WhaleBond next = new WhaleBond(Optional.of(whale.getUUID()), bond.serial() + 1, bond.harnessed());
+            WhaleBond next = new WhaleBond(Optional.of(whale.getUUID()), bond.serial() + 1, bond.harnessed(),
+                    java.util.List.of(), java.util.List.of());
+            WhalePlots plots = WhalePlots.of(level.getServer());
+            if (plots != null) plots.inherit(bond.whale().get(), whale.getUUID());
             player.setData(AgarthaAttachments.WHALE, next);
             whale.setOwner(player.getUUID(), next.serial());
-            whale.restoreBond(bond.harnessed());
+            whale.restoreBond(bond.harnessed(), bond.deck(), bond.stores());
             level.addFreshEntity(whale);
         }
         whale.comeTo(player);

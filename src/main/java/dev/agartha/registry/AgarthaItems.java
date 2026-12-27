@@ -45,6 +45,11 @@ public final class AgarthaItems {
                     () -> net.minecraft.world.item.crafting.Ingredient.of(VAEL_REPAIR_INGREDIENTS),
                     java.util.List.of(new net.minecraft.world.item.ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vael"))),
                     4.5F, 0.2F));
+    /** For {@link dev.agartha.item.VaelSet}: a material of the mod's own. */
+    public static net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial> armorMaterial(String name,
+            java.util.function.Supplier<net.minecraft.world.item.ArmorMaterial> material) {
+        return ARMOR_MATERIALS.register(name, material);
+    }
     public static void registerMaterials(net.neoforged.bus.api.IEventBus bus) { ARMOR_MATERIALS.register(bus); }
 
     public static final DeferredItem<Item> RAW_VAEL = ITEMS.registerSimpleItem("raw_vael");
@@ -87,6 +92,16 @@ public final class AgarthaItems {
 
     /** Quest goods of the sky whale, the gale carpet and the Astral trail. */
     public static final DeferredItem<Item> AETHER_SILK = ITEMS.registerItem("aether_silk", Item::new);
+    /** The three parts of the Windcaller Chime, one in each of the Castle in the Sky's sealed chests. */
+    public static final DeferredItem<Item> STORMGLASS_BELL = ITEMS.registerItem("stormglass_bell",
+            properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<Item> CLOUDSILK_CORD = ITEMS.registerItem("cloudsilk_cord",
+            properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<Item> SKYIRON_CLAPPER = ITEMS.registerItem("skyiron_clapper",
+            properties -> new Item(properties.stacksTo(1)));
+    /** Crafted from the three parts; hung in the chime frame on the Broken Ring, it calls the Unsung Gale. */
+    public static final DeferredItem<Item> WINDCALLER_CHIME = ITEMS.registerItem("windcaller_chime",
+            properties -> new Item(properties.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<Item> THRESHOLD_FRAGMENT = ITEMS.registerItem("threshold_fragment",
             properties -> new Item(properties.stacksTo(16)));
     public static final DeferredItem<Item> WHALE_HARNESS = ITEMS.registerItem("whale_harness",
@@ -112,10 +127,65 @@ public final class AgarthaItems {
             "vael_hoe",
             properties -> new HoeItem(VAEL_TOOL_MATERIAL, properties.attributes(HoeItem.createAttributes(VAEL_TOOL_MATERIAL, 0, -3.0F)))
     );
+    /** The Sun-Song's four verses, one from each keeper; all four wake the Avatar. See dev.agartha.boss.BossRewards. */
+    public static final DeferredItem<Item> EMBER_VERSE = verse("ember_verse");
+    public static final DeferredItem<Item> THRESHOLD_VERSE = verse("threshold_verse");
+    public static final DeferredItem<Item> HOLLOW_VERSE = verse("hollow_verse");
+    public static final DeferredItem<Item> SKY_VERSE = verse("sky_verse");
+    /** Boss relics, worn in a Curios slot (carried without Curios). See dev.agartha.boss.RelicEffects. */
+    public static final DeferredItem<Item> SUNWARDEN_SIGNET = relic("sunwarden_signet");
+    public static final DeferredItem<Item> THRESHOLD_WARD = relic("threshold_ward");
+    public static final DeferredItem<Item> HOLLOW_COURT_BRACELET = relic("hollow_court_bracelet");
+    public static final DeferredItem<Item> GALEFEATHER_CLOAK = relic("galefeather_cloak");
+    public static final DeferredItem<Item> CORONA_CHARM = relic("corona_charm");
+
+    private static DeferredItem<Item> verse(String id) {
+        return ITEMS.registerItem(id, properties -> new dev.agartha.item.BossRelicItem(properties.stacksTo(1)
+                .rarity(net.minecraft.world.item.Rarity.RARE).fireResistant()
+                .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true), false));
+    }
+
+    private static DeferredItem<Item> relic(String id) {
+        return ITEMS.registerItem(id, properties -> new dev.agartha.item.BossRelicItem(properties.stacksTo(1)
+                .rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant(), true));
+    }
+
+    public static final DeferredItem<Item> HOLLOW_CROWN = ITEMS.registerItem("hollow_crown",
+            properties -> new dev.agartha.item.HeadItem(properties.stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> KINGS_EXECUTIONER = ITEMS.registerItem("kings_executioner",
+            // 26.1 gives it a 5-block AttackRange component; 1.21.1 has none, so it adds two blocks of reach.
+            properties -> new dev.agartha.item.AbilityWeaponItem(VAEL_TOOL_MATERIAL, properties
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(VAEL_TOOL_MATERIAL, 15F, -3F)
+                            .withModifierAdded(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+                                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "executioner_reach"), 2,
+                                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND))
+                    .rarity(net.minecraft.world.item.Rarity.EPIC),
+                    dev.agartha.item.AbilityWeaponItem.Ability.SENTENCE));
+
     public static final DeferredItem<Item> VAEL_SWORD = ITEMS.registerItem(
             "vael_sword",
             properties -> new net.minecraft.world.item.SwordItem(VAEL_TOOL_MATERIAL, properties.attributes(net.minecraft.world.item.SwordItem.createAttributes(VAEL_TOOL_MATERIAL, 3, -2.4F)))
     );
+
+    public static final DeferredItem<Item> SUNBLADE = ITEMS.registerItem(
+            "sunblade",
+            // Two-handed (ExecutionerHands): a point more than the Vael Sword it is forged from.
+            properties -> new dev.agartha.item.AbilityWeaponItem(VAEL_TOOL_MATERIAL, properties
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(VAEL_TOOL_MATERIAL, 5.0F, -2.4F))
+                    .rarity(net.minecraft.world.item.Rarity.RARE).fireResistant(),
+                    dev.agartha.item.AbilityWeaponItem.Ability.SUNBURST)
+    );
+
+    /** Rare materials of two Vael sets ({@link dev.agartha.item.VaelSet}); found, never made or sold. The ember
+     *  lies in volcanic bombs and the great sun sites, the pearl with the drowned Hollowed, in Atlantis's
+     *  observatory and now and then in a Seeker camp. */
+    public static final DeferredItem<Item> SUNHEART_EMBER = ITEMS.registerItem("sunheart_ember",
+            properties -> new Item(properties.rarity(net.minecraft.world.item.Rarity.RARE).fireResistant()));
+    public static final DeferredItem<Item> MOONPEARL = ITEMS.registerItem("moonpearl",
+            properties -> new Item(properties.rarity(net.minecraft.world.item.Rarity.RARE)));
 
     public static final DeferredItem<Item> VAEL_HELMET = ITEMS.registerItem(
             "vael_helmet",

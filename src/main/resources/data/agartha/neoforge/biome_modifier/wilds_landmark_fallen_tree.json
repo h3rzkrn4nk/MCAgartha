@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:lush_forest",
+    "agartha:verdant_canopy",
+    "agartha:mystic_grove",
+    "agartha:woodland_edge",
+    "agartha:ominous_woods",
+    "agartha:mistwood",
+    "agartha:forest",
+    "agartha:birch_forest",
+    "agartha:sparse_jungle",
+    "agartha:tropics"
+  ],
+  "features": "agartha:landmark_fallen_tree",
+  "step": "surface_structures"
+}

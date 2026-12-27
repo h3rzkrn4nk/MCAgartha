@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:windward_steppe",
+    "agartha:canyon",
+    "agartha:sunscorch_scrub",
+    "agartha:alpine_meadows",
+    "agartha:frost_heath",
+    "agartha:wooded_badlands",
+    "agartha:windswept_hills",
+    "agartha:cloudbreak_highlands",
+    "agartha:savanna",
+    "agartha:razor_cliffs"
+  ],
+  "features": "agartha:landmark_arch",
+  "step": "surface_structures"
+}

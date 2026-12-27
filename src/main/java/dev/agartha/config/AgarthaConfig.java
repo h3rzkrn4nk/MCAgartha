@@ -8,13 +8,16 @@ public final class AgarthaConfig {
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec.BooleanValue ATMOSPHERE_PARTICLES;
     public static final ModConfigSpec.BooleanValue CUSTOM_SKYBOX;
+    public static final ModConfigSpec.DoubleValue HOLLOW_CURVATURE;
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
     public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
+    public static final ModConfigSpec.BooleanValue BOSS_MARKERS;
     public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_EFFECTS;
+    public static final ModConfigSpec.BooleanValue JOURNAL_HINTS;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
     public static final ModConfigSpec.BooleanValue WAYSHRINE_TEACHES_ALL;
     public static final ModConfigSpec.DoubleValue DREAM_CHANCE;
@@ -35,6 +38,11 @@ public final class AgarthaConfig {
                 .comment("Agartha sky dome, clouds, sun and corona. When disabled the vanilla sky is rendered.")
                 .translation("agartha.configuration.custom_skybox")
                 .define("custom_skybox", true);
+        HOLLOW_CURVATURE = builder
+                .comment("How strongly distant land in Agartha curves up toward the far shore, as on the inside of a sphere.",
+                        "Visual only. 0 draws it flat, 1 is the default. Stays flat while Distant Horizons or Voxy is installed.")
+                .translation("agartha.configuration.hollow_curvature")
+                .defineInRange("hollow_curvature", 1.0, 0.0, 2.0);
         BIOME_FOG = builder
                 .comment("Biome-specific fog distance and fog color.")
                 .translation("agartha.configuration.biome_fog")
@@ -61,11 +69,20 @@ public final class AgarthaConfig {
                 .comment("Violet sparks rising from leylines and their node wells.")
                 .translation("agartha.configuration.leyline_sparks")
                 .define("leyline_sparks", true);
+        BOSS_MARKERS = builder
+                .comment("Show boss attacks and safe zones on the floor: red to leave, teal to stand in, dashed yellow to jump.",
+                        "Shown at every particle setting. When disabled only the particles warn.")
+                .translation("agartha.configuration.boss_markers")
+                .define("boss_markers", true);
         HIDE_UNBOUND_EFFECTS = builder
                 .comment("Glyph wheel: hide Effects that don't bind with the chosen Form instead of showing them locked.",
                         "Also toggled on a kindled Wayshrine's Inscribe tab.")
                 .translation("agartha.configuration.hide_unbound_effects")
                 .define("hide_unbound_effects", false);
+        JOURNAL_HINTS = builder
+                .comment("Journal (J): show a vague hint about where to go next. Also toggled in the journal itself (H).")
+                .translation("agartha.configuration.journal_hints")
+                .define("journal_hints", false);
         builder.pop();
         SPEC = builder.build();
 
@@ -119,6 +136,11 @@ public final class AgarthaConfig {
         return CUSTOM_SKYBOX.get();
     }
 
+    /** Strength of the hollow world's inward curve; 0 (flat) before the client config loads. */
+    public static double hollowCurvature() {
+        return SPEC.isLoaded() ? HOLLOW_CURVATURE.get() : 0.0;
+    }
+
     public static boolean biomeFog() {
         return BIOME_FOG.get();
     }
@@ -152,6 +174,16 @@ public final class AgarthaConfig {
         HIDE_UNBOUND_EFFECTS.save();
     }
 
+    /** Whether the journal shows its next-step hint; on before the client config loads. */
+    public static boolean journalHints() {
+        return SPEC.isLoaded() && JOURNAL_HINTS.get();
+    }
+
+    public static void setJournalHints(boolean show) {
+        JOURNAL_HINTS.set(show);
+        JOURNAL_HINTS.save();
+    }
+
     /** Whether any shrine teaches every Path's glyphs; false (shrine-specific lessons) before the
      *  server config loads. */
     public static boolean wayshrineTeachesAll() {
@@ -167,6 +199,12 @@ public final class AgarthaConfig {
     public static boolean questsEnabled() {
         return Boolean.getBoolean("agartha.quests")
                 || System.getProperty("agartha.validate", "").contains("quest");
+    }
+
+    /** Faction reputation (standing) is frozen at Neutral by default: every NPC, shrine and price treats
+     *  every player alike, and nothing standing-gated is withheld. Enable explicitly for development. */
+    public static boolean reputationEnabled() {
+        return Boolean.parseBoolean(System.getProperty("agartha.reputation", "false"));
     }
 
     /** The hostile mob cap for the Agartha dimension (0 disables it); 70 before the server config loads. */

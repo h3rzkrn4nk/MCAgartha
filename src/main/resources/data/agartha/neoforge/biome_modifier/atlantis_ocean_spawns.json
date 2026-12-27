@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#agartha:has_structure/atlantis",
+  "spawners": [
+    {
+      "type": "minecraft:glow_squid",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 10
+    }
+  ]
+}

@@ -73,6 +73,8 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "spirit_deer_food"));
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final RawAnimation GUIDE = RawAnimation.begin().thenLoop("move.guide");
+    private static final RawAnimation EAT = RawAnimation.begin().thenPlay("misc.feed");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("move.run");
     /** How far (chunks) a deer looks for a site to lead to: about 512 blocks. */
     private static final int SEARCH_CHUNKS = 32;
@@ -199,6 +201,7 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
         }
         if (level() instanceof ServerLevel level) {
             stack.consume(1, player);
+            triggerAnim("feed", "eat");
             // Every feeding looks afresh from where the deer stands now (it may have wandered).
             siteSearched = false;
             trusted = player.getUUID();
@@ -444,9 +447,12 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<SpiritDeer>(this, "move", 4, test -> {
+            if (isNoGravity()) return test.setAndContinue(GUIDE);
             if (!test.isMoving()) return test.setAndContinue(IDLE);
             return test.setAndContinue(test.getAnimatable().getDeltaMovement().horizontalDistanceSqr() > 0.02 ? RUN : WALK);
         }));
+        controllers.add(new AnimationController<SpiritDeer>(this, "feed", 2, test -> software.bernie.geckolib.animation.PlayState.STOP)
+                .triggerableAnim("eat", EAT));
     }
 
     @Override

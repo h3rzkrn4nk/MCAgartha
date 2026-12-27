@@ -51,7 +51,10 @@ class FeatureOrderTest {
             for (String feature : modifier.features())
                 assertNotNull(BiomeTestData.resolve("worldgen/placed_feature", feature), modifier.name() + ": " + feature);
             assertNotNull(stepIndex(modifier.step()), modifier.name() + ": unknown step " + modifier.step());
-            assertNotNull(tagMembers(modifier.biomes().substring(1)), modifier.name() + ": missing tag " + modifier.biomes());
+            for (String biome : modifier.biomes()) {
+                if (biome.startsWith("#")) assertNotNull(tagMembers(biome.substring(1)), modifier.name() + ": missing tag " + biome);
+                else assertNotNull(BiomeTestData.resolve("worldgen/biome", biome), modifier.name() + ": missing biome " + biome);
+            }
         }
     }
 
@@ -72,7 +75,11 @@ class FeatureOrderTest {
             result.put(entry.biome(), steps);
         }
         for (var modifier : modifiers()) {
-            Set<String> members = tagMembers(modifier.biomes().substring(1));
+            Set<String> members = new LinkedHashSet<>();
+            for (String biome : modifier.biomes()) {
+                if (biome.startsWith("#")) members.addAll(tagMembers(biome.substring(1)));
+                else members.add(biome);
+            }
             int step = stepIndex(modifier.step());
             for (var biome : result.entrySet()) {
                 if (!members.contains(biome.getKey())) continue;
@@ -83,7 +90,7 @@ class FeatureOrderTest {
         return result;
     }
 
-    record Modifier(String name, String biomes, String step, List<String> features) {}
+    record Modifier(String name, List<String> biomes, String step, List<String> features) {}
 
     static List<Modifier> modifiers() throws IOException {
         Path folder = BiomeTestData.DATA.resolve("neoforge/biome_modifier");
@@ -93,15 +100,19 @@ class FeatureOrderTest {
             for (Path file : files.sorted().toList()) {
                 JsonObject json = BiomeTestData.read(file);
                 if (!json.get("type").getAsString().equals("neoforge:add_features")) continue;
-                List<String> features = new ArrayList<>();
-                JsonElement f = json.get("features");
-                if (f.isJsonArray()) f.getAsJsonArray().forEach(x -> features.add(x.getAsString()));
-                else features.add(f.getAsString());
-                list.add(new Modifier(file.getFileName().toString(), json.get("biomes").getAsString(),
-                        json.get("step").getAsString(), features));
+                list.add(new Modifier(file.getFileName().toString(), strings(json.get("biomes")),
+                        json.get("step").getAsString(), strings(json.get("features"))));
             }
         }
         return list;
+    }
+
+    /** One value or a list of them. */
+    private static List<String> strings(JsonElement value) {
+        List<String> all = new ArrayList<>();
+        if (value.isJsonArray()) value.getAsJsonArray().forEach(x -> all.add(x.getAsString()));
+        else all.add(value.getAsString());
+        return all;
     }
 
     private static Integer stepIndex(String name) {

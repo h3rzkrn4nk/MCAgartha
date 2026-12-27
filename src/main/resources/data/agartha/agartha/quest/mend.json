@@ -3,14 +3,10 @@
   "icon": "agartha:vril_lantern",
   "steps": [
     {
-      "type": "defend",
-      "at": "agartha:heart_of_the_sun",
-      "hint": "agartha:heart_of_the_sun",
-      "waves": [
-        "agartha:hollowed*5",
-        "agartha:hollowed*4,agartha:hollowed_archer*3",
-        "agartha:hollowed_caster*3,agartha:hollowed_creeper*2"
-      ]
+      "type": "event",
+      "target": "avatar_mend",
+      "count": 1,
+      "hint": "agartha:heart_of_the_sun"
     },
     {
       "type": "vigil",
@@ -30,7 +26,7 @@
     },
     {
       "type": "quest",
-      "id": "agartha:the_sky_chart"
+      "id": "agartha:the_unsung_gale"
     },
     {
       "type": "standing",

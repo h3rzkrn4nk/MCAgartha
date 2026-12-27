@@ -31,6 +31,10 @@ public final class AgarthaCreativeTabs {
                                 .map(h -> h.key().location())
                                 .sorted()
                                 .forEach(id -> output.accept(dev.agartha.vril.RelicTabletItem.of(AgarthaMagic.RELIC_TABLET.get(), id))));
+                // A Rite Scroll for each ritual.
+                parameters.holders().lookup(dev.agartha.vril.VrilRegistries.RITUAL).ifPresent(rituals ->
+                        rituals.listElements().map(h -> h.key().location()).sorted()
+                                .forEach(id -> output.accept(dev.agartha.item.RiteScrollItem.of(AgarthaEntities.RITE_SCROLL.get(), id))));
             })
             .build());
 

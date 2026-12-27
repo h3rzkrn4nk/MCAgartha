@@ -20,7 +20,7 @@ public final class EffectTimers {
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player == null || minecraft.level == null) return;
+        if (player == null || minecraft.level == null || minecraft.options.hideGui) return;
         var effects = player.getActiveEffects();
         if (effects.isEmpty() || minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> inventory
                 && inventory.canSeeEffects()) return;

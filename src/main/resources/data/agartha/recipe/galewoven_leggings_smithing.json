@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "agartha:vril_crystal"
+  },
+  "base": {
+    "item": "agartha:vael_leggings"
+  },
+  "addition": {
+    "item": "agartha:bright_feather"
+  },
+  "result": {
+    "id": "agartha:galewoven_leggings"
+  }
+}

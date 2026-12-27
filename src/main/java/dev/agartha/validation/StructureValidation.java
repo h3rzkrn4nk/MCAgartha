@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.agartha.Agartha;
 import dev.agartha.crossing.AgarthaCrossing;
-import dev.agartha.npc.KeeperCamp;
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -35,8 +34,6 @@ final class StructureValidation {
         BlockPos hub = AgarthaCrossing.agarthaHubMaw(level);
         JsonObject out = new JsonObject();
         out.addProperty("hub_maw", hub.toShortString());
-        BlockPos ilsa = KeeperCamp.placeIfNeeded(level);
-        out.addProperty("ilsa_home", ilsa == null ? "none" : ilsa.toShortString());
         out.add("vael_wayshrine_site", check(level, hub, "vael_wayshrine_site", AgarthaMagic.WAYSHRINE.get()));
         out.add("abandoned_vael_outpost", check(level, hub, "abandoned_vael_outpost", null));
         // Phase 6 faction shrine sites: the shrine with its bowl, and the waking ritual's circle set out.
@@ -228,6 +225,14 @@ final class StructureValidation {
         if (blocks < 3_380_000) problems.add("only " + blocks + " blocks");
         if (maxY > level.getMaxBuildHeight()) problems.add("above the build height");
         if (minY - 1 - highestGround < 8) problems.add("it does not float clear of the ground");
+        // The Unsung Gale: the castle must be found from inside it, and its placeholder ring must come and go.
+        BlockPos origin = new BlockPos(minX, minY, minZ);
+        var found = dev.agartha.boss.SkyCastle.castleAt(level, origin.offset(194, 150, 194));
+        if (found.isEmpty() || !found.get().origin().equals(origin)) {
+            problems.add("gale: castle not found from inside (" + found.map(c -> c.origin().toShortString()).orElse("none") + ")");
+        } else {
+            out.add("gale", dev.agartha.boss.SkyCastle.validate(level, origin, problems));
+        }
         return out;
     }
 

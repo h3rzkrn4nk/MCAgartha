@@ -41,7 +41,8 @@ public final class HollowedArcher extends Hollowed implements RangedAttackMob {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
         controllers.add(new AnimationController<HollowedArcher>(this, "aim", 4,
-                test -> isUsingItem() ? test.setAndContinue(AIM) : PlayState.STOP));
+                test -> isUsingItem() ? test.setAndContinue(AIM) : PlayState.STOP)
+                .triggerableAnim("release", RawAnimation.begin().thenPlay("attack.release")));
     }
 
     @Override
@@ -64,6 +65,7 @@ public final class HollowedArcher extends Hollowed implements RangedAttackMob {
         double dy = target.getY(1.0 / 3.0) - arrow.getY();
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.6F, 14 - level.getDifficulty().getId() * 4);
         level.addFreshEntity(arrow);
+        triggerAnim("aim", "release");
         playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
     }
 }

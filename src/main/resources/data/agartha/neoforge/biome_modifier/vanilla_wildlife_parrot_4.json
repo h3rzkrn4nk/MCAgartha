@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics_cliffs"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:parrot",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 4
+    }
+  ]
+}

@@ -105,7 +105,10 @@ public final class QuestDialogue {
                         page.add(Quests.text(id, "option." + option), "choose|" + id + "|" + option);
                     }
                 } else if (Quests.has(player, step.items())) {
-                    page.add(ui(step.items().isEmpty() ? "report" : "hand_over"), "give|" + id);
+                    Component response = id.getPath().equals("the_guardians_witness")
+                            ? Component.translatable("story.agartha.witness.tell")
+                            : ui(step.items().isEmpty() ? "report" : "hand_over");
+                    page.add(response, "give|" + id);
                 } else {
                     for (var need : step.items()) {
                         text.append("\n").append(ui("needs", need.count(), itemName(need.item()),
@@ -135,11 +138,19 @@ public final class QuestDialogue {
                 ResourceLocation id = ResourceLocation.parse(part[1]);
                 var step = Quests.step(player, id).orElse(null);
                 if (step != null && step.npc().contains(profile) && Quests.has(player, step.items())) {
+                    int index = Quests.log(player).active.get(id).step;
                     Quests.take(player, step.items());
                     // Who was told is remembered ("witness:tolo").
                     Quests.log(player).flags.add(id.getPath() + ":" + profile.getPath());
                     Quests.advance(player, id);
                     Spells.sync(player);
+                    // The journal keeps the written account. Let the person present answer in their own voice.
+                    Page next = open(player, profile, "turn|" + id, female);
+                    String key = "quest.agartha." + id.getPath() + ".talk." + index + "." + profile.getPath();
+                    boolean continuing = Quests.log(player).active.containsKey(id);
+                    MutableComponent reply = Component.translatableWithFallback(key, continuing ? "" : "%s", next.text());
+                    if (continuing) reply.append("\n").append(next.text());
+                    return new Page(reply, next.choices(), next.actions());
                 }
                 return open(player, profile, "turn|" + id, female);
             }

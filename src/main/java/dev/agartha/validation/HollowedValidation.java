@@ -193,10 +193,13 @@ final class HollowedValidation {
     private static <T extends Monster> void rules(ServerLevel level, EntityType<T> kind, BlockPos pos,
             RandomSource random, JsonArray problems) {
         int allowed = 0;
-        for (int i = 0; i < 4000; i++) {
+        boolean drowned = kind == AgarthaEntities.HOLLOWED_DROWNED.get();
+        int attempts = drowned ? 60000 : 4000;
+        if (drowned) random = RandomSource.create(12345L);
+        for (int i = 0; i < attempts; i++) {
             if (SpawnPlacements.checkSpawnRules(kind, level, MobSpawnType.NATURAL, pos, random)) allowed++;
         }
-        // The box is in whatever biome the world has there, so only "never" is wrong.
+        if (drowned && allowed > 100) problems.add("Hollowed Drowned spawn too often: " + allowed + "/" + attempts);
         if (allowed == 0) problems.add(EntityType.getKey(kind) + " never passes its spawn rules in the dark");
         if (!SpawnPlacements.isSpawnPositionOk(kind, level, pos)) problems.add("bad position for " + EntityType.getKey(kind));
         T mob = kind.create(level);

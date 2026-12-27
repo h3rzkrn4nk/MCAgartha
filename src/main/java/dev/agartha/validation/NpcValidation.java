@@ -111,10 +111,19 @@ final class NpcValidation {
             if (plan == null) {
                 problems.add(name + ": area not loaded");
             } else {
+                if (name.equals("expedition_camp_maw") && plan.stream()
+                        .filter(spot -> spot.name().filter("Byrd"::equals).isPresent()).count() != 1) {
+                    problems.add(name + ": Byrd must have exactly one placement");
+                }
+                if (name.equals("expedition_camp_maw") && plan.stream()
+                        .filter(spot -> spot.profile().getPath().equals("magnus")
+                                && spot.name().filter("Magnus"::equals).isPresent()).count() != 1) {
+                    problems.add(name + ": Magnus must have exactly one placement");
+                }
                 JsonArray placed = new JsonArray();
                 for (NpcSpawner.Placement spot : plan) {
-                    if (!NpcSpawner.spawn(level, spot.profile(), spot.pos(), spot.range())) problems.add(name + ": spawn failed");
-                    placed.add(spot.profile().getPath() + " " + spot.pos().toShortString());
+                    if (!NpcSpawner.spawn(level, spot.profile(), spot.pos(), spot.range(), spot.name())) problems.add(name + ": spawn failed");
+                    placed.add(spot.name().orElse(spot.profile().getPath()) + " " + spot.pos().toShortString());
                 }
                 row.add("residents", placed);
                 long posts = residents.residents().stream().mapToLong(r -> r.posts().size()).sum();
@@ -159,10 +168,11 @@ final class NpcValidation {
                 if (npc.isDeadOrDying() == p.essential() || (afterBlow < npc.getMaxHealth()) == p.essential()) {
                     problems.add(id.getPath() + ": essential=" + p.essential() + " but health " + afterBlow);
                 }
-                boolean penalised = !p.essential() && p.faction().isPresent();
+                // With reputation off (this build's default) harm changes no standing at all.
+                boolean penalised = Standing.enabled() && !p.essential() && p.faction().isPresent();
                 for (Faction f : Faction.values()) {
                     if (p.faction().orElse(null) == f) continue;
-                    int expected = p.mournedBy().contains(f) ? -25 : 0;
+                    int expected = Standing.enabled() && p.mournedBy().contains(f) ? -25 : 0;
                     int actual = Spells.data(player).standing(f);
                     if (actual != expected) problems.add(id.getPath() + ": " + f.getSerializedName() + " " + actual);
                 }
@@ -228,7 +238,8 @@ final class NpcValidation {
                     npc.openTrade(player);
                     boolean trading = npc.getTradingPlayer() == player;
                     offers.addProperty(Integer.toString(standing), trading ? npc.getOffers().size() : 0);
-                    boolean expected = p.trades().isPresent() && (p.faction().isEmpty() || standing > -25);
+                    boolean expected = p.trades().isPresent()
+                            && (!Standing.enabled() || p.faction().isEmpty() || standing > -25);
                     if (trading != expected) problems.add(id.getPath() + " at " + standing + ": trading=" + trading);
                     if (trading) {
                         var offer = npc.getOffers().getFirst();

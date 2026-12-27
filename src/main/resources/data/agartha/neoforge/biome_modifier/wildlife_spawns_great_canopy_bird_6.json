@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:lush_forest",
+    "agartha:sparse_jungle"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:great_canopy_bird",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 6
+    }
+  ]
+}

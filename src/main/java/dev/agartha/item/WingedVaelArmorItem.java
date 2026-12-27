@@ -13,12 +13,19 @@ public final class WingedVaelArmorItem extends VaelArmorItem {
         super(material, Type.CHESTPLATE, properties);
     }
     @Override public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-        return stack.getDamageValue() < stack.getMaxDamage() - 1;
+        return flies(stack);
     }
     @Override public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
+        return fly(stack, entity, flightTicks);
+    }
+    /** Like an elytra, it stops one use before breaking. */
+    static boolean flies(ItemStack stack) {
+        return stack.getDamageValue() < stack.getMaxDamage() - 1;
+    }
+    static boolean fly(ItemStack stack, LivingEntity entity, int flightTicks) {
         if (!entity.level().isClientSide && (flightTicks + 1) % 20 == 0) {
             stack.hurtAndBreak(1, entity, EquipmentSlot.CHEST);
         }
-        return canElytraFly(stack, entity);
+        return flies(stack);
     }
 }

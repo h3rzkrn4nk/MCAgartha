@@ -19,7 +19,7 @@ final class QuestCommands {
     }
 
     static LiteralArgumentBuilder<CommandSourceStack> node() {
-        return Commands.literal("quest").requires(source -> Quests.enabled())
+        return Commands.literal("quest")
                 .then(Commands.literal("start").then(quest().executes(c -> run(c, false))))
                 .then(Commands.literal("advance").then(quest().executes(c -> run(c, true))))
                 .then(Commands.literal("reset").executes(c -> {
@@ -39,6 +39,10 @@ final class QuestCommands {
 
     private static int run(CommandContext<CommandSourceStack> context, boolean advance) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
+        if (!Quests.enabled()) {
+            context.getSource().sendFailure(Component.literal("Quests are disabled in this build."));
+            return 0;
+        }
         ResourceLocation id = ResourceLocationArgument.getId(context, "quest");
         if (Quests.get(player, id).isEmpty()) {
             context.getSource().sendFailure(Component.literal("No quest " + id));

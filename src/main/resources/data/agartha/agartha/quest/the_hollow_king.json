@@ -8,10 +8,9 @@
       "hint": "agartha:hollowed_warren"
     },
     {
-      "type": "boss",
-      "target": "agartha:hollowed_caster",
-      "foe": "quest.agartha.foe.hollow_king",
-      "health": 260,
+      "type": "event",
+      "target": "hollow_king_victory",
+      "count": 1,
       "at": "agartha:hollowed_warren",
       "hint": "agartha:hollowed_warren"
     }

@@ -43,9 +43,9 @@
           "argument1": {
             "type": "agartha:smooth_band",
             "input": "agartha:cached_continentalness",
-            "a_lo": -0.020000000000000004,
+            "a_lo": -0.11,
             "a_scale": 10.0,
-            "b_lo": 0.65,
+            "b_lo": 0.7,
             "b_scale": 10.000000000000002
           },
           "argument2": {
@@ -53,7 +53,7 @@
             "argument1": {
               "type": "agartha:smooth_band",
               "input": "agartha:climate_ridges",
-              "a_lo": 0.45,
+              "a_lo": 0.08,
               "a_scale": 5.0
             },
             "argument2": {

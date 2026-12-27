@@ -114,11 +114,11 @@ public final class GlyphEffects {
     public static final float CONE_STRENGTH = 0.8F, RUNE_STRENGTH = 1.25F, BEAM_STRENGTH = 0.35F;
     public static final float LINGER_STRENGTH = 0.25F;
     /** Radiance burns what fears the light harder; Truestrike hits a Marked target twice as hard. */
-    public static final float RADIANCE_FACTOR = 1.6F, TRUESTRIKE_MARKED_FACTOR = 2F;
+    public static final float RADIANCE_FACTOR = 1.5F, TRUESTRIKE_MARKED_FACTOR = 1.6F;
     /** Windcut: extra damage per block-per-tick of the caster's speed, up to the cap (higher at level 5). */
     public static final float WINDCUT_PER_SPEED = 3F, WINDCUT_MAX_BONUS = 6F, WINDCUT_MAX_BONUS_LEVELLED = 9F;
     /** Specials: Radiance 5's factor against what fears the light; Truestrike 5's against a Marked target. */
-    public static final float RADIANCE_FACTOR_LEVELLED = 2F, TRUESTRIKE_MARKED_FACTOR_LEVELLED = 2.5F;
+    public static final float RADIANCE_FACTOR_LEVELLED = 1.75F, TRUESTRIKE_MARKED_FACTOR_LEVELLED = 2F;
     /** Cone 5's half angle, and Cone 10's depth. */
     public static final double CONE_HALF_ANGLE_LEVELLED = 45, CONE_RANGE_LEVELLED = 9;
     /** Persistent-data keys the specials leave on what they touch. */
@@ -200,6 +200,8 @@ public final class GlyphEffects {
     /** Whether {@code cast} may reach {@code e}: helpful spells reach you and allies, harmful ones
      *  everyone else, utility ones everything but you. Cleanse also reaches what fears the light. */
     public static boolean mayHit(SpellCast cast, LivingEntity e, boolean includeCaster) {
+        // A boss that can't be hurt right now can't be touched by spells either: no damage, push or status.
+        if (untouchable(e)) return false;
         boolean self = e.getUUID().equals(cast.casterId());
         ServerPlayer caster = cast.liveCaster();
         boolean ally = caster != null && Spells.isAlly(caster, e);
@@ -213,8 +215,15 @@ public final class GlyphEffects {
         };
     }
 
+    /** Bosses shrug off control (Slumber, Fear, Thrall): vanilla bosses and Agartha's arena bosses. */
     static boolean boss(LivingEntity e) {
-        return e.getType().builtInRegistryHolder().is(Tags.EntityTypes.BOSSES);
+        return e.getType().builtInRegistryHolder().is(Tags.EntityTypes.BOSSES)
+                || e.getTags().contains(dev.agartha.boss.ArenaBossFight.BOSS_TAG);
+    }
+
+    /** A boss in a phase where nothing can hurt it: spells pass it by. */
+    public static boolean untouchable(LivingEntity e) {
+        return dev.agartha.boss.WorldBosses.shielded(e) || dev.agartha.boss.DreamEncounterManager.shielded(e);
     }
 
     /** Hollowed and corrupted mobs (not plain undead). */
@@ -312,7 +321,7 @@ public final class GlyphEffects {
 
     private static void fireBolts(SpellCast cast, ServerPlayer p) {
         boolean split = cast.has(SpellCast.MOD_SPLIT);
-        float speed = cast.has(SpellCast.MOD_RANGE) ? 3.2F : 1.6F;
+        float speed = (cast.has(SpellCast.MOD_RANGE) ? 3.2F : 1.6F) * Spells.castingWith().rangeFactor("projectile");
         for (int i = split ? -1 : 0; i <= (split ? 1 : 0); i++) {
             SpellBolt bolt = new SpellBolt(cast.level(), p, cast.effect(), cast.magnitude());
             bolt.master(SpellLevels.projectileTier(p), nature(cast.effect(), cast.inverted()) == Nature.HARMFUL);
@@ -345,6 +354,8 @@ public final class GlyphEffects {
     /** A Projectile's or Beam pulse's landing. */
     public static void impact(SpellCast cast, @Nullable LivingEntity target, Vec3 at, @Nullable BlockPos block,
             @Nullable Direction face, float strength, Entity source) {
+        // A boss that can't be hurt right now isn't touched at all; the spell lands as if it missed.
+        if (target != null && untouchable(target)) target = null;
         String e = cast.effect();
         if (e.equals("barrier")) {
             wall(cast, block != null ? Vec3.atBottomCenterOf(block.above()) : at, strength);
@@ -1109,7 +1120,7 @@ public final class GlyphEffects {
                             // Dawn 10: the morning stays with allies, and burns what fears it.
                             if (ten) t.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
                         } else if (SpellLevels.fearsLight(t)) {
-                            t.hurt( level.damageSources().magic(), strength / 6F);
+                            t.hurt(c != null ? level.damageSources().indirectMagic(c, c) : level.damageSources().magic(), strength / 6F);
                             if (ten) t.igniteForSeconds(3F);
                         }
                     }
@@ -1298,12 +1309,13 @@ public final class GlyphEffects {
                             radius / 2, radius / 2, 0.1);
                     for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class,
                             new net.minecraft.world.phys.AABB(center, center).inflate(radius),
-                            t -> t.isAlive() && t.distanceToSqr(center) <= radius * radius)) {
+                            t -> t.isAlive() && t.distanceToSqr(center) <= radius * radius && !untouchable(t))) {
                         Vec3 in = center.subtract(t.position()).normalize().scale(0.35);
                         t.setDeltaMovement(t.getDeltaMovement().add(in));
                         t.hurtMarked = true;
                         boolean friend = t.getUUID().equals(cast.casterId()) || (c != null && Spells.isAlly(c, t));
-                        if (!friend) t.hurt( level.damageSources().magic(), strength / 6F);
+                        // Credited to the caster, so it counts against bosses (which take only players' hits).
+                        if (!friend) t.hurt(c != null ? level.damageSources().indirectMagic(c, c) : level.damageSources().magic(), strength / 6F);
                     }
                 });
             }
@@ -1339,7 +1351,8 @@ public final class GlyphEffects {
         p.resetFallDistance();
     }
 
-    /** Skystep: a controlled leap of about six blocks (more with Power; half as high again from Push 5), its landing spared. */
+    /** Skystep: a controlled leap of about six blocks (more with Power; half as high again from Push 5); a fall
+     *  below where it began still hurts. */
     private static void skystep(ServerPlayer p, float magnitude) {
         launch(p, Math.min(five(p, "push") ? 2.0 : 1.6, 0.66 * magnitude * (five(p, "push") ? 1.5 : 1.0)));
     }
@@ -1348,7 +1361,7 @@ public final class GlyphEffects {
         t.setDeltaMovement(t.getDeltaMovement().x, up, t.getDeltaMovement().z);
         t.hurtMarked = true;
         t.resetFallDistance();
-        t.getPersistentData().putBoolean(GlyphEvents.SKYSTEP, true);
+        GlyphEvents.startLeap(t);
     }
 
     private static void push(@Nullable ServerPlayer c, LivingEntity t, Vec3 from, float strength, boolean pull) {

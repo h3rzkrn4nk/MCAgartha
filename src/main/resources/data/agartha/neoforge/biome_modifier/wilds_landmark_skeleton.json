@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:sunscorch_scrub",
+    "agartha:ember_basin",
+    "agartha:canyon",
+    "agartha:windward_steppe",
+    "agartha:frost_heath",
+    "agartha:savanna",
+    "agartha:plains",
+    "agartha:wooded_badlands",
+    "agartha:ominous_woods"
+  ],
+  "features": "agartha:landmark_skeleton",
+  "step": "surface_structures"
+}

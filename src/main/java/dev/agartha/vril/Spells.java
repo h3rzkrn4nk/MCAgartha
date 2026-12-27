@@ -310,7 +310,10 @@ public final class Spells {
         List<SpellGrammar.Entry> entries = resolve(registry.get(), ids);
         // Dash 10 keeps a second charge: a cast on cooldown may spend it instead.
         boolean spare = false;
-        if (ids.size() >= 2 && now < data.cooldownUntil(ids.get(1))) {
+        boolean cooling = ids.size() >= 2 && now < data.cooldownUntil(ids.get(1));
+        // The focus's signature (FocusSignatures): Overcast and Reflex let a cooling spell through.
+        FocusSignatures.Plan signature = FocusSignatures.plan(data.signature(), focus, ids.get(0).getPath(), cooling, now);
+        if (cooling && !signature.overcast() && !signature.reflex()) {
             if (!SpellLevels.spareCharge(data, ids.get(1), now,
                     SpellGrammar.cooldown(entries.stream().map(SpellGrammar.Entry::glyph).toList()))) {
                 return false;
@@ -375,7 +378,9 @@ public final class Spells {
         // Faction standing: the Effect's Path's faction makes it cheaper or dearer.
         cost *= Standing.costFactor(data, effectPath);
         if (effectPath == VrilPath.HOLLOW && HollowItems.charmWorn(player)) cost *= VrilBalance.CHARM_HOLLOW_COST;
-        if (focus == VrilFocusItem.Kind.GAUNTLET) cost *= VrilBalance.GAUNTLET_COST;
+        if (dev.agartha.item.VaelSet.MOONGLASS.worn(player)) cost *= dev.agartha.item.VaelSet.SPELL_COST;
+        // The focus's role: its best Forms are cheaper or stronger, the Gauntlet's casts dearer.
+        cost *= focus.costFactor(form) * signature.cost();
         // Gatewright (Seeker 4).
         if (effect.equals("gate") && data.activeTier(VrilPath.SEEKER) >= 4) cost *= VrilBalance.GATEWRIGHT_COST;
         // Leyline: cheaper the stronger the line underfoot.
@@ -411,6 +416,7 @@ public final class Spells {
         // Spell levels: each level past the first of the Form and of the Effect adds a little.
         magnitude *= SpellLevels.strength(data.spellLevel(ids.get(0))) * SpellLevels.strength(data.spellLevel(ids.get(1)));
         if ((mods & SpellCast.MOD_LEYLINE) != 0 && field >= 0.9F) magnitude *= 1.25F;
+        magnitude *= focus.strengthFactor(form) * signature.strength();
         magnitude = dev.agartha.boss.DreamLessons.magnitude(player, effect, magnitude);
         SpellCast sc = new SpellCast(level, player, player.getUUID(), form, effect, magnitude, mods);
         castBurst(level, player, effect);
@@ -436,6 +442,7 @@ public final class Spells {
             if (effectPath == VrilPath.HOLLOW && data.hollowCalmUntil() > now) corruption *= VrilBalance.HOLLOW_CALM_FACTOR;
             // The Bone Focus's second Modifier slot is paid in corruption.
             if (focus == VrilFocusItem.Kind.BONE && modifierCount >= 2) corruption += VrilBalance.BONE_FOCUS_CORRUPTION;
+            if (signature.overcast()) corruption += VrilBalance.OVERCAST_CORRUPTION;
             if (sc.inverted()) corruption += 0.01F;
             if (VrilBalance.strained(data.vril(), data.maxVril()) && !SpellLevels.forgiveStrain(data, form, now)) {
                 corruption += VrilBalance.STRAIN_CORRUPTION;
@@ -456,6 +463,11 @@ public final class Spells {
             data.setCooldownUntil(ids.get(1), now + Math.max(VrilBalance.MIN_CAST_COOLDOWN, Math.round(cooldown)));
         }
         if (effectPath == VrilPath.HOLLOW && !free) Standing.onHollowCast(player);
+        FocusSignatures.commit(data.signature(), focus, form, signature, now);
+        if (signature.overcast()) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(),
+                    10, 0.3, 0.5, 0.3, 0.02);
+        }
         sync(player);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 GlyphEffects.nature(effect, sc.inverted()) == GlyphEffects.Nature.HARMFUL ? SoundEvents.EVOKER_CAST_SPELL
@@ -490,7 +502,12 @@ public final class Spells {
                         dev.agartha.boss.DreamLessons.wayfarerLesson(player), false, true));
             }
             case "satchel" -> Satchel.open(player);
-            case "steed" -> dev.agartha.entity.VrilSteed.summon(level, player);
+            case "steed" -> {
+                dev.agartha.entity.VrilSteed.summon(level, player);
+                // Riding the Tiger: the first time the Binding's tiger answers the call.
+                if (data(player).steedForm() == RitualResults.CAT && player.getVehicle() instanceof dev.agartha.entity.VrilSteed)
+                    dev.agartha.quest.QuestEvents.QUEST.get().trigger(player, RIDING_THE_TIGER, 1);
+            }
             case "ward" -> {
                 int duration = seconds(magnitude);
                 for (LivingEntity ally : level.getEntitiesOfClass(LivingEntity.class,
@@ -536,6 +553,8 @@ public final class Spells {
     /** A spell bolt's payload reaching {@code target} (null when it hit a block or expired). */
     public static void applyBolt(ServerLevel level, Entity bolt, @Nullable LivingEntity owner, String effect,
             float magnitude, @Nullable LivingEntity target, Vec3 at) {
+        // A boss that can't be hurt right now isn't touched at all; the bolt lands as if it missed.
+        if (target != null && target != owner && GlyphEffects.untouchable(target)) target = null;
         switch (effect) {
             case "light" -> {
                 VrilLight light = VrilLight.fixed(level, at, seconds(magnitude));
@@ -654,7 +673,10 @@ public final class Spells {
     }
 
     /** Other players count as allies unless teams set them apart; tamed animals if the caster owns them. */
-    static boolean isAlly(ServerPlayer caster, LivingEntity entity) {
+    /** Quest event (and hidden advancement) for the first cast of Steed with the tiger form bound. */
+    public static final String RIDING_THE_TIGER = "riding_the_tiger";
+
+    public static boolean isAlly(ServerPlayer caster, LivingEntity entity) {
         if (Thralls.ownedBy(entity, caster)) return true;
         if (entity instanceof Player other) {
             return !other.isSpectator() && (caster.getTeam() == null || caster.isAlliedTo(other));
@@ -978,7 +1000,7 @@ public final class Spells {
     /** Whether this player's standing lets a shrine teach {@code id}. */
     public static boolean standingAllows(VrilData data, ResourceLocation id) {
         var gate = STANDING_GATES.get(id.getPath());
-        return gate == null || Standing.level(data, gate.getKey()).ordinal() >= gate.getValue().ordinal();
+        return gate == null || Standing.meets(data, gate.getKey(), gate.getValue());
     }
 
     /**

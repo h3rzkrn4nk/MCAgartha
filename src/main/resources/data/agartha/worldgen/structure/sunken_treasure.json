@@ -1,0 +1,30 @@
+{
+  "type": "agartha:wreck",
+  "biomes": "#agartha:has_structure/sunken_treasure",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "agartha:hollowed_drowned",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 2
+        }
+      ]
+    }
+  },
+  "mode": "deep",
+  "templates": [
+    "agartha:sunken_treasure/broken_keel",
+    "agartha:sunken_treasure/drowned_shrine",
+    "agartha:sunken_treasure/lost_cargo"
+  ],
+  "loot": {
+    "supply": "agartha:chests/sunken_treasure",
+    "journal": "agartha:chests/sunken_treasure",
+    "treasure": "agartha:chests/sunken_treasure"
+  },
+  "sunk": 2
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:stony_shore"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:halszkaraptor",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 5
+    }
+  ]
+}

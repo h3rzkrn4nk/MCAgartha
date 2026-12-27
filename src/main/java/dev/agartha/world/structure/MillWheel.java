@@ -1,7 +1,9 @@
 package dev.agartha.world.structure;
 
 import dev.agartha.Agartha;
+import dev.agartha.mill.MillPower;
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.AgarthaMills;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -14,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -27,14 +30,20 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
-/** The original waterwheel and its fence shaft in the river mill template. */
+/**
+ * The shape of the {@link MillWheelBlock waterwheel}, and the conversion of mills from older worlds: their wheel stood as
+ * planks, stairs and fences, and their shaft as fences and gates, or was only drawn. Both become the mill's own blocks.
+ */
 public final class MillWheel {
     private static final ResourceKey<Structure> INTACT_MILL =
             ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "vael_mill_intact"));
     private static final BlockPos TEMPLATE_AXLE = new BlockPos(19, 4, 15);
+    /** The grindstone at the shaft's far end, from the axle. */
+    public static final BlockPos GRINDSTONE = new BlockPos(8, 4, 15).subtract(TEMPLATE_AXLE);
     private static final Set<Pending> PENDING = ConcurrentHashMap.newKeySet();
 
-    public record Part(BlockPos offset, BlockState state) {}
+    /** {@code state} is what is drawn or placed; {@code old} is what stood there before the mill had its own blocks. */
+    public record Part(BlockPos offset, BlockState state, BlockState old) {}
 
     private record Pending(ServerLevel level, ChunkPos start) {}
 
@@ -46,6 +55,31 @@ public final class MillWheel {
 
     public static List<Part> shaftParts() {
         return Parts.SHAFT;
+    }
+
+    /** Whether the wheel at {@code axle} turns: there is water at its foot, and no solid block between its boards. */
+    static boolean turns(Level level, BlockPos axle, BlockState wheel) {
+        Rotation rotation = rotation(wheel);
+        boolean wet = false;
+        for (Part part : parts()) {
+            if (part.offset().equals(BlockPos.ZERO)) continue;
+            BlockPos pos = axle.offset(part.offset().rotate(rotation));
+            if (!level.hasChunkAt(pos)) return wheel.getValue(MillPower.TURNING);
+            BlockState state = level.getBlockState(pos);
+            if (state.isCollisionShapeFullBlock(level, pos)) return false;
+            wet |= part.offset().getY() <= -3 && state.getFluidState().is(FluidTags.WATER);
+        }
+        return wet;
+    }
+
+    /** From the template, whose wheel faces east. */
+    private static Rotation rotation(BlockState wheel) {
+        return switch (wheel.getValue(MillWheelBlock.FACING)) {
+            case SOUTH -> Rotation.CLOCKWISE_90;
+            case WEST -> Rotation.CLOCKWISE_180;
+            case NORTH -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
     }
 
     private static final class Parts {
@@ -62,7 +96,7 @@ public final class MillWheel {
                 for (int z = 0; z < rows[y].length(); z++) {
                     char cell = rows[y].charAt(z);
                     if (cell == '.') continue;
-                    BlockState state = switch (cell) {
+                    BlockState old = switch (cell) {
                         case 'P' -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
                         case 'G' -> Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(HORIZONTAL_FACING, Direction.WEST);
                         case 'F' -> Blocks.OAK_FENCE.defaultBlockState();
@@ -71,27 +105,34 @@ public final class MillWheel {
                                 .setValue(HORIZONTAL_FACING, Character.toLowerCase(cell) == 'n' ? Direction.NORTH : Direction.SOUTH)
                                 .setValue(BlockStateProperties.HALF, Character.isUpperCase(cell) ? Half.TOP : Half.BOTTOM);
                     };
-                    parts.add(new Part(new BlockPos(0, y - 4, z - 4), state));
+                    BlockState shaft = AgarthaMills.MILL_SHAFT.get().defaultBlockState();
+                    BlockState state = switch (cell) {
+                        case 'G' -> shaft.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+                        case 'F' -> shaft.setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+                        case 'H' -> AgarthaBlocks.MILL_WHEEL.get().defaultBlockState();
+                        default -> old;
+                    };
+                    parts.add(new Part(new BlockPos(0, y - 4, z - 4), state, old));
                 }
             }
             return List.copyOf(parts);
         }
 
         private static List<Part> buildShaft() {
-            // Template x 9 through 22. The grindstone and the wheel hub occupy the two gaps.
+            // Template x 9 through 22. The stonecutter and the wheel hub occupy the two gaps.
             String shaft = "N.NHSSSHNN.SSE";
             var parts = new ArrayList<Part>();
             for (int i = 0; i < shaft.length(); i++) {
                 char cell = shaft.charAt(i);
                 if (cell == '.') continue;
-                BlockState state = switch (cell) {
+                BlockState old = switch (cell) {
                     case 'H' -> fenceHub(true);
                     case 'E' -> fenceHub(false);
                     case 'N' -> Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH);
                     case 'S' -> Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(HORIZONTAL_FACING, Direction.SOUTH);
                     default -> throw new IllegalStateException("Unknown mill shaft part: " + cell);
                 };
-                parts.add(new Part(new BlockPos(9 + i - TEMPLATE_AXLE.getX(), 0, 0), state));
+                parts.add(new Part(new BlockPos(9 + i - TEMPLATE_AXLE.getX(), 0, 0), AgarthaMills.MILL_SHAFT.get().defaultBlockState(), old));
             }
             return List.copyOf(parts);
         }
@@ -139,11 +180,11 @@ public final class MillWheel {
         if (!loaded(level, axle)) return false;
         Direction facing = rotation.rotate(Direction.EAST);
         if (level.getBlockEntity(axle) instanceof MillWheelBlock.Axle wheel) {
-            return wheel.getBlockState().getValue(MillWheelBlock.FACING) == facing && attachShaft(level, rotation, wheel);
+            return wheel.getBlockState().getValue(MillWheelBlock.FACING) == facing && replaceShaft(level, axle, rotation, true);
         }
         for (Part part : parts()) {
             BlockPos pos = axle.offset(part.offset().rotate(rotation));
-            if (!loaded(level, pos) || !matchesWood(level.getBlockState(pos), part.state().rotate(rotation))) return false;
+            if (!loaded(level, pos) || !matchesWood(level.getBlockState(pos), part.old().rotate(rotation))) return false;
         }
         // Keep the millrace flooded where the lower rim used to displace the water.
         boolean wetRace = level.getFluidState(axle.below(3).relative(rotation.rotate(Direction.SOUTH), 3)).is(FluidTags.WATER);
@@ -156,22 +197,34 @@ public final class MillWheel {
             level.setBlock(pos, wetRace && part.offset().getY() <= -3
                     ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), flags);
         }
-        if (level.getBlockEntity(axle) instanceof MillWheelBlock.Axle wheel) attachShaft(level, rotation, wheel);
+        replaceShaft(level, axle, rotation, true);
         return true;
     }
 
-    private static boolean attachShaft(ServerLevel level, Rotation rotation, MillWheelBlock.Axle wheel) {
-        if (wheel.hasShaft()) return false;
-        BlockPos axle = wheel.getBlockPos();
+    /** Places the shaft that a wheel from an older version only drew. False while part of it isn't loaded. */
+    static boolean layShaft(ServerLevel level, BlockPos axle, BlockState wheel) {
+        Rotation rotation = rotation(wheel);
+        for (Part part : shaftParts()) if (!loaded(level, axle.offset(part.offset().rotate(rotation)))) return false;
+        return replaceShaft(level, axle, rotation, false);
+    }
+
+    /**
+     * Puts shaft blocks where the old fences stand ({@code fences}: all of them or none) or where nothing does, and the
+     * mill's grindstone at the shaft's end in place of the plain one.
+     */
+    private static boolean replaceShaft(ServerLevel level, BlockPos axle, Rotation rotation, boolean fences) {
         for (Part part : shaftParts()) {
             BlockPos pos = axle.offset(part.offset().rotate(rotation));
-            if (!loaded(level, pos) || !matchesWood(level.getBlockState(pos), part.state().rotate(rotation))) return false;
+            if (fences && (!loaded(level, pos) || !matchesWood(level.getBlockState(pos), part.old().rotate(rotation)))) return false;
         }
         for (Part part : shaftParts()) {
             BlockPos pos = axle.offset(part.offset().rotate(rotation));
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (fences || level.getBlockState(pos).isAir()) level.setBlock(pos, part.state().rotate(rotation), Block.UPDATE_ALL);
         }
-        wheel.attachShaft();
+        BlockPos stone = axle.offset(GRINDSTONE.rotate(rotation));
+        if (loaded(level, stone) && level.getBlockState(stone).is(Blocks.GRINDSTONE)) {
+            level.setBlock(stone, AgarthaMills.MILL_GRINDSTONE.get().defaultBlockState().rotate(rotation), Block.UPDATE_ALL);
+        }
         return true;
     }
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:compass",
+    "R": "agartha:rimeshard",
+    "S": "minecraft:snowball"
+  },
+  "pattern": [
+    "SRS",
+    "SCS",
+    "SSS"
+  ],
+  "result": {
+    "id": "agartha:polar_compass",
+    "count": 1
+  }
+}

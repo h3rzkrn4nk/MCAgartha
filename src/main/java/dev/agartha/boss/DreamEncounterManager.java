@@ -120,7 +120,8 @@ public final class DreamEncounterManager {
     }
     public static void register() {
         NeoForge.EVENT_BUS.addListener(DreamEncounterManager::tick);
-        NeoForge.EVENT_BUS.addListener(DreamEncounterManager::damage);
+        // Last of all, so the Guardian's phase limit caps the hit after every bonus has been applied.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, DreamEncounterManager::damage);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent.class,e->{
             if(e.getLevel() instanceof ServerLevel level && level.dimension().equals(ASTRAL)
                     && e.getSpawnType()!=net.minecraft.world.entity.MobSpawnType.COMMAND) e.setSpawnCancelled(true);
@@ -213,13 +214,12 @@ public final class DreamEncounterManager {
         var a=p.serverLevel().getServer().getAdvancements().get(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID,path));
         return a!=null && p.getAdvancements().getOrStartProgress(a).isDone();
     }
+    /** The Astral road: read in the drowned observatory under Atlantis's Pantheon (its seal or its Star Lens). */
     public static void unlock(ServerPlayer p) {
-        if(!advancement(p,"keepers/spirit_skiff")) {
-            p.sendSystemMessage(Component.literal("Finish Ilsa's Keeper quest slice before studying the dream route.")); return;
-        }
+        if(progress(p).route) return;
         progress(p).route=true;
         QuestEvents.fire(p,"guardian_route");
-        p.sendSystemMessage(Component.literal("Guardian PROTOTYPE — placeholder arenas and assets. Sleep in an Overworld or Agartha bed with 140 current Vril and 30 available attunement. Four dreams precede the Guardian."));
+        p.sendSystemMessage(Component.translatable("story.agartha.guardian.route"));
     }
     public static void tick(PlayerTickEvent.Post e) {
         if(!(e.getEntity() instanceof ServerPlayer p)) return;
@@ -568,6 +568,12 @@ public final class DreamEncounterManager {
         }
         // A full inventory leaves exact remainders saved, retried when space becomes available.
     }
+    /** Whether {@code e} is a dream boss that is guarded right now. */
+    public static boolean shielded(Entity e) {
+        for (Session s : SESSIONS.values()) if (s.fight != null && s.fight.owns(e)) return s.fight.shielded();
+        return false;
+    }
+
     private static void damage(LivingIncomingDamageEvent e) {
         if(e.getEntity() instanceof ServerPlayer preparing) {
             Session loading=SESSIONS.get(preparing.getUUID());
@@ -643,6 +649,8 @@ public final class DreamEncounterManager {
             if(p.getInventory().add(stack)) d.coreClaimed=true;
             else p.sendSystemMessage(Component.literal("Your Astral Core is waiting. Make inventory space and reopen Dream status."));
         }
+        // The Threshold Verse (given again if lost: the Guardian can't be fought twice) and the Ward.
+        if(d.victory) BossRewards.grant(p,BossRewards.Boss.GUARDIAN);
     }
     private static void cleanup(ServerPlayer p,Session s) {
         clearDreamMovement(p);
@@ -810,7 +818,7 @@ public final class DreamEncounterManager {
     }
     public static String status(ServerPlayer p) {
         var d=progress(p); var o=options(p); Session s=SESSIONS.get(p.getUUID());
-        return "Guardian prototype — placeholder arenas/assets\nTrials: "+Integer.bitCount(d.completed)+"/4; next: "+d.next()
+        return "Guardian of the Threshold\nTrials: "+Integer.bitCount(d.completed)+"/4; next: "+d.next()
                 +"\nSaved dropped stacks: "+d.pendingDrops.size()
                 +"\nRoute: "+d.route+"; needs 140 current Vril / 30 available attunement"
                 +"\nVictory: "+d.victory+"; Core claimed: "+d.coreClaimed+"; faction: "+(d.faction.isEmpty()?"pending":d.faction)

@@ -122,6 +122,8 @@ DIMENSION_TYPES = {
     "agartha": {"natural": True, "has_raids": True, "effects": "agartha:radiant"},
     # The Astral realm (dreams and the Guardian fight): End-like.
     "agartha_astral_real": {"natural": False, "has_raids": False, "effects": "agartha:astral"},
+    # Where whale decks' blocks stand; nobody goes there.
+    "whale_decks": {"natural": False, "has_raids": False, "effects": "minecraft:overworld"},
 }
 
 
@@ -182,14 +184,31 @@ def convert_recipes() -> None:
         elif kind == "minecraft:crafting_shapeless":
             recipe["ingredients"] = [ingredient(value) for value in recipe["ingredients"]]
         elif kind in ("minecraft:smelting", "minecraft:blasting", "minecraft:smoking",
-                      "minecraft:campfire_cooking", "minecraft:stonecutting"):
+                      "minecraft:campfire_cooking", "minecraft:stonecutting", "agartha:milling"):
             recipe["ingredient"] = ingredient(recipe["ingredient"])
+        elif kind == "minecraft:smithing_transform":
+            for key in ("template", "base", "addition"):
+                recipe[key] = ingredient(recipe[key])
+            recipe.pop("category", None)
         elif kind in ("minecraft:crafting_transmute", "agartha:crafting_transmute"):
             # dev.agartha.recipe.TransmuteRecipe: 1.21.1 has no transmute recipe.
             recipe["type"] = "agartha:crafting_transmute"
             recipe["input"] = ingredient(recipe["input"])
             recipe["material"] = ingredient(recipe["material"])
         save(path, recipe)
+
+
+def convert_enchanting_tags() -> None:
+    """26.1 split 1.21.1's enchantable/sword into melee_weapon (looting, knockback) and sweeping."""
+    folder = DATA / "minecraft" / "tags" / "item" / "enchantable"
+    melee, sweeping = folder / "melee_weapon.json", folder / "sweeping.json"
+    if sweeping.exists():
+        save(folder / "sword.json", load(sweeping))
+    for old in (melee, sweeping):
+        if old.exists():
+            changed.append(old)
+            if not CHECK:
+                old.unlink()
 
 
 # ---------------------------------------------------------------- assets
@@ -519,6 +538,8 @@ def convert_loot_tables() -> None:
     for path in sorted((DATA / "agartha" / "loot_table").rglob("*.json")):
         table = load(path)
         converted = convert_filtered(table)
+        if converted.get("type") == "minecraft:entity_interact":
+            converted = {**converted, "type": "minecraft:gift"}  # Not in 1.21.1; LandWildlife rolls it itself.
         if converted != table:
             save(path, converted)
 
@@ -578,8 +599,12 @@ def convert_template_value(value, nbt):
                 value[side][key] = nbt.List(8, [json_text(line, nbt) for line in lines])
     if "CustomName" in value:
         value["CustomName"] = json_text(value["CustomName"], nbt)
-    for page in value.get("minecraft:written_book_content", {}).get("pages", []):
-        page["raw"] = json_text(page["raw"], nbt)
+    pages = value.get("minecraft:written_book_content", {}).get("pages", [])
+    for index, page in enumerate(pages):
+        if isinstance(page, dict):
+            page["raw"] = json_text(page["raw"], nbt)
+        else:
+            pages[index] = json_text(page, nbt)
     for attribute in value.get("attributes", []):
         if isinstance(attribute, dict):
             name = attribute.get("id", "").removeprefix("minecraft:")
@@ -614,9 +639,73 @@ def repr_nbt(value):
     return (value.tag, value.value) if hasattr(value, "tag") and hasattr(value, "value") else value
 
 
-STEPS = [convert_biomes, convert_dimension_type, convert_recipes, convert_atlases, convert_item_models,
+# ---------------------------------------------------------------- spawns
+
+# Mobs added after 1.21.1: a spawner naming one would fail the whole registry load.
+NEWER_ENTITIES = {"minecraft:nautilus", "minecraft:zombie_nautilus", "minecraft:copper_golem",
+                  "minecraft:happy_ghast", "minecraft:camel_husk", "minecraft:parched", "minecraft:creaking"}
+
+
+def convert_biome_modifiers() -> None:
+    for path in sorted(DATA.glob("*/neoforge/biome_modifier/*.json")):
+        data = load(path)
+        spawners = data.get("spawners")
+        if not isinstance(spawners, list):
+            continue
+        kept = [s for s in spawners if not (isinstance(s, dict) and s.get("type") in NEWER_ENTITIES)]
+        if kept != spawners:
+            save(path, {**data, "spawners": kept})
+
+
+def drop_villager_trades() -> None:
+    """26.1 loads villager and trader offers from data; 1.21.1 has no such registries. dev.agartha.climbing.ClimbingTrades
+    and dev.agartha.npc.OverworldTraders make the same offers in Java, so the data copies go."""
+    for root in (DATA / "agartha" / "villager_trade", DATA / "agartha" / "trade_set", DATA / "agartha" / "tags" / "villager_trade",
+                 DATA / "minecraft" / "tags" / "villager_trade"):
+        for path in sorted(root.rglob("*.json")) if root.exists() else []:
+            changed.append(path)
+            if not CHECK:
+                path.unlink()
+
+
+TEXT_COMPONENTS = ("minecraft:custom_name", "minecraft:item_name")
+
+
+def stringify_item_text(value):
+    """Item components hold text as JSON strings on 1.21.1, as plain objects on 26.1."""
+    if isinstance(value, list):
+        return [stringify_item_text(entry) for entry in value]
+    if not isinstance(value, dict):
+        return value
+    out = {key: stringify_item_text(entry) for key, entry in value.items()}
+    components = out.get("components")
+    if isinstance(components, dict):
+        for key in TEXT_COMPONENTS:
+            if isinstance(components.get(key), dict):
+                components[key] = json.dumps(components[key], ensure_ascii=False)
+        lore = components.get("minecraft:lore")
+        if isinstance(lore, list):
+            components["minecraft:lore"] = [line if isinstance(line, str) else json.dumps(line, ensure_ascii=False) for line in lore]
+    return out
+
+
+def convert_item_text() -> None:
+    for folder in (DATA / "agartha" / "agartha", DATA / "agartha" / "recipe"):
+        for path in sorted(folder.rglob("*.json")):
+            text = path.read_text(encoding="utf-8")
+            if '"components"' in text:
+                save(path, stringify_item_text(json.loads(text)), text)
+
+
+def list_loot_modifiers() -> None:
+    """1.21.1 only loads the loot modifiers named in this file; 26.1 loads every file in the folder."""
+    names = sorted(f"agartha:{path.stem}" for path in (DATA / "agartha" / "loot_modifiers").glob("*.json"))
+    save(DATA / "neoforge" / "loot_modifiers" / "global_loot_modifiers.json", {"replace": False, "entries": names})
+
+
+STEPS = [drop_villager_trades, list_loot_modifiers, convert_item_text, convert_biomes, convert_dimension_type, convert_recipes, convert_enchanting_tags, convert_atlases, convert_item_models,
          convert_block_models, convert_worldgen, convert_rituals, convert_loot_tables, convert_advancements, convert_geckolib,
-         convert_structures]
+         convert_structures, convert_biome_modifiers]
 
 
 def main() -> int:

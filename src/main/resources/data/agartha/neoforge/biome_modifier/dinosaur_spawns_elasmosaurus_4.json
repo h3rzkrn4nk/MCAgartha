@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:ocean_shelf",
+    "agartha:warm_ocean",
+    "agartha:deep_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:elasmosaurus",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 4
+    }
+  ]
+}

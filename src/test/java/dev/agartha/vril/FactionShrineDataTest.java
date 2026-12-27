@@ -286,7 +286,17 @@ class FactionShrineDataTest {
         }
         VrilData data = new VrilData();
         data.setStanding(Faction.SEEKERS, 100);
-        assertTrue(Standing.costFactor(data, VrilPath.SEEKER) < 1F);
-        assertEquals(1F, Standing.costFactor(data, VrilPath.KEEPER), 1e-6);
+        // Reputation is off by default: everyone stands Neutral and pays the plain price.
+        assertEquals(1F, Standing.costFactor(data, VrilPath.SEEKER), 1e-6);
+        assertEquals(Faction.Level.NEUTRAL, Standing.level(data, Faction.SEEKERS));
+        assertTrue(Standing.meets(data, Faction.HOLLOWED, Faction.Level.REVERED));
+        System.setProperty("agartha.reputation", "true");
+        try {
+            assertTrue(Standing.costFactor(data, VrilPath.SEEKER) < 1F);
+            assertEquals(1F, Standing.costFactor(data, VrilPath.KEEPER), 1e-6);
+            assertFalse(Standing.meets(data, Faction.HOLLOWED, Faction.Level.REVERED));
+        } finally {
+            System.clearProperty("agartha.reputation");
+        }
     }
 }

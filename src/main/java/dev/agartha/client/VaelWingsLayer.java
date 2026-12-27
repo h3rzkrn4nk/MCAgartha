@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * The winged Vael chestplate's wings (26.1's equipment/vael_winged.json "wings" layer): the
+ * The winged Vael chestplate's wings, and those of the sets made from it (dev.agartha.item.VaelSet) (26.1's equipment/vael_winged.json "wings" layer): the
  * elytra model in the Vael wings texture, its glowing twin when enchanted
  * ({@link VaelGearLook#enchantedTexture}). Unlike vanilla's elytra layer this never shows the
  * player's cape or elytra skin, as the 26.1 layer did not opt into the player texture.
@@ -47,9 +47,14 @@ public final class VaelWingsLayer<T extends LivingEntity, M extends EntityModel<
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing,
                        float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         ItemStack stack = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (!stack.is(AgarthaItems.VAEL_WINGED_CHESTPLATE.get())) return;
-        ResourceLocation enchanted = VaelGearLook.enchantedTexture(stack.isEnchanted(), TEXTURE);
-        ResourceLocation texture = enchanted != null ? enchanted : TEXTURE;
+        ResourceLocation texture;
+        if (stack.is(AgarthaItems.VAEL_WINGED_CHESTPLATE.get())) {
+            ResourceLocation enchanted = VaelGearLook.enchantedTexture(stack.isEnchanted(), TEXTURE);
+            texture = enchanted != null ? enchanted : TEXTURE;
+        } else {
+            texture = stack.getItem() instanceof dev.agartha.item.VaelSet.Piece piece ? piece.wings() : null;
+        }
+        if (texture == null) return;
         // As vanilla's ElytraLayer places and animates its wings.
         pose.pushPose();
         pose.translate(0.0F, 0.0F, 0.125F);

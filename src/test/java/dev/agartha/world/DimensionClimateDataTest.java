@@ -122,7 +122,7 @@ class DimensionClimateDataTest {
         for (var set : List.of(AgarthaBiomeSource.OCEANS, AgarthaBiomeSource.COASTS, AgarthaBiomeSource.CAVES))
             for (String name : set) assertTrue(paths.contains(name), name + " is partitioned by AgarthaBiomeSource but has no entry");
         assertTrue(AgarthaBiomeSource.COASTS.containsAll(AgarthaBiomeSource.CLIFFS), "every cliff biome is a coast biome");
-        assertTrue(paths.containsAll(Set.of("volcano", "canyon", "jagged_peaks", "inland_jagged_peaks")),
+        assertTrue(paths.containsAll(AgarthaBiomeSource.EXTREME_TERRAIN),
                 "the extreme-terrain guards name biomes that exist");
     }
 
@@ -172,7 +172,7 @@ class DimensionClimateDataTest {
             boolean covered = entries().stream()
                     .filter(e -> !AgarthaBiomeSource.OCEANS.contains(e.path()) && !AgarthaBiomeSource.COASTS.contains(e.path())
                             && !AgarthaBiomeSource.CAVES.contains(e.path()))
-                    .filter(e -> !Set.of("volcano", "canyon", "jagged_peaks", "inland_jagged_peaks").contains(e.path()))
+                    .filter(e -> !AgarthaBiomeSource.EXTREME_TERRAIN.contains(e.path()))
                     .anyMatch(e -> quantize(e.min(T)) - slack <= bandHi && quantize(e.max(T)) + slack >= bandLo);
             if (!covered && bandHi > -10000 && bandLo < 10000) empty.add(unquantize(bandLo) + ".." + unquantize(bandHi));
         }

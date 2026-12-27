@@ -1,0 +1,26 @@
+{
+  "parent": "agartha:keepers/root",
+  "display": {
+    "icon": {
+      "id": "agartha:sunblade"
+    },
+    "title": {
+      "translate": "advancement.agartha.keepers.sun_and_steel.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.keepers.sun_and_steel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "agartha:sunblade"
+      }
+    }
+  }
+}

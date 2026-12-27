@@ -54,6 +54,14 @@ public final class Wayshrines {
             case WayshrineActionPayload.REST_HERE -> {
                 if (lit && type == ShrineType.WAYSTONE) ShrineRest.restHere(player, pos);
             }
+            case WayshrineActionPayload.TRAVEL -> {
+                if (lit) ShrineTravel.open(player, pos);
+                return;
+            }
+            case WayshrineActionPayload.NAME -> {
+                if (lit) ShrineTravel.openNaming(player, pos);
+                return;
+            }
             case WayshrineActionPayload.AWAKEN -> {
                 if (lit && path != VrilPath.NONE) {
                     boolean debug = WayshrineBlock.unlimited(state);

@@ -3,32 +3,55 @@
     {
       "cost": {
         "id": "agartha:hollowbone_shard",
-        "count": 2
+        "count": 4
       },
       "result": {
-        "id": "agartha:glyph_fragment",
+        "id": "minecraft:emerald",
         "count": 1
-      }
+      },
+      "max_uses": 10
     },
     {
       "cost": {
-        "id": "agartha:hollowbone_shard",
-        "count": 4
+        "id": "minecraft:emerald",
+        "count": 6
       },
       "result": {
         "id": "agartha:hollowbone_charm",
         "count": 1
       },
-      "max_uses": 1
+      "max_uses": 2
     },
     {
       "cost": {
+        "id": "minecraft:emerald",
+        "count": 12
+      },
+      "result": {
+        "id": "agartha:bone_focus",
+        "count": 1
+      },
+      "max_uses": 1,
+      "cost_b": {
         "id": "agartha:hollowbone_shard",
+        "count": 6
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 3
+      },
+      "result": {
+        "id": "agartha:hollowbone_lantern",
         "count": 2
       },
-      "cost_b": {
-        "id": "minecraft:glass_bottle",
-        "count": 1
+      "max_uses": 4
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 5
       },
       "result": {
         "id": "minecraft:potion",
@@ -38,19 +61,56 @@
             "potion": "agartha:vril_tonic"
           }
         }
+      },
+      "max_uses": 3,
+      "cost_b": {
+        "id": "minecraft:glass_bottle"
       }
     },
     {
       "cost": {
-        "id": "agartha:hollowbone_shard",
+        "id": "minecraft:emerald",
+        "count": 6
+      },
+      "result": {
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:feeding"
+          }
+        }
+      },
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
         "count": 8
       },
       "result": {
-        "id": "agartha:bone_focus",
-        "count": 1
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:feeding_echo"
+          }
+        }
       },
-      "max_uses": 1,
-      "standing": "trusted"
+      "max_uses": 2
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 8
+      },
+      "result": {
+        "id": "agartha:rite_scroll",
+        "components": {
+          "minecraft:custom_data": {
+            "ritual": "agartha:penitent_passage"
+          }
+        }
+      },
+      "max_uses": 2
     }
   ]
 }

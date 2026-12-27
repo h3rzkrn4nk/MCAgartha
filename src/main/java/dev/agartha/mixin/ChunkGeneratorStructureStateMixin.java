@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * grid, and vanilla structure sets select biomes through vanilla biome tags, so villages,
  * outposts, ruined portals etc. would start generating there. Editing those tags would also
  * remove them from the Overworld. Instead, the Agartha dimension's structure state simply
- * skips every {@code minecraft:} structure set; Agartha's own sets (none yet) still apply.
+ * skips every {@code minecraft:} structure set; Agartha's own sets still apply, among them its strongholds.
  */
 @Mixin(ChunkGeneratorStructureState.class)
 public abstract class ChunkGeneratorStructureStateMixin {

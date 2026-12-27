@@ -74,7 +74,7 @@ public final class AtlantisLayout {
     public static final BlockPos SPRING_ROOM_MIN = new BlockPos(171, 36, 154);
     /** The cascade room's greatest corner (walls included). */
     public static final BlockPos SPRING_ROOM_MAX = new BlockPos(199, 53, 166);
-    /** The lantern lock's crystals; a raw gold key two below marks one that must burn. */
+    /** The lantern lock's crystals; a raw gold key two below marks one that burns in the first pass. */
     public static final List<BlockPos> LANTERN_CRYSTALS = List.of(
             new BlockPos(227, 38, 258),
             new BlockPos(227, 38, 257),
@@ -83,6 +83,15 @@ public final class AtlantisLayout {
             new BlockPos(227, 38, 254),
             new BlockPos(227, 38, 253),
             new BlockPos(227, 38, 252));
+    /** The mural's lantern over each crystal: lit (sea lantern) or dark (black concrete). */
+    public static final List<BlockPos> LANTERN_MURAL = List.of(
+            new BlockPos(224, 39, 258),
+            new BlockPos(224, 39, 257),
+            new BlockPos(224, 39, 256),
+            new BlockPos(224, 39, 255),
+            new BlockPos(224, 39, 254),
+            new BlockPos(224, 39, 253),
+            new BlockPos(224, 39, 252));
     /** The lantern lock's marker. */
     public static final BlockPos LANTERN_LOCK = new BlockPos(224, 41, 255);
     /** The tithe lock's alcove seals (Offering Bowls open them, PuzzleDoors). */

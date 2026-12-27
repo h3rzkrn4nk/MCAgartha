@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "axis=x,turning=false": {
+      "model": "agartha:block/mill_shaft"
+    },
+    "axis=x,turning=true": {
+      "model": "agartha:block/mill_shaft"
+    },
+    "axis=y,turning=false": {
+      "model": "agartha:block/mill_shaft_upright"
+    },
+    "axis=y,turning=true": {
+      "model": "agartha:block/mill_shaft_upright"
+    },
+    "axis=z,turning=false": {
+      "model": "agartha:block/mill_shaft",
+      "y": 90
+    },
+    "axis=z,turning=true": {
+      "model": "agartha:block/mill_shaft",
+      "y": 90
+    }
+  }
+}

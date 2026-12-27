@@ -11,7 +11,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /** Server-to-client: the player's journal entries ({@link dev.agartha.quest.Journal}). */
-public record JournalPayload(List<Entry> entries) implements CustomPacketPayload {
+/** {@code hint} is the optional next-step nudge ({@link dev.agartha.quest.ProgressHint}); the client may hide it. */
+/** {@code rituals} are the rites the player has learned; the journal writes the others as unknown rites. */
+public record JournalPayload(List<Entry> entries, Component hint, List<ResourceLocation> rituals) implements CustomPacketPayload {
     public static final Type<JournalPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "journal"));
 
@@ -22,7 +24,8 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
      */
     public record Entry(Component title, Component description, Component detail, Component progress,
             ResourceLocation icon, int state) {
-        public static final int DONE = 0, CURRENT = 1, FOUND = 2, QUEST_ACTIVE = 3, QUEST_DONE = 4;
+        public static final int DONE = 0, CURRENT = 1, FOUND = 2, QUEST_ACTIVE = 3, QUEST_DONE = 4,
+                BIOME = 5, CREATURE = 6;
 
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC, Entry::title,
@@ -35,7 +38,9 @@ public record JournalPayload(List<Entry> entries) implements CustomPacketPayload
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, JournalPayload> STREAM_CODEC = StreamCodec.composite(
-            Entry.STREAM_CODEC.apply(ByteBufCodecs.list(512)), JournalPayload::entries, JournalPayload::new);
+            Entry.STREAM_CODEC.apply(ByteBufCodecs.list(512)), JournalPayload::entries,
+            ComponentSerialization.STREAM_CODEC, JournalPayload::hint,
+            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list(256)), JournalPayload::rituals, JournalPayload::new);
 
     @Override
     public Type<JournalPayload> type() {

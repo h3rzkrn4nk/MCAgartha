@@ -110,9 +110,12 @@ public final class SeedValidator {
         boolean npcs = spec.equalsIgnoreCase("npcs");
         boolean burial = spec.equalsIgnoreCase("burial");
         boolean hollowed = spec.equalsIgnoreCase("hollowed");
+        boolean dinosaurs = spec.equalsIgnoreCase("dinosaurs");
         boolean quests = spec.equalsIgnoreCase("quests");
         boolean wrecks = spec.equalsIgnoreCase("wrecks");
-        List<String> biomes = (wrecks || quests || hollowed || burial || npcs || ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
+        boolean worldLinks = spec.equalsIgnoreCase("world_links");
+        boolean farShore = spec.equalsIgnoreCase("far_shore");
+        List<String> biomes = (worldLinks || farShore || wrecks || quests || hollowed || dinosaurs || burial || npcs || ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -144,8 +147,10 @@ public final class SeedValidator {
         else if (npcs) report.add("npcs", NpcValidation.run(level));
         else if (burial) report.add("burial", BurialValidation.run(level));
         else if (quests) report.add("quests", QuestValidation.run(level));
+        else if (worldLinks) report.add("world_links", WorldLinksValidation.run(level));
         else if (wrecks) report.add("wrecks", WreckValidation.run(level));
         else if (hollowed) report.add("hollowed", HollowedValidation.run(level));
+        else if (dinosaurs) report.add("dinosaurs", DinosaurValidation.run(level));
         else if (karst) report.add("karst", KarstValidation.run(level));
         else if (puzzles) report.add("puzzles", PuzzleValidation.run(level));
         else if (structureTerrain) report.add("structure_terrain", StructureValidation.terrain(level));
@@ -155,6 +160,14 @@ public final class SeedValidator {
                 intProp("agartha.validate.rolls", 2000), intProp("agartha.validate.map_rolls", 40)));
         else if (spec.equalsIgnoreCase("blockhash")) report.add("blockhash", BlockHashValidation.run(level,
                 System.getProperty("agartha.validate.stream_at", "0,0"), intProp("agartha.validate.radius", 6)));
+        else if (farShore) {
+            Path shoreDir = Path.of(System.getProperty("agartha.validate.out", "agartha-validation.json")).toAbsolutePath().getParent();
+            try {
+                report.add("far_shore", FarShoreSurvey.run(level, shoreDir));
+            } catch (IOException e) {
+                Agartha.LOGGER.error("[SeedValidator] far shore survey failed", e);
+            }
+        }
         else if (spec.equalsIgnoreCase("paradise")) report.add("paradise", ParadiseValidation.run(level));
         else if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
         else report.add("climate",ClimateValidation.run(level));
@@ -170,7 +183,7 @@ public final class SeedValidator {
             report.add("terrain_map", TerrainMap.run(level, terrainMap, mapDir));
         }
         if (Boolean.getBoolean("agartha.validate.census")) report.add("cave_census", CaveCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
-        if(!ruinsOnly && !puzzles && !factionPassages && !offeringBowl && !sunSites && !structureTerrain && !spec.equalsIgnoreCase("climate") && server.getWorldData().worldGenOptions().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
+        if(!ruinsOnly && !dinosaurs && !puzzles && !factionPassages && !offeringBowl && !sunSites && !structureTerrain && !spec.equalsIgnoreCase("climate") && server.getWorldData().worldGenOptions().seed()==12345L)report.add("sapling_growth",FloraValidation.run(server.overworld()));
         report.addProperty("elapsed_ms", (System.nanoTime() - start) / 1_000_000L);
         report.add("feature_placements",FeatureEvidence.snapshot());
 

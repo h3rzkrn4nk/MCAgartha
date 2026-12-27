@@ -65,6 +65,18 @@ public final class TileTemplatePiece extends StructurePiece {
         }
     }
 
+    /** Whether this tile was cut from the given site template folder (e.g. {@code agartha:heart_of_the_sun}). */
+    public boolean ofSite(ResourceLocation tiles) {
+        return template.getNamespace().equals(tiles.getNamespace())
+                && template.getPath().startsWith(tiles.getPath() + "/tile_");
+    }
+
+    /** The whole site's corner: the template origin of tile 0_0. Sites are never rotated. */
+    public @Nullable BlockPos siteOrigin() {
+        int[] index = tileIndex();
+        return index == null ? null : origin.offset(-index[0] * TiledSiteStructure.TILE, 0, -index[1] * TiledSiteStructure.TILE);
+    }
+
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putString("Template", template.toString());

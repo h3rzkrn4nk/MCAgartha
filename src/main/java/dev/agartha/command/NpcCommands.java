@@ -61,7 +61,7 @@ final class NpcCommands {
             source.sendFailure(Component.translatable("commands.agartha.npc.ilsa.not_agartha"));
             return 0;
         }
-        KeeperCamp.moveIlsa(player.serverLevel(), player.blockPosition());
+        dev.agartha.npc.NpcSpawner.moveHome(player.serverLevel(), KeeperCamp.ILSA, player.blockPosition());
         source.sendSuccess(() -> Component.translatable("commands.agartha.npc.ilsa"), true);
         return 1;
     }

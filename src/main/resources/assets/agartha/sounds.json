@@ -441,5 +441,489 @@
         "pitch": 1.0
       }
     ]
+  },
+  "entity.dinosaur.chirp.ambient": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.ambient",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.chirp.hurt": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.chirp.death": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.chirp.call": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.ambient",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.screech.ambient": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.screech.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.aggro",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.screech.hurt": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.screech.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.screech.death": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.screech.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.screech.call": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.screech.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.screech",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.bellow.ambient": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.idle",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.bellow.hurt": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.bellow.death": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.death",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.bellow.call": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.celebrate",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.roar.ambient": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.roar.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.roar.hurt": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.roar.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.roar.death": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.roar.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.death",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.roar.call": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.roar.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.marine.ambient": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.marine.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.ambient_water",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.marine.hurt": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.marine.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.marine.death": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.marine.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.death",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dinosaur.marine.call": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.marine.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glow_jellyfish.ambient": {
+    "subtitle": "subtitles.agartha.entity.glow_jellyfish.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glow_jellyfish.hurt": {
+    "subtitle": "subtitles.agartha.entity.glow_jellyfish.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.hurt_small",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glow_jellyfish.death": {
+    "subtitle": "subtitles.agartha.entity.glow_jellyfish.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.death_small",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dream_ray.ambient": {
+    "subtitle": "subtitles.agartha.entity.dream_ray.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.glow_squid.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dream_ray.hurt": {
+    "subtitle": "subtitles.agartha.entity.dream_ray.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dream_ray.death": {
+    "subtitle": "subtitles.agartha.entity.dream_ray.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.great_canopy_bird.ambient": {
+    "subtitle": "subtitles.agartha.entity.great_canopy_bird.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.great_canopy_bird.hurt": {
+    "subtitle": "subtitles.agartha.entity.great_canopy_bird.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.great_canopy_bird.death": {
+    "subtitle": "subtitles.agartha.entity.great_canopy_bird.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.moss_backed_river_beast.ambient": {
+    "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.idle",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.moss_backed_river_beast.hurt": {
+    "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.moss_backed_river_beast.death": {
+    "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.cloud_spinner.ambient": {
+    "subtitle": "subtitles.agartha.entity.cloud_spinner.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.cloud_spinner.hurt": {
+    "subtitle": "subtitles.agartha.entity.cloud_spinner.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.cloud_spinner.death": {
+    "subtitle": "subtitles.agartha.entity.cloud_spinner.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.geode_crawler.ambient": {
+    "subtitle": "subtitles.agartha.entity.geode_crawler.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.geode_crawler.hurt": {
+    "subtitle": "subtitles.agartha.entity.geode_crawler.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.geode_crawler.death": {
+    "subtitle": "subtitles.agartha.entity.geode_crawler.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "event.volcano.rumble": {
+    "subtitle": "subtitles.agartha.event.volcano.rumble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "event.volcano.erupt": {
+    "subtitle": "subtitles.agartha.event.volcano.erupt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.crystal_colossus.ambient": {
+    "subtitle": "subtitles.agartha.entity.crystal_colossus.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.crystal_colossus.hurt": {
+    "subtitle": "subtitles.agartha.entity.crystal_colossus.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.damage",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.crystal_colossus.death": {
+    "subtitle": "subtitles.agartha.entity.crystal_colossus.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.crystal_colossus.slam": {
+    "subtitle": "subtitles.agartha.entity.crystal_colossus.slam",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
   }
 }

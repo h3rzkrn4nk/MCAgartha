@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:ember_basin",
+    "agartha:volcano"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:ankylosaurus",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 10
+    }
+  ]
+}

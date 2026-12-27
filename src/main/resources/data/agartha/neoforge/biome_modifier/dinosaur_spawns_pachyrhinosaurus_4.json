@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:snowy_cliffs",
+    "agartha:old_growth_spruce_taiga"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:pachyrhinosaurus",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 4
+    }
+  ]
+}

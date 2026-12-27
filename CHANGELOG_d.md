@@ -14,6 +14,117 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [3.0.0.1-full-prs] - 2026-12-27
+
+Fixes for Full Release Preview 1. Worlds from 3.0.0.0-full-prs carry over. [Full release notes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md)
+
+### Changed
+
+- New mod icon: Agartha as a hollow world around the Black Sun.
+
+### Fixed
+
+- Agartha's sky no longer shows through the sea under water, as a band of painted land where the loaded water ends, most visibly in Atlantis.
+- A player who arrives a hair inside the sky whale's deck is lifted back onto it instead of sinking through.
+- Boss floor markings no longer disappear beyond about 26 blocks in Agartha, where the floor is drawn curved. In the Heart of the Sun, half of the Black Sun's Avatar's burning floor could go unmarked.
+- Shader packs' own clouds no longer show as cut-off white blocks in front of Agartha's mountains (Complementary Reimagined and Unbound).
+- The time labels on active effects are now hidden with the rest of the HUD (F1).
+- On 1.21.1, shipwreck chests now hold expedition supplies and a map to an expedition camp, and the journal chest there holds a map to a camp at a Polar Maw. None of these ever appeared there before.
+
+## [3.0.0.0-full-prs] - 2026-12-23
+
+Full Release Preview 1 for Minecraft 1.21.1, covering everything since 2.3.0.2-beta-s: [full release notes](docs/releases/Release%20Notes%203.0.0.0-full-prs.md)
+
+Quests and faction reputation are off by default; `-Dagartha.quests=true` and `-Dagartha.reputation=true` turn them back on for development. Not yet played through in game: the unit tests and the seed validators (Sun sites, NPCs, Atlantis, Warren, puzzles, structures) pass, and so do server checks of the wildlife, caves, landmarks, compasses and Razor Cliffs on two seeds. The new content was also looked over with screenshots in a running client.
+
+### Added
+
+- Dinosaurs: fourteen kinds with their own models, animations and spawn eggs, each in biomes that suit it. On land Compsognathus, Velociraptor, Pachycephalosaurus, Triceratops, Pachyrhinosaurus, Stegosaurus, Ankylosaurus, Brachiosaurus and Tyrannosaurus; along the water Halszkaraptor and Spinosaurus; in the sea Ichthyosaurus, Elasmosaurus and Mosasaurus. Herds defend their own, hunters stalk players and, when hungry, smaller dinosaurs, livestock and fish (which then drop nothing), and all can be bred. Existing worlds get most land kinds in newly generated chunks.
+- Wildlife: glow-jellyfish, dream ray, great canopy bird, moss-backed river beast, cloud-spinner and geode crawler, and vanilla animals and fish in the biomes that had none. Birds are brushed, river beasts and spinners shorn, crawlers mined, all without harm.
+- Food: dinosaur meat and steak, glow jelly, lanternfruit tart, coconut fish stew, ember broth and wayfarer's hotpot, some with effects.
+- Regional weather: ash fall in the volcanic biomes, fog banks in Mistwood and the swamps, aurora nights over the cold biomes, and Vril rain now and then by itself; `/agartha weather`.
+- Eruptions: volcanoes rumble under a column of ash, then throw lava and volcanic bombs with ore in them; `/agartha eruption`.
+- Caves: crystal caverns, underground lakes, and the Crystal Colossus asleep in the largest caverns.
+- Cave entrances: now and then a walkable tunnel leads from a hillside down into a real cave, about one per 350 blocks of land.
+- Two kinds of cave that never appeared under inland biomes now do: shallow ones close to the surface and wide ones in the Azure Caverns layer.
+- Landmarks: natural arches, giant skeletons, fallen great trees, surface geodes and hermit huts.
+- Five Pathfinder compasses, one for each megabuild, made with a Colossus Core.
+- Nether portals work in Agartha, both ways. The server remembers which world you entered the Nether from, and any portal there takes you back to that world.
+- Compasses work in the Nether: they lead to the spot that matches the place they seek. The Polar Compass seeks the Maws of the world you came from; the Tide Compass and the Pathfinder compasses need you to have entered from Agartha.
+- Strongholds under most of Agartha's land, found with Eyes of Ender. New chunks only.
+- Wandering Traders in Agartha, with saplings, plants and materials from the Overworld.
+- Travel between Wayshrines you have kindled, for Vril. Each lit shrine can be given a name for the list.
+- Vael Tidefarer: a ship for five with a 54-slot hold and a sail set in steps, about 11 blocks a second under full sail.
+- Diving gear: hood, vest, leggings and fins, together 80% faster swimming. It holds no air. With Curios each piece also fits a slot under other armor. Players show the suit only under water.
+- Sunken treasure in the deep seas, Drowned Coins, and a Tide Compass that leads from one treasure to the next.
+- Mill shafts, wheels and a Mill Grindstone (`agartha:milling` recipes) that works only while a waterwheel drives it; the intact Vael mills have them in place of turning fences.
+- Razor Cliffs, a rare inland biome of towering, blade-thin walls.
+- Journal: Biomes and Creatures tabs that fill in as you find things.
+- Sky whale deck: a harnessed whale carries a walkable deck that can be built on (up to 1,024 blocks over the whole harness plate, saved with the whale and its whistle bond), with joining fences and walls, chests and barrels that keep their contents, ender chests and crafting tables, dropped items and mobs that stand on it and ride along, and a new Whale Helm seat for flight controls that switches to third person.
+- Journal progress hint: an optional, vague next-step hint below the journal book, off by default; toggle with its label or H.
+- Sun Stages: the Sunwarden, the Guardian of the Threshold and the Hollow King each dim the Black Sun one stage for the whole world (Dimming, Eclipse, Black Noon), darkening the sky and strengthening new Hollowed; `/agartha sun` sets the stage, single wardens and the ending sky for testing.
+- Boss fights: the Drowned Warden (wrecks; drops the Threshold Fragment), the Sunwarden (Sun Temple dome), the Hollow King (Hollowed Warren throne hall) and the Unsung Gale (on the Castle in the Sky's Broken Ring, bridged to the castle and lit; called by hanging the Windcaller Chime, crafted from three parts in chests about the castle), with boss bars and `/agartha boss` test commands.
+- Four verses of the Sun-Song (Ember, Threshold, Hollow, Sky) from the four keepers; all four are needed to wake the Avatar.
+- Boss relics, one per boss per player, worn in Curios slots (carried without Curios): Sunwarden's Signet, Threshold Ward, Bracelet of the Hollow Court, Galefeather Cloak, Corona Charm.
+- The Sunblade (Vael Sword + Sunshard), the King's Executioner and the Hollow Crown (resting on the Hollow King's throne, taken up by choice by Hollow Path players; Curios head slot), with right-click specials (Sunburst, Sentence) and a cooldown slot on the HUD.
+- A shop for every NPC, paid in emeralds, with daily restock and demand pricing; no two Agartha NPCs sell the same item.
+- Overworld climbing trades: toolsmiths, shepherds, leatherworkers and Wandering Traders can sell climbing gear.
+- Four specialised Vael armour sets, each made from Vael armour at a smithing table, slightly tougher than it and with its own full-set passive: Sun-forged (Sunfire), Hollowbone (Marrow Thirst), Galewoven (Tailwind) and Moonglass (Moonsight). A Winged Vael Chestplate keeps its wings.
+- Sunheart Ember and Moonpearl, two rare finds that the Sun-forged and Moonglass sets are made with.
+- Focus roles: per-Form cost and strength for each focus, and a signature each (Rooted, Charge, Weave, Overcast, Reflex) with a HUD mark.
+- Steed forms with their own models and moves: stag (Antler Charge), tiger (wall climbing, Pounce, Roar) and serpent (water running, Breach, Dive), with a HUD cooldown slot and `/agartha vril steed`.
+- An animated starfield in the Atlantis observatory; glow squid and nautilus spawns in Atlantis's waters.
+- New advancements, among them Hier Kommt die Sonne, The King Is Dead, The Sound of Silence, History Never Ends, Sun and Steel, Reject Modernity, The Divine Right of Kings, Riding the Tiger and Icarus Was Right.
+- The Hollow King's fall plays a throne cinematic; his regalia rest on the throne as a choice (take up, leave for good, or decide later) instead of dropping, and the Penitent and the Hollowed have new dialogue after his fall and for whoever takes the crown.
+- Journal: the Keepers chapter tab is hidden in this build.
+- Offering bowls glow only for a right offering (all or part of a ritual's offering, going dark at the first wrong item; a puzzle bowl's answer or a Sunken Sanctuary sea gift).
+- Rituals are learned: Kindling and Binding from the start, the rest by performing them (unknown rites still work) or reading a Rite Scroll, sold by faction elders and found in chests. The journal shows unlearned rites as unknown, with a hint.
+- New animations: the Executioner's swing, the Hollowed Archer's release, the Hollowed Drowned's swim and lash, the sky whale's glide and the Spirit Deer eating.
+- The land curves up: in Agartha everything beyond 24 blocks is drawn raised toward the horizon and meets the far shore, from the ground and from the air. Visual only; `hollow_curvature` in the client config (0 flat, 1 default, up to 2). Works in the vanilla renderer, Sodium and Iris shader packs; flat with Distant Horizons or Voxy.
+- **Boss attacks are painted on the ground** before they land, exactly where they will hit: red to leave, teal to stand in, dashed yellow to jump, violet where something is called up. The fill reaches the outline as the blow lands. It glows in the dark and shows at every particle setting (client setting *Boss Floor Markers*).
+- `tools/package_textures.py` packs every texture for editing (Blockbench or any image editor) and puts edited ones back.
+- [Player wiki](docs/wiki/README.md): how to get to Agartha, climb, cast, trade, travel and find the bosses, with tables of every biome, creature, glyph, shop and recipe. It comes with every release. The same guide is ready for [moddedmc.wiki](https://moddedmc.wiki), with a page for each item.
+
+### Changed
+
+- **Fairer warnings:** the shortest boss warnings last longer. The Avatar aims before it throws fireballs, holds still while it gathers a pulse, and shows which part of the floor will burn. The Unsung Gale's dive hurts when the Gale passes, not before. Its lightning and the Crystal Colossus's slam can be heard coming.
+- New far shore textures (day, bleached, starry, low detail, fallback sky and the Maw's sky views), painted from a survey of real Agartha terrain and its biomes' own blocks. The sky's horizon follows the edge of the loaded land, and open biomes have far less fog.
+- Biomes come in three rarity tiers: volcanic biomes are more common, and vanilla ones make up far less of the land. New chunks will not line up with old ones.
+- Structure spacing follows the new biomes. The five megabuilds are about equally rare, roughly one of each per 10,000 blocks; Vael mills are much more common and Vael Wayshrine sites much rarer.
+- Boss health raised (Guardian 745 → 1,000; doubled for the others: Sunwarden 600, Gale 640, Hollow King 720, Avatar 1,200); spells no longer touch a boss while it can't be hurt; arena bosses resist Slumber, Fear and Thrall; Shadow, Radiance against light-fearing mobs and Truestrike on a Marked target hit a little less hard.
+- The Black Sun's Avatar has its own model with six animated poses (idle, casting, pulse wind-up, shrouded, staggered, enraged).
+- The King's Executioner deals 21 (was 16): swords now rank Netherite < Vael Sword < Sunblade < Executioner, per hit and per second.
+- The Spirit Skiff can dive for anyone; it no longer needs the Wayfarer tier 2 passive (Deep skiff).
+- The Spirit Skiff has a new model, textures and icon.
+- Reject Modernity is earned by sitting on the Hollow Throne after the King falls (use the seat with an empty hand), instead of picking up the Hollow Crown.
+- The Black Sun's Avatar is a classic three-phase fight (Corona, Eclipse, Black Noon); the ending is chosen at a pillar after it falls.
+- The Guardian of the Threshold's Astral road opens at the Atlantis observatory (its seal or Star Lens) instead of through Elder Ilsa; Ilsa now gives directions to the observatory and the Heart of the Sun.
+- Faction reputation is frozen: prices, greetings, shrines and spell costs no longer depend on standing.
+- The Hollow King's Drain takes Vril and health together outside the pools of light.
+- Less free safety from falls: a late double jump halves the fall instead of wiping it, and Skystep and launch pads only spare the fall back to where the leap began. A leap that ends in water no longer spares a later fall.
+- The Hollow King sits on his throne until someone wakes him, and sits down again if the fight is abandoned; before, he only appeared as the fight began.
+- The lava pillars in the Hollow King's throne hall run only once he has fallen. Halls already generated are drained when a player comes near, unless their King is beaten.
+- Boss fights no longer explain themselves: the hints and most of the announcements during the Sunwarden, Hollow King, Unsung Gale and Avatar fights are gone.
+- The Atlantis lantern lock takes three patterns, each within 5 seconds.
+- Elder Ilsa lives in the Keeper Sanctum instead of beside the hub Maw; the first crossing no longer calls the player up the Maw.
+- Only the Spiritwood Staff can lead rituals. The cat steed is now a tiger.
+- Hollowed Drowned spawn far less often in open water.
+- 42 textures redrawn: the 15 Vril status-effect icons, several items, laced barrels, offering bowls and the Duskwood sign.
+
+### Fixed
+
+- On 1.21.1, biome fog darkens at dusk and at night. It stayed as bright as by day, a white band behind the dark land.
+- Boss warnings made of particles no longer vanish at the Minimal particle setting or more than 32 blocks away.
+- The Hollow King rose again about a second after dying, while the throne cinematic was still playing.
+- Vael armour can take the enchantments of its slot, which it refused: Respiration, Aqua Affinity, Swift Sneak, Feather Falling, Depth Strider, Soul Speed and Frost Walker. The Vael Sword can take Looting and Knockback.
+- Leylines: healing herbs and glow fungi now grow along them on grass, moss and mud, not only on bare dirt.
+- The Seeker's Salve did nothing; it now pushes biome fog back to three times its distance.
+- Leaving a two-handed weapon returns the off-hand item it displaced.
+- An Iron Piton set into rope keeps the line when broken, and a piton being set is cancelled if the line changes during the hold.
+- Flickering faces on the Spirit Deer and the Vril Steed forms, standing and moving; their ears pointing into the head.
+- Biome fog and particles sometimes missing after joining a world or teleporting, until you had walked a few blocks.
+- The Sunblade's icon.
+
 ## [2.3.0.2-beta-s] - 2026-12-20
 
 Beta snapshot for Minecraft 1.21.1. [Full release notes](docs/releases/Release%20Notes%202.3.0.2-beta-s.md)
@@ -605,7 +716,7 @@ Pre-release snapshot for Modrinth and CurseForge, built from the same source as 
 
 ### Performance
 
-- World-generation benchmark (seeds 12345, 24680, 37015, five runs each): Agartha runs at 1.03× vanilla median chunk throughput, with chunk p95 at 39.0 ms (vanilla 46.8 ms). See [Benchmark History](docs/testing/Benchmark%20History.md).
+- World-generation benchmark (seeds 12345, 24680, 37015, five runs each): Agartha runs at 1.03× vanilla median chunk throughput, with chunk p95 at 39.0 ms (vanilla 46.8 ms).
 
 ### Known issues
 
@@ -695,7 +806,7 @@ Path and Glyph Scrolls.
   places a Vael NPC.
 - `tools/validate_seed.py --structures` finds, generates and checks both structures headless,
   and places Ilsa.
-- The [content prototype playtest](docs/testing/agartha-content-prototype-playtest.md).
+- The content prototype playtest.
 
 ### Known issues
 
@@ -829,7 +940,7 @@ world. The full player guide is [docs/magic/Vril Magic System.md](docs/magic/Vri
 - The two-pass headless world generation benchmark across three seeds passed the performance gate.
   Agartha generated **43.01 chunks/s**, or **95.4%** of vanilla Minecraft 26.1.2's **45.06 chunks/s**.
   The highest Agartha generation-stage p95 was **15.25 ms** (noise), below the **20 ms** limit.
-  All 12 runs completed without warmup or measured chunk failures. [Benchmark history](docs/testing/Benchmark%20History.md#alpha-021-development-build)
+  All 12 runs completed without warmup or measured chunk failures.
 
 ## [0.1.3.0-pre-alpha] - 2026-12-04
 
@@ -976,7 +1087,7 @@ which was never released on its own, together with everything since.
 
 ### Performance
 
-- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. [Five-pass comparison](docs/testing/Benchmark%20History.md#pre-alpha-013-worldgen-optimization)
+- After optimization work, World-generation throughput rose **9.5%**, from **35.57 to 38.95 chunks/s**, across five Agartha runs on each of three seeds. Agartha reached **92.2%** of the previous suite’s vanilla median of **42.24 chunks/s**, up from **84.2%** against the same baseline. All 15 Agartha runs completed without chunk failures. Five-pass comparison
 - Caching climate noise by column reduced median biome-generation time per run from **4.93 to 2.93 seconds**. Skipping dry sections during fluid activation and distant leyline checks helped reduce feature time from **5.64 to 4.41 seconds**.
 - Large Duskwood crowns reuse chunk and block-state reads during foliage placement. The profiler showed no measurable speedup for Duskwood itself.
 
@@ -1057,7 +1168,6 @@ changes: chunks that already exist are not regenerated.
   fastest, is still the weak spot. The slowest generation stage (noise) peaks at 17.47 ms
   at the 95th percentile, under the 20 ms limit. The rougher seabeds and the new trees and
   pools cost about 5% more noise time and 9% more feature time than 0.1.1.
-  [Benchmark history](docs/testing/Benchmark%20History.md)
 
 ## [0.1.1-pre-alpha] - 2026-12-03
 
@@ -1131,7 +1241,7 @@ generated chunks, and existing chunks are not regenerated.
   Agartha generates **37.95 chunks/s**, **85.5%** of vanilla's 44.41 chunks/s, just above
   the 85% release gate. Per seed the ratio is 0.95, 0.83 and 0.87. Seed 24680, where
   vanilla is fastest, is the weak spot. The slowest generation stage (noise) stays at
-  16.68 ms at the 95th percentile, under the 20 ms limit. [Benchmark history](docs/testing/Benchmark%20History.md)
+  16.68 ms at the 95th percentile, under the 20 ms limit.
 
 ## [0.1.0-pre-alpha] - 2026-12-03
 
@@ -1200,8 +1310,7 @@ are not in yet (see the roadmap in the README).
 ### Performance
 
 In the full headless benchmark, Agartha generated chunks at 94.3% of vanilla's
-median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds. Details are in
-[the benchmark history](docs/testing/Benchmark%20History.md).
+median speed (39.76 vs 42.17 chunks/s) over 15 runs on three seeds.
 
 ### Compatibility
 

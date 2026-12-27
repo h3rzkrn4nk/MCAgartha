@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "agartha:block/millstone"
+    },
+    "axis=y": {
+      "model": "agartha:block/millstone_upright"
+    },
+    "axis=z": {
+      "model": "agartha:block/millstone",
+      "y": 90
+    }
+  }
+}

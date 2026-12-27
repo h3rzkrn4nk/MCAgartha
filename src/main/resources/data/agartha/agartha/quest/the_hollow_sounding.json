@@ -1,26 +1,33 @@
 {
   "chain": "campaign",
-  "icon": "minecraft:paper",
+  "icon": "agartha:sounding_line",
   "steps": [
     {
       "type": "visit",
-      "target": "#agartha:expedition_sites",
-      "hint": "#agartha:expedition_sites",
+      "target": "#agartha:expedition_camps",
+      "hint": "#agartha:expedition_camps",
       "items": []
     },
     {
-      "type": "travel",
-      "count": 400
+      "type": "have",
+      "target": "agartha:sounding_line",
+      "count": 1
+    },
+    {
+      "type": "event",
+      "target": "sounding_taken",
+      "count": 3
+    },
+    {
+      "type": "event",
+      "target": "sounding_deep",
+      "count": 1
     }
   ],
   "requires": [
     {
-      "type": "quest",
-      "id": "agartha:surveyors_camp"
-    },
-    {
-      "type": "quest",
-      "id": "agartha:a_needle_in_the_snow"
+      "type": "in_location",
+      "at": "#agartha:expedition_camps"
     }
   ]
 }

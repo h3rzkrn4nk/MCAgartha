@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:dreaming_ocean"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:dream_ray",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 8
+    }
+  ]
+}

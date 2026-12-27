@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:cooked_dinosaur_steak",
+    "agartha:deepwheat",
+    "minecraft:baked_potato",
+    "minecraft:carrot",
+    "agartha:dried_lanternfruit",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "agartha:wayfarers_hotpot",
+    "count": 1
+  }
+}

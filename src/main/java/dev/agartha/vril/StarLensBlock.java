@@ -128,6 +128,12 @@ public final class StarLensBlock extends WayshrineBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
+        // The drowned observatory's lens (the only one in Atlantis) shows the Astral road.
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer
+                && !dev.agartha.boss.DreamEncounterManager.progress(serverPlayer).route
+                && dev.agartha.world.structure.AtlantisCity.siteAt(server, pos) != null) {
+            dev.agartha.boss.DreamEncounterManager.unlock(serverPlayer);
+        }
         if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.SUCCESS;

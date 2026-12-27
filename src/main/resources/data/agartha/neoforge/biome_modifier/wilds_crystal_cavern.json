@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:azure_caverns",
+    "agartha:understory",
+    "agartha:dreaming_deep"
+  ],
+  "features": "agartha:crystal_cavern",
+  "step": "local_modifications"
+}

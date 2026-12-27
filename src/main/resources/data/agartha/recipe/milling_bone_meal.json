@@ -1,0 +1,11 @@
+{
+  "type": "agartha:milling",
+  "category": "misc",
+  "ingredient": {
+    "item": "minecraft:bone"
+  },
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 5
+  }
+}

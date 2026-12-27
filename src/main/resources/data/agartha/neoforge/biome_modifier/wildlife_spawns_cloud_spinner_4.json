@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:alpine_meadows"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:cloud_spinner",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 4
+    }
+  ]
+}

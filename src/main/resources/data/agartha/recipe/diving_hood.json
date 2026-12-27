@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "agartha:moss_hide"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "pattern": [
+    "HHH",
+    "HGH"
+  ],
+  "result": {
+    "id": "agartha:diving_hood"
+  }
+}

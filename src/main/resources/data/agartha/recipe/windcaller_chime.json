@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "agartha:stormglass_bell"
+    },
+    {
+      "item": "agartha:cloudsilk_cord"
+    },
+    {
+      "item": "agartha:skyiron_clapper"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "agartha:windcaller_chime"
+  }
+}

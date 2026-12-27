@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:windward_steppe"
+  ],
+  "spawners": [
+    {
+      "type": "minecraft:sheep",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 8
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package dev.agartha.client;
 
 import dev.agartha.Agartha;
+import dev.agartha.boss.DangerZone;
+import dev.agartha.network.DangerZonePayload;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,7 +40,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Opt-in client driver for tools/sample_screenshots.py. */
+/**
+ * Opt-in client driver for tools/sample_screenshots.py. An optional {@code commands.txt} in the job holds server
+ * commands to run at the camera once a shot is in place, each as {@code shot name<TAB>command}. Four commands
+ * change the client instead, from that shot on: {@code !curvature <0..2>}, {@code !graphics <fast|fancy|fabulous>},
+ * {@code !fog <none|vanilla|biome>} (no fog at all, only Minecraft's own, or everything as players see it) and
+ * {@code !markers <below> [south]} (one boss floor marking of each kind, that many blocks below the camera and
+ * starting that many farther south).
+ */
 final class WorldgenScreenshotCapture {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "agartha"));
@@ -46,6 +55,7 @@ final class WorldgenScreenshotCapture {
     private final long seed;
     private final long settleNanos;
     private final int lodDistance;
+    private final List<String[]> commands = new ArrayList<>();
     private final boolean sodium = ModList.get().isLoaded("sodium");
     private final ArrayDeque<List<Shot>> shots = new ArrayDeque<>();
     private boolean started;
@@ -65,6 +75,8 @@ final class WorldgenScreenshotCapture {
         seed = Long.parseLong(lines.get(0));
         settleNanos = TimeUnit.SECONDS.toNanos(Long.parseLong(lines.get(1)));
         lodDistance = Integer.parseInt(lines.get(2));
+        Path script = job.resolve("commands.txt");
+        if (Files.exists(script)) for (String line : Files.readAllLines(script)) commands.add(line.split("\t", 2));
         for (String line : lines.subList(3, lines.size())) {
             var alternatives = new ArrayList<Shot>();
             for (String candidate : line.split("\\|")) {
@@ -151,6 +163,12 @@ final class WorldgenScreenshotCapture {
                     player.teleportTo(level, position.getX() + 0.5, position.getY(), position.getZ() + 0.5,
                             next.yaw(), next.pitch());
                     Agartha.LOGGER.info("Preparing screenshot {} at {} (clock {})", next.name(), position, next.time());
+                    for (String[] command : commands) {
+                        if (!command[0].equals(next.name())) continue;
+                        if (command[1].startsWith("!")) client.execute(() -> clientCommand(client, command[1], position));
+                        else server.getCommands().performPrefixedCommand(
+                                player.createCommandSourceStack().withPermission(4), command[1]);
+                    }
                     client.execute(() -> {
                         camera = position;
                         readySince = 0;
@@ -168,6 +186,31 @@ final class WorldgenScreenshotCapture {
                 });
             }
         });
+    }
+
+    private static void clientCommand(Minecraft client, String command, BlockPos camera) {
+        String[] words = command.split(" ");
+        switch (words[0]) {
+            case "!curvature" -> dev.agartha.config.AgarthaConfig.HOLLOW_CURVATURE.set(Double.parseDouble(words[1]));
+            case "!graphics" -> client.options.graphicsMode().set(
+                    net.minecraft.client.GraphicsStatus.valueOf(words[1].toUpperCase(java.util.Locale.ROOT)));
+            // 1.21.1 cannot turn fog off altogether: biome or vanilla.
+            case "!fog" -> dev.agartha.config.AgarthaConfig.BIOME_FOG.set(words[1].equals("biome"));
+            case "!markers" -> {
+                double x = camera.getX() + .5, y = camera.getY() - Integer.parseInt(words[1]), z = camera.getZ() + .5
+                        + (words.length > 2 ? Integer.parseInt(words[2]) : 0);
+                // A two-minute warning, so that the fill is somewhere on its way in the picture.
+                int ticks = 2400, hold = 1_000_000;
+                var zones = List.of(
+                        DangerZone.sector(DangerZone.Kind.DANGER, x - 9, y, z + 6, 0, 8, Math.PI / 2, .7, ticks),
+                        DangerZone.disc(DangerZone.Kind.SAFE, x - 2, y, z + 11, 3, ticks),
+                        DangerZone.ring(DangerZone.Kind.JUMP, x + 7, y, z + 11, 2, 5, ticks),
+                        DangerZone.lane(DangerZone.Kind.SUMMON, x - 9, y, z + 19, 0, 18, 1.5, ticks));
+                for (int i = 0; i < zones.size(); i++)
+                    DangerZoneRenderer.receive(new DangerZonePayload(-1, i, zones.get(i).holding(hold)));
+            }
+            default -> throw new IllegalArgumentException(command);
+        }
     }
 
     private static BlockPos position(ServerLevel level, Shot shot) {
@@ -271,7 +314,7 @@ final class WorldgenScreenshotCapture {
                 }
             }
         }
-        if (client.levelRenderer.countRenderedSections() == 0) return false;
+        if (client.levelRenderer.countRenderedSections() == 0) return shot.pitch() < -60; // nothing but sky up there
         return client.levelRenderer.hasRenderedAllSections();
     }
 

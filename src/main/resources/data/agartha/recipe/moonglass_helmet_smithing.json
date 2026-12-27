@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "agartha:vril_crystal"
+  },
+  "base": {
+    "item": "agartha:vael_helmet"
+  },
+  "addition": {
+    "item": "agartha:moonpearl"
+  },
+  "result": {
+    "id": "agartha:moonglass_helmet"
+  }
+}

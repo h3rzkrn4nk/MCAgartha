@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "agartha:moss_hide"
+    },
+    "K": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "pattern": [
+    "HKH",
+    "H H",
+    "H H"
+  ],
+  "result": {
+    "id": "agartha:diving_leggings"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:moonglass"
+  ],
+  "result": {
+    "id": "agartha:moonglass_dust",
+    "count": 2
+  }
+}

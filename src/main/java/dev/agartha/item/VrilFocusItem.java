@@ -25,8 +25,8 @@ public final class VrilFocusItem extends Item {
         STAFF(VrilBalance.STAFF_SLOTS, true),
         /** The Vril Rod: one-handed, for the off hand; one Modifier, no rituals, Beams of 2 s. */
         ROD(VrilBalance.ROD_SLOTS, false),
-        /** The Moonglass Staff: three Modifiers, Beams reach farther. */
-        MOONGLASS(VrilBalance.MOONGLASS_SLOTS, true),
+        /** The Moonglass Staff: three Modifiers, Beams reach farther; joins rituals but can't lead them. */
+        MOONGLASS(VrilBalance.MOONGLASS_SLOTS, false),
         /** The Bone Focus: a Hollowbone rod with two Modifiers; casts carrying two corrupt its user. */
         BONE(VrilBalance.BONE_FOCUS_SLOTS, false),
         /** The Vril Gauntlet: worn, casts its loadout; one Modifier, no Beams, Runes or rituals. */
@@ -67,6 +67,32 @@ public final class VrilFocusItem extends Item {
         /** How many Beam pulses it channels at most (the Rod's 2 s). */
         public int beamPulses(int pulses) {
             return this == ROD || this == BONE ? Math.min(pulses, VrilBalance.ROD_BEAM_PULSES) : pulses;
+        }
+
+        /** How much a cast of {@code form} costs with this focus (its role: Focuses and Items.md). */
+        public float costFactor(String form) {
+            return switch (this) {
+                case ROD -> form.equals("touch") || form.equals("projectile") ? VrilBalance.FOCUS_CHEAP : 1F;
+                case MOONGLASS -> form.equals("touch") || form.equals("ring") ? VrilBalance.FOCUS_DEAR : 1F;
+                case GAUNTLET -> VrilBalance.GAUNTLET_COST;
+                default -> 1F;
+            };
+        }
+
+        /** How strong a cast of {@code form} is with this focus. */
+        public float strengthFactor(String form) {
+            boolean strong = switch (this) {
+                case STAFF -> form.equals("rune") || form.equals("self");
+                case MOONGLASS -> form.equals("beam") || form.equals("projectile");
+                case BONE -> form.equals("touch") || form.equals("ring");
+                default -> false;
+            };
+            return strong ? VrilBalance.FOCUS_STRONG : 1F;
+        }
+
+        /** How far a Projectile or Beam carries with this focus (the Bone Focus's are short). */
+        public float rangeFactor(String form) {
+            return this == BONE && (form.equals("projectile") || form.equals("beam")) ? VrilBalance.BONE_FOCUS_RANGE : 1F;
         }
 
         /** Extra Beam reach, in blocks. */

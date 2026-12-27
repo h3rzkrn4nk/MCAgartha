@@ -223,6 +223,8 @@ public final class Climbing {
     }
 
     public static void sync(ServerPlayer player) {
+        // A connection without Agartha's channels (a validation fake player) can't take the payload.
+        if (!player.connection.hasChannel(dev.agartha.network.ClimbingEnabledPayload.TYPE)) return;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
                 player, new dev.agartha.network.ClimbingEnabledPayload(enabled(player)));
     }
@@ -678,7 +680,8 @@ public final class Climbing {
     public static boolean isRope(BlockState state) {
         return verticalRope(state)
                 || state.getBlock() instanceof IronPitonBlock && !state.getValue(IronPitonBlock.FLOOR)
-                && (state.getValue(IronPitonBlock.ROPED) || IronPitonBlock.wallMounted(state) && state.getValue(IronPitonBlock.THROUGH));
+                && (state.getValue(IronPitonBlock.STRAND) == IronPitonBlock.Strand.VERTICAL
+                    || state.getValue(IronPitonBlock.ROPED) || IronPitonBlock.wallMounted(state) && state.getValue(IronPitonBlock.THROUGH));
     }
 
 

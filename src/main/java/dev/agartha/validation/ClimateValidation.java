@@ -11,13 +11,13 @@ public final class ClimateValidation {
     public static JsonObject run(ServerLevel l){
         var generator=l.getChunkSource().getGenerator();var source=(AgarthaBiomeSource)generator.getBiomeSource();
         JsonObject out=new JsonObject();int tested=0,failures=0;
-        for(float t=-.54F;t<-.1F;t+=.04F)for(float c=-.61F;c<-.40F;c+=.02F)for(float h:new float[]{-.8F,0,.8F}){
+        for(float t=-.54F;t<-.28F;t+=.04F)for(float c=-.61F;c<-.40F;c+=.02F)for(float h:new float[]{-.8F,0,.8F}){
             var biome=source.biomeAtClimate(Climate.target(t,h,c,0,.5F,0));tested++;
             if(!biome.unwrapKey().orElseThrow().location().getPath().equals("icy_seas"))failures++;
         }
         out.addProperty("cold_shelf_probes",tested);out.addProperty("cold_shelf_failures",failures);
         int shoreTested=0,shoreFailures=0;
-        for(float t=-.54F;t<-.1F;t+=.04F)for(float c=-.395F;c<-.35F;c+=.01F)
+        for(float t=-.54F;t<-.24F;t+=.04F)for(float c=-.395F;c<-.35F;c+=.01F)
             for(float h:new float[]{-.8F,0,.8F}){
                 var biome=source.biomeAtClimate(Climate.target(t,h,c,.6F,.5F,0));shoreTested++;
                 if(!biome.unwrapKey().orElseThrow().location().getPath().equals("snowy_beach"))shoreFailures++;

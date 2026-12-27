@@ -15,7 +15,7 @@ import net.minecraft.world.item.component.LodestoneTracker;
 /**
  * Item model properties for the overrides tools/port_to_1_21_1.py writes in place of 26.1's
  * item model conditions: agartha:enchanted (enchanted Vael gear shows its laced look) and the
- * Polar Compass's angle (towards its tracked Maw, spinning without one).
+ * compasses' angle (towards the Maw or megabuild they track, spinning without one).
  */
 public final class AgarthaItemProperties {
     public static final ResourceLocation ENCHANTED = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "enchanted");
@@ -31,10 +31,14 @@ public final class AgarthaItemProperties {
         for (Supplier<? extends Item> item : gear) {
             ItemProperties.register(item.get(), ENCHANTED, (stack, level, entity, seed) -> stack.isEnchanted() ? 1.0F : 0.0F);
         }
-        ItemProperties.register(AgarthaItems.POLAR_COMPASS.get(), ResourceLocation.withDefaultNamespace("angle"),
-                new CompassItemPropertyFunction((level, stack, entity) -> {
-                    LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
-                    return tracker == null ? null : tracker.target().orElse(null);
-                }));
+        List<Item> compasses = new java.util.ArrayList<>(List.of(AgarthaItems.POLAR_COMPASS.get()));
+        dev.agartha.registry.AgarthaWilds.COMPASSES.values().forEach(compass -> compasses.add(compass.get()));
+        for (Item compass : compasses) {
+            ItemProperties.register(compass, ResourceLocation.withDefaultNamespace("angle"),
+                    new CompassItemPropertyFunction((level, stack, entity) -> {
+                        LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+                        return tracker == null ? null : tracker.target().orElse(null);
+                    }));
+        }
     }
 }

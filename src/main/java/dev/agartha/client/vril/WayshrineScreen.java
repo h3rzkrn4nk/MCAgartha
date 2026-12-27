@@ -439,6 +439,10 @@ public final class WayshrineScreen extends Screen {
                 list.add(new Choice(Component.translatable("screen.agartha.wayshrine.rest_here"), true,
                         () -> send(pos, WayshrineActionPayload.REST_HERE)));
             }
+            list.add(new Choice(Component.translatable("screen.agartha.wayshrine.travel"), true,
+                    () -> send(pos, WayshrineActionPayload.TRAVEL)));
+            list.add(new Choice(Component.translatable("screen.agartha.wayshrine.name"), true,
+                    () -> send(pos, WayshrineActionPayload.NAME)));
             // Putting the flame out costs a new offering to undo, so it asks for a second click.
             boolean confirming = extinguishArmedUntil > age;
             list.add(new Choice(Component.translatable(confirming ? "screen.agartha.wayshrine.extinguish.confirm"
@@ -1393,7 +1397,8 @@ public final class WayshrineScreen extends Screen {
             y += ROW;
         }
         y += 2;
-        for (dev.agartha.vril.Faction faction : dev.agartha.vril.Faction.values()) {
+        for (dev.agartha.vril.Faction faction : dev.agartha.vril.Standing.enabled() ? dev.agartha.vril.Faction.values()
+                : new dev.agartha.vril.Faction[0]) {
             int value = data.standing(faction);
             Component line = Component.translatable("screen.agartha.wayshrine.progress.standing",
                     Component.translatable("faction.agartha." + faction.getSerializedName()),

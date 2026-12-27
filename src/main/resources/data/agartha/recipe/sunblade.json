@@ -1,0 +1,13 @@
+{
+  "type": "agartha:crafting_transmute",
+  "category": "equipment",
+  "input": {
+    "item": "agartha:vael_sword"
+  },
+  "material": {
+    "item": "agartha:sunshard"
+  },
+  "result": {
+    "id": "agartha:sunblade"
+  }
+}

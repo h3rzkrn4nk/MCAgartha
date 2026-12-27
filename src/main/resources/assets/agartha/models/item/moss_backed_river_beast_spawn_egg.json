@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/moss_backed_river_beast_spawn_egg"
+  }
+}

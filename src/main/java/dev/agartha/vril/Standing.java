@@ -12,9 +12,21 @@ public final class Standing {
     private Standing() {
     }
 
-    /** The standing level the player holds with {@code faction}. */
+    /** Whether reputation is on (see {@link dev.agartha.config.AgarthaConfig#reputationEnabled()}). Off,
+     *  every player stands Neutral with everyone, no change sticks and no standing gate holds anything back. */
+    public static boolean enabled() {
+        return dev.agartha.config.AgarthaConfig.reputationEnabled();
+    }
+
+    /** The standing level the player holds with {@code faction} (Neutral while reputation is off). */
     public static Faction.Level level(VrilData data, Faction faction) {
+        if (!enabled()) return Faction.Level.NEUTRAL;
         return VrilBalance.standingLevel(data.standing(faction));
+    }
+
+    /** Whether the player's standing meets a gate of {@code min} (always, while reputation is off). */
+    public static boolean meets(VrilData data, Faction faction, Faction.Level min) {
+        return !enabled() || level(data, faction).compareTo(min) >= 0;
     }
 
     /** Whether the player's standing with the shrine's faction is Hostile: the shrine turns from them. */
@@ -25,7 +37,7 @@ public final class Standing {
     /** The cost factor of an Effect of {@code path} for this player. Pathless glyphs: 1. */
     public static float costFactor(VrilData data, VrilPath path) {
         Faction f = Faction.of(path);
-        return f == null ? 1F : VrilBalance.standingCost(data.standing(f));
+        return f == null || !enabled() ? 1F : VrilBalance.standingCost(data.standing(f));
     }
 
     /** Changes standing with {@code faction} by {@code delta}, within the caps; returns whether it moved. */
@@ -40,6 +52,7 @@ public final class Standing {
     }
 
     private static boolean apply(ServerPlayer player, Faction faction, int delta, boolean hollowFloor) {
+        if (!enabled()) return false;
         VrilData data = Spells.data(player);
         int before = data.standing(faction);
         int after = Math.clamp((long) before + delta, Faction.MIN, Faction.MAX);
@@ -53,6 +66,9 @@ public final class Standing {
         if (after == before) return false;
         Faction.Level was = VrilBalance.standingLevel(before), now = VrilBalance.standingLevel(after);
         data.setStanding(faction, after);
+        if (!hollowFloor && after < before && before >= VrilBalance.TRUSTED)
+            dev.agartha.quest.QuestEvents.fire(player, "the_man_who_sold_the_world");
+        if (was != now) dev.agartha.quest.AdventureEvents.checkStanding(player);
         if (was != now) {
             player.sendSystemMessage(Component.translatable("message.agartha.standing.changed",
                     Component.translatable("faction.agartha." + faction.getSerializedName()),
