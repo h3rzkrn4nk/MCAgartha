@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:dragon_egg"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 23
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.history_never_ends.title"

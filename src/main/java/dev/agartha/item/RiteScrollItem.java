@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.vril.RitualKnowledge;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -8,7 +9,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -72,7 +72,7 @@ public final class RiteScrollItem extends Item {
             serverPlayer.displayClientMessage(Component.translatable("message.agartha.ritual.already_known", RitualKnowledge.name(ritual)), true);
             return net.minecraft.world.InteractionResultHolder.fail(stack);
         }
-        level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.scroll.read"), SoundSource.PLAYERS, 1.0F, 1F);
         stack.consume(1, player);
         dev.agartha.quest.Journal.send(serverPlayer);
         return net.minecraft.world.InteractionResultHolder.success(stack);

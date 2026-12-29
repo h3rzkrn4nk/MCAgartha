@@ -55,7 +55,7 @@ The Sounding Line records depth readings and helps track a Polar Maw. Pitons and
 - Multi-client multiplayer, shader/Curios combinations beyond the focused run and subjective climbing balance remain unverified. Quests are disabled by default on both versions. On Main, use `-Dagartha.quests=true` to enable them explicitly. Quest progression was not part of this focused live run.
 - Existing C2ME/OpenCL terrain caveats from [2.2.1.0](Release%20Notes%202.2.1.0-beta-s.md) still apply; no new compatibility or performance result is claimed here.
 
-[Current controls and focused test](../testing/worn-climbing-tools.md) · [General climbing validation](../testing/climbing-live-validation.md)
+Current controls and focused test · General climbing validation
 
 ## Build provenance
 

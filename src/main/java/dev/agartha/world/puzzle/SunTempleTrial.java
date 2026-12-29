@@ -1,5 +1,6 @@
 package dev.agartha.world.puzzle;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaEntities;
@@ -18,7 +19,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
@@ -135,7 +135,7 @@ public final class SunTempleTrial {
             return false;
         }
         ACTIVE.put(site, trial);
-        level.playSound(null, centre, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2F, 1.2F);
+        level.playSound(null, centre, AgarthaSounds.cue("block.puzzle.horn"), SoundSource.HOSTILE, 2F, 1F);
         return true;
     }
 
@@ -227,7 +227,7 @@ public final class SunTempleTrial {
             BlockPos door = world(piece, BALCONY_DOOR);
             PuzzleDoors.open(level, PuzzleDoors.sealsNear(level, door, 3, SealBlock.Puzzle.TRIAL), centre);
             openEntrance(level, entrance(piece));
-            level.playSound(null, centre, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1F, 1F);
+            level.playSound(null, centre, AgarthaSounds.cue("entity.boss.victory"), SoundSource.PLAYERS, 1F, 1F);
             for (ServerPlayer p : present) {
                 if (!yielded) dev.agartha.quest.QuestEvents.fire(p, "hier_kommt_die_sonne");
                 dev.agartha.quest.QuestEvents.fire(p, "sunwarden_victory");

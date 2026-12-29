@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/spirit_skiff",
   "display": {
     "icon": {
-      "id": "minecraft:ender_eye"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 19
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.guardian_route.title"

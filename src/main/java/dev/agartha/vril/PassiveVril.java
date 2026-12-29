@@ -63,8 +63,8 @@ public final class PassiveVril {
         VrilPath primary = data.primary();
         if (primary != VrilPath.WAYFARER) LAST_POS.remove(player.getUUID());
         float gain = switch (primary) {
-            case HOLLOW, KEEPER -> VrilBalance.lightVril(primary, level.getMaxLocalRawBrightness(player.blockPosition())) * seconds;
-            case WAYFARER -> travelled(player, seconds);
+            case HOLLOW, KEEPER -> !VrilField.regenerates(level) ? 0F : VrilBalance.lightVril(primary, level.getMaxLocalRawBrightness(player.blockPosition())) * seconds;
+            case WAYFARER -> !VrilField.regenerates(level) ? 0F : travelled(player, seconds);
             case SEEKER -> explored(player, level, data);
             default -> 0F;
         };

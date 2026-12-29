@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/advancement/children_who_chase_lost_voices"
+  }
+}

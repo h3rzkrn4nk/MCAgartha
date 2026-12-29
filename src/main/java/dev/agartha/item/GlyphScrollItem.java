@@ -1,11 +1,11 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.vril.RelicTabletItem;
 import dev.agartha.vril.Spells;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -56,7 +56,7 @@ public final class GlyphScrollItem extends Item {
         if ((glyph == null ? Spells.learnFromScroll(serverPlayer) : Spells.learnFromTablet(serverPlayer, glyph)) == null) {
             return InteractionResultHolder.fail(stack);
         }
-        level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.scroll.read"), SoundSource.PLAYERS, 1.0F, 1F);
         stack.consume(1, player);
         return InteractionResultHolder.success(stack);
     }

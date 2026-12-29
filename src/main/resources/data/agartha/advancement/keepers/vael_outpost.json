@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:campfire"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 58
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.vael_outpost.title"

@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 final class HollowKingRenderer extends MobRenderer<HollowKing, HollowKingModel> {
     private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID,"textures/entity/boss/hollow_king.png");
@@ -21,6 +20,8 @@ final class HollowKingRenderer extends MobRenderer<HollowKing, HollowKingModel> 
     static final class State {
         HollowKing.Action action = HollowKing.Action.WATCH;
         float elapsed, ageInTicks;
+        /** His motion as drawn, one action run into the next; null for the plain action. */
+        float[] motion;
     }
 
     private static final int OWN_LIGHT = 10;
@@ -46,6 +47,6 @@ final class HollowKingRenderer extends MobRenderer<HollowKing, HollowKingModel> 
     /** The whole body turns with the head: the model has no separate neck turn. */
     @Override protected void setupRotations(HollowKing king, PoseStack stack, float bob, float bodyRot, float partial,
             float scale) {
-        super.setupRotations(king, stack, bob, Mth.rotLerp(partial, king.yHeadRotO, king.yHeadRot), partial, scale);
+        super.setupRotations(king, stack, bob, PoseEase.turnWhole(king, partial), partial, scale);
     }
 }

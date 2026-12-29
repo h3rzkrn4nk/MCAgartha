@@ -89,10 +89,25 @@ public final class Mastery {
         return id.getPath().equals("recall") ? VrilBalance.RECALL_COOLDOWN : glyph.cooldown();
     }
 
-    /** The multipliers {@code data}'s ranks put on a spell of {@code form} and {@code effect}. */
-    public static float strength(VrilData data, ResourceLocation form, ResourceLocation effect) {
-        return (float) Math.pow(GENERIC_STRENGTH, data.masteryCount(form, Choice.STRENGTH)
-                + data.masteryCount(effect, Choice.STRENGTH));
+    /**
+     * What {@code ranks} Strength ranks make of a spell. On {@code damage} each adds a fifth of the base; on anything
+     * else (healing, how long a ward or a light lasts) they multiply.
+     */
+    public static float strength(int ranks, boolean damage) {
+        return damage ? 1F + (GENERIC_STRENGTH - 1F) * ranks : (float) Math.pow(GENERIC_STRENGTH, ranks);
+    }
+
+    /**
+     * What the caster's lasting bonuses make of a spell of {@code form} and {@code effect}: the Strength ranks and the
+     * levels of both, and corruption's ({@code corruption}, 1 for none). On {@code damage} they add up, each a share of
+     * the Effect's base. Multiplied by one another they made a fully raised attack nearly five times as strong before
+     * any Modifier, and more than eight times at full corruption. Everything else still multiplies them.
+     */
+    public static float growth(VrilData data, ResourceLocation form, ResourceLocation effect, float corruption, boolean damage) {
+        int ranks = data.masteryCount(form, Choice.STRENGTH) + data.masteryCount(effect, Choice.STRENGTH);
+        float formLevel = SpellLevels.strength(data.spellLevel(form)), effectLevel = SpellLevels.strength(data.spellLevel(effect));
+        if (!damage) return strength(ranks, false) * formLevel * effectLevel * corruption;
+        return strength(ranks, true) + (formLevel - 1F) + (effectLevel - 1F) + (corruption - 1F);
     }
 
     public static float cooldown(VrilData data, ResourceLocation form, ResourceLocation effect) {

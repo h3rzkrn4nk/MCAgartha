@@ -97,9 +97,18 @@ final class WorldgenScreenshotCapture {
             NeoForge.EVENT_BUS.addListener(capture::lockInput);
             NeoForge.EVENT_BUS.addListener(capture::tick);
             NeoForge.EVENT_BUS.addListener(capture::captureFrame);
+            NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, WorldgenScreenshotCapture::logSound);
         } catch (IOException e) {
             throw new IllegalStateException("Could not read screenshot job", e);
         }
+    }
+
+    /** Ambience, weather and Agartha's own sounds, for checking them without listening. */
+    private static void logSound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent event) {
+        ResourceLocation sound = event.getOriginalSound().getLocation();
+        if (!sound.getPath().startsWith("ambient.") && !sound.getNamespace().equals(Agartha.MOD_ID)
+                && event.getOriginalSound().getSource() != net.minecraft.sounds.SoundSource.WEATHER) return;
+        Agartha.LOGGER.info("Sound {}{}", sound, event.getSound() == null ? " (muted)" : "");
     }
 
     private void lockInput(ClientTickEvent.Pre event) {

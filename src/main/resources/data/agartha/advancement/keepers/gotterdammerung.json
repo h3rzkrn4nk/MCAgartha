@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:lantern"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 15
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.gotterdammerung.title"

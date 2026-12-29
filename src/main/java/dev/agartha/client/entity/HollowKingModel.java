@@ -25,7 +25,8 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
         }
     }
 
-    private final ModelPart root, chest, head, weapon;
+    private final PoseEase ease = new PoseEase();
+    private final ModelPart root, chest, head, weapon, sword;
     private final ModelPart[] arms = new ModelPart[2], cloak = new ModelPart[5];
 
     HollowKingModel() {
@@ -33,6 +34,7 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
         chest = root.getChild("chest");
         head = chest.getChild("head");
         weapon = chest.getChild("weapon");
+        sword = weapon.getChild("sword");
         for (int i=0;i<2;i++) arms[i] = chest.getChild("arm"+i);
         for (int i=0;i<5;i++) cloak[i] = chest.getChild("cloak"+i);
     }
@@ -55,11 +57,13 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
             Piece.SPIKE.add(head,"thorn"+i,(float)Math.sin(a)*3.5F,-5-(i%3),-(float)Math.cos(a)*3.5F);
         }
         var weapon = pivot(chest,"weapon",0,5,-10);
-        Piece.HILT.add(weapon,"grip",0,0,0);
-        Piece.GUARD.add(weapon,"guard",0,-5,0);
-        Piece.GEM.add(weapon,"pommel",0,6,0);
-        Piece.BLADE.add(weapon,"blade",0,-12,0);
-        Piece.EDGE.add(weapon,"point",0,-21.5F,0);
+        // Turns about the blade's own length, so the edge can lead whichever way it cuts.
+        var sword = pivot(weapon,"sword",0,0,0);
+        Piece.HILT.add(sword,"grip",0,0,0);
+        Piece.GUARD.add(sword,"guard",0,-5,0);
+        Piece.GEM.add(sword,"pommel",0,6,0);
+        Piece.BLADE.add(sword,"blade",0,-12,0);
+        Piece.EDGE.add(sword,"point",0,-21.5F,0);
         for (int i=0;i<2;i++) {
             int s=2*i-1;
             var shoulder = Piece.MANTLE.add(chest,"shoulder"+i,8*s,-2,0);
@@ -69,7 +73,7 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
             var arm = pivot(chest,"arm"+i,8*s,0,0);
             Piece.ARM.add(arm,"link",0,5,0);
             Piece.GAUNTLET.add(weapon,"hand"+i,0,2*s,0);
-            Piece.SPIKE.add(weapon,"quillon"+i,5*s,-7,0);
+            Piece.SPIKE.add(sword,"quillon"+i,5*s,-7,0);
             var leg = pivot(root,"leg"+i,s*3,11,0);
             Piece.GREAVE.add(leg,"shin",0,5,0);
             Piece.SABATON.add(leg,"boot",0,11,-1);
@@ -104,21 +108,21 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
         state.action = king.action();
         state.elapsed = Math.max(0, king.actionAge() + (ageInTicks - king.tickCount));
         state.ageInTicks = ageInTicks;
+        state.motion = ease.follow(king, state.action.ordinal(), ageInTicks, motion(state));
         setupAnim(state);
     }
 
-    void setupAnim(HollowKingRenderer.State state) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        Action action = state.action;
-        float t = state.ageInTicks, age = state.elapsed;
+    /** What the action asks of him now: how far he sits, and the swing, thrust, lift and flare of the blade, and its quarter turn. */
+    static float[] motion(HollowKingRenderer.State state) {
+        float t=state.ageInTicks, age=state.elapsed;
         // 1 while seated, 0 once he stands.
-        float rise=action==Action.SIT ? 1 : action==Action.RISE ? 1-smooth(age/55) : 0;
+        float rise=state.action==Action.SIT ? 1 : state.action==Action.RISE ? 1-smooth(age/55) : 0;
         float wind=smooth(age/22), recover=1-smooth(age/12);
         float arc=0, thrust=0, lift=0, flare=0;
-        switch (action) {
+        switch (state.action) {
             case BOLT, FORK -> {
                 lift=wind;
-                flare=action==Action.FORK ? wind : .5F*wind;
+                flare=state.action==Action.FORK ? wind : .5F*wind;
             }
             case STRIKE -> {
                 lift=1-smooth(age/3);
@@ -131,12 +135,27 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
             case SIPHON -> { lift=.52F+.12F*sin(t*.17F); flare=.75F; }
             default -> {}
         }
+        // Chopping and thrusting the edge faces forward; in the sideways cut it faces along the cut, and
+        // the planted sword shows its flat.
+        float edge = switch (state.action) {
+            case CLEAVE, SWEEP -> 0;
+            default -> 1-rise;
+        };
+        return new float[]{rise,arc,thrust,lift,flare,edge};
+    }
+
+    void setupAnim(HollowKingRenderer.State state) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        float t=state.ageInTicks;
+        float[] m = state.motion != null ? state.motion : motion(state);
+        float rise=m[0]<.001F ? 0 : m[0], arc=m[1], thrust=m[2], lift=m[3], flare=m[4];
         root().y += SINK*rise;
         chest.y += .26F*sin(t*.11F)+rise*1.5F-lift+thrust;
         chest.yRot = .48F*arc;
         head.yRot = -.34F*arc;
         head.xRot = .06F*sin(t*.1F)+rise*.2F-.24F*lift+.33F*thrust;
         chest.getChild("eclipse").zRot = .7854F + .15F*sin(t*.19F);
+        sword.yRot = (float)Math.PI/2*m[5];
         weapon.x = -4+arc*5;
         weapon.y += 1.5F*rise-7*lift-2*flare;
         weapon.z -= 3*thrust;
@@ -161,7 +180,7 @@ final class HollowKingModel extends HierarchicalModel<HollowKing> {
             leg.y += KNEE*rise*(float)Math.cos(thigh.xRot);
             leg.z += KNEE*rise*(float)Math.sin(thigh.xRot);
             chest.getChild("shoulder"+i).zRot = -s*(.12F+.22F*flare);
-            weapon.getChild("quillon"+i).zRot = s*.34F;
+            sword.getChild("quillon"+i).zRot = s*.34F;
             // Transform the local hand offset with the same ZYX rotation as the weapon.
             var wrist = new org.joml.Vector3f(0,2*s,0).rotateX(weapon.xRot).rotateY(weapon.yRot)
                     .rotateZ(weapon.zRot).add(weapon.x,weapon.y,weapon.z);

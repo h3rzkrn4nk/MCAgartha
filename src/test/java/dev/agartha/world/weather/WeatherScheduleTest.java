@@ -70,10 +70,44 @@ class WeatherScheduleTest {
             }
         }
         assertEquals(VolcanoEruptions.CHANCE * VolcanoEruptions.RUMBLE / VolcanoEruptions.PERIOD, rumbling / (double) samples, 0.004);
-        assertEquals(VolcanoEruptions.CHANCE * VolcanoEruptions.ERUPT / VolcanoEruptions.PERIOD, erupting / (double) samples, 0.003);
+        assertEquals(VolcanoEruptions.CHANCE * 3 * VolcanoEruptions.BLAST / VolcanoEruptions.PERIOD, erupting / (double) samples, 0.003);
+    }
+
+    @Test void ashGathersBeforeAnEruptionAndIsGoneAfterIt() {
+        assertEquals(0, VolcanoEruptions.fog(-1));
+        assertEquals(0, VolcanoEruptions.fog(0));
+        assertEquals(1, VolcanoEruptions.fog(VolcanoEruptions.RUMBLE - 1));
+        assertEquals(0, VolcanoEruptions.fog(VolcanoEruptions.RUMBLE + VolcanoEruptions.FOG_CLEARS));
+        for (long into = 1; into < VolcanoEruptions.PERIOD; into++) {
+            assertTrue(Math.abs(VolcanoEruptions.fog(into) - VolcanoEruptions.fog(into - 1)) < 0.01, "at " + into);
+            if (VolcanoEruptions.fog(into) > 0) assertTrue(into < VolcanoEruptions.RUMBLE + VolcanoEruptions.FOG_CLEARS);
+        }
+    }
+
+    @Test void anEruptionHasOneToFiveBlasts() {
+        int[] seen = new int[VolcanoEruptions.MOST_BLASTS + 1];
+        for (long key = 1; key <= 40; key++) for (long turn = 0; turn < 250; turn++) seen[VolcanoEruptions.blasts(key * 7919, turn * VolcanoEruptions.PERIOD + key)]++;
+        assertEquals(0, seen[0]);
+        for (int blasts = 1; blasts < seen.length; blasts++) assertEquals(2000, seen[blasts], 250, blasts + " blasts");
+        for (int blasts = 1; blasts <= VolcanoEruptions.MOST_BLASTS; blasts++) {
+            int bursts = 0;
+            for (long into = VolcanoEruptions.RUMBLE - 5; into < VolcanoEruptions.RUMBLE + 1000; into++) {
+                float fury = VolcanoEruptions.fury(into, blasts);
+                assertEquals(VolcanoEruptions.stage(into, blasts) == VolcanoEruptions.Stage.ERUPTING, fury > 0, "at " + into);
+                if (fury == 1 && VolcanoEruptions.fury(into - 1, blasts) < 0.5F) bursts++;
+            }
+            assertEquals(blasts, bursts);
+        }
     }
 
     @Test void deeperFallsCarryFurther() {
+        // Every rock clears a rim eight blocks above the lava, near or far.
+        for (double far = 20; far < 130; far += 10) for (double up = 1.2; up < 2.4; up += 0.2) {
+            double drop = far * 0.9, thrown = VolcanoEruptions.clearing(up, far, drop, 13, 10), pace = far / VolcanoEruptions.glide(thrown, drop);
+            double y = 0, along = 0;
+            while (along < 13) { thrown -= 0.04; y += thrown; along += pace; thrown *= 0.98; pace *= 0.98; }
+            assertTrue(y >= 10, "thrown " + far + " blocks at " + up + ": " + y);
+        }
         assertTrue(VolcanoEruptions.glide(1, 0) > 20);
         assertTrue(VolcanoEruptions.glide(1, 80) > VolcanoEruptions.glide(1, 0));
         assertTrue(VolcanoEruptions.glide(1.4, 40) > VolcanoEruptions.glide(0.9, 40));

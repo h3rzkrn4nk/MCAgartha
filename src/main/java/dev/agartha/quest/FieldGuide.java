@@ -27,6 +27,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class FieldGuide {
     private static final int INTERVAL = 30;
     private static final double SIGHT = 28;
+    /** Said above the hotbar for each new entry; players can turn it off in the client config. */
+    public static final String FOUND_MESSAGE = "message.agartha.guide.found";
     /** Every biome of Agartha, in the journal's order, with the item that stands for it. */
     public static final Map<String, String> BIOMES;
     /** Every creature, in the journal's order, with its icon. */
@@ -97,7 +99,7 @@ public final class FieldGuide {
         List<String> all = new ArrayList<>(known);
         all.addAll(found);
         player.setData(AgarthaAttachments.FIELD_GUIDE.get(), List.copyOf(all));
-        player.displayClientMessage(Component.translatable("message.agartha.guide.found", title(found.getLast())), true);
+        player.displayClientMessage(Component.translatable(FOUND_MESSAGE, title(found.getLast())), true);
     }
 
     private static Component title(String entry) {

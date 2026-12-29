@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/three_flames",
   "display": {
     "icon": {
-      "id": "agartha:spirit_skiff"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 42
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.spirit_skiff.title"

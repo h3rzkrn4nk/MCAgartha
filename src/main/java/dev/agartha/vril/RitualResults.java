@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.entity.DreamDoor;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaMagic;
@@ -16,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -170,7 +170,7 @@ public final class RitualResults {
         }
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
-        level.playSound(null, arrival, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.9F);
+        level.playSound(null, arrival, AgarthaSounds.cue("block.offering_bowl.passage"), SoundSource.PLAYERS, 1F, 1F);
         player.sendSystemMessage(Component.translatable("message.agartha.ritual.passage.arrived", FactionHubs.name(shrine)));
         return null;
     }
@@ -195,7 +195,7 @@ public final class RitualResults {
                 }
                 level.sendParticles(AgarthaMagic.SPELL_HEAL.get(), target.getX(), target.getY() + 1, target.getZ(),
                         60, 0.5, 0.8, 0.5, 0.05);
-                level.playSound(null, target.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1F, 1.6F);
+                level.playSound(null, target.blockPosition(), AgarthaSounds.cue("block.offering_bowl.cleanse"), SoundSource.PLAYERS, 1F, 1F);
             }
             case BIND -> {
                 int form = bindForm(level, bowl, data, offered(be, r));
@@ -209,7 +209,7 @@ public final class RitualResults {
                             Component.translatable("steed.agartha.form." + form)));
                 }
                 level.sendParticles(ParticleTypes.SOUL, x, y + 0.5, z, 30, 0.6, 0.6, 0.6, 0.03);
-                level.playSound(null, bowl, SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.BLOCKS, 1F, 0.8F);
+                level.playSound(null, bowl, AgarthaSounds.cue("block.offering_bowl.bind"), SoundSource.BLOCKS, 1F, 1F);
             }
             case RAIN -> {
                 VrilRain.start(level, bowl, VrilBalance.RAIN_TICKS, VrilBalance.RAIN_RADIUS);
@@ -230,7 +230,7 @@ public final class RitualResults {
                 sigil.setDeltaMovement(0, 0.2, 0);
                 level.addFreshEntity(sigil);
                 level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y + 0.5, z, 60, 0.3, 0.5, 0.3, 0.05);
-                level.playSound(null, bowl, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1F, 0.8F);
+                level.playSound(null, bowl, AgarthaSounds.cue("block.offering_bowl.sigil"), SoundSource.BLOCKS, 1F, 1F);
             }
             case REKINDLE -> {
                 BlockPos shrine = bowl.below();

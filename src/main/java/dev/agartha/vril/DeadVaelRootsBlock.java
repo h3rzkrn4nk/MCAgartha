@@ -1,12 +1,12 @@
 package dev.agartha.vril;
 
 import com.mojang.serialization.MapCodec;
+import dev.agartha.registry.AgarthaSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -61,12 +61,12 @@ public final class DeadVaelRootsBlock extends BushBlock {
         int taint = state.getValue(TAINT);
         if (taint <= 1) {
             serverLevel.sendParticles(ParticleTypes.SOUL, x, y, z, 6, 0.25, 0.2, 0.25, 0.02);
-            serverLevel.playSound(null, pos, SoundEvents.ROOTS_BREAK, SoundSource.BLOCKS, 0.9F, 0.6F);
+            serverLevel.playSound(null, pos, AgarthaSounds.cue("block.dead_vael_roots.tear"), SoundSource.BLOCKS, 0.9F, 1F);
             serverLevel.removeBlock(pos, false);
         } else {
             serverLevel.setBlock(pos, state.setValue(TAINT, taint - 1), Block.UPDATE_CLIENTS);
             serverLevel.scheduleTick(pos, this, VrilBalance.ROOT_INTERVAL);
-            serverLevel.playSound(null, pos, SoundEvents.SOUL_SAND_STEP, SoundSource.BLOCKS, 0.5F, 0.7F);
+            serverLevel.playSound(null, pos, AgarthaSounds.cue("block.dead_vael_roots.settle"), SoundSource.BLOCKS, 0.5F, 1F);
         }
     }
 }

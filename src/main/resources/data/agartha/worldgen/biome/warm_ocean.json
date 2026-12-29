@@ -9,7 +9,23 @@
     "grass_color": 8437636,
     "sky_color": 3251097,
     "fog_color": 8636601,
-    "water_fog_color": 2256248
+    "water_fog_color": 2256248,
+    "additions_sound": {
+      "sound": "agartha:ambient.sea.additions",
+      "tick_chance": 0.0006
+    },
+    "music": {
+      "sound": "agartha:music.water",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
   },
   "spawners": {
     "ambient": [],

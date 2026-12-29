@@ -1,7 +1,6 @@
 package dev.agartha.entity;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +45,6 @@ public class HollowedCaster extends Hollowed implements RangedAttackMob {
         bolt.shoot(dx, target.getY(0.5) - bolt.getY(), dz, 0.9F, 3F);
         level.addFreshEntity(bolt);
         triggerAnim("attack", "cast");
-        playSound(SoundEvents.EVOKER_CAST_SPELL, 0.8F, 0.8F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("hollowed", "cast"), 0.8F, 1.0F);
     }
 }

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/spiritwood_staff",
   "display": {
     "icon": {
-      "id": "agartha:wayshrine"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 56
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.three_flames.title"

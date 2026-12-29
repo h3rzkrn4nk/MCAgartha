@@ -100,6 +100,10 @@ public final class AgarthaNetwork {
                         }));
         event.registrar("1").optional().playToClient(AtlantisViewPayload.TYPE, AtlantisViewPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.AtlantisView.receive(payload)));
+        event.registrar("1").optional().playToClient(HeartSitePayload.TYPE, HeartSitePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.HeartClearing.receive(payload)));
+        event.registrar("1").optional().playToClient(VolcanoFogPayload.TYPE, VolcanoFogPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.agartha.client.VolcanoFog.receive(payload)));
         event.registrar("1").playToClient(DangerZonePayload.TYPE, DangerZonePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.agartha.client.DangerZoneRenderer.receive(payload)));
         event.registrar("2").playToClient(WhaleDeckPayload.TYPE, WhaleDeckPayload.STREAM_CODEC,

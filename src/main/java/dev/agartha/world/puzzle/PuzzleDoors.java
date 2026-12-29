@@ -1,5 +1,6 @@
 package dev.agartha.world.puzzle;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaVrilItems;
 import dev.agartha.vril.OfferingBowlBlockEntity;
@@ -18,7 +19,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -182,7 +182,7 @@ public final class PuzzleDoors {
                 Direction next = facing.getAxis().isHorizontal() ? facing.getClockWise() : Direction.NORTH;
                 level.setBlock(pos, state.setValue(property, next), Block.UPDATE_ALL);
             }
-            level.playSound(null, pos, SoundEvents.SPYGLASS_USE, SoundSource.BLOCKS, 1F, 1.4F);
+            level.playSound(null, pos, AgarthaSounds.cue("block.puzzle.turn"), SoundSource.BLOCKS, 1F, 1F);
             event.setCancellationResult(InteractionResult.CONSUME);
             event.setCanceled(true);
             if (nearSeal) check(level, pos);
@@ -463,8 +463,8 @@ public final class PuzzleDoors {
             level.sendParticles(ParticleTypes.WAX_OFF, seal.getX() + 0.5, seal.getY() + 0.5, seal.getZ() + 0.5,
                     4, 0.3, 0.3, 0.3, 0.05);
         }
-        level.playSound(null, seals.getFirst(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.2F, 1.1F);
-        level.playSound(null, source, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1F, 0.6F);
+        level.playSound(null, seals.getFirst(), AgarthaSounds.cue("block.puzzle.light"), SoundSource.BLOCKS, 1.2F, 1F);
+        level.playSound(null, source, AgarthaSounds.cue("block.puzzle.door"), SoundSource.BLOCKS, 1F, 1F);
         for (ServerPlayer player : level.players()) {
             if (player.blockPosition().closerThan(seals.getFirst(), 40)) {
                 player.displayClientMessage(Component.translatable("message.agartha.seal.opened"), true);

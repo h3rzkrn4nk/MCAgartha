@@ -43,9 +43,56 @@ final class ArenaRenderers {
         float ageInTicks;
     }
 
-    static final class GaleState extends PoseState {}
+    static final class GaleState extends PoseState {
+        /** The share of each pose while one runs into the next; null for the plain pose. */
+        float[] blend;
+        float[] weights() {
+            if (blend != null) return blend;
+            float[] plain = new float[BossPose.values().length];
+            plain[poseId.ordinal()] = 1;
+            return plain;
+        }
+    }
 
-    static final class WardenState extends PoseState {}
+    static final class WardenState extends PoseState {
+        /** How far it is down, and how far it gathers itself; null for the plain pose. */
+        float[] motion;
+        float[] motion() { return motion != null ? motion : plain(); }
+        float[] plain() { return new float[] {poseId == BossPose.DOWN ? 1 : 0, poseId == BossPose.CHARGE ? 1 : 0}; }
+    }
+
+    private static final PoseEase WARDEN = new PoseEase();
+    /** How fast one of the Gale's poses runs into the next: nine tenths of the way in about five ticks. */
+    private static final float BLEND_RATE = .45F;
+    /** Each Gale's shares of its poses and its age when last drawn, kept from frame to frame. */
+    private static final Map<Mob, float[]> BLEND = new WeakHashMap<>();
+
+    /** The Gale's or the Sunwarden's state for this frame, one pose run into the next. */
+    static PoseState state(Mob mob, boolean gale, float age) {
+        BossPose pose = BossPose.of(mob);
+        if (!gale) {
+            var warden = new WardenState();
+            warden.poseId = pose;
+            warden.ageInTicks = age;
+            warden.motion = WARDEN.follow(mob, pose.ordinal(), age, warden.plain());
+            return warden;
+        }
+        int n = BossPose.values().length;
+        float[] kept = BLEND.computeIfAbsent(mob, m -> {
+            float[] first = new float[n + 1];
+            first[pose.ordinal()] = 1;
+            first[n] = age;
+            return first;
+        });
+        float rate = 1 - (float) Math.exp(-BLEND_RATE * Math.clamp(age - kept[n], 0F, 5F));
+        kept[n] = age;
+        for (int i = 0; i < n; i++) kept[i] += ((i == pose.ordinal() ? 1 : 0) - kept[i]) * rate;
+        var state = new GaleState();
+        state.poseId = pose;
+        state.ageInTicks = age;
+        state.blend = java.util.Arrays.copyOf(kept, n);
+        return state;
+    }
 
     // Rendered through a separate renderer so vanilla layers (especially phantom eyes)
     // and vanilla size transforms never run on the arena mesh.
@@ -59,6 +106,10 @@ final class ArenaRenderers {
         }
 
         @Override public ResourceLocation getTextureLocation(T entity) { return texture; }
+
+        @Override protected void setupRotations(T mob, PoseStack stack, float bob, float bodyRot, float partial, float scale) {
+            super.setupRotations(mob, stack, bob, PoseEase.turnWhole(mob, partial), partial, scale);
+        }
     }
 
     private static class Gale extends PhantomRenderer {
@@ -110,6 +161,9 @@ final class ArenaRenderers {
                     });
                 }
                 @Override public ResourceLocation getTextureLocation(WitherSkeleton mob) { return TEXTURE; }
+                @Override protected void setupRotations(WitherSkeleton mob, PoseStack stack, float bob, float bodyRot, float partial, float scale) {
+                    super.setupRotations(mob, stack, bob, PoseEase.turnWhole(mob, partial), partial, scale);
+                }
             };
         }
 

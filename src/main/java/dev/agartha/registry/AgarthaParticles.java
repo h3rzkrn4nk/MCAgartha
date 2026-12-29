@@ -35,6 +35,9 @@ public final class AgarthaParticles {
             PARTICLES.register("ash_flake", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ASH_PLUME =
             PARTICLES.register("ash_plume", () -> new SimpleParticleType(true));
+    /** What a rock thrown by a volcano leaves behind in the air. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOMB_TRAIL =
+            PARTICLES.register("bomb_trail", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_SPRAY =
             PARTICLES.register("lava_spray", () -> new SimpleParticleType(true));
 

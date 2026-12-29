@@ -34,6 +34,12 @@ public final class VrilField {
         return field;
     }
 
+    /** Whether Vril comes back by itself in {@code level}: always in Agartha's own dimensions, elsewhere as the server config says. */
+    public static boolean regenerates(Level level) {
+        return level.dimension().location().getNamespace().equals(Agartha.MOD_ID)
+                || dev.agartha.config.AgarthaConfig.vrilRegenerationElsewhere();
+    }
+
     /** Whether a kindled Wayshrine lies within its pocket radius of {@code pos}. */
     public static boolean nearKindledShrine(ServerLevel level, BlockPos pos) {
         return nearKindledShrine(level, pos, VrilBalance.SHRINE_POCKET_RADIUS);

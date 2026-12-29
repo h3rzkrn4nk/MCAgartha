@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.entity.SpellBarrier;
 import dev.agartha.entity.SpellBolt;
 import dev.agartha.entity.SpellConstruct;
@@ -21,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.Container;
@@ -70,6 +70,13 @@ public final class GlyphEffects {
     /** Every Path's damage Effect (Hollow has several; Shadow is the first). */
     public static final Set<String> DAMAGE = Set.of("radiance", "shadow", "windcut", "truestrike", "drain", "blast",
             "devour", "void_collapse", "frost", "ember");
+
+    /** Whether the spell's strength is damage: its own, or what Edge adds to a weapon's hits ({@link Mastery#growth}). */
+    public static boolean damages(String effect, boolean inverted) {
+        if (inverted) return effect.equals("shadow") || effect.equals("heal") || effect.equals("restore");
+        return DAMAGE.contains(effect) || effect.equals("dawn") || effect.equals("edge");
+    }
+
     public static final Set<String> INVERTIBLE = Set.of("light", "heal", "ward", "restore", "grow", "cleanse", "bless",
             "stride", "shadow", "drain", "fear", "dash", "push", "sense", "mark", "reveal", "frost", "ember");
     public static final Set<String> SELF_ONLY = Set.of("dash", "glide", "satchel", "steed", "hover", "recall", "homeward", "rift",
@@ -533,7 +540,7 @@ public final class GlyphEffects {
         rune.setup(cast, cast.magnitude() * RUNE_STRENGTH, Math.round(life * cast.durationFactor()));
         rune.setCharges(five(p, "rune") ? 2 : 1);
         cast.level().addFreshEntity(rune);
-        cast.level().playSound(null, BlockPos.containing(at), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 0.8F);
+        cast.level().playSound(null, BlockPos.containing(at), AgarthaSounds.cue("spell.mark"), SoundSource.PLAYERS, 0.8F, 1F);
     }
 
     /** Linger: a zone repeating the spell at 25% every second for 6 s where it landed. */
@@ -849,11 +856,11 @@ public final class GlyphEffects {
                     t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                     t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, ticks(30, cast), 0));
                 } else if (t.canFreeze()) {
-                    frost(level, c, t, strength);
+                    frost(level, c, source, t, strength);
                     // Frost 10: the cold leaps on to one more enemy close by, at half strength.
                     if (ten(c, "frost")) {
                         LivingEntity next = nearestOther(cast, t, FROST_LEAP);
-                        if (next != null && next.canFreeze()) frost(level, c, next, strength * 0.5F);
+                        if (next != null && next.canFreeze()) frost(level, c, source, next, strength * 0.5F);
                     }
                 }
             }
@@ -953,9 +960,15 @@ public final class GlyphEffects {
                 0.2, 0.3, 0.2, 0.02);
     }
 
-    private static void frost(ServerLevel level, @Nullable ServerPlayer c, LivingEntity t, float strength) {
+    /** What the game's own freezing damage does to a blaze, a magma cube or a strider. */
+    private static final float FREEZE_EXTRA = 5F;
+
+    private static void frost(ServerLevel level, @Nullable ServerPlayer c, Entity source, LivingEntity t, float strength) {
         boolean five = five(c, "frost");
-        t.hurt( level.damageSources().freeze(), strength);
+        // Magic from the caster, like every other attack spell. The game's freezing damage names no one, and the bosses
+        // take only what a player deals. The creatures it hurts most still take as much.
+        t.hurt( level.damageSources().indirectMagic(source, c),
+                t.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES) ? strength * FREEZE_EXTRA : strength);
         t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, five ? 160 : 80, five ? 2 : 1));
         t.setTicksFrozen(Math.max(t.getTicksFrozen(), t.getTicksRequiredToFreeze() + (five ? 140 : 60)));
     }
@@ -1126,7 +1139,7 @@ public final class GlyphEffects {
                     }
                 });
             }
-            level.playSound(null, BlockPos.containing(center), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1F, 1.2F);
+            level.playSound(null, BlockPos.containing(center), AgarthaSounds.cue("spell.dome"), SoundSource.PLAYERS, 1F, 1F);
         });
     }
 
@@ -1236,7 +1249,7 @@ public final class GlyphEffects {
         } else {
             return;
         }
-        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.8F, 0.6F);
+        level.playSound(null, pos, AgarthaSounds.cue("spell.devour"), SoundSource.PLAYERS, 0.8F, 1F);
         Spells.sync(c);
     }
 
@@ -1288,7 +1301,7 @@ public final class GlyphEffects {
             SpellScheduler.after(level, 20, () -> blastArea(cast, center, radius, strength * BLAST_AFTERSHOCK, source, false));
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-        level.playSound(null, BlockPos.containing(center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1F, 1.1F);
+        level.playSound(null, BlockPos.containing(center), AgarthaSounds.cue("spell.blast"), SoundSource.PLAYERS, 1F, 1F);
     }
 
     private static void voidCollapse(SpellCast cast, Vec3 center, double radius, float strength) {
@@ -1319,7 +1332,7 @@ public final class GlyphEffects {
                     }
                 });
             }
-            level.playSound(null, BlockPos.containing(center), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1F, 0.6F);
+            level.playSound(null, BlockPos.containing(center), AgarthaSounds.cue("spell.quake"), SoundSource.PLAYERS, 1F, 1F);
         });
     }
 
@@ -1339,7 +1352,7 @@ public final class GlyphEffects {
             }
         }
         level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 24, 0.3, 0.6, 0.3, 0.02);
-        level.playSound(null, p.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.8F, 0.7F);
+        level.playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.mirror"), SoundSource.PLAYERS, 0.8F, 1F);
     }
 
     private static void recoil(ServerPlayer p, float magnitude) {
@@ -1441,7 +1454,7 @@ public final class GlyphEffects {
                             * Mastery.cooldown(data, recall, recall) * (five ? 0.5F : 1F)));
                     data.setCooldownUntil(recall, level.getGameTime() + cooldown);
                     Spells.sync(p);
-                    level.playSound(null, to, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.2F);
+                    level.playSound(null, to, AgarthaSounds.cue("spell.blink"), SoundSource.PLAYERS, 0.8F, 1F);
                 }
             });
         }
@@ -1469,12 +1482,12 @@ public final class GlyphEffects {
         var to = homewardTarget(p);
         ServerLevel from = p.serverLevel();
         from.sendParticles(Spells.particleFor("homeward"), p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
-        from.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.4F);
+        from.playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.blink"), SoundSource.PLAYERS, 0.8F, 1F);
         p.stopRiding();
         if (p.changeDimension(to) == null) return;
         p.resetFallDistance();
         to.newLevel().sendParticles(Spells.particleFor("homeward"), p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
-        to.newLevel().playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.2F);
+        to.newLevel().playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.blink"), SoundSource.PLAYERS, 0.8F, 1F);
         p.displayClientMessage(Component.translatable(to.missingRespawnBlock()
                 ? "message.agartha.homeward.no_bed" : "message.agartha.homeward.arrived"), true);
     }
@@ -1922,7 +1935,7 @@ public final class GlyphEffects {
                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, hold, 0, false, false));
             }
         }
-        level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.5F, 1.6F);
+        level.playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.reveal"), SoundSource.PLAYERS, 0.5F, 1F);
     }
 
     /** Blocks within {@code r} of {@code c} matching {@code test}, skipping sections that can't hold one. */

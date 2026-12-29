@@ -29,6 +29,11 @@ public final class LeylineClearing {
         return Minecraft.getInstance().level == null ? 0F : strength;
     }
 
+    /** How far the fog has lifted at the camera, 0 to 1: over a leyline or around a Heart of the Sun. */
+    public static float fogLift() {
+        return Math.max(amount(), HeartClearing.amount());
+    }
+
     /** 0 away from leylines, 1 on one; eased per frame. */
     public static float amount() {
         if (Minecraft.getInstance().level == null) {

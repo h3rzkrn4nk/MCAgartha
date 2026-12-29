@@ -16,7 +16,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -44,6 +43,10 @@ import javax.annotation.Nullable;
  * the spell again. It is never saved: a new cast calls a new steed, so it can't be lost.
  */
 public final class VrilSteed extends PathfinderMob implements PlayerRideableJumping, GeoEntity {
+    /** The least time between two hoofbeats. */
+    private static final int STEP_TICKS = 6;
+    private int lastStep;
+
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("move.run");
@@ -122,7 +125,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
         player.startRiding(steed);
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), steed.getX(), steed.getY() + 0.8, steed.getZ(),
                 40, 0.6, 0.6, 0.6, 0.05);
-        level.playSound(null, steed.blockPosition(), SoundEvents.ALLAY_AMBIENT_WITH_ITEM, SoundSource.NEUTRAL, 1.0F, 0.6F);
+        level.playSound(null, steed.blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vril_steed", "summon"), SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     /** Fades every steed {@code player} summoned that is within reach; returns how many. */
@@ -273,7 +276,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     private void fade(@Nullable ServerPlayer exhausted) {
         if (!(level() instanceof ServerLevel level) || isRemoved()) return;
         level.sendParticles(AgarthaMagic.SPELL_WARD.get(), getX(), getY() + 0.8, getZ(), 30, 0.5, 0.6, 0.5, 0.05);
-        level.playSound(null, blockPosition(), SoundEvents.ALLAY_DEATH, SoundSource.NEUTRAL, 0.8F, 0.6F);
+        level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vril_steed", "dismiss"), SoundSource.NEUTRAL, 0.8F, 1.0F);
         if (exhausted != null) exhausted.displayClientMessage(Component.translatable("message.agartha.steed.faded"), true);
         ejectPassengers();
         discard();
@@ -370,8 +373,36 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
     }
 
     @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return dev.agartha.registry.AgarthaSounds.voice("vril_steed", "ambient");
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 500;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        return dev.agartha.registry.AgarthaSounds.voice("vril_steed", "hurt");
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return dev.agartha.registry.AgarthaSounds.voice("vril_steed", "death");
+    }
+
+    /** At a steed's speed the usual step for every block covered runs together, so hooves keep to a gallop. */
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (tickCount - lastStep < STEP_TICKS && tickCount >= lastStep) return;
+        lastStep = tickCount;
+        playSound(dev.agartha.registry.AgarthaSounds.voice("vril_steed", "step"), 0.35F, 0.9F + random.nextFloat() * 0.2F);
+    }
+
+    @Override
     public void handleStartJump(int jumpScale) {
-        playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.4F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("vril_steed", "jump"), 0.6F, 1.0F);
     }
 
     @Override
@@ -430,13 +461,13 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             case dev.agartha.vril.RitualResults.CAT -> roar(level, rider);
             case dev.agartha.vril.RitualResults.SERPENT -> {
                 entityData.set(DIVING, true);
-                level.playSound(null, blockPosition(), SoundEvents.DOLPHIN_SPLASH, SoundSource.NEUTRAL, 1F, 0.8F);
+                level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vril_steed", "dive"), SoundSource.NEUTRAL, 1F, 1F);
                 level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.5, getZ(), 30, 0.8, 0.2, 0.8, 0.1);
             }
             default -> {
                 entityData.set(CHARGE, VrilBalance.STAG_CHARGE_TICKS);
                 chargeHits.clear();
-                level.playSound(null, blockPosition(), SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 1F, 0.8F);
+                level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vril_steed", "charge"), SoundSource.NEUTRAL, 1F, 1F);
             }
         }
     }
@@ -499,7 +530,7 @@ public final class VrilSteed extends PathfinderMob implements PlayerRideableJump
             e.getPersistentData().putDouble(dev.agartha.vril.GlyphEvents.FEAR_Z, from.z);
             if (e instanceof net.minecraft.world.entity.Mob mob) mob.setTarget(null);
         }
-        level.playSound(null, blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.NEUTRAL, 1.2F, 1.25F);
+        level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vril_steed", "roar"), SoundSource.NEUTRAL, 1.2F, 1F);
         level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 1.2, getZ(), 1, 0, 0, 0, 0);
     }
 

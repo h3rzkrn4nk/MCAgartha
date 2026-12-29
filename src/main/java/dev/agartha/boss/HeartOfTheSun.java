@@ -1,6 +1,8 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
+import dev.agartha.network.HeartSitePayload;
 import dev.agartha.quest.Endings;
 import dev.agartha.quest.SunStages;
 import dev.agartha.world.structure.TileTemplatePiece;
@@ -14,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -26,9 +27,11 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The finale in the Heart of the Sun. Once the Sun stands at Black Noon (all three wardens fallen, {@link
@@ -51,6 +54,7 @@ public final class HeartOfTheSun {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(HeartOfTheSun::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(HeartOfTheSun::onChunkSent);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
             if (ACTIVE.isEmpty()) return;
             ACTIVE.entrySet().removeIf(entry -> {
@@ -71,6 +75,18 @@ public final class HeartOfTheSun {
             });
             RESTORED.clear();
         });
+    }
+
+    /** Tells the client where a Heart stands, with any of its chunks, so that it keeps the air there clear. */
+    private static void onChunkSent(ChunkWatchEvent.Sent event) {
+        var heart = event.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE).get(HEART);
+        if (heart == null) return;
+        StructureStart start = event.getChunk().getAllStarts().get(heart);
+        if (start == null || !start.isValid() || !(start.getPieces().getFirst() instanceof TileTemplatePiece tile)) return;
+        BlockPos origin = tile.siteOrigin();
+        if (origin == null || !event.getPlayer().connection.hasChannel(HeartSitePayload.TYPE)) return;
+        PacketDistributor.sendToPlayer(event.getPlayer(),
+                new HeartSitePayload(origin.getX() + (int) Math.ceil(HeartSite.C), origin.getZ() + (int) Math.ceil(HeartSite.C)));
     }
 
     /** The Heart of the Sun standing at this block, if any. */
@@ -221,9 +237,9 @@ public final class HeartOfTheSun {
         AvatarFight.markEnding(site, ending);
         Endings.confirm(player, ending.id);
         player.level().playSound(null, player.blockPosition(), switch (ending) {
-            case MEND -> SoundEvents.BELL_BLOCK;
-            case WAKE -> SoundEvents.BEACON_ACTIVATE;
-            case RELEASE -> SoundEvents.FIRE_EXTINGUISH;
+            case MEND -> AgarthaSounds.cue("block.heart_of_the_sun.mend");
+            case WAKE -> AgarthaSounds.cue("block.heart_of_the_sun.wake");
+            case RELEASE -> AgarthaSounds.cue("block.heart_of_the_sun.release");
         }, SoundSource.BLOCKS, 2F, 1F);
     }
 

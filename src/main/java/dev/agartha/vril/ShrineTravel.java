@@ -2,6 +2,7 @@ package dev.agartha.vril;
 
 import dev.agartha.network.ShrineNamePayload;
 import dev.agartha.network.ShrineTravelPayload;
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.block.state.BlockState;
@@ -154,11 +154,11 @@ public final class ShrineTravel {
         Spells.sync(player);
         VrilEvents.stopSeatedMeditation(player, from);
         Vec3 there = GlyphEffects.safeSpot(level, to.relative(net.minecraft.core.Direction.SOUTH, 2));
-        level.playSound(null, from, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
+        level.playSound(null, from, AgarthaSounds.cue("block.wayshrine.travel"), SoundSource.PLAYERS, 0.8F, 1F);
         player.stopRiding();
         player.teleportTo(level, there.x, there.y, there.z, 180, 0);
         player.resetFallDistance();
-        level.playSound(null, to, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
+        level.playSound(null, to, AgarthaSounds.cue("block.wayshrine.travel"), SoundSource.PLAYERS, 0.8F, 1F);
         return true;
     }
 

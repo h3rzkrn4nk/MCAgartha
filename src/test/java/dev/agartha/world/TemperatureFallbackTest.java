@@ -38,8 +38,10 @@ class TemperatureFallbackTest {
         var s = new BiomeTestData.Samples(41);
         List<String> wrong = new ArrayList<>();
         for (int i = 0; i < 1_000_000; i++) {
-            double t = s.climate(), c = s.between(INLAND_MIN, 1.0);
-            String b = select(t, s.climate(), c, s.climate(), s.between(0, 1), s.climate());
+            double t = s.climate(), h = s.climate(), c = s.between(INLAND_MIN, 1.0);
+            // Volcanic coasts reach past the usual inland edge.
+            if (BiomeTestData.q(c) < AgarthaBiomeSource.surfaceInlandMinC(BiomeTestData.q(t), BiomeTestData.q(h))) continue;
+            String b = select(t, h, c, s.climate(), s.between(0, 1), s.climate());
             double[] span = spans.get(b);
             assertTrue(span != null, b + " chosen inland but has no inland entry");
             if ((t < span[0] - tolerance || t > span[1] + tolerance) && wrong.size() < 20)
@@ -52,8 +54,9 @@ class TemperatureFallbackTest {
         // At the coldest climates no tropical biome, at the hottest no frozen one.
         var s = new BiomeTestData.Samples(42);
         Map<String, double[]> spans = spans();
+        double inland = INLAND_MIN + unquantize(AgarthaBiomeSource.VOLCANIC_COAST_EXTRA_C) + 1e-3;
         for (int i = 0; i < 200_000; i++) {
-            double c = s.between(INLAND_MIN, 1.0);
+            double c = s.between(inland, 1.0);
             String cold = select(s.between(-1, -0.8), s.climate(), c, s.climate(), 0.5, s.climate());
             String hot = select(s.between(0.8, 1), s.climate(), c, s.climate(), 0.5, s.climate());
             assertTrue(spans.get(cold)[0] < -0.8 + SLACK + BAND + 1e-3, cold + " at the coldest climate");

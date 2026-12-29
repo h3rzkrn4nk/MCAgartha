@@ -16,13 +16,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.joml.Quaternionf;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
-/** One renderer for every {@link WildlifeKind}: heads follow what they look at, rays tilt as they dive. */
+/** One renderer for every {@link WildlifeKind}: heads follow what they look at, rays tilt as they dive
+ * and jellyfish lean the way they drift. */
 final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable> extends AgarthaEntityRenderers.Renderer<T> {
     private final WildlifeKind kind;
 
@@ -56,8 +59,19 @@ final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable> extends Aga
         super.scaleModelForRender(width * age, height * age, pose, animal, model, isReRender, partialTick, light, overlay);
     }
 
+    /** Tips the bell towards where it is going; upright at rest. */
+    private void lean(Vec3 drift, PoseStack poseStack) {
+        double along = drift.horizontalDistance();
+        if (along < 1.0E-4) return;
+        float angle = (float) Math.min(Math.atan2(along, 0.03 + Math.max(drift.y, 0)), 1.2);
+        poseStack.translate(0, kind.height * 0.6F, 0);
+        poseStack.mulPose(new Quaternionf().rotationAxis(angle, (float) (drift.z / along), 0, (float) (-drift.x / along)));
+        poseStack.translate(0, -kind.height * 0.6F, 0);
+    }
+
     @Override
     protected void applyRotations(T animal, PoseStack pose, float ageInTicks, float bodyYaw, float partialTick, float nativeScale) {
+        if (kind == WildlifeKind.GLOW_JELLYFISH && animal instanceof SeaWildlife jellyfish) lean(jellyfish.drift(partialTick), pose);
         super.applyRotations(animal, pose, ageInTicks, bodyYaw, partialTick, nativeScale);
         if (kind != WildlifeKind.DREAM_RAY) return;
         pose.translate(0, kind.height / 2, 0);

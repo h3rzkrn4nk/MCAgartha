@@ -1,6 +1,7 @@
 package dev.agartha.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.minecraft.tags.BlockTags;
 import org.junit.jupiter.api.Test;
 
 /** Since Minecraft 1.21 data folders are singular (tags/block, recipe, advancement...). The
@@ -27,6 +29,13 @@ class DataLayoutTest {
                     .map(d -> data.relativize(d).toString()).sorted().toList();
             assertEquals(List.of(), legacy);
         }
+    }
+
+    /** Snow asks one list which blocks it can't lie on. If the game renames that list, the old file loads and does nothing. */
+    @Test void snowDoesNotSettleOnGlass() throws IOException {
+        String list = BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON.location().getPath();
+        Path file = BiomeTestData.RESOURCES.resolve("data/minecraft/tags/block/" + list + ".json");
+        assertTrue(Files.readString(file).contains("\"#c:glass_blocks\""));
     }
 
     @Test void returnPlatformPadsDropNothingSinceTheyRespawn() throws java.io.IOException {

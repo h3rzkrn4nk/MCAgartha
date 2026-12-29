@@ -36,4 +36,9 @@ public final class HollowKing extends HollowedCaster {
 
     public Action action() { return Action.values()[entityData.get(ACTION)]; }
     public long actionAge() { return level().getGameTime() - entityData.get(START); }
+
+    @Override
+    protected String voiceName() {
+        return "hollow_king";
+    }
 }

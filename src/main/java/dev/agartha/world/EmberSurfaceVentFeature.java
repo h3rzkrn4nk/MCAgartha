@@ -78,6 +78,8 @@ public final class EmberSurfaceVentFeature extends Feature<NoneFeatureConfigurat
                 pos.set(x, lavaY, z);
                 level.setBlock(pos, Blocks.LAVA.defaultBlockState(), 2);
                 level.scheduleTick(pos.immutable(), net.minecraft.world.level.material.Fluids.LAVA, 1);
+                // Bushes and flowers already stand here: they go with their ground.
+                VegetationGround.clearUnsupported(level, x, z, surfaceY + 1, surfaceY + 3);
                 placedLava = true;
             }
         }
@@ -119,6 +121,8 @@ public final class EmberSurfaceVentFeature extends Feature<NoneFeatureConfigurat
                 pos.set(x, lavaY, z);
                 level.setBlock(pos, Blocks.LAVA.defaultBlockState(), 2);
                 level.scheduleTick(pos.immutable(), net.minecraft.world.level.material.Fluids.LAVA, 1);
+                // Bushes and flowers already stand here: they go with their ground.
+                VegetationGround.clearUnsupported(level, x, z, surfaceY + 1, surfaceY + 3);
                 placedLava = true;
             }
         }
@@ -135,7 +139,12 @@ public final class EmberSurfaceVentFeature extends Feature<NoneFeatureConfigurat
         // Surface-height continuity replaces the cross-column getBiome, which is unsafe for a
         // footprint that reaches adjacent chunks during the FEATURES step. The origin column is
         // already validated as volcanic in the same chunk.
+        // The worldgen heightmap keeps the original ground, so an earlier vent's pit or a tree
+        // standing here only shows in the blocks themselves: dig neither again.
+        BlockPos ground = new BlockPos(x, surfaceY, z);
         return surfaceY > SEA_LEVEL + 6
+                && level.getBlockState(ground).isFaceSturdy(level, ground, net.minecraft.core.Direction.UP)
+                && !VegetationGround.isCanopy(level.getBlockState(ground.above()))
                 && level.getFluidState(new BlockPos(x,surfaceY,z)).isEmpty()
                 && level.getBlockEntity(new BlockPos(x,surfaceY,z)) == null
                 && Math.abs(surfaceY - centerY) <= 4;

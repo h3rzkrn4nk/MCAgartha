@@ -1,0 +1,380 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/advancement/a_land_down_under"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 1
+      },
+      "model": "agartha:item/advancement/a_land_down_under"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 2
+      },
+      "model": "agartha:item/advancement/a_seed_fallen_to_earth"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 3
+      },
+      "model": "agartha:item/advancement/a_spectre_is_haunting_agartha"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 4
+      },
+      "model": "agartha:item/advancement/armor_of_contempt"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 5
+      },
+      "model": "agartha:item/advancement/as_above_so_below"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 6
+      },
+      "model": "agartha:item/advancement/children_who_chase_lost_voices"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 7
+      },
+      "model": "agartha:item/advancement/choose_path"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 8
+      },
+      "model": "agartha:item/advancement/deers_path"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 9
+      },
+      "model": "agartha:item/advancement/dogwhistler"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 10
+      },
+      "model": "agartha:item/advancement/empedocles"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 11
+      },
+      "model": "agartha:item/advancement/emptied"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 12
+      },
+      "model": "agartha:item/advancement/first_light"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 13
+      },
+      "model": "agartha:item/advancement/frostspire_monastery"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 14
+      },
+      "model": "agartha:item/advancement/glow_in_the_dark"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 15
+      },
+      "model": "agartha:item/advancement/gotterdammerung"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 16
+      },
+      "model": "agartha:item/advancement/guardian_air"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 17
+      },
+      "model": "agartha:item/advancement/guardian_fire"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 18
+      },
+      "model": "agartha:item/advancement/guardian_mirror"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 19
+      },
+      "model": "agartha:item/advancement/guardian_route"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 20
+      },
+      "model": "agartha:item/advancement/guardian_victory"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 21
+      },
+      "model": "agartha:item/advancement/guardian_water"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 22
+      },
+      "model": "agartha:item/advancement/hier_kommt_die_sonne"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 23
+      },
+      "model": "agartha:item/advancement/history_never_ends"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 24
+      },
+      "model": "agartha:item/advancement/icarus_was_right"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 25
+      },
+      "model": "agartha:item/advancement/ilsa_lesson"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 26
+      },
+      "model": "agartha:item/advancement/kritias"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 27
+      },
+      "model": "agartha:item/advancement/meet_ilsa"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 28
+      },
+      "model": "agartha:item/advancement/negatur_argumentum"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 29
+      },
+      "model": "agartha:item/advancement/night_owls"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 30
+      },
+      "model": "agartha:item/advancement/no_bottom"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 31
+      },
+      "model": "agartha:item/advancement/nothing_ever_happens"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 32
+      },
+      "model": "agartha:item/advancement/on_rope"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 33
+      },
+      "model": "agartha:item/advancement/paradise_lost"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 34
+      },
+      "model": "agartha:item/advancement/past_and_present"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 35
+      },
+      "model": "agartha:item/advancement/regained_dynamism"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 36
+      },
+      "model": "agartha:item/advancement/reject_modernity"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 37
+      },
+      "model": "agartha:item/advancement/reversed_reveries"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 38
+      },
+      "model": "agartha:item/advancement/riding_the_tiger"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 39
+      },
+      "model": "agartha:item/advancement/root"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 40
+      },
+      "model": "agartha:item/advancement/sentinels_of_the_starry_skies"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 41
+      },
+      "model": "agartha:item/advancement/ship_without_a_rudder"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 42
+      },
+      "model": "agartha:item/advancement/spirit_skiff"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 43
+      },
+      "model": "agartha:item/advancement/spiritwood_staff"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 44
+      },
+      "model": "agartha:item/advancement/steiners_gate"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 45
+      },
+      "model": "agartha:item/advancement/sun_and_steel"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 46
+      },
+      "model": "agartha:item/advancement/sun_lens"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 47
+      },
+      "model": "agartha:item/advancement/the_boy_in_the_bubble"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 48
+      },
+      "model": "agartha:item/advancement/the_divine_right_of_kings"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 49
+      },
+      "model": "agartha:item/advancement/the_gig_economy"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 50
+      },
+      "model": "agartha:item/advancement/the_king_is_dead"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 51
+      },
+      "model": "agartha:item/advancement/the_last_human"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 52
+      },
+      "model": "agartha:item/advancement/the_man_who_sold_the_world"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 53
+      },
+      "model": "agartha:item/advancement/the_once_and_future_king"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 54
+      },
+      "model": "agartha:item/advancement/the_return_of_the_king"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 55
+      },
+      "model": "agartha:item/advancement/the_sound_of_silence"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 56
+      },
+      "model": "agartha:item/advancement/three_flames"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 57
+      },
+      "model": "agartha:item/advancement/untersberg"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 58
+      },
+      "model": "agartha:item/advancement/vael_outpost"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 59
+      },
+      "model": "agartha:item/advancement/wayshrine_site"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 60
+      },
+      "model": "agartha:item/advancement/whispering_cairn"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 61
+      },
+      "model": "agartha:item/advancement/world_peace"
+    },
+    {
+      "predicate": {
+        "minecraft:custom_model_data": 62
+      },
+      "model": "agartha:item/advancement/zeitenwende"
+    }
+  ]
+}

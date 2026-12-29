@@ -24,18 +24,18 @@ class ShoreShapeTest {
         assertEquals(Math.PI / 2, ShoreShape.drawn(ShoreShape.LENGTH, height, rise), 1.0E-6);
     }
 
-    /** Within a third of a degree: the globe's own bend has lifted the land a little by there. Never below, which would show a gap. */
+    /** Within a degree: the hollow's own bend has lifted the land a little by there. Never below, which would show a gap. */
     @Test void shoreMeetsTheRimOfTheLoadedLand() {
         for (double height : new double[]{2, 70, 200}) {
             double above = Math.toDegrees(ShoreShape.drawn(192, height, 0.12) - Math.atan(0.12 - height / 192.0));
-            assertTrue(above >= 0 && above < 0.33, "off the rim by " + above);
+            assertTrue(above >= 0 && above < 1.0, "off the rim by " + above);
         }
     }
 
-    /** A globe: the land leaves the rim nearly flat, bends without a kink and closes overhead. */
-    @Test void landCurvesUpGraduallyIntoAGlobe() {
+    /** A tall egg: the land bends up from the rim, without a kink, and closes far overhead. */
+    @Test void landCurvesUpAndClosesFarOverhead() {
         double strip = ShoreShape.drawn(2000, 2, 0.12) - ShoreShape.drawn(192, 2, 0.12);
-        assertTrue(Math.toDegrees(strip) < 4.0, "nearly flat at first");
+        assertTrue(Math.toDegrees(strip) > 4.0 && Math.toDegrees(strip) < 9.0, "climbs " + Math.toDegrees(strip));
         double tilt = 0;
         for (double along = 100; along <= ShoreShape.LENGTH; along += 100) {
             double next = ShoreShape.bend(along);
@@ -44,7 +44,7 @@ class ShoreShapeTest {
         }
         assertEquals(Math.PI, tilt, 0.02);
         assertEquals(0, ShoreShape.across(ShoreShape.LENGTH), 1.0);
-        assertTrue(ShoreShape.up(ShoreShape.LENGTH) > 1.5 * ShoreShape.RADIUS);
+        assertTrue(ShoreShape.up(ShoreShape.LENGTH) > 2.3 * ShoreShape.RADIUS);
     }
 
     @Test void meshRowsRunFromOverheadToTheNearestLand() {

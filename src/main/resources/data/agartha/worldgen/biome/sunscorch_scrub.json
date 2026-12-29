@@ -10,11 +10,21 @@
     "sky_color": 12419172,
     "fog_color": 13935739,
     "water_fog_color": 6705227,
+    "additions_sound": {
+      "sound": "agartha:ambient.meadow.additions",
+      "tick_chance": 0.0014
+    },
     "music": {
-      "sound": "minecraft:music.overworld.desert",
-      "min_delay": 12000,
-      "max_delay": 24000,
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
       "replace_current_music": false
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
     }
   },
   "spawners": {

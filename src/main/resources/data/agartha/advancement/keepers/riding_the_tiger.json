@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:saddle"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 38
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.riding_the_tiger.title"

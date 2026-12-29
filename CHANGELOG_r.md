@@ -18,6 +18,74 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [3.1.0.0-full-prs] - 2026-12-29
+
+**Full Release Preview 2 · Music & Sound Update** brings music and sound to Agartha, moves the Unsung Gale’s arena and fixes a crash involving sleeping foxes on Minecraft 26.1.2. [Full release notes](docs/releases/Release%20Notes%203.1.0.0-full-prs.md)
+
+### Added
+
+- Agartha has 50 original tracks and ten from Minecraft’s first soundtrack. There are 33 tracks on land, 15 at sea and 14 in caves, with some shared across playlists. Each biome playlist plays through before repeating, even across restarts. Tracks finish across biome borders.
+- Six bosses have 16 looping themes. Each boss has a melody that returns as the music changes with each phase. The Guardian of the Threshold fight stays silent. After a fight it stays quiet for two minutes before the area music returns. Turn off *Boss Music* in the client settings to keep the area music playing.
+- Occasional sounds in all 58 biomes, from gentle swells on beaches to waves breaking against sea cliffs. Surf fades with height. Outdoor sounds quieten indoors and under water and give way to cave sounds underground.
+- 825 custom effects and ambience clips cover creatures, boss attacks, dream trials, magic, puzzles, travel, tools, blocks and the journal. All 14 dinosaurs have distinct voices, and all 49 spell effects have distinct casting sounds.
+- **Switched off for now:** Agartha's own sound effects and biome sounds are silent in this build and will return later. The music and Minecraft's own sounds play as usual.
+- Minecraft's ambience now plays in Agartha. Caves and other dark places have the eerie cave sounds of the Overworld. Volcanic, shadowy and Dreaming biomes and the crystal caves sound like the Nether.
+- Turn off *Show discoveries* in the client settings to hide the “New in your journal” message. The journal still records everything.
+- Turn off *Vril Regeneration in other Dimensions* in the server settings to limit passive regeneration to Agartha. Items, spells, kills and Seeker exploration still restore Vril everywhere. Both settings default to on.
+- Ash fog gathers around a rumbling volcano’s summit until the eruption blows it away. Volcanoes rumble, erupt and throw their bombs with Minecraft’s thunder, explosions and hissing lava.
+- The Celestial Vault, the starry sky block of Atlantis, is in the creative menu. Every advancement has its own icon.
+- The High Archive has an interior: a three-floor library inside the island, furnished houses and towers, a glass roof on the big tower, a copper pendulum with a lightning rod at its tip that swings on a thirty-block chain, and a winding stair down each of the four spires. Doors, stairs and bridges connect all of it, and one bookcase hides a passage that opens with the sound of pistons. Supply barrels hold more materials. Only observatories generated after the update have it.
+
+### Changed
+
+- Bosses have more health: Drowned Warden 120 → 240, Crystal Colossus 160 → 300, Sunwarden 600 → 800, Unsung Gale 640 → 850, Hollow King 720 → 900 and Black Sun’s Avatar 1,200 → 1,400. The Guardian of the Threshold takes about 13% less damage from each hit. Wardens and Colossi in existing worlds change too.
+- The music and the sky moved to a second mod, **Agartha Assets**, which players now need as well. Agartha itself shrinks to about 30 MB, and the 116 MB of Agartha Assets only have to be downloaded again when they change. One file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
+- Vael use slightly deeper vanilla villager voices for greetings, murmurs, trading, farewells, hurt and death. Men use 0.88× pitch and women use 0.94× pitch.
+- Biome fog, fog banks and volcanic ash lift within about 160 blocks of the Heart of the Sun’s centre and return by 256 blocks.
+- Eruptions are far more impressive. A volcano rumbles for a minute, then spits one to five times. Each blast throws a fountain of lava, a tall column of ash with lightning in it and dozens of burning rocks, visible from the foot of the volcano. Most rocks shatter where they land; a few with ore inside stay. The ground shakes nearby; *Distortion Effects* in the accessibility settings weakens it or turns it off. The puffs of ash around the summit are gone.
+- Volcano, Ember Basin, Volcanic Cliffs and Volcanic Beach lose their permanent fog. Ash fall no longer limits visibility there.
+- The Broken Ring now floats above the great tree at the top of the Castle in the Sky. A ladder inside the trunk leads up from the garden to a hatch near the middle of the arena. The loose copper arcs overhead are gone, and the crumbling rim takes the stone underneath with it. The Unsung Gale flies smoothly between its attacks instead of jumping, circles before the fight instead of hanging still, and runs one pose into the next. Approaching an existing castle moves the arena and removes the old ring and bridges. New castles over high ground can sit up to 22 blocks lower.
+- Attack spells: the bonuses from Mastery ranks, spell levels and corruption now add up instead of multiplying one another. A fully raised Shadow bolt with Power and Echo deals about 62 damage instead of 105. Healing, wards and all other spells are unchanged.
+- Agartha Stone and Blue-Gray Agartha Stone have new textures that look like layered rock instead of smooth concrete. Their ores, and those in Agartha cobble, lie in loose, uneven specks instead of tight round clumps.
+- The journal’s hint toggle now sits above the book, to the right of the tabs.
+- Volcanic Beach and Volcanic Cliffs are about twice as wide to fit more volcanoes. Coastlines may shift where new chunks meet old ones.
+- Snow no longer settles on glass, in any dimension. Glass can’t hold snow layers you place by hand either. Snow already on glass stays until something next to it changes, then the whole connected sheet falls off.
+- Curios now gives diving gear dedicated slots (`agartha_diving_hood`, `agartha_diving_vest`, `agartha_diving_leggings`, `agartha_diving_fins`). Gear worn in the old shared slots returns to your inventory. Re-equip it after updating.
+
+### Fixed
+
+- On Minecraft 26.1.2, seeing a sleeping fox no longer crashes the game. The code for beds on whale decks now handles sleeping creatures without beds.
+- Bosses no longer jump between places or snap between poses. The Sunwarden, Hollow King, Black Sun’s Avatar and Unsung Gale fly where they used to jump, and all of them and the Guardian of the Threshold turn smoothly. The Sunwarden’s sun step and the Guardian’s teleport are real vanishes instead of a slide across the arena.
+- The Hollow King strikes with the edge of his sword instead of the flat.
+- Frost now hurts the five big bosses. It counts as its caster’s magic, like every other attack spell.
+- A mill’s wheel, shafts and grindstone turn the same way. Wheels facing north or west used to turn against their shafts, and all of them jerked about once a second.
+- The Drowned Warden and the drowned Hollowed swim after their target at about 1.2 blocks a second and stop at arm’s length. Before, they hung almost still in the water and turned on the spot when they reached a player.
+- A failed lighting update no longer freezes world generation when the light engine reads a chunk still being written. The game logs the failure and continues with the next update. Players encountered this issue on Apple Silicon.
+- A volcano’s rocks with ore inside no longer hit the crater’s own rim or vanish on steep slopes. They reach the flanks and stay there.
+- Projectile spells fly as far and as fast under water as in air. Currents and bubble columns no longer push them.
+- New Seeker Observatories no longer contain 18,707 fletching tables. The tables filled the unfinished island and spires.
+- Long journal hints are no longer cut off.
+- A dormant shrine’s name and state no longer overlap in small windows or at large GUI scales.
+- Bushes, grass and flowers no longer float above lava pools, lava streams and other places where the ground was dug away after they grew. New chunks only.
+- Sugar cane now grows in clumps beside natural water, as in vanilla, instead of around one-block ponds. New chunks only.
+- The far land and the sky no longer have a plain-coloured hole at a render distance below 8 chunks.
+
+## [3.0.0.2-full-prs] - 2026-12-27
+
+A sky and fog update that also fixes a crash in Foggy Hills. Worlds from 3.0.0.0-full-prs and 3.0.0.1-full-prs carry over. [Full release notes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md)
+
+### Changed
+
+- Agartha's sky is taller: the land around you curves up more steeply, and the land overhead looks much further away.
+- Foggy biomes now have one of three kinds of fog: haze (you see about 140 blocks), mist (about 90) or murk (about 50).
+- Fog now also covers the sky overhead: lightly in haze, mostly in mist and almost completely in murk.
+
+### Fixed
+
+- On 1.21.1, the game no longer crashes when a Foggy Hills biome generates. One of its trees named a feature that Minecraft 1.21.1 doesn't have.
+- The sides of the mill's grindstone no longer flicker where the shaft goes in.
+- Two typos in Magnus's introduction.
+
 ## [3.0.0.1-full-prs] - 2026-12-27
 
 Fixes for Full Release Preview 1. Worlds from 3.0.0.0-full-prs carry over. [Full release notes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md)
@@ -197,7 +265,7 @@ Beta snapshot for Minecraft 1.21.1, covering changes since `1.1.0.2-alpha-prs`. 
 
 ## [1.1.0.1-alpha-prs] - 2026-12-07
 
-**Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: [Release Notes 1.1.0.1-alpha-prs](docs/releases/Release%20Notes%201.1.0.1-alpha-prs.md).
+**Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: Release Notes 1.1.0.1-alpha-prs.
 
 ### Added
 

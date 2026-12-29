@@ -1,13 +1,45 @@
 # Releases
 
-- [3.0.0.1-full-prs](Release%20Notes%203.0.0.1-full-prs.md) (preview for Minecraft 1.21.1)
-- [3.0.0.0-full-prs](Release%20Notes%203.0.0.0-full-prs.md) (included in 3.0.0.1 for Minecraft 1.21.1)
-- [2.3.0.2-beta-s](Release%20Notes%202.3.0.2-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.3.0.1-beta-s](Release%20Notes%202.3.0.1-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.3.0.0-beta-s](Release%20Notes%202.3.0.0-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.2.1.0-beta-s](Release%20Notes%202.2.1.0-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.2.0.0-beta-s](Release%20Notes%202.2.0.0-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.1.0.0-beta-s](Release%20Notes%202.1.0.0-beta-s.md) (snapshot for Minecraft 1.21.1)
-- [2.0.7.3-beta-s](Release%20Notes%202.0.7.3-beta-s.md) (snapshot for Minecraft 1.21.1; port from the public 1.1.0.2 Alpha baseline)
+Release notes by version, newest first. Each page names the Minecraft version it is for; this branch builds for 1.21.1.
 
-See the [development changelog](../../CHANGELOG_d.md) for the complete public snapshot history.
+The music and the sky ship in a second mod with a version of its own: Agartha Assets.
+
+- [Agartha Assets 1.0.1](Release%20Notes%20Agartha%20Assets%201.0.1.md): the first release
+
+## Full release
+
+- [3.1.0.0-full-prs](Release%20Notes%203.1.0.0-full-prs.md): Full Release Preview 2, the Music Update
+- [3.0.0.2-full-prs](Release%20Notes%203.0.0.2-full-prs.md): a taller sky, three kinds of fog, and a crash fix for each version
+- [3.0.0.1-full-prs](Release%20Notes%203.0.0.1-full-prs.md): fixes, a new icon, and the first 3.0 version for 1.21.1
+- [3.0.0.0-full-prs](Release%20Notes%203.0.0.0-full-prs.md): Full Release Preview 1
+
+## Beta
+
+- [2.3.0.2-beta-s](Release%20Notes%202.3.0.2-beta-s.md)
+- [2.3.0.1-beta-s](Release%20Notes%202.3.0.1-beta-s.md)
+- [2.3.0.0-beta-s](Release%20Notes%202.3.0.0-beta-s.md): climbing and sounding
+- [2.2.1.0-beta-s](Release%20Notes%202.2.1.0-beta-s.md)
+- [2.2.0.0-beta-s](Release%20Notes%202.2.0.0-beta-s.md)
+- [2.1.0.0-beta-s](Release%20Notes%202.1.0.0-beta-s.md)
+- [2.0.7.5-beta-s](Release%20Notes%202.0.7.5-beta-s.md)
+- [2.0.7.4-beta-s](Release%20Notes%202.0.7.4-beta-s.md)
+- [2.0.7.3-beta-s](Release%20Notes%202.0.7.3-beta-s.md)
+- [2.0.7.1-beta-s](Release%20Notes%202.0.7.1-beta-s.md)
+
+## Alpha
+
+- [Guardian prototype](Guardian%20Prototype%20Notes.md): the first dream trials and Guardian fight
+
+## Version names
+
+Release notes are named by full version, `major.minor.patch.build-stage-channel`. The stage is `alpha` (`1.x`), `beta` (`2.x`) or `full` (`3.x`).
+
+| Channel | Meaning |
+| --- | --- |
+| `p` | Private build |
+| `d` | Development build, on GitHub only |
+| `prs` | Pre-release snapshot on GitHub, Modrinth and CurseForge |
+| `s` | General snapshot; may skip private build numbers |
+| `r` | Stable release |
+
+Version numbers changed after `alpha-0.2.2-dev`: `alpha-0.2.3` became part of `1.1.0.0-alpha`. Earlier releases keep their original names.

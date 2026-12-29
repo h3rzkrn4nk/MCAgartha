@@ -5,7 +5,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.PlayState;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -66,6 +65,6 @@ public final class HollowedArcher extends Hollowed implements RangedAttackMob {
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.6F, 14 - level.getDifficulty().getId() * 4);
         level.addFreshEntity(arrow);
         triggerAnim("aim", "release");
-        playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+        playSound(dev.agartha.registry.AgarthaSounds.voice("hollowed", "shoot"), 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
     }
 }

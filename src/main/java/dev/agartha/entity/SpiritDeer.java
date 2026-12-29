@@ -1,5 +1,6 @@
 package dev.agartha.entity;
 
+import dev.agartha.registry.AgarthaSounds;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -435,7 +436,7 @@ public final class SpiritDeer extends PathfinderMob implements GeoEntity {
                 setPhasing(true);
                 phaseLeft = PHASE_TICKS;
                 level.sendParticles(AgarthaMagic.SPELL_LIGHT.get(), getX(), getY() + 0.7, getZ(), 12, 0.4, 0.5, 0.4, 0.02);
-                playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 1.4F);
+                playSound(AgarthaSounds.cue("entity.spirit_deer.phase"), 0.8F, 1F);
             }
             checkpoint = position();
             sinceCheckpoint = 0;

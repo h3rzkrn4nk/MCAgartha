@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -10,7 +11,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
@@ -49,6 +49,7 @@ public abstract class ArenaBossFight {
         this.level = level;
         this.random = level.getRandom();
         this.bar = new ServerBossEvent(Component.literal(title), color, BossEvent.BossBarOverlay.NOTCHED_10);
+        this.bar.setPlayBossMusic(true);
         this.phase = firstPhase;
     }
 
@@ -60,6 +61,8 @@ public abstract class ArenaBossFight {
     protected abstract Mob createBoss();
     /** One tick of the current phase, with at least one participant present. */
     protected abstract void act();
+    /** One tick in which it does not fight: before the first move, or with nobody in the arena. */
+    protected void waiting() {}
     /** The lowest health the boss may be hit down to in this phase. */
     protected abstract float floor();
     /** Whether a hit lands now. */
@@ -109,15 +112,17 @@ public abstract class ArenaBossFight {
         if (boss == null || boss.isRemoved() && !boss.isDeadOrDying()) return result = "lost";
         if (boss.isDeadOrDying()) return result = "success";
         if (level.getDifficulty() == Difficulty.PEACEFUL) return result = "peaceful";
+        if (vanished > 0 && --vanished == 0) boss.setInvisible(false);
         updateParticipants();
         if (participants.isEmpty()) {
             if (++idle >= IDLE_LIMIT) return result = "abandoned";
+            waiting();
             return "";
         }
         idle = 0;
         bar.setProgress(Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0F, 1F));
         if (boss.isOnFire()) boss.clearFire();
-        if (grace > 0) { grace--; return ""; }
+        if (grace > 0) { grace--; waiting(); return ""; }
         age++;
         phaseAge++;
         act();
@@ -196,7 +201,7 @@ public abstract class ArenaBossFight {
         var at = source.getSourcePosition();
         double x = at == null ? boss.getX() : (boss.getX() + at.x) / 2, z = at == null ? boss.getZ() : (boss.getZ() + at.z) / 2;
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, boss.getY() + boss.getBbHeight() * .6, z, 14, .2, .3, .2, .2);
-        sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.ANVIL_LAND, .5F, 1.8F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.boss.deflect"), .5F, 1F);
     }
 
     // ---- Shared moves and effects ----
@@ -221,6 +226,56 @@ public abstract class ArenaBossFight {
     protected void place(double x, double y, double z) {
         boss.setPos(x, y, z);
         boss.setDeltaMovement(0, 0, 0);
+    }
+
+    /** The next step of a straight flight from one point to another: never further than {@code speed}. */
+    static net.minecraft.world.phys.Vec3 glide(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, double speed) {
+        var way = to.subtract(from);
+        double length = way.length();
+        return length <= speed ? to : from.add(way.scale(speed / length));
+    }
+
+    /** One tick of flight towards a point, so the boss never jumps there. */
+    protected void fly(double x, double y, double z, double speed) {
+        var to = glide(boss.position(), new net.minecraft.world.phys.Vec3(x, y, z), speed);
+        place(to.x, to.y, to.z);
+    }
+
+    /** Like {@link #fly}, but slowing down as it arrives. */
+    protected void settle(double x, double y, double z, double speed) {
+        double left = boss.position().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+        fly(x, y, z, Math.min(speed, Math.max(.06, left * .25)));
+    }
+
+    /** The degrees a boss turns in a tick. */
+    static final float TURN = 12;
+
+    /** Turns towards a point, a little every tick. */
+    protected void turn(double x, double z) { turn(boss, x, z); }
+
+    static void turn(Mob mob, double x, double z) {
+        double dx = x - mob.getX(), dz = z - mob.getZ();
+        if (Math.hypot(dx, dz) < .5) return;
+        float yaw = net.minecraft.util.Mth.wrapDegrees(net.minecraft.util.Mth.approachDegrees(mob.getYRot(),
+                (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN));
+        mob.setYRot(yaw); mob.setYHeadRot(yaw); mob.setYBodyRot(yaw);
+    }
+
+    protected void watchNearest() {
+        ServerPlayer near = null;
+        for (ServerPlayer p : participants) if (near == null || p.distanceToSqr(boss) < near.distanceToSqr(boss)) near = p;
+        if (near != null) turn(near.getX(), near.getZ());
+    }
+
+    /** Ticks a boss stays unseen after it vanishes: until players' games have carried it to its new place. */
+    static final int VANISHED = 4;
+    private int vanished;
+
+    /** Vanishes and stands somewhere else, instead of being seen to shoot across the arena. */
+    protected void vanish(double x, double y, double z) {
+        place(x, y, z);
+        boss.setInvisible(true);
+        vanished = VANISHED;
     }
 
     protected void face(double x, double z) {

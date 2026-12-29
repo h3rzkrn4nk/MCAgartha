@@ -1,5 +1,6 @@
 package dev.agartha.mill;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.serialization.MapCodec;
 import dev.agartha.registry.AgarthaMills;
 import net.minecraft.core.BlockPos;
@@ -125,7 +126,7 @@ public final class MillGrindstoneBlock extends RotatedPillarBlock implements Ent
         if (!(level instanceof ServerLevel server) || !(level.getBlockEntity(pos) instanceof Entity stone)) return ItemInteractionResult.SUCCESS;
         if (!stone.grinds(server, held)) return stone.takeOut(player) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.CONSUME;
         if (stone.add(held)) {
-            level.playSound(null, pos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 0.8F);
+            level.playSound(null, pos, AgarthaSounds.cue("block.mill.pour"), SoundSource.BLOCKS, 0.8F, 1F);
             if (!state.getValue(MillPower.TURNING) && player instanceof ServerPlayer miller) {
                 miller.displayClientMessage(Component.translatable("message.agartha.mill_grindstone.still"), true);
             }
@@ -218,7 +219,7 @@ public final class MillGrindstoneBlock extends RotatedPillarBlock implements Ent
                 server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, input), pos.getX() + 0.5, pos.getY() + 0.4,
                         pos.getZ() + 0.5, 3, 0.2, 0.05, 0.2, 0.02);
             }
-            if (stone.progress == 0) level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.25F, 0.6F);
+            if (stone.progress == 0) level.playSound(null, pos, AgarthaSounds.cue("block.mill.grind"), SoundSource.BLOCKS, 0.25F, 1F);
             if (++stone.progress < GRIND_TICKS) return;
             stone.progress = 0;
             ItemStack made = ground(server, input);

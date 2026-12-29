@@ -57,21 +57,6 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    /** Removes blocks in the column, bottom up, that can no longer stand (plants whose ground
-     *  was cut away; a tall plant's top goes with its bottom). */
-    private static void clearUnsupported(net.minecraft.world.level.WorldGenLevel level, int x, int z, int fromY, int toY) {
-        var pos = new BlockPos.MutableBlockPos();
-        for (int y = fromY; y <= toY; y++) {
-            BlockState state = level.getBlockState(pos.set(x, y, z));
-            if (state.isAir() || !state.getFluidState().isEmpty() || state.isSolidRender(level, pos)) continue;
-            // Mushrooms fail their light check before lighting exists: judge them by their footing.
-            boolean stands = state.getBlock() instanceof net.minecraft.world.level.block.MushroomBlock
-                    ? level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
-                    : state.canSurvive(level, pos);
-            if (!stands) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-        }
-    }
-
     /** A placed pool: its centre column, rim level (the water surface is one below) and shape. */
     private record Pool(BlockPos centre, int top, HotSpringShape shape) {}
 
@@ -270,7 +255,7 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
                 if (level.getFluidState(pos).isEmpty()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
             }
             for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++)
-                clearUnsupported(level, c.getX() + ox, c.getZ() + oz, wy, wy + 6);
+                VegetationGround.clearUnsupported(level, c.getX() + ox, c.getZ() + oz, wy, wy + 6);
         }
         WorldgenFluids.activate(level, minX - 1, minY, minZ - 1, maxX + 1, maxY + 1, maxZ + 1);
         dev.agartha.validation.FeatureEvidence.record(evidence, true);
@@ -338,7 +323,7 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
                     level.setBlock(pos, state, 2);
                 }
                 // Plants that stood on ground cut back for the spring would float: remove them.
-                clearUnsupported(level, cx + dx, cz + dz, top, Math.max(top, surface) + 3);
+                VegetationGround.clearUnsupported(level, cx + dx, cz + dz, top, Math.max(top, surface) + 3);
             }
         }
         finishPool(level, new BlockPos(cx, top - shape.depth(0, 0) - 1, cz));

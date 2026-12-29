@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/guardian_water",
   "display": {
     "icon": {
-      "id": "minecraft:nether_star"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 20
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.guardian_victory.title"

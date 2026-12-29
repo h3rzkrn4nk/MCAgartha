@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/meet_ilsa",
   "display": {
     "icon": {
-      "id": "agartha:offering_bowl"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 12
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.first_light.title"

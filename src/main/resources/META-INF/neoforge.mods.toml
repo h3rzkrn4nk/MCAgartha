@@ -50,3 +50,11 @@ type = "required"
 versionRange = "${geckolib_range}"
 ordering = "NONE"
 side = "BOTH"
+
+# The music and the sky. A server needs neither.
+[[dependencies.${mod_id}]]
+modId = "agartha_assets"
+type = "required"
+versionRange = "${assets_range}"
+ordering = "NONE"
+side = "CLIENT"

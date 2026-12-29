@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:dreambloom_sapling"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 37
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.reversed_reveries.title"

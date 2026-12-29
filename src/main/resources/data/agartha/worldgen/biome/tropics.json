@@ -11,11 +11,21 @@
     "sky_color": 4761744,
     "fog_color": 9161130,
     "water_fog_color": 2983824,
+    "additions_sound": {
+      "sound": "agartha:ambient.forest.additions",
+      "tick_chance": 0.0014
+    },
     "music": {
-      "sound": "minecraft:music.overworld.sparse_jungle",
-      "min_delay": 12000,
-      "max_delay": 24000,
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
       "replace_current_music": false
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
     }
   },
   "spawners": {
@@ -67,7 +77,6 @@
       "minecraft:sea_pickle",
       "minecraft:vines",
       "minecraft:patch_melon",
-      "agartha:tropics_giant_fern",
       "agartha:lanternfruit",
       "agartha:healing_herbs",
       "agartha:flora_reef_bloom",

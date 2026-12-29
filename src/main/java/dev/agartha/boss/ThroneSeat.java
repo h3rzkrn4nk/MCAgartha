@@ -1,10 +1,10 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.quest.QuestEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -59,7 +59,7 @@ public final class ThroneSeat {
         }
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
-        level.playSound(null, seat, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, .6F, .5F);
+        level.playSound(null, seat, AgarthaSounds.cue("block.hollow_throne.bell"), SoundSource.BLOCKS, .6F, 1F);
         QuestEvents.fire(player, QuestEvents.THRONE_SAT);
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);

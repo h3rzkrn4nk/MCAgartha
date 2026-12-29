@@ -6,6 +6,7 @@ import dev.agartha.config.AgarthaConfig;
 import dev.agartha.network.CrossingStartedPayload;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaParticles;
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.world.PolarMawFeature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -22,7 +23,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.Util;
 import net.minecraft.client.player.Input;
@@ -62,6 +62,8 @@ public final class CrossingAnimation {
     private static boolean originalClientNoGravity;
     private static boolean thresholdSoundPlayed;
     private static boolean turningSoundPlayed;
+    private static boolean riseSoundPlayed;
+    private static boolean arrivalSoundPlayed;
     private static ClientLevel cachedMawTopLevel;
     private static int cachedMawTopTick = Integer.MIN_VALUE;
     private static BlockPos cachedMawTopPlayerPosition;
@@ -109,6 +111,8 @@ public final class CrossingAnimation {
         clientGravityCaptured = payload.mawCrossing();
         thresholdSoundPlayed = false;
         turningSoundPlayed = false;
+        riseSoundPlayed = false;
+        arrivalSoundPlayed = false;
     }
 
     private static void onPrepare(CrossingStartedPayload payload) {
@@ -596,15 +600,25 @@ public final class CrossingAnimation {
         int elapsedTicks = (int) (progress() * durationTicks);
         int thresholdTick = returning ? 24 : firstCrossing ? 60 : 32;
         int turningTick = returning ? 56 : firstCrossing ? 200 : 80;
+        if (!riseSoundPlayed && elapsedTicks >= turningTick - 70) {
+            minecraft.level.playLocalSound(event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
+                    dev.agartha.registry.AgarthaSounds.cue("crossing.rise"), SoundSource.AMBIENT, 0.5F, 1.0F, false);
+            riseSoundPlayed = true;
+        }
+        if (!arrivalSoundPlayed && elapsedTicks >= Math.max(turningTick + 20, durationTicks - 30)) {
+            minecraft.level.playLocalSound(event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
+                    dev.agartha.registry.AgarthaSounds.cue("crossing.arrive"), SoundSource.AMBIENT, 0.5F, 1.0F, false);
+            arrivalSoundPlayed = true;
+        }
         if (!thresholdSoundPlayed && elapsedTicks >= thresholdTick) {
             minecraft.level.playLocalSound(
                     event.getEntity().getX(),
                     event.getEntity().getY(),
                     event.getEntity().getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME,
+                    AgarthaSounds.THRESHOLD.get(),
                     SoundSource.AMBIENT,
                     0.6F,
-                    0.75F,
+                    1.0F,
                     false
             );
             thresholdSoundPlayed = true;
@@ -614,10 +628,10 @@ public final class CrossingAnimation {
                     event.getEntity().getX(),
                     event.getEntity().getY(),
                     event.getEntity().getZ(),
-                    SoundEvents.PORTAL_TRAVEL,
+                    AgarthaSounds.TURNING.get(),
                     SoundSource.AMBIENT,
                     0.45F,
-                    1.2F,
+                    1.0F,
                     false
             );
             turningSoundPlayed = true;

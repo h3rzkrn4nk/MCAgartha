@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/choose_path",
   "display": {
     "icon": {
-      "id": "agartha:glyph_scroll"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 25
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.ilsa_lesson.title"

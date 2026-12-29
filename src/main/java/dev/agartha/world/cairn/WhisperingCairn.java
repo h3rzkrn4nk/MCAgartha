@@ -1,5 +1,6 @@
 package dev.agartha.world.cairn;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaVrilItems;
 import dev.agartha.world.PolarMawLocator;
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,13 +38,13 @@ public final class WhisperingCairn {
         player.sendSystemMessage(Component.translatable("message.agartha.cairn.gloss." + fragment)
                 .withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(lean(level, pos));
-        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 0.5F);
+        level.playSound(null, pos, AgarthaSounds.cue("block.whispering_cairn.answer"), SoundSource.BLOCKS, 1.2F, 1F);
         level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.02);
 
         if (level.getBlockEntity(pos) instanceof WhisperingCairnBlockEntity cairn && cairn.give(player.getUUID())) {
             ItemStack shard = new ItemStack(AgarthaVrilItems.RIMESHARD.get());
             if (!player.getInventory().add(shard)) player.drop(shard, false);
-            level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0F, 1.4F);
+            level.playSound(null, pos, AgarthaSounds.cue("block.whispering_cairn.shard"), SoundSource.BLOCKS, 1.0F, 1F);
             player.sendSystemMessage(Component.translatable("message.agartha.cairn.shard"));
             AdvancementHolder holder = level.getServer().getAdvancements().get(ADVANCEMENT);
             if (holder != null && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {

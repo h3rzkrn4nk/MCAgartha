@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.entity.SpiritSkiff;
 import dev.agartha.registry.AgarthaEntities;
@@ -10,7 +11,6 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
@@ -80,8 +80,8 @@ public final class SpiritSkiffItem extends Item {
             serverLevel.addFreshEntity(skiff);
             serverPlayer.setData(AgarthaAttachments.ACTIVE_SKIFF, skiff.getStringUUID());
             serverLevel.gameEvent(serverPlayer, GameEvent.ENTITY_PLACE, at);
-            serverLevel.playSound(null, skiff.blockPosition(), SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundSource.NEUTRAL,
-                    0.8F, 1.1F);
+            serverLevel.playSound(null, skiff.blockPosition(), AgarthaSounds.cue("entity.spirit_skiff.summon"), SoundSource.NEUTRAL,
+                    0.8F, 1F);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

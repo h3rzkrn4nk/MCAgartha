@@ -3,7 +3,7 @@
   "config": {
     "trees": [
       {
-        "feature": "minecraft:pale_oak",
+        "feature": "agartha:pale_tree",
         "weight": 1
       },
       {

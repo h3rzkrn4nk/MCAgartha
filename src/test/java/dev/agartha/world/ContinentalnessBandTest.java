@@ -14,7 +14,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** AgarthaBiomeSource enforces hard continentalness bands before nearest-climate matching:
- *  ocean below C -0.40, coast from -0.40 to -0.35, inland above. Bands are decided on the
+ *  ocean below C -0.40, coast from -0.40 to -0.35, inland above. Volcanic coasts (hot and dry)
+ *  reach further inland on the surface. Bands are decided on the
  *  quantized climate value, as in the game. */
 class ContinentalnessBandTest {
     private static final double COAST_MIN = unquantize(AgarthaBiomeSource.COAST_MIN_C);
@@ -24,6 +25,12 @@ class ContinentalnessBandTest {
     static String band(double c) {
         long qc = q(c);
         return qc < AgarthaBiomeSource.COAST_MIN_C ? "ocean" : qc < AgarthaBiomeSource.INLAND_MIN_C ? "coast" : "inland";
+    }
+
+    /** The band of a surface point: volcanic coasts end further inland than the others. */
+    static String surfaceBand(double t, double h, double c) {
+        long qc = q(c);
+        return qc >= AgarthaBiomeSource.INLAND_MIN_C && qc < AgarthaBiomeSource.surfaceInlandMinC(q(t), q(h)) ? "coast" : band(c);
     }
 
     static boolean surface(double d) {
@@ -44,8 +51,9 @@ class ContinentalnessBandTest {
             double c = i % 2 == 0 ? s.between(-1.2, 1.2) : s.between(COAST_MIN - 0.03, INLAND_MIN + 0.03);
             double d = s.between(-0.07, 1);
             if (!surface(d)) continue;
-            String b = select(s.climate(), s.climate(), c, s.climate(), d, s.climate());
-            if (!partition(b).equals(band(c))) wrong.add(b + " (" + partition(b) + ") in the " + band(c) + " band");
+            double t = s.climate(), h = s.climate();
+            String b = select(t, h, c, s.climate(), d, s.climate()), band = surfaceBand(t, h, c);
+            if (!partition(b).equals(band)) wrong.add(b + " (" + partition(b) + ") in the " + band + " band");
         }
         assertEquals(Set.of(), wrong);
     }
@@ -79,8 +87,9 @@ class ContinentalnessBandTest {
         Set<String> wrong = new TreeSet<>();
         for (int i = 0; i < SAMPLES; i++) {
             double c = s.between(INLAND_MIN - 0.01, 1.2), d = s.between(-0.07, 1);
-            if (!band(c).equals("inland") || !surface(d)) continue;
-            String b = select(s.climate(), s.climate(), c, s.climate(), d, s.climate());
+            double t = s.climate(), h = s.climate();
+            if (!surfaceBand(t, h, c).equals("inland") || !surface(d)) continue;
+            String b = select(t, h, c, s.climate(), d, s.climate());
             if (!partition(b).equals("inland")) wrong.add(b);
         }
         assertEquals(Set.of(), wrong);
@@ -93,9 +102,27 @@ class ContinentalnessBandTest {
             for (double e : new double[]{-0.7, 0, 0.7}) {
                 assertEquals("ocean", partition(select(t, h, COAST_MIN - 0.0005, e, 0.5, 0)), "just below the coast band");
                 assertEquals("coast", partition(select(t, h, COAST_MIN, e, 0.5, 0)), "at the coast band's lower edge");
-                assertEquals("coast", partition(select(t, h, INLAND_MIN - 0.0005, e, 0.5, 0)), "just below inland");
-                assertEquals("inland", partition(select(t, h, INLAND_MIN, e, 0.5, 0)), "at the inland edge");
+                double inland = unquantize(AgarthaBiomeSource.surfaceInlandMinC(q(t), q(h)));
+                assertEquals("coast", partition(select(t, h, inland - 0.0005, e, 0.5, 0)), "just below inland");
+                assertEquals("inland", partition(select(t, h, inland + 0.0001, e, 0.5, 0)), "at the inland edge");
             }
+    }
+
+    /** The extra width belongs to Volcanic Beach and Volcanic Cliffs alone, and leaves the caves below it alone. */
+    @Test void onlyVolcanicCoastsReachFurtherInland() {
+        var s = new BiomeTestData.Samples(16);
+        Set<String> onTop = new TreeSet<>(), below = new TreeSet<>();
+        double end = INLAND_MIN + unquantize(AgarthaBiomeSource.VOLCANIC_COAST_EXTRA_C);
+        for (int i = 0; i < SAMPLES; i++) {
+            double t = s.climate(), h = s.climate(), c = s.between(INLAND_MIN, end + 0.01), e = s.climate(), w = s.climate();
+            if (!surfaceBand(t, h, c).equals("coast") || q(c) < AgarthaBiomeSource.INLAND_MIN_C) continue;
+            onTop.add(select(t, h, c, e, 0.5, w));
+            below.add(partition(select(t, h, c, e, -0.5, w)));
+        }
+        assertEquals(Set.of("volcanic_beach", "volcanic_cliffs"), onTop);
+        assertEquals(Set.of("cave"), below);
+        assertEquals("coast", partition(select(0.7, -0.4, end - 0.001, 0.3, 0.5, 0)), "just below the far edge");
+        assertEquals("inland", partition(select(0.7, -0.4, end + 0.001, 0.3, 0.5, 0)), "just past the far edge");
     }
 
     @Test void everyOceanAndCoastBiomeCanBeChosenInItsBand() {

@@ -1,5 +1,6 @@
 package dev.agartha.world.structure;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.vril.VrilBalance;
 import dev.agartha.vril.VrilCrystalBlock;
@@ -17,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
@@ -266,8 +266,8 @@ public final class AtlantisCity {
         boolean lit = state.getValue(VrilCrystalBlock.CHARGE) > 0;
         level.setBlock(pos, state.setValue(VrilCrystalBlock.CHARGE, lit ? 0 : VrilBalance.CRYSTAL_MAX_CHARGE),
                 Block.UPDATE_ALL);
-        level.playSound(null, pos, lit ? SoundEvents.AMETHYST_BLOCK_BREAK : SoundEvents.AMETHYST_BLOCK_CHIME,
-                SoundSource.BLOCKS, 1F, lit ? 0.6F : 1.2F);
+        level.playSound(null, pos, lit ? AgarthaSounds.cue("block.atlantis.lamp") : AgarthaSounds.cue("block.atlantis.lamp"),
+                SoundSource.BLOCKS, 1F, lit ? 0.85F : 1F);
         if (!lit) {
             level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
                     6, 0.2, 0.2, 0.2, 0.01);
@@ -302,10 +302,10 @@ public final class AtlantisCity {
             if (open == shut) moved = true;
             if (open && shut) {
                 level.setBlock(gate, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                level.playSound(null, gate, SoundEvents.COPPER_DOOR_OPEN, SoundSource.BLOCKS, 1F, 0.7F);
+                level.playSound(null, gate, AgarthaSounds.cue("block.atlantis.door_open"), SoundSource.BLOCKS, 1F, 1F);
             } else if (!open && !shut) {
                 level.setBlock(gate, SLUICE.defaultBlockState(), Block.UPDATE_ALL);
-                level.playSound(null, gate, SoundEvents.COPPER_DOOR_CLOSE, SoundSource.BLOCKS, 1F, 0.7F);
+                level.playSound(null, gate, AgarthaSounds.cue("block.atlantis.door_close"), SoundSource.BLOCKS, 1F, 1F);
             }
         }
         return moved;
@@ -438,7 +438,7 @@ public final class AtlantisCity {
             }
             showLanternPass(level, corner, pass + 1);
             LANTERN_DEADLINES.put(key, now + LANTERN_PASS_TICKS);
-            level.playSound(null, mural, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 0.8F + 0.2F * pass);
+            level.playSound(null, mural, AgarthaSounds.cue("block.atlantis.pass"), SoundSource.BLOCKS, 1.2F, 0.9F + 0.1F * pass);
             tell(level, mural, Component.translatable("message.agartha.atlantis.lantern_pass", pass + 2, LANTERN_PASSES.length));
             return;
         }
@@ -454,11 +454,11 @@ public final class AtlantisCity {
         if (left <= 0) {
             LANTERN_DEADLINES.remove(key);
             showLanternPass(level, corner, 0);
-            level.playSound(null, mural, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 0.6F);
+            level.playSound(null, mural, AgarthaSounds.cue("block.atlantis.reset"), SoundSource.BLOCKS, 1F, 1F);
             tell(level, mural, Component.translatable("message.agartha.atlantis.lantern_reset"));
         } else {
             // The whole pass ticks away (it is only five seconds long).
-            level.playSound(null, mural, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.8F, 1.4F);
+            level.playSound(null, mural, AgarthaSounds.cue("block.atlantis.tick"), SoundSource.BLOCKS, 0.8F, 1F);
         }
     }
 
@@ -492,7 +492,7 @@ public final class AtlantisCity {
         if (!level.isLoaded(lock) || !isSeal(level, lock)) return;
         light(level, lock);
         if (level.isLoaded(sign) && isSeal(level, sign)) light(level, sign);
-        level.playSound(null, lock, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 1F, 1F);
+        level.playSound(null, lock, AgarthaSounds.cue("block.atlantis.unlock"), SoundSource.BLOCKS, 1F, 1F);
         int held = 0;
         for (BlockPos relative : AtlantisLayout.DOME_MARKS) {
             BlockPos pos = at(corner, relative);

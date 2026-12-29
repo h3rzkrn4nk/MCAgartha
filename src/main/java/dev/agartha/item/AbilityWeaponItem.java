@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -7,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -117,8 +117,7 @@ public final class AbilityWeaponItem extends SwordItem {
         }
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX() + flat.x * 2, player.getY() + 0.1,
                 player.getZ() + flat.z * 2, 20, 1.0, 0.05, 1.0, 0.02);
-        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1F, 0.6F);
-        level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5F, 0.5F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.executioner.sentence"), SoundSource.PLAYERS, 1F, 1F);
     }
 
     private static void sunburst(ServerLevel level, ServerPlayer player) {
@@ -142,8 +141,7 @@ public final class AbilityWeaponItem extends SwordItem {
             }
         }
         level.sendParticles(ParticleTypes.END_ROD, player.getX(), y, player.getZ(), 40, 0.4, 0.6, 0.4, 0.25);
-        level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1F, 0.8F);
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.sunblade.burst"), SoundSource.PLAYERS, 1F, 1F);
     }
 
     /** Monsters, and any mob hunting the wielder; never the wielder's allies, pets or other players. */

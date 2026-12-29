@@ -8,6 +8,7 @@ import dev.agartha.network.WayshrineActionPayload;
 import dev.agartha.network.WayshrineStatusPayload;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.vril.Glyph;
+import dev.agartha.vril.GlyphEffects;
 import dev.agartha.vril.Mastery;
 import dev.agartha.vril.SpellLevels;
 import dev.agartha.vril.Spells;
@@ -615,11 +616,12 @@ public final class WayshrineScreen extends Screen {
         return switch (choice) {
             case STRENGTH -> {
                 if (glyph.kind() == Glyph.Kind.FORM) {
-                    yield Component.translatable(key + ".form", name, percent(Math.pow(Mastery.GENERIC_STRENGTH, ranks + 1)));
+                    yield Component.translatable(key + ".form", name, percent(Mastery.GENERIC_STRENGTH));
                 }
-                double now = glyph.magnitude() * Math.pow(Mastery.GENERIC_STRENGTH, ranks);
+                boolean damage = GlyphEffects.damages(id.getPath(), false);
                 yield Component.translatable(key + ".effect", Component.translatable(Spells.glyphKey(id) + ".strength"),
-                        number(now), number(now * Mastery.GENERIC_STRENGTH));
+                        number(glyph.magnitude() * Mastery.strength(ranks, damage)),
+                        number(glyph.magnitude() * Mastery.strength(ranks + 1, damage)));
             }
             case COOLDOWN -> {
                 double now = Math.max(VrilBalance.MIN_CAST_COOLDOWN, Mastery.baseCooldown(id, glyph))
@@ -856,14 +858,17 @@ public final class WayshrineScreen extends Screen {
         int left = x0 + PAD;
         int y = top;
 
-        // Header: the shrine in the portrait frame, its name and state; one line when compact.
+        // Header: the shrine in the portrait frame, its name and state. When compact, the two share a line
+        // if both fit (a dormant shrine's state is long), or else the state goes below the name.
+        Component state = stateLine();
+        int stateColor = status.lit() ? KINDLED : MUTED;
+        boolean oneLine = font.width(title) + 8 + font.width(state) <= inner;
         if (compact) {
             if (draw) {
                 graphics.drawString(font, title, left, y, INK, false);
-                Component state = stateLine();
-                graphics.drawString(font, state, left + inner - font.width(state), y, status.lit() ? KINDLED : MUTED, false);
+                if (oneLine) graphics.drawString(font, state, left + inner - font.width(state), y, stateColor, false);
             }
-            y += 12;
+            y = oneLine ? y + 12 : paragraph(graphics, state, left, y + 10, inner, stateColor, draw) + 2;
         } else if (draw) {
             graphics.blitSprite(PORTRAIT, left, y, 40, 40);
             graphics.pose().pushPose();
@@ -872,7 +877,7 @@ public final class WayshrineScreen extends Screen {
             graphics.renderFakeItem(shrineIcon(), 0, 0);
             graphics.pose().popPose();
             graphics.drawString(font, title, left + 48, y + 8, INK, false);
-            graphics.drawString(font, stateLine(), left + 48, y + 22, status.lit() ? KINDLED : MUTED, false);
+            paragraph(graphics, state, left + 48, y + 22, inner - 48, stateColor, true);
         }
         if (!compact) y += 44;
 

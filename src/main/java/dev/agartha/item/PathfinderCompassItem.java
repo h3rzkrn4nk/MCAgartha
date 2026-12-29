@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.crossing.NetherLinks;
 import java.util.ArrayList;
@@ -21,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.Util;
 import net.minecraft.world.InteractionHand;
@@ -171,7 +171,7 @@ public final class PathfinderCompassItem extends Item {
         int step = here == agartha ? 50 : 10;
         int distance = (int) Math.round(Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ()) / step) * step;
         player.displayClientMessage(Component.translatable("message.agartha.pathfinder.found", name(), distance), true);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1, 1);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("item.compass.lock"), SoundSource.PLAYERS, 1, 1F);
     }
 
     /** Everything a search needs, gathered on the server thread. */

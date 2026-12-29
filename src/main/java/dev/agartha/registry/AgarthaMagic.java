@@ -162,6 +162,10 @@ public final class AgarthaMagic {
             BLOCK_ENTITIES.register("mill_wheel", () -> BlockEntityType.Builder.of(
                     dev.agartha.world.structure.MillWheelBlock.Axle::new, AgarthaBlocks.MILL_WHEEL.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.agartha.world.structure.PendulumBlock.Pivot>> PENDULUM_ENTITY =
+            BLOCK_ENTITIES.register("pendulum", () -> BlockEntityType.Builder.of(
+                    dev.agartha.world.structure.PendulumBlock.Pivot::new, AgarthaBlocks.PENDULUM.get()).build(null));
+
     // ---- Items ----
 
     /** Items that repair a Spiritwood Staff in an anvil: Vril crystal. */

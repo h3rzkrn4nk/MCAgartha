@@ -410,7 +410,7 @@ public final class DreamEncounterManager {
         d.health=p.getHealth(); d.food=p.getFoodData().getFoodLevel(); d.saturation=p.getFoodData().getSaturationLevel();
         d.air=p.getAirSupply(); d.flying=p.getAbilities().flying; d.mayfly=p.getAbilities().mayfly; d.noGravity=p.isNoGravity();
         d.slot=slot; d.arenaStage=s.stage; d.outcome="";
-        s.state="preparing"; s.ticks=0; send(p,s,"Preparing the Astral Realm…");
+        s.state="preparing"; s.ticks=0; send(p,s,"Preparing the Astral Realm…"); cue(p,"dream.enter");
     }
     static String acceptRejectionState(String currentState) { return "offer".equals(currentState)?"offer":"closed"; }
     private static void rejectAccept(ServerPlayer p,UUID requestedId,Session active) {
@@ -480,7 +480,7 @@ public final class DreamEncounterManager {
             s.trials.setVisualEffects(s.visualEffects);
             s.trials.intro(level,0);
         }
-        s.state="intro"; s.ticks=0; send(p,s,"The memory closes behind you.");
+        s.state="intro"; s.ticks=0; send(p,s,"The memory closes behind you."); cue(p,"dream.intro.seal");
     }
     private static void hold(ServerPlayer p,Session s) {
         freezeSurvival(p); BlockPos o=DreamArena.origin(s.slot);
@@ -604,6 +604,13 @@ public final class DreamEncounterManager {
             }
         }
     }
+    /** A sound for the dreamer alone, wherever they are about to be. */
+    private static void cue(ServerPlayer p,String name) {
+        if(p.connection==null) return;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(dev.agartha.registry.AgarthaSounds.cue(name)),
+                net.minecraft.sounds.SoundSource.AMBIENT,p.getX(),p.getEyeY(),p.getZ(),1F,1F,p.getRandom().nextLong()));
+    }
     private static void finish(ServerPlayer p,boolean success,String reason,boolean abort) {
         Session s=SESSIONS.get(p.getUUID());
         if(s==null || s.state.equals("result")) return;
@@ -615,7 +622,7 @@ public final class DreamEncounterManager {
                 var learned=DreamLessons.of(s.stage).map(l->DreamLessons.teach(p,l)).orElse(List.of());
                 summary=learned.isEmpty()?"The lesson is over.":"The lesson stays with you as you wake.";
             }
-            cleanup(p,s); returnHome(p);
+            cleanup(p,s); returnHome(p); cue(p,"dream.wake");
             s.state="result"; s.ticks=0; send(p,s,summary); p.sendSystemMessage(Component.literal(summary));
             return;
         }
@@ -639,6 +646,7 @@ public final class DreamEncounterManager {
         }
         if(s.debug) summary+=" (Debug: progression and costs not saved.)";
         cleanup(p,s); returnHome(p);
+        cue(p,abort ? "dream.wake" : !success ? "dream.trial.fail" : s.stage.equals("guardian") ? "dream.guardian.victory" : "dream.trial.pass");
         if(d.victory && !s.debug) claimCore(p);
         s.state="result"; s.ticks=0; send(p,s,summary); p.sendSystemMessage(Component.literal(summary));
     }

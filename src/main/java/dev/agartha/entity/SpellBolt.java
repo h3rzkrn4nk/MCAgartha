@@ -25,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SpellBolt extends ThrowableProjectile {
     /** Flight time before the bolt fades, in ticks (about 48 blocks at cast speed). */
     public static final int LIFETIME = 30;
+    /** Speed kept per tick by {@link ThrowableProjectile} in air and in water. */
+    private static final double AIR_DRAG = 0.99, WATER_DRAG = 0.8;
     private static final EntityDataAccessor<String> EFFECT =
             SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.STRING);
     /** Projectile 10: the bolt curves toward enemies. Synced so the client steers its copy the same way. */
@@ -85,10 +87,25 @@ public final class SpellBolt extends ThrowableProjectile {
         return 0.0;
     }
 
+    /** A bolt flies through water as through air: no currents or bubble columns push it. */
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public void onInsideBubbleColumn(boolean dragDown) {}
+
+    @Override
+    public void onAboveBubbleCol(boolean dragDown) {}
+
     @Override
     public void tick() {
         super.tick();
         if (!isAlive()) return;
+        // super.tick() moves the bolt, then applies the water drag, which would stop it after some six blocks.
+        // Give it back its speed in air.
+        if (isInWater()) setDeltaMovement(getDeltaMovement().scale(AIR_DRAG / WATER_DRAG));
         // Steered on both sides: the server decides what it hits, the client draws the same curve.
         if (entityData.get(HOMING)) home();
         if (level().isClientSide()) {

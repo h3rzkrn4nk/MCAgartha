@@ -81,7 +81,7 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
     private static final int SHORE_LONGITUDES = 128, SHORE_LATITUDES = 73;
     /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above the rim of
      *  the loaded land, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the
-     *  far shore's foot while the sky overhead stays clear. */
+     *  far shore's foot. Higher up {@link SkyFogOcclusion#overhead} decides how much of it there is. */
     private static VertexBuffer veilBuffer;
     private static final float VEIL_SOLID_TO = (float) Math.toRadians(4.0), VEIL_CLEAR_FROM = (float) Math.toRadians(16.0);
     /** Mean colours of the painted land a few hundred blocks out, day, bleached and starry (ShoreShapeTest). */
@@ -184,7 +184,7 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         // Under water only the water's fog colour belongs behind the terrain, and the frame is already cleared to it.
         // The sky takes no fog, so it would show wherever the loaded water ends.
         if (camera.getFluidInCamera() != FogType.NONE) return true;
-        Frame frame = new Frame(camera.getBlockPosition(), new Matrix4f(modelViewMatrix),
+        Frame frame = new Frame(camera.getBlockPosition(), new Matrix4f(modelViewMatrix).scale(withinView()),
             new Matrix4f(projectionMatrix), level.getGameTime(), level.getDayTime());
         if (IrisSkyPipelines.shaderPackInUse()) {
             queueAfterShaders((shader, depth) -> drawSky(frame, shader, depth));
@@ -192,6 +192,14 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
             drawSky(frame, skyShader, null);
         }
         return true;
+    }
+
+    /**
+     * The game draws nothing beyond four times the render distance: below 8 chunks that cuts a hole into the dome.
+     * Only directions matter for the sky, so all of it is drawn closer by then.
+     */
+    private static float withinView() {
+        return Math.min(1.0F, Minecraft.getInstance().gameRenderer.getDepthFar() / SKY_RADIUS);
     }
 
     // ------------------------------------------------------------------ after shaders
@@ -307,7 +315,7 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
         float fogGreen = fogTint(1.0F, visuals.fog(), 8, atmosphere);
         float fogBlue = fogTint(1.0F, visuals.fog(), 0, atmosphere);
         // Hazy biomes' fog veils the low sky as it does terrain: a fog-coloured band from below
-        // the horizon to a little above eye level.
+        // the horizon to a little above eye level, and in foggy biomes the whole sky.
         float occlusion = SkyFogOcclusion.amount(visuals, mawInterior);
         boolean lowDetail = minecraft.options.graphicsMode().get() == GraphicsStatus.FAST;
 
@@ -395,7 +403,13 @@ public final class AgarthaSkyboxRenderer extends DimensionSpecialEffects {
                 SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), RIM_OPACITY, false);
         }
         if (occlusion > 0.004F) {
-            // The fog veil: this frame's fog colour as is (it already follows the day cycle).
+            // The fog overhead, then the veil: this frame's fog colour as is (it already follows the day cycle).
+            float overhead = SkyFogOcclusion.overhead();
+            if (overhead > 0.004F) {
+                transform.set(frame.modelView).scale(SKY_RADIUS - 8.5F);
+                draw(shader, frame, Blend.CLOUDS, "sky_occlusion", domeBuffer,
+                    SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), overhead, false);
+            }
             transform.set(frame.modelView).scale(SKY_RADIUS - 9.0F);
             draw(shader, frame, Blend.CLOUDS, "sky_occlusion", veilBuffer,
                 SkyFogOcclusion.red(), SkyFogOcclusion.green(), SkyFogOcclusion.blue(), occlusion, false);

@@ -1,11 +1,11 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaItems;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -96,7 +96,7 @@ public final class BossRewards {
             player.sendSystemMessage(Component.translatable("message.agartha.relic.gained", new ItemStack(relic).getHoverName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1F, 0.8F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("entity.boss.reward"), SoundSource.PLAYERS, 1F, 1F);
     }
 
     /** Into the inventory, or at the player's feet when it is full. */

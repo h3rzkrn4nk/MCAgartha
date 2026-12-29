@@ -65,6 +65,9 @@ public final class CrystalDepositFeature extends Feature<NoneFeatureConfiguratio
         }
         // Columns follow the slope; unusable ones are skipped. Too few core columns: no deposit.
         if(cores<3)return false;
-        writes.forEach((p,s)->level.setBlock(p,s,2));return true;
+        writes.forEach((p,s)->level.setBlock(p,s,2));
+        // The upper half of a tall plant goes with the lower one.
+        writes.keySet().forEach(p->VegetationGround.clearUnsupported(level,p.getX(),p.getZ(),p.getY()+1,p.getY()+3));
+        return true;
     }
 }

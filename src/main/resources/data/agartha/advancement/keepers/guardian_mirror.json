@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/guardian_air",
   "display": {
     "icon": {
-      "id": "minecraft:glass"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 18
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.guardian_mirror.title"

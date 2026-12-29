@@ -1,5 +1,6 @@
 package dev.agartha.quest;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaVrilItems;
 import dev.agartha.vril.Faction;
@@ -16,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -71,7 +71,7 @@ public final class SunLens {
         ItemStack stack = new ItemStack(item);
         if (!player.getInventory().add(stack)) player.drop(stack, false);
         ServerLevel level = player.serverLevel();
-        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 1.2F);
+        level.playSound(null, pos, AgarthaSounds.cue("block.puzzle.place"), SoundSource.BLOCKS, 1.2F, 1F);
         level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 12, 0.2, 0.3, 0.2, 0.02);
         player.sendSystemMessage(Component.translatable("message.agartha.sun_lens.taken." + name));
     }
@@ -122,8 +122,7 @@ public final class SunLens {
                 player.getAdvancements().award(holder, criterion);
             }
         }
-        level.playSound(null, lens, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5F, 1.2F);
-        level.playSound(null, lens, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.5F, 0.7F);
+        level.playSound(null, lens, AgarthaSounds.cue("block.puzzle.light"), SoundSource.BLOCKS, 1.5F, 1F);
         level.sendParticles(ParticleTypes.END_ROD, lens.getX() + 0.5, lens.getY() + 1.2, lens.getZ() + 0.5, 60, 0.4, 0.8, 0.4, 0.05);
         level.sendParticles(ParticleTypes.WAX_ON, lens.getX() + 0.5, lens.getY() + 1.2, lens.getZ() + 0.5, 20, 0.5, 0.5, 0.5, 0.1);
         player.sendSystemMessage(Component.translatable("message.agartha.sun_lens.assembled"));

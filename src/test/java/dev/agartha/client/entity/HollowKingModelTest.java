@@ -38,4 +38,30 @@ class HollowKingModelTest {
         assertEquals(0F, sword.yRot, .001F);
         assertEquals(0F, chest.getChild("head").xRot, .001F);
     }
+
+    /** The way the blade's edge points, in the model's space, for a finished pose. */
+    private static org.joml.Vector3f edge(Action action, float elapsed) {
+        var model = new HollowKingModel();
+        var state = new HollowKingRenderer.State();
+        state.action = action;
+        state.elapsed = elapsed;
+        model.setupAnim(state);
+        var weapon = model.root().getChild("chest").getChild("weapon");
+        return new org.joml.Vector3f(1,0,0).rotateY(weapon.getChild("sword").yRot)
+                .rotateX(weapon.xRot).rotateY(weapon.yRot).rotateZ(weapon.zRot);
+    }
+
+    @Test void cutsWithTheEdgeNotTheFlat() {
+        // Held up, the edge faces the enemy.
+        assertTrue(Math.abs(edge(Action.WATCH, 0).z) > .8F);
+        assertTrue(Math.abs(edge(Action.BOLT, 25).z) > .8F);
+        // The chop runs forward and down, the cleave sideways and forward: the edge lies in that plane throughout.
+        for (float t = 0; t <= 6; t++) {
+            var chop = edge(Action.STRIKE, t);
+            assertTrue(Math.hypot(chop.y, chop.z) > .9, "chop at " + t);
+            var cleave = edge(Action.SWEEP, t);
+            assertTrue(Math.hypot(cleave.x, cleave.z) > .85, "cleave at " + t);
+        }
+        assertTrue(Math.abs(edge(Action.SIT, 0).x) > .99F, "planted, it shows its flat");
+    }
 }

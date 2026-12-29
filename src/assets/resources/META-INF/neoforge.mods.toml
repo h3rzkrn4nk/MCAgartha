@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "agartha_assets"
+version = "${assets_version}"
+displayName = "Agartha Assets"
+authors = "h3rzkrn4nk"
+logoFile = "agartha_assets.png"
+description = '''The music and the sky of Agartha: The Hollow Realm.
+
+50 original pieces of music for land, sea, caves and boss fights, the far shore overhead, the Black Sun in all its stages, rivers of cloud, stars and the aurora.
+
+Players need both mods, servers only Agartha. On its own, this mod does nothing.'''

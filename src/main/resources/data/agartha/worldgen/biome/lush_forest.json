@@ -10,11 +10,21 @@
     "sky_color": 5010004,
     "fog_color": 8559208,
     "water_fog_color": 3233357,
+    "additions_sound": {
+      "sound": "agartha:ambient.forest.additions",
+      "tick_chance": 0.0014
+    },
     "music": {
-      "sound": "minecraft:music.overworld.flower_forest",
-      "min_delay": 12000,
-      "max_delay": 24000,
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
       "replace_current_music": false
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
     }
   },
   "spawners": {
@@ -65,7 +75,6 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:vines",
-      "agartha:giant_fern",
       "agartha:flora_bloomwillow_trees",
       "agartha:flora_crimsonmaple_trees",
       "agartha:healing_herbs",
@@ -74,7 +83,6 @@
       "agartha:flora_woodland_bell",
       "agartha:flora_woodland_daisy",
       "agartha:flora_woodland_star",
-      "agartha:flora_young_giant_fern",
       "agartha:vanilla_tree_background_lush_forest",
       "agartha:rare_sugar_cane"
     ],

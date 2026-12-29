@@ -131,56 +131,62 @@ final class ArenaModel<T extends Mob> extends HierarchicalModel<T> {
 
     @Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                                     float headPitch) {
-        var state = gale ? new ArenaRenderers.GaleState() : new ArenaRenderers.WardenState();
-        state.poseId = BossPose.of(entity);
-        state.ageInTicks = ageInTicks;
-        setupAnim(state);
+        setupAnim(ArenaRenderers.state(entity, gale, ageInTicks));
     }
 
     void setupAnim(ArenaRenderers.PoseState state) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = state.ageInTicks;
-        BossPose pose = state.poseId;
-        boolean down = pose == BossPose.DOWN, charge = pose == BossPose.CHARGE;
-        body.y += down ? 2 : wave(t*.12F)*.65F;
-        body.getChild("head").xRot = down ? .55F : charge ? -.28F : .06F*wave(t*.14F);
         if (gale) {
-            boolean dive = pose == BossPose.DIVE;
-            body.xRot = dive ? -.45F : charge ? .18F : .05F*wave(t*.18F);
+            // Shares of each pose, which run into one another when the pose changes.
+            float[] weights = state instanceof ArenaRenderers.GaleState g ? g.weights() : null;
+            float w = weights == null ? 0 : weights[BossPose.CHARGE.ordinal()], v = weights == null ? 0 : weights[BossPose.DIVE.ordinal()],
+                    d = weights == null ? 0 : weights[BossPose.DOWN.ordinal()], i = 1 - w - v - d;
+            float beat = wave(t*.28F), late = wave(t*.28F-.95F);
+            body.y += d*2 + (1-d)*wave(t*.12F)*.65F;
+            // A positive turn is downwards: nose up while it gathers itself, nose down into the dive.
+            body.getChild("head").xRot = d*(.55F+.04F*wave(t*.1F)) - w*.28F + (i+v)*.06F*wave(t*.14F);
+            body.xRot = v*.32F - w*.18F + i*.05F*wave(t*.18F);
             for (int s : new int[]{-1,1}) {
                 var wing = body.getChild("wing"+s);
-                wing.zRot = s*(down?.27F:dive?-.12F:charge?-.85F:.41F*wave(t*.28F));
-                wing.yRot = -s*(dive?.82F:down?.55F:.09F);
-                wing.getChild("tip").zRot = s*(down?-.25F:dive?.18F:.36F*wave(t*.28F-.95F));
-                wing.getChild("tip").yRot = -s*(dive?.55F:.2F);
+                // It beats hard while it gathers itself, and its wings tremble in the wind of the dive.
+                wing.zRot = s*(d*(.27F+.03F*wave(t*.1F)) + v*(-.12F+.05F*wave(t*1.3F)) + w*(-.55F+.3F*wave(t*.5F)) + i*.41F*beat);
+                wing.yRot = -s*(v*.82F + d*.55F + (w+i)*.09F);
+                wing.getChild("tip").zRot = s*(-d*.25F + v*(.18F+.06F*wave(t*1.3F-.8F)) + (w+i)*.36F*late);
+                wing.getChild("tip").yRot = -s*(v*.55F + (1-v)*.2F);
             }
             var tail = body.getChild("tail");
             tail.yRot = .19F*wave(t*.16F);
             tail.getChild("streamers").yRot = .28F*wave(t*.16F-1);
             tail.xRot = .14F*wave(t*.22F);
         } else {
+            // Shares of lying stunned and of gathering itself, which run into one another.
+            float[] motion = state instanceof ArenaRenderers.WardenState w ? w.motion() : new float[2];
+            float d = motion[0], c = motion[1], i0 = 1 - d - c;
+            body.y += d*(2 + .25F*wave(t*.09F)) + (1-d)*wave(t*.12F)*.65F;
+            body.getChild("head").xRot = d*(.55F + .04F*wave(t*.09F)) - c*.28F + i0*.06F*wave(t*.14F);
             var halo = body.getChild("halo");
             halo.zRot = t*.018F;
-            halo.y += down ? 4 : 0;
+            halo.y += d*4;
             for (int i=0; i<12; i++) {
                 var ray = halo.getChild("ray"+i);
                 ray.zRot = i*(float)Math.PI/6;
-                ray.yScale = down?.67F:charge?1.15F+.08F*wave(t*.65F):1;
+                ray.yScale = d*.67F + c*(1.15F+.08F*wave(t*.65F)) + i0;
             }
             var heart = body.getChild("heart");
             heart.zRot = .7854F;
-            heart.xScale = heart.yScale = 1 + (charge?.2F:.06F)*wave(t*.42F);
+            heart.xScale = heart.yScale = 1 + (.06F + .14F*c)*wave(t*.42F);
             for (int s : new int[]{-1,1}) {
                 var arm = body.getChild("arm"+s);
-                arm.zRot = -s*(down?.08F:charge?1.23F:.28F+.08F*wave(t*.13F));
-                arm.xRot = down?0:charge?-1.9F:-.35F+.13F*wave(t*.13F+s);
+                arm.zRot = -s*(d*(.08F+.03F*wave(t*.09F)) + c*1.23F + i0*(.28F+.08F*wave(t*.13F)));
+                arm.xRot = c*(-1.9F+.05F*wave(t*.5F+s)) + i0*(-.35F+.13F*wave(t*.13F+s));
             }
             var mantle = body.getChild("mantle");
             mantle.yRot = -t*.025F;
             for (int i=0; i<8; i++) {
                 var panel = mantle.getChild("panel"+i);
                 panel.yRot = i*(float)Math.PI/4;
-                panel.xRot = charge?-.56F:-.15F+.08F*wave(t*.18F+i);
+                panel.xRot = c*(-.56F+.05F*wave(t*.35F+i)) + (1-c)*(-.15F+.08F*wave(t*.18F+i));
             }
         }
     }

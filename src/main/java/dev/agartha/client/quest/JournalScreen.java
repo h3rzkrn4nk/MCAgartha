@@ -37,8 +37,11 @@ public final class JournalScreen extends Screen {
     private static final int LIST_TOP = PAGE_TOP + 14, ROW_HEIGHT = 20, ROWS = 6;
     private static final int ARROW_WIDTH = 23, ARROW_HEIGHT = 13, ARROW_Y = PAGE_BOTTOM - 12;
     private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_GAP = 2, TAB_OVERLAP = 3, TAB_LEFT = 14;
-    /** Below the book: the hint toggle and up to {@link #HINT_LINES} lines of hint. */
-    private static final int HINT_LINES = 2, LINE_GAP = 12, FOOTER = 6 + LINE_GAP + HINT_LINES * 10;
+    /**
+     * Below the book: up to {@link #HINT_LINES} lines of hint, a little wider than the book. Three lines still fit
+     * under it on the smallest (320x240) screen; the toggle sits above the book, right of the tabs.
+     */
+    private static final int HINT_LINES = 3, HINT_LINE_HEIGHT = 10, HINT_WIDTH = 304, FOOTER = 6 + HINT_LINES * HINT_LINE_HEIGHT;
     private static final int HINT_LABEL = 0xFFD8C8A0, HINT_TEXT = 0xFFF3E2B0;
     private static final int INK = 0xFF3B2A18, MUTED = 0xFF7A6A4F, GOAL = 0xFF9A6A12, LINE = 9;
     private static final int TAB_CHAPTER = 0, TAB_DISCOVERIES = 1, TAB_RITUALS = 2, TAB_QUESTS = 3, TAB_BIOMES = 4, TAB_CREATURES = 5;
@@ -89,6 +92,8 @@ public final class JournalScreen extends Screen {
     /** Opens the journal and asks the server for its entries. */
     public static void open() {
         Minecraft.getInstance().setScreen(new JournalScreen());
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                dev.agartha.registry.AgarthaSounds.cue("ui.journal.open"), 1.0F));
         PacketDistributor.sendToServer(JournalRequestPayload.INSTANCE);
     }
 
@@ -188,7 +193,6 @@ public final class JournalScreen extends Screen {
         int target = Math.clamp(page + delta, 0, pages() - 1);
         if (target == page) return;
         page = target;
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
     }
 
     private void selectTab(int target) {
@@ -315,12 +319,16 @@ public final class JournalScreen extends Screen {
                 ? "screen.agartha.journal.hint.on" : "screen.agartha.journal.hint.off");
     }
 
+    private int hintToggleX() {
+        return bookX() + BOOK_WIDTH - PAGE_LEFT_X - font.width(hintToggleLabel());
+    }
+
     private int hintToggleY() {
-        return bookY() + BOOK_HEIGHT + 4;
+        return bookY() - LINE - 3;
     }
 
     private boolean overHintToggle(double x, double y) {
-        int tx = bookX() + PAGE_LEFT_X, ty = hintToggleY();
+        int tx = hintToggleX(), ty = hintToggleY();
         return x >= tx && x < tx + font.width(hintToggleLabel()) && y >= ty - 1 && y < ty + LINE + 1;
     }
 
@@ -329,19 +337,18 @@ public final class JournalScreen extends Screen {
         click();
     }
 
-    /** The toggle below the book and, while it is on, the next-step hint under it. */
+    /** The toggle above the book and, while it is on, the next-step hint below the book. */
     private void drawHint(GuiGraphics graphics, int mouseX, int mouseY) {
-        int x = bookX() + PAGE_LEFT_X, y = hintToggleY();
         Component label = hintToggleLabel();
         if (overHintToggle(mouseX, mouseY)) label = label.copy().withStyle(ChatFormatting.UNDERLINE);
-        graphics.drawString(font, label, x, y, HINT_LABEL, true);
+        graphics.drawString(font, label, hintToggleX(), hintToggleY(), HINT_LABEL, true);
         if (!dev.agartha.config.AgarthaConfig.journalHints() || hint.getString().isEmpty()) return;
         List<FormattedCharSequence> lines = font.split(hint.copy().withStyle(ChatFormatting.ITALIC),
-                BOOK_WIDTH - 2 * PAGE_LEFT_X);
-        y += LINE_GAP;
+                HINT_WIDTH);
+        int x = (width - HINT_WIDTH) / 2, y = bookY() + BOOK_HEIGHT + 4;
         for (int i = 0; i < lines.size() && i < HINT_LINES; i++) {
             graphics.drawString(font, lines.get(i), x, y, HINT_TEXT, true);
-            y += 10;
+            y += HINT_LINE_HEIGHT;
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.agartha.entity;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,7 +15,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +61,7 @@ public record WhaleBond(Optional<UUID> whale, int serial, boolean harnessed, jav
         String refusal = bond.whale().isEmpty() ? "no_whale"
                 : !level.dimension().equals(VrilField.AGARTHA) ? "too_far"
                 : !level.canSeeSky(player.blockPosition()) ? "no_sky" : null;
-        level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 2.0F, 1.6F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.whale_whistle.blow"), SoundSource.PLAYERS, 2.0F, 1F);
         if (refusal != null) {
             player.displayClientMessage(Component.translatable("message.agartha.sky_whale." + refusal), true);
             return null;

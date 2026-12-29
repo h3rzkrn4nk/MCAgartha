@@ -27,6 +27,7 @@ final class ThresholdModel extends HierarchicalModel<IronGolem> {
         }
     }
 
+    private final PoseEase ease = new PoseEase();
     private final ModelPart root, torso, heart, mask;
     private final ModelPart[] arms = new ModelPart[2], shutters = new ModelPart[2], spires = new ModelPart[6];
 
@@ -92,19 +93,26 @@ final class ThresholdModel extends HierarchicalModel<IronGolem> {
         state.guardianPhase = GuardianIronGolemRenderer.guardianPhase(golem);
         float partial = ageInTicks - golem.tickCount;
         state.attackTicksRemaining = golem.getAttackAnimationTick() > 0 ? golem.getAttackAnimationTick() - partial : 0;
+        state.motion = ease.follow(golem, state.poseId.ordinal() * 8 + state.guardianPhase, ageInTicks, motion(state));
         setupAnim(state);
     }
 
-    void setupAnim(State state) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        float t = state.ageInTicks;
+    /** What the pose asks of it now: the lift and slam of its arms, and how far its chest stands open. */
+    static float[] motion(State state) {
         boolean charging = state.poseId == BossPose.CHARGE;
         boolean open = state.poseId == BossPose.DOWN;
         // The server starts a ten-tick attack event at both windup and release.
         float remaining = Math.clamp(state.attackTicksRemaining / 10F, 0F, 1F);
         float lift = charging ? 1 - remaining*remaining : remaining*remaining;
         float slam = charging ? 0 : sin((1-remaining)*3.1415927F);
-        float opening = open ? 1 - remaining*remaining*remaining : 0;
+        return new float[]{lift, slam, open ? 1 - remaining*remaining*remaining : 0};
+    }
+
+    void setupAnim(State state) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        float t = state.ageInTicks;
+        float[] m = state.motion != null ? state.motion : motion(state);
+        float lift = m[0], slam = m[1], opening = m[2];
         float breath = sin(t*.12F);
         torso.y += .48F*breath + slam - .75F*lift + opening;
         torso.yRot = state.guardianPhase == 3 ? -.38F*lift : .045F*sin(t*.09F);
@@ -125,8 +133,8 @@ final class ThresholdModel extends HierarchicalModel<IronGolem> {
                 default -> 1.95F;
             };
             arm.xRot = opening*.18F + (1-opening)*(.06F*wave - reach*lift - .82F*slam);
-            arm.zRot = -s*(open ? .45F : .12F + (state.guardianPhase == 4 ? .93F : .36F)*lift);
-            elbow.xRot = open ? -.14F : -.32F - .13F*wave - .48F*lift + .29F*slam;
+            arm.zRot = -s*(.12F + .33F*opening + (1-opening)*(state.guardianPhase == 4 ? .93F : .36F)*lift);
+            elbow.xRot = -.14F*opening + (1-opening)*(-.32F - .13F*wave - .48F*lift + .29F*slam);
             elbow.y += .4F*wave;
             elbow.getChild("gauntlet").yRot = s*.15F*lift;
             mask.getChild("horn"+i).zRot = s*(.33F+.25F*lift);

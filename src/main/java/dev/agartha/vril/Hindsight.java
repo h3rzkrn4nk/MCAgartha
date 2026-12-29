@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.ArrayDeque;
 import java.util.Map;
 import java.util.Set;
@@ -11,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -124,7 +124,7 @@ public final class Hindsight {
     public static void mark(ServerPlayer p) {
         MARKS.put(p.getUUID(), new Mark(now(p, Spells.data(p)), p.serverLevel().getGameTime() + MARK_SECONDS * 20L));
         p.serverLevel().sendParticles(Spells.particleFor(GLYPH), p.getX(), p.getY() + 1, p.getZ(), 16, 0.3, 0.6, 0.3, 0.02);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 0.8F);
+        p.serverLevel().playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.mark"), SoundSource.PLAYERS, 0.8F, 1F);
         p.displayClientMessage(Component.translatable("message.agartha.hindsight.marked", MARK_SECONDS), true);
     }
 
@@ -207,7 +207,7 @@ public final class Hindsight {
         MARKS.remove(p.getUUID());
         Spells.sync(p);
         world.sendParticles(Spells.particleFor(GLYPH), p.getX(), p.getY() + 1, p.getZ(), 24, 0.4, 0.8, 0.4, 0.02);
-        world.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7F, 0.6F);
+        world.playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.hindsight"), SoundSource.PLAYERS, 0.7F, 1F);
         p.displayClientMessage(toMark ? Component.translatable("message.agartha.hindsight.back_to_mark")
                 : Component.translatable("message.agartha.hindsight.back", seconds(level)), true);
     }

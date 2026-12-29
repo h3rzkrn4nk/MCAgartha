@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:emerald"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 49
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_gig_economy.title"

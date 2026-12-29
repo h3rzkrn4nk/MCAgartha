@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaEntities;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,12 +10,10 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.SmallFireball;
@@ -41,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 public final class AvatarFight extends ArenaBossFight {
     public static final String CORONA = "corona", ECLIPSE = "eclipse", BLACK_NOON = "black_noon";
     public static final List<String> PHASES = List.of(CORONA, ECLIPSE, BLACK_NOON);
-    static final float BASE_HEALTH = 1200, EXTRA_PLAYER_HEALTH = .5F, ECLIPSE_AT = .65F, NOON_AT = .30F;
+    static final float BASE_HEALTH = 1400, EXTRA_PLAYER_HEALTH = .5F, ECLIPSE_AT = .65F, NOON_AT = .30F;
     static final String ECHO_TAG = "agartha_avatar_echo";
 
     // Corona.
@@ -53,6 +52,8 @@ public final class AvatarFight extends ArenaBossFight {
     // Eclipse.
     static final int STAGGER_TICKS = 180, BEAM_CYCLE = 90, BEAM_TELEGRAPH = 30, ECHOES = 3;
     static final double BEAM_WIDTH = 1.4, ECLIPSE_HOVER = 15;
+    /** Blocks a tick on its way to where it circles or hovers. */
+    static final double FLY_SPEED = .8;
     static final float BEAM_DAMAGE = 7, STAGGER_BONUS = 1.5F;
     // Black Noon.
     static final int COLLAPSE_CYCLE = 200, COLLAPSE_TELEGRAPH = 75, COLLAPSE_BURN = 40;
@@ -193,20 +194,19 @@ public final class AvatarFight extends ArenaBossFight {
     @Override protected void enter(String phase) {
         cycle = 0; pulseTimer = 0; boltTimer = 0; beamTimer = 0; stagger = 0; collapseTimer = COLLAPSE_CYCLE / 2;
         sunfalls.clear();
-        bar.setName(Component.literal("The Black Sun's Avatar — " + switch (phase) {
+        bar.setName(BossPhaseMusic.title(phase, "The Black Sun's Avatar — " + switch (phase) {
             case ECLIPSE -> "Eclipse"; case BLACK_NOON -> "Black Noon"; default -> "Corona"; }));
         switch (phase) {
             case ECLIPSE -> {
                 bar.setColor(BossEvent.BossBarColor.BLUE);
                 rise();
                 summonEchoes();
-                sound(cx, floorY + 10, cz, SoundEvents.WITHER_AMBIENT, 3F, .5F);
+                sound(cx, floorY + 10, cz, AgarthaSounds.cue("entity.avatar.echoes"), 3F, 1F);
             }
             case BLACK_NOON -> {
                 bar.setColor(BossEvent.BossBarColor.RED);
                 clearEchoes();
-                place(cx, floorY + HOVER, cz);
-                sound(cx, floorY + 10, cz, SoundEvents.WITHER_SPAWN, 3F, .6F);
+                sound(cx, floorY + 10, cz, AgarthaSounds.cue("entity.avatar.wake"), 3F, 1F);
             }
             default -> {
                 bar.setColor(BossEvent.BossBarColor.PURPLE);
@@ -228,7 +228,7 @@ public final class AvatarFight extends ArenaBossFight {
         if (casting > 0) casting--;
         pose(phase, stagger, beamTimer > 0 && beamTimer < BEAM_TELEGRAPH, pulseTimer > 0, casting > 0).apply(boss);
         ServerPlayer target = nearest();
-        if (target != null) face(target.getX(), target.getZ());
+        if (target != null) turn(target.getX(), target.getZ());
     }
 
     // Corona.
@@ -248,7 +248,13 @@ public final class AvatarFight extends ArenaBossFight {
     private void orbit(double speed) {
         if (pulseTimer > 0) return;
         angle += speed;
-        place(cx + Math.cos(angle) * ORBIT_RADIUS, floorY + HOVER + Math.sin(age * .05) * .6, cz + Math.sin(angle) * ORBIT_RADIUS);
+        fly(cx + Math.cos(angle) * ORBIT_RADIUS, floorY + HOVER + Math.sin(level.getGameTime() * .05) * .6, cz + Math.sin(angle) * ORBIT_RADIUS, FLY_SPEED);
+    }
+
+    /** It circles its chamber before it fights, and while nobody is there to fight. */
+    @Override protected void waiting() {
+        if (!ECLIPSE.equals(phase)) orbit(.012);
+        watchNearest();
     }
 
     /** The model's pose for the fight's moment: staggered, shielded, winding up a pulse, casting, or at rest. */
@@ -265,7 +271,7 @@ public final class AvatarFight extends ArenaBossFight {
             sunfalls.add(new double[] {p.getX(), p.getZ(), SUNFALL_TELEGRAPH});
             zones.mark(DangerZone.disc(DangerZone.Kind.DANGER, p.getX(), surface(p.getX(), p.getZ()), p.getZ(), SUNFALL_RADIUS, SUNFALL_TELEGRAPH));
         }
-        sound(cx, floorY + 8, cz, SoundEvents.BLAZE_AMBIENT, 2F, .6F);
+        sound(cx, floorY + 8, cz, AgarthaSounds.cue("entity.avatar.sunfall_warn"), 2F, 1F);
     }
 
     /** The walking level at a spot in the chamber. */
@@ -282,7 +288,7 @@ public final class AvatarFight extends ArenaBossFight {
             it.remove();
             particle(ParticleTypes.EXPLOSION, s[0], y + .5, s[1], 2, .8, .2, .8, 0);
             particle(ParticleTypes.LAVA, s[0], y + .5, s[1], 10, 1.2, .2, 1.2, 0);
-            sound(s[0], y, s[1], SoundEvents.GENERIC_EXPLODE.value(), 1F, 1.3F);
+            sound(s[0], y, s[1], AgarthaSounds.cue("entity.avatar.sunfall"), 1F, 1F);
             for (ServerPlayer p : participants) {
                 if (Math.hypot(p.getX() - s[0], p.getZ() - s[1]) <= SUNFALL_RADIUS && p.getY() - y < 3) {
                     hurtMagic(p, SUNFALL_DAMAGE);
@@ -302,7 +308,7 @@ public final class AvatarFight extends ArenaBossFight {
         boltAim = target.position();
         zones.mark(DangerZone.disc(DangerZone.Kind.DANGER, boltAim.x, surface(boltAim.x, boltAim.z), boltAim.z, BOLT_RADIUS,
                 BOLT_TELEGRAPH + boltFlight(boltAim.distanceTo(muzzle()))));
-        sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.FIRECHARGE_USE, 2F, .5F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.avatar.bolt_aim"), 2F, 1F);
     }
 
     private Vec3 muzzle() { return boss.position().add(0, boss.getBbHeight() * .7, 0); }
@@ -321,7 +327,7 @@ public final class AvatarFight extends ArenaBossFight {
             bolt.setPos(from.x, from.y, from.z);
             level.addFreshEntity(bolt);
         }
-        sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BLAZE_SHOOT, 2F, .7F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.avatar.bolt"), 2F, 1F);
     }
 
     private boolean closeOnGround() {
@@ -333,7 +339,7 @@ public final class AvatarFight extends ArenaBossFight {
     private void startPulse() {
         pulseTimer = PULSE_TELEGRAPH;
         zones.mark(DangerZone.disc(DangerZone.Kind.JUMP, boss.getX(), floorY, boss.getZ(), PULSE_RADIUS, PULSE_TELEGRAPH));
-        sound(boss.getX(), floorY, boss.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, 2F, 1.2F);
+        sound(boss.getX(), floorY, boss.getZ(), AgarthaSounds.cue("entity.avatar.pulse_charge"), 2F, 1F);
     }
 
     private void tickPulse() {
@@ -344,7 +350,7 @@ public final class AvatarFight extends ArenaBossFight {
             return;
         }
         ring(ParticleTypes.CLOUD, boss.getX(), floorY + .5, boss.getZ(), PULSE_RADIUS * .7);
-        sound(boss.getX(), floorY, boss.getZ(), SoundEvents.WARDEN_SONIC_BOOM, 2F, 1.2F);
+        sound(boss.getX(), floorY, boss.getZ(), AgarthaSounds.cue("entity.avatar.pulse"), 2F, 1F);
         for (ServerPlayer p : participants) {
             double dx = p.getX() - boss.getX(), dz = p.getZ() - boss.getZ(), d = Math.hypot(dx, dz);
             if (d >= PULSE_RADIUS || !p.onGround()) continue; // a jump clears it
@@ -358,7 +364,6 @@ public final class AvatarFight extends ArenaBossFight {
     // Eclipse.
 
     private void rise() {
-        place(cx, floorY + ECLIPSE_HOVER, cz);
         beamTimer = BEAM_CYCLE;
     }
 
@@ -366,17 +371,18 @@ public final class AvatarFight extends ArenaBossFight {
         echoes.removeIf(m -> !m.isAlive());
         if (stagger > 0) {
             if (stagger % 10 == 0) particle(ParticleTypes.CRIT, boss.getX(), boss.getY() + 1, boss.getZ(), 12, 1, 1, 1, .2);
+            settle(cx, floorY + HeartSite.surface(0) - HeartSite.W + .2, cz, 1.4);
             if (--stagger == 0) {
                 rise();
                 summonEchoes();
             }
             return;
         }
+        settle(cx, floorY + ECLIPSE_HOVER + Math.sin(level.getGameTime() * .05) * .6, cz, FLY_SPEED);
         if (age % 6 == 0) ring(new DustParticleOptions(dev.agartha.compat.Dust.rgb(0x332255), 2F), boss.getX(), boss.getY() + 2, boss.getZ(), 3.2);
         if (echoes.isEmpty()) {
             stagger = STAGGER_TICKS;
-            place(cx, floorY + HeartSite.surface(0) - HeartSite.W + .2, cz);
-            sound(cx, floorY + 3, cz, SoundEvents.ANVIL_LAND, 2F, .5F);
+            sound(cx, floorY + 3, cz, AgarthaSounds.cue("entity.avatar.eclipse_land"), 2F, 1F);
             return;
         }
         if (--beamTimer == BEAM_TELEGRAPH) {
@@ -385,12 +391,12 @@ public final class AvatarFight extends ArenaBossFight {
             beamX = target.getX() - cx;
             beamZ = target.getZ() - cz;
             zones.mark(DangerZone.lane(DangerZone.Kind.DANGER, cx, floorY, cz, Math.atan2(beamZ, beamX), HeartSite.CHAMBER_RADIUS, BEAM_WIDTH, BEAM_TELEGRAPH));
-            sound(cx, floorY + 5, cz, SoundEvents.BEACON_DEACTIVATE, 2F, .5F);
+            sound(cx, floorY + 5, cz, AgarthaSounds.cue("entity.avatar.eclipse_charge"), 2F, 1F);
         }
         if (beamTimer < BEAM_TELEGRAPH && beamTimer > 0 && beamTimer % 3 == 0) beamEdges(ParticleTypes.SMOKE);
         if (beamTimer <= 0) {
             beamLine(ParticleTypes.SOUL_FIRE_FLAME);
-            sound(cx, floorY + 5, cz, SoundEvents.WARDEN_SONIC_BOOM, 2F, .6F);
+            sound(cx, floorY + 5, cz, AgarthaSounds.cue("entity.avatar.beam"), 2F, 1F);
             for (ServerPlayer p : participants) {
                 if (!inBeam(beamX, beamZ, p.getX() - cx, p.getZ() - cz)) continue;
                 hurtMagic(p, BEAM_DAMAGE);
@@ -459,7 +465,7 @@ public final class AvatarFight extends ArenaBossFight {
             collapseOuter = !collapseOuter;
             zones.mark(DangerZone.ring(DangerZone.Kind.DANGER, cx, floorY, cz, collapseOuter ? INNER_RING : 0,
                     collapseOuter ? HeartSite.CHAMBER_RADIUS - .3 : INNER_RING, COLLAPSE_TELEGRAPH).holding(COLLAPSE_BURN));
-            sound(cx, floorY + 5, cz, SoundEvents.BEACON_POWER_SELECT, 2F, .5F);
+            sound(cx, floorY + 5, cz, AgarthaSounds.cue("entity.avatar.collapse"), 2F, 1F);
         }
         if (collapseTimer < COLLAPSE_TELEGRAPH && collapseTimer > 0 && collapseTimer % 5 == 0)
             ring(ParticleTypes.FLAME, cx, floorY + .2, cz, INNER_RING);
@@ -510,7 +516,7 @@ public final class AvatarFight extends ArenaBossFight {
         if (!victory) return;
         for (int[] c : HeartSite.LENS_MARK) level.setBlock(site.at(c, HeartSite.W + 2), VICTORY_MARK.defaultBlockState(), Block.UPDATE_ALL);
         BlockPos lens = BlockPos.containing(cx, floorY + 3, cz);
-        sound(cx, floorY + 3, cz, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2F, 1F);
+        sound(cx, floorY + 3, cz, AgarthaSounds.cue("entity.avatar.defeat"), 2F, 1F);
         particle(ParticleTypes.END_ROD, cx, floorY + 6, cz, 200, 6, 6, 6, .2);
         int players = Math.max(1, participants.size());
         drop(lens, new net.minecraft.world.item.ItemStack(dev.agartha.registry.AgarthaVrilItems.SUNSHARD.get(), 6 + 2 * players));

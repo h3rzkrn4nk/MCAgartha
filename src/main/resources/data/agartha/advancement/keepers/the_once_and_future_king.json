@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:hollow_crown"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 53
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_once_and_future_king.title"

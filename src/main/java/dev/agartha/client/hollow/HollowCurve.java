@@ -3,10 +3,13 @@ package dev.agartha.client.hollow;
 import dev.agartha.Agartha;
 import dev.agartha.config.AgarthaConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -39,6 +42,8 @@ public final class HollowCurve {
 
     /** Points sampled around the edge of the loaded land to find how high it lies. */
     private static final int RIM_SAMPLES = 16;
+    /** How far down through a tree the search for the land goes. */
+    private static final int CANOPY = 32;
     /** How far flat distant terrain reaches, more or less: its rim is the plain horizon. */
     private static final float FLAT_LOD_REACH = 2048.0F;
     /** The sky ignores smaller changes, so jumps and steps don't move it. */
@@ -82,7 +87,7 @@ public final class HollowCurve {
             int x = (int) Math.floor(camera.x + Math.sin(angle) * distance * 0.85);
             int z = (int) Math.floor(camera.z + Math.cos(angle) * distance * 0.85);
             if (client.level.hasChunk(x >> 4, z >> 4)) {
-                heights[found++] = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                heights[found++] = land(client.level, x, z);
             }
         }
         long now = System.nanoTime();
@@ -104,6 +109,17 @@ public final class HollowCurve {
             rimSeenFrom = camera;
         }
         rimNanos = now;
+    }
+
+    /** Height of the land below any leaves. 1.21.1 doesn't send clients the MOTION_BLOCKING_NO_LEAVES
+     *  height map (it reads as the bottom of the world there), so this starts from the one it sends. */
+    private static int land(Level level, int x, int z) {
+        var pos = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+        for (int i = 0; i < CANOPY; i++, pos.move(Direction.DOWN)) {
+            var state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof LeavesBlock) && (state.blocksMotion() || !state.getFluidState().isEmpty())) break;
+        }
+        return pos.getY() + 1;
     }
 
     /** Elevation in radians of land {@code height} below the camera at {@code distance}, raised at the slope {@code rise}. */

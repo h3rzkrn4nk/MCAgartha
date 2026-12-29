@@ -175,7 +175,8 @@ public final class Dialogues {
     }
 
     private static void close(ServerPlayer player) {
-        SESSIONS.remove(player.getUUID());
+        Session ended = SESSIONS.remove(player.getUUID());
+        if (ended != null && player.level().getEntity(ended.npcId) instanceof VaelNpc npc && npc.isAlive()) npc.sayFarewell();
         PacketDistributor.sendToPlayer(player, DialoguePayload.CLOSE);
     }
 }

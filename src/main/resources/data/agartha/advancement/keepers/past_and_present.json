@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:written_book"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 34
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.past_and_present.title"

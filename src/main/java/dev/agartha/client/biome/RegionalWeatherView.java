@@ -28,12 +28,16 @@ public final class RegionalWeatherView {
         return ash;
     }
 
+    public static float fog() {
+        return fog;
+    }
+
     public static float aurora() {
         return aurora;
     }
 
-    /** How far the view closes in, 0 to 1. */
+    /** How far the view closes in, 0 to 1. Ash fall doesn't: volcanic country is clear but for {@code VolcanoFog}. */
     public static float haze() {
-        return Math.max(fog, ash * 0.7F);
+        return fog;
     }
 }

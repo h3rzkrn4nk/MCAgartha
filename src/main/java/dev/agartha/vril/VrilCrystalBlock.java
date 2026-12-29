@@ -1,8 +1,8 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,9 +65,9 @@ public final class VrilCrystalBlock extends Block {
         int charge = state.getValue(CHARGE) - 1;
         level.setBlock(pos, state.setValue(CHARGE, charge), Block.UPDATE_ALL);
         if (charge == 0) {
-            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1.0F, 0.5F);
+            level.playSound(null, pos, AgarthaSounds.cue("block.vril_crystal.empty"), SoundSource.BLOCKS, 1.0F, 1F);
         } else {
-            level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_STEP, SoundSource.BLOCKS, 0.8F, 0.6F + 0.1F * charge);
+            level.playSound(null, pos, AgarthaSounds.cue("block.vril_crystal.drain"), SoundSource.BLOCKS, 0.8F, 0.85F + 0.05F * charge);
         }
     }
 

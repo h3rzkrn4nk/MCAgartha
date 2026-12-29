@@ -1,5 +1,6 @@
 package dev.agartha.climbing;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.quest.QuestEvents;
 import dev.agartha.registry.AgarthaBlocks;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -405,7 +405,7 @@ public final class Climbing {
         boolean rock = ice == null;
         if (rock) ice = contact(player, SERVER_REACH, true, HAND_GRIP);
         ServerLevel level = (ServerLevel) player.level();
-        level.playSound(null, player.blockPosition(), rock ? SoundEvents.STONE_HIT : SoundEvents.GLASS_HIT, SoundSource.PLAYERS, 0.9F,
+        level.playSound(null, player.blockPosition(), rock ? AgarthaSounds.cue("climb.pick_rock") : AgarthaSounds.cue("climb.pick_ice"), SoundSource.PLAYERS, 0.9F,
                 hand == InteractionHand.MAIN_HAND ? 0.9F : 1.05F);
         if (ice != null) {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
@@ -578,8 +578,8 @@ public final class Climbing {
             return joined;
         }
         if (level instanceof ServerLevel server) {
-            server.playSound(null, start, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
-            if (placed > 4) server.playSound(null, start, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.9F, 0.6F);
+            server.playSound(null, start, AgarthaSounds.cue("climb.rope_tie"), SoundSource.BLOCKS, 1.0F, 1F);
+            if (placed > 4) server.playSound(null, start, AgarthaSounds.cue("climb.rope_drop"), SoundSource.BLOCKS, 0.9F, 1F);
             String key = joined ? "message.agartha.rope.junction_paid"
                     : maw && pos.getY() < fogTop ? "message.agartha.rope.fog"
                     : !ropeOpen(level.getBlockState(pos)) ? "message.agartha.rope.reached"
@@ -659,7 +659,7 @@ public final class Climbing {
                 player.getInventory().placeItemBackInInventory(coil);
             }
         }
-        level.playSound(null, top, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+        level.playSound(null, top, AgarthaSounds.cue("climb.rope_drop"), SoundSource.BLOCKS, 0.8F, 1F);
     }
 
     // ---- Who is climbing what (both sides) ----
@@ -815,7 +815,7 @@ public final class Climbing {
         boolean gripping = !rope && (rough || gripsIceWall(player));
         if (gripping && !rough && dy < -0.05 && tally.scrapeCooldown == 0) {
             // Sliding on the picks: they scrape.
-            player.level().playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.15F, 1.8F);
+            player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.scrape"), SoundSource.PLAYERS, 0.15F, 1F);
             tally.scrapeCooldown = 8;
         }
         if (player.onGround()) tally.swings.lastHand = 0;
@@ -908,7 +908,7 @@ public final class Climbing {
     private static void exhaust(ServerPlayer player, Tally tally) {
         tally.stamina = 0;
         tally.exhausted = true;
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.8F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.breath"), SoundSource.PLAYERS, 0.8F, 1F);
         player.sendSystemMessage(Component.translatable("message.agartha.climbing.exhausted"));
     }
 
@@ -932,7 +932,7 @@ public final class Climbing {
     private static void sync(ServerPlayer player, Tally tally) {
         save(player, tally, false);
         if (tally.stamina > 0 && tally.stamina <= RECOVERED && player.tickCount % 40 == 0)
-            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, .45F, 1F);
+            player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.breath"), SoundSource.PLAYERS, .45F, 1F);
         int whole = (int) Math.floor(tally.stamina);
         if ((whole != tally.sentStamina || tally.exhausted != tally.sentExhausted)
                 && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)

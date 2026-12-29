@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/guardian_route",
   "display": {
     "icon": {
-      "id": "minecraft:feather"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 16
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.guardian_air.title"

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:kings_executioner"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 48
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_divine_right_of_kings.title"

@@ -10,11 +10,21 @@
     "sky_color": 6331494,
     "fog_color": 10928008,
     "water_fog_color": 3696987,
+    "additions_sound": {
+      "sound": "agartha:ambient.forest.additions",
+      "tick_chance": 0.0014
+    },
     "music": {
-      "sound": "minecraft:music.overworld.forest",
-      "min_delay": 12000,
-      "max_delay": 24000,
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
       "replace_current_music": false
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
     }
   },
   "spawners": {
@@ -68,11 +78,9 @@
       "agartha:flora_fern_glade_tuft",
       "agartha:flora_spiritwood_trees",
       "agartha:flora_goldenash_trees",
-      "agartha:flora_withered_giant_fern",
       "agartha:flora_woodland_bell",
       "agartha:flora_woodland_daisy",
       "agartha:flora_woodland_star",
-      "agartha:flora_young_giant_fern",
       "agartha:vanilla_tree_background_woodland_edge",
       "agartha:rare_sugar_cane"
     ],

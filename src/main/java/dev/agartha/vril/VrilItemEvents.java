@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaVrilItems;
 import java.util.Map;
 import java.util.UUID;
@@ -8,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
@@ -124,6 +124,7 @@ public final class VrilItemEvents {
             }
             return false;
         }
+        if (!VrilField.regenerates(level)) return false;
         boolean shrine = VrilField.shrineRegenerates(level, player.blockPosition(), data.active(VrilPath.HOLLOW));
         BlockPos crystal = shrine ? null : VrilCrystalBlock.nearestCharged(level, player.blockPosition());
         if (!shrine && crystal == null) return false;
@@ -160,7 +161,7 @@ public final class VrilItemEvents {
             if (steps >= VrilLanternBlock.STEPS) continue;
             int add = Math.max(1, Math.round(gain * 0.5F / lantern.unit()));
             VrilLanternBlock.setSteps(stack, steps + add);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
+            player.serverLevel().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.blood"), SoundSource.PLAYERS, 0.4F, 1F);
             return;
         }
     }

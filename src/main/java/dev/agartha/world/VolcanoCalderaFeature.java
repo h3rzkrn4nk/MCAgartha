@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -88,6 +89,7 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
                 // Levee: a dark crust lining the stream.
                 level.setBlock(pos, random.nextInt(5) == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState()
                         : Blocks.BLACKSTONE.defaultBlockState(), 2);
+                VegetationGround.clearUnsupported(level, x, z, top + 1, top + 3);
                 continue;
             }
             level.setBlock(pos.set(x, top - 1, z), random.nextInt(3) == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState()
@@ -95,6 +97,7 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
             level.setBlock(pos.set(x, top, z), Blocks.LAVA.defaultBlockState(), 2);
             pos.set(x, top + 1, z);
             if (!level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+            VegetationGround.clearUnsupported(level, x, z, top + 2, top + 4);
             placed = true;
         }
         return placed;
@@ -121,6 +124,7 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
                     if (d > r) {
                         level.setBlock(pos, random.nextInt(4) == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState()
                                 : Blocks.BLACKSTONE.defaultBlockState(), 2);
+                        VegetationGround.clearUnsupported(level, x, z, top + 1, top + 3);
                         continue;
                     }
                     // Only where the pool is contained: every horizontal neighbour is at least as high.
@@ -130,12 +134,14 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
                     }
                     if (!sealed) {
                         level.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+                        VegetationGround.clearUnsupported(level, x, z, top + 1, top + 3);
                         continue;
                     }
                     level.setBlock(pos.set(x, top - 1, z), Blocks.BASALT.defaultBlockState(), 2);
                     level.setBlock(pos.set(x, top, z), Blocks.LAVA.defaultBlockState(), 2);
                     pos.set(x, top + 1, z);
                     if (!level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    VegetationGround.clearUnsupported(level, x, z, top + 2, top + 4);
                     placed = true;
                 }
             }
@@ -181,10 +187,13 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
                     ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.OBSIDIAN.defaultBlockState(), 2);
             for (int y = floor + 1; y <= lavaY; y++) {
                 pos.set(x, y, z);
-                if (!level.getBlockState(pos).isAir()) continue;
+                // Lava also replaces plants a neighbouring chunk already grew into the crater.
+                BlockState there = level.getBlockState(pos);
+                if (!there.isAir() && !there.canBeReplaced() && !(there.getBlock() instanceof BushBlock)) continue;
                 level.setBlock(pos, Blocks.LAVA.defaultBlockState(), 2);
                 placed = true;
             }
+            VegetationGround.clearUnsupported(level, x, z, lavaY + 1, lavaY + 3);
         }
         // Scorched crater walls: a ring of blackstone, basalt and magma above the lake.
         int wall = (int) Math.ceil(cone.craterRadius()) + 3;
@@ -199,6 +208,7 @@ public final class VolcanoCalderaFeature extends Feature<NoneFeatureConfiguratio
             int roll = random.nextInt(10);
             level.setBlock(pos, roll < 4 ? Blocks.BLACKSTONE.defaultBlockState()
                     : roll < 8 ? Blocks.BASALT.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+            VegetationGround.clearUnsupported(level, x, z, top + 1, top + 3);
         }
         return placed;
     }

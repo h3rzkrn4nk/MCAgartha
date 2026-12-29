@@ -1,5 +1,6 @@
 package dev.agartha.climbing;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -366,7 +367,7 @@ public class IronPitonBlock extends Block {
         if (!(level.getBlockState(pos).getBlock() instanceof IronPitonBlock) || !RopeClip.canClipThrough(player, pos)) return false;
         if (player instanceof net.minecraft.server.level.ServerPlayer server) {
             RopeClip.pitonPlaced(server, pos);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.4F);
+            level.playSound(null, pos, AgarthaSounds.cue("climb.clip"), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1F);
         }
         return true;
     }
@@ -406,7 +407,7 @@ public class IronPitonBlock extends Block {
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(THROUGH, true), Block.UPDATE_ALL);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
-                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEASH_KNOT_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+                level.playSound(null, pos, AgarthaSounds.cue("climb.rope_tie"), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1F);
                 if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                     sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.agartha.piton.tied"));
                 }
@@ -447,7 +448,7 @@ public class IronPitonBlock extends Block {
                 BlockState rope = level.getBlockState(over);
                 level.setBlock(pos, state.setValue(FACING, facing).setValue(ROPED,
                         rope.getBlock() instanceof ExpeditionRopeBlock && !Traverse.isTraverse(rope)), Block.UPDATE_ALL);
-                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.CHAIN_STEP, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.1F);
+                level.playSound(null, pos, AgarthaSounds.cue("climb.piton_turn"), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1F);
             }
             return InteractionResult.SUCCESS;
         }
@@ -461,7 +462,7 @@ public class IronPitonBlock extends Block {
         if (!level.isClientSide()) {
             boolean turned = !state.getValue(TURNED);
             level.setBlock(pos, state.setValue(TURNED, turned), Block.UPDATE_ALL);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.CHAIN_STEP, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, turned ? 1.2F : 1.0F);
+            level.playSound(null, pos, AgarthaSounds.cue("climb.piton_turn"), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, turned ? 1.2F : 1.0F);
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                         turned ? "message.agartha.piton.turned_sideways" : "message.agartha.piton.turned_down"));

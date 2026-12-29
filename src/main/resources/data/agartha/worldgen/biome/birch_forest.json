@@ -12,13 +12,23 @@
     "water_color": 4159204,
     "sky_color": 8037887,
     "fog_color": 7045501,
+    "water_fog_color": 329011,
+    "additions_sound": {
+      "sound": "agartha:ambient.forest.additions",
+      "tick_chance": 0.0014
+    },
     "music": {
-      "sound": "minecraft:music.overworld.forest",
-      "min_delay": 12000,
-      "max_delay": 24000,
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
       "replace_current_music": false
     },
-    "water_fog_color": 329011
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
   },
   "features": [
     [],

@@ -19,6 +19,7 @@ import dev.agartha.world.structure.WarrenModulePiece;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.Set;
 import java.util.UUID;
+import dev.agartha.world.structure.ArchiveBookcase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -179,6 +180,8 @@ final class FactionPassageValidation {
             check(surface.getY() + 76 < arrival.getY(), "archive lift failed to descend");
             check(useLift(level, player, surface, 2).getY() == surface.getY(), "missing surface lift");
             check(player.blockPosition().equals(arrival), "archive lift failed to return to the terrace at " + sky);
+            useBookcase(level, player, arrival);
+            report.addProperty("archive_bookcase", true);
         }
         if (shrine == ShrineType.WAYSTONE) {
             var market = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
@@ -229,6 +232,27 @@ final class FactionPassageValidation {
             return lift;
         }
         throw new IllegalStateException("no Archive lift at " + arrival.toShortString());
+    }
+
+    /** Open and shut the High Archive's bookcase from both sides, and leave it alone for a sneaking player. */
+    private static void useBookcase(ServerLevel level, ServerPlayer player, BlockPos arrival) {
+        var archive = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .getOptional(ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "seeker_observatory")).orElseThrow();
+        var piece = (net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece)
+                level.structureManager().getStructureWithPieceAt(arrival, archive).getPieces().getFirst();
+        boolean open = false;
+        for (BlockPos local : ArchiveBookcase.BARRELS) {
+            BlockPos barrel = ArchiveBookcase.at(piece, local);
+            for (boolean sneaking : new boolean[] {true, false, false, false}) {
+                player.setShiftKeyDown(sneaking);
+                var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, barrel,
+                        new BlockHitResult(Vec3.atCenterOf(barrel), Direction.NORTH, barrel, false));
+                ArchiveBookcase.onUse(event);
+                check(event.isCanceled() != sneaking, "the bookcase barrel took the wrong click");
+                if (!sneaking) open = !open;
+                check(ArchiveBookcase.isOpen(level, piece) == open, "the bookcase did not move");
+            }
+        }
     }
 
     private static OfferingBowlBlockEntity prepare(ServerLevel level, ServerPlayer player, Ritual ritual, Block block) {

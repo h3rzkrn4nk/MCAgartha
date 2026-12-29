@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.network.WayshrineActionPayload;
 import dev.agartha.network.WayshrineStatusPayload;
 import dev.agartha.registry.AgarthaMagic;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -181,7 +181,7 @@ public final class Wayshrines {
         }
         if (state.getBlock() instanceof StarLensBlock) state = StarLensBlock.rollTarget(state, level.getRandom());
         level.setBlock(pos, state.setValue(WayshrineBlock.LIT, false), 3);
-        level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.9F, 0.8F);
+        level.playSound(null, pos, AgarthaSounds.cue("block.wayshrine.dim"), SoundSource.BLOCKS, 0.9F, 1F);
         level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
                 16, 0.3, 0.2, 0.3, 0.01);
         return false;
@@ -195,8 +195,7 @@ public final class Wayshrines {
             return false;
         }
         level.setBlock(pos, AgarthaMagic.usedUp(((WayshrineBlock) state.getBlock()).shrineType()).defaultBlockState(), 3);
-        level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.0F, 0.5F);
-        level.playSound(null, pos, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
+        level.playSound(null, pos, AgarthaSounds.cue("block.wayshrine.exhaust"), SoundSource.BLOCKS, 1.0F, 1F);
         double x = pos.getX() + 0.5, y = pos.getY() + 1.1, z = pos.getZ() + 0.5;
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 30, 0.35, 0.3, 0.35, 0.02);
         level.sendParticles(ParticleTypes.ASH, x, y - 0.5, z, 40, 0.5, 0.6, 0.5, 0.0);

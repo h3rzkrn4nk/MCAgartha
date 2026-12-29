@@ -40,7 +40,7 @@ final class StructureValidation {
         out.add("hollow_shrine_ruin", check(level, hub, "hollow_shrine_ruin", AgarthaMagic.HOLLOW_ALTAR.get()));
         out.add("wayfarer_camp", check(level, hub, "wayfarer_camp", AgarthaMagic.WAYSTONE.get()));
         out.add("seeker_camp", check(level, hub, "seeker_camp", AgarthaMagic.STAR_LENS.get()));
-        out.add("seeker_observatory", floating(level, hub, "seeker_observatory", 70_000, 0));
+        out.add("seeker_observatory", floating(level, hub, "seeker_observatory", 58_000, 0));
         out.add("keeper_library_canopy", floating(level, hub, "keeper_library_canopy", 6_500, 36));
         out.add("keeper_library_frost", floating(level, hub, "keeper_library_frost", 6_300, 36));
         out.add("icebound_pyramid", check(level, hub, "icebound_pyramid", null));

@@ -18,6 +18,10 @@ final class SurfaceCensus {
     static final int STEP = 96, SLOPE_STEP = 16, FLAT_RISE = 3, STEEP_RISE = 10;
     /** Depth is a pure Y function; Y 128 is well inside the surface layer (depth 0.42). */
     private static final int SURFACE_Y = 128;
+    private static final java.util.Set<String> VOLCANIC_COAST = java.util.Set.of("volcanic_beach", "volcanic_cliffs");
+    /** {@code cell_size} of density_function/volcano_cone_height.json. */
+    private static final int CONE_CELL = 512;
+    private static final int COAST_STEP = 64, CHORD_STEP = 8, MAX_WIDTH = 1024;
 
     private SurfaceCensus() {}
 
@@ -57,6 +61,46 @@ final class SurfaceCensus {
         for (int q : new int[] {10, 25, 33, 50, 67, 75, 90})
             if (!erosion.isEmpty()) pct.addProperty("p" + q, Math.round(erosion.get(Math.min(erosion.size() - 1, erosion.size() * q / 100)) * 1000) / 1000.0);
         out.add("land_erosion_percentiles", pct);
+        out.add("volcanic_coast", volcanicCoast(level, radius));
+        return out;
+    }
+
+    /** Volcanic Beach and Volcanic Cliffs: how wide the strip is (the shortest of four chords through
+     *  each sampled point, in blocks), and how many volcano grid cells it crosses hold a coastal cone. */
+    private static JsonObject volcanicCoast(ServerLevel level, int radius) {
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var sampler = level.getChunkSource().randomState().sampler();
+        java.util.function.BiPredicate<Integer, Integer> volcanic = (x, z) -> VOLCANIC_COAST.contains(
+                source.getNoiseBiome(x >> 2, SURFACE_Y >> 2, z >> 2, sampler).unwrapKey().orElseThrow().location().getPath());
+        List<Integer> widths = new ArrayList<>();
+        java.util.Set<Long> cells = new java.util.HashSet<>();
+        for (int x = -radius; x <= radius; x += COAST_STEP) for (int z = -radius; z <= radius; z += COAST_STEP) {
+            if (!volcanic.test(x, z)) continue;
+            cells.add(net.minecraft.world.level.ChunkPos.asLong(Math.floorDiv(x, CONE_CELL), Math.floorDiv(z, CONE_CELL)));
+            double narrowest = MAX_WIDTH;
+            for (int[] dir : new int[][] {{1, 0}, {0, 1}, {1, 1}, {1, -1}}) {
+                double unit = CHORD_STEP * Math.hypot(dir[0], dir[1]), length = unit;
+                for (int side = -1; side <= 1; side += 2)
+                    for (int k = 1; length < narrowest && volcanic.test(x + side * k * CHORD_STEP * dir[0], z + side * k * CHORD_STEP * dir[1]); k++)
+                        length += unit;
+                narrowest = Math.min(narrowest, length);
+            }
+            widths.add((int) Math.round(narrowest));
+        }
+        JsonObject out = new JsonObject();
+        out.addProperty("samples", widths.size());
+        Collections.sort(widths);
+        for (int q : new int[] {10, 25, 50, 75, 90})
+            if (!widths.isEmpty()) out.addProperty("width_p" + q, widths.get(Math.min(widths.size() - 1, widths.size() * q / 100)));
+        var cones = dev.agartha.world.VolcanoCalderaFeature.cones(level);
+        List<Integer> radii = new ArrayList<>();
+        if (cones != null) for (var cone : cones.conesAround(0, 0, radius / CONE_CELL)) {
+            if (volcanic.test((int) Math.floor(cone.x()), (int) Math.floor(cone.z()))) radii.add((int) Math.round(cone.radius()));
+        }
+        Collections.sort(radii);
+        out.addProperty("cells", cells.size());
+        out.addProperty("cones", radii.size());
+        if (!radii.isEmpty()) out.addProperty("cone_radius_p50", radii.get(radii.size() / 2));
         return out;
     }
 }

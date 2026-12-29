@@ -32,6 +32,51 @@ java {
     withSourcesJar()
 }
 
+// Agartha Assets: a second mod with the music and the sky, more than 100 MB that rarely change, so that updates of Agartha
+// stay small. The files live with all others in src/main/resources and only the build separates them. Development runs load
+// both mods. The mod holds nothing for one Minecraft version alone: its jar is the same on every branch.
+def bigAssets = ['assets/agartha/sounds/music/**', 'assets/agartha/textures/environment/**']
+sourceSets { assets }
+tasks.named('compileAssetsJava', JavaCompile) { options.release = 21 }
+configurations.named('assetsCompileClasspath') { // NeoForge itself may need a newer Java
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, java.toolchain.languageVersion.get().asInt())
+}
+tasks.named('processAssetsResources', ProcessResources) {
+    from('src/main/resources') { include bigAssets }
+    from('docs/icon/agartha-assets-128.png') { rename { 'agartha_assets.png' } }
+}
+tasks.named('processResources') { exclude bigAssets }
+def assetsJar = tasks.register('assetsJar', Jar) {
+    archiveBaseName = 'agartha-assets'
+    archiveVersion = assets_version
+    from sourceSets.assets.output
+    from('LICENSE')
+}
+tasks.named('assemble') { dependsOn assetsJar }
+
+// While Agartha's sound effects are switched off (SoundEffectSwitch), the mod goes without their files. In sounds.json
+// their events stay with an empty list: the game warns about each missing file, and about each event that isn't listed.
+if (file('src/main/java/dev/agartha/client/SoundEffectSwitch.java').text.contains('SOUND_EFFECTS = false')) {
+    def allSounds = file('src/main/resources/assets/agartha/sounds.json')
+    def shippedSounds = tasks.register('shippedSounds') {
+        def target = layout.buildDirectory.file('shippedSounds/sounds.json')
+        inputs.file allSounds
+        outputs.file target
+        doLast {
+            def events = new groovy.json.JsonSlurper().parse(allSounds)
+            events.each { name, event ->
+                if (!name.startsWith('music.')) event.sounds = event.sounds.findAll { it instanceof Map && it.type == 'event' }
+            }
+            target.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(events))
+        }
+    }
+    tasks.named('processResources') {
+        exclude 'assets/agartha/sounds/**'
+        exclude { it.path == 'assets/agartha/sounds.json' && it.file == allSounds }
+        from(shippedSounds) { into 'assets/agartha' }
+    }
+}
+
 tasks.named('jar', Jar) {
     from('LICENSE')
     manifest.attributes('Implementation-Version': buildVersion)
@@ -53,6 +98,7 @@ repositories {
 
 neoForge {
     version = project.neoforge_version
+    addModdingDependenciesTo(sourceSets.assets)
 
     // Mojang official mappings for Minecraft 1.21.1.
     runs {
@@ -167,6 +213,9 @@ neoForge {
         "${mod_id}" {
             sourceSet sourceSets.main
         }
+        agartha_assets {
+            sourceSet sourceSets.assets
+        }
     }
 
     // JUnit tests run inside a loaded game (FML and Minecraft bootstrapped, Agartha loaded).
@@ -227,6 +276,7 @@ tasks.withType(ProcessResources).configureEach {
             minecraft_version: minecraft_version, neoforge_version: neoforge_version,
             mod_loader_range : mod_loader_range, mod_id: mod_id, mod_name: mod_name,
             mod_version      : mod_version, mod_license: mod_license, mod_authors: mod_authors,
+            assets_version   : assets_version, assets_range: assets_range,
             geckolib_range   : geckolib_range
     ]
     inputs.properties replaceProperties

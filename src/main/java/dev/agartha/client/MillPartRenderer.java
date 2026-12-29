@@ -26,6 +26,11 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class MillPartRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
     /** The stone is this much smaller in the trough than as a block of its own. */
     private static final float STONE_SIZE = 0.8F;
+    /**
+     * A grindstone's axle ends at the inner sides of its bearings. Running through them, its ends and sides would lie in
+     * the same planes as theirs and flicker.
+     */
+    private static final float AXLE_LENGTH = 12 / 16F;
     private final BlockRenderDispatcher blocks;
     private final ItemRenderer items;
 
@@ -43,15 +48,19 @@ public final class MillPartRenderer<T extends BlockEntity> implements BlockEntit
         if (!turning && grindstone == null) return;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        if (block.getValue(BlockStateProperties.AXIS) == Direction.Axis.Z) pose.mulPose(Axis.YP.rotationDegrees(-90));
+        Direction.Axis axis = block.getValue(BlockStateProperties.AXIS);
         if (grindstone != null) {
+            pose.pushPose();
+            pose.mulPose(MillTurning.lying(axis));
             lay(grindstone, MillGrindstoneBlock.Entity.INPUT, pose, buffers, light, 1);
             lay(grindstone, MillGrindstoneBlock.Entity.OUTPUT, pose, buffers, light, -1);
+            pose.popPose();
         }
-        if (turning && part.getLevel() != null) {
-            pose.mulPose(Axis.XP.rotationDegrees(MillPower.angle(part.getLevel().getGameTime(), partialTick)));
-        }
+        pose.mulPose(MillTurning.shaft(axis, turning ? MillTurning.angle(partialTick) : 0));
+        pose.pushPose();
+        if (grindstone != null) pose.scale(AXLE_LENGTH, 1, 1);
         draw(blocks, AgarthaMills.MILL_SHAFT.get().defaultBlockState(), pose, buffers, light);
+        pose.popPose();
         if (grindstone != null) {
             pose.scale(STONE_SIZE, STONE_SIZE, STONE_SIZE);
             draw(blocks, AgarthaMills.MILLSTONE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), pose, buffers, light);

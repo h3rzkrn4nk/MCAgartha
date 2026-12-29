@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:lodestone"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 5
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.as_above_so_below.title"

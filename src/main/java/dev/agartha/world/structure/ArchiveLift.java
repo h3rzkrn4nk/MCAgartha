@@ -1,5 +1,6 @@
 package dev.agartha.world.structure;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import java.util.List;
 import java.util.Set;
@@ -10,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -83,6 +83,6 @@ public final class ArchiveLift {
         }
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
-        level.playSound(null, arrival, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.9F);
+        level.playSound(null, arrival, AgarthaSounds.cue("block.atlantis.lift"), SoundSource.PLAYERS, 1F, 1F);
     }
 }

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:sun_lens_glyph"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 46
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.sun_lens.title"

@@ -15,6 +15,8 @@ public final class AgarthaCreativeTabs {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Agartha.MOD_ID);
     private static final DeferredItem<Item> ICON = ITEMS.registerSimpleItem("agartha_icon");
+    /** Shows the advancements' own pictures, by custom model data (tools/port_to_1_21_1.py): 1.21.1 can't give another item a model. */
+    private static final DeferredItem<Item> ADVANCEMENT_ICON = ITEMS.registerSimpleItem("advancement_icon");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AGARTHA_TAB =
             TABS.register("agartha", () -> CreativeModeTab.builder()

@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
@@ -33,6 +33,9 @@ public final class GuardianFight {
     private static final int FLOOR_FIRE_RADIUS=29;
     /** 438 until 2.0.5.2, raised by 70% when spells began to cost Vril in the fight again. */
     static final float MAX_HEALTH=1000;
+    /** Every landed hit is divided by this, so the Guardian lasts as long as 1,150 health would:
+     *  Minecraft caps the real pool at 1,024. */
+    static final float TOUGHNESS=1.15F;
     /** Astral runs from full health to 75%, the forms to 45%, the collapsing threshold to the end. */
     static final float FORMS_START=.75F, FINAL_START=.45F;
     /** At or below these shares of health the threshold volleys mix 1–2, then 2–3 random spells. Each is
@@ -47,6 +50,8 @@ public final class GuardianFight {
     /** Radius of one astral current, and how far extra currents sit from the first. */
     static final double ASTRAL_RADIUS=3.0, ASTRAL_EXTRA_MIN=5.0, ASTRAL_EXTRA_MAX=7.0;
     /** Telegraph looks; each attack reads differently. */
+    /** How often the Guardian intones. */
+    private static final int VOICE_TICKS=340;
     enum Style { ASTRAL, SENTINEL, REFLECTION, WATER, COLLAPSE }
     static final int PLATFORM_LIFETIME=180, PLATFORM_GRACE=240;
     /** After the intro the Guardian holds still this long before its first attack (3 s). */
@@ -146,6 +151,7 @@ public final class GuardianFight {
     public float limitedDamage(Entity entity, float amount) {
         if (!owns(entity) || guardian == null) return amount;
         if(!phaseDamageAllowed(phase,vulnerabilityTicks)) return 0;
+        amount /= TOUGHNESS;
         float health = guardian.getHealth();
         float dealt = limitPhaseDamage(phase, health, amount);
         if(dealt>0) exposureHit=true;
@@ -172,7 +178,7 @@ public final class GuardianFight {
             double a=i*Math.PI/8;
             level.sendParticles(ParticleTypes.END_ROD,gx+Math.cos(a)*1.3,gy+(i%2)*.8-.2,gz+Math.sin(a)*1.3,1,0,0,0,0);
         }
-        level.playSound(null,hx,gy,hz,net.minecraft.sounds.SoundEvents.ANVIL_LAND,net.minecraft.sounds.SoundSource.HOSTILE,.5F,1.8F);
+        level.playSound(null,hx,gy,hz,AgarthaSounds.cue("entity.boss.deflect"),net.minecraft.sounds.SoundSource.HOSTILE,.5F,1F);
     }
 
     /** A hit that hurt: a burst from the core, damage hearts scaled to the damage, and a crack. */
@@ -182,7 +188,7 @@ public final class GuardianFight {
         level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,x,y,z,Math.clamp(Math.round(amount/2),2,12),.4,.4,.4,.2);
         level.sendParticles(ParticleTypes.CRIT,x,y,z,24,.4,.5,.4,.4);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,x,y,z,10,.3,.3,.3,.08);
-        level.playSound(null,x,y,z,net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE,net.minecraft.sounds.SoundSource.HOSTILE,1.6F,.8F);
+        level.playSound(null,x,y,z,voice("hurt"),net.minecraft.sounds.SoundSource.HOSTILE,1.6F,1F);
         level.playSound(null,x,y,z,net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,net.minecraft.sounds.SoundSource.PLAYERS,1F,.9F);
     }
 
@@ -253,6 +259,7 @@ public final class GuardianFight {
         if (!spawn()) { outcome = "guardian_spawn_failed"; return; }
         bar.addPlayer(player);
         announce(player);
+        sound(guardian.getX(),guardian.getZ(),voice("phase"),1.8F,1F);
     }
 
     public boolean owns(Entity entity) {
@@ -269,13 +276,19 @@ public final class GuardianFight {
             return outcome = "left_arena";
         if (guardian == null) return outcome = "guardian_lost";
         if (!guardian.isAlive() && guardian.getHealth() <= 0) {
-            if (FINAL.equals(phase)) return outcome = "success";
+            if (FINAL.equals(phase)) {
+                sound(guardian.getX(),guardian.getZ(),voice("death"),2F,1F);
+                return outcome = "success";
+            }
             return outcome = "guardian_lost";
         }
         if (guardian.isRemoved()) return outcome = "guardian_lost";
         // The Guardian never burns: not from the floor fire, fire-aspect blades or flame arrows.
         if(guardian.getRemainingFireTicks()>0 || guardian.isOnFire()) guardian.clearFire();
         glow(runTicks);
+        if(vanished>0 && --vanished==0) guardian.setInvisible(false);
+        // Between its casts it turns to watch the player.
+        if(BossPose.of(guardian)!=BossPose.CHARGE && vulnerabilityTicks==0) ArenaBossFight.turn(guardian,player.getX(),player.getZ());
         if(graceTicks>0) {
             // A short calm after the intro: the Guardian only turns to watch, the floor timer does not run.
             graceTicks--;
@@ -285,6 +298,7 @@ public final class GuardianFight {
             return outcome;
         }
         age++;
+        if(age%VOICE_TICKS==0) sound(guardian.getX(),guardian.getZ(),voice("ambient"),1.2F,1F);
         if(FINAL.equals(phase)) holdCenter(player);
         // The Sentinel form teleports itself, between casts (see forms).
         else if(age%300==0 && vulnerabilityTicks==0 && !sentinelForm()) teleportGuardian(player,25);
@@ -324,7 +338,7 @@ public final class GuardianFight {
         BossPose.IDLE.apply(guardian);
         phaseDodges=0;
         rollDodgeRequirement();
-        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,1.6F,1.4F);
+        sound(guardian.getX(),guardian.getZ(),voice("form_shift"),1.6F,1F);
         level.sendParticles(ParticleTypes.END_ROD,guardian.getX(),guardian.getY()+1.4,guardian.getZ(),40,.9,1.2,.9,.08);
     }
 
@@ -337,7 +351,7 @@ public final class GuardianFight {
         BossPose.DOWN.apply(guardian);
         exposureHit=false;
         guardian.setDeltaMovement(0,0,0);
-        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE,2F,.5F);
+        sound(guardian.getX(),guardian.getZ(),voice("core_exposed"),2F,1F);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,guardian.getX(),guardian.getY()+1.6,guardian.getZ(),40,.5,.6,.5,.12);
         if(ASTRAL.equals(phase)) makeVulnerabilityPlatform();
     }
@@ -510,7 +524,7 @@ public final class GuardianFight {
         }
         floorBurning=true;
         level.playSound(null,origin.getX()+.5,origin.getY()+1,origin.getZ()+.5,
-                net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,net.minecraft.sounds.SoundSource.AMBIENT,2F,.6F);
+                AgarthaSounds.cue("dream.fire.close"),net.minecraft.sounds.SoundSource.AMBIENT,2F,1F);
     }
 
     private void extinguishFloor() {
@@ -601,8 +615,17 @@ public final class GuardianFight {
         }
     }
 
+    private int vanished;
+
+    /** Unseen until the player's game has carried it to its new place, so it never slides across the floor. */
+    private void vanish() {
+        guardian.setInvisible(true);
+        vanished=ArenaBossFight.VANISHED;
+    }
+
     private void placeGuardian(ServerPlayer player,double x,double z) {
         guardian.setPos(x,origin.getY()+1,z);
+        vanish();
         double dx=player.getX()-x,dz=player.getZ()-z;
         float yaw=facingYaw(dx,dz);
         guardian.setYRot(yaw);guardian.setYHeadRot(yaw);guardian.setYBodyRot(yaw);
@@ -714,6 +737,7 @@ public final class GuardianFight {
         double cx=origin.getX()+.5,cz=origin.getZ()+.5;
         if(Math.abs(guardian.getX()-cx)>.01 || Math.abs(guardian.getZ()-cz)>.01) {
             guardian.setPos(cx,origin.getY()+1,cz);
+            vanish();
             level.sendParticles(ParticleTypes.REVERSE_PORTAL,cx,origin.getY()+2,cz,24,.5,1,.5,.05);
         }
         face(player.getX(),player.getZ());
@@ -730,7 +754,7 @@ public final class GuardianFight {
         face(x,z);
         level.broadcastEntityEvent(guardian,(byte)4);
         level.sendParticles(ParticleTypes.ENCHANT,guardian.getX(),guardian.getY()+2.2,guardian.getZ(),30,.8,.6,.8,.6);
-        sound(guardian.getX(),guardian.getZ(),net.minecraft.sounds.SoundEvents.EVOKER_PREPARE_ATTACK,1.4F,.6F);
+        sound(guardian.getX(),guardian.getZ(),voice("telegraph"),1.4F,1F);
     }
 
     /** Paints a circle that is about to be struck. Called on a cycle's first tick, so one tick is already gone. */
@@ -792,31 +816,35 @@ public final class GuardianFight {
             case ASTRAL -> {
                 level.sendParticles(ParticleTypes.END_ROD,x,y+1.5,z,40,radius*.35,1.5,radius*.35,.05);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK,x,y,z,30,radius*.5,.1,radius*.5,.3);
-                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,.7F);
+                sound(x,z,voice("current_reverse"),1.6F,1F);
             }
             case SENTINEL -> {
                 ring(x,z,radius,ParticleTypes.SWEEP_ATTACK);
                 level.sendParticles(ParticleTypes.EXPLOSION,x,y+.3,z,1,0,0,0,0);
                 level.sendParticles(ParticleTypes.CLOUD,x,y,z,30,radius*.5,.1,radius*.5,.15);
-                sound(x,z,net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK,2F,.5F);
+                sound(x,z,voice("sentinel_strike"),2F,1F);
             }
             case REFLECTION -> {
                 level.sendParticles(ParticleTypes.END_ROD,x,y+.5,z,30,.4,.8,.4,.12);
                 level.sendParticles(ParticleTypes.ENCHANTED_HIT,x,y+.5,z,40,radius*.5,.4,radius*.5,.2);
-                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,1.3F);
+                sound(x,z,voice("reflection_cast"),1.6F,1F);
             }
             case WATER -> {
                 level.sendParticles(ParticleTypes.SPLASH,x,y+.2,z,220,radius*.5,.3,radius*.5,.4);
                 level.sendParticles(ParticleTypes.FALLING_WATER,x,y+3,z,260,radius*.5,2.5,radius*.5,0);
                 level.sendParticles(ParticleTypes.BUBBLE_POP,x,y+.4,z,60,radius*.5,.3,radius*.5,.05);
-                sound(x,z,net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED,1.8F,.7F);
+                sound(x,z,voice("tide_collapse"),1.8F,1F);
             }
             case COLLAPSE -> {
                 level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.5,z,60,radius*.5,.6,radius*.5,.3);
                 level.sendParticles(ParticleTypes.END_ROD,x,y+1,z,24,radius*.3,1,radius*.3,.08);
-                sound(x,z,net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL,1.6F,.5F);
+                sound(x,z,voice("contract"),1.6F,1F);
             }
         }
+    }
+
+    private static net.minecraft.sounds.SoundEvent voice(String name) {
+        return dev.agartha.registry.AgarthaSounds.voice("guardian_of_the_threshold",name);
     }
 
     private void sound(double x,double z,net.minecraft.sounds.SoundEvent sound,float volume,float pitch) {

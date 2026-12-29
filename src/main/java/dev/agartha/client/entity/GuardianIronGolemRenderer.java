@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -33,6 +32,8 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
         int guardianPhase;
         BossPose poseId = BossPose.NONE;
         float attackTicksRemaining, ageInTicks;
+        /** Its motion as drawn, one pose run into the next; null for the plain pose. */
+        float[] motion;
     }
 
     GuardianIronGolemRenderer(EntityRendererProvider.Context context) {
@@ -83,7 +84,7 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
          *  ease the body round over many ticks, and in the collapsing threshold it would lag behind. */
         @Override protected void setupRotations(IronGolem golem, PoseStack poses, float bob, float bodyRot, float partial,
                 float scale) {
-            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, golem.yHeadRotO, golem.yHeadRot)));
+            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 - PoseEase.turnWhole(golem, partial)));
         }
     }
 

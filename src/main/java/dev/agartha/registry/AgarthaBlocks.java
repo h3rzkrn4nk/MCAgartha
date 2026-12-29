@@ -52,7 +52,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<Block> AGARTHA_COBBLE_BLUE_GREY = solid("agartha_cobble_blue_grey", 2.0F);
     public static final DeferredBlock<AtlantisMuralBlock> ATLANTIS_MURAL = BLOCKS.registerBlock(
             "atlantis_mural", AtlantisMuralBlock::new,
-            properties -> properties.strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noLootTable());
+            properties -> properties.strength(1.5F, 6.0F).sound(AgarthaSoundTypes.BRONZE).requiresCorrectToolForDrops().noLootTable());
     public static final DeferredBlock<AtlantisStageLeverBlock> ATLANTIS_STAGE_LEVER = BLOCKS.registerBlock(
             "atlantis_stage_lever", AtlantisStageLeverBlock::new, () -> Properties.ofFullCopy(Blocks.LEVER).noLootTable());
     public static final DeferredBlock<Block> SUN_INLAY = solid("sun_inlay", 2.0F);
@@ -63,12 +63,12 @@ public final class AgarthaBlocks {
     /** The cradles of the Sun-Lens halves (Keeper Library vault, Sun Temple glyph vault). */
     public static final DeferredBlock<dev.agartha.world.puzzle.SunLensCradleBlock> SUN_LENS_CRADLE = BLOCKS.registerBlock(
             "sun_lens_cradle", dev.agartha.world.puzzle.SunLensCradleBlock::new,
-            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.METAL).noOcclusion()
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(AgarthaSoundTypes.BRONZE).noOcclusion()
                     .lightLevel(s -> 9).noLootTable());
     /** The chime frame at the heart of the Gale's Broken Ring (Castle in the Sky). */
     public static final DeferredBlock<dev.agartha.boss.ChimeStandBlock> GALE_CHIME_STAND = BLOCKS.registerBlock(
             "gale_chime_stand", dev.agartha.boss.ChimeStandBlock::new,
-            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.COPPER).noOcclusion()
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(AgarthaSoundTypes.BRONZE).noOcclusion()
                     .lightLevel(s -> s.getValue(dev.agartha.boss.ChimeStandBlock.HUNG) ? 10 : 6).noLootTable());
     /** The seat that steers a harnessed sky whale from its deck. */
     public static final DeferredBlock<dev.agartha.entity.WhaleHelmBlock> WHALE_HELM = BLOCKS.registerBlock(
@@ -79,7 +79,7 @@ public final class AgarthaBlocks {
             properties -> properties.strength(0.65F).sound(SoundType.GLASS).noOcclusion());
     public static final DeferredBlock<dev.agartha.world.puzzle.SunOpticBlock> DAWN_LENS = BLOCKS.registerBlock(
             "dawn_lens", properties -> new dev.agartha.world.puzzle.SunOpticBlock(properties, false),
-            properties -> properties.strength(1.5F).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 12));
+            properties -> properties.strength(1.5F).sound(AgarthaSoundTypes.BRONZE).noOcclusion().lightLevel(state -> 12));
     /** The humming stone of a Whispering Cairn (Overworld snow): Vael fragments, the Maw's direction, a Rimeshard. */
     public static final DeferredBlock<dev.agartha.world.cairn.WhisperingCairnBlock> WHISPERING_CAIRN = BLOCKS.registerBlock(
             "whispering_cairn", dev.agartha.world.cairn.WhisperingCairnBlock::new,
@@ -143,6 +143,9 @@ public final class AgarthaBlocks {
                 }
             },
             properties -> properties.strength(3.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(state -> 9).noLootTable());
+    /** For builders, from the creative menu only: Atlantis's sky drops nothing. */
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> CELESTIAL_VAULT_ITEM =
+            ITEMS.registerSimpleBlockItem("celestial_vault", CELESTIAL_VAULT);
     public static final DeferredBlock<Block> CRUSTGLASS = BLOCKS.registerSimpleBlock(
             "crustglass",
             properties -> properties.strength(3.0F, 6.0F)
@@ -155,7 +158,7 @@ public final class AgarthaBlocks {
             "maw_return_glass",
             MawReturnPlatformBlock::new,
             properties -> properties.strength(3.0F, 6.0F).requiresCorrectToolForDrops()
-                    .noOcclusion().noLootTable().sound(SoundType.GLASS)
+                    .noOcclusion().noLootTable().sound(AgarthaSoundTypes.CRYSTAL)
     );
     /** Operator-placed, invisible, non-colliding trigger for the explicit crossing route. */
     public static final DeferredBlock<Block> CROSSING_DEBUG_TRIGGER = BLOCKS.registerSimpleBlock(
@@ -173,6 +176,11 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<dev.agartha.world.structure.MillWheelBlock> MILL_WHEEL = BLOCKS.registerBlock(
             "mill_wheel", dev.agartha.world.structure.MillWheelBlock::new,
             p -> p.strength(1.5F).sound(SoundType.WOOD).noOcclusion());
+    /** Only in the High Archive's big tower. It has no item. */
+    public static final DeferredBlock<dev.agartha.world.structure.PendulumBlock> PENDULUM = BLOCKS.registerBlock(
+            "pendulum", dev.agartha.world.structure.PendulumBlock::new,
+            p -> p.strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion().noLootTable());
+
     /** Wagon wheels (decorative): the Wayfarers' camps and wagon camp. */
     public static final DeferredBlock<WagonWheelBlock> WAGON_WHEEL = BLOCKS.registerBlock(
             "wagon_wheel", WagonWheelBlock::new,
@@ -200,7 +208,7 @@ public final class AgarthaBlocks {
     /** The Hollowed's seal: a {@link dev.agartha.world.puzzle.SealBlock} in hollowed stone (the Warren's throne exit). */
     public static final DeferredBlock<dev.agartha.world.puzzle.SealBlock> HOLLOWED_SEAL = BLOCKS.registerBlock(
             "hollowed_seal", dev.agartha.world.puzzle.SealBlock::new,
-            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.DEEPSLATE).noLootTable());
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(AgarthaSoundTypes.HOLLOWED).noLootTable());
     public static final DeferredBlock<InvertedWaterfallBlock> INVERTED_WATERFALL = BLOCKS.registerBlock(
             "inverted_waterfall",
             InvertedWaterfallBlock::new,
@@ -210,7 +218,7 @@ public final class AgarthaBlocks {
     public static final DeferredBlock<dev.agartha.vril.VrilCrystalBlock> VRIL_CRYSTAL = BLOCKS.registerBlock(
             "vril_crystal",
             dev.agartha.vril.VrilCrystalBlock::new,
-            properties -> properties.strength(3.0F, 4.5F)
+            properties -> properties.strength(3.0F, 4.5F).sound(AgarthaSoundTypes.CRYSTAL)
                     .requiresCorrectToolForDrops()
                     .lightLevel(dev.agartha.vril.VrilCrystalBlock::light)
     );
@@ -367,7 +375,8 @@ public final class AgarthaBlocks {
                 name,
                 // Like vanilla stone: a pickaxe (minecraft:mineable/pickaxe) speeds it up, and
                 // bare hands are slow and get no drop.
-                properties -> properties.strength(hardness, hardness * 2.0F).sound(SoundType.STONE)
+                properties -> properties.strength(hardness, hardness * 2.0F)
+                        .sound(name.startsWith("hollowed_") ? AgarthaSoundTypes.HOLLOWED : SoundType.STONE)
                         .requiresCorrectToolForDrops()
         );
     }

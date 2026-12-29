@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:chiseled_quartz_block"
+      "id": "agartha:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 44
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.steiners_gate.title"

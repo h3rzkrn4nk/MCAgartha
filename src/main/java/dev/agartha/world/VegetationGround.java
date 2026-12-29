@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -11,6 +12,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -45,6 +48,23 @@ public final class VegetationGround {
     public static boolean onCustomTree(WorldGenLevel level, ChunkGenerator generator, BlockPos origin) {
         return agarthaVegetalStep(generator)
                 && level.getBlockState(origin.below()).is(CUSTOM_TREE_BLOCKS);
+    }
+
+    /** Removes blocks in the column, bottom up, that can no longer stand (plants whose ground
+     *  was cut away or replaced; a tall plant's top goes with its bottom). Every feature that
+     *  changes the ground must call this: worldgen writes send no neighbour updates, so a plant
+     *  placed earlier, by this chunk or a neighbour, would stay floating. */
+    static void clearUnsupported(WorldGenLevel level, int x, int z, int fromY, int toY) {
+        var pos = new BlockPos.MutableBlockPos();
+        for (int y = fromY; y <= toY; y++) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.isAir() || !state.getFluidState().isEmpty() || state.isSolidRender(level, pos)) continue;
+            // Mushrooms fail their light check before lighting exists: judge them by their footing.
+            boolean stands = state.getBlock() instanceof MushroomBlock
+                    ? level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+                    : state.canSurvive(level, pos);
+            if (!stands) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
     }
 
     static boolean isCanopy(BlockState state) {
