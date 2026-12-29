@@ -51,6 +51,14 @@ versionRange = "${geckolib_range}"
 ordering = "NONE"
 side = "BOTH"
 
+# The music and the sky. A server needs neither.
+[[dependencies.${mod_id}]]
+modId = "agartha_assets"
+type = "required"
+versionRange = "${assets_range}"
+ordering = "NONE"
+side = "CLIENT"
+
 # Optional: with Curios, the Vril Gauntlet can be worn in a hands slot.
 [[dependencies.${mod_id}]]
 modId = "curios"

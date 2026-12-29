@@ -66,7 +66,9 @@ public final class LeylineGrowth {
     public static final double WELL_CLEARING = 3.5;
     private static final List<String> TREE_FEATURES = List.of("tree", "palm", "great_tree", "mushroom", "bush");
     private static final List<String> NOT_VEGETATION = List.of("geyser", "hot_spring", "obsidian", "vent",
-            "islands", "crystal", "deposit", "pile_", "dreaming_deep", "cave", "lichen");
+            "islands", "crystal", "deposit", "pile_", "dreaming_deep", "cave", "lichen",
+            // Few of a cane patch's tries land beside water; thinned, shorelines would have none.
+            "sugar_cane");
 
     private LeylineGrowth() {}
 

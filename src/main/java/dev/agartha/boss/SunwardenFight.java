@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.world.puzzle.SunOpticBlock;
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class SunwardenFight extends ArenaBossFight {
     public static final String BLADE = "blade_of_noon", MIRRORS = "mirror_court", OVERCHARGE = "overcharge";
     public static final List<String> PHASES = List.of(BLADE, MIRRORS, OVERCHARGE);
-    static final float MAX_HEALTH = 600, MIRROR_AT = .6F, OVERCHARGE_AT = .3F;
+    static final float MAX_HEALTH = 800, MIRROR_AT = .6F, OVERCHARGE_AT = .3F;
     /** Template positions (temple coordinates). */
     static final int CX = 39, F = 6, AZ = 20, RADIUS = 10;
     static final int[][] MIRROR_SPOTS = {{4, 4}, {-4, 4}, {-4, -4}, {4, -4}};
@@ -165,6 +165,7 @@ public final class SunwardenFight extends ArenaBossFight {
         mob.setNoGravity(true);
         BossPose.IDLE.apply(mob);
         mob.setPos(cx, floorY + 1, cz);
+        home(cx, 1, cz);
         return mob;
     }
 
@@ -182,24 +183,39 @@ public final class SunwardenFight extends ArenaBossFight {
 
     @Override protected void enter(String phase) {
         attack = ""; telegraph = 0; stun = 0; glare = 0; pattern = -1; exposed = 0; patterns = 0; dodged = 0;
-        bar.setName(net.minecraft.network.chat.Component.literal("Sunwarden — " + switch (phase) {
+        bar.setName(BossPhaseMusic.title(phase, "Sunwarden — " + switch (phase) {
             case MIRRORS -> "Mirror Court"; case OVERCHARGE -> "Overcharge"; default -> "Blade of Noon"; }));
         switch (phase) {
             case MIRRORS -> {
                 raiseProps();
-                place(cx, floorY + 2.5, cz);
+                home(cx, 2.5, cz);
                 newSunlit();
-                sound(cx, floorY + 4, cz, SoundEvents.BEACON_ACTIVATE, 2F, .7F);
+                sound(cx, floorY + 4, cz, AgarthaSounds.cue("entity.sunwarden.wake"), 2F, 1F);
             }
             case OVERCHARGE -> {
                 clearProps();
-                place(cx, floorY + 2, cz);
+                home(cx, 2, cz);
                 patternTimer = PATTERN_GAP;
-                sound(cx, floorY + 4, cz, SoundEvents.BEACON_POWER_SELECT, 2F, .5F);
+                sound(cx, floorY + 4, cz, AgarthaSounds.cue("entity.sunwarden.phase"), 2F, 1F);
             }
-            default -> place(cx, floorY + 1, cz);
+            default -> home(cx, 1, cz);
         }
     }
+
+    /** Where it hovers, and how high over the floor; it flies there. */
+    private double homeX, homeY = 1, homeZ;
+
+    private void home(double x, double height, double z) { homeX = x; homeY = height; homeZ = z; }
+
+    /** It floats up and down in the air, and lies still only on the floor. */
+    private void hover() {
+        double bob = homeY > 0 ? Math.sin(level.getGameTime() * .07) * .25 : 0;
+        settle(homeX, floorY + homeY + bob, homeZ, .6);
+        // An aimed blow keeps its direction.
+        if (telegraph == 0 && homeY > 0) watchNearest();
+    }
+
+    @Override protected void waiting() { hover(); }
 
     @Override protected void act() {
         if (age % 3 == 0) particle(ParticleTypes.FLAME, boss.getX(), boss.getY() + 1.5, boss.getZ(), 2, .6, .8, .6, .01);
@@ -211,6 +227,7 @@ public final class SunwardenFight extends ArenaBossFight {
         (stun > 0 || exposed > 0 ? BossPose.DOWN
                 : telegraph > 0 || pattern >= 0 || glare >= GLARE_CYCLE - GLARE_TELEGRAPH
                 ? BossPose.CHARGE : BossPose.IDLE).apply(boss);
+        hover();
     }
 
     // Blade of Noon.
@@ -240,7 +257,7 @@ public final class SunwardenFight extends ArenaBossFight {
         zones.mark(attack.equals("spear")
                 ? DangerZone.lane(DangerZone.Kind.DANGER, boss.getX(), floorY, boss.getZ(), Math.atan2(s[1], s[0]), s[2], SPEAR_WIDTH, telegraph)
                 : DangerZone.disc(DangerZone.Kind.DANGER, boss.getX(), floorY, boss.getZ(), FLARE_RADIUS, telegraph));
-        sound(boss.getX(), boss.getY(), boss.getZ(), attack.equals("spear") ? SoundEvents.BLAZE_SHOOT : SoundEvents.FIRECHARGE_USE, 1.4F, .7F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), attack.equals("spear") ? AgarthaSounds.cue("entity.sunwarden.spear_warn") : AgarthaSounds.cue("entity.sunwarden.flare_warn"), 1.4F, 1F);
     }
 
     /** The spear runs from the Sunwarden through the aimed spot to the wall. */
@@ -259,12 +276,12 @@ public final class SunwardenFight extends ArenaBossFight {
         if (attack.equals("spear")) {
             double[] s = spear();
             line(ParticleTypes.END_ROD, boss.getX(), floorY + 1, boss.getZ(), boss.getX() + s[0] * s[2], floorY + 1, boss.getZ() + s[1] * s[2], .5);
-            sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BEACON_DEACTIVATE, 1.6F, 1.6F);
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.spear"), 1.6F, 1F);
             for (ServerPlayer p : List.copyOf(participants))
                 if (segmentDistance(p.getX(), p.getZ(), boss.getX(), boss.getZ(), s[0], s[1], s[2]) <= SPEAR_WIDTH) hurt(p, SPEAR_DAMAGE);
         } else {
             particle(ParticleTypes.FLAME, boss.getX(), floorY + .5, boss.getZ(), 80, FLARE_RADIUS * .5, .2, FLARE_RADIUS * .5, .08);
-            sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.FIRECHARGE_USE, 2F, .5F);
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.flare"), 2F, 1F);
             for (ServerPlayer p : List.copyOf(participants)) {
                 double dx = p.getX() - boss.getX(), dz = p.getZ() - boss.getZ(), d = Math.hypot(dx, dz);
                 if (d > FLARE_RADIUS) continue;
@@ -282,9 +299,10 @@ public final class SunwardenFight extends ArenaBossFight {
             double x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
             if (Math.hypot(x - target.getX(), z - target.getZ()) < 3) continue;
             particle(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1, boss.getZ(), 20, .4, .8, .4, .05);
-            place(x, floorY + 1, z);
+            home(x, 1, z);
+            vanish(x, floorY + 1, z);
             particle(ParticleTypes.END_ROD, x, floorY + 2, z, 20, .4, .8, .4, .05);
-            sound(x, floorY + 1, z, SoundEvents.ENDERMAN_TELEPORT, 1F, 1.6F);
+            sound(x, floorY + 1, z, AgarthaSounds.cue("entity.sunwarden.step"), 1F, 1F);
             return;
         }
     }
@@ -294,10 +312,10 @@ public final class SunwardenFight extends ArenaBossFight {
     private void mirrorCourt() {
         if (stun > 0) {
             if (--stun == 0) {
-                place(cx, floorY + 2.5, cz);
+                home(cx, 2.5, cz);
                 scatterMirrors();
                 newSunlit();
-                sound(cx, floorY + 3, cz, SoundEvents.BEACON_ACTIVATE, 2F, .7F);
+                sound(cx, floorY + 3, cz, AgarthaSounds.cue("entity.sunwarden.phase"), 2F, 1F);
             } else if (stun % 4 == 0) {
                 particle(ParticleTypes.SMOKE, boss.getX(), boss.getY() + 1, boss.getZ(), 4, .4, .5, .4, .02);
             }
@@ -310,9 +328,9 @@ public final class SunwardenFight extends ArenaBossFight {
         }
         if (age % 2 == 0 && trace(true)) {
             stun = STUN_TICKS;
-            place(cx, floorY, cz);
+            home(cx, 0, cz);
             particle(ParticleTypes.END_ROD, cx, floorY + 1.5, cz, 1, 0, 0, 0, 0);
-            sound(cx, floorY + 1, cz, SoundEvents.GLASS_BREAK, 2F, .6F);
+            sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.shatter"), 2F, 1F);
             glare = 0;
             zones.clear();
             return;
@@ -323,7 +341,7 @@ public final class SunwardenFight extends ArenaBossFight {
             double progress = (glare - (GLARE_CYCLE - GLARE_TELEGRAPH)) / (double) GLARE_TELEGRAPH;
             if (glare % 4 == 0) {
                 particle(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1, boss.getZ(), (int) (6 + progress * 20), .8, .8, .8, .05);
-                sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5F, (float) (.5 + progress));
+                sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.charge"), 1.5F, (float) (.85 + progress * .4));
             }
         }
         if (glare >= GLARE_CYCLE) {
@@ -343,7 +361,7 @@ public final class SunwardenFight extends ArenaBossFight {
 
     private void noonGlare() {
         particle(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1, boss.getZ(), 1, 0, 0, 0, 0);
-        sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.FIRECHARGE_USE, 2.5F, 1.4F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.glare"), 2.5F, 1F);
         for (ServerPlayer p : List.copyOf(participants)) {
             boolean safe = false;
             for (int[] s : PILLAR_SPOTS) {
@@ -392,7 +410,7 @@ public final class SunwardenFight extends ArenaBossFight {
         for (int i = 0; i < MIRROR_SPOTS.length; i++) {
             if (!mirror(i).equals(pos)) continue;
             setMirror(i, Math.max(0, heading(i)) + (counter ? -1 : 1));
-            level.playSound(null, pos, SoundEvents.SPYGLASS_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 1.4F);
+            level.playSound(null, pos, AgarthaSounds.cue("block.puzzle.turn"), net.minecraft.sounds.SoundSource.BLOCKS, 1F, 1F);
             return true;
         }
         return false;
@@ -446,8 +464,8 @@ public final class SunwardenFight extends ArenaBossFight {
     private void overcharge() {
         if (exposed > 0) {
             if (--exposed == 0) {
-                place(cx, floorY + 2, cz);
-                sound(cx, floorY + 3, cz, SoundEvents.BEACON_ACTIVATE, 1.6F, .8F);
+                home(cx, 2, cz);
+                sound(cx, floorY + 3, cz, AgarthaSounds.cue("entity.sunwarden.overcharge"), 1.6F, 1F);
                 patternTimer = PATTERN_GAP;
             }
             return;
@@ -460,7 +478,7 @@ public final class SunwardenFight extends ArenaBossFight {
             patternHalf = random.nextInt(24);
             patternTimer = patternTelegraph(patterns);
             zones.mark(patternZone(pattern, patternHalf, cx, floorY, cz, patternTimer));
-            sound(cx, floorY + 2, cz, SoundEvents.BLAZE_SHOOT, 1.6F, .6F);
+            sound(cx, floorY + 2, cz, AgarthaSounds.cue("entity.sunwarden.pattern_warn"), 1.6F, 1F);
             return;
         }
         int half = patternHalf;
@@ -481,7 +499,7 @@ public final class SunwardenFight extends ArenaBossFight {
         for (int dx = -RADIUS; dx <= RADIUS; dx += 2) for (int dz = -RADIUS; dz <= RADIUS; dz += 2)
             if (dx * dx + dz * dz <= 90 && burns(pattern, half, dx, dz))
                 level.sendParticles(ParticleTypes.FLAME, cx + dx, floorY + .3, cz + dz, 2, .5, .1, .5, .02);
-        sound(cx, floorY + 1, cz, SoundEvents.FIRECHARGE_USE, 2F, .6F);
+        sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.pattern"), 2F, 1F);
         patterns++;
         pattern = -1;
         dodged = dodgeProgress(dodged, caught);
@@ -490,8 +508,8 @@ public final class SunwardenFight extends ArenaBossFight {
         } else {
             dodged = 0;
             exposed = EXPOSED_TICKS;
-            place(cx, floorY, cz);
-            sound(cx, floorY + 1, cz, SoundEvents.GLASS_BREAK, 1.6F, .8F);
+            home(cx, 0, cz);
+            sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.shatter"), 1.6F, 1F);
         }
     }
 
@@ -513,7 +531,7 @@ public final class SunwardenFight extends ArenaBossFight {
             level.setBlock(pos, PILLAR.defaultBlockState(), Block.UPDATE_ALL);
             placed.add(pos);
         }
-        sound(cx, floorY, cz, SoundEvents.PISTON_EXTEND, 1.5F, .6F);
+        sound(cx, floorY, cz, AgarthaSounds.cue("entity.sunwarden.pillars"), 1.5F, 1F);
     }
 
     private void clearProps() {

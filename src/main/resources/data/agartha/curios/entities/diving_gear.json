@@ -3,9 +3,9 @@
     "player"
   ],
   "slots": [
-    "head",
-    "body",
-    "legs",
-    "feet"
+    "agartha_diving_hood",
+    "agartha_diving_vest",
+    "agartha_diving_leggings",
+    "agartha_diving_fins"
   ]
 }

@@ -181,6 +181,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             if (ground > high) {
                 for (int y = top; y > high; y--) level.setBlock(cursor.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
                 level.setBlock(cursor.set(x, high, z), surface, 2);
+                VegetationGround.clearUnsupported(level, x, z, high + 1, top + 3);
             } else if (ground < low) {
                 for (int y = ground + 1; y < low; y++) level.setBlock(cursor.set(x, y, z), Blocks.DIRT.defaultBlockState(), 2);
                 level.setBlock(cursor.set(x, low, z), surface, 2);

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:sunshard"
+      "id": "agartha:sunshard",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/hier_kommt_die_sonne"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.hier_kommt_die_sonne.title"

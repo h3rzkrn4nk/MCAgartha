@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:chiseled_hollowed_stone"
+      "id": "agartha:chiseled_hollowed_stone",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/untersberg"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.untersberg.title"

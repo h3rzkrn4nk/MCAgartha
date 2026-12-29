@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:heart_of_the_sea"
+      "id": "minecraft:heart_of_the_sea",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/kritias"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.kritias.title"

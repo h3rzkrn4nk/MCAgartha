@@ -172,7 +172,7 @@ Each tier-up adds 30 maximum Vril and 1 Insight. The faction choice also grants 
 | **Shrine lesson** (10 attunement) | A random one that your tier can cast. A shrine teaches its own Path's Effects and the Forms; see the glyph tables for which Modifiers and Pathless glyphs each teaches. Your first two lessons always give you a castable spell, and a Keeper learns Invert early |
 | **Glyph Scroll** | A free lesson. Found at Vael Wayshrine sites, in Keeper Libraries, Atlantis, Sun Temples, Hollowed Warrens and other large structures. Three Glyph Fragments make a scroll of Invert |
 | **Glyph Chisel** | Copies a glyph you know onto a scroll, for 5 attunement |
-| **Vael Relic Tablet** | A relic glyph, which no shrine teaches. Found at Vael Wayshrine sites, abandoned outposts and many larger structures ([where](Focuses%20and%20Items.md#where-relics-are-found)); the Hollow King leaves one, and the Archivist sells them |
+| **Vael Relic Tablet** | A relic glyph, which no shrine teaches. Found at Vael Wayshrine sites, abandoned outposts and many larger structures (where); the Hollow King leaves one, and the Archivist sells them |
 | **Leyline node** | The Leyline modifier, at your third node (your first as a Seeker) |
 | **Faction choice** | Dawn, Void Collapse, Rift or Hindsight |
 | **Lesson dream** | Shadowsight, Hollow Step, Light, Dash, Glide and Far Eye. A dream can come on any sleep while an active Path has one of these you haven't learned. It lends you its glyphs; reach the end to keep them. Failing costs nothing |
@@ -275,7 +275,7 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 | **Windcut** | 1 | 8 | 1.5 s | Shrine | Touch, Projectile, Ring, Cone | The air you carry, sharpened. 4 damage, plus up to 6 more the faster you move: strongest straight out of a Dash or a Glide. |
 | **Homeward** | 2 | 30 | 10 min | Shrine | Self | Carries you at once to your bed or respawn point, or the world spawn without one. Only within this world until level 10. |
 | **Push** | 2 | 10 | 3 s | Shrine | Self, Touch, Projectile, Ring, Beam, Rune, Cone | On yourself a high leap; on others a shove that deals 2 damage. Inverted: Pull. |
-| **Steed** | 2 | 20 | – | Shrine | Self | Calls a Vril Steed under you, with no cooldown: a stag, or the tiger or serpent once a Binding has changed its form ([moves](Glyph%20Compendium.md#steed)). It drinks your Vril while it runs and fades when you have none. Cast again to dismiss it. |
+| **Steed** | 2 | 20 | – | Shrine | Self | Calls a Vril Steed under you, with no cooldown: a stag, or the tiger or serpent once a Binding has changed its form (moves). It drinks your Vril while it runs and fades when you have none. Cast again to dismiss it. |
 | **Waterstride** | 2 | 10 | 10 s | Relic | Self, Touch, Ring | Walk on water; crouch to sink. |
 | **Hover** | 4 | 14 | 10 s | Shrine | Self | Hold your height: jump rises, crouch sinks. Costs 1 Vril a second. |
 | **Recall** | 4 | 5 | 10 min | Shrine | Self | First cast sets an anchor; the next returns you to it after a 3 s stand. Crouch to move the anchor. |
@@ -325,13 +325,13 @@ A spell is **Form, then Effect, then different Modifiers**, as many as your focu
 
 ## Spell levels and Mastery
 
-**Spell levels** (Spell levels tab) raise each Form and Effect from 1 to 10 with experience. Reaching level N costs N levels (54 in all). Each level adds 3% strength, and **levels 5 and 10 each unlock a special**, listed on the tab.
+**Spell levels** (Spell levels tab) raise each Form and Effect from 1 to 10 with experience. Reaching level N costs N levels (54 in all). Each level adds 3% strength, and **levels 5 and 10 each unlock a special**, listed on the tab. On attack spells the bonuses of levels, Mastery and corruption add up; on all other spells they multiply.
 
 **Mastery** (Mastery tab) gives a Form or Effect up to three ranks. Each rank is your choice of:
 
 | Choice | Per rank |
 | --- | --- |
-| Strength | ×1.2 |
+| Strength | +20% damage, or ×1.2 on a spell that does none |
 | Cooldown | ×0.7 |
 | Cost | ×0.75 |
 

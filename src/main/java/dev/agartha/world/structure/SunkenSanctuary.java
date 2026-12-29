@@ -1,5 +1,6 @@
 package dev.agartha.world.structure;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.vril.OfferingBowlBlockEntity;
@@ -14,7 +15,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -82,8 +82,8 @@ public final class SunkenSanctuary {
             level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, seal.getX() + 0.5, seal.getY() + 0.5, seal.getZ() + 0.5,
                     8, 0.3, 0.3, 0.3, 0.05);
         }
-        level.playSound(null, bowlPos, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 1F, 1F);
-        level.playSound(null, seals.getFirst(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1F, 0.6F);
+        level.playSound(null, bowlPos, AgarthaSounds.cue("block.atlantis.unlock"), SoundSource.BLOCKS, 1F, 1F);
+        level.playSound(null, seals.getFirst(), AgarthaSounds.cue("block.puzzle.door"), SoundSource.BLOCKS, 1F, 1F);
         for (ServerPlayer player : level.players()) {
             if (box.inflatedBy(8).isInside(player.blockPosition())) {
                 player.sendOverlayMessage(Component.translatable("message.agartha.sunken_sanctuary.opened"));

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:vael_chestplate"
+      "id": "agartha:vael_chestplate",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/armor_of_contempt"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.armor_of_contempt.title"

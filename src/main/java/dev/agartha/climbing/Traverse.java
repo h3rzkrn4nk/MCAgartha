@@ -1,12 +1,12 @@
 package dev.agartha.climbing;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +74,7 @@ public final class Traverse {
             if (!level.setBlock(pos, piton, Block.UPDATE_ALL)) return false;
             if (!free) supplied.shrink(1);
             IronPitonBlock.clipThrough(level, pos, player);
-            level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.9F, 1.0F);
+            level.playSound(null, pos, AgarthaSounds.cue("climb.piton_set"), SoundSource.BLOCKS, 0.9F, 1F);
             if (player instanceof ServerPlayer server) server.sendOverlayMessage(Component.translatable("message.agartha.rope.junction"));
         }
         return true;
@@ -158,7 +158,7 @@ public final class Traverse {
             level.setBlock(from, IronPitonBlock.withLine(nearState, along, true).setValue(IronPitonBlock.TURNED, true), quiet);
             level.setBlock(far, IronPitonBlock.withLine(farState, along.getOpposite(), true).setValue(IronPitonBlock.TURNED, true), quiet);
             if (!free) stack.shrink(lengths);
-            level.playSound(null, from, SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 1.0F, 0.9F);
+            level.playSound(null, from, AgarthaSounds.cue("climb.rope_tie"), SoundSource.BLOCKS, 1.0F, 1F);
             say(player, lengths == 0 ? "message.agartha.traverse.adjacent" : "message.agartha.traverse.stretched", lengths);
         }
         return true;
@@ -197,7 +197,7 @@ public final class Traverse {
             }
             level.setBlock(neighbor, IronPitonBlock.withLine(level.getBlockState(neighbor), way.getOpposite(), false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             level.setBlock(pos, IronPitonBlock.withLine(level.getBlockState(pos), way, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            level.playSound(null, pos, SoundEvents.LEAD_UNTIED, SoundSource.BLOCKS, 0.8F, 1.1F);
+            level.playSound(null, pos, AgarthaSounds.cue("climb.unclip"), SoundSource.BLOCKS, 0.8F, 1F);
             return true;
         }
         return false;
@@ -254,7 +254,7 @@ public final class Traverse {
                 player.getInventory().placeItemBackInInventory(coil);
             }
         }
-        level.playSound(null, start, SoundEvents.LEAD_UNTIED, SoundSource.BLOCKS, 0.8F, 1.1F);
+        level.playSound(null, start, AgarthaSounds.cue("climb.unclip"), SoundSource.BLOCKS, 0.8F, 1F);
     }
 
     /** Hanging from a traverse: the rope at head height, off the ground, not letting go (sneak),

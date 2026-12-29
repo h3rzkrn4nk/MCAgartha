@@ -1,10 +1,10 @@
 package dev.agartha.world;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -63,12 +63,13 @@ public final class GeyserVentBlock extends Block {
                             (random.nextDouble()-.5)*.06, .16+.06*w+random.nextDouble()*.16,
                             (random.nextDouble()-.5)*.06, 1);
                 }
-                if (phase < 5) level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
-                        SoundSource.BLOCKS, (float)(.7 + .3*size), (float)(.75 - .15*size) + random.nextFloat()*.2F);
-                if (phase >= 15 && phase < 20) level.playSound(null, pos, SoundEvents.GENERIC_SPLASH,
-                        SoundSource.BLOCKS, .6F, .8F + random.nextFloat()*.3F);
+                if (phase < 5) level.playSound(null, pos, AgarthaSounds.cue("block.geyser.burst"),
+                        SoundSource.BLOCKS, (float)(.7 + .3*size), (float)(1.1 - .15*size) + random.nextFloat()*.1F);
+                if (phase >= 15 && phase < 20) level.playSound(null, pos, AgarthaSounds.cue("block.geyser.fall"),
+                        SoundSource.BLOCKS, .6F, .9F + random.nextFloat()*.2F);
             } else if (phase >= warn) {
                 // Bubbling and a steam puff warn of the next eruption.
+                if (random.nextInt(4) == 0) level.playSound(null, pos, dev.agartha.registry.AgarthaSounds.cue("block.geyser.gurgle"), SoundSource.BLOCKS, .6F, .9F + random.nextFloat()*.2F);
                 level.sendParticles(ParticleTypes.BUBBLE_POP, x, y, z, 10, .35, .02, .35, .02);
                 level.sendParticles(ParticleTypes.CLOUD, x, y+.2, z, 6, .25, .1, .25, .03);
             } else {

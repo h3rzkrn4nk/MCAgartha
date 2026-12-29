@@ -9,9 +9,21 @@
     "minecraft:visual/water_fog_color": "#24364f",
     "minecraft:audio/background_music": {
       "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.deep_dark"
+        "max_delay": 8400,
+        "min_delay": 3600,
+        "sound": "agartha:music.water"
+      }
+    },
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": "agartha:ambient.sea.additions",
+        "tick_chance": 0.0006
       }
     }
   },

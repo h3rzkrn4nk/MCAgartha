@@ -7,11 +7,16 @@
     "minecraft:visual/sky_color": "#357d63",
     "minecraft:visual/fog_color": "#8bb99c",
     "minecraft:visual/water_fog_color": "#28756c",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.jungle"
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": "agartha:ambient.forest.additions",
+        "tick_chance": 0.0014
       }
     }
   },
@@ -81,6 +86,8 @@
       "agartha:lanternfruit",
       "agartha:deepwheat",
       "agartha:healing_herbs",
+      "agartha:flora_withered_giant_fern",
+      "agartha:flora_young_giant_fern",
       "agartha:verdant_large_fern",
       "agartha:verdant_tall_grass",
       "agartha:verdant_bush",

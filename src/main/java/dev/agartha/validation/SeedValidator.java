@@ -175,6 +175,7 @@ public final class SeedValidator {
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.palettes")) report.add("palettes", PaletteRace.run(level));
         if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.surface_census")) report.add("surface_census", SurfaceCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
@@ -374,6 +375,17 @@ public final class SeedValidator {
             blocksJson.addProperty(e.getKey(), e.getValue());
         }
         out.add("blocks", blocksJson);
+        // Surface spots where sugar cane could stand (bare ground beside water) and the stalks that do.
+        int shoreSpots = 0, caneStalks = 0;
+        var cane = net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState();
+        for (int bx = minBx; bx < maxBx; bx++) for (int bz = minBz; bz < maxBz; bz++) {
+            BlockPos top = new BlockPos(bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
+            if (!cane.canSurvive(level, top)) continue;
+            if (level.getBlockState(top).is(cane.getBlock())) caneStalks++;
+            else if (level.isEmptyBlock(top)) shoreSpots++;
+        }
+        out.addProperty("cane_shore_spots_free", shoreSpots);
+        out.addProperty("cane_stalks", caneStalks);
         // Plants standing where they cannot survive (they drop as items on the next update), and dropped items.
         JsonObject unsupportedJson=new JsonObject();unsupported.forEach(unsupportedJson::addProperty);out.add("unsupported_plants",unsupportedJson);
         JsonObject decayJson=new JsonObject();decaying.forEach(decayJson::addProperty);out.add("decaying_leaves",decayJson);

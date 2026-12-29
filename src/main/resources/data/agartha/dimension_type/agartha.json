@@ -31,16 +31,19 @@
       }
     },
     "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      }
+    },
     "minecraft:audio/background_music": {
-      "creative": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.creative"
-      },
       "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.game"
+        "max_delay": 8400,
+        "min_delay": 3600,
+        "sound": "agartha:music.land"
       }
     }
   },

@@ -8,6 +8,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import dev.agartha.registry.AgarthaWildlife;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
@@ -22,15 +23,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Glow-jellyfish and dream rays: harmless, and gone when nobody is near, like fish. */
+/**
+ * Glow-jellyfish and dream rays: harmless, and gone when nobody is near, like fish. A jellyfish moves by strokes: its
+ * bell closes and pushes it on, then opens while it glides. Both sides time them by the world's clock, so the clip
+ * and the movement keep step.
+ */
 public class SeaWildlife extends WaterAnimal implements GeoEntity {
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("move.swim");
+
+    /** Length of the jellyfish's clip (2.2 s), and the share of it in which the bell closes. */
+    static final int STROKE_TICKS = 44;
+    private static final double STROKE = 0.28;
+
+    private double stroke, strokeO;
+    /** Client side: its average velocity over the last strokes, which it leans into. */
+    private Vec3 drift = Vec3.ZERO, driftO = Vec3.ZERO;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public SeaWildlife(EntityType<? extends SeaWildlife> type, Level level) {
         super(type, level);
-        moveControl = new SmoothSwimmingMoveControl(this, 60, kind() == WildlifeKind.DREAM_RAY ? 4 : 10, 0.1F, 0.1F, false);
+        moveControl = kind() == WildlifeKind.DREAM_RAY ? new SmoothSwimmingMoveControl(this, 60, 4, 0.1F, 0.1F, false)
+                : new SmoothSwimmingMoveControl(this, 60, 6, 0.018F, 0.1F, false);
     }
 
     public final WildlifeKind kind() {
@@ -41,7 +55,7 @@ public class SeaWildlife extends WaterAnimal implements GeoEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new TryFindWaterGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.8));
-        goalSelector.addGoal(2, new RandomSwimmingGoal(this, 1.0, kind() == WildlifeKind.DREAM_RAY ? 5 : 40));
+        goalSelector.addGoal(2, new RandomSwimmingGoal(this, 1.0, kind() == WildlifeKind.DREAM_RAY ? 5 : 15));
     }
 
     @Override
@@ -50,8 +64,45 @@ public class SeaWildlife extends WaterAnimal implements GeoEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (kind() != WildlifeKind.GLOW_JELLYFISH) return;
+        // Each has its own beat.
+        double now = level().getGameTime() + getId() * 17L % STROKE_TICKS;
+        strokeO = stroke;
+        stroke++;
+        double late = now - stroke;
+        if (!level().isClientSide() || Math.abs(late) > 10) {
+            stroke = now;
+            strokeO = now - 1;
+        } else {
+            // The client's clock is corrected every second: follow it without a jolt.
+            stroke += late * 0.1;
+        }
+        driftO = drift;
+        if (level().isClientSide()) drift = drift.lerp(new Vec3(getX() - xo, getY() - yo, getZ() - zo), 0.06);
+    }
+
+    /** How hard a jellyfish pushes at this point (0 to 1) of its stroke; 1 on average. */
+    static double push(double phase) {
+        if (phase >= STROKE) return 0;
+        double wave = Math.sin(Math.PI * phase / STROKE);
+        return 2 / STROKE * wave * wave;
+    }
+
+    private double phase(float partialTick) {
+        return Mth.positiveModulo(Mth.lerp(partialTick, strokeO, stroke) / STROKE_TICKS, 1.0);
+    }
+
+    public Vec3 drift(float partialTick) {
+        return driftO.lerp(drift, partialTick);
+    }
+
+    @Override
     protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
-        if (input.lengthSqr() > 1.0E-5) moveRelative(getSpeed(), input.normalize());
+        float speed = getSpeed();
+        if (kind() == WildlifeKind.GLOW_JELLYFISH) speed *= (float) push(phase(1));
+        if (input.lengthSqr() > 1.0E-5) moveRelative(speed, input.normalize());
         move(MoverType.SELF, getDeltaMovement());
         setDeltaMovement(getDeltaMovement().scale(0.9));
     }
@@ -83,7 +134,14 @@ public class SeaWildlife extends WaterAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SeaWildlife>("move", 8, test -> test.setAndContinue(SWIM)));
+        if (kind() == WildlifeKind.GLOW_JELLYFISH) {
+            controllers.add(new AnimationController<SeaWildlife>("move", 0, test -> {
+                test.controller().setTimelineTime(phase(test.renderState().getPartialTick()) * STROKE_TICKS / 20);
+                return test.setAndContinue(SWIM);
+            }));
+        } else {
+            controllers.add(new AnimationController<SeaWildlife>("move", 8, test -> test.setAndContinue(SWIM)));
+        }
     }
 
     @Override

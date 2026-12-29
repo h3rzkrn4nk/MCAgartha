@@ -141,7 +141,7 @@ See [Equipment](Equipment.md#the-kings-regalia).
 
 ## The Unsung Gale
 
-**Where:** the Broken Ring, a stone platform between the Castle in the Sky and its airship. **Health:** 640.
+**Where:** the Broken Ring, a stone platform above the great tree, at the very top of the Castle in the Sky. Land on it, or enter the trunk from the garden and climb the ladder inside it. **Health:** 640.
 **Leaves:** the Sky Verse, the Galefeather Cloak and Aether Silk.
 
 **To call it**, find the three parts of the **Windcaller Chime** in chests around the castle, [craft](Recipes.md#focuses-and-magic) the chime, and hang it in the frame on the ring.

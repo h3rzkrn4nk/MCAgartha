@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/first_light",
   "display": {
     "icon": {
-      "id": "agartha:wayshrine"
+      "id": "agartha:wayshrine",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/glow_in_the_dark"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.glow_in_the_dark.title"

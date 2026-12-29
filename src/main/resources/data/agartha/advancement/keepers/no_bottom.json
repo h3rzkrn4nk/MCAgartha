@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:sounding_line"
+      "id": "agartha:sounding_line",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/no_bottom"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.no_bottom.title"

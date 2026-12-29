@@ -31,7 +31,7 @@ Lines of pooled Vril cross the land, with a **node** about every 4,000 blocks. T
 
 ## Eruptions
 
-A volcano rumbles for a minute under a growing column of ash, then erupts for half a minute. It throws lava and glowing rocks with **ore** inside. The rocks are hot to stand on and crumble after a while. About one in ten holds a **Sunheart Ember**, which makes [Sun-forged armour](Equipment.md#armour-sets).
+A volcano rumbles for a minute under a growing column of ash while ash fog gathers around its tip, then erupts and blows the fog away. It spits one to five times, each time with a fountain of lava, lightning in the ash and dozens of burning rocks. Most shatter where they land. A few have **ore** inside and stay: they are hot to stand on and crumble after a while. About one in ten holds a **Sunheart Ember**, which makes [Sun-forged armour](Equipment.md#armour-sets).
 
 ## Caves
 

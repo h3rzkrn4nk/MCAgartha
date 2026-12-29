@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/advancement/as_above_so_below"
+  }
+}

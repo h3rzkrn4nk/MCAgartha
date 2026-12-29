@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.crossing.AgarthaAttachments;
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.NonNullList;
@@ -9,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.TriState;
@@ -122,8 +122,8 @@ public final class SpellLevels {
             player.sendSystemMessage(Component.translatable("message.agartha.spell_level.special",
                     Component.translatable(Spells.glyphKey(id) + ".special." + next)));
         }
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
-                0.8F, next == FIRST_SPECIAL || next == SECOND_SPECIAL ? 0.9F : 1.3F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.learn"), SoundSource.PLAYERS,
+                0.8F, next == FIRST_SPECIAL || next == SECOND_SPECIAL ? 0.9F : 1.05F);
         Spells.sync(player);
         return true;
     }

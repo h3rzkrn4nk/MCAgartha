@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import dev.agartha.registry.AgarthaMagic;
@@ -7,7 +8,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -146,11 +146,11 @@ public final class StarLensBlock extends WayshrineBlock {
             BlockState turned = state.setValue(FACING, nextFacing(state.getValue(FACING)));
             server.setBlock(pos, turned, Block.UPDATE_ALL);
             syncTelescope(server, pos, turned.getValue(FACING));
-            server.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.7F, 1.4F);
+            server.playSound(null, pos, AgarthaSounds.cue("block.star_lens.step"), SoundSource.BLOCKS, 0.7F, 1F);
             if (aligned(turned, pos)) {
                 server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
                         12, 0.25, 0.25, 0.25, 0.02);
-                server.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.6F);
+                server.playSound(null, pos, AgarthaSounds.cue("block.star_lens.align"), SoundSource.BLOCKS, 1.0F, 1F);
                 serverPlayer.sendOverlayMessage(Component.translatable("shrine.agartha.star_lens.glints"));
             } else {
                 serverPlayer.sendOverlayMessage(hint(turned, pos));

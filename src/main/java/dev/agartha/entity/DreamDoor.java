@@ -1,5 +1,6 @@
 package dev.agartha.entity;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.crossing.AgarthaCrossing;
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.core.BlockPos;
@@ -7,7 +8,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -35,7 +35,7 @@ public final class DreamDoor extends SpellConstruct {
         door.home = home;
         door.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         level.addFreshEntity(door);
-        level.playSound(null, at, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.6F, 1.4F);
+        level.playSound(null, at, AgarthaSounds.cue("dream.enter"), SoundSource.BLOCKS, 0.6F, 1F);
         return door;
     }
 
@@ -50,7 +50,7 @@ public final class DreamDoor extends SpellConstruct {
                 p -> p.isAlive() && !p.isPassenger() && !p.isSpectator())) {
             if (p.getPersistentData().getLongOr(COOLDOWN, 0L) > now) continue;
             p.getPersistentData().putLong(COOLDOWN, now + 100);
-            level.playSound(null, blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.4F, 1.6F);
+            level.playSound(null, blockPosition(), AgarthaSounds.cue("dream.enter"), SoundSource.PLAYERS, 0.4F, 1.15F);
             if (home) {
                 TeleportTransition to = p.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
                 p.teleport(to);

@@ -46,6 +46,11 @@ public final class AgarthaBiomeSource extends BiomeSource {
             UNDERSTORY_MAX_WEIRDNESS = Climate.quantizeCoord(0.075F), AZURE_MAX_WEIRDNESS = Climate.quantizeCoord(0.27F);
     /** Continentalness bands: ocean below COAST_MIN_C, coast up to INLAND_MIN_C, inland above. */
     static final long COAST_MIN_C = Climate.quantizeCoord(-0.40F), INLAND_MIN_C = Climate.quantizeCoord(-0.35F);
+    /** Hot, dry coasts (Volcanic Beach and Volcanic Cliffs) reach further inland than others, so that
+     *  volcano cones find room on them. The extra width grows over {@link #VOLCANIC_COAST_FADE} from the
+     *  climate edges in dev/generators/coast_band.py, so the strip widens instead of stepping out. */
+    static final long VOLCANIC_COAST_EXTRA_C = Climate.quantizeCoord(0.05F), VOLCANIC_COAST_FADE = Climate.quantizeCoord(0.08F),
+            VOLCANIC_COAST_MIN_T = Climate.quantizeCoord(0.38F), VOLCANIC_COAST_MAX_H = Climate.quantizeCoord(0.1F);
     static final Set<String> CLIFFS = Set.of("cliffs", "snowy_cliffs", "volcanic_cliffs", "tropics_cliffs");
     /** Coast entries as [Tmin,Tmax,Hmin,Hmax,Emin,Emax,Dmin,Dmax,Wmin,Wmax,offset], cliffs first. */
     private final double[][] coastCliffs, coastOthers;
@@ -238,10 +243,17 @@ public final class AgarthaBiomeSource extends BiomeSource {
         return surfaceBiome(point);
     }
 
+    /** Continentalness where the coast gives way to inland biomes on the surface, for a temperature and humidity. */
+    static long surfaceInlandMinC(long temperature, long humidity) {
+        long heat = Math.clamp(temperature - VOLCANIC_COAST_MIN_T, 0, VOLCANIC_COAST_FADE);
+        long dryness = Math.clamp(VOLCANIC_COAST_MAX_H - humidity, 0, VOLCANIC_COAST_FADE);
+        return INLAND_MIN_C + VOLCANIC_COAST_EXTRA_C * heat * dryness / (VOLCANIC_COAST_FADE * VOLCANIC_COAST_FADE);
+    }
+
     private Holder<Biome> pickSurface(Climate.TargetPoint point) {
         long c = point.continentalness();
         if (c < COAST_MIN_C) return oceans.findValue(point);
-        if (c < INLAND_MIN_C) return coasts.findValue(point);
+        if (c < surfaceInlandMinC(point.temperature(), point.humidity())) return coasts.findValue(point);
         Holder<Biome> selected = inland.findValue(point);
         // Multi-noise ranges are targets, so an extreme biome can otherwise win far
         // outside its own climate (e.g. Volcano in a temperate coastal transition).

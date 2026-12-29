@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:hollow_crown"
+      "id": "agartha:hollow_crown",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/the_king_is_dead"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_king_is_dead.title"

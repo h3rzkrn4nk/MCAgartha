@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:deepwheat_seeds"
+      "id": "agartha:deepwheat_seeds",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/a_seed_fallen_to_earth"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.a_seed_fallen_to_earth.title"

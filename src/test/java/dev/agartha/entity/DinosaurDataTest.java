@@ -106,7 +106,7 @@ class DinosaurDataTest {
             assertEquals(kind.realm == DinosaurKind.Realm.WATER ? MobCategory.WATER_CREATURE : MobCategory.CREATURE,
                     AgarthaDinosaurs.type(kind).getCategory());
             for (String sound : new String[] {"ambient", "hurt", "death", "call"}) {
-                String key = AgarthaDinosaurs.sound(kind.voice, sound).location().getPath();
+                String key = AgarthaDinosaurs.sound(kind, sound).location().getPath();
                 assertTrue(sounds.has(key) && lang.has("subtitles.agartha." + key), key);
             }
         }

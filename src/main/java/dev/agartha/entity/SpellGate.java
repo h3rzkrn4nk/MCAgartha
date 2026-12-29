@@ -1,5 +1,6 @@
 package dev.agartha.entity;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.WayshrineBlock;
 import java.util.Set;
@@ -43,8 +44,8 @@ public final class SpellGate extends SpellConstruct {
             if (e.getPersistentData().getLongOr(COOLDOWN, 0L) > now) continue;
             e.getPersistentData().putLong(COOLDOWN, now + 60);
             e.teleportTo(level, exit.x, exit.y, exit.z, Set.of(), e.getYRot(), e.getXRot(), true);
-            level.playSound(null, BlockPos.containing(exit), net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.3F);
+            level.playSound(null, BlockPos.containing(exit), AgarthaSounds.cue("spell.blink"),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1F);
         }
     }
 

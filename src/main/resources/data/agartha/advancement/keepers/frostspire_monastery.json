@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:frostbell"
+      "id": "agartha:frostbell",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/frostspire_monastery"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.frostspire_monastery.title"

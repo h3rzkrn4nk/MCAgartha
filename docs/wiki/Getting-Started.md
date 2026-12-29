@@ -9,12 +9,13 @@ Agartha comes in two builds. Pick the one for your Minecraft version, and get ev
 | | Minecraft 26.1.2 | Minecraft 1.21.1 |
 | --- | --- | --- |
 | Agartha jar | `agartha-26.1.2-….jar` | `agartha-1.21.1-….jar` |
+| Agartha Assets (required, not on servers) | `agartha-assets-….jar` | the same file |
 | NeoForge | 26.1.2.129 | 21.1.268 |
 | Java | 25 | 21 |
 | GeckoLib (required) | [5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) | [4.9.6 for NeoForge 1.21.1](https://modrinth.com/mod/geckolib/version/k7D9pAsm) |
 | Curios API (optional) | 15.0.0+26.1.2 | 9.6.1 for 1.21.1 |
 
-Put the Agartha jar and GeckoLib in your `mods` folder. Both have the same features, apart from a few plants and blocks: see [what differs on 1.21.1](FAQ.md#what-differs-on-minecraft-1211).
+Put Agartha, Agartha Assets and GeckoLib in your `mods` folder. Agartha Assets holds the music and the sky, so that updates to Agartha stay small. Both builds have the same features, apart from a few plants and blocks: see [what differs on 1.21.1](FAQ.md#what-differs-on-minecraft-1211).
 
 **With Curios**, boss relics, the Vril Gauntlet, the Climbing Clip, the Hollow Crown and diving gear get slots of their own. **Without it**, relics and the clip work from anywhere in your inventory, and the Gauntlet works from either hand.
 
@@ -51,6 +52,7 @@ Mods → Agartha → Config, or `config/agartha-client.toml`.
 | --- | --- | --- |
 | Hollow World Curvature | How strongly distant land curves up, from 0 (flat) to 2. Under Visual Effects, enter a decimal such as `1.2` or `1,2` | 1 |
 | Boss Floor Markers | Shows boss attacks and safe zones on the floor before they land. See [reading an attack](Bosses.md#reading-an-attack) | On |
+| Boss Music | Loops a theme for each boss phase. Turn off to keep the area music playing | On |
 | Agartha Sky | The black sun, its corona and the far shore; off gives the vanilla sky | On |
 | Biome Fog | Each biome's own fog | On |
 | Shader Pack Fog | Keeps that haze under a shader pack | On |
@@ -59,8 +61,9 @@ Mods → Agartha → Config, or `config/agartha-client.toml`.
 | Atmosphere Particles, Leyline Sparks, Corruption Effects | Ash, motes and rain; sparks over leylines; the dark screen edge and whispers | On |
 | Hide Effects that don't bind | The glyph wheel hides Effects your chosen Form can't carry | Off |
 | Journal progress hints | The same as `H` in the journal | Off |
+| Show discoveries | Says "New in your journal" when you find a new biome or creature. Off: the journal still records them | On |
 
-**For servers and worlds:** the server config sets how many hostile creatures may be loaded (`hostile_mob_cap`, 70), whether Wayshrines teach every Path (`wayshrine_teaches_all`, off), and how often [dreams](Magic.md#dreams) come.
+**For servers and worlds:** the server config sets how many hostile creatures may be loaded (`hostile_mob_cap`, 70), whether Wayshrines teach every Path (`wayshrine_teaches_all`, off), whether Vril comes back by itself outside Agartha (`vril_regeneration_other_dimensions`, on), and how often [dreams](Magic.md#dreams) come.
 
 <!-- generated:nav -->
 

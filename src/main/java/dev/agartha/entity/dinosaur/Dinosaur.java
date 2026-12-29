@@ -16,7 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -193,7 +192,7 @@ public class Dinosaur extends Animal implements GeoEntity {
         if (target != null && before == null && getTarget() == target && kind().roars() && roarCooldown <= 0 && !isBaby()) {
             roarCooldown = ROAR_COOLDOWN;
             triggerAnim("action", "roar");
-            playSound(AgarthaDinosaurs.sound(kind().voice, "call"), 1.0F + kind().size * 0.4F, getVoicePitch());
+            playSound(AgarthaDinosaurs.sound(kind(), "call"), 1.0F + kind().size * 0.4F, getVoicePitch());
         }
     }
 
@@ -206,6 +205,9 @@ public class Dinosaur extends Animal implements GeoEntity {
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         boolean hurt = super.doHurtTarget(level, target);
+        // Plant eaters strike with horn, tail or skull.
+        playSound(kind().diet == DinosaurKind.Diet.PLANTS ? dev.agartha.registry.AgarthaSounds.cue("entity.dinosaur.strike") : dev.agartha.registry.AgarthaSounds.cue("entity.dinosaur.bite"),
+                getSoundVolume(), kind().size >= 4 ? 0.85F : 1.1F);
         if (target instanceof LivingEntity living && living.isDeadOrDying()) {
             fed = FED + random.nextInt(FED);
             heal(getMaxHealth() * 0.2F);
@@ -297,22 +299,22 @@ public class Dinosaur extends Animal implements GeoEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return AgarthaDinosaurs.sound(kind().voice, "ambient");
+        return AgarthaDinosaurs.sound(kind(), "ambient");
     }
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return AgarthaDinosaurs.sound(kind().voice, "hurt");
+        return AgarthaDinosaurs.sound(kind(), "hurt");
     }
 
     @Override
     protected @Nullable SoundEvent getDeathSound() {
-        return AgarthaDinosaurs.sound(kind().voice, "death");
+        return AgarthaDinosaurs.sound(kind(), "death");
     }
 
     @Override
     protected void playEatingSound() {
-        playSound(SoundEvents.SNIFFER_EAT, 0.8F, getVoicePitch());
+        playSound(AgarthaDinosaurs.EAT.get(), 0.8F, getVoicePitch());
     }
 
     @Override
@@ -325,20 +327,9 @@ public class Dinosaur extends Animal implements GeoEntity {
         return 0.5F + 0.25F * kind().size;
     }
 
-    /** Deep in the great kinds, high in the small and the young. */
-    @Override
-    public float getVoicePitch() {
-        return super.getVoicePitch() * switch (kind().size) {
-            case 1 -> 1.2F;
-            case 2 -> 1.05F;
-            case 4 -> 0.75F;
-            default -> 0.6F;
-        };
-    }
-
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        if (kind().size >= 4 && !isBaby()) playSound(SoundEvents.RAVAGER_STEP, 0.12F * kind().size, kind().size == 5 ? 0.6F : 0.8F);
+        if (kind().size >= 4 && !isBaby()) playSound(AgarthaDinosaurs.STEP.get(), 0.12F * kind().size, kind().size == 5 ? 0.85F : 1.1F);
         else super.playStepSound(pos, state);
     }
 

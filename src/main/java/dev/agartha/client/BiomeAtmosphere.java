@@ -41,9 +41,11 @@ public final class BiomeAtmosphere {
         event.registerSpriteSet(AgarthaParticles.ASH_FLAKE.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
                 VolcanicParticle.flake(level, x, y, z, sprites, random));
         event.registerSpriteSet(AgarthaParticles.ASH_PLUME.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
-                VolcanicParticle.plume(level, x, y, z, sprites, random));
+                VolcanicParticle.plume(level, x, y, z, sprites, random, (float) yd));
+        event.registerSpriteSet(AgarthaParticles.BOMB_TRAIL.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
+                VolcanicParticle.trail(level, x, y, z, sprites, random));
         event.registerSpriteSet(AgarthaParticles.LAVA_SPRAY.get(), sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
-                VolcanicParticle.lava(level, x, y, z, sprites, random));
+                VolcanicParticle.lava(level, x, y, z, sprites, random, (float) yd));
         event.registerSpriteSet(
                 AgarthaParticles.EMBER.get(),
                 sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new AtmosphereParticle(

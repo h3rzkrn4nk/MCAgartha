@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:clock"
+      "id": "minecraft:clock",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/night_owls"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.night_owls.title"

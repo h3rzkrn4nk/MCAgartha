@@ -51,15 +51,19 @@ class GaleFightTest {
 
     /** The Broken Ring as generated (generate_gale_ring.py), keyed by offset from its centre floor block. */
     private static java.util.Map<BlockPos, String> ring() throws java.io.IOException {
-        try (var in = GaleFightTest.class.getResourceAsStream("/data/agartha/structure/castle_in_the_sky/broken_ring.nbt")) {
-            assertNotNull(in, "broken_ring.nbt is missing");
+        return template("broken_ring", GaleFight.TEMPLATE_MIN);
+    }
+
+    private static java.util.Map<BlockPos, String> template(String name, BlockPos corner) throws java.io.IOException {
+        try (var in = GaleFightTest.class.getResourceAsStream("/data/agartha/structure/castle_in_the_sky/" + name + ".nbt")) {
+            assertNotNull(in, name + ".nbt is missing");
             var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             var palette = tag.getListOrEmpty("palette");
             var out = new java.util.HashMap<BlockPos, String>();
             for (var entry : tag.getListOrEmpty("blocks")) {
                 var block = (net.minecraft.nbt.CompoundTag) entry;
                 var pos = block.getListOrEmpty("pos");
-                out.put(new BlockPos(pos.getIntOr(0, 0), pos.getIntOr(1, 0), pos.getIntOr(2, 0)).offset(GaleFight.TEMPLATE_MIN),
+                out.put(new BlockPos(pos.getIntOr(0, 0), pos.getIntOr(1, 0), pos.getIntOr(2, 0)).offset(corner),
                         palette.getCompoundOrEmpty(block.getIntOr("state", 0)).getStringOr("Name", ""));
             }
             return out;
@@ -92,6 +96,55 @@ class GaleFightTest {
         }
     }
 
+    /** Only the stones that drift beside the rim float free. Nothing hangs over the ring. */
+    @Test void nothingHangsLooseOverTheRing() throws Exception {
+        var ring = ring();
+        for (BlockPos pos : ring.keySet()) {
+            assertTrue(pos.getY() <= GaleFight.BREAK_HEIGHT, pos + " " + ring.get(pos));
+            boolean held = false;
+            for (var side : net.minecraft.core.Direction.values()) held |= ring.containsKey(pos.relative(side));
+            assertTrue(held, pos + " " + ring.get(pos));
+        }
+    }
+
+    /** Where the rim has crumbled there is nothing left to land on. */
+    @Test void crumblingTakesTheUndersideToo() throws Exception {
+        for (BlockPos pos : ring().keySet()) {
+            double r = Math.hypot(pos.getX(), pos.getZ());
+            if (r > GaleFight.MIN_RING + .5 && r <= GaleFight.RING + .5) assertTrue(pos.getY() >= -GaleFight.BREAK_DEPTH, pos.toString());
+        }
+    }
+
+    /** The ladder inside the tree runs unbroken from the garden to the hatch in the floor, walled all the way above its room. */
+    @Test void theLadderComesUpInsideTheTree() throws Exception {
+        var ring = ring();
+        var way = template("ring_climb", SkyCastle.CLIMB_MIN);
+        way.keySet().forEach(pos -> assertFalse(ring.containsKey(pos), "both templates hold " + pos));
+        way.putAll(ring);
+        BlockPos hatch = new BlockPos(0, 0, 4);
+        assertEquals("minecraft:waxed_copper_trapdoor", way.get(hatch));
+        assertTrue(Math.hypot(hatch.getX(), hatch.getZ()) < GaleFight.MIN_RING, "the hatch survives the crumbling");
+        int foot = SkyCastle.CLIMB_MIN.getY() + 1; // under the room lies the path from the garden
+        for (int y = foot; y < 0; y++) {
+            BlockPos at = hatch.atY(y);
+            assertEquals("minecraft:ladder", way.get(at), at.toString());
+            assertNotNull(way.get(at.south()), "no wall behind the ladder at " + y);
+            if (y >= foot + 4) for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                assertFalse("minecraft:air".equals(way.getOrDefault(at.relative(side), "minecraft:air")), "a gap in the shaft at " + y);
+        }
+        assertEquals("minecraft:air", way.get(hatch.atY(foot).north()), "the room at the ladder's foot");
+    }
+
+    @Test void theGaleGlidesInsteadOfJumping() {
+        var from = new net.minecraft.world.phys.Vec3(0, 0, 0);
+        var to = new net.minecraft.world.phys.Vec3(3, 0, 4);
+        assertEquals(1, GaleFight.glide(from, to, 1).length(), 1e-9);
+        assertEquals(to, GaleFight.glide(from, to, 6), "arrives without overshooting");
+        assertTrue(GaleFight.FLY_SPEED > GaleFight.ORBIT * GaleFight.ORBIT_SPEED * 2, "fast enough to catch up with its circle");
+        // Within the warning it reaches the place its dive starts from.
+        assertTrue(GaleFight.FLY_SPEED * GaleFight.DIVE_TELEGRAPH > GaleFight.DRAW_BACK + 8);
+    }
+
     @Test void theRingIsLit() throws Exception {
         long lights = ring().values().stream().filter(n -> n.endsWith("copper_bulb") || n.endsWith("lantern")).count();
         assertTrue(lights >= 30, lights + " lights");
@@ -100,8 +153,15 @@ class GaleFightTest {
     @Test void theRingSitsInsideTheCastle() {
         BoundingBox castle = new BoundingBox(0, 0, 0, SkyCastle.SIZE_X - 1, SkyCastle.SIZE_Y - 1, SkyCastle.SIZE_Z - 1);
         BlockPos low = SkyCastle.RING_OFFSET.offset(GaleFight.TEMPLATE_MIN);
-        assertTrue(castle.isInside(low) && castle.isInside(low.offset(44, 31, 44)), "the template fits the castle's box");
-        assertTrue(SkyCastle.onRing(SkyCastle.RING_OFFSET, new net.minecraft.world.phys.Vec3(281.5 + 10, 163, 173.5)));
-        assertFalse(SkyCastle.onRing(SkyCastle.RING_OFFSET, new net.minecraft.world.phys.Vec3(281.5 + 30, 163, 173.5)));
+        assertTrue(castle.isInside(low) && castle.isInside(low.offset(35, 30, 35)), "the template fits the castle's box");
+        assertTrue(SkyCastle.onRing(SkyCastle.RING_OFFSET, new net.minecraft.world.phys.Vec3(125.5 + 10, 310, 237.5)));
+        assertFalse(SkyCastle.onRing(SkyCastle.RING_OFFSET, new net.minecraft.world.phys.Vec3(125.5 + 30, 310, 237.5)));
+    }
+
+    /** A castle generated lower down has room for the ring over its tree; one at the old height limit keeps the old place. */
+    @Test void aCastleAtTheBuildLimitKeepsItsOldRing() {
+        assertTrue(SkyCastle.fitsRing(400, 767));
+        assertTrue(SkyCastle.fitsRing(442, 767));
+        assertFalse(SkyCastle.fitsRing(464, 767));
     }
 }

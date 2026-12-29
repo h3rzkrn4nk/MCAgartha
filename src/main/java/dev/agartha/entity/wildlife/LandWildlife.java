@@ -157,6 +157,16 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
     }
 
     @Override
+    protected boolean isFlapping() {
+        return isFlying() && tickCount % 14 == 0;
+    }
+
+    @Override
+    protected void onFlap() {
+        playSound(dev.agartha.registry.AgarthaSounds.cue("entity.great_canopy_bird.flap"), 0.6F, 0.95F + random.nextFloat() * 0.1F);
+    }
+
+    @Override
     public boolean isFlying() {
         return flies() && !onGround();
     }

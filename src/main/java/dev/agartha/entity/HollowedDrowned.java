@@ -7,7 +7,6 @@ import com.geckolib.animation.object.PlayState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -45,6 +44,12 @@ public class HollowedDrowned extends Hollowed {
     private static final double LASH_MIN = 3.0, LASH_RANGE = 8.0, LASH_PULL = 0.8;
     /** One natural spawn attempt in this many succeeds: the ocean has no other monster to outweigh it. */
     private static final int WATER_SPAWN_CHANCE = 1200;
+
+    /** The share of its speed it pushes with in water: about 1.2 blocks a second on the attack. The game rounds a push
+     *  under 0.003 a tick down to nothing, so with much less it would never gather way and all but hang in the water. */
+    static final float SWIM_PUSH = 0.25F;
+    /** The gap at which it stops swimming at its target and strikes from there. */
+    private static final double ARMS_LENGTH = 0.5;
 
     private int lash = LASH_COOLDOWN;
 
@@ -102,9 +107,24 @@ public class HollowedDrowned extends Hollowed {
 
     @Override
     protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
-        moveRelative(getSpeed() * 0.1F, input);
+        moveRelative(getSpeed() * SWIM_PUSH, input);
         move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
         setDeltaMovement(getDeltaMovement().scale(0.9));
+    }
+
+    /** Within arm's reach it holds its place and faces its target; it would drift into it and turn on the spot. */
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        LivingEntity target = getTarget();
+        if (target == null || !isInWater() || !getBoundingBox().inflate(ARMS_LENGTH).intersects(target.getBoundingBox())) return;
+        getNavigation().stop();
+        double dx = target.getX() - getX(), dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz > 0.04) {
+            setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), 10));
+            setYBodyRot(getYRot());
+        }
+        getLookControl().setLookAt(target, 30, 30);
     }
 
     @Override
@@ -148,7 +168,7 @@ public class HollowedDrowned extends Hollowed {
             Vec3 at = position().add(step.scale(i));
             level.sendParticles(ParticleTypes.WITCH, at.x, at.y + 1.0, at.z, 3, 0.1, 0.1, 0.1, 0.0);
         }
-        playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 0.6F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("drowned_warden", "lash"), 0.6F, 1.0F);
         triggerAnim("current", "lash");
     }
 
@@ -162,5 +182,10 @@ public class HollowedDrowned extends Hollowed {
         super.registerControllers(controllers);
         controllers.add(new AnimationController<HollowedDrowned>("current", 1, test -> PlayState.STOP)
                 .triggerableAnim("lash", RawAnimation.begin().thenPlay("attack.lash")));
+    }
+
+    @Override
+    protected String voiceName() {
+        return "hollowed_drowned";
     }
 }

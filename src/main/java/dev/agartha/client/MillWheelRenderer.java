@@ -1,7 +1,6 @@
 package dev.agartha.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.agartha.mill.MillPower;
 import dev.agartha.world.structure.MillWheel;
 import dev.agartha.world.structure.MillWheelBlock;
@@ -35,7 +34,7 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
     private record Wood(BlockPos offset, List<BlockStateModelPart> model) {}
 
     public static final class State extends BlockEntityRenderState {
-        private float yaw;
+        private Direction facing = Direction.EAST;
         private float angle;
     }
 
@@ -58,17 +57,15 @@ public final class MillWheelRenderer implements BlockEntityRenderer<MillWheelBlo
             }).toList();
             models = current;
         }
-        state.yaw = Direction.EAST.toYRot() - axle.getBlockState().getValue(MillWheelBlock.FACING).toYRot();
-        long time = axle.getLevel() == null ? 0 : axle.getLevel().getGameTime();
-        state.angle = axle.getBlockState().getValue(MillPower.TURNING) ? MillPower.angle(time, partialTick) : 0;
+        state.facing = axle.getBlockState().getValue(MillWheelBlock.FACING);
+        state.angle = axle.getBlockState().getValue(MillPower.TURNING) ? MillTurning.angle(partialTick) : 0;
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(state.yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(state.angle));
+        pose.mulPose(MillTurning.wheel(state.facing, state.angle));
         pose.translate(-0.5, -0.5, -0.5);
         for (Wood part : wheel) {
             pose.pushPose();

@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.compat.CuriosCompat;
 import dev.agartha.registry.AgarthaItems;
@@ -12,7 +13,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -42,7 +42,7 @@ public final class DivingGear {
             ArmorType.HELMET, 0.10, ArmorType.CHESTPLATE, 0.15, ArmorType.LEGGINGS, 0.20, ArmorType.BOOTS, 0.35)));
     private static final TagKey<Item> REPAIRS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "repairs_diving_gear"));
     private static final ArmorMaterial MATERIAL = new ArmorMaterial(12, Map.of(ArmorType.HELMET, 1, ArmorType.CHESTPLATE, 3,
-            ArmorType.LEGGINGS, 2, ArmorType.BOOTS, 1), 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0F, 0F, REPAIRS,
+            ArmorType.LEGGINGS, 2, ArmorType.BOOTS, 1), 12, AgarthaSounds.holder("item.diving_gear.equip"), 0F, 0F, REPAIRS,
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "diving_gear")));
 
     public static final DeferredItem<Item> HOOD = piece("diving_hood", ArmorType.HELMET);

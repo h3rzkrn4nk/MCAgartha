@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:vael_stone"
+      "id": "agartha:vael_stone",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/children_who_chase_lost_voices"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.children_who_chase_lost_voices.title"

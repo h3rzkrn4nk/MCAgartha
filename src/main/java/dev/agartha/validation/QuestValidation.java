@@ -358,7 +358,7 @@ final class QuestValidation {
         Quests.look(player);
         var found = foes(player);
         report.addProperty("boss", found.stream().map(f -> f.getName().getString() + " " + f.getMaxHealth()).toList().toString());
-        if (found.size() != 1 || found.getFirst().getMaxHealth() != 160F) problems.add("boss not spawned: " + found);
+        if (found.size() != 1 || found.getFirst().getMaxHealth() != dev.agartha.entity.CrystalColossus.MAX_HEALTH) problems.add("boss not spawned: " + found);
         found.forEach(f -> kill(player, f));
         QuestLog.Active active = Quests.log(player).active.get(quest);
         if (active == null || active.step != 1) problems.add("boss death did not advance the quest");

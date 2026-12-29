@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/first_light",
   "display": {
     "icon": {
-      "id": "agartha:vril_crystal"
+      "id": "agartha:vril_crystal",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/choose_path"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.choose_path.title"

@@ -14,8 +14,8 @@ class ArenaBossHealthTest {
 
     @Test
     void poolsOverTheCapScaleHitsDown() {
-        assertEquals(1.2F, ArenaBossFight.damageScale(1200F), 1e-4);
-        assertEquals(3F, ArenaBossFight.damageScale(AvatarFight.maxHealth(4)), 1e-4);
+        assertEquals(1.4F, ArenaBossFight.damageScale(AvatarFight.maxHealth(1)), 1e-4);
+        assertEquals(3.5F, ArenaBossFight.damageScale(AvatarFight.maxHealth(4)), 1e-4);
     }
 
     @Test

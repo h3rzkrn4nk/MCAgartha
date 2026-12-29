@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/guardian_mirror",
   "display": {
     "icon": {
-      "id": "minecraft:blaze_powder"
+      "id": "minecraft:blaze_powder",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/guardian_fire"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.guardian_fire.title"

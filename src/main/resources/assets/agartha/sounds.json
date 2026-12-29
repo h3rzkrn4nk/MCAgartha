@@ -2,928 +2,3388 @@
   "corruption.whisper": {
     "subtitle": "subtitles.agartha.corruption.whisper",
     "sounds": [
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/mood1",
-        "volume": 0.6,
-        "pitch": 1.3
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/mood2",
-        "volume": 0.6,
-        "pitch": 1.3
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/mood3",
-        "volume": 0.6,
-        "pitch": 1.3
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/mood4",
-        "volume": 0.6,
-        "pitch": 1.3
-      }
+      "agartha:ambient/whisper"
     ]
   },
   "entity.spirit_deer.ambient": {
     "subtitle": "subtitles.agartha.entity.spirit_deer.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.goat.ambient",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.6
-      }
+      "agartha:entity/spirit_deer/ambient_1",
+      "agartha:entity/spirit_deer/ambient_2",
+      "agartha:entity/spirit_deer/ambient_3"
     ]
   },
   "entity.spirit_deer.hurt": {
     "subtitle": "subtitles.agartha.entity.spirit_deer.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.goat.hurt",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 1.0
-      }
+      "agartha:entity/spirit_deer/hurt_1",
+      "agartha:entity/spirit_deer/hurt_2"
     ]
   },
   "entity.spirit_deer.death": {
     "subtitle": "subtitles.agartha.entity.spirit_deer.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.goat.death",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 1.0
-      }
+      "agartha:entity/spirit_deer/death"
     ]
   },
   "entity.hollowed.ambient": {
     "subtitle": "subtitles.agartha.entity.hollowed.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.husk.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/hollowed/ambient_1",
+      "agartha:entity/hollowed/ambient_2",
+      "agartha:entity/hollowed/ambient_3",
+      "agartha:entity/hollowed/ambient_4"
     ]
   },
   "entity.hollowed.hurt": {
     "subtitle": "subtitles.agartha.entity.hollowed.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.husk.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/hollowed/hurt_1",
+      "agartha:entity/hollowed/hurt_2",
+      "agartha:entity/hollowed/hurt_3"
     ]
   },
   "entity.hollowed.death": {
     "subtitle": "subtitles.agartha.entity.hollowed.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.husk.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/hollowed/death_1",
+      "agartha:entity/hollowed/death_2"
     ]
   },
   "dream.offer": {
     "subtitle": "subtitles.agartha.dream.offer",
     "sounds": [
-      {
-        "name": "minecraft:block.amethyst_block.resonate",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.7
-      }
+      "agartha:ambient/tenth_bell"
     ]
   },
   "dream.enter": {
     "subtitle": "subtitles.agartha.dream.enter",
     "sounds": [
-      {
-        "name": "minecraft:block.portal.trigger",
-        "type": "event",
-        "volume": 0.35,
-        "pitch": 1.6
-      }
+      "agartha:dream/enter"
     ]
   },
   "dream.wake": {
     "subtitle": "subtitles.agartha.dream.wake",
     "sounds": [
-      {
-        "name": "minecraft:block.beacon.deactivate",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 0.8
-      }
+      "agartha:dream/wake"
     ]
   },
   "dream.intro.assemble": {
     "subtitle": "subtitles.agartha.dream.intro.assemble",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.charge",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.3
-      }
+      "agartha:dream/intro/assemble_1",
+      "agartha:dream/intro/assemble_2"
     ]
   },
   "dream.intro.seal": {
     "subtitle": "subtitles.agartha.dream.intro.seal",
     "sounds": [
-      {
-        "name": "minecraft:block.end_portal_frame.fill",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:dream/intro/seal"
     ]
   },
   "dream.trial.pass": {
     "subtitle": "subtitles.agartha.dream.trial.pass",
     "sounds": [
-      {
-        "name": "minecraft:block.beacon.power_select",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 1.2
-      }
+      "agartha:dream/trial/pass"
     ]
   },
   "dream.trial.fail": {
     "subtitle": "subtitles.agartha.dream.trial.fail",
     "sounds": [
-      {
-        "name": "minecraft:entity.elder_guardian.curse",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 0.8
-      }
+      "agartha:dream/trial/fail"
     ]
   },
   "dream.air.wind": {
     "subtitle": "subtitles.agartha.dream.air.wind",
     "sounds": [
-      {
-        "name": "minecraft:item.elytra.flying",
-        "type": "event",
-        "volume": 0.3,
-        "pitch": 1.4
-      }
+      "agartha:dream/air/wind_1",
+      "agartha:dream/air/wind_2",
+      "agartha:dream/air/wind_3"
     ]
   },
   "dream.air.platform_warn": {
     "subtitle": "subtitles.agartha.dream.air.platform_warn",
     "sounds": [
-      {
-        "name": "minecraft:block.amethyst_block.step",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:dream/air/platform_warn_1",
+      "agartha:dream/air/platform_warn_2"
     ]
   },
   "dream.air.platform_crumble": {
     "subtitle": "subtitles.agartha.dream.air.platform_crumble",
     "sounds": [
-      {
-        "name": "minecraft:block.pointed_dripstone.break",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.7
-      }
+      "agartha:dream/air/platform_crumble_1",
+      "agartha:dream/air/platform_crumble_2"
     ]
   },
   "dream.mirror.crack": {
     "subtitle": "subtitles.agartha.dream.mirror.crack",
     "sounds": [
-      {
-        "name": "minecraft:block.glass.break",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 0.5
-      }
+      "agartha:dream/mirror/crack_1",
+      "agartha:dream/mirror/crack_2"
     ]
   },
   "dream.mirror.footsteps": {
     "subtitle": "subtitles.agartha.dream.mirror.footsteps",
     "sounds": [
-      {
-        "name": "minecraft:block.sculk.step",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 0.7
-      }
+      "agartha:dream/mirror/footsteps_1",
+      "agartha:dream/mirror/footsteps_2",
+      "agartha:dream/mirror/footsteps_3",
+      "agartha:dream/mirror/footsteps_4"
     ]
   },
   "dream.mirror.lunge": {
     "subtitle": "subtitles.agartha.dream.mirror.lunge",
     "sounds": [
-      {
-        "name": "minecraft:entity.warden.roar",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.2
-      }
+      "agartha:dream/mirror/lunge_1",
+      "agartha:dream/mirror/lunge_2"
     ]
   },
   "dream.fire.roar": {
     "subtitle": "subtitles.agartha.dream.fire.roar",
     "sounds": [
-      {
-        "name": "minecraft:block.fire.ambient",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:dream/fire/roar_1",
+      "agartha:dream/fire/roar_2"
     ]
   },
   "dream.fire.close": {
     "subtitle": "subtitles.agartha.dream.fire.close",
     "sounds": [
-      {
-        "name": "minecraft:block.lava.extinguish",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.5
-      }
+      "agartha:dream/fire/close_1",
+      "agartha:dream/fire/close_2"
     ]
   },
   "dream.fire.trees_close": {
     "subtitle": "subtitles.agartha.dream.fire.trees_close",
     "sounds": [
-      {
-        "name": "minecraft:block.wood.break",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.5
-      }
+      "agartha:dream/fire/trees_close_1",
+      "agartha:dream/fire/trees_close_2"
     ]
   },
   "dream.water.wall": {
     "subtitle": "subtitles.agartha.dream.water.wall",
     "sounds": [
-      {
-        "name": "minecraft:entity.player.splash.high_speed",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.5
-      }
+      "agartha:dream/water/wall_1",
+      "agartha:dream/water/wall_2"
     ]
   },
   "dream.water.current": {
     "subtitle": "subtitles.agartha.dream.water.current",
     "sounds": [
-      {
-        "name": "minecraft:block.bubble_column.whirlpool_inside",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.7
-      }
+      "agartha:dream/water/current_1",
+      "agartha:dream/water/current_2"
     ]
   },
   "dream.water.deep": {
     "subtitle": "subtitles.agartha.dream.water.deep",
     "sounds": [
-      {
-        "name": "minecraft:ambient.cave",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 0.6
-      }
+      "agartha:dream/water/deep_1",
+      "agartha:dream/water/deep_2",
+      "agartha:dream/water/deep_3"
     ]
   },
   "entity.guardian_of_the_threshold.ambient": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.elder_guardian.ambient",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:entity/guardian_of_the_threshold/ambient_1",
+      "agartha:entity/guardian_of_the_threshold/ambient_2",
+      "agartha:entity/guardian_of_the_threshold/ambient_3"
     ]
   },
   "entity.guardian_of_the_threshold.hurt": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.hurt",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.7
-      }
+      "agartha:entity/guardian_of_the_threshold/hurt_1",
+      "agartha:entity/guardian_of_the_threshold/hurt_2",
+      "agartha:entity/guardian_of_the_threshold/hurt_3"
     ]
   },
   "entity.guardian_of_the_threshold.death": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.elder_guardian.death",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:entity/guardian_of_the_threshold/death"
     ]
   },
   "entity.guardian_of_the_threshold.form_shift": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.form_shift",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.set_spawn",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.8
-      }
+      "agartha:entity/guardian_of_the_threshold/form_shift_1",
+      "agartha:entity/guardian_of_the_threshold/form_shift_2"
     ]
   },
   "entity.guardian_of_the_threshold.telegraph": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.telegraph",
     "sounds": [
-      {
-        "name": "minecraft:block.bell.resonate",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.4
-      }
+      "agartha:entity/guardian_of_the_threshold/telegraph"
     ]
   },
   "entity.guardian_of_the_threshold.sentinel_strike": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.sentinel_strike",
     "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.attack",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.8
-      }
+      "agartha:entity/guardian_of_the_threshold/sentinel_strike_1",
+      "agartha:entity/guardian_of_the_threshold/sentinel_strike_2"
     ]
   },
   "entity.guardian_of_the_threshold.reflection_cast": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.reflection_cast",
     "sounds": [
-      {
-        "name": "minecraft:entity.illusioner.cast_spell",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.8
-      }
+      "agartha:entity/guardian_of_the_threshold/reflection_cast_1",
+      "agartha:entity/guardian_of_the_threshold/reflection_cast_2"
     ]
   },
   "entity.guardian_of_the_threshold.tide_collapse": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.tide_collapse",
     "sounds": [
-      {
-        "name": "minecraft:entity.player.splash.high_speed",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.4
-      }
+      "agartha:entity/guardian_of_the_threshold/tide_collapse_1",
+      "agartha:entity/guardian_of_the_threshold/tide_collapse_2"
     ]
   },
   "entity.guardian_of_the_threshold.current_reverse": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.current_reverse",
     "sounds": [
-      {
-        "name": "minecraft:block.bubble_column.upwards_inside",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:entity/guardian_of_the_threshold/current_reverse_1",
+      "agartha:entity/guardian_of_the_threshold/current_reverse_2"
     ]
   },
   "entity.guardian_of_the_threshold.core_exposed": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.core_exposed",
     "sounds": [
-      {
-        "name": "minecraft:block.beacon.ambient",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 1.4
-      }
+      "agartha:entity/guardian_of_the_threshold/core_exposed"
     ]
   },
   "entity.guardian_of_the_threshold.phase": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.phase",
     "sounds": [
-      {
-        "name": "minecraft:block.end_portal.spawn",
-        "type": "event",
-        "volume": 0.4,
-        "pitch": 1.2
-      }
+      "agartha:entity/guardian_of_the_threshold/phase"
     ]
   },
   "entity.guardian_of_the_threshold.contract": {
     "subtitle": "subtitles.agartha.entity.guardian_of_the_threshold.contract",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.deplete",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
-      }
+      "agartha:entity/guardian_of_the_threshold/contract"
     ]
   },
   "dream.guardian.victory": {
     "subtitle": "subtitles.agartha.dream.guardian.victory",
     "sounds": [
-      {
-        "name": "minecraft:ui.toast.challenge_complete",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.chirp.ambient": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.parrot.ambient",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.chirp.hurt": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.parrot.hurt",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.chirp.death": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.parrot.death",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.chirp.call": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.chirp.call",
-    "sounds": [
-      {
-        "name": "minecraft:entity.parrot.ambient",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.screech.ambient": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.screech.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.fox.aggro",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.screech.hurt": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.screech.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.fox.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.screech.death": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.screech.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.fox.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.screech.call": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.screech.call",
-    "sounds": [
-      {
-        "name": "minecraft:entity.fox.screech",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.bellow.ambient": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.sniffer.idle",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.bellow.hurt": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.sniffer.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.bellow.death": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.sniffer.death",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.bellow.call": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.bellow.call",
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.celebrate",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.roar.ambient": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.roar.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.ambient",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.roar.hurt": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.roar.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.hurt",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.roar.death": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.roar.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.death",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.roar.call": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.roar.call",
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.roar",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.marine.ambient": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.marine.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.dolphin.ambient_water",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.marine.hurt": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.marine.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.dolphin.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.marine.death": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.marine.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.dolphin.death",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
-    ]
-  },
-  "entity.dinosaur.marine.call": {
-    "subtitle": "subtitles.agartha.entity.dinosaur.marine.call",
-    "sounds": [
-      {
-        "name": "minecraft:entity.elder_guardian.ambient",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
-      }
+      "agartha:dream/guardian/victory"
     ]
   },
   "entity.glow_jellyfish.ambient": {
     "subtitle": "subtitles.agartha.entity.glow_jellyfish.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.squid.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0
-      }
+      "agartha:entity/glow_jellyfish/ambient_1",
+      "agartha:entity/glow_jellyfish/ambient_2",
+      "agartha:entity/glow_jellyfish/ambient_3"
     ]
   },
   "entity.glow_jellyfish.hurt": {
     "subtitle": "subtitles.agartha.entity.glow_jellyfish.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.slime.hurt_small",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
-      }
+      "agartha:entity/glow_jellyfish/hurt_1",
+      "agartha:entity/glow_jellyfish/hurt_2"
     ]
   },
   "entity.glow_jellyfish.death": {
     "subtitle": "subtitles.agartha.entity.glow_jellyfish.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.slime.death_small",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 1.0
-      }
+      "agartha:entity/glow_jellyfish/death"
     ]
   },
   "entity.dream_ray.ambient": {
     "subtitle": "subtitles.agartha.entity.dream_ray.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.glow_squid.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      }
+      "agartha:entity/dream_ray/ambient_1",
+      "agartha:entity/dream_ray/ambient_2",
+      "agartha:entity/dream_ray/ambient_3"
     ]
   },
   "entity.dream_ray.hurt": {
     "subtitle": "subtitles.agartha.entity.dream_ray.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.dolphin.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/dream_ray/hurt_1",
+      "agartha:entity/dream_ray/hurt_2"
     ]
   },
   "entity.dream_ray.death": {
     "subtitle": "subtitles.agartha.entity.dream_ray.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.dolphin.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/dream_ray/death"
     ]
   },
   "entity.great_canopy_bird.ambient": {
     "subtitle": "subtitles.agartha.entity.great_canopy_bird.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.parrot.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/great_canopy_bird/ambient_1",
+      "agartha:entity/great_canopy_bird/ambient_2",
+      "agartha:entity/great_canopy_bird/ambient_3"
     ]
   },
   "entity.great_canopy_bird.hurt": {
     "subtitle": "subtitles.agartha.entity.great_canopy_bird.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.parrot.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
+      "agartha:entity/great_canopy_bird/hurt_1",
+      "agartha:entity/great_canopy_bird/hurt_2"
     ]
   },
   "entity.great_canopy_bird.death": {
     "subtitle": "subtitles.agartha.entity.great_canopy_bird.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.parrot.death",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
+      "agartha:entity/great_canopy_bird/death"
     ]
   },
   "entity.moss_backed_river_beast.ambient": {
     "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.sniffer.idle",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
-      }
+      "agartha:entity/moss_backed_river_beast/ambient_1",
+      "agartha:entity/moss_backed_river_beast/ambient_2",
+      "agartha:entity/moss_backed_river_beast/ambient_3"
     ]
   },
   "entity.moss_backed_river_beast.hurt": {
     "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.cow.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/moss_backed_river_beast/hurt_1",
+      "agartha:entity/moss_backed_river_beast/hurt_2"
     ]
   },
   "entity.moss_backed_river_beast.death": {
     "subtitle": "subtitles.agartha.entity.moss_backed_river_beast.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.cow.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/moss_backed_river_beast/death"
     ]
   },
   "entity.cloud_spinner.ambient": {
     "subtitle": "subtitles.agartha.entity.cloud_spinner.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.spider.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0
-      }
+      "agartha:entity/cloud_spinner/ambient_1",
+      "agartha:entity/cloud_spinner/ambient_2",
+      "agartha:entity/cloud_spinner/ambient_3"
     ]
   },
   "entity.cloud_spinner.hurt": {
     "subtitle": "subtitles.agartha.entity.cloud_spinner.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.spider.hurt",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0
-      }
+      "agartha:entity/cloud_spinner/hurt_1",
+      "agartha:entity/cloud_spinner/hurt_2"
     ]
   },
   "entity.cloud_spinner.death": {
     "subtitle": "subtitles.agartha.entity.cloud_spinner.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.spider.death",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0
-      }
+      "agartha:entity/cloud_spinner/death"
     ]
   },
   "entity.geode_crawler.ambient": {
     "subtitle": "subtitles.agartha.entity.geode_crawler.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.armadillo.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/geode_crawler/ambient_1",
+      "agartha:entity/geode_crawler/ambient_2",
+      "agartha:entity/geode_crawler/ambient_3"
     ]
   },
   "entity.geode_crawler.hurt": {
     "subtitle": "subtitles.agartha.entity.geode_crawler.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.armadillo.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/geode_crawler/hurt_1",
+      "agartha:entity/geode_crawler/hurt_2"
     ]
   },
   "entity.geode_crawler.death": {
     "subtitle": "subtitles.agartha.entity.geode_crawler.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.armadillo.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/geode_crawler/death"
     ]
   },
   "event.volcano.rumble": {
     "subtitle": "subtitles.agartha.event.volcano.rumble",
     "sounds": [
-      {
-        "name": "minecraft:entity.lightning_bolt.thunder",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      }
+      "agartha:ambient/rumble"
     ]
   },
   "event.volcano.erupt": {
     "subtitle": "subtitles.agartha.event.volcano.erupt",
     "sounds": [
-      {
-        "name": "minecraft:entity.generic.explode",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      }
+      "agartha:ambient/eruption"
     ]
   },
   "entity.crystal_colossus.ambient": {
     "subtitle": "subtitles.agartha.entity.crystal_colossus.ambient",
     "sounds": [
-      {
-        "name": "minecraft:entity.warden.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/crystal_colossus/ambient_1",
+      "agartha:entity/crystal_colossus/ambient_2",
+      "agartha:entity/crystal_colossus/ambient_3",
+      "agartha:entity/crystal_colossus/ambient_4"
     ]
   },
   "entity.crystal_colossus.hurt": {
     "subtitle": "subtitles.agartha.entity.crystal_colossus.hurt",
     "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.damage",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      }
+      "agartha:entity/crystal_colossus/hurt_1",
+      "agartha:entity/crystal_colossus/hurt_2",
+      "agartha:entity/crystal_colossus/hurt_3"
     ]
   },
   "entity.crystal_colossus.death": {
     "subtitle": "subtitles.agartha.entity.crystal_colossus.death",
     "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.death",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      }
+      "agartha:entity/crystal_colossus/death"
     ]
   },
   "entity.crystal_colossus.slam": {
     "subtitle": "subtitles.agartha.entity.crystal_colossus.slam",
     "sounds": [
+      "agartha:entity/crystal_colossus/slam_1",
+      "agartha:entity/crystal_colossus/slam_2"
+    ]
+  },
+  "crossing.threshold": {
+    "subtitle": "subtitles.agartha.crossing.threshold",
+    "sounds": [
+      "agartha:ambient/tenth_bell"
+    ]
+  },
+  "crossing.turning": {
+    "subtitle": "subtitles.agartha.crossing.turning",
+    "sounds": [
+      "agartha:ambient/turning"
+    ]
+  },
+  "music.combat.blade_of_noon": {
+    "sounds": [
       {
-        "name": "minecraft:entity.generic.explode",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "agartha:music/glass_and_ember",
+        "stream": true
       }
+    ]
+  },
+  "music.combat.mirror_court": {
+    "sounds": [
+      {
+        "name": "agartha:music/borrowed_light",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.overcharge": {
+    "sounds": [
+      {
+        "name": "agartha:music/white_heat",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.court": {
+    "sounds": [
+      {
+        "name": "agartha:music/the_king_stands",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.drain": {
+    "sounds": [
+      {
+        "name": "agartha:music/light_runs_thin",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.collapse": {
+    "sounds": [
+      {
+        "name": "agartha:music/the_falling_hall",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.crosswinds": {
+    "sounds": [
+      {
+        "name": "agartha:music/the_breaking_ring",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.sighting": {
+    "sounds": [
+      {
+        "name": "agartha:music/copper_and_cloud",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.eye": {
+    "sounds": [
+      {
+        "name": "agartha:music/nothing_below",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.corona": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_crown_of_fire",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.eclipse": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_shadow_answers",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.black_noon": {
+    "sounds": [
+      {
+        "name": "agartha:music/no_shadow_at_noon",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.wreck": {
+    "sounds": [
+      {
+        "name": "agartha:music/below_the_keel",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.undertow": {
+    "sounds": [
+      {
+        "name": "agartha:music/undertow",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.awakening": {
+    "sounds": [
+      {
+        "name": "agartha:music/fault_line",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat.fracture": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_thousand_shards",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat": {
+    "sounds": [
+      {
+        "name": "agartha:music/warden_drums",
+        "stream": true
+      }
+    ]
+  },
+  "music.land": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_skein_of_silk",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/behind_the_kitchens",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/bread_bell",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/copper_cradle",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/empty_baskets",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/far_shore",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/half_a_hymn",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/houses_still_up",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/inverted_rain",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/lamps_at_the_bends",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/lantern_fields",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/leave_the_gate_open",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/nine_bearings",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/one_blink_and_the_next",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/past_the_ember_fields",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/river_road",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/soup_at_the_second_bridge",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/stars_below",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_good_rope",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_long_watch",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_white_doe",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/upward_snow",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/wheat_overhead",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/where_the_ash_cannot_reach",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/white_lake",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/wet_hands",
+        "stream": true
+      }
+    ]
+  },
+  "music.water": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_hundred_fathoms",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/copper_cradle",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/drowned_observatory",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/far_shore",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/inverted_rain",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/lamps_for_the_drowned",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/nine_bearings",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/river_road",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_ferryman_sleeps",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_good_rope",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/upward_snow",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/white_lake",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/wet_hands",
+        "stream": true
+      }
+    ]
+  },
+  "music.cave": {
+    "sounds": [
+      {
+        "name": "agartha:music/a_king_sits_awake",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/a_skein_of_silk",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/black_sun",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/inverted_rain",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/one_blink_and_the_next",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/past_the_ember_fields",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/stars_below",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_long_watch",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_same_shaft",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/what_happens_at_the_third",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/where_the_ash_cannot_reach",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/subwoofer_lullaby",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.shore.additions": {
+    "sounds": [
+      "agartha:ambient/shore/additions_1",
+      "agartha:ambient/shore/additions_2",
+      "agartha:ambient/shore/additions_3",
+      "agartha:ambient/shore/additions_4"
+    ]
+  },
+  "ambient.cliffs.additions": {
+    "sounds": [
+      "agartha:ambient/cliffs/additions_1",
+      "agartha:ambient/cliffs/additions_2",
+      "agartha:ambient/cliffs/additions_3",
+      "agartha:ambient/cliffs/additions_4",
+      "agartha:ambient/cliffs/additions_5"
+    ]
+  },
+  "ambient.sea.additions": {
+    "sounds": [
+      "agartha:ambient/sea/additions_1",
+      "agartha:ambient/sea/additions_2",
+      "agartha:ambient/sea/additions_3"
+    ]
+  },
+  "ambient.meadow.additions": {
+    "sounds": [
+      "agartha:ambient/meadow/additions_1",
+      "agartha:ambient/meadow/additions_2",
+      "agartha:ambient/meadow/additions_3",
+      "agartha:ambient/meadow/additions_4",
+      "agartha:ambient/meadow/additions_5",
+      "agartha:ambient/meadow/additions_6"
+    ]
+  },
+  "ambient.forest.additions": {
+    "sounds": [
+      "agartha:ambient/forest/additions_1",
+      "agartha:ambient/forest/additions_2",
+      "agartha:ambient/forest/additions_3",
+      "agartha:ambient/forest/additions_4",
+      "agartha:ambient/forest/additions_5",
+      "agartha:ambient/forest/additions_6"
+    ]
+  },
+  "ambient.cold.additions": {
+    "sounds": [
+      "agartha:ambient/cold/additions_1",
+      "agartha:ambient/cold/additions_2",
+      "agartha:ambient/cold/additions_3",
+      "agartha:ambient/cold/additions_4",
+      "agartha:ambient/cold/additions_5"
+    ]
+  },
+  "ambient.dreaming.additions": {
+    "sounds": [
+      "agartha:ambient/dreaming/additions_1",
+      "agartha:ambient/dreaming/additions_2",
+      "agartha:ambient/dreaming/additions_3",
+      "agartha:ambient/dreaming/additions_4",
+      "agartha:ambient/dreaming/additions_5",
+      "agartha:ambient/dreaming/additions_6"
+    ]
+  },
+  "ambient.volcanic.additions": {
+    "sounds": [
+      "agartha:ambient/volcanic/additions_1",
+      "agartha:ambient/volcanic/additions_2",
+      "agartha:ambient/volcanic/additions_3",
+      "agartha:ambient/volcanic/additions_4",
+      "agartha:ambient/volcanic/additions_5",
+      "agartha:ambient/volcanic/additions_6"
+    ]
+  },
+  "ambient.shadow.additions": {
+    "sounds": [
+      "agartha:ambient/shadow/additions_1",
+      "agartha:ambient/shadow/additions_2",
+      "agartha:ambient/shadow/additions_3",
+      "agartha:ambient/shadow/additions_4",
+      "agartha:ambient/shadow/additions_5",
+      "agartha:ambient/shadow/additions_6"
+    ]
+  },
+  "ambient.cave.crystal.additions": {
+    "sounds": [
+      "agartha:ambient/cave/crystal/additions_1",
+      "agartha:ambient/cave/crystal/additions_2",
+      "agartha:ambient/cave/crystal/additions_3",
+      "agartha:ambient/cave/crystal/additions_4",
+      "agartha:ambient/cave/crystal/additions_5"
+    ]
+  },
+  "ambient.cave.roots.additions": {
+    "sounds": [
+      "agartha:ambient/cave/roots/additions_1",
+      "agartha:ambient/cave/roots/additions_2",
+      "agartha:ambient/cave/roots/additions_3",
+      "agartha:ambient/cave/roots/additions_4",
+      "agartha:ambient/cave/roots/additions_5"
+    ]
+  },
+  "entity.compsognathus.ambient": {
+    "subtitle": "subtitles.agartha.entity.compsognathus.ambient",
+    "sounds": [
+      "agartha:entity/compsognathus/ambient_1",
+      "agartha:entity/compsognathus/ambient_2",
+      "agartha:entity/compsognathus/ambient_3"
+    ]
+  },
+  "entity.compsognathus.hurt": {
+    "subtitle": "subtitles.agartha.entity.compsognathus.hurt",
+    "sounds": [
+      "agartha:entity/compsognathus/hurt_1",
+      "agartha:entity/compsognathus/hurt_2"
+    ]
+  },
+  "entity.compsognathus.death": {
+    "subtitle": "subtitles.agartha.entity.compsognathus.death",
+    "sounds": [
+      "agartha:entity/compsognathus/death"
+    ]
+  },
+  "entity.compsognathus.call": {
+    "subtitle": "subtitles.agartha.entity.compsognathus.call",
+    "sounds": [
+      "agartha:entity/compsognathus/call_1",
+      "agartha:entity/compsognathus/call_2"
+    ]
+  },
+  "entity.halszkaraptor.ambient": {
+    "subtitle": "subtitles.agartha.entity.halszkaraptor.ambient",
+    "sounds": [
+      "agartha:entity/halszkaraptor/ambient_1",
+      "agartha:entity/halszkaraptor/ambient_2",
+      "agartha:entity/halszkaraptor/ambient_3"
+    ]
+  },
+  "entity.halszkaraptor.hurt": {
+    "subtitle": "subtitles.agartha.entity.halszkaraptor.hurt",
+    "sounds": [
+      "agartha:entity/halszkaraptor/hurt_1",
+      "agartha:entity/halszkaraptor/hurt_2"
+    ]
+  },
+  "entity.halszkaraptor.death": {
+    "subtitle": "subtitles.agartha.entity.halszkaraptor.death",
+    "sounds": [
+      "agartha:entity/halszkaraptor/death"
+    ]
+  },
+  "entity.halszkaraptor.call": {
+    "subtitle": "subtitles.agartha.entity.halszkaraptor.call",
+    "sounds": [
+      "agartha:entity/halszkaraptor/call_1",
+      "agartha:entity/halszkaraptor/call_2"
+    ]
+  },
+  "entity.velociraptor.ambient": {
+    "subtitle": "subtitles.agartha.entity.velociraptor.ambient",
+    "sounds": [
+      "agartha:entity/velociraptor/ambient_1",
+      "agartha:entity/velociraptor/ambient_2",
+      "agartha:entity/velociraptor/ambient_3"
+    ]
+  },
+  "entity.velociraptor.hurt": {
+    "subtitle": "subtitles.agartha.entity.velociraptor.hurt",
+    "sounds": [
+      "agartha:entity/velociraptor/hurt_1",
+      "agartha:entity/velociraptor/hurt_2"
+    ]
+  },
+  "entity.velociraptor.death": {
+    "subtitle": "subtitles.agartha.entity.velociraptor.death",
+    "sounds": [
+      "agartha:entity/velociraptor/death"
+    ]
+  },
+  "entity.velociraptor.call": {
+    "subtitle": "subtitles.agartha.entity.velociraptor.call",
+    "sounds": [
+      "agartha:entity/velociraptor/call_1",
+      "agartha:entity/velociraptor/call_2"
+    ]
+  },
+  "entity.pachycephalosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.pachycephalosaurus.ambient",
+    "sounds": [
+      "agartha:entity/pachycephalosaurus/ambient_1",
+      "agartha:entity/pachycephalosaurus/ambient_2",
+      "agartha:entity/pachycephalosaurus/ambient_3"
+    ]
+  },
+  "entity.pachycephalosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.pachycephalosaurus.hurt",
+    "sounds": [
+      "agartha:entity/pachycephalosaurus/hurt_1",
+      "agartha:entity/pachycephalosaurus/hurt_2"
+    ]
+  },
+  "entity.pachycephalosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.pachycephalosaurus.death",
+    "sounds": [
+      "agartha:entity/pachycephalosaurus/death"
+    ]
+  },
+  "entity.pachycephalosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.pachycephalosaurus.call",
+    "sounds": [
+      "agartha:entity/pachycephalosaurus/call_1",
+      "agartha:entity/pachycephalosaurus/call_2"
+    ]
+  },
+  "entity.triceratops.ambient": {
+    "subtitle": "subtitles.agartha.entity.triceratops.ambient",
+    "sounds": [
+      "agartha:entity/triceratops/ambient_1",
+      "agartha:entity/triceratops/ambient_2",
+      "agartha:entity/triceratops/ambient_3"
+    ]
+  },
+  "entity.triceratops.hurt": {
+    "subtitle": "subtitles.agartha.entity.triceratops.hurt",
+    "sounds": [
+      "agartha:entity/triceratops/hurt_1",
+      "agartha:entity/triceratops/hurt_2"
+    ]
+  },
+  "entity.triceratops.death": {
+    "subtitle": "subtitles.agartha.entity.triceratops.death",
+    "sounds": [
+      "agartha:entity/triceratops/death"
+    ]
+  },
+  "entity.triceratops.call": {
+    "subtitle": "subtitles.agartha.entity.triceratops.call",
+    "sounds": [
+      "agartha:entity/triceratops/call_1",
+      "agartha:entity/triceratops/call_2"
+    ]
+  },
+  "entity.pachyrhinosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.pachyrhinosaurus.ambient",
+    "sounds": [
+      "agartha:entity/pachyrhinosaurus/ambient_1",
+      "agartha:entity/pachyrhinosaurus/ambient_2",
+      "agartha:entity/pachyrhinosaurus/ambient_3"
+    ]
+  },
+  "entity.pachyrhinosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.pachyrhinosaurus.hurt",
+    "sounds": [
+      "agartha:entity/pachyrhinosaurus/hurt_1",
+      "agartha:entity/pachyrhinosaurus/hurt_2"
+    ]
+  },
+  "entity.pachyrhinosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.pachyrhinosaurus.death",
+    "sounds": [
+      "agartha:entity/pachyrhinosaurus/death"
+    ]
+  },
+  "entity.pachyrhinosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.pachyrhinosaurus.call",
+    "sounds": [
+      "agartha:entity/pachyrhinosaurus/call_1",
+      "agartha:entity/pachyrhinosaurus/call_2"
+    ]
+  },
+  "entity.stegosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.stegosaurus.ambient",
+    "sounds": [
+      "agartha:entity/stegosaurus/ambient_1",
+      "agartha:entity/stegosaurus/ambient_2",
+      "agartha:entity/stegosaurus/ambient_3"
+    ]
+  },
+  "entity.stegosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.stegosaurus.hurt",
+    "sounds": [
+      "agartha:entity/stegosaurus/hurt_1",
+      "agartha:entity/stegosaurus/hurt_2"
+    ]
+  },
+  "entity.stegosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.stegosaurus.death",
+    "sounds": [
+      "agartha:entity/stegosaurus/death"
+    ]
+  },
+  "entity.stegosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.stegosaurus.call",
+    "sounds": [
+      "agartha:entity/stegosaurus/call_1",
+      "agartha:entity/stegosaurus/call_2"
+    ]
+  },
+  "entity.ankylosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.ankylosaurus.ambient",
+    "sounds": [
+      "agartha:entity/ankylosaurus/ambient_1",
+      "agartha:entity/ankylosaurus/ambient_2",
+      "agartha:entity/ankylosaurus/ambient_3"
+    ]
+  },
+  "entity.ankylosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.ankylosaurus.hurt",
+    "sounds": [
+      "agartha:entity/ankylosaurus/hurt_1",
+      "agartha:entity/ankylosaurus/hurt_2"
+    ]
+  },
+  "entity.ankylosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.ankylosaurus.death",
+    "sounds": [
+      "agartha:entity/ankylosaurus/death"
+    ]
+  },
+  "entity.ankylosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.ankylosaurus.call",
+    "sounds": [
+      "agartha:entity/ankylosaurus/call_1",
+      "agartha:entity/ankylosaurus/call_2"
+    ]
+  },
+  "entity.brachiosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.brachiosaurus.ambient",
+    "sounds": [
+      "agartha:entity/brachiosaurus/ambient_1",
+      "agartha:entity/brachiosaurus/ambient_2",
+      "agartha:entity/brachiosaurus/ambient_3"
+    ]
+  },
+  "entity.brachiosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.brachiosaurus.hurt",
+    "sounds": [
+      "agartha:entity/brachiosaurus/hurt_1",
+      "agartha:entity/brachiosaurus/hurt_2"
+    ]
+  },
+  "entity.brachiosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.brachiosaurus.death",
+    "sounds": [
+      "agartha:entity/brachiosaurus/death"
+    ]
+  },
+  "entity.brachiosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.brachiosaurus.call",
+    "sounds": [
+      "agartha:entity/brachiosaurus/call_1",
+      "agartha:entity/brachiosaurus/call_2"
+    ]
+  },
+  "entity.tyrannosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.tyrannosaurus.ambient",
+    "sounds": [
+      "agartha:entity/tyrannosaurus/ambient_1",
+      "agartha:entity/tyrannosaurus/ambient_2",
+      "agartha:entity/tyrannosaurus/ambient_3"
+    ]
+  },
+  "entity.tyrannosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.tyrannosaurus.hurt",
+    "sounds": [
+      "agartha:entity/tyrannosaurus/hurt_1",
+      "agartha:entity/tyrannosaurus/hurt_2"
+    ]
+  },
+  "entity.tyrannosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.tyrannosaurus.death",
+    "sounds": [
+      "agartha:entity/tyrannosaurus/death"
+    ]
+  },
+  "entity.tyrannosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.tyrannosaurus.call",
+    "sounds": [
+      "agartha:entity/tyrannosaurus/call_1",
+      "agartha:entity/tyrannosaurus/call_2"
+    ]
+  },
+  "entity.spinosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.spinosaurus.ambient",
+    "sounds": [
+      "agartha:entity/spinosaurus/ambient_1",
+      "agartha:entity/spinosaurus/ambient_2",
+      "agartha:entity/spinosaurus/ambient_3"
+    ]
+  },
+  "entity.spinosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.spinosaurus.hurt",
+    "sounds": [
+      "agartha:entity/spinosaurus/hurt_1",
+      "agartha:entity/spinosaurus/hurt_2"
+    ]
+  },
+  "entity.spinosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.spinosaurus.death",
+    "sounds": [
+      "agartha:entity/spinosaurus/death"
+    ]
+  },
+  "entity.spinosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.spinosaurus.call",
+    "sounds": [
+      "agartha:entity/spinosaurus/call_1",
+      "agartha:entity/spinosaurus/call_2"
+    ]
+  },
+  "entity.ichthyosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.ichthyosaurus.ambient",
+    "sounds": [
+      "agartha:entity/ichthyosaurus/ambient_1",
+      "agartha:entity/ichthyosaurus/ambient_2",
+      "agartha:entity/ichthyosaurus/ambient_3"
+    ]
+  },
+  "entity.ichthyosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.ichthyosaurus.hurt",
+    "sounds": [
+      "agartha:entity/ichthyosaurus/hurt_1",
+      "agartha:entity/ichthyosaurus/hurt_2"
+    ]
+  },
+  "entity.ichthyosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.ichthyosaurus.death",
+    "sounds": [
+      "agartha:entity/ichthyosaurus/death"
+    ]
+  },
+  "entity.ichthyosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.ichthyosaurus.call",
+    "sounds": [
+      "agartha:entity/ichthyosaurus/call_1",
+      "agartha:entity/ichthyosaurus/call_2"
+    ]
+  },
+  "entity.elasmosaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.elasmosaurus.ambient",
+    "sounds": [
+      "agartha:entity/elasmosaurus/ambient_1",
+      "agartha:entity/elasmosaurus/ambient_2",
+      "agartha:entity/elasmosaurus/ambient_3"
+    ]
+  },
+  "entity.elasmosaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.elasmosaurus.hurt",
+    "sounds": [
+      "agartha:entity/elasmosaurus/hurt_1",
+      "agartha:entity/elasmosaurus/hurt_2"
+    ]
+  },
+  "entity.elasmosaurus.death": {
+    "subtitle": "subtitles.agartha.entity.elasmosaurus.death",
+    "sounds": [
+      "agartha:entity/elasmosaurus/death"
+    ]
+  },
+  "entity.elasmosaurus.call": {
+    "subtitle": "subtitles.agartha.entity.elasmosaurus.call",
+    "sounds": [
+      "agartha:entity/elasmosaurus/call_1",
+      "agartha:entity/elasmosaurus/call_2"
+    ]
+  },
+  "entity.mosasaurus.ambient": {
+    "subtitle": "subtitles.agartha.entity.mosasaurus.ambient",
+    "sounds": [
+      "agartha:entity/mosasaurus/ambient_1",
+      "agartha:entity/mosasaurus/ambient_2",
+      "agartha:entity/mosasaurus/ambient_3"
+    ]
+  },
+  "entity.mosasaurus.hurt": {
+    "subtitle": "subtitles.agartha.entity.mosasaurus.hurt",
+    "sounds": [
+      "agartha:entity/mosasaurus/hurt_1",
+      "agartha:entity/mosasaurus/hurt_2"
+    ]
+  },
+  "entity.mosasaurus.death": {
+    "subtitle": "subtitles.agartha.entity.mosasaurus.death",
+    "sounds": [
+      "agartha:entity/mosasaurus/death"
+    ]
+  },
+  "entity.mosasaurus.call": {
+    "subtitle": "subtitles.agartha.entity.mosasaurus.call",
+    "sounds": [
+      "agartha:entity/mosasaurus/call_1",
+      "agartha:entity/mosasaurus/call_2"
+    ]
+  },
+  "entity.dinosaur.step": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.step",
+    "sounds": [
+      "agartha:entity/dinosaur/step_1",
+      "agartha:entity/dinosaur/step_2",
+      "agartha:entity/dinosaur/step_3",
+      "agartha:entity/dinosaur/step_4"
+    ]
+  },
+  "entity.dinosaur.eat": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.eat",
+    "sounds": [
+      "agartha:entity/dinosaur/eat_1",
+      "agartha:entity/dinosaur/eat_2",
+      "agartha:entity/dinosaur/eat_3"
+    ]
+  },
+  "entity.sky_whale.ambient": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.ambient",
+    "sounds": [
+      "agartha:entity/sky_whale/ambient_1",
+      "agartha:entity/sky_whale/ambient_2",
+      "agartha:entity/sky_whale/ambient_3",
+      "agartha:entity/sky_whale/ambient_4"
+    ]
+  },
+  "entity.sky_whale.call": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.call",
+    "sounds": [
+      "agartha:entity/sky_whale/call_1",
+      "agartha:entity/sky_whale/call_2",
+      "agartha:entity/sky_whale/call_3"
+    ]
+  },
+  "entity.sky_whale.breath": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.breath",
+    "sounds": [
+      "agartha:entity/sky_whale/breath_1",
+      "agartha:entity/sky_whale/breath_2",
+      "agartha:entity/sky_whale/breath_3"
+    ]
+  },
+  "entity.sky_whale.hurt": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.hurt",
+    "sounds": [
+      "agartha:entity/sky_whale/hurt_1",
+      "agartha:entity/sky_whale/hurt_2",
+      "agartha:entity/sky_whale/hurt_3"
+    ]
+  },
+  "entity.sky_whale.death": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.death",
+    "sounds": [
+      "agartha:entity/sky_whale/death"
+    ]
+  },
+  "entity.sky_whale.eat": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.eat",
+    "sounds": [
+      "agartha:entity/sky_whale/eat_1",
+      "agartha:entity/sky_whale/eat_2",
+      "agartha:entity/sky_whale/eat_3"
+    ]
+  },
+  "entity.vril_steed.ambient": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.ambient",
+    "sounds": [
+      "agartha:entity/vril_steed/ambient_1",
+      "agartha:entity/vril_steed/ambient_2",
+      "agartha:entity/vril_steed/ambient_3",
+      "agartha:entity/vril_steed/ambient_4"
+    ]
+  },
+  "entity.vril_steed.hurt": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.hurt",
+    "sounds": [
+      "agartha:entity/vril_steed/hurt_1",
+      "agartha:entity/vril_steed/hurt_2",
+      "agartha:entity/vril_steed/hurt_3"
+    ]
+  },
+  "entity.vril_steed.death": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.death",
+    "sounds": [
+      "agartha:entity/vril_steed/death"
+    ]
+  },
+  "entity.vril_steed.step": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.step",
+    "sounds": [
+      "agartha:entity/vril_steed/step_1",
+      "agartha:entity/vril_steed/step_2",
+      "agartha:entity/vril_steed/step_3",
+      "agartha:entity/vril_steed/step_4",
+      "agartha:entity/vril_steed/step_5"
+    ]
+  },
+  "entity.vril_steed.jump": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.jump",
+    "sounds": [
+      "agartha:entity/vril_steed/jump_1",
+      "agartha:entity/vril_steed/jump_2"
+    ]
+  },
+  "entity.vril_steed.charge": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.charge",
+    "sounds": [
+      "agartha:entity/vril_steed/charge_1",
+      "agartha:entity/vril_steed/charge_2"
+    ]
+  },
+  "entity.vril_steed.roar": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.roar",
+    "sounds": [
+      "agartha:entity/vril_steed/roar_1",
+      "agartha:entity/vril_steed/roar_2"
+    ]
+  },
+  "entity.vril_steed.dive": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.dive",
+    "sounds": [
+      "agartha:entity/vril_steed/dive_1",
+      "agartha:entity/vril_steed/dive_2"
+    ]
+  },
+  "entity.vril_steed.summon": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.summon",
+    "sounds": [
+      "agartha:entity/vril_steed/summon"
+    ]
+  },
+  "entity.vril_steed.dismiss": {
+    "subtitle": "subtitles.agartha.entity.vril_steed.dismiss",
+    "sounds": [
+      "agartha:entity/vril_steed/dismiss"
+    ]
+  },
+  "entity.vael_man.greet": {
+    "subtitle": "subtitles.agartha.entity.vael_man.greet",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.trade",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_man.ambient": {
+    "subtitle": "subtitles.agartha.entity.vael_man.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_man.accept": {
+    "subtitle": "subtitles.agartha.entity.vael_man.accept",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.yes",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_man.refuse": {
+    "subtitle": "subtitles.agartha.entity.vael_man.refuse",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_man.hurt": {
+    "subtitle": "subtitles.agartha.entity.vael_man.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_man.death": {
+    "subtitle": "subtitles.agartha.entity.vael_man.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_woman.greet": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.greet",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.trade",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.vael_woman.ambient": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.vael_woman.accept": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.accept",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.yes",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.vael_woman.refuse": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.refuse",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.vael_woman.hurt": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.vael_woman.death": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "entity.hollowed_drowned.ambient": {
+    "subtitle": "subtitles.agartha.entity.hollowed_drowned.ambient",
+    "sounds": [
+      "agartha:entity/hollowed_drowned/ambient_1",
+      "agartha:entity/hollowed_drowned/ambient_2",
+      "agartha:entity/hollowed_drowned/ambient_3",
+      "agartha:entity/hollowed_drowned/ambient_4"
+    ]
+  },
+  "entity.hollowed_drowned.hurt": {
+    "subtitle": "subtitles.agartha.entity.hollowed_drowned.hurt",
+    "sounds": [
+      "agartha:entity/hollowed_drowned/hurt_1",
+      "agartha:entity/hollowed_drowned/hurt_2",
+      "agartha:entity/hollowed_drowned/hurt_3"
+    ]
+  },
+  "entity.hollowed_drowned.death": {
+    "subtitle": "subtitles.agartha.entity.hollowed_drowned.death",
+    "sounds": [
+      "agartha:entity/hollowed_drowned/death_1",
+      "agartha:entity/hollowed_drowned/death_2"
+    ]
+  },
+  "entity.drowned_warden.ambient": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.ambient",
+    "sounds": [
+      "agartha:entity/drowned_warden/ambient_1",
+      "agartha:entity/drowned_warden/ambient_2",
+      "agartha:entity/drowned_warden/ambient_3",
+      "agartha:entity/drowned_warden/ambient_4"
+    ]
+  },
+  "entity.drowned_warden.hurt": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.hurt",
+    "sounds": [
+      "agartha:entity/drowned_warden/hurt_1",
+      "agartha:entity/drowned_warden/hurt_2",
+      "agartha:entity/drowned_warden/hurt_3"
+    ]
+  },
+  "entity.drowned_warden.death": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.death",
+    "sounds": [
+      "agartha:entity/drowned_warden/death_1",
+      "agartha:entity/drowned_warden/death_2"
+    ]
+  },
+  "entity.hollow_king.ambient": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.ambient",
+    "sounds": [
+      "agartha:entity/hollow_king/ambient_1",
+      "agartha:entity/hollow_king/ambient_2",
+      "agartha:entity/hollow_king/ambient_3",
+      "agartha:entity/hollow_king/ambient_4"
+    ]
+  },
+  "entity.hollow_king.hurt": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.hurt",
+    "sounds": [
+      "agartha:entity/hollow_king/hurt_1",
+      "agartha:entity/hollow_king/hurt_2",
+      "agartha:entity/hollow_king/hurt_3"
+    ]
+  },
+  "entity.hollow_king.death": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.death",
+    "sounds": [
+      "agartha:entity/hollow_king/death_1",
+      "agartha:entity/hollow_king/death_2"
+    ]
+  },
+  "entity.hollowed.cast": {
+    "subtitle": "subtitles.agartha.entity.hollowed.cast",
+    "sounds": [
+      "agartha:entity/hollowed/cast_1",
+      "agartha:entity/hollowed/cast_2"
+    ]
+  },
+  "entity.hollowed.shoot": {
+    "subtitle": "subtitles.agartha.entity.hollowed.shoot",
+    "sounds": [
+      "agartha:entity/hollowed/shoot_1",
+      "agartha:entity/hollowed/shoot_2",
+      "agartha:entity/hollowed/shoot_3"
+    ]
+  },
+  "entity.hollowed.fuse": {
+    "subtitle": "subtitles.agartha.entity.hollowed.fuse",
+    "sounds": [
+      "agartha:entity/hollowed/fuse"
+    ]
+  },
+  "entity.drowned_warden.surge": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.surge",
+    "sounds": [
+      "agartha:entity/drowned_warden/surge_1",
+      "agartha:entity/drowned_warden/surge_2"
+    ]
+  },
+  "entity.drowned_warden.burst": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.burst",
+    "sounds": [
+      "agartha:entity/drowned_warden/burst_1",
+      "agartha:entity/drowned_warden/burst_2"
+    ]
+  },
+  "entity.drowned_warden.lash": {
+    "subtitle": "subtitles.agartha.entity.drowned_warden.lash",
+    "sounds": [
+      "agartha:entity/drowned_warden/lash_1",
+      "agartha:entity/drowned_warden/lash_2"
+    ]
+  },
+  "entity.crystal_colossus.step": {
+    "subtitle": "subtitles.agartha.entity.crystal_colossus.step",
+    "sounds": [
+      "agartha:entity/crystal_colossus/step_1",
+      "agartha:entity/crystal_colossus/step_2",
+      "agartha:entity/crystal_colossus/step_3",
+      "agartha:entity/crystal_colossus/step_4"
+    ]
+  },
+  "entity.shadow_fish.vanish": {
+    "subtitle": "subtitles.agartha.entity.shadow_fish.vanish",
+    "sounds": [
+      "agartha:entity/shadow_fish/vanish_1",
+      "agartha:entity/shadow_fish/vanish_2"
+    ]
+  },
+  "entity.spirit_skiff.vanish": {
+    "subtitle": "subtitles.agartha.entity.spirit_skiff.vanish",
+    "sounds": [
+      "agartha:entity/spirit_skiff/vanish"
+    ]
+  },
+  "entity.vael_tidefarer.sail": {
+    "subtitle": "subtitles.agartha.entity.vael_tidefarer.sail",
+    "sounds": [
+      "agartha:entity/vael_tidefarer/sail_1",
+      "agartha:entity/vael_tidefarer/sail_2",
+      "agartha:entity/vael_tidefarer/sail_3"
+    ]
+  },
+  "entity.boss.deflect": {
+    "subtitle": "subtitles.agartha.entity.boss.deflect",
+    "sounds": [
+      "agartha:entity/boss/deflect_1",
+      "agartha:entity/boss/deflect_2",
+      "agartha:entity/boss/deflect_3"
+    ]
+  },
+  "entity.boss.victory": {
+    "subtitle": "subtitles.agartha.entity.boss.victory",
+    "sounds": [
+      "agartha:entity/boss/victory"
+    ]
+  },
+  "entity.boss.reward": {
+    "subtitle": "subtitles.agartha.entity.boss.reward",
+    "sounds": [
+      "agartha:entity/boss/reward"
+    ]
+  },
+  "entity.avatar.echoes": {
+    "subtitle": "subtitles.agartha.entity.avatar.echoes",
+    "sounds": [
+      "agartha:entity/avatar/echoes"
+    ]
+  },
+  "entity.avatar.wake": {
+    "subtitle": "subtitles.agartha.entity.avatar.wake",
+    "sounds": [
+      "agartha:entity/avatar/wake"
+    ]
+  },
+  "entity.avatar.sunfall_warn": {
+    "subtitle": "subtitles.agartha.entity.avatar.sunfall_warn",
+    "sounds": [
+      "agartha:entity/avatar/sunfall_warn_1",
+      "agartha:entity/avatar/sunfall_warn_2"
+    ]
+  },
+  "entity.avatar.sunfall": {
+    "subtitle": "subtitles.agartha.entity.avatar.sunfall",
+    "sounds": [
+      "agartha:entity/avatar/sunfall_1",
+      "agartha:entity/avatar/sunfall_2",
+      "agartha:entity/avatar/sunfall_3"
+    ]
+  },
+  "entity.avatar.bolt_aim": {
+    "subtitle": "subtitles.agartha.entity.avatar.bolt_aim",
+    "sounds": [
+      "agartha:entity/avatar/bolt_aim"
+    ]
+  },
+  "entity.avatar.bolt": {
+    "subtitle": "subtitles.agartha.entity.avatar.bolt",
+    "sounds": [
+      "agartha:entity/avatar/bolt_1",
+      "agartha:entity/avatar/bolt_2"
+    ]
+  },
+  "entity.avatar.pulse_charge": {
+    "subtitle": "subtitles.agartha.entity.avatar.pulse_charge",
+    "sounds": [
+      "agartha:entity/avatar/pulse_charge"
+    ]
+  },
+  "entity.avatar.pulse": {
+    "subtitle": "subtitles.agartha.entity.avatar.pulse",
+    "sounds": [
+      "agartha:entity/avatar/pulse_1",
+      "agartha:entity/avatar/pulse_2"
+    ]
+  },
+  "entity.avatar.eclipse_land": {
+    "subtitle": "subtitles.agartha.entity.avatar.eclipse_land",
+    "sounds": [
+      "agartha:entity/avatar/eclipse_land"
+    ]
+  },
+  "entity.avatar.eclipse_charge": {
+    "subtitle": "subtitles.agartha.entity.avatar.eclipse_charge",
+    "sounds": [
+      "agartha:entity/avatar/eclipse_charge"
+    ]
+  },
+  "entity.avatar.beam": {
+    "subtitle": "subtitles.agartha.entity.avatar.beam",
+    "sounds": [
+      "agartha:entity/avatar/beam"
+    ]
+  },
+  "entity.avatar.collapse": {
+    "subtitle": "subtitles.agartha.entity.avatar.collapse",
+    "sounds": [
+      "agartha:entity/avatar/collapse"
+    ]
+  },
+  "entity.avatar.defeat": {
+    "subtitle": "subtitles.agartha.entity.avatar.defeat",
+    "sounds": [
+      "agartha:entity/avatar/defeat"
+    ]
+  },
+  "entity.gale.storm": {
+    "subtitle": "subtitles.agartha.entity.gale.storm",
+    "sounds": [
+      "agartha:entity/gale/storm_1",
+      "agartha:entity/gale/storm_2"
+    ]
+  },
+  "entity.gale.thunder": {
+    "subtitle": "subtitles.agartha.entity.gale.thunder",
+    "sounds": [
+      "agartha:entity/gale/thunder_1",
+      "agartha:entity/gale/thunder_2"
+    ]
+  },
+  "entity.gale.flap": {
+    "subtitle": "subtitles.agartha.entity.gale.flap",
+    "sounds": [
+      "agartha:entity/gale/flap_1",
+      "agartha:entity/gale/flap_2"
+    ]
+  },
+  "entity.gale.dive_warn": {
+    "subtitle": "subtitles.agartha.entity.gale.dive_warn",
+    "sounds": [
+      "agartha:entity/gale/dive_warn_1",
+      "agartha:entity/gale/dive_warn_2"
+    ]
+  },
+  "entity.gale.dive": {
+    "subtitle": "subtitles.agartha.entity.gale.dive",
+    "sounds": [
+      "agartha:entity/gale/dive_1",
+      "agartha:entity/gale/dive_2"
+    ]
+  },
+  "entity.gale.gust_warn": {
+    "subtitle": "subtitles.agartha.entity.gale.gust_warn",
+    "sounds": [
+      "agartha:entity/gale/gust_warn"
+    ]
+  },
+  "entity.gale.gust": {
+    "subtitle": "subtitles.agartha.entity.gale.gust",
+    "sounds": [
+      "agartha:entity/gale/gust_1",
+      "agartha:entity/gale/gust_2"
+    ]
+  },
+  "entity.gale.lock": {
+    "subtitle": "subtitles.agartha.entity.gale.lock",
+    "sounds": [
+      "agartha:entity/gale/lock_1",
+      "agartha:entity/gale/lock_2"
+    ]
+  },
+  "entity.gale.exposed": {
+    "subtitle": "subtitles.agartha.entity.gale.exposed",
+    "sounds": [
+      "agartha:entity/gale/exposed"
+    ]
+  },
+  "entity.gale.strike_warn": {
+    "subtitle": "subtitles.agartha.entity.gale.strike_warn",
+    "sounds": [
+      "agartha:entity/gale/strike_warn"
+    ]
+  },
+  "entity.gale.crumble_warn": {
+    "subtitle": "subtitles.agartha.entity.gale.crumble_warn",
+    "sounds": [
+      "agartha:entity/gale/crumble_warn"
+    ]
+  },
+  "entity.gale.crumble": {
+    "subtitle": "subtitles.agartha.entity.gale.crumble",
+    "sounds": [
+      "agartha:entity/gale/crumble_1",
+      "agartha:entity/gale/crumble_2"
+    ]
+  },
+  "entity.gale.inhale": {
+    "subtitle": "subtitles.agartha.entity.gale.inhale",
+    "sounds": [
+      "agartha:entity/gale/inhale"
+    ]
+  },
+  "entity.gale.shockwave": {
+    "subtitle": "subtitles.agartha.entity.gale.shockwave",
+    "sounds": [
+      "agartha:entity/gale/shockwave_1",
+      "agartha:entity/gale/shockwave_2"
+    ]
+  },
+  "entity.gale.defeat": {
+    "subtitle": "subtitles.agartha.entity.gale.defeat",
+    "sounds": [
+      "agartha:entity/gale/defeat"
+    ]
+  },
+  "entity.sunwarden.wake": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.wake",
+    "sounds": [
+      "agartha:entity/sunwarden/wake"
+    ]
+  },
+  "entity.sunwarden.phase": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.phase",
+    "sounds": [
+      "agartha:entity/sunwarden/phase"
+    ]
+  },
+  "entity.sunwarden.spear_warn": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.spear_warn",
+    "sounds": [
+      "agartha:entity/sunwarden/spear_warn"
+    ]
+  },
+  "entity.sunwarden.spear": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.spear",
+    "sounds": [
+      "agartha:entity/sunwarden/spear_1",
+      "agartha:entity/sunwarden/spear_2"
+    ]
+  },
+  "entity.sunwarden.flare_warn": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.flare_warn",
+    "sounds": [
+      "agartha:entity/sunwarden/flare_warn"
+    ]
+  },
+  "entity.sunwarden.flare": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.flare",
+    "sounds": [
+      "agartha:entity/sunwarden/flare_1",
+      "agartha:entity/sunwarden/flare_2"
+    ]
+  },
+  "entity.sunwarden.step": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.step",
+    "sounds": [
+      "agartha:entity/sunwarden/step_1",
+      "agartha:entity/sunwarden/step_2"
+    ]
+  },
+  "entity.sunwarden.shatter": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.shatter",
+    "sounds": [
+      "agartha:entity/sunwarden/shatter_1",
+      "agartha:entity/sunwarden/shatter_2"
+    ]
+  },
+  "entity.sunwarden.charge": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.charge",
+    "sounds": [
+      "agartha:entity/sunwarden/charge_1",
+      "agartha:entity/sunwarden/charge_2"
+    ]
+  },
+  "entity.sunwarden.glare": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.glare",
+    "sounds": [
+      "agartha:entity/sunwarden/glare"
+    ]
+  },
+  "entity.sunwarden.overcharge": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.overcharge",
+    "sounds": [
+      "agartha:entity/sunwarden/overcharge"
+    ]
+  },
+  "entity.sunwarden.pattern_warn": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.pattern_warn",
+    "sounds": [
+      "agartha:entity/sunwarden/pattern_warn"
+    ]
+  },
+  "entity.sunwarden.pattern": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.pattern",
+    "sounds": [
+      "agartha:entity/sunwarden/pattern_1",
+      "agartha:entity/sunwarden/pattern_2"
+    ]
+  },
+  "entity.sunwarden.pillars": {
+    "subtitle": "subtitles.agartha.entity.sunwarden.pillars",
+    "sounds": [
+      "agartha:entity/sunwarden/pillars"
+    ]
+  },
+  "entity.hollow_king.lights_out": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.lights_out",
+    "sounds": [
+      "agartha:entity/hollow_king/lights_out"
+    ]
+  },
+  "entity.hollow_king.fall": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.fall",
+    "sounds": [
+      "agartha:entity/hollow_king/fall"
+    ]
+  },
+  "entity.hollow_king.rage": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.rage",
+    "sounds": [
+      "agartha:entity/hollow_king/rage"
+    ]
+  },
+  "entity.hollow_king.roar": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.roar",
+    "sounds": [
+      "agartha:entity/hollow_king/roar_1",
+      "agartha:entity/hollow_king/roar_2"
+    ]
+  },
+  "entity.hollow_king.quench": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.quench",
+    "sounds": [
+      "agartha:entity/hollow_king/quench_1",
+      "agartha:entity/hollow_king/quench_2"
+    ]
+  },
+  "entity.hollow_king.summon": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.summon",
+    "sounds": [
+      "agartha:entity/hollow_king/summon"
+    ]
+  },
+  "entity.hollow_king.guard": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.guard",
+    "sounds": [
+      "agartha:entity/hollow_king/guard_1",
+      "agartha:entity/hollow_king/guard_2"
+    ]
+  },
+  "entity.hollow_king.cleave_warn": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.cleave_warn",
+    "sounds": [
+      "agartha:entity/hollow_king/cleave_warn"
+    ]
+  },
+  "entity.hollow_king.cleave": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.cleave",
+    "sounds": [
+      "agartha:entity/hollow_king/cleave_1",
+      "agartha:entity/hollow_king/cleave_2"
+    ]
+  },
+  "entity.hollow_king.cast_warn": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.cast_warn",
+    "sounds": [
+      "agartha:entity/hollow_king/cast_warn"
+    ]
+  },
+  "entity.hollow_king.cast": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.cast",
+    "sounds": [
+      "agartha:entity/hollow_king/cast_1",
+      "agartha:entity/hollow_king/cast_2"
+    ]
+  },
+  "entity.hollow_king.collapse_warn": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.collapse_warn",
+    "sounds": [
+      "agartha:entity/hollow_king/collapse_warn_1",
+      "agartha:entity/hollow_king/collapse_warn_2"
+    ]
+  },
+  "entity.hollow_king.rubble": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.rubble",
+    "sounds": [
+      "agartha:entity/hollow_king/rubble_1",
+      "agartha:entity/hollow_king/rubble_2",
+      "agartha:entity/hollow_king/rubble_3"
+    ]
+  },
+  "entity.hollow_king.defeat": {
+    "subtitle": "subtitles.agartha.entity.hollow_king.defeat",
+    "sounds": [
+      "agartha:entity/hollow_king/defeat"
+    ]
+  },
+  "block.hollow_throne.bell": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.bell",
+    "sounds": [
+      "agartha:block/hollow_throne/bell"
+    ]
+  },
+  "block.hollow_throne.souls": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.souls",
+    "sounds": [
+      "agartha:block/hollow_throne/souls_1",
+      "agartha:block/hollow_throne/souls_2"
+    ]
+  },
+  "block.hollow_throne.quake": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.quake",
+    "sounds": [
+      "agartha:block/hollow_throne/quake"
+    ]
+  },
+  "block.hollow_throne.seal": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.seal",
+    "sounds": [
+      "agartha:block/hollow_throne/seal"
+    ]
+  },
+  "block.hollow_throne.basin": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.basin",
+    "sounds": [
+      "agartha:block/hollow_throne/basin"
+    ]
+  },
+  "block.hollow_throne.refuse": {
+    "subtitle": "subtitles.agartha.block.hollow_throne.refuse",
+    "sounds": [
+      "agartha:block/hollow_throne/refuse"
+    ]
+  },
+  "block.heart_of_the_sun.mend": {
+    "subtitle": "subtitles.agartha.block.heart_of_the_sun.mend",
+    "sounds": [
+      "agartha:block/heart_of_the_sun/mend"
+    ]
+  },
+  "block.heart_of_the_sun.wake": {
+    "subtitle": "subtitles.agartha.block.heart_of_the_sun.wake",
+    "sounds": [
+      "agartha:block/heart_of_the_sun/wake"
+    ]
+  },
+  "block.heart_of_the_sun.release": {
+    "subtitle": "subtitles.agartha.block.heart_of_the_sun.release",
+    "sounds": [
+      "agartha:block/heart_of_the_sun/release"
+    ]
+  },
+  "block.gale_chime.ring": {
+    "subtitle": "subtitles.agartha.block.gale_chime.ring",
+    "sounds": [
+      "agartha:block/gale_chime/ring_1",
+      "agartha:block/gale_chime/ring_2"
+    ]
+  },
+  "dream.mirror.heartbeat": {
+    "subtitle": "subtitles.agartha.dream.mirror.heartbeat",
+    "sounds": [
+      "agartha:dream/mirror/heartbeat"
+    ]
+  },
+  "dream.water.stray": {
+    "subtitle": "subtitles.agartha.dream.water.stray",
+    "sounds": [
+      "agartha:dream/water/stray"
+    ]
+  },
+  "dream.water.stray_near": {
+    "subtitle": "subtitles.agartha.dream.water.stray_near",
+    "sounds": [
+      "agartha:dream/water/stray_near"
+    ]
+  },
+  "spell.cast_light": {
+    "subtitle": "subtitles.agartha.spell.cast_light",
+    "sounds": [
+      "agartha:spell/cast_light_1",
+      "agartha:spell/cast_light_2",
+      "agartha:spell/cast_light_3",
+      "agartha:spell/cast_light_4"
+    ]
+  },
+  "spell.cast_dark": {
+    "subtitle": "subtitles.agartha.spell.cast_dark",
+    "sounds": [
+      "agartha:spell/cast_dark_1",
+      "agartha:spell/cast_dark_2",
+      "agartha:spell/cast_dark_3"
+    ]
+  },
+  "spell.blood": {
+    "subtitle": "subtitles.agartha.spell.blood",
+    "sounds": [
+      "agartha:spell/blood_1",
+      "agartha:spell/blood_2"
+    ]
+  },
+  "spell.learn": {
+    "subtitle": "subtitles.agartha.spell.learn",
+    "sounds": [
+      "agartha:spell/learn"
+    ]
+  },
+  "spell.awaken": {
+    "subtitle": "subtitles.agartha.spell.awaken",
+    "sounds": [
+      "agartha:spell/awaken"
+    ]
+  },
+  "spell.tier": {
+    "subtitle": "subtitles.agartha.spell.tier",
+    "sounds": [
+      "agartha:spell/tier"
+    ]
+  },
+  "spell.burnout": {
+    "subtitle": "subtitles.agartha.spell.burnout",
+    "sounds": [
+      "agartha:spell/burnout"
+    ]
+  },
+  "spell.burnout_end": {
+    "subtitle": "subtitles.agartha.spell.burnout_end",
+    "sounds": [
+      "agartha:spell/burnout_end"
+    ]
+  },
+  "spell.leyline": {
+    "subtitle": "subtitles.agartha.spell.leyline",
+    "sounds": [
+      "agartha:spell/leyline"
+    ]
+  },
+  "spell.meditate": {
+    "subtitle": "subtitles.agartha.spell.meditate",
+    "sounds": [
+      "agartha:spell/meditate_1",
+      "agartha:spell/meditate_2",
+      "agartha:spell/meditate_3"
+    ]
+  },
+  "spell.meditate_done": {
+    "subtitle": "subtitles.agartha.spell.meditate_done",
+    "sounds": [
+      "agartha:spell/meditate_done"
+    ]
+  },
+  "spell.hindsight": {
+    "subtitle": "subtitles.agartha.spell.hindsight",
+    "sounds": [
+      "agartha:spell/hindsight"
+    ]
+  },
+  "spell.mark": {
+    "subtitle": "subtitles.agartha.spell.mark",
+    "sounds": [
+      "agartha:spell/mark"
+    ]
+  },
+  "spell.rescue": {
+    "subtitle": "subtitles.agartha.spell.rescue",
+    "sounds": [
+      "agartha:spell/rescue"
+    ]
+  },
+  "spell.blink": {
+    "subtitle": "subtitles.agartha.spell.blink",
+    "sounds": [
+      "agartha:spell/blink_1",
+      "agartha:spell/blink_2",
+      "agartha:spell/blink_3"
+    ]
+  },
+  "spell.blast": {
+    "subtitle": "subtitles.agartha.spell.blast",
+    "sounds": [
+      "agartha:spell/blast_1",
+      "agartha:spell/blast_2",
+      "agartha:spell/blast_3"
+    ]
+  },
+  "spell.quake": {
+    "subtitle": "subtitles.agartha.spell.quake",
+    "sounds": [
+      "agartha:spell/quake_1",
+      "agartha:spell/quake_2"
+    ]
+  },
+  "spell.mirror": {
+    "subtitle": "subtitles.agartha.spell.mirror",
+    "sounds": [
+      "agartha:spell/mirror_1",
+      "agartha:spell/mirror_2"
+    ]
+  },
+  "spell.devour": {
+    "subtitle": "subtitles.agartha.spell.devour",
+    "sounds": [
+      "agartha:spell/devour_1",
+      "agartha:spell/devour_2"
+    ]
+  },
+  "spell.dome": {
+    "subtitle": "subtitles.agartha.spell.dome",
+    "sounds": [
+      "agartha:spell/dome"
+    ]
+  },
+  "spell.reveal": {
+    "subtitle": "subtitles.agartha.spell.reveal",
+    "sounds": [
+      "agartha:spell/reveal"
+    ]
+  },
+  "spell.omen": {
+    "subtitle": "subtitles.agartha.spell.omen",
+    "sounds": [
+      "agartha:spell/omen"
+    ]
+  },
+  "block.wayshrine.begin": {
+    "subtitle": "subtitles.agartha.block.wayshrine.begin",
+    "sounds": [
+      "agartha:block/wayshrine/begin"
+    ]
+  },
+  "block.wayshrine.dim": {
+    "subtitle": "subtitles.agartha.block.wayshrine.dim",
+    "sounds": [
+      "agartha:block/wayshrine/dim"
+    ]
+  },
+  "block.wayshrine.exhaust": {
+    "subtitle": "subtitles.agartha.block.wayshrine.exhaust",
+    "sounds": [
+      "agartha:block/wayshrine/exhaust"
+    ]
+  },
+  "block.wayshrine.travel": {
+    "subtitle": "subtitles.agartha.block.wayshrine.travel",
+    "sounds": [
+      "agartha:block/wayshrine/travel_1",
+      "agartha:block/wayshrine/travel_2"
+    ]
+  },
+  "block.offering_bowl.begin": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.begin",
+    "sounds": [
+      "agartha:block/offering_bowl/begin"
+    ]
+  },
+  "block.offering_bowl.chime": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.chime",
+    "sounds": [
+      "agartha:block/offering_bowl/chime"
+    ]
+  },
+  "block.offering_bowl.fail": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.fail",
+    "sounds": [
+      "agartha:block/offering_bowl/fail"
+    ]
+  },
+  "block.offering_bowl.kindle": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.kindle",
+    "sounds": [
+      "agartha:block/offering_bowl/kindle"
+    ]
+  },
+  "block.offering_bowl.cleanse": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.cleanse",
+    "sounds": [
+      "agartha:block/offering_bowl/cleanse"
+    ]
+  },
+  "block.offering_bowl.bind": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.bind",
+    "sounds": [
+      "agartha:block/offering_bowl/bind"
+    ]
+  },
+  "block.offering_bowl.passage": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.passage",
+    "sounds": [
+      "agartha:block/offering_bowl/passage"
+    ]
+  },
+  "block.offering_bowl.sigil": {
+    "subtitle": "subtitles.agartha.block.offering_bowl.sigil",
+    "sounds": [
+      "agartha:block/offering_bowl/sigil"
+    ]
+  },
+  "block.vril_crystal.drain": {
+    "subtitle": "subtitles.agartha.block.vril_crystal.drain",
+    "sounds": [
+      "agartha:block/vril_crystal/drain_1",
+      "agartha:block/vril_crystal/drain_2",
+      "agartha:block/vril_crystal/drain_3"
+    ]
+  },
+  "block.vril_crystal.empty": {
+    "subtitle": "subtitles.agartha.block.vril_crystal.empty",
+    "sounds": [
+      "agartha:block/vril_crystal/empty"
+    ]
+  },
+  "block.star_lens.step": {
+    "subtitle": "subtitles.agartha.block.star_lens.step",
+    "sounds": [
+      "agartha:block/star_lens/step_1",
+      "agartha:block/star_lens/step_2"
+    ]
+  },
+  "block.star_lens.align": {
+    "subtitle": "subtitles.agartha.block.star_lens.align",
+    "sounds": [
+      "agartha:block/star_lens/align"
+    ]
+  },
+  "block.atlantis.lamp": {
+    "subtitle": "subtitles.agartha.block.atlantis.lamp",
+    "sounds": [
+      "agartha:block/atlantis/lamp_1",
+      "agartha:block/atlantis/lamp_2"
+    ]
+  },
+  "block.atlantis.door_open": {
+    "subtitle": "subtitles.agartha.block.atlantis.door_open",
+    "sounds": [
+      "agartha:block/atlantis/door_open"
+    ]
+  },
+  "block.atlantis.door_close": {
+    "subtitle": "subtitles.agartha.block.atlantis.door_close",
+    "sounds": [
+      "agartha:block/atlantis/door_close"
+    ]
+  },
+  "block.atlantis.pass": {
+    "subtitle": "subtitles.agartha.block.atlantis.pass",
+    "sounds": [
+      "agartha:block/atlantis/pass"
+    ]
+  },
+  "block.atlantis.reset": {
+    "subtitle": "subtitles.agartha.block.atlantis.reset",
+    "sounds": [
+      "agartha:block/atlantis/reset"
+    ]
+  },
+  "block.atlantis.tick": {
+    "subtitle": "subtitles.agartha.block.atlantis.tick",
+    "sounds": [
+      "agartha:block/atlantis/tick_1",
+      "agartha:block/atlantis/tick_2"
+    ]
+  },
+  "block.atlantis.unlock": {
+    "subtitle": "subtitles.agartha.block.atlantis.unlock",
+    "sounds": [
+      "agartha:block/atlantis/unlock"
+    ]
+  },
+  "block.atlantis.lift": {
+    "subtitle": "subtitles.agartha.block.atlantis.lift",
+    "sounds": [
+      "agartha:block/atlantis/lift"
+    ]
+  },
+  "block.puzzle.turn": {
+    "subtitle": "subtitles.agartha.block.puzzle.turn",
+    "sounds": [
+      "agartha:block/puzzle/turn_1",
+      "agartha:block/puzzle/turn_2",
+      "agartha:block/puzzle/turn_3"
+    ]
+  },
+  "block.puzzle.light": {
+    "subtitle": "subtitles.agartha.block.puzzle.light",
+    "sounds": [
+      "agartha:block/puzzle/light"
+    ]
+  },
+  "block.puzzle.door": {
+    "subtitle": "subtitles.agartha.block.puzzle.door",
+    "sounds": [
+      "agartha:block/puzzle/door_1",
+      "agartha:block/puzzle/door_2"
+    ]
+  },
+  "block.puzzle.place": {
+    "subtitle": "subtitles.agartha.block.puzzle.place",
+    "sounds": [
+      "agartha:block/puzzle/place"
+    ]
+  },
+  "block.puzzle.horn": {
+    "subtitle": "subtitles.agartha.block.puzzle.horn",
+    "sounds": [
+      "agartha:block/puzzle/horn"
+    ]
+  },
+  "block.whispering_cairn.whisper": {
+    "subtitle": "subtitles.agartha.block.whispering_cairn.whisper",
+    "sounds": [
+      "agartha:block/whispering_cairn/whisper_1",
+      "agartha:block/whispering_cairn/whisper_2",
+      "agartha:block/whispering_cairn/whisper_3",
+      "agartha:block/whispering_cairn/whisper_4"
+    ]
+  },
+  "block.whispering_cairn.answer": {
+    "subtitle": "subtitles.agartha.block.whispering_cairn.answer",
+    "sounds": [
+      "agartha:block/whispering_cairn/answer"
+    ]
+  },
+  "block.whispering_cairn.shard": {
+    "subtitle": "subtitles.agartha.block.whispering_cairn.shard",
+    "sounds": [
+      "agartha:block/whispering_cairn/shard"
+    ]
+  },
+  "block.dead_vael_roots.tear": {
+    "subtitle": "subtitles.agartha.block.dead_vael_roots.tear",
+    "sounds": [
+      "agartha:block/dead_vael_roots/tear_1",
+      "agartha:block/dead_vael_roots/tear_2"
+    ]
+  },
+  "block.dead_vael_roots.settle": {
+    "subtitle": "subtitles.agartha.block.dead_vael_roots.settle",
+    "sounds": [
+      "agartha:block/dead_vael_roots/settle_1",
+      "agartha:block/dead_vael_roots/settle_2"
+    ]
+  },
+  "block.geyser.burst": {
+    "subtitle": "subtitles.agartha.block.geyser.burst",
+    "sounds": [
+      "agartha:block/geyser/burst_1",
+      "agartha:block/geyser/burst_2",
+      "agartha:block/geyser/burst_3"
+    ]
+  },
+  "block.geyser.fall": {
+    "subtitle": "subtitles.agartha.block.geyser.fall",
+    "sounds": [
+      "agartha:block/geyser/fall_1",
+      "agartha:block/geyser/fall_2"
+    ]
+  },
+  "block.geyser.gurgle": {
+    "subtitle": "subtitles.agartha.block.geyser.gurgle",
+    "sounds": [
+      "agartha:block/geyser/gurgle_1",
+      "agartha:block/geyser/gurgle_2",
+      "agartha:block/geyser/gurgle_3"
+    ]
+  },
+  "climb.pick_rock": {
+    "subtitle": "subtitles.agartha.climb.pick_rock",
+    "sounds": [
+      "agartha:climb/pick_rock_1",
+      "agartha:climb/pick_rock_2",
+      "agartha:climb/pick_rock_3",
+      "agartha:climb/pick_rock_4"
+    ]
+  },
+  "climb.pick_ice": {
+    "subtitle": "subtitles.agartha.climb.pick_ice",
+    "sounds": [
+      "agartha:climb/pick_ice_1",
+      "agartha:climb/pick_ice_2",
+      "agartha:climb/pick_ice_3",
+      "agartha:climb/pick_ice_4"
+    ]
+  },
+  "climb.piton_turn": {
+    "subtitle": "subtitles.agartha.climb.piton_turn",
+    "sounds": [
+      "agartha:climb/piton_turn_1",
+      "agartha:climb/piton_turn_2",
+      "agartha:climb/piton_turn_3"
+    ]
+  },
+  "climb.piton_set": {
+    "subtitle": "subtitles.agartha.climb.piton_set",
+    "sounds": [
+      "agartha:climb/piton_set_1",
+      "agartha:climb/piton_set_2"
+    ]
+  },
+  "climb.clip": {
+    "subtitle": "subtitles.agartha.climb.clip",
+    "sounds": [
+      "agartha:climb/clip_1",
+      "agartha:climb/clip_2",
+      "agartha:climb/clip_3"
+    ]
+  },
+  "climb.unclip": {
+    "subtitle": "subtitles.agartha.climb.unclip",
+    "sounds": [
+      "agartha:climb/unclip_1",
+      "agartha:climb/unclip_2"
+    ]
+  },
+  "climb.strain": {
+    "subtitle": "subtitles.agartha.climb.strain",
+    "sounds": [
+      "agartha:climb/strain_1",
+      "agartha:climb/strain_2"
+    ]
+  },
+  "climb.wear": {
+    "subtitle": "subtitles.agartha.climb.wear",
+    "sounds": [
+      "agartha:climb/wear_1",
+      "agartha:climb/wear_2"
+    ]
+  },
+  "climb.fail": {
+    "subtitle": "subtitles.agartha.climb.fail",
+    "sounds": [
+      "agartha:climb/fail"
+    ]
+  },
+  "climb.rope_snap": {
+    "subtitle": "subtitles.agartha.climb.rope_snap",
+    "sounds": [
+      "agartha:climb/rope_snap"
+    ]
+  },
+  "climb.rope_tie": {
+    "subtitle": "subtitles.agartha.climb.rope_tie",
+    "sounds": [
+      "agartha:climb/rope_tie_1",
+      "agartha:climb/rope_tie_2",
+      "agartha:climb/rope_tie_3"
+    ]
+  },
+  "climb.rope_drop": {
+    "subtitle": "subtitles.agartha.climb.rope_drop",
+    "sounds": [
+      "agartha:climb/rope_drop_1",
+      "agartha:climb/rope_drop_2"
+    ]
+  },
+  "climb.scrape": {
+    "subtitle": "subtitles.agartha.climb.scrape",
+    "sounds": [
+      "agartha:climb/scrape_1",
+      "agartha:climb/scrape_2",
+      "agartha:climb/scrape_3"
+    ]
+  },
+  "climb.breath": {
+    "subtitle": "subtitles.agartha.climb.breath",
+    "sounds": [
+      "agartha:climb/breath_1",
+      "agartha:climb/breath_2",
+      "agartha:climb/breath_3"
+    ]
+  },
+  "item.sounding_line.cast": {
+    "subtitle": "subtitles.agartha.item.sounding_line.cast",
+    "sounds": [
+      "agartha:item/sounding_line/cast_1",
+      "agartha:item/sounding_line/cast_2"
+    ]
+  },
+  "item.sounding_line.run": {
+    "subtitle": "subtitles.agartha.item.sounding_line.run",
+    "sounds": [
+      "agartha:item/sounding_line/run_1",
+      "agartha:item/sounding_line/run_2",
+      "agartha:item/sounding_line/run_3"
+    ]
+  },
+  "item.sounding_line.reel": {
+    "subtitle": "subtitles.agartha.item.sounding_line.reel",
+    "sounds": [
+      "agartha:item/sounding_line/reel"
+    ]
+  },
+  "item.sounding_line.echo": {
+    "subtitle": "subtitles.agartha.item.sounding_line.echo",
+    "sounds": [
+      "agartha:item/sounding_line/echo"
+    ]
+  },
+  "item.compass.lock": {
+    "subtitle": "subtitles.agartha.item.compass.lock",
+    "sounds": [
+      "agartha:item/compass/lock"
+    ]
+  },
+  "item.glyph_chisel.carve": {
+    "subtitle": "subtitles.agartha.item.glyph_chisel.carve",
+    "sounds": [
+      "agartha:item/glyph_chisel/carve_1",
+      "agartha:item/glyph_chisel/carve_2",
+      "agartha:item/glyph_chisel/carve_3"
+    ]
+  },
+  "item.scroll.read": {
+    "subtitle": "subtitles.agartha.item.scroll.read",
+    "sounds": [
+      "agartha:item/scroll/read_1",
+      "agartha:item/scroll/read_2",
+      "agartha:item/scroll/read_3"
+    ]
+  },
+  "item.hollowbone.call": {
+    "subtitle": "subtitles.agartha.item.hollowbone.call",
+    "sounds": [
+      "agartha:item/hollowbone/call"
+    ]
+  },
+  "item.whale_whistle.blow": {
+    "subtitle": "subtitles.agartha.item.whale_whistle.blow",
+    "sounds": [
+      "agartha:item/whale_whistle/blow_1",
+      "agartha:item/whale_whistle/blow_2"
+    ]
+  },
+  "item.diving_gear.equip": {
+    "subtitle": "subtitles.agartha.item.diving_gear.equip",
+    "sounds": [
+      "agartha:item/diving_gear/equip_1",
+      "agartha:item/diving_gear/equip_2"
+    ]
+  },
+  "item.executioner.sentence": {
+    "subtitle": "subtitles.agartha.item.executioner.sentence",
+    "sounds": [
+      "agartha:item/executioner/sentence_1",
+      "agartha:item/executioner/sentence_2"
+    ]
+  },
+  "item.sunblade.burst": {
+    "subtitle": "subtitles.agartha.item.sunblade.burst",
+    "sounds": [
+      "agartha:item/sunblade/burst_1",
+      "agartha:item/sunblade/burst_2"
+    ]
+  },
+  "entity.spirit_skiff.summon": {
+    "subtitle": "subtitles.agartha.entity.spirit_skiff.summon",
+    "sounds": [
+      "agartha:entity/spirit_skiff/summon"
+    ]
+  },
+  "entity.spirit_deer.phase": {
+    "subtitle": "subtitles.agartha.entity.spirit_deer.phase",
+    "sounds": [
+      "agartha:entity/spirit_deer/phase_1",
+      "agartha:entity/spirit_deer/phase_2"
+    ]
+  },
+  "entity.dinosaur.bite": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.bite",
+    "sounds": [
+      "agartha:entity/dinosaur/bite_1",
+      "agartha:entity/dinosaur/bite_2",
+      "agartha:entity/dinosaur/bite_3"
+    ]
+  },
+  "entity.dinosaur.strike": {
+    "subtitle": "subtitles.agartha.entity.dinosaur.strike",
+    "sounds": [
+      "agartha:entity/dinosaur/strike_1",
+      "agartha:entity/dinosaur/strike_2",
+      "agartha:entity/dinosaur/strike_3"
+    ]
+  },
+  "entity.great_canopy_bird.flap": {
+    "subtitle": "subtitles.agartha.entity.great_canopy_bird.flap",
+    "sounds": [
+      "agartha:entity/great_canopy_bird/flap_1",
+      "agartha:entity/great_canopy_bird/flap_2",
+      "agartha:entity/great_canopy_bird/flap_3"
+    ]
+  },
+  "entity.vael_man.farewell": {
+    "subtitle": "subtitles.agartha.entity.vael_man.farewell",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.yes",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "entity.vael_woman.farewell": {
+    "subtitle": "subtitles.agartha.entity.vael_woman.farewell",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.yes",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "block.mill.grind": {
+    "subtitle": "subtitles.agartha.block.mill.grind",
+    "sounds": [
+      "agartha:block/mill/grind_1",
+      "agartha:block/mill/grind_2",
+      "agartha:block/mill/grind_3"
+    ]
+  },
+  "block.mill.pour": {
+    "subtitle": "subtitles.agartha.block.mill.pour",
+    "sounds": [
+      "agartha:block/mill/pour_1",
+      "agartha:block/mill/pour_2"
+    ]
+  },
+  "quest.start": {
+    "subtitle": "subtitles.agartha.quest.start",
+    "sounds": [
+      "agartha:quest/start"
+    ]
+  },
+  "quest.step": {
+    "subtitle": "subtitles.agartha.quest.step",
+    "sounds": [
+      "agartha:quest/step"
+    ]
+  },
+  "quest.done": {
+    "subtitle": "subtitles.agartha.quest.done",
+    "sounds": [
+      "agartha:quest/done"
+    ]
+  },
+  "ui.journal.open": {
+    "subtitle": "subtitles.agartha.ui.journal.open",
+    "sounds": [
+      "agartha:ui/journal/open"
+    ]
+  },
+  "crossing.rise": {
+    "subtitle": "subtitles.agartha.crossing.rise",
+    "sounds": [
+      "agartha:crossing/rise"
+    ]
+  },
+  "crossing.arrive": {
+    "subtitle": "subtitles.agartha.crossing.arrive",
+    "sounds": [
+      "agartha:crossing/arrive"
+    ]
+  },
+  "entity.sky_whale.swim": {
+    "subtitle": "subtitles.agartha.entity.sky_whale.swim",
+    "sounds": [
+      {
+        "name": "agartha:entity/sky_whale/swim",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "entity.spirit_skiff.glide": {
+    "subtitle": "subtitles.agartha.entity.spirit_skiff.glide",
+    "sounds": [
+      "agartha:entity/spirit_skiff/glide"
+    ]
+  },
+  "entity.vael_tidefarer.sailing": {
+    "subtitle": "subtitles.agartha.entity.vael_tidefarer.sailing",
+    "sounds": [
+      {
+        "name": "agartha:entity/vael_tidefarer/sailing",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "block.crystal.break": {
+    "subtitle": "subtitles.agartha.block.crystal.break",
+    "sounds": [
+      "agartha:block/crystal/break_1",
+      "agartha:block/crystal/break_2",
+      "agartha:block/crystal/break_3",
+      "agartha:block/crystal/break_4"
+    ]
+  },
+  "block.crystal.step": {
+    "subtitle": "subtitles.agartha.block.crystal.step",
+    "sounds": [
+      "agartha:block/crystal/step_1",
+      "agartha:block/crystal/step_2",
+      "agartha:block/crystal/step_3",
+      "agartha:block/crystal/step_4",
+      "agartha:block/crystal/step_5"
+    ]
+  },
+  "block.crystal.place": {
+    "subtitle": "subtitles.agartha.block.crystal.place",
+    "sounds": [
+      "agartha:block/crystal/place_1",
+      "agartha:block/crystal/place_2",
+      "agartha:block/crystal/place_3",
+      "agartha:block/crystal/place_4"
+    ]
+  },
+  "block.crystal.hit": {
+    "subtitle": "subtitles.agartha.block.crystal.hit",
+    "sounds": [
+      "agartha:block/crystal/hit_1",
+      "agartha:block/crystal/hit_2",
+      "agartha:block/crystal/hit_3",
+      "agartha:block/crystal/hit_4"
+    ]
+  },
+  "block.crystal.fall": {
+    "subtitle": "subtitles.agartha.block.crystal.fall",
+    "sounds": [
+      "agartha:block/crystal/fall_1",
+      "agartha:block/crystal/fall_2",
+      "agartha:block/crystal/fall_3"
+    ]
+  },
+  "block.hollowed.break": {
+    "subtitle": "subtitles.agartha.block.hollowed.break",
+    "sounds": [
+      "agartha:block/hollowed/break_1",
+      "agartha:block/hollowed/break_2",
+      "agartha:block/hollowed/break_3",
+      "agartha:block/hollowed/break_4"
+    ]
+  },
+  "block.hollowed.step": {
+    "subtitle": "subtitles.agartha.block.hollowed.step",
+    "sounds": [
+      "agartha:block/hollowed/step_1",
+      "agartha:block/hollowed/step_2",
+      "agartha:block/hollowed/step_3",
+      "agartha:block/hollowed/step_4",
+      "agartha:block/hollowed/step_5"
+    ]
+  },
+  "block.hollowed.place": {
+    "subtitle": "subtitles.agartha.block.hollowed.place",
+    "sounds": [
+      "agartha:block/hollowed/place_1",
+      "agartha:block/hollowed/place_2",
+      "agartha:block/hollowed/place_3",
+      "agartha:block/hollowed/place_4"
+    ]
+  },
+  "block.hollowed.hit": {
+    "subtitle": "subtitles.agartha.block.hollowed.hit",
+    "sounds": [
+      "agartha:block/hollowed/hit_1",
+      "agartha:block/hollowed/hit_2",
+      "agartha:block/hollowed/hit_3",
+      "agartha:block/hollowed/hit_4"
+    ]
+  },
+  "block.hollowed.fall": {
+    "subtitle": "subtitles.agartha.block.hollowed.fall",
+    "sounds": [
+      "agartha:block/hollowed/fall_1",
+      "agartha:block/hollowed/fall_2",
+      "agartha:block/hollowed/fall_3"
+    ]
+  },
+  "block.bronze.break": {
+    "subtitle": "subtitles.agartha.block.bronze.break",
+    "sounds": [
+      "agartha:block/bronze/break_1",
+      "agartha:block/bronze/break_2",
+      "agartha:block/bronze/break_3",
+      "agartha:block/bronze/break_4"
+    ]
+  },
+  "block.bronze.step": {
+    "subtitle": "subtitles.agartha.block.bronze.step",
+    "sounds": [
+      "agartha:block/bronze/step_1",
+      "agartha:block/bronze/step_2",
+      "agartha:block/bronze/step_3",
+      "agartha:block/bronze/step_4",
+      "agartha:block/bronze/step_5"
+    ]
+  },
+  "block.bronze.place": {
+    "subtitle": "subtitles.agartha.block.bronze.place",
+    "sounds": [
+      "agartha:block/bronze/place_1",
+      "agartha:block/bronze/place_2",
+      "agartha:block/bronze/place_3",
+      "agartha:block/bronze/place_4"
+    ]
+  },
+  "block.bronze.hit": {
+    "subtitle": "subtitles.agartha.block.bronze.hit",
+    "sounds": [
+      "agartha:block/bronze/hit_1",
+      "agartha:block/bronze/hit_2",
+      "agartha:block/bronze/hit_3",
+      "agartha:block/bronze/hit_4"
+    ]
+  },
+  "block.bronze.fall": {
+    "subtitle": "subtitles.agartha.block.bronze.fall",
+    "sounds": [
+      "agartha:block/bronze/fall_1",
+      "agartha:block/bronze/fall_2",
+      "agartha:block/bronze/fall_3"
+    ]
+  },
+  "dream.mirror.inhale": {
+    "subtitle": "subtitles.agartha.dream.mirror.inhale",
+    "sounds": [
+      "agartha:dream/mirror/inhale"
+    ]
+  },
+  "dream.mirror.exhale": {
+    "subtitle": "subtitles.agartha.dream.mirror.exhale",
+    "sounds": [
+      "agartha:dream/mirror/exhale"
+    ]
+  },
+  "spell.cast_heal": {
+    "subtitle": "subtitles.agartha.spell.cast_heal",
+    "sounds": [
+      "agartha:spell/cast_heal_1",
+      "agartha:spell/cast_heal_2"
+    ]
+  },
+  "spell.cast_ward": {
+    "subtitle": "subtitles.agartha.spell.cast_ward",
+    "sounds": [
+      "agartha:spell/cast_ward_1",
+      "agartha:spell/cast_ward_2"
+    ]
+  },
+  "spell.cast_restore": {
+    "subtitle": "subtitles.agartha.spell.cast_restore",
+    "sounds": [
+      "agartha:spell/cast_restore_1",
+      "agartha:spell/cast_restore_2"
+    ]
+  },
+  "spell.cast_grow": {
+    "subtitle": "subtitles.agartha.spell.cast_grow",
+    "sounds": [
+      "agartha:spell/cast_grow_1",
+      "agartha:spell/cast_grow_2"
+    ]
+  },
+  "spell.cast_barrier": {
+    "subtitle": "subtitles.agartha.spell.cast_barrier",
+    "sounds": [
+      "agartha:spell/cast_barrier_1",
+      "agartha:spell/cast_barrier_2"
+    ]
+  },
+  "spell.cast_cleanse": {
+    "subtitle": "subtitles.agartha.spell.cast_cleanse",
+    "sounds": [
+      "agartha:spell/cast_cleanse_1",
+      "agartha:spell/cast_cleanse_2"
+    ]
+  },
+  "spell.cast_bless": {
+    "subtitle": "subtitles.agartha.spell.cast_bless",
+    "sounds": [
+      "agartha:spell/cast_bless_1",
+      "agartha:spell/cast_bless_2"
+    ]
+  },
+  "spell.cast_last_light": {
+    "subtitle": "subtitles.agartha.spell.cast_last_light",
+    "sounds": [
+      "agartha:spell/cast_last_light_1",
+      "agartha:spell/cast_last_light_2"
+    ]
+  },
+  "spell.cast_dawn": {
+    "subtitle": "subtitles.agartha.spell.cast_dawn",
+    "sounds": [
+      "agartha:spell/cast_dawn_1",
+      "agartha:spell/cast_dawn_2"
+    ]
+  },
+  "spell.cast_radiance": {
+    "subtitle": "subtitles.agartha.spell.cast_radiance",
+    "sounds": [
+      "agartha:spell/cast_radiance_1",
+      "agartha:spell/cast_radiance_2"
+    ]
+  },
+  "spell.cast_drain": {
+    "subtitle": "subtitles.agartha.spell.cast_drain",
+    "sounds": [
+      "agartha:spell/cast_drain_1",
+      "agartha:spell/cast_drain_2"
+    ]
+  },
+  "spell.cast_devour": {
+    "subtitle": "subtitles.agartha.spell.cast_devour",
+    "sounds": [
+      "agartha:spell/cast_devour_1",
+      "agartha:spell/cast_devour_2"
+    ]
+  },
+  "spell.cast_fear": {
+    "subtitle": "subtitles.agartha.spell.cast_fear",
+    "sounds": [
+      "agartha:spell/cast_fear_1",
+      "agartha:spell/cast_fear_2"
+    ]
+  },
+  "spell.cast_silence": {
+    "subtitle": "subtitles.agartha.spell.cast_silence",
+    "sounds": [
+      "agartha:spell/cast_silence_1",
+      "agartha:spell/cast_silence_2"
+    ]
+  },
+  "spell.cast_blast": {
+    "subtitle": "subtitles.agartha.spell.cast_blast",
+    "sounds": [
+      "agartha:spell/cast_blast_1",
+      "agartha:spell/cast_blast_2"
+    ]
+  },
+  "spell.cast_hollow_step": {
+    "subtitle": "subtitles.agartha.spell.cast_hollow_step",
+    "sounds": [
+      "agartha:spell/cast_hollow_step_1",
+      "agartha:spell/cast_hollow_step_2"
+    ]
+  },
+  "spell.cast_thrall": {
+    "subtitle": "subtitles.agartha.spell.cast_thrall",
+    "sounds": [
+      "agartha:spell/cast_thrall_1",
+      "agartha:spell/cast_thrall_2"
+    ]
+  },
+  "spell.cast_void_collapse": {
+    "subtitle": "subtitles.agartha.spell.cast_void_collapse",
+    "sounds": [
+      "agartha:spell/cast_void_collapse_1",
+      "agartha:spell/cast_void_collapse_2"
+    ]
+  },
+  "spell.cast_shadowsight": {
+    "subtitle": "subtitles.agartha.spell.cast_shadowsight",
+    "sounds": [
+      "agartha:spell/cast_shadowsight_1",
+      "agartha:spell/cast_shadowsight_2"
+    ]
+  },
+  "spell.cast_shadowstep": {
+    "subtitle": "subtitles.agartha.spell.cast_shadowstep",
+    "sounds": [
+      "agartha:spell/cast_shadowstep_1",
+      "agartha:spell/cast_shadowstep_2"
+    ]
+  },
+  "spell.cast_dash": {
+    "subtitle": "subtitles.agartha.spell.cast_dash",
+    "sounds": [
+      "agartha:spell/cast_dash_1",
+      "agartha:spell/cast_dash_2"
+    ]
+  },
+  "spell.cast_glide": {
+    "subtitle": "subtitles.agartha.spell.cast_glide",
+    "sounds": [
+      "agartha:spell/cast_glide_1",
+      "agartha:spell/cast_glide_2"
+    ]
+  },
+  "spell.cast_satchel": {
+    "subtitle": "subtitles.agartha.spell.cast_satchel",
+    "sounds": [
+      "agartha:spell/cast_satchel_1",
+      "agartha:spell/cast_satchel_2"
+    ]
+  },
+  "spell.cast_steed": {
+    "subtitle": "subtitles.agartha.spell.cast_steed",
+    "sounds": [
+      "agartha:spell/cast_steed_1",
+      "agartha:spell/cast_steed_2"
+    ]
+  },
+  "spell.cast_stride": {
+    "subtitle": "subtitles.agartha.spell.cast_stride",
+    "sounds": [
+      "agartha:spell/cast_stride_1",
+      "agartha:spell/cast_stride_2"
+    ]
+  },
+  "spell.cast_push": {
+    "subtitle": "subtitles.agartha.spell.cast_push",
+    "sounds": [
+      "agartha:spell/cast_push_1",
+      "agartha:spell/cast_push_2"
+    ]
+  },
+  "spell.cast_waterstride": {
+    "subtitle": "subtitles.agartha.spell.cast_waterstride",
+    "sounds": [
+      "agartha:spell/cast_waterstride_1",
+      "agartha:spell/cast_waterstride_2"
+    ]
+  },
+  "spell.cast_hover": {
+    "subtitle": "subtitles.agartha.spell.cast_hover",
+    "sounds": [
+      "agartha:spell/cast_hover_1",
+      "agartha:spell/cast_hover_2"
+    ]
+  },
+  "spell.cast_recall": {
+    "subtitle": "subtitles.agartha.spell.cast_recall",
+    "sounds": [
+      "agartha:spell/cast_recall_1",
+      "agartha:spell/cast_recall_2"
+    ]
+  },
+  "spell.cast_homeward": {
+    "subtitle": "subtitles.agartha.spell.cast_homeward",
+    "sounds": [
+      "agartha:spell/cast_homeward_1",
+      "agartha:spell/cast_homeward_2"
+    ]
+  },
+  "spell.cast_rift": {
+    "subtitle": "subtitles.agartha.spell.cast_rift",
+    "sounds": [
+      "agartha:spell/cast_rift_1",
+      "agartha:spell/cast_rift_2"
+    ]
+  },
+  "spell.cast_windcut": {
+    "subtitle": "subtitles.agartha.spell.cast_windcut",
+    "sounds": [
+      "agartha:spell/cast_windcut_1",
+      "agartha:spell/cast_windcut_2"
+    ]
+  },
+  "spell.cast_sense": {
+    "subtitle": "subtitles.agartha.spell.cast_sense",
+    "sounds": [
+      "agartha:spell/cast_sense_1",
+      "agartha:spell/cast_sense_2"
+    ]
+  },
+  "spell.cast_mark": {
+    "subtitle": "subtitles.agartha.spell.cast_mark",
+    "sounds": [
+      "agartha:spell/cast_mark_1",
+      "agartha:spell/cast_mark_2"
+    ]
+  },
+  "spell.cast_remembrance": {
+    "subtitle": "subtitles.agartha.spell.cast_remembrance",
+    "sounds": [
+      "agartha:spell/cast_remembrance_1",
+      "agartha:spell/cast_remembrance_2"
+    ]
+  },
+  "spell.cast_reveal": {
+    "subtitle": "subtitles.agartha.spell.cast_reveal",
+    "sounds": [
+      "agartha:spell/cast_reveal_1",
+      "agartha:spell/cast_reveal_2"
+    ]
+  },
+  "spell.cast_far_eye": {
+    "subtitle": "subtitles.agartha.spell.cast_far_eye",
+    "sounds": [
+      "agartha:spell/cast_far_eye_1",
+      "agartha:spell/cast_far_eye_2"
+    ]
+  },
+  "spell.cast_gate": {
+    "subtitle": "subtitles.agartha.spell.cast_gate",
+    "sounds": [
+      "agartha:spell/cast_gate_1",
+      "agartha:spell/cast_gate_2"
+    ]
+  },
+  "spell.cast_dispel": {
+    "subtitle": "subtitles.agartha.spell.cast_dispel",
+    "sounds": [
+      "agartha:spell/cast_dispel_1",
+      "agartha:spell/cast_dispel_2"
+    ]
+  },
+  "spell.cast_truesight": {
+    "subtitle": "subtitles.agartha.spell.cast_truesight",
+    "sounds": [
+      "agartha:spell/cast_truesight_1",
+      "agartha:spell/cast_truesight_2"
+    ]
+  },
+  "spell.cast_hindsight": {
+    "subtitle": "subtitles.agartha.spell.cast_hindsight",
+    "sounds": [
+      "agartha:spell/cast_hindsight_1",
+      "agartha:spell/cast_hindsight_2"
+    ]
+  },
+  "spell.cast_truestrike": {
+    "subtitle": "subtitles.agartha.spell.cast_truestrike",
+    "sounds": [
+      "agartha:spell/cast_truestrike_1",
+      "agartha:spell/cast_truestrike_2"
+    ]
+  },
+  "spell.cast_edge": {
+    "subtitle": "subtitles.agartha.spell.cast_edge",
+    "sounds": [
+      "agartha:spell/cast_edge_1",
+      "agartha:spell/cast_edge_2"
+    ]
+  },
+  "spell.cast_frost": {
+    "subtitle": "subtitles.agartha.spell.cast_frost",
+    "sounds": [
+      "agartha:spell/cast_frost_1",
+      "agartha:spell/cast_frost_2"
+    ]
+  },
+  "spell.cast_ember": {
+    "subtitle": "subtitles.agartha.spell.cast_ember",
+    "sounds": [
+      "agartha:spell/cast_ember_1",
+      "agartha:spell/cast_ember_2"
+    ]
+  },
+  "spell.cast_tidebreath": {
+    "subtitle": "subtitles.agartha.spell.cast_tidebreath",
+    "sounds": [
+      "agartha:spell/cast_tidebreath_1",
+      "agartha:spell/cast_tidebreath_2"
+    ]
+  },
+  "spell.cast_slumber": {
+    "subtitle": "subtitles.agartha.spell.cast_slumber",
+    "sounds": [
+      "agartha:spell/cast_slumber_1",
+      "agartha:spell/cast_slumber_2"
     ]
   }
 }

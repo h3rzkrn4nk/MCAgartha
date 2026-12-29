@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:soul_lantern"
+      "id": "minecraft:soul_lantern",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/a_spectre_is_haunting_agartha"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.a_spectre_is_haunting_agartha.title"

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:offering_bowl"
+      "id": "agartha:offering_bowl",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/wayshrine_site"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.wayshrine_site.title"

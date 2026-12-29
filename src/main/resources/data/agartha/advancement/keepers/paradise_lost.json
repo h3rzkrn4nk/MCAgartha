@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:vael_stone"
+      "id": "agartha:vael_stone",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/paradise_lost"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.paradise_lost.title"

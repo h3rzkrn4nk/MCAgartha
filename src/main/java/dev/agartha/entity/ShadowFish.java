@@ -5,7 +5,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +55,7 @@ public final class ShadowFish extends Entity {
 
     public void touched(ServerLevel level, ServerPlayer player) {
         level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(), 24, 1.2, 0.1, 1.2, 0.01);
-        level.playSound(null, blockPosition(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.AMBIENT, 1.0F, 0.6F);
+        level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("shadow_fish", "vanish"), SoundSource.AMBIENT, 1.0F, 1.0F);
         discard();
         var met = dev.agartha.crossing.AgarthaAttachments.SHADOWS_MET;
         player.setData(met, player.getData(met) + 1);

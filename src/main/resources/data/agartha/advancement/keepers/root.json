@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "agartha:wayshrine"
+      "id": "agartha:wayshrine",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/root"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.root.title"

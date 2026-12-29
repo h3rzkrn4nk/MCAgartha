@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.structure.FactionHubs;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Containers;
@@ -249,7 +249,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         progress = 0;
         bloodLeft = player.getAbilities().instabuild ? 0F : r.extra().healthCost();
         setChanged();
-        serverLevel.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 1.4F);
+        serverLevel.playSound(null, worldPosition, AgarthaSounds.cue("block.offering_bowl.begin"), SoundSource.BLOCKS, 0.8F, 1F);
         ShrineType destination = passage ? r.extra().focus().litShrine() : null;
         player.sendOverlayMessage(destination == null ? Component.translatable("message.agartha.ritual.begun")
                 : Component.translatable("message.agartha.ritual.passage.begun", FactionHubs.name(destination)));
@@ -323,10 +323,8 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             if (!takeBlood(serverLevel, player, r)) return;
             // A rising chime each second, so the ritual is heard over the candles.
             float pitch = 0.7F + 0.8F * progress / r.duration();
-            serverLevel.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS,
+            serverLevel.playSound(null, worldPosition, AgarthaSounds.cue("block.offering_bowl.chime"), SoundSource.BLOCKS,
                     1.2F, pitch);
-            serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS,
-                    1.0F, pitch);
         }
         if (progress >= r.duration()) complete(serverLevel, r);
     }
@@ -508,8 +506,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
         if (player != null) {
             player.sendSystemMessage(Component.translatable("message.agartha.ritual.failed", reason));
         }
-        serverLevel.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.8F, 1.2F);
-        serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.9F);
+        serverLevel.playSound(null, worldPosition, AgarthaSounds.cue("block.offering_bowl.fail"), SoundSource.BLOCKS, 0.8F, 1F);
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
         serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 40, 0.4, 0.3, 0.4, 0.02);
         serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, x, y + 0.2, z, 8, 0.2, 0.1, 0.2, 0.01);
@@ -626,9 +623,7 @@ public final class OfferingBowlBlockEntity extends BlockEntity {
             dev.agartha.quest.QuestEvents.fire(player, dev.agartha.quest.QuestEvents.SHRINE_WOKEN_AT_NIGHT);
         }
         kindlingBurst(serverLevel, shrine, type);
-        serverLevel.playSound(null, shrine, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.0F);
-        serverLevel.playSound(null, shrine, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
-        serverLevel.playSound(null, shrine, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
+        serverLevel.playSound(null, shrine, AgarthaSounds.cue("block.offering_bowl.kindle"), SoundSource.BLOCKS, 1.0F, 1F);
         int attunement = Standing.level(data, type.faction()) == Faction.Level.REVERED
                 ? Math.max(r.attunement(), VrilBalance.REVERED_WAKING_ATTUNEMENT) : r.attunement();
         Spells.onKindling(player, attunement, serverLevel, shrine);

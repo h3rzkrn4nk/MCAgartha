@@ -7,12 +7,24 @@
     "minecraft:visual/sky_color": "#382c31",
     "minecraft:visual/fog_color": "#a34b34",
     "minecraft:visual/water_fog_color": "#522f2b",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.nether.basalt_deltas"
-      }
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.basalt_deltas.loop",
+      "mood": {
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": [
+        {
+          "sound": "agartha:ambient.volcanic.additions",
+          "tick_chance": 0.0014
+        },
+        {
+          "sound": "minecraft:ambient.basalt_deltas.additions",
+          "tick_chance": 0.0111
+        }
+      ]
     }
   },
   "effects": {

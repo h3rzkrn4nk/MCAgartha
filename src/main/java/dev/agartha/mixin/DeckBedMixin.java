@@ -25,9 +25,12 @@ abstract class DeckBedMixin {
 
     @Inject(method = "getBedOrientation", at = @At("RETURN"), cancellable = true)
     private void agartha$whaleDeck(CallbackInfoReturnable<@Nullable Direction> cir) {
+        if (cir.getReturnValue() != null) return;
         LivingEntity self = (LivingEntity) (Object) this;
-        if (cir.getReturnValue() != null || !self.isSleeping()) return;
-        WhaleDeckPhysics.Lying lying = WhaleDeckPhysics.lying(self, self.getSleepingPos().get());
+        // Not isSleeping(): a fox sleeps without a bed.
+        BlockPos bed = self.getSleepingPos().orElse(null);
+        if (bed == null) return;
+        WhaleDeckPhysics.Lying lying = WhaleDeckPhysics.lying(self, bed);
         if (lying != null) cir.setReturnValue(Direction.fromYRot(lying.yaw()));
     }
 }

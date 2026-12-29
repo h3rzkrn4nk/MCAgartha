@@ -1,10 +1,10 @@
 package dev.agartha.world.cairn;
 
+import dev.agartha.registry.AgarthaSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -81,7 +81,7 @@ public final class WhisperingCairnBlock extends Block implements EntityBlock {
                     face.getStepX() * 0.02, 0.01, face.getStepZ() * 0.02);
         }
         if (random.nextInt(4) == 0) {
-            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.AMETHYST_BLOCK_RESONATE,
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, AgarthaSounds.cue("block.whispering_cairn.whisper"),
                     SoundSource.BLOCKS, 0.5F, 0.45F + random.nextFloat() * 0.1F, false);
         }
     }

@@ -7,11 +7,16 @@
     "minecraft:visual/sky_color": "#463634",
     "minecraft:visual/fog_color": "#d08c62",
     "minecraft:visual/water_fog_color": "#59352f",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.stony_peaks"
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": "agartha:ambient.cliffs.additions",
+        "tick_chance": 0.003
       }
     }
   },

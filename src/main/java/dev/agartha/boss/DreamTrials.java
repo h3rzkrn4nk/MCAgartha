@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaParticles;
 import net.minecraft.core.BlockPos;
@@ -49,6 +50,8 @@ public final class DreamTrials implements AutoCloseable {
     private final int patternSeed=new java.util.Random().nextInt();
     private final int[] airStandingTicks=new int[DreamArena.AIR.length];
     private final int[] airVisualState=new int[DreamArena.AIR.length];
+    /** The wear of each platform last heard: whole, cracking or gone. */
+    private final int[] airHeard=new int[DreamArena.AIR.length];
     private int mirrorPhase, mirrorTicks;
     private final int normalSide=(patternSeed&1)==0 ? -1 : 1;
     public int mirrorPhase() { return mirrorPhase; }
@@ -100,10 +103,11 @@ public final class DreamTrials implements AutoCloseable {
                 for(int i=2;i<=3;i++) if(ticks>=130+i*10 && airAssembled<i) {
                     DreamArena.airPlatform(level,origin,i,airSafe(i,patternSeed) ? Blocks.SMOOTH_QUARTZ : Blocks.LIGHT_BLUE_STAINED_GLASS);
                     airAssembled=i;
+                    sound(level,origin,AgarthaSounds.cue("dream.intro.assemble"),1.2F,1F);
                 }
                 if(visualEffects) level.sendParticles(ParticleTypes.CLOUD,origin.getX()+.5,origin.getY()+2,origin.getZ()+gate,
                     45,3,2,2,.08);
-                if(ticks%40==0) sound(level,origin,SoundEvents.BREEZE_WHIRL,1.7F,.55F);
+                if(ticks%40==0) sound(level,origin,AgarthaSounds.cue("dream.air.wind"),1.7F,1F);
             } else {
                 if(stage.equals("fire")) {
                     DreamArena.doorway(level,origin,0,1,-24);
@@ -121,7 +125,7 @@ public final class DreamTrials implements AutoCloseable {
                     if(stage.equals("water") && ticks>=30) {
                         if(ticks>=60) DreamArena.fill(level,origin,-2,0,-2,2,0,2,Blocks.WATER);
                         DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-30)/6),-5,Blocks.BLUE_STAINED_GLASS);
-                        sound(level,origin,SoundEvents.AMBIENT_UNDERWATER_ENTER,1,.65F);
+                        sound(level,origin,AgarthaSounds.cue("dream.water.wall"),1,1F);
                     }
                 }
                 if(visualEffects) level.sendParticles(ParticleTypes.REVERSE_PORTAL,origin.getX()+.5,origin.getY()+2,origin.getZ()-4.5,
@@ -194,6 +198,12 @@ public final class DreamTrials implements AutoCloseable {
                 DreamArena.doorway(p.level(),origin,0,DreamArena.AIR[airAssembled][1]+1,DreamArena.AIR[airAssembled][2]+1);
         }
         for(int i=1;i<=airAssembled;i++) if(!airSafe(i,patternSeed)) {
+            int wear=airPlatformPhase(i,airStandingTicks[i],patternSeed);
+            if(wear!=airHeard[i]) {
+                airHeard[i]=wear;
+                if(wear>0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue(
+                        wear==1 ? "dream.air.platform_warn" : "dream.air.platform_crumble"),1F,1F);
+            }
             int visualState=airVisualPhase(i,airStandingTicks[i],patternSeed,tick);
             if(visualState!=airVisualState[i]) {
                 DreamArena.airPlatform(p.level(),origin,i,airMaterialForPhase(i,visualState,patternSeed));
@@ -201,10 +211,10 @@ public final class DreamTrials implements AutoCloseable {
             }
         }
         float wind=windStrength(tick);
-        if(tick%40==0) sound(p.level(),p.blockPosition(),SoundEvents.BREEZE_WHIRL,.7F+wind*1.6F,.8F-wind*.3F);
+        if(tick%40==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.air.wind"),.7F+wind*1.6F, 1.1F-wind*.3F);
         Vec3 lateralWind=airWindImpulse(tick,p.getLastClientInput(),p.getYRot(),p.onGround());
         if(lateralWind!=Vec3.ZERO) push(p,lateralWind.x,0,lateralWind.z);
-        if(tick%65==0) sound(p.level(),p.blockPosition(),SoundEvents.BREEZE_IDLE_AIR,1.3F,.65F);
+        if(tick%65==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.air.wind"),1.3F, .8F);
         if(visualEffects && tick%5==0) p.level().sendParticles(ParticleTypes.CLOUD,p.getX()-3,p.getY()+.5,p.getZ(),
                 16,2,.5,3,.1);
         // Only accumulated contact time can warn and collapse an intermediate platform.
@@ -285,12 +295,16 @@ public final class DreamTrials implements AutoCloseable {
         mirrorPose(reflection,p,plane,0,false);
         updateRoomReflections(p);
         boolean absent=mirrorPhase==0 || shadowAbsent();
-        silhouette.setInvisible(absent);
         double time=p.tickCount*.07;
         if(mirrorPhase==2)
             silhouette.setPos(p.getX()+Math.sin(time)*1.3,p.getY()+Math.sin(time*.7)*.18,
                 p.getZ()-2.6+Math.cos(time*.55)*.5);
         else silhouette.setPos(p.getX()+Math.sin(p.tickCount*.04)*.7,p.getY(),p.getZ()-2);
+        if(silhouette.isInvisible()!=absent) {
+            silhouette.setInvisible(absent);
+            sound(p.level(),silhouette.blockPosition(),AgarthaSounds.cue(
+                    absent ? "dream.mirror.exhale" : "dream.mirror.inhale"),.7F,1F);
+        }
         identify(silhouette,p,MIRROR_SHADOW_PREFIX,mirrorMetadata(plane,mirrorPhase==1 ? mirrorSplitPaneCenter(-normalSide) : 0,true));
     }
     private void mirrorPose(ArmorStand actor,ServerPlayer p,double plane,double offset,boolean corrupt) {
@@ -368,14 +382,9 @@ public final class DreamTrials implements AutoCloseable {
         double side=(Math.floorMod(patternSeed+mirrorTicks*37,9)-4)*.27;
         double x=p.getX()-forwardX*2.2-forwardZ*side;
         double z=p.getZ()-forwardZ*2.2+forwardX*side;
-        int variation=Math.floorMod(patternSeed+mirrorTicks,2);
-        var step=switch(variation) {
-            case 0 -> SoundEvents.CALCITE_STEP;
-            case 1 -> SoundEvents.DEEPSLATE_TILES_STEP;
-            default -> SoundEvents.DEEPSLATE_TILES_STEP;
-        };
+        var step=AgarthaSounds.cue("dream.mirror.footsteps");
         float volume=.18F+Math.floorMod(patternSeed+mirrorTicks*3,5)*.045F;
-        float pitch=.65F+Math.floorMod(patternSeed+mirrorTicks*7,6)*.12F;
+        float pitch=.85F+Math.floorMod(patternSeed+mirrorTicks*7,6)*.05F;
         p.level().playSound(null,x,p.getY(),z,step,SoundSource.AMBIENT,volume,pitch);
     }
     static String mirrorMetadata(double plane,double offset,boolean corrupt) {
@@ -482,11 +491,11 @@ public final class DreamTrials implements AutoCloseable {
         int soundInterval=mirrorSoundInterval(mirrorPhase);
         float soundVolume=mirrorSoundVolume(mirrorPhase);
         if(mirrorTicks%soundInterval==0)
-            sound(p.level(),p.blockPosition(),SoundEvents.WARDEN_HEARTBEAT,soundVolume,.65F);
+            sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.mirror.heartbeat"),soundVolume,1F);
         if(mirrorTicks%(soundInterval+37)==0)
-            sound(p.level(),p.blockPosition(),SoundEvents.WARDEN_NEARBY_CLOSER,soundVolume*.8F,.55F);
+            sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.mirror.lunge"),soundVolume*.8F,1F);
         if(mirrorPhase>0 && mirrorTicks%(soundInterval*2)==0)
-            sound(p.level(),p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,soundVolume*.7F,.45F);
+            sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.mirror.crack"),soundVolume*.7F, .7F);
         if(z>=crossing && mirrorFacing(p.getYRot())) {
             boolean hollow=primary==dev.agartha.vril.VrilPath.HOLLOW;
             String crossed=mirrorCrossing(mirrorPhase,x,z,mirrorSide(normalSide,primary),crossingOpen);
@@ -505,7 +514,7 @@ public final class DreamTrials implements AutoCloseable {
                 DreamArena.mirrorPanel(p.level(),origin,-4,-1,0,6,next,-normalSide);
                 DreamArena.mirrorPanel(p.level(),origin,0,3,0,6,next,-normalSide);
             } else DreamArena.mirrorPanel(p.level(),origin,-3,2,1,5,next,0);
-            sound(p.level(),p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,1,.65F);
+            sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.mirror.crack"),1,1F);
             present(p);
         }
         return "";
@@ -557,8 +566,8 @@ public final class DreamTrials implements AutoCloseable {
             p.level().sendParticles(ParticleTypes.FLAME,
                     origin.getX()+DreamArena.fireCenterX((int)front)+dx+.5,
                     origin.getY()+DreamArena.fireHeight((int)front)+1.4,origin.getZ()+front,density,.3,.8,.4,.03);
-        if(ticks%35==0) sound(p.level(),p.blockPosition(),SoundEvents.FIRE_AMBIENT,1.8F,.6F);
-        if(ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.LAVA_AMBIENT,1.3F,.7F);
+        if(ticks%35==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.fire.roar"),1.8F,1F);
+        if(ticks%80==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.fire.trees_close"),1.3F,1F);
         if(ticks%(p.isInLava()?20:45)==0)
             sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_ON_FIRE,.6F,.9F);
         if(z<front) return "The advancing dream-fire caught you.";
@@ -691,8 +700,8 @@ public final class DreamTrials implements AutoCloseable {
             if(waterPhase==3) p.level().sendParticles(ParticleTypes.END_ROD,px,py,pz,4,1.1,2.3,.2,.01);
         }
         if(waterPhase==3 && waterPortalGoal(waterPhase,x,y,z)) return "success";
-        if(ticks%45==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_SWIM,.9F,.6F);
-        if(ticks%100==0) sound(p.level(),p.blockPosition(),SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS,1.1F,.7F);
+        if(ticks%45==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.water.current"),.9F,1F);
+        if(ticks%100==0) sound(p.level(),p.blockPosition(),AgarthaSounds.cue("dream.water.deep"),1.1F,1F);
         if(waterPhase==1 && ticks%80==0) sound(p.level(),p.blockPosition(),SoundEvents.PLAYER_HURT_DROWN,.6F,.8F);
         if(ticks%6==0) {
             if(visualEffects) {
@@ -769,11 +778,11 @@ public final class DreamTrials implements AutoCloseable {
         if(warning<=0) { waterStrayWarned=false; return; }
         if(!waterStrayWarned) {
             waterStrayWarned=true;
-            privateSound(p,SoundEvents.BEACON_DEACTIVATE,.9F,1.4F);
+            privateSound(p,AgarthaSounds.cue("dream.water.stray"),.9F,1F);
         }
         int interval=warning>.6 ? 6 : 12;
         if(ticks%interval==0)
-            privateSound(p,SoundEvents.AMETHYST_BLOCK_RESONATE,1F,(float)(.8+warning*.9));
+            privateSound(p,AgarthaSounds.cue("dream.water.stray_near"),1F, (float)(.9+warning*.5));
         if(ticks%3==0) {
             double[] back=DreamArena.waterNearestPathPoint(x,y+.9,z);
             double dx=back[0]-x,dy=back[1]-(y+.9),dz=back[2]-z,length=Math.sqrt(dx*dx+dy*dy+dz*dz);
@@ -896,6 +905,7 @@ public final class DreamTrials implements AutoCloseable {
     private void ensureActors(ServerPlayer p) {
         if(stage.equals("mirror") && silhouette==null) {
             silhouette=actor(p.level(),Items.NETHERITE_CHESTPLATE);
+            silhouette.setInvisible(true);
             silhouette.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.WITHER_SKELETON_SKULL));
             identify(silhouette,p,MIRROR_SHADOW_PREFIX,"");
             silhouette.addTag("agartha_dream_shadow");

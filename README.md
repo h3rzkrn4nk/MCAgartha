@@ -18,23 +18,22 @@ He has one question for a traveller from the surface.
 
 **[Player wiki](docs/wiki/README.md)** · [Getting started](docs/wiki/Getting-Started.md) · [Reaching Agartha](docs/wiki/Reaching-Agartha.md) · [Magic](docs/wiki/Magic.md) · [Bosses](docs/wiki/Bosses.md) · [Recipes](docs/wiki/Recipes.md)
 
-[Read the complete lore and dialogue](docs/story/LORE.md) · Includes ending spoilers.
-
 This build plays without quests or faction reputation. Progress comes from three wardens, whose defeats dim the Sun ([Sun Stages](docs/wiki/The-Black-Sun.md#the-sun-dims)), and four verses of its song, until the [Black Sun's Avatar](docs/wiki/Bosses.md#the-black-suns-avatar) wakes in the Heart of the Sun. For development, `-Dagartha.quests=true` turns the quest campaign back on and `-Dagartha.reputation=true` turns faction standing back on.
 
 ## Requirements
 
 - Minecraft 26.1.2, NeoForge 26.1.2.129, Java 25
 - Required: [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC)
+- Required for players: **Agartha Assets** 1.0.0 or newer, the music and the sky in a file of their own. The same file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
 - Optional: **Curios API** 15.0.0+26.1.2. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand, and diving gear fits slots under your armor. Agartha works without it.
 
-Client settings are under Mods → Agartha → Config, or in `config/agartha-client.toml`: atmosphere particles, the custom sky, Hollow World Curvature, biome fog (with and without shader packs), crossing and corruption effects, the seam window, leyline sparks, journal hints and hiding glyphs that don't fit the chosen Form.
+Client settings are under Mods → Agartha → Config, or in `config/agartha-client.toml`: atmosphere particles, the custom sky, Hollow World Curvature, biome fog (with and without shader packs), crossing and corruption effects, the seam window, leyline sparks, boss music, discovery messages, journal hints and hiding glyphs that don't fit the chosen Form.
 
 ## Current version
 
-This branch holds **Full Release Preview 1, 3.0.0.1-full-prs**, for Minecraft 26.1.2. **Start a new world for it:** biomes, terrain and structure positions have changed.
+This branch holds **Full Release Preview 2, 3.1.0.0-full-prs**, for Minecraft 26.1.2: the Music & Sound Update. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
 
-[Release notes](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+[Release notes](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current state
 
@@ -47,6 +46,7 @@ Agartha can be played from the Polar Maw to one of three endings without quests.
 - A hollow-looking world: distant land curves up toward the far shore overhead, under a fixed Black Sun with the vanilla day and night cycle.
 - [Weather, eruptions and landmarks](docs/wiki/World.md#weather): ash fall, fog banks, aurora nights and Vril rain by region; volcanoes that erupt; arches, giant skeletons, fallen trees, geodes and huts.
 - Caves with entrances from the surface, crystal caverns and underground lakes.
+- Music for land, sea and caves, and a looping theme for every phase of six boss fights. Minecraft’s own ambience plays in the biomes.
 - Leylines: a seed-hashed network of glowing lines and standing-stone nodes that shapes the vegetation around it.
 
 **The road to the Black Sun**
@@ -92,7 +92,6 @@ Current limitations:
 - Worlds may need fresh generation after updates; back up worlds before updating. New structures
   appear only in chunks that haven't been generated yet
 - The boss fights and the road between them still need an end-to-end survival playthrough. Bosses are tuned for one player and don't scale up for groups yet.
-- The mod has no sounds of its own yet; everything borrows vanilla sounds.
 
 Subject to change:
 
@@ -100,6 +99,7 @@ Subject to change:
 - Biome/worldgen/cave finetuning
 - Tree types
 - Vanilla Biomes fleshing out worldgen may or may not stay/get replaced/customized
+
 
 ## Version numbering
 

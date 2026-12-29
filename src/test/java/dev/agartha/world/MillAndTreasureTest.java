@@ -47,13 +47,14 @@ class MillAndTreasureTest {
     @Test
     void divingGearFitsItsCuriosSlots() throws IOException {
         String slots = Files.readString(DATA.resolve("curios/entities/diving_gear.json"));
-        for (var piece : Map.of("head", "diving_hood", "body", "diving_vest", "legs", "diving_leggings", "feet", "diving_fins").entrySet()) {
-            assertTrue(slots.contains("\"" + piece.getKey() + "\""), piece.getKey());
-            String tag = Files.readString(DATA.resolveSibling("curios/tags/item/" + piece.getKey() + ".json"));
-            assertTrue(tag.contains("\"agartha:" + piece.getValue() + "\""), piece.getValue());
+        for (String piece : List.of("diving_hood", "diving_vest", "diving_leggings", "diving_fins")) {
+            // Curios slot ids have no namespace: the mod's name keeps them apart from other mods' slots.
+            String slot = "agartha_" + piece;
+            assertTrue(slots.contains("\"" + slot + "\""), slot);
+            assertTrue(Files.exists(DATA.resolve("curios/slots/" + slot + ".json")), slot);
+            String tag = Files.readString(DATA.resolveSibling("curios/tags/item/" + slot + ".json"));
+            assertTrue(tag.contains("\"agartha:" + piece + "\""), piece);
         }
-        // Curios brings the other three itself.
-        assertTrue(Files.exists(DATA.resolve("curios/slots/legs.json")));
     }
 
     /** One line along x: grindstone, saw and wheel with nothing but shafts between, all of it turning. */

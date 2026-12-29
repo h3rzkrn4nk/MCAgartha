@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:kings_executioner"
+      "id": "agartha:kings_executioner",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/negatur_argumentum"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.negatur_argumentum.title"

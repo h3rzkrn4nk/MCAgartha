@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.entity.SpellEye;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import dev.agartha.registry.AgarthaMagic;
@@ -8,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -127,7 +127,7 @@ public final class GlyphEvents {
         }
         if (e.level() instanceof ServerLevel level) {
             level.sendParticles(Spells.particleFor("light"), e.getX(), e.getY() + 1, e.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
-            level.playSound(null, e.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.4F);
+            level.playSound(null, e.blockPosition(), AgarthaSounds.cue("spell.rescue"), SoundSource.PLAYERS, 0.6F, 1F);
         }
     }
 

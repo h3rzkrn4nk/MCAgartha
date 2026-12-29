@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -69,7 +68,7 @@ public final class HollowedCreeper extends Hollowed {
         boolean close = target != null && target.isAlive() && distanceToSqr(target) <= range * range
                 && getSensing().hasLineOfSight(target);
         if (close) {
-            if (fuse == 0) playSound(SoundEvents.CREEPER_PRIMED, 1.0F, 0.7F);
+            if (fuse == 0) playSound(dev.agartha.registry.AgarthaSounds.voice("hollowed", "fuse"), 1.0F, 1.0F);
             fuse++;
             getNavigation().stop();
         } else if (fuse > 0) {

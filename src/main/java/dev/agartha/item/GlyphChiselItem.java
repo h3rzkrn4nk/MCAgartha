@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.vril.Glyph;
@@ -16,7 +17,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -120,7 +120,7 @@ public final class GlyphChiselItem extends Item {
         ItemStack scroll = GlyphScrollItem.of(AgarthaEntities.GLYPH_SCROLL.get(), glyph);
         if (!player.addItem(scroll)) player.drop(scroll, false);
         Spells.sync(sp);
-        level.playSound(null, player.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.PLAYERS, 1F, 0.9F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("item.glyph_chisel.carve"), SoundSource.PLAYERS, 1F, 1F);
         sp.sendOverlayMessage(Component.translatable("message.agartha.chisel.carved",
                 Component.translatable(Spells.glyphKey(glyph))));
         return InteractionResult.SUCCESS_SERVER;

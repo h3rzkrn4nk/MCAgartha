@@ -147,6 +147,29 @@ class BiomeDefinitionTest {
         assertEquals(List.of(), problems.stream().sorted().toList());
     }
 
+    /** Trees named inside another feature are looked up only while a chunk generates, and a missing one crashes the game. */
+    @Test void everyFeatureNamedInsideAConfiguredFeatureExists() throws IOException {
+        List<String> problems = new ArrayList<>();
+        try (var files = Files.walk(BiomeTestData.DATA.resolve("worldgen/configured_feature"))) {
+            for (var file : files.filter(f -> f.toString().endsWith(".json")).toList())
+                missingFeatures(BiomeTestData.read(file).get("config"), file.getFileName().toString(), problems);
+        }
+        assertEquals(List.of(), problems.stream().sorted().toList());
+    }
+
+    private static void missingFeatures(JsonElement part, String file, List<String> problems) {
+        if (part == null) return;
+        if (part.isJsonArray()) part.getAsJsonArray().forEach(entry -> missingFeatures(entry, file, problems));
+        if (!part.isJsonObject()) return;
+        for (var entry : part.getAsJsonObject().entrySet()) {
+            JsonElement value = entry.getValue();
+            if (!entry.getKey().equals("feature") || !value.isJsonPrimitive()) missingFeatures(value, file, problems);
+            else if (BiomeTestData.resolve("worldgen/configured_feature", value.getAsString()) == null
+                    && BiomeTestData.resolve("worldgen/placed_feature", value.getAsString()) == null)
+                problems.add(file + " -> " + value.getAsString());
+        }
+    }
+
     @Test void everyBiomeHasAnEnglishName() throws IOException {
         var lang = com.google.gson.JsonParser.parseString(Files.readString(
                 BiomeTestData.RESOURCES.resolve("assets/agartha/lang/en_us.json"))).getAsJsonObject();

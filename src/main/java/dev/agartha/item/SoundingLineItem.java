@@ -1,5 +1,6 @@
 package dev.agartha.item;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.quest.QuestEvents;
 import dev.agartha.vril.VrilField;
 import dev.agartha.world.PolarMawLocator;
@@ -17,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -107,7 +107,7 @@ public class SoundingLineItem extends Item {
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);
-        level.playSound(player, player.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.8F, 0.6F);
+        level.playSound(player, player.blockPosition(), AgarthaSounds.cue("item.sounding_line.cast"), SoundSource.PLAYERS, 0.8F, 1F);
         return InteractionResult.CONSUME;
     }
 
@@ -126,7 +126,7 @@ public class SoundingLineItem extends Item {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
         if (!(level instanceof ServerLevel server) || ticksRemaining % 4 != 0) return;
         float progress = 1F - (float) ticksRemaining / USE_TICKS;
-        server.playSound(null, user.blockPosition(), SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.PLAYERS,
+        server.playSound(null, user.blockPosition(), AgarthaSounds.cue("item.sounding_line.run"), SoundSource.PLAYERS,
                 0.35F, 1.4F - progress * 0.8F);
         if (user instanceof Player player) {
             hole(level, player).ifPresent(pos -> server.sendParticles(ParticleTypes.SNOWFLAKE,
@@ -212,7 +212,7 @@ public class SoundingLineItem extends Item {
             player.sendSystemMessage(Component.translatable(change > 0 ? "message.agartha.sounding.deeper"
                     : "message.agartha.sounding.shallower", Math.abs(change)).withStyle(ChatFormatting.GRAY));
         }
-        level.playSound(null, pos, SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.8F, 0.7F);
+        level.playSound(null, pos, AgarthaSounds.cue("item.sounding_line.reel"), SoundSource.PLAYERS, 0.8F, 1F);
 
         if (newPlace) QuestEvents.fire(player, QuestEvents.SOUNDING_TAKEN);
         if (depth < 0 || depth >= LOG_LAST_COLUMN) QuestEvents.fire(player, QuestEvents.SOUNDING_DEEP);
@@ -253,7 +253,7 @@ public class SoundingLineItem extends Item {
                 }
                 if (--echo.ticks()[0] > 0) continue;
                 it.remove();
-                var bell = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK);
+                var bell = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(AgarthaSounds.cue("item.sounding_line.echo"));
                 echo.player().connection.send(new ClientboundSoundPacket(bell, SoundSource.AMBIENT,
                         echo.at().x, echo.at().y, echo.at().z, echo.volume(), echo.pitch(),
                         echo.player().getRandom().nextLong()));

@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/spirit_skiff",
   "display": {
     "icon": {
-      "id": "agartha:spirit_skiff"
+      "id": "agartha:spirit_skiff",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/the_boy_in_the_bubble"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_boy_in_the_bubble.title"

@@ -6,7 +6,19 @@
   "attributes": {
     "minecraft:visual/sky_color": "#513a38",
     "minecraft:visual/fog_color": "#b56d50",
-    "minecraft:visual/water_fog_color": "#51372f"
+    "minecraft:visual/water_fog_color": "#51372f",
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": "agartha:ambient.shore.additions",
+        "tick_chance": 0.0014
+      }
+    }
   },
   "effects": {
     "water_color": "#7f493b",

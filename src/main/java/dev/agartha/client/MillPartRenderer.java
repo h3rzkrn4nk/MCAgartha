@@ -36,6 +36,11 @@ import net.minecraft.world.phys.Vec3;
 public final class MillPartRenderer<T extends BlockEntity> implements BlockEntityRenderer<T, MillPartRenderer.State> {
     /** The stone is this much smaller in the trough than as a block of its own. */
     private static final float STONE_SIZE = 0.8F;
+    /**
+     * A grindstone's axle ends at the inner sides of its bearings. Running through them, its ends and sides would lie in
+     * the same planes as theirs and flicker.
+     */
+    private static final float AXLE_LENGTH = 12 / 16F;
     private final ItemModelResolver items;
     private BlockStateModelSet models;
     private List<BlockStateModelPart> shaft = List.of(), stone = List.of();
@@ -45,7 +50,8 @@ public final class MillPartRenderer<T extends BlockEntity> implements BlockEntit
     }
 
     public static final class State extends BlockEntityRenderState {
-        private boolean alongZ, turning, grinds, grainBlock, mealBlock;
+        private Direction.Axis axis = Direction.Axis.X;
+        private boolean turning, grinds, grainBlock, mealBlock;
         private float angle;
         private final ItemStackRenderState grain = new ItemStackRenderState(), meal = new ItemStackRenderState();
     }
@@ -65,9 +71,9 @@ public final class MillPartRenderer<T extends BlockEntity> implements BlockEntit
             models = current;
         }
         BlockState block = part.getBlockState();
-        state.alongZ = block.getValue(BlockStateProperties.AXIS) == Direction.Axis.Z;
+        state.axis = block.getValue(BlockStateProperties.AXIS);
         state.turning = block.getValue(MillPower.TURNING);
-        state.angle = state.turning && part.getLevel() != null ? MillPower.angle(part.getLevel().getGameTime(), partialTick) : 0;
+        state.angle = state.turning ? MillTurning.angle(partialTick) : 0;
         state.grinds = false;
         if (part instanceof MillGrindstoneBlock.Entity grindstone) {
             state.grinds = true;
@@ -92,13 +98,18 @@ public final class MillPartRenderer<T extends BlockEntity> implements BlockEntit
         if (!state.turning && !state.grinds) return;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        if (state.alongZ) pose.mulPose(Axis.YP.rotationDegrees(-90));
         if (state.grinds) {
+            pose.pushPose();
+            pose.mulPose(MillTurning.lying(state.axis));
             lay(state.grain, state, pose, collector, state.grainBlock ? 0.56F : 0.49F);
             lay(state.meal, state, pose, collector, state.mealBlock ? -0.56F : -0.49F);
+            pose.popPose();
         }
-        pose.mulPose(Axis.XP.rotationDegrees(state.angle));
+        pose.mulPose(MillTurning.shaft(state.axis, state.angle));
+        pose.pushPose();
+        if (state.grinds) pose.scale(AXLE_LENGTH, 1, 1);
         draw(shaft, state, pose, collector);
+        pose.popPose();
         if (state.grinds) {
             pose.scale(STONE_SIZE, STONE_SIZE, STONE_SIZE);
             draw(stone, state, pose, collector);

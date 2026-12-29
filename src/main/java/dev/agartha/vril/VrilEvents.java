@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaMagic;
 import dev.agartha.registry.AgarthaParticles;
 import dev.agartha.world.Leylines;
@@ -8,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -91,10 +91,10 @@ public final class VrilEvents {
         if (data.burntOut() && level.getGameTime() >= data.burnoutUntil()) {
             data.endBurnout();
             player.sendSystemMessage(Component.translatable("message.agartha.burnout.end"));
-            level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 0.8F);
+            level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.burnout_end"), SoundSource.PLAYERS, 0.8F, 1F);
             changed = true;
         }
-        if (data.vril() < data.maxVril() && !data.burntOut()) {
+        if (data.vril() < data.maxVril() && !data.burntOut() && VrilField.regenerates(level)) {
             changed = regenerate(player, level, data);
         }
         changed |= PassiveVril.tick(player, level, data, INTERVAL / 20F);
@@ -104,8 +104,8 @@ public final class VrilEvents {
                     .nodeNear(player.getX(), player.getZ(), Leylines.NODE_RADIUS);
             if (node != null && data.visitNode(node.cx(), node.cz())) {
                 player.sendSystemMessage(Component.translatable("message.agartha.leyline.node"));
-                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
-                        SoundSource.PLAYERS, 1.0F, 0.6F);
+                level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.leyline"),
+                        SoundSource.PLAYERS, 1.0F, 1F);
                 Spells.grantUnlocked(player); // leyline_node glyphs (none shipped; Power is a shrine lesson); no attunement
                 changed = true;
             }
@@ -194,7 +194,7 @@ public final class VrilEvents {
             level.sendParticles(AgarthaParticles.MOTE.get(), sx, sy, sz, 3, 0.25, 0.2, 0.25, 0.01);
         }
         if (ticks % 20 == 0) {
-            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
+            level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.meditate"), SoundSource.PLAYERS,
                     0.8F, 0.7F + 0.6F * progress);
         }
     }
@@ -217,7 +217,7 @@ public final class VrilEvents {
         data.burnOut(level.getGameTime() + VrilBalance.BURNOUT_TICKS);
         BeamChannels.stopFor(player);
         player.sendSystemMessage(Component.translatable("message.agartha.burnout.start"));
-        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6F, 0.6F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.burnout"), SoundSource.PLAYERS, 0.6F, 1F);
         level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1, player.getZ(), 60, 0.6, 0.9, 0.6, 0.05);
         player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 100, 0, false, false));
         updateCorruptionEffect(player, data);
@@ -250,7 +250,7 @@ public final class VrilEvents {
             return;
         }
         data.startMeditation(shrine.asLong(), seated);
-        player.level().playSound(null, shrine, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.8F);
+        player.level().playSound(null, shrine, AgarthaSounds.cue("block.wayshrine.begin"), SoundSource.BLOCKS, 0.9F, 1F);
         if (!seated) player.sendOverlayMessage(Component.translatable("message.agartha.meditation.begin"));
     }
 
@@ -299,7 +299,7 @@ public final class VrilEvents {
         } else {
             ShrineRest.complete(player, level, shrine, type, data);
         }
-        level.playSound(null, shrine, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.3F);
+        level.playSound(null, shrine, AgarthaSounds.cue("spell.meditate_done"), SoundSource.BLOCKS, 1.0F, 1F);
         meditationComplete(level, player);
         if (data.meditationAttunementDue(now)) {
             data.markMeditationAttunement(now);

@@ -38,10 +38,18 @@
     "PlotSoundsMixin",
     "BaseFireBlockMixin",
     "NetherPortalBlockMixin",
-    "WanderingTraderMixin"
+    "WanderingTraderMixin",
+    "LinearPaletteRaceMixin",
+    "HashMapPaletteRaceMixin",
+    "PaletteMapGrowMixin",
+    "ThreadedLevelLightEngineMixin"
   ],
   "client": [
     "client.CastleSkyLightMixin",
+    "client.FallingBlockEntityMixin",
+    "client.BossHealthOverlayAccessor",
+    "client.MusicShuffleMixin",
+    "client.WeighedSoundEventsAccessor",
     "client.DeckParticlesMixin",
     "client.AgarthaMidnightLightmapMixin",
     "client.IrisShadowsightMixin",

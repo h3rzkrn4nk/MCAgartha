@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/choose_path",
   "display": {
     "icon": {
-      "id": "agartha:spiritwood_staff"
+      "id": "agartha:spiritwood_staff",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/spiritwood_staff"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.spiritwood_staff.title"

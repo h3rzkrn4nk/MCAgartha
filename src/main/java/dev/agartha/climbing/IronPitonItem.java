@@ -1,11 +1,11 @@
 package dev.agartha.climbing;
 
+import dev.agartha.registry.AgarthaSounds;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -103,7 +103,7 @@ public class IronPitonItem extends BlockItem {
             // A click a quarter turn, tighter as it bites, higher on hard rock.
             BlockPos at = pending.target();
             float pitch = 0.55F + (pending.support() - 12) / 36F * 0.45F + turned / (float) SET_TICKS * 0.5F;
-            server.playSound(null, at, SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.7F, pitch);
+            server.playSound(null, at, AgarthaSounds.cue("climb.piton_turn"), SoundSource.PLAYERS, 0.7F, pitch);
             var face = pending.hit().getDirection();
             server.sendParticles(ParticleTypes.CRIT, at.getX() + 0.5 - face.getStepX() * 0.4,
                     at.getY() + 0.55, at.getZ() + 0.5 - face.getStepZ() * 0.4, 2, 0.05, 0.05, 0.05, 0.02);

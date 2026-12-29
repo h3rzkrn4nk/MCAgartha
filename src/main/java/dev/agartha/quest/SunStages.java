@@ -1,5 +1,6 @@
 package dev.agartha.quest;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.serialization.Codec;
 import dev.agartha.Agartha;
 import dev.agartha.crossing.AgarthaAttachments;
@@ -17,7 +18,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -140,7 +140,7 @@ public final class SunStages extends SavedData {
                     .withStyle(ChatFormatting.GOLD)));
             p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("sun_stage.agartha." + NAMES[stage] + ".subtitle")));
             p.sendSystemMessage(Component.translatable("sun_stage.agartha." + NAMES[stage] + ".message"));
-            p.level().playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.AMBIENT, 0.4F, 0.6F);
+            p.level().playSound(null, p.blockPosition(), AgarthaSounds.cue("spell.omen"), SoundSource.AMBIENT, 0.4F, 1F);
         }
     }
 

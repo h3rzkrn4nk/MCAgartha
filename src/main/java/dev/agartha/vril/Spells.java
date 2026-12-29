@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.item.VrilFocusItem;
 
 import dev.agartha.effect.VrilEffects;
@@ -19,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -398,8 +398,8 @@ public final class Spells {
                         data.activeTier(VrilPath.HOLLOW) >= 4 ? VrilBalance.HOLLOW_TOLERANCE_OVERDRAW
                                 : VrilBalance.OVERDRAW_CORRUPTION_PER_VRIL);
                 data.addCorruption(paid.corruption());
-                level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS,
-                        1.0F, 0.7F);
+                level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.blood"), SoundSource.PLAYERS,
+                        1.0F, 1F);
                 if (paid.damage() > 0F) {
                     player.hurtServer(level, level.damageSources().magic(), paid.damage());
                     player.sendOverlayMessage(Component.translatable("message.agartha.spell.overdraw_damage",
@@ -410,16 +410,20 @@ public final class Spells {
                 }
             }
         }
-        float magnitude = SpellGrammar.magnitude(spell);
-        magnitude *= Mastery.strength(data, ids.get(0), ids.get(1));
-        magnitude *= embrace ? VrilBalance.embraceStrength(data.stage()) : VrilBalance.corruptionStrength(effectPath, data.stage());
-        // Spell levels: each level past the first of the Form and of the Effect adds a little.
-        magnitude *= SpellLevels.strength(data.spellLevel(ids.get(0))) * SpellLevels.strength(data.spellLevel(ids.get(1)));
+        // The caster's lasting bonuses: Mastery, the levels of the Form and the Effect, and corruption on Hollow Effects.
+        float corrupted = embrace ? VrilBalance.embraceStrength(data.stage()) : VrilBalance.corruptionStrength(effectPath, data.stage());
+        float magnitude = SpellGrammar.magnitude(spell) * Mastery.growth(data, ids.get(0), ids.get(1), corrupted,
+                GlyphEffects.damages(effect, (mods & SpellCast.MOD_INVERT) != 0));
         if ((mods & SpellCast.MOD_LEYLINE) != 0 && field >= 0.9F) magnitude *= 1.25F;
         magnitude *= focus.strengthFactor(form) * signature.strength();
         magnitude = dev.agartha.boss.DreamLessons.magnitude(player, effect, magnitude);
         SpellCast sc = new SpellCast(level, player, player.getUUID(), form, effect, magnitude, mods);
         castBurst(level, player, effect);
+        // A travel spell can move the caster to another level during delivery.
+        float pitch = 0.95F + level.getRandom().nextFloat() * 0.1F;
+        if (sc.inverted()) pitch *= GlyphEffects.nature(effect, true) == GlyphEffects.Nature.HARMFUL ? 0.8F : 1.2F;
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), AgarthaSounds.cast(effect),
+                SoundSource.PLAYERS, 0.7F, pitch);
         castingWith = focus;
         if (sc.has(SpellCast.MOD_DELAY) && !form.equals("projectile") && !form.equals("beam")
                 && !GlyphEffects.SELF_ONLY.contains(effect)) {
@@ -469,10 +473,6 @@ public final class Spells {
                     10, 0.3, 0.5, 0.3, 0.02);
         }
         sync(player);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                GlyphEffects.nature(effect, sc.inverted()) == GlyphEffects.Nature.HARMFUL ? SoundEvents.EVOKER_CAST_SPELL
-                        : SoundEvents.AMETHYST_BLOCK_RESONATE,
-                SoundSource.PLAYERS, 0.7F, 1.2F + level.getRandom().nextFloat() * 0.2F);
         return true;
     }
 
@@ -788,8 +788,8 @@ public final class Spells {
         data.reopen(path);
         player.sendSystemMessage(Component.translatable("message.agartha.path.reopened",
                 Component.translatable("screen.agartha.wayshrine.path." + path.getSerializedName())));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS,
-                0.6F, 1.2F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.awaken"), SoundSource.PLAYERS,
+                0.6F, 1F);
         sync(player);
         return true;
     }
@@ -840,8 +840,8 @@ public final class Spells {
     private static void announceAwakening(ServerPlayer player, VrilPath path) {
         player.sendSystemMessage(Component.translatable("message.agartha.path.awakened." + path.getSerializedName()));
         dev.agartha.quest.QuestEvents.pathAwakened(player);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
-                0.6F, 0.7F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.awaken"), SoundSource.PLAYERS,
+                0.6F, 1F);
         grantUnlocked(player);
     }
 
@@ -908,8 +908,8 @@ public final class Spells {
         data.setWidenings(data.widenings() + VrilBalance.LEVEL_UP_FREE_WIDENINGS);
         if (next >= 2) insight(player, VrilBalance.HIGH_TIER_INSIGHT);
         player.sendSystemMessage(Component.translatable("message.agartha.path.tier." + path.getSerializedName(), next));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
-                0.8F, 1.1F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.tier"), SoundSource.PLAYERS,
+                0.8F, 1F);
         sync(player);
         return true;
     }
@@ -927,8 +927,8 @@ public final class Spells {
         }
         data.setWidenings(data.widenings() + 1);
         player.sendSystemMessage(Component.translatable("message.agartha.vril.widened", VrilBalance.formatVril(data.maxVril())));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
-                0.8F, 0.8F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.tier"), SoundSource.PLAYERS,
+                0.8F, 0.85F);
         sync(player);
         return true;
     }
@@ -1099,8 +1099,8 @@ public final class Spells {
         data.learn(id);
         player.sendSystemMessage(Component.translatable("message.agartha.relic.learned",
                 Component.translatable(glyphKey(id))));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
-                0.8F, 0.8F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.learn"), SoundSource.PLAYERS,
+                0.8F, 1F);
         sync(player);
         return id;
     }
@@ -1119,8 +1119,8 @@ public final class Spells {
             return null;
         }
         player.sendSystemMessage(Component.translatable("message.agartha.relic.learned", Component.translatable(glyphKey(id))));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
-                0.8F, 0.8F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.learn"), SoundSource.PLAYERS,
+                0.8F, 1F);
         sync(player);
         return id;
     }
@@ -1231,8 +1231,8 @@ public final class Spells {
         player.sendSystemMessage(Component.translatable("message.agartha.mastery.raised",
             Component.translatable(glyphKey(id)), Component.translatable("enchantment.level." + next),
             Component.translatable("screen.agartha.wayshrine.mastery.choice." + choice.getSerializedName())));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS,
-                0.8F, 1.3F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.learn"), SoundSource.PLAYERS,
+                0.8F, 1F);
         sync(player);
         return true;
     }

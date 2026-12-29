@@ -19,6 +19,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 /** The dream Guardian shares its animated mesh with the emissive layer. */
 final class GuardianIronGolemRenderer extends IronGolemRenderer {
     private final ThresholdRenderer threshold;
+    private final PoseEase ease = new PoseEase();
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM,
@@ -28,6 +29,8 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
     static final class State extends IronGolemRenderState {
         int guardianPhase;
         BossPose poseId = BossPose.NONE;
+        /** Its motion as drawn, one pose run into the next; null for the plain pose. */
+        float[] motion;
     }
 
     GuardianIronGolemRenderer(EntityRendererProvider.Context context) {
@@ -53,12 +56,13 @@ final class GuardianIronGolemRenderer extends IronGolemRenderer {
                 // The body turns with the head (yRot is the head's yaw relative to the body). The
                 // client would otherwise ease the body round over many ticks, and in the collapsing
                 // threshold it would lag behind the player.
-                state.bodyRot+=state.yRot;
-                state.yRot=0;
+                PoseEase.turnWhole(entity,state);
                 state.xRot=0;
                 state.deathTime=0;
                 state.crackiness=net.minecraft.world.entity.Crackiness.Level.NONE;
                 state.flowerBlock.clear();
+                guardianState.motion = ease.follow(entity, guardianState.poseId.ordinal() * 8 + guardianState.guardianPhase,
+                        state.ageInTicks, ThresholdModel.motion(guardianState));
             }
         }
     }

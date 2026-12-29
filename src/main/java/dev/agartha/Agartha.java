@@ -9,6 +9,7 @@ import dev.agartha.registry.AgarthaCreativeTabs;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaItems;
 import dev.agartha.registry.AgarthaParticles;
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.world.AgarthaWorldgenFeatures;
 import dev.agartha.world.WorldgenProfiler;
 import dev.agartha.world.structure.HollowedWarrenStructure;
@@ -51,6 +52,7 @@ public class Agartha {
         AgarthaBlocks.BLOCKS.register(modBus);
         AgarthaBlocks.ITEMS.register(modBus);
         AgarthaItems.ITEMS.register(modBus);
+        AgarthaSounds.register(modBus);
         dev.agartha.item.VaelSet.register();
         dev.agartha.registry.AgarthaMagic.register(modBus);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MillWheel::onChunkLoad);
@@ -114,6 +116,7 @@ public class Agartha {
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveLift::onUse);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveBookcase::onUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
         NeoForge.EVENT_BUS.addListener(Agartha::onGeneratedMonsterJoin);
         NeoForge.EVENT_BUS.addListener(dev.agartha.entity.dinosaur.KeepDistanceGoal::onJoin);

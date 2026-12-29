@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:sun_lens_glyph"
+      "id": "agartha:sun_lens_glyph",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/zeitenwende"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.zeitenwende.title"

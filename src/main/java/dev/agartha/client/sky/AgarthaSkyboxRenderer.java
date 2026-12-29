@@ -88,7 +88,7 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
     private static final int SHORE_INDEX_COUNT = SHORE_LONGITUDES * SHORE_LATITUDES * 6;
     /** The fog veil: opaque below the horizon and up to {@link #VEIL_SOLID_TO} above the rim of
      *  the loaded land, fading out by {@link #VEIL_CLEAR_FROM}, so fog hides the low sky and the
-     *  far shore's foot while the sky overhead stays clear. */
+     *  far shore's foot. Higher up {@link SkyFogOcclusion#overhead} decides how much of it there is. */
     private static GpuBuffer veilBuffer;
     private static final float VEIL_SOLID_TO = (float) Math.toRadians(4.0), VEIL_CLEAR_FROM = (float) Math.toRadians(16.0);
     /** Mean colours of the painted land a few hundred blocks out, day, bleached and starry (ShoreShapeTest). */
@@ -317,11 +317,15 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             atmosphereOpacity
         );
         // Hazy biomes' fog veils the low sky as it does terrain: a fog-coloured band from below
-        // the horizon to a little above eye level.
+        // the horizon to a little above eye level, and in foggy biomes the whole sky.
         float occlusion = SkyFogOcclusion.amount(visuals, mawInterior);
         AbstractTexture occlusionTexture = occlusion > 0.004F ? texture("sky_occlusion") : null;
         GpuBufferSlice occlusionTransform = occlusionTexture != null
             ? fogVeilTransform(modelViewMatrix, SKY_RADIUS - 9.0F, occlusion)
+            : null;
+        float overhead = SkyFogOcclusion.overhead();
+        GpuBufferSlice overheadTransform = occlusionTexture != null && overhead > 0.004F
+            ? fogVeilTransform(modelViewMatrix, SKY_RADIUS - 8.5F, overhead)
             : null;
         GpuBufferSlice rimTransform = mawInterior ? null
             : fogVeilTransform(modelViewMatrix, SKY_RADIUS - 8.0F, RIM_OPACITY);
@@ -383,6 +387,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
                 }
                 if (rimTexture != null) {
                     draw(pass, rimTexture, rimBuffer, 0, DOME_INDEX_COUNT, rimTransform);
+                }
+                if (overheadTransform != null) {
+                    draw(pass, occlusionTexture, domeBuffer, 0, DOME_INDEX_COUNT, overheadTransform);
                 }
                 if (occlusionTexture != null) {
                     draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);
@@ -522,6 +529,9 @@ public final class AgarthaSkyboxRenderer implements CustomSkyboxRenderer {
             }
             if (rimTexture != null) {
                 draw(pass, rimTexture, rimBuffer, 0, DOME_INDEX_COUNT, rimTransform);
+            }
+            if (overheadTransform != null) {
+                draw(pass, occlusionTexture, domeBuffer, 0, DOME_INDEX_COUNT, overheadTransform);
             }
             if (occlusionTexture != null) {
                 draw(pass, occlusionTexture, veilBuffer, 0, DOME_INDEX_COUNT, occlusionTransform);

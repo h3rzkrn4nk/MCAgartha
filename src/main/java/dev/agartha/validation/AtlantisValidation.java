@@ -261,7 +261,7 @@ final class AtlantisValidation {
             // Exercise the non-campaign reward in open water before trying the key below.
             var warden = dev.agartha.registry.AgarthaEntities.DROWNED_WARDEN.get().create(level,
                     net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-            if (warden == null || warden.getMaxHealth() != 120) {
+            if (warden == null || warden.getMaxHealth() != dev.agartha.entity.DrownedWarden.MAX_HEALTH) {
                 problems.add("missing or misconfigured Drowned Warden");
             } else {
                 warden.snapTo(diver.getX() + 4, diver.getY(), diver.getZ(), 0, 0);

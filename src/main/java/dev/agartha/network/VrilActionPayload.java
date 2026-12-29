@@ -1,5 +1,6 @@
 package dev.agartha.network;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilBalance;
@@ -67,8 +68,8 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
                 player.getX(), player.getY() + 1, player.getZ(), 24, 0.45, 0.5, 0.45, 0.03);
         level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_HURT,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.75F);
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.65F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.blood"),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1F);
         Spells.sync(player);
     }
 

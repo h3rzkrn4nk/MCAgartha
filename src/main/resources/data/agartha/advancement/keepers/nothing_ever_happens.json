@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:clock"
+      "id": "minecraft:clock",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/nothing_ever_happens"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.nothing_ever_happens.title"

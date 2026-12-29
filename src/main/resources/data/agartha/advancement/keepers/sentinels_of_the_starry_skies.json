@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:spyglass"
+      "id": "minecraft:spyglass",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/sentinels_of_the_starry_skies"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.sentinels_of_the_starry_skies.title"

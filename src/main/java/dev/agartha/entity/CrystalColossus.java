@@ -45,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
 public final class CrystalColossus extends Monster implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
             STRIKE = RawAnimation.begin().thenPlay("attack.strike"), SLAM = RawAnimation.begin().thenPlay("attack.slam");
+    public static final int MAX_HEALTH = 300;
     private static final double SLAM_RADIUS = 6, WAKES_AT = 9;
     /** Ticks from raised fists to the blow. */
     private static final int SLAM_WINDUP = 24, SLAM_COOLDOWN = 110;
@@ -61,12 +62,19 @@ public final class CrystalColossus extends Monster implements GeoEntity {
         setPersistenceRequired();
         // Shown by the fight alone: a colossus that is tracked but not ticking never gets to hide it.
         bar.setVisible(false);
+        bar.setPlayBossMusic(true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 160).add(Attributes.ARMOR, 8)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, MAX_HEALTH).add(Attributes.ARMOR, 8)
                 .add(Attributes.ATTACK_DAMAGE, 10).add(Attributes.ATTACK_KNOCKBACK, 1.2).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.21).add(Attributes.FOLLOW_RANGE, 28).add(Attributes.STEP_HEIGHT, 1.2);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        BossHealth.raise(this, 160, MAX_HEALTH);
     }
 
     @Override
@@ -174,7 +182,7 @@ public final class CrystalColossus extends Monster implements GeoEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        playSound(AgarthaWilds.COLOSSUS_HURT.get(), 0.3F, 0.5F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("crystal_colossus", "step"), 0.8F, 1.0F);
     }
 
     @Override

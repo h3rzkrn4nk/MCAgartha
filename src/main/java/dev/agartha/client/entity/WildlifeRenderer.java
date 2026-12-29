@@ -1,6 +1,7 @@
 package dev.agartha.client.entity;
 
 import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -21,11 +22,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.joml.Quaternionf;
 
-/** One renderer for every {@link WildlifeKind}: heads follow what they look at, rays tilt as they dive. */
+/** One renderer for every {@link WildlifeKind}: heads follow what they look at, rays tilt as they dive
+ * and jellyfish lean the way they drift. */
 final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable, R extends LivingEntityRenderState & GeoRenderState>
         extends AgarthaEntityRenderers.Renderer<T, R> {
+    private static final DataTicket<Vec3> DRIFT = DataTicket.create("agartha_jellyfish_drift", Vec3.class);
+
     private final WildlifeKind kind;
 
     private WildlifeRenderer(EntityRendererProvider.Context context, WildlifeKind kind) {
@@ -52,12 +58,31 @@ final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable, R extends L
     }
 
     @Override
+    public void captureDefaultRenderState(T animal, Void relatedObject, R state, float partialTick) {
+        super.captureDefaultRenderState(animal, relatedObject, state, partialTick);
+        if (kind == WildlifeKind.GLOW_JELLYFISH && animal instanceof SeaWildlife jellyfish) {
+            state.addGeckolibData(DRIFT, jellyfish.drift(partialTick));
+        }
+    }
+
+    @Override
     protected void applyRotations(RenderPassInfo<R> pass, PoseStack poseStack, float nativeScale) {
+        if (kind == WildlifeKind.GLOW_JELLYFISH) lean(pass.renderState().getOrDefaultGeckolibData(DRIFT, Vec3.ZERO), poseStack);
         super.applyRotations(pass, poseStack, nativeScale);
         if (kind != WildlifeKind.DREAM_RAY) return;
         poseStack.translate(0, kind.height / 2, 0);
         poseStack.mulPose(Axis.XP.rotationDegrees(-pass.renderState().xRot));
         poseStack.translate(0, -kind.height / 2, 0);
+    }
+
+    /** Tips the bell towards where it is going; upright at rest. */
+    private void lean(Vec3 drift, PoseStack poseStack) {
+        double along = drift.horizontalDistance();
+        if (along < 1.0E-4) return;
+        float angle = (float) Math.min(Math.atan2(along, 0.03 + Math.max(drift.y, 0)), 1.2);
+        poseStack.translate(0, kind.height * 0.6F, 0);
+        poseStack.mulPose(new Quaternionf().rotationAxis(angle, (float) (drift.z / along), 0, (float) (-drift.x / along)));
+        poseStack.translate(0, -kind.height * 0.6F, 0);
     }
 
     @Override

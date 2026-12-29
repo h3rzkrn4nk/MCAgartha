@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/guardian_fire",
   "display": {
     "icon": {
-      "id": "minecraft:magma_block"
+      "id": "minecraft:magma_block",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/empedocles"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.empedocles.title"

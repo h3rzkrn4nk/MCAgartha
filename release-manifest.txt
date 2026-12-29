@@ -1,9 +1,11 @@
-version=3.0.0.1-full-prs
+version=3.1.0.0-full-prs
 minecraft=26.1.2
 stage=full
 channel=prs
-jar=agartha-26.1.2-3.0.0.1-full-prs.jar
-jar_sha256=014bc8c26196b266fcce0c6c049b7a1d3335e541f6a422a4ac665e1fe9db3f23
-private_commit=0c56aff056c158faf0419cfcb8fad669e484e436
+jar=agartha-26.1.2-3.1.0.0-full-prs.jar
+jar_sha256=dbfefff69289ddc6f7bc936062a905c0149df426f7f1ae438897000a2b3cd3ae
+assets_jar=agartha-assets-1.0.1.jar
+assets_jar_sha256=fdd15f46552cfa369e644e322b970333b4ff1e544e3e260b78bd3f32d042894d
+private_commit=4ffd455a3c3dcfeef9fbff5ebb55fb4fb88fd0c8
 private_branch=main
 working_tree_dirty=false

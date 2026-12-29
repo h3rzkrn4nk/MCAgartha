@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:compass"
+      "id": "minecraft:compass",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/regained_dynamism"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.regained_dynamism.title"

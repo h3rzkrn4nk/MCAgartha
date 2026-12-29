@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +9,6 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.attachment.AttachmentType;
 
@@ -48,7 +48,7 @@ public final class RitualKnowledge {
         next.add(ritual);
         player.setData(KNOWN, List.copyOf(next));
         player.sendSystemMessage(Component.translatable("message.agartha.ritual.learned", name(ritual)));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.learn"), SoundSource.PLAYERS, 0.8F, 1F);
         return true;
     }
 

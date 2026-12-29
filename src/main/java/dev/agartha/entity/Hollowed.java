@@ -228,19 +228,29 @@ public class Hollowed extends Monster implements GeoEntity {
         }
     }
 
+    /** The set of sounds this kind uses in place of the common ones, or null. */
+    protected @Nullable String voiceName() {
+        return null;
+    }
+
+    private SoundEvent voice(String sound, SoundEvent common) {
+        String name = voiceName();
+        return name == null ? common : dev.agartha.registry.AgarthaSounds.voice(name, sound);
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return AgarthaEntities.HOLLOWED_AMBIENT.get();
+        return voice("ambient", AgarthaEntities.HOLLOWED_AMBIENT.get());
     }
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return AgarthaEntities.HOLLOWED_HURT.get();
+        return voice("hurt", AgarthaEntities.HOLLOWED_HURT.get());
     }
 
     @Override
     protected @Nullable SoundEvent getDeathSound() {
-        return AgarthaEntities.HOLLOWED_DEATH.get();
+        return voice("death", AgarthaEntities.HOLLOWED_DEATH.get());
     }
 
     /** With no target, walk toward the nearest player carrying enough Vril, seen or not. */

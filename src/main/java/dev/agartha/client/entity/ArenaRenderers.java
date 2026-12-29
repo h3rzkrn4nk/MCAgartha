@@ -35,10 +35,22 @@ final class ArenaRenderers {
 
     static class GaleState extends PhantomRenderState {
         BossPose poseId = BossPose.NONE;
+        /** The share of each pose while one runs into the next; null for the plain pose. */
+        float[] blend;
+        float[] weights() {
+            if (blend != null) return blend;
+            float[] plain = new float[BossPose.values().length];
+            plain[poseId.ordinal()] = 1;
+            return plain;
+        }
     }
 
     static class WardenState extends LivingEntityRenderState {
         BossPose poseId = BossPose.NONE;
+        /** How far it is down, and how far it gathers itself; null for the plain pose. */
+        float[] motion;
+        float[] motion() { return motion != null ? motion : plain(); }
+        float[] plain() { return new float[] {poseId == BossPose.DOWN ? 1 : 0, poseId == BossPose.CHARGE ? 1 : 0}; }
     }
 
     static BossPose pose(LivingEntityRenderState state) {
@@ -63,6 +75,10 @@ final class ArenaRenderers {
     }
 
     private static class Gale extends PhantomRenderer {
+        /** How fast one pose runs into the next: nine tenths of the way in about five ticks. */
+        private static final float BLEND_RATE = .45F;
+        /** Each Gale's shares of its poses and its age when last drawn, kept from frame to frame. */
+        private static final java.util.Map<Phantom, float[]> BLEND = new java.util.WeakHashMap<>();
         private final Arena<Phantom> arena;
 
         Gale(EntityRendererProvider.Context context) {
@@ -74,7 +90,23 @@ final class ArenaRenderers {
 
         @Override public void extractRenderState(Phantom mob, PhantomRenderState state, float partial) {
             super.extractRenderState(mob, state, partial);
-            ((GaleState) state).poseId = BossPose.of(mob);
+            var gale = (GaleState) state;
+            gale.poseId = BossPose.of(mob);
+            gale.blend = null;
+            if (gale.poseId == BossPose.NONE) return;
+            PoseEase.turnWhole(mob, state);
+            int n = BossPose.values().length;
+            float age = mob.tickCount + partial;
+            float[] kept = BLEND.computeIfAbsent(mob, m -> {
+                float[] first = new float[n + 1];
+                first[gale.poseId.ordinal()] = 1;
+                first[n] = age;
+                return first;
+            });
+            float rate = 1 - (float) Math.exp(-BLEND_RATE * Math.clamp(age - kept[n], 0F, 5F));
+            kept[n] = age;
+            for (int i = 0; i < n; i++) kept[i] += ((i == gale.poseId.ordinal() ? 1 : 0) - kept[i]) * rate;
+            gale.blend = java.util.Arrays.copyOf(kept, n);
         }
 
         @Override public void submit(PhantomRenderState state, PoseStack stack, SubmitNodeCollector nodes, CameraRenderState camera) {
@@ -85,6 +117,7 @@ final class ArenaRenderers {
 
     private static class Warden extends BlazeRenderer {
         private final Arena<Blaze> arena;
+        private final PoseEase ease = new PoseEase();
 
         Warden(EntityRendererProvider.Context context) {
             super(context);
@@ -95,7 +128,11 @@ final class ArenaRenderers {
 
         @Override public void extractRenderState(Blaze mob, LivingEntityRenderState state, float partial) {
             super.extractRenderState(mob, state, partial);
-            ((WardenState) state).poseId = BossPose.of(mob);
+            var warden = (WardenState) state;
+            warden.poseId = BossPose.of(mob);
+            if (warden.poseId != BossPose.NONE) PoseEase.turnWhole(mob, state);
+            warden.motion = warden.poseId == BossPose.NONE ? null
+                    : ease.follow(mob, warden.poseId.ordinal(), mob.tickCount + partial, warden.plain());
         }
 
         @Override public void submit(LivingEntityRenderState state, PoseStack stack, SubmitNodeCollector nodes, CameraRenderState camera) {
@@ -136,6 +173,7 @@ final class ArenaRenderers {
             AvatarState avatar = (AvatarState) state;
             avatar.poseId = BossPose.of(mob);
             if (avatar.poseId == BossPose.NONE) return;
+            PoseEase.turnWhole(mob, state);
             // [weights..., halo angle, shard angle, last age]
             int n = BossPose.values().length;
             float[] blend = BLEND.computeIfAbsent(mob, m -> {

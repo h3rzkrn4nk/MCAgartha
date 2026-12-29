@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.agartha.Agartha;
@@ -21,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -40,8 +40,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Castle in the Sky and its {@link GaleFight}. The Broken Ring is part of the castle: a lit observation
- * ring floating between its main body and eastern wing, bridged to the copper walkway at castle height 162
- * ({@link #RING_OFFSET}), and to a terrace on the castle's eastern rim by a second bridge. The Gale is called with the
+ * ring floating over the crown of its great tree, the castle's highest point ({@link #RING_OFFSET}), with a ladder
+ * inside the tree up from the garden. Until 3.0.0.2 it stood beside the castle ({@link #OLD_RING_OFFSET}); castles from then
+ * get it moved when someone comes near ({@link #mendOld}). The Gale is called with the
  * Windcaller Chime: its three parts lie in sealed chests at three places in the castle ({@link #CACHES}), and the
  * chime, crafted from them, is hung in the empty frame at the ring's heart. Everyone on the ring fights it. Victory gives each player the sky verse (the quest event
  * {@value #VICTORY_EVENT}, which completes <i>The Unsung Gale</i> and its {@code sky_verse} flag for
@@ -55,10 +56,18 @@ public final class SkyCastle {
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "castle_in_the_sky"));
     static final Identifier TILES = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "castle_in_the_sky");
     static final Identifier SKY_CHART = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "the_sky_chart");
-    /** The castle's size (castle_in_the_sky.json). */
-    static final int SIZE_X = 388, SIZE_Y = 304, SIZE_Z = 389;
+    /** The castle's size with the ring over it (castle_in_the_sky.json). */
+    static final int SIZE_X = 388, SIZE_Y = 326, SIZE_Z = 389;
     /** The ring's centre floor block, from the castle's corner (generate_gale_ring.py CENTRE). */
-    static final BlockPos RING_OFFSET = new BlockPos(281, 162, 173);
+    static final BlockPos RING_OFFSET = new BlockPos(125, 309, 237);
+    /** Where the ring stood until 3.0.0.2, bridged to the castle, and the corner of its templates. */
+    static final BlockPos OLD_RING_OFFSET = new BlockPos(281, 162, 173), OLD_RING_MIN = new BlockPos(237, 147, 156);
+    /** The corner of the template of the way up inside the tree, from the ring's centre (generate_gale_ring.py CLIMB_MIN). */
+    static final BlockPos CLIMB_MIN = new BlockPos(-20, -72, -15);
+    private static final Identifier CLIMB = TILES.withSuffix("/ring_climb"), OLD_RING = TILES.withSuffix("/old_ring"),
+            UNDER_OLD_RING = TILES.withSuffix("/under_old_ring");
+    /** How near the ring a player has to come for {@link #mendOld}, and how far from the old ring for it to go. */
+    static final int MEND_RANGE = 96, CLEAR_RANGE = 48;
     static final int RETURN_DELAY = 100, MEND_CHECK = 100;
     /** The three chests with the chime's parts, from the castle's corner: the airship's top deck, the castle's
      *  upper garden and the stone courtyard low on its east side (generate_gale_ring.py CACHES). Each has a lantern beside it. */
@@ -83,11 +92,18 @@ public final class SkyCastle {
         }
 
         /** The floor block at the middle of the Broken Ring. */
-        public BlockPos ring() { return origin.offset(RING_OFFSET); }
+        public BlockPos ring() { return origin.offset(fitsRing(origin.getY(), level.getMaxY()) ? RING_OFFSET : OLD_RING_OFFSET); }
+
+        /** Where the ring stood until 3.0.0.2. */
+        BlockPos oldRing() { return origin.offset(OLD_RING_OFFSET); }
 
         /** The chime frame, on the ring's heart. */
         public BlockPos stand() { return ring().above(); }
     }
+
+    /** Whether the world has room for the ring over the tree. A castle generated before 3.0.0.3 over high mountains
+     *  can stand too close to the build limit; its ring stays beside it. */
+    static boolean fitsRing(int originY, int maxY) { return originY + SIZE_Y - 1 <= maxY; }
 
     /** Whether someone stands on (or just over) the Broken Ring around {@code ring}. */
     static boolean onRing(BlockPos ring, Vec3 pos) {
@@ -175,6 +191,7 @@ public final class SkyCastle {
     /** Hanging the Windcaller Chime in the frame calls the Gale. The chime stays in the frame. */
     static void hang(ServerPlayer player, BlockPos pos, ItemStack chime) {
         Optional<Castle> found = castleAt(player.level(), pos);
+        if (found.isPresent() && moved(found.get(), player, pos)) return;
         if (found.isEmpty() || !found.get().stand().equals(pos)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.gale.not_here"));
             return;
@@ -187,7 +204,7 @@ public final class SkyCastle {
         if (ACTIVE.containsKey(found.get())) return;
         chime.consume(1, player);
         player.level().setBlock(pos, player.level().getBlockState(pos).setValue(ChimeStandBlock.HUNG, true), net.minecraft.world.level.block.Block.UPDATE_ALL);
-        player.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.5F, .7F);
+        player.level().playSound(null, pos, AgarthaSounds.cue("block.gale_chime.ring"), SoundSource.BLOCKS, 1.5F, 1F);
         player.sendSystemMessage(Component.translatable("message.agartha.gale.chime_hung").withStyle(net.minecraft.ChatFormatting.ITALIC));
         call(found.get(), player);
     }
@@ -207,35 +224,96 @@ public final class SkyCastle {
             player.getInventory().placeItemBackInInventory(new ItemStack(AgarthaItems.WINDCALLER_CHIME.get()));
             return;
         }
+        if (found.isPresent() && moved(found.get(), player, pos)) return;
         if (found.isEmpty() || !found.get().stand().equals(pos)) return;
         if (!ready(player)) {
             player.sendOverlayMessage(Component.translatable(player.getPersistentData().getBooleanOr(WON_TAG, false)
                     ? "message.agartha.gale.already_won" : "message.agartha.gale.not_yet"));
             return;
         }
-        player.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.5F, .7F);
+        player.level().playSound(null, pos, AgarthaSounds.cue("block.gale_chime.ring"), SoundSource.BLOCKS, 1.5F, 1F);
         call(found.get(), player);
     }
 
     private static void call(Castle castle, ServerPlayer player) {
         ServerLevel level = castle.level();
         player.sendOverlayMessage(Component.translatable("message.agartha.gale.stirs"));
-        level.playSound(null, castle.ring(), SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 1F, .6F);
+        level.playSound(null, castle.ring(), AgarthaSounds.cue("entity.gale.storm"), SoundSource.HOSTILE, 1F, 1F);
         level.sendParticles(ParticleTypes.CLOUD, castle.ring().getX() + .5, castle.ring().getY() + 2, castle.ring().getZ() + .5, 40, 4, 1, 4, .08);
         begin(castle, player);
     }
 
-    /** A castle generated before the Broken Ring was part of it gets the ring when someone comes near. */
+    /** A castle generated before the Broken Ring stood over its tree gets the ring when someone comes near. The ring
+     *  beside the castle goes once the new one stands and nobody is close to it. */
     private static void mendOld(ServerPlayer player) {
         Optional<Castle> found = castleAt(player.level(), player.blockPosition());
         if (found.isEmpty() || ACTIVE.containsKey(found.get())) return;
-        BlockPos ring = found.get().ring();
-        if (!ring.closerThan(player.blockPosition(), 96) || GaleFight.standing(player.level(), ring)) return;
-        if (!player.level().isAreaLoaded(ring, GaleFight.RING + 8)) return;
-        GaleFight.build(player.level(), ring);
-        // Its chests too. This happens once (the ring stands afterwards). A chunk not generated yet gets its chest
-        // from the castle tiles as it generates, and placeCache then leaves it alone.
-        for (Cache cache : CACHES) placeCache(player.level(), found.get().origin().offset(cache.offset()), cache);
+        Castle castle = found.get();
+        ServerLevel level = castle.level();
+        BlockPos ring = castle.ring(), old = castle.oldRing(), at = player.blockPosition();
+        if (ring.closerThan(at, MEND_RANGE) && level.isAreaLoaded(ring, GaleFight.RING + 8) && !GaleFight.standing(level, ring))
+            raise(castle);
+        if (!ring.equals(old) && old.closerThan(at, MEND_RANGE) && level.isAreaLoaded(old, 48) && GaleFight.standing(level, old)
+                && level.players().stream().noneMatch(p -> old.closerThan(p.blockPosition(), CLEAR_RANGE))) {
+            // Again even if it stands: a castle generated half before and half after the move may have only part of it.
+            raise(castle);
+            clearOld(castle);
+        }
+    }
+
+    /** Using the frame on the ring's old place: builds the ring at its new one and says where it is. */
+    private static boolean moved(Castle castle, ServerPlayer player, BlockPos pos) {
+        if (castle.ring().equals(castle.oldRing()) || !castle.oldRing().above().equals(pos)) return false;
+        if (!GaleFight.standing(castle.level(), castle.ring())) raise(castle);
+        player.sendOverlayMessage(Component.translatable("message.agartha.gale.moved"));
+        return true;
+    }
+
+    /** Builds the ring and its ladder in a castle generated without them. */
+    static void raise(Castle castle) {
+        ServerLevel level = castle.level();
+        BlockPos ring = castle.ring(), old = castle.oldRing();
+        GaleFight.build(level, ring);
+        if (ring.equals(old)) {
+            placeCaches(castle);
+            return;
+        }
+        var climb = level.getServer().getStructureManager().get(CLIMB);
+        BlockPos at = ring.offset(CLIMB_MIN);
+        climb.ifPresent(template -> template.placeInWorld(level, at, at,
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+                level.getRandom(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS));
+        // A castle that has the old ring had its chests with it.
+        if (!GaleFight.standing(level, old)) placeCaches(castle);
+    }
+
+    /** Takes down the ring beside the castle: only its own blocks, so what players built there stays. A chime hung in
+     *  its frame moves to the new one. */
+    static void clearOld(Castle castle) {
+        ServerLevel level = castle.level();
+        BlockPos corner = castle.origin().offset(OLD_RING_MIN), stand = castle.oldRing().above();
+        var frame = level.getBlockState(stand);
+        if (frame.hasProperty(ChimeStandBlock.HUNG) && frame.getValue(ChimeStandBlock.HUNG)) {
+            var next = level.getBlockState(castle.stand());
+            if (next.hasProperty(ChimeStandBlock.HUNG) && !next.getValue(ChimeStandBlock.HUNG))
+                level.setBlock(castle.stand(), next.setValue(ChimeStandBlock.HUNG, true), net.minecraft.world.level.block.Block.UPDATE_ALL);
+            else net.minecraft.world.level.block.Block.popResource(level, stand, new ItemStack(AgarthaItems.WINDCALLER_CHIME.get()));
+        }
+        var under = GaleFight.blocks(level, UNDER_OLD_RING);
+        // No neighbour updates and no drops: the lanterns and walls go with the rest.
+        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE
+                | net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS;
+        GaleFight.blocks(level, OLD_RING).forEach((offset, state) -> {
+            BlockPos pos = corner.offset(offset);
+            if (level.getBlockState(pos).is(state.getBlock()))
+                level.setBlock(pos, under.getOrDefault(offset, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()), flags);
+        });
+    }
+
+    /** The chests of a castle from before the ring. A chunk not generated yet gets its chest from the castle tiles as
+     *  it generates, and placeCache then leaves it alone. */
+    private static void placeCaches(Castle castle) {
+        for (Cache cache : CACHES) placeCache(castle.level(), castle.origin().offset(cache.offset()), cache);
     }
 
     /** A chest with one of the chime's parts (its loot table), and a lantern beside it. */
@@ -269,7 +347,7 @@ public final class SkyCastle {
             return false;
         }
         ACTIVE.put(castle, f);
-        level.playSound(null, ring, SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 2F, .5F);
+        level.playSound(null, ring, AgarthaSounds.cue("entity.gale.storm"), SoundSource.HOSTILE, 2F, 1F);
         return true;
     }
 
@@ -286,7 +364,7 @@ public final class SkyCastle {
             p.getInventory().placeItemBackInInventory(new ItemStack(AgarthaItems.AETHER_SILK.get(), SILK));
             QuestEvents.fire(p, VICTORY_EVENT);
             BossRewards.grant(p, BossRewards.Boss.GALE);
-            level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1F, 1F);
+            level.playSound(null, p.blockPosition(), AgarthaSounds.cue("entity.boss.victory"), SoundSource.PLAYERS, 1F, 1F);
         }
     }
 
@@ -336,7 +414,7 @@ public final class SkyCastle {
             }
             out.addProperty("phases", phases.toString());
             // The Eye's crumbling, by hand: the rim band down to the inner ring.
-            for (BlockPos pos : BlockPos.betweenClosed(ring.offset(-GaleFight.RING, -1, -GaleFight.RING), ring.offset(GaleFight.RING, GaleFight.BREAK_HEIGHT, GaleFight.RING))) {
+            for (BlockPos pos : BlockPos.betweenClosed(ring.offset(-GaleFight.RING, -GaleFight.BREAK_DEPTH, -GaleFight.RING), ring.offset(GaleFight.RING, GaleFight.BREAK_HEIGHT, GaleFight.RING))) {
                 double r = Math.hypot(pos.getX() - ring.getX(), pos.getZ() - ring.getZ());
                 if (r > GaleFight.MIN_RING + .5 && r <= GaleFight.RING + .5) level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             }
@@ -349,14 +427,40 @@ public final class SkyCastle {
             int left = GaleFight.missing(level, ring);
             out.addProperty("missing_after_fight", left);
             if (left != 0) problems.add("gale: the ring did not mend after the fight (" + left + " blocks missing)");
+            validateMove(castle, out, problems);
         } finally {
             if (difficulty == Difficulty.PEACEFUL) level.getServer().setDifficulty(difficulty, true);
         }
         return out;
     }
 
-    /** Walks from the ring's heart (no breaking, steps up one, drops of up to three) and checks it leads into
-     *  the castle, and that every place to stand on the ring and its bridge has block light. */
+    /** Puts the ring back where it stood until 3.0.0.2, with a chime in it, and checks that moving it leaves no trace. */
+    private static void validateMove(Castle castle, JsonObject out, JsonArray problems) {
+        ServerLevel level = castle.level();
+        BlockPos corner = castle.origin().offset(OLD_RING_MIN), ring = castle.ring();
+        if (ring.equals(castle.oldRing())) return;
+        var old = GaleFight.blocks(level, OLD_RING);
+        Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = new LinkedHashMap<>();
+        old.forEach((offset, state) -> {
+            BlockPos pos = corner.offset(offset);
+            before.put(pos, level.getBlockState(pos));
+            level.setBlock(pos, state.hasProperty(ChimeStandBlock.HUNG) ? state.setValue(ChimeStandBlock.HUNG, true) : state, 2 | 16);
+        });
+        if (!GaleFight.standing(level, castle.oldRing())) problems.add("gale: the old ring's template has no heart at its centre");
+        for (BlockPos pos : BlockPos.betweenClosed(ring.offset(-GaleFight.RING, 0, -GaleFight.RING), ring.offset(GaleFight.RING, 1, GaleFight.RING)))
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        raise(castle);
+        clearOld(castle);
+        long left = before.entrySet().stream().filter(e -> !level.getBlockState(e.getKey()).is(e.getValue().getBlock())).count();
+        out.addProperty("old_ring_blocks", old.size());
+        out.addProperty("old_ring_left", left);
+        if (old.isEmpty() || left != 0) problems.add("gale: taking the old ring down left " + left + " blocks changed of " + old.size());
+        if (GaleFight.missing(level, ring) != 0) problems.add("gale: the moved ring is not whole");
+        var frame = level.getBlockState(castle.stand());
+        if (!frame.hasProperty(ChimeStandBlock.HUNG) || !frame.getValue(ChimeStandBlock.HUNG)) problems.add("gale: the chime did not move with the ring");
+        else level.setBlock(castle.stand(), frame.setValue(ChimeStandBlock.HUNG, false), 2);
+    }
+
     private static net.minecraft.world.item.Item part(Cache cache) {
         return switch (cache.name()) {
             case "deck" -> AgarthaItems.STORMGLASS_BELL.get();
@@ -365,12 +469,14 @@ public final class SkyCastle {
         };
     }
 
+    /** Walks from the ring's heart (no breaking, steps up one, drops of up to three, ladders) and checks it leads into
+     *  the castle, and that every place to stand on the ring has block light. */
     private static void reach(ServerLevel level, BlockPos ring, List<BlockPos> chests, JsonObject out, JsonArray problems) {
         // The ring's light sources (bulbs, lanterns, the heart), for the light each place to stand gets from them.
         List<BlockPos> lamps = new ArrayList<>();
         List<Integer> glow = new ArrayList<>();
         int reachR = GaleFight.RING + 12;
-        for (BlockPos pos : BlockPos.betweenClosed(ring.offset(-reachR, -17, -reachR), ring.offset(reachR, 17, reachR))) {
+        for (BlockPos pos : BlockPos.betweenClosed(ring.offset(-reachR, -2, -reachR), ring.offset(reachR, 17, reachR))) {
             int emit = level.getBlockState(pos).getLightEmission(level, pos);
             if (emit > 0) { lamps.add(pos.immutable()); glow.add(emit); }
         }
@@ -384,13 +490,18 @@ public final class SkyCastle {
         while (!queue.isEmpty() && seen.size() < 600_000) {
             BlockPos at = queue.poll();
             double r = Math.hypot(at.getX() - ring.getX(), at.getZ() - ring.getZ());
-            if (r <= GaleFight.RING + 4) {
+            if (at.getY() > ring.getY() && r <= GaleFight.RING + 6) {
                 ringCells++;
                 int light = 0;
                 for (int i = 0; i < lamps.size(); i++) light = Math.max(light, glow.get(i) - lamps.get(i).distManhattan(at));
                 minLight = Math.min(minLight, light);
                 if (light < 4) dark++;
             } else if (r > GaleFight.RING + 8) castleCells++;
+            // Up and down the ladder.
+            for (int dy : new int[]{-1, 1}) {
+                BlockPos next = at.above(dy);
+                if ((ladder(level, next) || dy == 1 && ladder(level, at) && passable(level, next)) && seen.add(next)) queue.add(next);
+            }
             for (var dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
                 for (int dy : new int[]{0, 1, -1, -2, -3}) {
                     BlockPos next = at.relative(dir).above(dy);
@@ -402,8 +513,7 @@ public final class SkyCastle {
                 }
             }
         }
-        // The deck chest (on the airship) is reached on foot from the ring. The castle's own terraces can't be walked
-        // to from outside (players fly to the castle), so its two chests stand in the open: a place to stand beside
+        // Players fly to the castle, and not every part of it can be walked to, so its chests stand in the open: a place to stand beside
         // each, under open sky, where a flyer lands.
         JsonObject reached = new JsonObject();
         for (int i = 0; i < chests.size(); i++) {
@@ -415,7 +525,6 @@ public final class SkyCastle {
                 if (standable(level, side) && level.canSeeSky(side)) landable = true;
             }
             reached.addProperty(CACHES.get(i).name(), walked ? "on foot" : landable ? "open sky" : "no");
-            if (i == 0 && !walked) problems.add("gale: the deck chest at " + chest.toShortString() + " can't be reached on foot from the ring");
             if (!walked && !landable) problems.add("gale: the chest at " + chest.toShortString() + " is neither walkable from the ring nor open to the sky");
         }
         out.add("chests_reached", reached);
@@ -426,7 +535,14 @@ public final class SkyCastle {
         if (!standable(level, start)) problems.add("gale: nowhere to stand at the ring's heart");
         if (castleCells < 500) problems.add("gale: the ring does not lead into the castle on foot (" + castleCells + " castle places reached)");
         out.addProperty("light_sources", lamps.size());
-        if (dark > 0) problems.add("gale: " + dark + " places on the ring or its bridge are lit below 4");
+        if (dark > 0) problems.add("gale: " + dark + " places on the ring are lit below 4");
+    }
+
+    private static boolean ladder(ServerLevel level, BlockPos pos) {
+        // The hatch over the ladder counts: a player opens it.
+        return level.getBlockState(pos).is(net.minecraft.tags.BlockTags.CLIMBABLE)
+                || level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
+                && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.CLIMBABLE);
     }
 
     private static boolean standable(ServerLevel level, BlockPos feet) {
@@ -435,7 +551,7 @@ public final class SkyCastle {
                 && passable(level, feet) && passable(level, feet.above());
     }
 
-    /** Free to walk through: empty, or a door or gate a player opens. Climbing is left out (a stricter walk). */
+    /** Free to walk through: empty, or a door or gate a player opens. */
     private static boolean passable(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
         return state.getCollisionShape(level, pos).isEmpty() || state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
@@ -499,7 +615,8 @@ public final class SkyCastle {
         castleAt(player.level(), player.blockPosition()).ifPresent(castle -> {
             for (Cache cache : CACHES) chests.append(" ").append(cache.name()).append(" ").append(castle.origin().offset(cache.offset()).toShortString()).append(";");
         });
-        return (ready(player) ? "Hang the Windcaller Chime in the frame on the Broken Ring (castle " + RING_OFFSET.toShortString() + ") to call the Gale."
+        String ring = castleAt(player.level(), player.blockPosition()).map(c -> " at " + c.ring().toShortString()).orElse("");
+        return (ready(player) ? "Hang the Windcaller Chime in the frame on the Broken Ring" + ring + " to call the Gale."
                 : "The Gale waits for The Sky Chart.") + (chests.isEmpty() ? "" : " Chests:" + chests);
     }
 }

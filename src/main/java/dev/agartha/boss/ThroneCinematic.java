@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -118,7 +118,7 @@ public final class ThroneCinematic {
             if (tick % 4 == 0) level.sendParticles(ParticleTypes.SOUL, true, true, at.x, at.y, at.z, 1, 0.2, 0.2, 0.2, 0.01);
         }
         if (tick == BELL_1 || tick == BELL_2 || tick == BELL_3) {
-            level.playSound(null, seat.x, seat.y, seat.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3F, 0.4F + tick / 600F);
+            level.playSound(null, seat.x, seat.y, seat.z, AgarthaSounds.cue("block.hollow_throne.bell"), SoundSource.BLOCKS, 3F, 0.9F + tick / 2400F);
             for (BlockPos lantern : List.of(new BlockPos(10, 4, 6), new BlockPos(18, 4, 6))) {
                 Vec3 l = Vec3.atCenterOf(throne.at(lantern));
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, true, true, l.x, l.y + 0.6, l.z, 25, 0.2, 0.6, 0.2, 0.04);
@@ -132,7 +132,7 @@ public final class ThroneCinematic {
                 level.addFreshEntity(piece);
                 pieces.add(piece);
             }
-            level.playSound(null, seat.x, seat.y, seat.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 2F, 0.5F);
+            level.playSound(null, seat.x, seat.y, seat.z, AgarthaSounds.cue("block.hollow_throne.souls"), SoundSource.BLOCKS, 2F, 1F);
         }
         if (tick > BELL_2 && tick <= BELL_3) {
             double t = (tick - BELL_2) / (double) (BELL_3 - BELL_2);
@@ -149,7 +149,7 @@ public final class ThroneCinematic {
             Vec3 hall = Vec3.atCenterOf(throne.centre());
             level.sendParticles(ParticleTypes.ASH, true, true, hall.x, hall.y + 12, hall.z, 400, 9, 4, 9, 0.0);
             level.sendParticles(ParticleTypes.WHITE_ASH, true, true, seat.x, seat.y + 6, seat.z, 120, 3, 2, 3, 0.0);
-            level.playSound(null, seat.x, seat.y, seat.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 2F, 0.4F);
+            level.playSound(null, seat.x, seat.y, seat.z, AgarthaSounds.cue("block.hollow_throne.quake"), SoundSource.BLOCKS, 2F, 1F);
             HollowThrone.openWay(throne);
             for (ServerPlayer p : watching()) {
                 p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));

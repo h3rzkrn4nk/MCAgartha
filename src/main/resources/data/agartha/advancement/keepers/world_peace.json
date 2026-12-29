@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:oxeye_daisy"
+      "id": "minecraft:oxeye_daisy",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/world_peace"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.world_peace.title"

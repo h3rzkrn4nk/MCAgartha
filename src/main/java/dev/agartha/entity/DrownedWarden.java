@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -27,6 +26,7 @@ public final class DrownedWarden extends HollowedDrowned {
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(),
             Component.translatable("entity.agartha.drowned_warden"), BossEvent.BossBarColor.BLUE,
             BossEvent.BossBarOverlay.NOTCHED_10);
+    public static final int MAX_HEALTH = 240;
     /** The burst's reach, and the ticks from its marking to the blow. */
     private static final double BURST = 3.5;
     private static final int WARNING = 40;
@@ -44,9 +44,15 @@ public final class DrownedWarden extends HollowedDrowned {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return HollowedDrowned.createAttributes().add(Attributes.MAX_HEALTH, 120)
+        return HollowedDrowned.createAttributes().add(Attributes.MAX_HEALTH, MAX_HEALTH)
                 .add(Attributes.SCALE, 1.4).add(Attributes.KNOCKBACK_RESISTANCE, 0.75)
                 .add(Attributes.ATTACK_DAMAGE, 4);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        BossHealth.raise(this, 120, MAX_HEALTH);
     }
 
     private static boolean nearby(ServerPlayer player) {
@@ -62,7 +68,7 @@ public final class DrownedWarden extends HollowedDrowned {
         boss.setPersistenceRequired();
         if (!level.addFreshEntity(boss)) return false;
         if (!player.isCreative()) boss.setTarget(player);
-        boss.playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 1, 0.5F);
+        boss.playSound(dev.agartha.registry.AgarthaSounds.voice("drowned_warden", "surge"), 1, 0.8F);
         return true;
     }
 
@@ -119,6 +125,7 @@ public final class DrownedWarden extends HollowedDrowned {
         super.aiStep();
         if (!(level() instanceof ServerLevel level) || !isAlive()) return;
         bar.setProgress(getHealth() / getMaxHealth());
+        bar.setPlayBossMusic(getTarget() != null);
         boolean deep = getHealth() <= getMaxHealth() / 2;
         if (warning == 0) {
             var target = getTarget();
@@ -128,7 +135,7 @@ public final class DrownedWarden extends HollowedDrowned {
             warning = WARNING;
             zones(level).mark(DangerZone.ball(center.x, center.y, center.z, BURST, WARNING));
             triggerAnim("current", "lash");
-            playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 1, deep ? 1.3F : 0.6F);
+            playSound(dev.agartha.registry.AgarthaSounds.voice("drowned_warden", "surge"), 1, deep ? 1.25F : 1.0F);
         }
         if (--warning % 4 != 0) return;
         double radius = BURST;
@@ -141,7 +148,7 @@ public final class DrownedWarden extends HollowedDrowned {
         if (warning > 0) return;
         cooldown = deep ? 45 : 85;
         level.sendParticles(ParticleTypes.BUBBLE, center.x, center.y, center.z, 120, 1, 1, 1, 0.2);
-        playSound(SoundEvents.TRIDENT_THUNDER.value(), 0.7F, 0.8F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("drowned_warden", "burst"), 1.0F, 1.0F);
         for (ServerPlayer player : level.players()) {
             Vec3 delta = player.getBoundingBox().getCenter().subtract(center);
             if (delta.lengthSqr() > radius * radius || player.isCreative() || player.isSpectator()
@@ -152,5 +159,10 @@ public final class DrownedWarden extends HollowedDrowned {
                 player.hurtMarked = true;
             }
         }
+    }
+
+    @Override
+    protected String voiceName() {
+        return "drowned_warden";
     }
 }

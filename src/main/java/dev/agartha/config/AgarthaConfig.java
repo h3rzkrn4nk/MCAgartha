@@ -16,9 +16,12 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue SHADER_BIOME_FOG;
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
     public static final ModConfigSpec.BooleanValue BOSS_MARKERS;
+    public static final ModConfigSpec.BooleanValue BOSS_MUSIC;
     public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_EFFECTS;
     public static final ModConfigSpec.BooleanValue JOURNAL_HINTS;
+    public static final ModConfigSpec.BooleanValue SHOW_DISCOVERIES;
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
+    public static final ModConfigSpec.BooleanValue VRIL_REGENERATION_ELSEWHERE;
     public static final ModConfigSpec.BooleanValue WAYSHRINE_TEACHES_ALL;
     public static final ModConfigSpec.DoubleValue DREAM_CHANCE;
     public static final ModConfigSpec.DoubleValue LESSON_DREAM_CHANCE;
@@ -74,6 +77,10 @@ public final class AgarthaConfig {
                         "Shown at every particle setting. When disabled only the particles warn.")
                 .translation("agartha.configuration.boss_markers")
                 .define("boss_markers", true);
+        BOSS_MUSIC = builder
+                .comment("Loop the theme for the current boss phase in Agartha. When disabled the music of the area goes on.")
+                .translation("agartha.configuration.boss_music")
+                .define("boss_music", true);
         HIDE_UNBOUND_EFFECTS = builder
                 .comment("Glyph wheel: hide Effects that don't bind with the chosen Form instead of showing them locked.",
                         "Also toggled on a kindled Wayshrine's Inscribe tab.")
@@ -83,6 +90,11 @@ public final class AgarthaConfig {
                 .comment("Journal (J): show a vague hint about where to go next. Also toggled in the journal itself (H).")
                 .translation("agartha.configuration.journal_hints")
                 .define("journal_hints", false);
+        SHOW_DISCOVERIES = builder
+                .comment("Say \"New in your journal\" above the hotbar when you find a new biome or creature.",
+                        "When disabled the journal still records them.")
+                .translation("agartha.configuration.show_discoveries")
+                .define("show_discoveries", true);
         builder.pop();
         SPEC = builder.build();
 
@@ -98,6 +110,14 @@ public final class AgarthaConfig {
                 .comment("Shrines teach every Path's shrine glyphs, as before the faction shrines (Hollow Altar, Waystone, Star Lens) generated.")
                 .translation("agartha.configuration.wayshrine_teaches_all")
                 .define("wayshrine_teaches_all", false);
+        serverBuilder.pop();
+        serverBuilder.translation("agartha.configuration.vril").push("vril");
+        VRIL_REGENERATION_ELSEWHERE = serverBuilder
+                .comment("Vril comes back by itself in dimensions other than Agartha's, such as the Overworld and the Nether.",
+                        "When disabled, time, shrines, Vril crystals and the Paths' light and travel refill it in Agartha only.",
+                        "Items, spells and kills still give Vril everywhere.")
+                .translation("agartha.configuration.vril_regeneration_other_dimensions")
+                .define("vril_regeneration_other_dimensions", true);
         serverBuilder.pop();
         serverBuilder.push("guardian_prototype");
         DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
@@ -182,6 +202,16 @@ public final class AgarthaConfig {
     public static void setJournalHints(boolean show) {
         JOURNAL_HINTS.set(show);
         JOURNAL_HINTS.save();
+    }
+
+    /** Whether new journal entries are announced above the hotbar; on before the client config loads. */
+    public static boolean showDiscoveries() {
+        return !SPEC.isLoaded() || SHOW_DISCOVERIES.get();
+    }
+
+    /** Whether Vril regenerates outside Agartha's dimensions; on before the server config loads. */
+    public static boolean vrilRegenerationElsewhere() {
+        return !SERVER_SPEC.isLoaded() || VRIL_REGENERATION_ELSEWHERE.get();
     }
 
     /** Whether any shrine teaches every Path's glyphs; false (shrine-specific lessons) before the

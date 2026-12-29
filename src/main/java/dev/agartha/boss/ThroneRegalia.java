@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.Codec;
@@ -15,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.InteractionResult;
@@ -211,7 +211,7 @@ public final class ThroneRegalia {
         player.addTag(REFUSED);
         player.sendSystemMessage(Component.translatable("message.agartha.regalia.refused"));
         Vec3 at = restOf(throne, CROWN_REST);
-        throne.level().playSound(null, at.x, at.y, at.z, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 0.5F);
+        throne.level().playSound(null, at.x, at.y, at.z, AgarthaSounds.cue("block.hollow_throne.refuse"), SoundSource.BLOCKS, 0.8F, 1F);
     }
 
     /** {@code player} takes up the crown and the blade: they are the Hollow's heir now. */
@@ -223,8 +223,8 @@ public final class ThroneRegalia {
         player.getInventory().placeItemBackInInventory(new ItemStack(AgarthaItems.HOLLOW_CROWN.get()));
         player.getInventory().placeItemBackInInventory(new ItemStack(AgarthaItems.KINGS_EXECUTIONER.get()));
         Vec3 at = restOf(throne, ThroneSeat.SEAT);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.2F, 0.45F);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5F, 0.6F);
+        level.playSound(null, at.x, at.y, at.z, AgarthaSounds.cue("block.hollow_throne.bell"), SoundSource.BLOCKS, 1.2F, 1F);
+        level.playSound(null, at.x, at.y, at.z, AgarthaSounds.cue("block.hollow_throne.souls"), SoundSource.BLOCKS, 1.5F, 1F);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 0.5, at.z, 60, 1.6, 0.6, 0.6, 0.02);
         level.sendParticles(ParticleTypes.SOUL, at.x, at.y + 1.5, at.z, 30, 3, 2, 3, 0.02);
         player.sendSystemMessage(Component.translatable("message.agartha.regalia.claimed"));

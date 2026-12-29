@@ -1,5 +1,6 @@
 package dev.agartha.quest;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.boss.DreamEncounterManager;
 import dev.agartha.entity.DrownedWarden;
@@ -114,6 +115,7 @@ public final class Quests {
         if (quest == null) return;
         log(player).active.put(id, new QuestLog.Active());
         player.sendSystemMessage(Component.translatable("message.agartha.quest.started", title(id)));
+        player.level().playSound(null, player.blockPosition(), dev.agartha.registry.AgarthaSounds.cue("quest.start"), net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1F);
         player.sendSystemMessage(text(id, "step.0").copy().withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
@@ -139,6 +141,7 @@ public final class Quests {
         active.nextStep();
         if (active.step < quest.steps().size()) {
             player.sendSystemMessage(Component.translatable("message.agartha.quest.updated", title(id)));
+            player.level().playSound(null, player.blockPosition(), dev.agartha.registry.AgarthaSounds.cue("quest.step"), net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1F);
             player.sendSystemMessage(text(id, "step." + active.step).copy().withStyle(net.minecraft.ChatFormatting.GRAY));
             return;
         }
@@ -154,8 +157,8 @@ public final class Quests {
         AdventureEvents.checkQuests(player);
         player.sendSystemMessage(Component.translatable("message.agartha.quest.done", title(id)));
         player.sendSystemMessage(text(id, "done").copy().withStyle(net.minecraft.ChatFormatting.ITALIC));
-        player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.4F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("quest.done"),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1F);
         pay(player, quest.rewards());
     }
 

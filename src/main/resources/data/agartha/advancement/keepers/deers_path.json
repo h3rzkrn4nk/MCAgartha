@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/meet_ilsa",
   "display": {
     "icon": {
-      "id": "agartha:spirit_hide"
+      "id": "agartha:spirit_hide",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/deers_path"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.deers_path.title"

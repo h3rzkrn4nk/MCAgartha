@@ -12,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
@@ -109,7 +108,7 @@ public final class VaelTidefarer extends AbstractBoat implements GeoEntity, HasC
         int before = sail();
         super.setPaddleState(left, right && !left);
         if (before != sail()) {
-            level().playSound(null, blockPosition(), sail() > before ? SoundEvents.WOOL_PLACE : SoundEvents.WOOL_BREAK, SoundSource.NEUTRAL, 1F, 0.7F);
+            level().playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("vael_tidefarer", "sail"), SoundSource.NEUTRAL, 1F, sail() > before ? 1.05F : 0.9F);
         }
     }
 

@@ -271,7 +271,7 @@ class MagicSystemTest {
         assertEquals(1.2F, Mastery.GENERIC_STRENGTH, 1e-6);
         assertEquals(0.7F, Mastery.GENERIC_COOLDOWN, 1e-6);
         assertEquals(0.75F, Mastery.GENERIC_COST, 1e-6);
-        assertEquals(1.2F, Mastery.strength(d, id("self"), id("dash")), 1e-5,
+        assertEquals(1.2F, Mastery.growth(d, id("self"), id("dash"), 1F, false), 1e-5,
                 "three debug ranks are Strength, Cooldown and Cost: one Strength rank");
         assertEquals(0.7F, Mastery.cooldown(d, id("self"), id("dash")), 1e-5);
         assertEquals(0.75F, Mastery.cost(d, id("self"), id("dash")), 1e-5);
@@ -519,6 +519,40 @@ class MagicSystemTest {
         assertEquals(2, d.visitedNodeCount(), "a node counts once");
         d.visitNode(2, 0);
         assertTrue(d.visitedNodeCount() >= VrilBalance.SEEKER_NODES);
+    }
+
+    /** A fully raised Projectile and Shadow with Power dealt 69 a bolt, and 105 with its Echo. */
+    @Test void aFullyRaisedAttackAddsItsBonusesUp() {
+        VrilData d = new VrilData();
+        for (String g : List.of("projectile", "shadow", "light")) {
+            for (int rank = 0; rank < VrilBalance.MAX_MASTERY; rank++) d.addMasteryChoice(id(g), Mastery.Choice.STRENGTH);
+            d.setSpellLevel(id(g), SpellLevels.MAX_LEVEL);
+        }
+        // Six ranks of a fifth and two glyphs at +27%.
+        assertEquals(1 + 6 * 0.2F + 2 * 0.27F, Mastery.growth(d, id("projectile"), id("shadow"), 1F, true), 1e-4);
+        float bolt = 8 * 1.75F * Mastery.growth(d, id("projectile"), id("shadow"), 1F, true) + SpellLevels.SHADOW_DAMAGE;
+        assertEquals(40.4F, bolt, 0.05F);
+        // The deepest corruption with The Embrace adds its own share, 0.7 of the base.
+        assertEquals(3.44F, Mastery.growth(d, id("projectile"), id("shadow"), VrilBalance.embraceStrength(3), true), 1e-4);
+        // One bonus alone is worth what it always was.
+        VrilData fresh = new VrilData();
+        assertEquals(1F, Mastery.growth(fresh, id("projectile"), id("shadow"), 1F, true), 1e-6);
+        assertEquals(1.35F, Mastery.growth(fresh, id("projectile"), id("shadow"), 1.35F, true), 1e-5);
+        fresh.addMasteryChoice(id("shadow"), Mastery.Choice.STRENGTH);
+        assertEquals(1.2F, Mastery.growth(fresh, id("projectile"), id("shadow"), 1F, true), 1e-5);
+        // Healing, wards and lights still multiply them.
+        assertEquals(Math.pow(1.2, 6) * 1.27 * 1.27, Mastery.growth(d, id("projectile"), id("light"), 1F, false), 1e-3);
+    }
+
+    @Test void everySpellThatHurtsAddsItsBonusesUp() {
+        for (String effect : GlyphEffects.DAMAGE) assertTrue(GlyphEffects.damages(effect, false), effect);
+        for (String effect : List.of("dawn", "edge")) assertTrue(GlyphEffects.damages(effect, false), effect);
+        for (String effect : List.of("heal", "restore", "ward", "light", "cleanse", "shadowsight", "barrier")) {
+            assertFalse(GlyphEffects.damages(effect, false), effect);
+        }
+        // Inverted, Heal and Restore wound, and Drain gives.
+        for (String effect : List.of("heal", "restore", "shadow")) assertTrue(GlyphEffects.damages(effect, true), effect);
+        assertFalse(GlyphEffects.damages("drain", true));
     }
 
     @Test void genericMasteryStrengthensSpeedsThenCheapens() {

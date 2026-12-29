@@ -424,8 +424,8 @@ public final class SkyWhale extends Mob implements GeoEntity {
             whistleCaller = null;
             visitPosition = player.position();
             visitTicks = SHADOW_VISIT_TICKS;
-            level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_AMBIENT,
-                    net.minecraft.sounds.SoundSource.NEUTRAL, 1.5F, 0.5F);
+            level.playSound(null, player.blockPosition(), dev.agartha.registry.AgarthaSounds.voice("sky_whale", "call"),
+                    net.minecraft.sounds.SoundSource.NEUTRAL, 1.5F, 1.0F);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, player.getX(), player.getY() + 3,
                     player.getZ(), 50, 1.5, 1.5, 1.5, 0.1);
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -651,7 +651,7 @@ public final class SkyWhale extends Mob implements GeoEntity {
         heal(20);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, player.getX(), player.getY() + 2.2,
                 player.getZ(), 7, 0.6, 0.4, 0.6, 0);
-        playSound(SoundEvents.DOLPHIN_EAT, 2.0F, 0.5F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("sky_whale", "eat"), 2.0F, 1.0F);
         // It lingers where it was fed.
         whistleCaller = null;
         visitPosition = player.position();
@@ -707,13 +707,35 @@ public final class SkyWhale extends Mob implements GeoEntity {
 
     @Override
     public void playAmbientSound() {
-        playSound(SoundEvents.ELDER_GUARDIAN_AMBIENT, 3.0F, 0.5F);
+        playSound(dev.agartha.registry.AgarthaSounds.voice("sky_whale", random.nextInt(3) == 0 ? "breath" : "ambient"),
+                getSoundVolume(), 0.95F + random.nextFloat() * 0.1F);
+    }
+
+    /** Songs last several seconds, so they need room between them. */
+    @Override
+    public int getAmbientSoundInterval() {
+        return 900;
+    }
+
+    /** Carries as far as the whale is seen. */
+    @Override
+    protected float getSoundVolume() {
+        return 3.0F;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        return dev.agartha.registry.AgarthaSounds.voice("sky_whale", "hurt");
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return dev.agartha.registry.AgarthaSounds.voice("sky_whale", "death");
     }
 
     @Override
     public void baseTick() {
         super.baseTick();
-        if (!level().isClientSide() && random.nextInt(1200) == 0) playAmbientSound();
     }
 
     @Override

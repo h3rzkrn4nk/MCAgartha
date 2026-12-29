@@ -7,12 +7,24 @@
     "minecraft:visual/sky_color": "#2c2733",
     "minecraft:visual/fog_color": "#6b596f",
     "minecraft:visual/water_fog_color": "#292437",
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.overworld.swamp"
-      }
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.soul_sand_valley.loop",
+      "mood": {
+        "sound": "minecraft:ambient.soul_sand_valley.mood",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": [
+        {
+          "sound": "agartha:ambient.shadow.additions",
+          "tick_chance": 0.0009
+        },
+        {
+          "sound": "minecraft:ambient.soul_sand_valley.additions",
+          "tick_chance": 0.0111
+        }
+      ]
     }
   },
   "effects": {

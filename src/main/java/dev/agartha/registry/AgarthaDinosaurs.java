@@ -9,7 +9,6 @@ import dev.agartha.entity.dinosaur.ShoreDinosaur;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -26,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The dinosaurs: an entity type and a spawn egg for each {@link DinosaurKind}, and the voices they share. */
+/** The dinosaurs: an entity type and a spawn egg for each {@link DinosaurKind}, and the voices of each. */
 public final class AgarthaDinosaurs {
     private static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, Agartha.MOD_ID);
@@ -35,7 +34,11 @@ public final class AgarthaDinosaurs {
 
     public static final Map<DinosaurKind, DeferredHolder<EntityType<?>, EntityType<Dinosaur>>> TYPES;
     public static final Map<DinosaurKind, DeferredItem<SpawnEggItem>> SPAWN_EGGS;
-    /** By "voice.sound", for instance "roar.call" (sounds.json points them at vanilla sounds for now). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP =
+            SOUNDS.register("entity.dinosaur.step", SoundEvent::createVariableRangeEvent);
+    public static final DeferredHolder<SoundEvent, SoundEvent> EAT =
+            SOUNDS.register("entity.dinosaur.eat", SoundEvent::createVariableRangeEvent);
+    /** By "kind.sound", for instance "triceratops.call". */
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = new HashMap<>();
 
     static {
@@ -60,10 +63,10 @@ public final class AgarthaDinosaurs {
         }
         TYPES = Collections.unmodifiableMap(types);
         SPAWN_EGGS = Collections.unmodifiableMap(eggs);
-        for (DinosaurKind.Voice voice : DinosaurKind.Voice.values()) {
+        for (DinosaurKind kind : DinosaurKind.values()) {
             for (String sound : new String[] {"ambient", "hurt", "death", "call"}) {
-                String name = voice.name().toLowerCase(Locale.ROOT) + "." + sound;
-                VOICES.put(name, SOUNDS.register("entity.dinosaur." + name, SoundEvent::createVariableRangeEvent));
+                String name = kind.id() + "." + sound;
+                VOICES.put(name, SOUNDS.register("entity." + name, SoundEvent::createVariableRangeEvent));
             }
         }
     }
@@ -80,8 +83,8 @@ public final class AgarthaDinosaurs {
         return TYPES.get(kind).get();
     }
 
-    public static SoundEvent sound(DinosaurKind.Voice voice, String sound) {
-        return VOICES.get(voice.name().toLowerCase(Locale.ROOT) + "." + sound).get();
+    public static SoundEvent sound(DinosaurKind kind, String sound) {
+        return VOICES.get(kind.id() + "." + sound).get();
     }
 
     public static void register(IEventBus modBus) {

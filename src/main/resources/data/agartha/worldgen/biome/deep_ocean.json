@@ -6,7 +6,26 @@
   "attributes": {
     "minecraft:visual/sky_color": "#19485a",
     "minecraft:visual/fog_color": "#245c6a",
-    "minecraft:visual/water_fog_color": "#103b52"
+    "minecraft:visual/water_fog_color": "#103b52",
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 8400,
+        "min_delay": 3600,
+        "sound": "agartha:music.water"
+      }
+    },
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": "agartha:ambient.sea.additions",
+        "tick_chance": 0.0006
+      }
+    }
   },
   "effects": {
     "water_color": "#145d71",

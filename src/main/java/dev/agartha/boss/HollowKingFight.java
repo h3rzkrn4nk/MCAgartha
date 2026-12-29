@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.entity.HollowKing;
 import dev.agartha.entity.HollowKing.Action;
@@ -16,7 +17,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -49,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
 public final class HollowKingFight extends ArenaBossFight {
     public static final String COURT = "court", DRAIN = "drain", COLLAPSE = "collapse";
     public static final List<String> PHASES = List.of(COURT, DRAIN, COLLAPSE);
-    static final float MAX_HEALTH = 720, DRAIN_AT = .65F, COLLAPSE_AT = .3F;
+    static final float MAX_HEALTH = 900, DRAIN_AT = .65F, COLLAPSE_AT = .3F;
     static final double SCALE = 2.2, SEAT_FORWARD = .1;
     /** The King while he waits on the throne: nothing can hurt him yet. */
     static final String SEATED_TAG = "agartha_seated_king";
@@ -98,6 +98,9 @@ public final class HollowKingFight extends ArenaBossFight {
     private Action attack = Action.BOLT;
     private int casts, recovery;
     private int boltTimer = 70, boltTelegraph;
+    /** Where he stands or hovers, and the ticks he has to get there before he strikes again. */
+    private double[] home;
+    static final int ARRIVE = 40;
     private double boltX, boltZ;
     // The Drain.
     private final double[][] pools = new double[POOLS][4]; // x, z, target x, target z (world)
@@ -262,35 +265,38 @@ public final class HollowKingFight extends ArenaBossFight {
     @Override protected void enter(String phase) {
         casts = recovery = 0;
         summoning = 0; boltTelegraph = 0; fallTelegraph = 0; falls = 0; fallAt.clear();
-        bar.setName(Component.literal("The Hollow King — " + switch (phase) {
+        bar.setName(BossPhaseMusic.title(phase, "The Hollow King — " + switch (phase) {
             case DRAIN -> "The Drain"; case COLLAPSE -> "The Collapse"; default -> "The Court"; }));
         switch (phase) {
             case DRAIN -> {
                 double[] over = at(14.5, 5, 18.5);
-                place(over[0], over[1], over[2]);
+                home = over;
+                boltTimer = Math.max(boltTimer, ARRIVE);
                 for (int i = 0; i < POOLS; i++) {
                     double[] spot = naveSpot(), target = naveSpot();
                     pools[i] = new double[]{spot[0], spot[2], target[0], target[2]};
                 }
-                sound(over[0], over[1], over[2], SoundEvents.BEACON_DEACTIVATE, 2F, .5F);
+                sound(over[0], over[1], over[2], AgarthaSounds.cue("entity.hollow_king.lights_out"), 2F, 1F);
                 say("story.agartha.king.drain");
             }
             case COLLAPSE -> {
                 double[] down = at(14.5, 1, 18.5);
-                place(down[0], down[1], down[2]);
+                home = down;
+                boltTimer = Math.max(boltTimer, ARRIVE);
                 fallTimer = FIRST_GAP;
-                sound(down[0], down[1], down[2], SoundEvents.ANVIL_LAND, 2F, .4F);
+                sound(down[0], down[1], down[2], AgarthaSounds.cue("entity.hollow_king.fall"), 2F, 1F);
                 say("story.agartha.king.vault");
             }
             default -> {
                 if (age == 0) {
                     double[] seat = seatSpot();
-                    sound(seat[0], seat[1], seat[2], SoundEvents.WITHER_SPAWN, 1.5F, .6F);
-                    sound(seat[0], seat[1], seat[2], SoundEvents.BELL_BLOCK, 1.5F, .55F);
+                    sound(seat[0], seat[1], seat[2], AgarthaSounds.cue("entity.hollow_king.rage"), 1.5F, 1F);
+                    sound(seat[0], seat[1], seat[2], AgarthaSounds.cue("block.hollow_throne.bell"), 1.5F, 1F);
                     say("story.agartha.king.year");
                 } else {
                     double[] front = at(14.5, 4, 8.5);
-                    place(front[0], front[1], front[2]);
+                    home = front;
+                    boltTimer = Math.max(boltTimer, ARRIVE);
                 }
             }
         }
@@ -299,6 +305,11 @@ public final class HollowKingFight extends ArenaBossFight {
     @Override protected void act() {
         if (age % 4 == 0) particle(ParticleTypes.SOUL, boss.getX(), boss.getY() + 2.5, boss.getZ(), 1, .8, 1.2, .8, .01);
         if (COURT.equals(phase) && age < RISE) { rise(); return; }
+        // Over the nave he drifts up and down; on his feet he stands.
+        double bob = DRAIN.equals(phase) ? Math.sin(level.getGameTime() * .06) * .3 : 0;
+        settle(home[0], home[1] + bob, home[2], .6);
+        // An aimed blow keeps its direction.
+        if (boltTelegraph == 0 && recovery == 0) watchNearest();
         if (recovery > 0) recovery--;
         bolts();
         switch (phase) {
@@ -322,9 +333,10 @@ public final class HollowKingFight extends ArenaBossFight {
         place(seat[0] + (front[0] - seat[0]) * t, seat[1] + (front[1] - seat[1]) * t + lift, seat[2] + (front[2] - seat[2]) * t);
         boss.setYRot(facing()); boss.setYHeadRot(facing()); boss.setYBodyRot(facing());
         particle(ParticleTypes.SCULK_SOUL, boss.getX(), boss.getY() + 1, boss.getZ(), 2, .6, 1, .6, .02);
+        home = front;
         if (age == 25) say("story.agartha.king.above");
         if (age == 50) say("story.agartha.king.sunrise");
-        if (age == RISE - 1) sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.WARDEN_ROAR, 2F, .7F);
+        if (age == RISE - 1) sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.hollow_king.roar"), 2F, 1F);
     }
 
     // ---- The Court ----
@@ -346,7 +358,7 @@ public final class HollowKingFight extends ArenaBossFight {
                     scattered.set(i, true);
                     zones.remove(marks.get(i));
                     particle(ParticleTypes.END_ROD, c[0], c[1] + 1, c[2], 24, .6, .8, .6, .08);
-                    sound(c[0], c[1], c[2], SoundEvents.FIRE_EXTINGUISH, 1F, .8F);
+                    sound(c[0], c[1], c[2], AgarthaSounds.cue("entity.hollow_king.quench"), 1F, 1F);
                 }
             }
             if (summoning == 0) {
@@ -373,7 +385,7 @@ public final class HollowKingFight extends ArenaBossFight {
             marks.add(zones.mark(DangerZone.disc(DangerZone.Kind.SUMMON, c[0], c[1], c[2], CIRCLE_RADIUS, SUMMON_TELEGRAPH)));
         }
         summoning = SUMMON_TELEGRAPH;
-        sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, 2F, .6F);
+        sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.hollow_king.summon"), 2F, 1F);
         if (!courtAnnounced) {
             say("story.agartha.king.court");
             courtAnnounced = true;
@@ -404,7 +416,7 @@ public final class HollowKingFight extends ArenaBossFight {
         if (target != null) mob.setTarget(target);
         if (!level.addFreshEntity(mob)) return false;
         particle(ParticleTypes.SCULK_SOUL, at[0], at[1] + 1, at[2], 16, .4, .8, .4, .04);
-        sound(at[0], at[1], at[2], SoundEvents.EVOKER_CAST_SPELL, 1F, .6F);
+        sound(at[0], at[1], at[2], AgarthaSounds.cue("entity.hollow_king.guard"), 1F, 1F);
         return true;
     }
 
@@ -447,8 +459,8 @@ public final class HollowKingFight extends ArenaBossFight {
             face(boltX, boltZ);
             boltTelegraph = telegraph(attack);
             for (DangerZone zone : zones(attack, sx, feetY, sz, boltX, boltZ)) zones.mark(zone);
-            sound(sx, sy, sz, attack == Action.CLEAVE ? SoundEvents.ANVIL_LAND
-                    : SoundEvents.EVOKER_PREPARE_ATTACK, 1.2F, .6F);
+            sound(sx, sy, sz, attack == Action.CLEAVE ? AgarthaSounds.cue("entity.hollow_king.cleave_warn")
+                    : AgarthaSounds.cue("entity.hollow_king.cast_warn"), 1.2F, 1F);
         } else boltTelegraph--;
         boolean release = boltTelegraph == 0;
         if (!release && boltTelegraph != telegraph(attack) && boltTelegraph % 4 != 0) return;
@@ -475,8 +487,8 @@ public final class HollowKingFight extends ArenaBossFight {
         }
         if (!release) return;
         recovery = 12;
-        sound(sx, sy, sz, attack == Action.CLEAVE ? SoundEvents.PLAYER_ATTACK_SWEEP
-                : SoundEvents.EVOKER_CAST_SPELL, 2F, .55F);
+        sound(sx, sy, sz, attack == Action.CLEAVE ? AgarthaSounds.cue("entity.hollow_king.cleave")
+                : AgarthaSounds.cue("entity.hollow_king.cast"), 2F, 1F);
         for (ServerPlayer p : List.copyOf(participants)) {
             if (p.getY() >= feetY+6) continue;
             if (hits(attack, p.getX()-sx, p.getZ()-sz, angle, reach))
@@ -566,13 +578,13 @@ public final class HollowKingFight extends ArenaBossFight {
         }
         fallTelegraph = FALL_TELEGRAPH;
         for (double[] f : fallAt) zones.mark(DangerZone.disc(DangerZone.Kind.DANGER, f[0], feetY, f[1], FALL_RADIUS, FALL_TELEGRAPH));
-        sound(boss.getX(), feetY + 8, boss.getZ(), SoundEvents.GRINDSTONE_USE, 1.5F, .4F);
+        sound(boss.getX(), feetY + 8, boss.getZ(), AgarthaSounds.cue("entity.hollow_king.collapse_warn"), 1.5F, 1F);
     }
 
     private void land(double x, double z) {
         particle(ParticleTypes.EXPLOSION, x, feetY + .5, z, 1, 0, 0, 0, 0);
         particle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), x, feetY + .5, z, 30, .8, .3, .8, .1);
-        sound(x, feetY, z, SoundEvents.ANVIL_LAND, 1.2F, .5F);
+        sound(x, feetY, z, AgarthaSounds.cue("entity.hollow_king.rubble"), 1.2F, 1F);
         for (ServerPlayer p : participants)
             if (Math.hypot(p.getX() - x, p.getZ() - z) <= FALL_RADIUS && p.getY() < feetY + 3) hurt(p, FALL_DAMAGE);
         BlockPos at = BlockPos.containing(x, feetY, z);
@@ -603,7 +615,7 @@ public final class HollowKingFight extends ArenaBossFight {
         for (Mob guard : guards()) guard.discard();
         if (victory && boss != null) {
             particle(ParticleTypes.SCULK_SOUL, boss.getX(), boss.getY() + 2, boss.getZ(), 60, 1, 2, 1, .08);
-            sound(boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BELL_BLOCK, .65F, .5F);
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.hollow_king.defeat"), .65F, 1F);
         }
     }
 

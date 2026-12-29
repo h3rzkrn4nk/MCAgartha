@@ -1,5 +1,6 @@
 package dev.agartha.climbing;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.network.RopeClipPayload;
 import dev.agartha.registry.AgarthaItems;
 import java.util.ArrayList;
@@ -12,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -411,7 +411,7 @@ public final class RopeClip {
         State state = SERVER.get(player);
         if (state != null && !state.anchors.isEmpty()) {
             unclip(player, "message.agartha.clip.off");
-            player.level().playSound(null, player.blockPosition(), SoundEvents.LEAD_UNTIED, SoundSource.PLAYERS, 0.8F, 1.3F);
+            player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.unclip"), SoundSource.PLAYERS, 0.8F, 1F);
             return true;
         }
         BlockPos anchor = findAnchor(player.level(), player);
@@ -423,7 +423,7 @@ public final class RopeClip {
         }
         clipTo(player, anchor);
         player.sendOverlayMessage(Component.translatable("message.agartha.clip.on"));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.8F, 1.4F);
+        player.level().playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.clip"), SoundSource.PLAYERS, 0.8F, 1F);
         return true;
     }
 
@@ -821,7 +821,7 @@ public final class RopeClip {
         if ((load >= limit * .70 || shockLoad(projectedFall, state.ropeOut) >= limit)
                 && !anchor.equals(state.warnedAnchor)) {
             state.warnedAnchor = anchor.immutable();
-            level.playSound(null, anchor, SoundEvents.IRON_GOLEM_DAMAGE, SoundSource.BLOCKS, 0.9F, 1.5F);
+            level.playSound(null, anchor, AgarthaSounds.cue("climb.strain"), SoundSource.BLOCKS, 0.9F, 1F);
             player.sendOverlayMessage(Component.translatable("message.agartha.clip.anchor_straining"));
         }
         if (!taut || fall < 2.5) return false;
@@ -835,7 +835,7 @@ public final class RopeClip {
             int wear = block.getValue(IronPitonBlock.WEAR);
             if (load >= limit * .55 && wear < IronPitonBlock.MAX_WEAR) {
                 level.setBlock(anchor, block.setValue(IronPitonBlock.WEAR, wear + 1), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-                level.playSound(null, anchor, SoundEvents.IRON_GOLEM_DAMAGE, SoundSource.BLOCKS, .75F, .9F);
+                level.playSound(null, anchor, AgarthaSounds.cue("climb.wear"), SoundSource.BLOCKS, .75F, 1F);
                 player.sendOverlayMessage(Component.translatable("message.agartha.piton.worn"));
             }
         }
@@ -854,7 +854,7 @@ public final class RopeClip {
                         && climber.isAlive() && !entry.getValue().anchors.isEmpty() && failed.equals(active(entry.getValue())))
                 .map(entry -> (ServerPlayer) entry.getKey()).toList();
         level.destroyBlock(failed, false);
-        level.playSound(null, failed, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.2F, 0.75F);
+        level.playSound(null, failed, AgarthaSounds.cue("climb.fail"), SoundSource.BLOCKS, 1.2F, 1F);
         for (ServerPlayer climber : affected) transferAfterFailure(climber, SERVER.get(climber), failed, connected);
     }
 
@@ -962,7 +962,7 @@ public final class RopeClip {
         }
         Vec3 from = state.heldFrom != null ? state.heldFrom : attachPoint(level, active, harness);
         if (harness.distanceTo(from) > reach(player, state) + TORN_FREE) {
-            level.playSound(null, player.blockPosition(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
+            level.playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.rope_snap"), SoundSource.PLAYERS, 0.8F, 1F);
             unclip(player, "message.agartha.clip.ran_out");
             return;
         }
@@ -1004,7 +1004,7 @@ public final class RopeClip {
                 && (distance >= allowed - 0.6 || y <= state.floorY + 0.6)) {
             double fallDistance = player.fallDistance;
             if (fallDistance > 2.5) {
-                level.playSound(null, player.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 0.6F);
+                level.playSound(null, player.blockPosition(), AgarthaSounds.cue("climb.rope_tie"), SoundSource.PLAYERS, 1.0F, 1F);
                 player.sendOverlayMessage(Component.translatable("message.agartha.clip.caught"));
             }
             // The harness bites: a little damage for a long fall, never a fall's worth.

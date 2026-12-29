@@ -59,6 +59,7 @@ public final class VolcanicObsidianOutcropFeature extends Feature<NoneFeatureCon
         // Plants cannot stand on obsidian; clear them instead of leaving them floating.
         for(var p:clearAbove)level.setBlock(p,Blocks.AIR.defaultBlockState(),2);
         for(var p:positions)level.setBlock(p,(crying?Blocks.CRYING_OBSIDIAN:Blocks.OBSIDIAN).defaultBlockState(),2);
+        for(var p:clearAbove)VegetationGround.clearUnsupported(level,p.getX(),p.getZ(),p.getY()+1,p.getY()+2);
         return true;
     }
 }

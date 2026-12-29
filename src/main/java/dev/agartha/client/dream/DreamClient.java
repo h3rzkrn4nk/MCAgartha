@@ -4,6 +4,7 @@ import dev.agartha.Agartha;
 import dev.agartha.client.quest.JournalScreen;
 import dev.agartha.network.DreamChoicePayload;
 import dev.agartha.network.DreamStatePayload;
+import dev.agartha.registry.AgarthaSounds;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -183,10 +184,16 @@ public final class DreamClient {
     }
 
     private static void receive(DreamStatePayload payload) {
-        if (snapshot == null || !snapshot.session().equals(payload.session())) dreamLevelSeen = false;
+        boolean newSession = snapshot == null || !snapshot.session().equals(payload.session());
+        if (newSession) dreamLevelSeen = false;
+        boolean newOffer = consent(payload) && (newSession || !consent(snapshot));
         snapshot = payload;
         elapsed = 0;
         Minecraft mc = Minecraft.getInstance();
+        if (newOffer && mc.player != null && mc.level != null) {
+            mc.level.playLocalSound(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ(),
+                    AgarthaSounds.DREAM_OFFER.get(), SoundSource.AMBIENT, 0.5F, 0.85F, false);
+        }
         boolean openStatus = requestedStatus;
         requestedStatus = false;
         String state = token(payload.state());

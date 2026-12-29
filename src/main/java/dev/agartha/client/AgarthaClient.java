@@ -3,11 +3,17 @@ package dev.agartha.client;
 import dev.agartha.client.biome.AgarthaBiomeVisuals;
 import dev.agartha.client.sky.AgarthaSkyboxRenderer;
 import dev.agartha.Agartha;
+import dev.agartha.boss.BossPhaseMusic;
 import dev.agartha.config.AgarthaConfig;
+import dev.agartha.mixin.client.BossHealthOverlayAccessor;
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.world.WorldgenProfiler;
+import java.util.Map;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.Music;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +23,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -30,6 +37,39 @@ public class AgarthaClient {
     private static final float CLEAR_SIGHT_FOG = 3.0F;
     /** Where the fog of an open biome starts on curved land, as a share of the view distance. */
     private static final float OPEN_FOG_START = 0.92F;
+    private static final Music COMBAT = new Music(AgarthaSounds.COMBAT, 0, 0, true);
+    private static final Map<String, Music> PHASE_MUSIC = BossPhaseMusic.PHASES.stream().collect(Collectors.toUnmodifiableMap(
+            phase -> phase, phase -> new Music(AgarthaSounds.holder(BossPhaseMusic.PREFIX + phase), 0, 0, true)));
+    /** The same quiet between pieces as in the cave biomes (dev/generators/biome_music.py). */
+    private static final Music CAVES = new Music(AgarthaSounds.CAVE_MUSIC, 3600, 8400, false);
+
+    private static final BossSilence SILENCE = new BossSilence();
+
+    private static void selectMusic(SelectMusicEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean listening = mc.level != null && mc.level.dimension().equals(Agartha.AGARTHA_LEVEL)
+                && AgarthaConfig.BOSS_MUSIC.get();
+        boolean fight = listening
+                && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()
+                && mc.gui.getBossOverlay().shouldPlayMusic();
+        boolean silent = SILENCE.tick(listening, fight);
+        if (fight) {
+            var bars = ((BossHealthOverlayAccessor) mc.gui.getBossOverlay()).agartha$events().values();
+            event.setMusic(PHASE_MUSIC.getOrDefault(BossPhaseMusic.select(bars), COMBAT));
+        } else if (silent || event.getPlayingMusic() != null
+                && (event.getPlayingMusic().getIdentifier().equals(AgarthaSounds.COMBAT.getId())
+                    || BossPhaseMusic.isLoop(event.getPlayingMusic().getIdentifier()))) {
+            // End the loop on victory, retreat, death, dimension change or disabling boss music.
+            // After a fight it stays quiet for a while.
+            event.setMusic(null);
+        } else if (mc.level != null && mc.level.dimension().equals(Agartha.AGARTHA_LEVEL)
+                && event.getOriginalMusic() != null
+                && event.getOriginalMusic().sound().value().location().equals(AgarthaSounds.LAND_MUSIC.getId())
+                && mc.player != null && dev.agartha.client.biome.Underground.isIn(mc.player)) {
+            // The caves under the land share the cave biomes' music. A piece that has begun still plays to its end.
+            event.setMusic(CAVES);
+        }
+    }
 
     public AgarthaClient(IEventBus modBus, ModContainer container) {
         WorldgenScreenshotCapture.register();
@@ -53,6 +93,10 @@ public class AgarthaClient {
         modBus.addListener(PitonTurnLook::register);
         modBus.addListener(ExecutionerSwing::register);
         NeoForge.EVENT_BUS.addListener(ExecutionerSwing::tick);
+        NeoForge.EVENT_BUS.addListener(AgarthaClient::selectMusic);
+        NeoForge.EVENT_BUS.addListener(SoundEffectSwitch::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.client.biome.BiomeAmbience::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(EntityLoops::onJoin);
         modBus.addListener(BiomeAtmosphere::registerParticles);
         modBus.addListener(CrossingAnimation::registerPayloadHandlers);
         modBus.addListener(CastleSkyLight::register);
@@ -60,6 +104,8 @@ public class AgarthaClient {
         WhaleDeckClient.register(modBus);
         DangerZoneRenderer.register(modBus);
         modBus.addListener(AtlantisView::register);
+        VolcanoFog.register(modBus);
+        NeoForge.EVENT_BUS.addListener(AgarthaClient::hideDiscoveries);
         modBus.addListener(this::registerIconResourceCheck);
         dev.agartha.client.vril.VrilClient.register(modBus);
         dev.agartha.client.dream.DreamClient.register(modBus);
@@ -75,6 +121,7 @@ public class AgarthaClient {
         modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, event -> {
             event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.CHEST, AgarthaChestRenderer::new);
             event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMagic.MILL_WHEEL_ENTITY.get(), MillWheelRenderer::new);
+            event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMagic.PENDULUM_ENTITY.get(), PendulumRenderer::new);
             event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMills.MILL_SHAFT_ENTITY.get(), MillPartRenderer::new);
             event.registerBlockEntityRenderer(dev.agartha.registry.AgarthaMills.MILL_GRINDSTONE_ENTITY.get(), MillPartRenderer::new);
         });
@@ -101,6 +148,7 @@ public class AgarthaClient {
         NeoForge.EVENT_BUS.addListener(dev.agartha.client.seam.SeamPortalRenderer::render);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CrossingAnimation.tickLifecycle();
+            MillTurning.tick();
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.levelRenderer == null || minecraft.level == null) return;
             var dispatcher = minecraft.levelRenderer.getSectionRenderDispatcher();
@@ -111,6 +159,15 @@ public class AgarthaClient {
             WorldgenProfiler.recordClientFrameSnapshot(
                 minecraft.getFps(), minecraft.getFrameTimeNs(), queue, freeBuffers, gpuTenths);
         });
+    }
+
+    /** Drops the "New in your journal" line when it is turned off; the journal itself still fills. */
+    private static void hideDiscoveries(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+        if (event.isOverlay() && !AgarthaConfig.showDiscoveries()
+                && event.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                && text.getKey().equals(dev.agartha.quest.FieldGuide.FOUND_MESSAGE)) {
+            event.setCanceled(true);
+        }
     }
 
     private void registerIconResourceCheck(AddClientReloadListenersEvent event) {
@@ -222,7 +279,7 @@ public class AgarthaClient {
             return;
         }
         AgarthaBiomeVisuals visuals = visualsAt(event);
-        if (visuals == null || (DISTANT_HORIZONS && !dev.agartha.client.compat.ShaderBiomeFog.FOGGY.contains(visuals.id()))) {
+        if (visuals == null || (DISTANT_HORIZONS && !dev.agartha.client.compat.ShaderBiomeFog.foggy(visuals))) {
             return;
         }
 
@@ -234,16 +291,16 @@ public class AgarthaClient {
         // Where the land curves up, its far edge is the view: open biomes keep only a thin band of
         // fog there. Hazy biomes keep theirs.
         if (dev.agartha.client.hollow.HollowCurve.active()) {
-            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals.fogFar());
+            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals);
             far += (event.getFarPlaneDistance() - far) * open;
             near += (far * OPEN_FOG_START - near) * open;
         }
-        // A fog bank or falling ash closes the view in.
+        // A fog bank closes the view in.
         float thick = 1.0F - 0.55F * dev.agartha.client.biome.RegionalWeatherView.haze();
         far *= thick;
         near *= thick;
-        // Leylines are clear air: the biome fog lifts back to the normal render-distance fog.
-        float clear = LeylineClearing.amount();
+        // Leylines and the Heart of the Sun are clear air: the biome fog lifts back to the normal render-distance fog.
+        float clear = LeylineClearing.fogLift();
         if (clear > 0.0F) {
             far += (event.getFarPlaneDistance() - far) * clear;
             near += (event.getNearPlaneDistance() - near) * clear;
@@ -310,7 +367,7 @@ public class AgarthaClient {
                 net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR, (float)event.getPartialTick());
         // Open biomes: the land fades into the far shore's land instead of into a bank of fog.
         if (AgarthaConfig.customSkybox()) {
-            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals.fogFar());
+            float open = 1.0F - dev.agartha.client.sky.SkyFogOcclusion.target(visuals);
             color = net.minecraft.util.ARGB.linearLerp(open, color, dev.agartha.client.sky.AgarthaSkyboxRenderer.landColor());
         }
         setFogColor(event, color);

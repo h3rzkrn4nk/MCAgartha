@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:glyph_scroll"
+      "id": "agartha:glyph_scroll",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/meet_ilsa"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.meet_ilsa.title"

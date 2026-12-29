@@ -18,7 +18,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
@@ -211,6 +210,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         getLookControl().setLookAt(player);
         talkingUntil = level().getGameTime() + 200;
         triggerAnim("interact", "greet");
+        playSound(voice("greet"), 1.0F, getVoicePitch());
         Dialogues.open(serverPlayer, this);
         return InteractionResult.SUCCESS_SERVER;
     }
@@ -228,6 +228,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
                 .map(faction -> Standing.level(Spells.data(player), faction))
                 .orElse(Faction.Level.NEUTRAL);
         if (standing.compareTo(Faction.Level.NEUTRAL) < 0) {
+            playSound(voice("refuse"), 1.0F, getVoicePitch());
             player.sendOverlayMessage(Component.translatable("message.agartha.trade.refused" + (isFemale() ? ".she" : ".he")));
             return;
         }
@@ -352,9 +353,38 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         return false;
     }
 
+    void sayFarewell() {
+        playSound(voice("farewell"), 1.0F, getVoicePitch());
+    }
+
+    private SoundEvent voice(String sound) {
+        return dev.agartha.registry.AgarthaSounds.voice(isFemale() ? "vael_woman" : "vael_man", sound);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return isSleeping() ? null : voice("ambient");
+    }
+
+    /** Settlements are crowded, so each of the Vael speaks up only now and then. */
+    @Override
+    public int getAmbientSoundInterval() {
+        return 1200;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return voice("hurt");
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return voice("death");
+    }
+
     @Override
     public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.VILLAGER_YES;
+        return voice("accept");
     }
 
     @Override

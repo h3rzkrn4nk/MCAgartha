@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "minecraft:wither_rose"
+      "id": "minecraft:wither_rose",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/the_last_human"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_last_human.title"

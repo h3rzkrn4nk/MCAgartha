@@ -1,5 +1,6 @@
 package dev.agartha.boss;
 
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.Agartha;
 import dev.agartha.entity.HollowKing;
 import dev.agartha.entity.Hollowed;
@@ -8,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -111,7 +111,7 @@ public final class RelicEffects {
         player.getCooldowns().addCooldown(ward, WARD_COOLDOWN);
         ServerLevel level = player.level();
         level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.08);
-        level.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.4F);
+        level.playSound(null, player.blockPosition(), AgarthaSounds.cue("spell.rescue"), SoundSource.PLAYERS, 0.6F, 1F);
         player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.agartha.relic.ward"));
     }
 

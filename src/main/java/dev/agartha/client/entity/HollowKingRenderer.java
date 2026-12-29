@@ -18,10 +18,13 @@ final class HollowKingRenderer extends MobRenderer<HollowKing, HollowKingRendere
     private static final Identifier FIRE = Identifier.fromNamespaceAndPath(Agartha.MOD_ID,"textures/entity/boss/hollow_king_glow.png");
 
     private static final int OWN_LIGHT = 10;
+    private final PoseEase ease = new PoseEase();
 
     static final class State extends LivingEntityRenderState {
         HollowKing.Action action = HollowKing.Action.WATCH;
         float elapsed;
+        /** His motion as drawn, one action run into the next; null for the plain action. */
+        float[] motion;
     }
 
     HollowKingRenderer(EntityRendererProvider.Context context) {
@@ -42,10 +45,10 @@ final class HollowKingRenderer extends MobRenderer<HollowKing, HollowKingRendere
         super.extractRenderState(king, state, partial);
         state.action = king.action();
         state.elapsed = Math.max(0, king.actionAge() + partial);
+        state.motion = ease.follow(king, state.action.ordinal(), state.ageInTicks, HollowKingModel.motion(state));
         // His soul-fire lights his own plate, so he stands out from the unlit hall behind him.
         state.lightCoords = LightCoordsUtil.pack(Math.max(OWN_LIGHT, LightCoordsUtil.block(state.lightCoords)),
                 LightCoordsUtil.sky(state.lightCoords));
-        state.bodyRot += state.yRot;
-        state.yRot = 0;
+        PoseEase.turnWhole(king, state);
     }
 }

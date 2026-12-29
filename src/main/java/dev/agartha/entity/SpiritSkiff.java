@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -301,7 +300,7 @@ public final class SpiritSkiff extends AbstractBoat implements GeoEntity {
     @Override
     protected void destroy(ServerLevel level, DamageSource source) {
         level.sendParticles(AgarthaMagic.SPELL_LIGHT.get(), getX(), getY() + 0.5, getZ(), 24, 0.6, 0.3, 0.6, 0.04);
-        level.playSound(null, blockPosition(), SoundEvents.ALLAY_DEATH, SoundSource.NEUTRAL, 0.7F, 1.2F);
+        level.playSound(null, blockPosition(), dev.agartha.registry.AgarthaSounds.voice("spirit_skiff", "vanish"), SoundSource.NEUTRAL, 0.7F, 1.0F);
         kill(level);
     }
 

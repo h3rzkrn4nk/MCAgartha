@@ -2,7 +2,10 @@
   "parent": "agartha:keepers/root",
   "display": {
     "icon": {
-      "id": "agartha:aether_silk"
+      "id": "agartha:aether_silk",
+      "components": {
+        "minecraft:item_model": "agartha:advancement/the_sound_of_silence"
+      }
     },
     "title": {
       "translate": "advancement.agartha.keepers.the_sound_of_silence.title"
