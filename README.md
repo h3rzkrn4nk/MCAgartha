@@ -27,13 +27,13 @@ This build plays without quests or faction reputation. Progress comes from three
 - Required for players: **Agartha Assets** 1.0.0 or newer, the music and the sky in a file of their own. The same file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
 - Optional: **Curios API** 15.0.0+26.1.2. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand, and diving gear fits slots under your armor. Agartha works without it.
 
-Client settings are under Mods → Agartha → Config, or in `config/agartha-client.toml`: atmosphere particles, the custom sky, Hollow World Curvature, biome fog (with and without shader packs), crossing and corruption effects, the seam window, leyline sparks, boss music, discovery messages, journal hints and hiding glyphs that don't fit the chosen Form.
+Client settings are under Mods → Agartha → Config, sorted into World & Sky, Effects & Particles, Hints & Interface and Music, where you can turn off any piece and set how many come from Minecraft. They are saved in `config/agartha-client.toml`. `/agartha music current` names the piece that is playing, and *Now Playing in Chat* on the Music page names each new one as it starts.
 
 ## Current version
 
-This branch holds **Full Release Preview 2, 3.1.0.0-full-prs**, for Minecraft 26.1.2: the Music & Sound Update. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
+This branch holds **Full Release Preview 2, 3.1.1.0-full-prs**, for Minecraft 26.1.2: the Music & Sound Update, now with a choice of music and more of Minecraft’s own. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
 
-[Release notes](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+[Release notes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md) · [Full Release Preview 2](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current state
 

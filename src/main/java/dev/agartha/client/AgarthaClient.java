@@ -5,6 +5,7 @@ import dev.agartha.client.sky.AgarthaSkyboxRenderer;
 import dev.agartha.Agartha;
 import dev.agartha.boss.BossPhaseMusic;
 import dev.agartha.config.AgarthaConfig;
+import dev.agartha.config.MusicSettings;
 import dev.agartha.mixin.client.BossHealthOverlayAccessor;
 import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.world.WorldgenProfiler;
@@ -49,13 +50,19 @@ public class AgarthaClient {
         Minecraft mc = Minecraft.getInstance();
         boolean listening = mc.level != null && mc.level.dimension().equals(Agartha.AGARTHA_LEVEL)
                 && AgarthaConfig.BOSS_MUSIC.get();
-        boolean fight = listening
+        boolean boss = listening
                 && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()
                 && mc.gui.getBossOverlay().shouldPlayMusic();
-        boolean silent = SILENCE.tick(listening, fight);
-        if (fight) {
+        Music theme = null;
+        if (boss) {
             var bars = ((BossHealthOverlayAccessor) mc.gui.getBossOverlay()).agartha$events().values();
-            event.setMusic(PHASE_MUSIC.getOrDefault(BossPhaseMusic.select(bars), COMBAT));
+            theme = PHASE_MUSIC.getOrDefault(BossPhaseMusic.select(bars), COMBAT);
+            if (!MusicSettings.anyPlays(path(theme))) theme = null;
+        }
+        // While a theme that is turned off would play, the area's music goes on, as with Boss Music off.
+        boolean silent = SILENCE.tick(listening && (theme != null || !boss), theme != null);
+        if (theme != null) {
+            event.setMusic(theme);
         } else if (silent || event.getPlayingMusic() != null
                 && (event.getPlayingMusic().getIdentifier().equals(AgarthaSounds.COMBAT.getId())
                     || BossPhaseMusic.isLoop(event.getPlayingMusic().getIdentifier()))) {
@@ -69,6 +76,25 @@ public class AgarthaClient {
             // The caves under the land share the cave biomes' music. A piece that has begun still plays to its end.
             event.setMusic(CAVES);
         }
+        if (theme == null) skipTurnedOff(event);
+    }
+
+    /** Ends a piece the moment it is turned off, and keeps quiet where a whole playlist is. */
+    private static void skipTurnedOff(SelectMusicEvent event) {
+        var playing = event.getPlayingMusic();
+        if (playing != null) {
+            var piece = playing.getSound();
+            if (piece != null && playing.getIdentifier().getNamespace().equals(Agartha.MOD_ID)
+                    && !MusicSettings.plays(playing.getIdentifier().getPath(), piece.getLocation().getPath())) event.setMusic(null);
+        } else if (event.getMusic() != null && !MusicSettings.anyPlays(path(event.getMusic()))) {
+            event.setMusic(null);
+        }
+    }
+
+    /** The path of an Agartha music event, or an empty text for any other. */
+    private static String path(Music music) {
+        var id = music.sound().value().location();
+        return id.getNamespace().equals(Agartha.MOD_ID) ? id.getPath() : "";
     }
 
     public AgarthaClient(IEventBus modBus, ModContainer container) {
@@ -81,7 +107,8 @@ public class AgarthaClient {
         container.registerConfig(ModConfig.Type.CLIENT, AgarthaConfig.SPEC);
         // Mods menu → Agartha → Config: NeoForge's settings screen for the client and server configs.
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-                (mod, parent) -> new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod, parent, AgarthaConfigSection::new));
+                (mod, parent) -> new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod, parent,
+                        (screen, type, config, title) -> new AgarthaConfigSection(screen, type, config, title)));
         modBus.addListener(AgarthaSkyboxRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerPipelines);
         modBus.addListener(dev.agartha.client.seam.SeamPortalRenderer::registerReloadListener);
@@ -94,6 +121,8 @@ public class AgarthaClient {
         modBus.addListener(ExecutionerSwing::register);
         NeoForge.EVENT_BUS.addListener(ExecutionerSwing::tick);
         NeoForge.EVENT_BUS.addListener(AgarthaClient::selectMusic);
+        NeoForge.EVENT_BUS.addListener(NowPlaying::register);
+        NeoForge.EVENT_BUS.addListener(NowPlaying::tick);
         NeoForge.EVENT_BUS.addListener(SoundEffectSwitch::onPlaySound);
         NeoForge.EVENT_BUS.addListener(dev.agartha.client.biome.BiomeAmbience::onPlaySound);
         NeoForge.EVENT_BUS.addListener(EntityLoops::onJoin);

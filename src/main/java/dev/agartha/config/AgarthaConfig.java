@@ -1,5 +1,8 @@
 package dev.agartha.config;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Client effect toggles and the opt-in server debug trigger setting. */
@@ -17,9 +20,17 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue LEYLINE_SPARKS;
     public static final ModConfigSpec.BooleanValue BOSS_MARKERS;
     public static final ModConfigSpec.BooleanValue BOSS_MUSIC;
+    public static final ModConfigSpec.BooleanValue AGARTHA_MUSIC;
+    public static final ModConfigSpec.BooleanValue VANILLA_MUSIC;
+    public static final ModConfigSpec.IntValue VANILLA_MIX;
+    public static final ModConfigSpec.BooleanValue NOW_PLAYING_IN_CHAT;
     public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_EFFECTS;
     public static final ModConfigSpec.BooleanValue JOURNAL_HINTS;
     public static final ModConfigSpec.BooleanValue SHOW_DISCOVERIES;
+    /** The categories of the client settings menu, by the end of their translation key. The file keeps all of these settings
+     *  but the music under "effects", so that nobody's choices are lost. The music also has a page for each playlist:
+     *  {@link MusicSettings#PAGES}. */
+    public static final Map<String, List<ModConfigSpec.ConfigValue<?>>> CATEGORIES = new LinkedHashMap<>();
     public static final ModConfigSpec.BooleanValue DEBUG_CROSSING_BLOCK;
     public static final ModConfigSpec.BooleanValue VRIL_REGENERATION_ELSEWHERE;
     public static final ModConfigSpec.BooleanValue WAYSHRINE_TEACHES_ALL;
@@ -95,6 +106,32 @@ public final class AgarthaConfig {
                         "When disabled the journal still records them.")
                 .translation("agartha.configuration.show_discoveries")
                 .define("show_discoveries", true);
+        builder.pop();
+        CATEGORIES.put("world", List.of(CUSTOM_SKYBOX, HOLLOW_CURVATURE, BIOME_FOG, SHADER_BIOME_FOG));
+        CATEGORIES.put("effects", List.of(ATMOSPHERE_PARTICLES, LEYLINE_SPARKS, CORRUPTION_EFFECTS, CROSSING_EFFECTS, SEAM_PORTAL));
+        CATEGORIES.put("interface", List.of(BOSS_MARKERS, SHOW_DISCOVERIES, JOURNAL_HINTS, HIDE_UNBOUND_EFFECTS));
+        builder.comment("Which music plays in Agartha. Changes apply at once.")
+                .translation("agartha.configuration.music").push("music");
+        AGARTHA_MUSIC = builder
+                .comment("Play the music written for Agartha, boss themes included.")
+                .translation("agartha.configuration.agartha_music")
+                .define("agartha_music", true);
+        VANILLA_MUSIC = builder
+                .comment("Play pieces from Minecraft's own soundtrack in Agartha.")
+                .translation("agartha.configuration.vanilla_music")
+                .define("vanilla_music", true);
+        VANILLA_MIX = builder
+                .comment("How many percent of the pieces on land, at sea and in caves are Minecraft's: 0 for none, 100 for all.",
+                        "Only counts while both kinds of music are on.")
+                .translation("agartha.configuration.vanilla_mix")
+                .defineInRange("vanilla_mix", 25, 0, 100);
+        NOW_PLAYING_IN_CHAT = builder
+                .comment("Say \"Now playing\" and the name of the piece in chat whenever the music changes, in every dimension.",
+                        "Only you see it.")
+                .translation("agartha.configuration.now_playing_in_chat")
+                .define("now_playing_in_chat", false);
+        CATEGORIES.put("music", List.of(AGARTHA_MUSIC, VANILLA_MUSIC, VANILLA_MIX, NOW_PLAYING_IN_CHAT));
+        MusicSettings.define(builder);
         builder.pop();
         SPEC = builder.build();
 

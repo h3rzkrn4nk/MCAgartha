@@ -2,7 +2,6 @@
 
 This repository uses audience-specific changelogs:
 
-- CHANGELOG_p.md: private history, including every private, development, snapshot and release entry.
 - [CHANGELOG_d.md](CHANGELOG_d.md): public GitHub development history, including `d`, `s`, `prs` and stable `r` entries that have source visible on GitHub.
 - [CHANGELOG_r.md](CHANGELOG_r.md): public release history for Modrinth/CurseForge, including stable releases (`r`) and public pre-release snapshots (`prs`).
 
@@ -18,6 +17,28 @@ Versions use `major.minor.patch.build-stage-channel`. The stage is `alpha`, `bet
 Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-full-r`.
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
+
+## [3.1.1.0-full-prs] - 2026-12-29
+
+Choose which music plays, hear far more of Minecraft’s own soundtrack in Agartha, and find your way around a clearer settings menu. Worlds and settings from 3.0 carry over, and Agartha Assets stays at 1.0.1. [Full release notes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md)
+
+### Added
+
+- Agartha now plays 60 pieces from Minecraft’s own soundtrack instead of ten, by C418, Lena Raine, Kumi Tanioka, Aaron Cherof and Amos Roddy: 47 on land, 18 at sea and 24 in caves, with some shared. Minecraft 1.21.1 doesn’t have five of them yet. Their volume is matched to Agartha’s own music.
+- *Vanilla Mix-In*, a slider in the client settings, sets how many of the pieces come from Minecraft, from 0% to 100%. It starts at 25%, about as many as before.
+- *Agartha Music* and *Vanilla Music* turn all pieces of one kind on or off everywhere in Agartha.
+- Every piece has a checkbox in the client settings, grouped by playlist: On Land, At Sea, In Caves and Boss Fights. Buttons above each playlist switch all of its Agartha or vanilla pieces at once. With everything off, no music plays there. While a boss theme is off, the area’s music plays instead.
+- Changes to the music apply at once, and a piece you turn off stops playing. In singleplayer on Minecraft 1.21.1, that happens when you close the menu.
+- `/agartha music current` names the piece that is playing, including Minecraft’s own music. Everyone can use it, with or without cheats.
+- *Now Playing in Chat*, a switch on the Music page, names each new piece in your chat as soon as it starts, in every dimension. It’s off by default.
+
+### Changed
+
+- The client settings are sorted into World & Sky, Effects & Particles, Hints & Interface and Music. *Boss Music* is now under Music → Boss Fights. Your saved settings carry over.
+
+### Fixed
+
+- On Minecraft 1.21.1, music comes back after you turn the music volume down to 0 and up again. Until now it stayed silent, boss themes included, until you changed dimension or rejoined.
 
 ## [3.1.0.0-full-prs] - 2026-12-29
 
@@ -489,7 +510,7 @@ Playtest round on the dream trials and the Guardian fight, and shader-pack suppo
 - Items tossed in any trial are saved with their components and returned on waking. Full-inventory remainders stay saved and return when space becomes available; temporary trial movement restrictions are cleared on exit.
 - Fixed a Fire-trial client crash caused by looking up the flame atlas using its texture path instead of its registered atlas ID.
 - The entire dry Fire path now burns with vanilla fire. Shallow lava pits have dry stepped exits and do not fail the trial. Fire/lava health damage and the vanilla player-burning animation are disabled; hurt sounds remain.
-- **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.** See [prototype notes](docs/releases/Guardian%20Prototype%20Notes.md) and playtest.
+- **Placeholder arenas and assets; final art/balance and full survival/multiplayer acceptance are pending.**
 
 ## Versioning change — 2026-12-06
 
