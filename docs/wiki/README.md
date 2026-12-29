@@ -8,7 +8,7 @@ Agartha is a world inside the world: a hollow land beneath the polar ice, lit by
 
 <!-- generated:version -->
 
-This wiki describes Agartha **3.1.0.0-full-prs** for Minecraft 26.1.2 on NeoForge 26.1.2.129. There is a separate build for **Minecraft 1.21.1**: see [Install](Getting-Started.md#install) and [what differs](FAQ.md#what-differs-on-minecraft-1211). See the [release notes](../../docs/releases/Release%20Notes%203.1.0.0-full-prs.md) for what's new.
+This wiki describes Agartha **3.1.1.0-full-prs** for Minecraft 26.1.2 on NeoForge 26.1.2.129. There is a separate build for **Minecraft 1.21.1**: see [Install](Getting-Started.md#install) and [what differs](FAQ.md#what-differs-on-minecraft-1211). See the [release notes](../../docs/releases/Release%20Notes%203.1.1.0-full-prs.md) for what's new.
 
 <!-- /generated -->
 

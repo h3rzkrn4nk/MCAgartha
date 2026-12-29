@@ -74,8 +74,6 @@ Yes; Complementary Reimagined is the tested one. If a pack's fog looks wrong, tu
 **The crossing makes me dizzy.**
 Turn off *Crossing Effects*, and set the curvature to 0.
 
-**Where is the music?**
-Six bosses have music that loops and changes with each phase. The Guardian of the Threshold stays silent. After a boss fight it stays quiet for two minutes. Land, sea and caves each have their own playlist. The playlists mix Agartha's own music with pieces from Minecraft's first soundtrack, and no track repeats until the rest of its playlist has played. There are three to seven minutes of quiet between tracks. Agartha's own sound effects are switched off for now, and final textures are still planned.
 
 ## Worlds and updates
 

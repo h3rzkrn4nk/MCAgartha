@@ -1,6 +1,7 @@
 package dev.agartha.client;
 
 import dev.agartha.Agartha;
+import dev.agartha.config.MusicSettings;
 import dev.agartha.mixin.client.WeighedSoundEventsAccessor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,6 +23,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * Plays Agartha's playlists like a shuffled record: no track comes again before the rest of its playlist has been heard.
+ * Minecraft's pieces and ours take turns by the share set in the settings, and each kind goes through its own round.
  * Minecraft draws one at random each time. What was heard is kept in a small file, so a new session goes on from there.
  */
 public final class MusicShuffle extends SimpleSoundInstance {
@@ -36,19 +38,35 @@ public final class MusicShuffle extends SimpleSoundInstance {
     @Override
     public WeighedSoundEvents resolve(SoundManager manager) {
         WeighedSoundEvents events = super.resolve(manager);
-        var options = Minecraft.getInstance().options;
-        // With the music turned down nothing is heard, so nothing is ticked off.
-        if (events == null || options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || options.getSoundSourceVolume(SoundSource.MASTER) <= 0) return events;
-        var tracks = new HashMap<String, Sound>();
+        if (events == null) return null;
+        var ours = new HashMap<String, Sound>();
+        var vanilla = new HashMap<String, Sound>();
         for (var entry : ((WeighedSoundEventsAccessor) events).agartha$list()) {
             Sound track = entry.getSound(random);
-            tracks.put(track.getLocation().toString(), track);
+            var file = track.getLocation();
+            if (!MusicSettings.plays(location.getPath(), file.getPath())) continue;
+            (file.getNamespace().equals("minecraft") ? vanilla : ours).put(file.toString(), track);
         }
-        if (tracks.isEmpty()) return events;
+        var tracks = MusicSettings.vanillaNext(!ours.isEmpty(), !vanilla.isEmpty(), random.nextInt(100)) ? vanilla : ours;
+        var playlist = List.copyOf(tracks.keySet());
+        if (playlist.isEmpty()) {
+            sound = SoundManager.INTENTIONALLY_EMPTY_SOUND;
+            return events;
+        }
+        // With the music turned down nothing is heard, so nothing is ticked off.
+        if (muted()) {
+            sound = tracks.get(playlist.get(random.nextInt(playlist.size())));
+            return events;
+        }
         if (heard == null) heard = load();
-        sound = tracks.get(next(List.copyOf(tracks.keySet()), heard, random::nextInt));
+        sound = tracks.get(next(playlist, heard, random::nextInt));
         save();
         return events;
+    }
+
+    static boolean muted() {
+        var options = Minecraft.getInstance().options;
+        return options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || options.getSoundSourceVolume(SoundSource.MASTER) <= 0;
     }
 
     /** A track of the playlist that hasn't been heard. After the last one a new round begins, without the third heard latest. */

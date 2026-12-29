@@ -8,6 +8,7 @@ The music and the sky ship in a second mod with a version of its own: Agartha As
 
 ## Full release
 
+- [3.1.1.0-full-prs](Release%20Notes%203.1.1.0-full-prs.md): choose your music, 50 more pieces from Minecraft, and a clearer settings menu
 - [3.1.0.0-full-prs](Release%20Notes%203.1.0.0-full-prs.md): Full Release Preview 2, the Music Update
 - [3.0.0.2-full-prs](Release%20Notes%203.0.0.2-full-prs.md): a taller sky, three kinds of fog, and a crash fix for each version
 - [3.0.0.1-full-prs](Release%20Notes%203.0.0.1-full-prs.md): fixes, a new icon, and the first 3.0 version for 1.21.1
@@ -25,10 +26,6 @@ The music and the sky ship in a second mod with a version of its own: Agartha As
 - [2.0.7.4-beta-s](Release%20Notes%202.0.7.4-beta-s.md)
 - [2.0.7.3-beta-s](Release%20Notes%202.0.7.3-beta-s.md)
 - [2.0.7.1-beta-s](Release%20Notes%202.0.7.1-beta-s.md)
-
-## Alpha
-
-- [Guardian prototype](Guardian%20Prototype%20Notes.md): the first dream trials and Guardian fight
 
 ## Version names
 

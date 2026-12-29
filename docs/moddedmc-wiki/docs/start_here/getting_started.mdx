@@ -46,21 +46,52 @@ All of these can be changed in Options → Controls, under *Agartha: Vril* and *
 
 ## Settings worth knowing
 
-Mods → Agartha → Config, or `config/agartha-client.toml`.
+Open Mods → Agartha → Config → Client Settings. The same settings are in `config/agartha-client.toml`.
+
+### World & Sky
 
 | Setting | Does | At first |
 | --- | --- | --- |
-| Hollow World Curvature | How strongly distant land curves up, from 0 (flat) to 2. Under Visual Effects, enter a decimal such as `1.2` or `1,2` | 1 |
-| Boss Floor Markers | Shows boss attacks and safe zones on the floor before they land. See [reading an attack]($the_road_to_the_black_sun/bosses#reading-an-attack) | On |
-| Boss Music | Loops a theme for each boss phase. Turn off to keep the area music playing | On |
 | Agartha Sky | The black sun, its corona and the far shore; off gives the vanilla sky | On |
+| Hollow World Curvature | How strongly distant land curves up, from 0 (flat) to 2. Enter a decimal such as `1.2` or `1,2` | 1 |
 | Biome Fog | Each biome's own fog | On |
 | Shader Pack Fog | Keeps that haze under a shader pack | On |
+
+### Effects & Particles
+
+| Setting | Does | At first |
+| --- | --- | --- |
+| Atmosphere Particles | Ash, motes and rain in the air | On |
+| Leyline Sparks | Sparks over leylines | On |
+| Corruption Effects | The dark screen edge and the whispers | On |
 | Crossing Effects | Fog, camera motion and overlays while crossing a Maw. Turn it off if motion bothers you | On |
 | Seam Window | A Maw's seam shows the other side; off shows a painting | On |
-| Atmosphere Particles, Leyline Sparks, Corruption Effects | Ash, motes and rain; sparks over leylines; the dark screen edge and whispers | On |
-| Hide Effects that don't bind | The glyph wheel hides Effects your chosen Form can't carry | Off |
-| Journal progress hints | The same as `H` in the journal | Off |
-| Show discoveries | Says "New in your journal" when you find a new biome or creature. Off: the journal still records them | On |
 
-**For servers and worlds:** the server config sets how many hostile creatures may be loaded (`hostile_mob_cap`, 70), whether Wayshrines teach every Path (`wayshrine_teaches_all`, off), whether Vril comes back by itself outside Agartha (`vril_regeneration_other_dimensions`, on), and how often [dreams]($magic/magic#dreams) come.
+### Hints & Interface
+
+| Setting | Does | At first |
+| --- | --- | --- |
+| Boss Floor Markers | Shows boss attacks and safe zones on the floor before they land. See [reading an attack]($the_road_to_the_black_sun/bosses#reading-an-attack) | On |
+| Show Discoveries | Says "New in your journal" when you find a new biome or creature. Off: the journal still records them | On |
+| Journal Progress Hints | The same as `H` in the journal | Off |
+| Hide Effects That Don't Bind | The glyph wheel hides Effects your chosen Form can't carry | Off |
+
+### Music
+
+| Setting | Does | At first |
+| --- | --- | --- |
+| Agartha Music | All music written for Agartha, boss themes included | On |
+| Vanilla Music | All pieces from Minecraft's own soundtrack in Agartha | On |
+| Vanilla Mix-In | How many of the pieces on land, at sea and in caves come from Minecraft, from 0% to 100% | 25% |
+| Now Playing in Chat | Says "Now playing" and the name of the piece in your chat whenever the music changes, in every dimension | Off |
+
+On the same page, every piece has a checkbox, sorted by where it plays: **On Land**, **At Sea**, **In Caves** and **Boss Fights**. Some pieces play in more than one place, and you choose for each place separately.
+
+- Buttons at the top of the first three playlists turn all of their Agartha or vanilla pieces on or off. *Boss Music* does the same for every boss theme.
+- A piece stops when you turn it off, and another one follows. In singleplayer on Minecraft 1.21.1, that happens when you close the menu.
+- With a whole playlist off, no music plays there. With a boss theme off, the area's music plays during that phase.
+- `/agartha music current` tells you what is playing. It needs no cheats.
+
+### Server settings
+
+The server config sets how many hostile creatures may be loaded (`hostile_mob_cap`, 70), whether Wayshrines teach every Path (`wayshrine_teaches_all`, off), whether Vril comes back by itself outside Agartha (`vril_regeneration_other_dimensions`, on), and how often [dreams]($magic/magic#dreams) come.

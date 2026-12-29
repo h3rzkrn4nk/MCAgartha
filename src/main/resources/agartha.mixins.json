@@ -55,6 +55,7 @@
     "client.BossHealthOverlayAccessor",
     "client.CastleSkyLightMixin",
     "client.FallingBlockEntityMixin",
+    "client.MusicManagerAccessor",
     "client.MusicShuffleMixin",
     "client.WeighedSoundEventsAccessor",
     "client.DeckParticlesMixin",
