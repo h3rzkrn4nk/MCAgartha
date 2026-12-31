@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:short_grass"
+          },
+          "weight": 7
+        },
+        {
+          "data": {
+            "Name": "agartha:fern_glade_tuft"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "agartha:meadow_clover"
+          },
+          "weight": 2
+        }
+      ]
+    }
+  }
+}

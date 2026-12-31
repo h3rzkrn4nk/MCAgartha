@@ -26,14 +26,15 @@ This build plays without quests or faction reputation. Progress comes from three
 - Required: [GeckoLib 5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC)
 - Required for players: **Agartha Assets** 1.0.0 or newer, the music and the sky in a file of their own. The same file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
 - Optional: **Curios API** 15.0.0+26.1.2. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand, and diving gear fits slots under your armor. Agartha works without it.
+- Optional: **JEI** 29.54 or newer shows milling recipes and the rituals you have learned. **Jade** 26.1.12 or newer shows shrine Kindlings, crystal charge and wildlife harvests.
 
 Client settings are under Mods → Agartha → Config, sorted into World & Sky, Effects & Particles, Hints & Interface and Music, where you can turn off any piece and set how many come from Minecraft. They are saved in `config/agartha-client.toml`. `/agartha music current` names the piece that is playing, and *Now Playing in Chat* on the Music page names each new one as it starts.
 
 ## Current version
 
-This branch holds **Full Release Preview 2, 3.1.1.0-full-prs**, for Minecraft 26.1.2: the Music & Sound Update, now with a choice of music and more of Minecraft’s own. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
+This branch holds **Full Release Preview, 3.2.0.0-full-prs**, for Minecraft 26.1.2: corrupted wildlife and Hollow raids, tropical fruits, small animals and plants for every biome, and more to find on the way. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
 
-[Release notes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md) · [Full Release Preview 2](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+[Release notes](docs/releases/Release%20Notes%203.2.0.0-full-prs.md) · [What 3.1.1.0 changes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md) · [Full Release Preview 2](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current state
 
@@ -138,28 +139,73 @@ existing world can leave small seams where new chunks meet old ones.
 
 ### Benchmark snapshot
 
-These are the latest results, measured with **2.1.1.0-beta-s** on December 16, 2026. 3.0 hasn't been measured yet.
+These are the latest results for Minecraft 26.1.2, measured with **3.2.0.0-full-prs** on December 30, 2026. Without other mods, Agartha generated chunks about **31% faster** than vanilla Minecraft generates its Overworld.
 
-Without other mods, Agartha generated chunks slightly faster than vanilla Minecraft on both versions: **108.3%** of vanilla speed on 26.1.2 and **105.2%** on 1.21.1.
+**One chunk at a time** (four processors)
 
-| Minecraft | Setup | Median chunks/s | Speed vs vanilla | p95 chunk time |
-| --- | --- | ---: | ---: | ---: |
-| 26.1.2 | Vanilla | 44.70 | 100% | 43.9 ms |
-| 26.1.2 | **Agartha** | **50.93** | **108.3%** | 35.4 ms |
-| 26.1.2 | Agartha + C2ME | 43.58 | 89.4% | 40.3 ms |
-| 26.1.2 | Agartha + C2ME + OpenCL | 61.76 | 130.1% | 103.9 ms |
-| 1.21.1 | Vanilla | 37.61 | 100% | 48.1 ms |
-| 1.21.1 | **Agartha** | **40.56** | **105.2%** | 42.9 ms |
-| 1.21.1 | Agartha + C2ME | 36.47 | 97.6% | 46.7 ms |
-| 1.21.1 | Agartha + C2ME + OpenCL | 62.26 | 162.6% | 105.2 ms |
+| Setup | Heap | Median chunks/s | Speed vs vanilla | p95 chunk time |
+| --- | ---: | ---: | ---: | ---: |
+| Vanilla | 4 GiB | 44.3 | 100% | 45.6 ms |
+| **Agartha** | 4 GiB | **57.9** | **131%** | 32.3 ms |
+| Agartha + C2ME | 8 GiB | 40.2 | 91% | 42.0 ms |
+| Agartha + C2ME + OpenCL | 8 GiB | 81.1 | 183% | 57.9 ms |
 
-"Speed vs vanilla" is the median of run-by-run comparisons on the same seed, so it differs a little from dividing the two medians.
+**64 chunks requested at once** (eight processors, 8 GiB heap), closer to pregeneration or fast travel
 
-- **OpenCL** gave the highest throughput, but the slowest chunks (p95) took more than twice as long as without it.
-- **C2ME without OpenCL** was slower here. The benchmark requests one chunk at a time, which leaves C2ME little to run in parallel, so this doesn't show how it performs in play or pregeneration.
-- **Memory:** with a 4 GiB heap, the first C2ME run on 26.1.2 ran out of memory. The results above use 8 GiB.
+| Setup | Median chunks/s | Speed vs vanilla |
+| --- | ---: | ---: |
+| Vanilla | 104.0 | 100% |
+| **Agartha** | **125.9** | **121%** |
+| Agartha + C2ME | 140.4 | 135% |
+| Agartha + C2ME + OpenCL | 297.7 | 286% |
 
-Each setup ran 20 times (five seeds, four passes), and all 160 runs completed. Each run measured server-side generation of a 33×33 chunk region on Linux with an AMD Ryzen 5 7600X (four active processors), an NVIDIA RTX 3090 Ti, Java 25 and an 8 GiB heap. Results on other hardware will differ, and they say nothing about client FPS.
+- **OpenCL** was the fastest setup in both tests. One chunk at a time, its slowest chunks (p95) still took longer than Agartha's without it.
+- **C2ME without OpenCL** only helps when many chunks load at once. One at a time it was slower than Agartha alone.
+- **Memory:** Agartha alone peaked at 3.9 GB of its 4 GiB heap, vanilla at 3.1 GB. Give a larger modpack more than 4 GiB, and C2ME at least 8 GiB.
+
+"Speed vs vanilla" divides the two medians. Vanilla with C2ME wasn't measured, and the two C2ME rows of the first table are compared with vanilla on the smaller heap. The first two rows are medians of 15 runs (three seeds, five each), all others of 6 (three seeds, two each). No chunk failed in any run. Each run generated a 33×33 chunk region on a server, on Linux with an AMD Ryzen 5 7600X, an NVIDIA RTX 3090 Ti and Java 25. Results on other hardware will differ.
+
+**Frames per second** (higher is better)
+
+| Landscape | Overworld without Agartha | Overworld with Agartha | Agartha |
+| --- | ---: | ---: | ---: |
+| Plains | 1,666 | 1,796 | 1,507 |
+| Forest | 1,936 | 1,904 | 1,589 |
+| Snow | 2,090 | 1,908 | 1,497 |
+| Jungle / Verdant Canopy | 1,352 | 1,269 | 911 |
+| Hills | 1,936 | 1,863 | 1,575 |
+| Sea | 1,806 | 1,728 | 1,797 |
+| **Average** | **1,762** | **1,710 (−3%)** | **1,412 (−20%)** |
+| **Slowest 1% of frames** | **667** | **611** | **506** |
+
+The table was measured before the last optimization of the Verdant Canopy, the heaviest landscape. In a separate before-and-after test at one spot there, frame rates rose from about 813 to 1,007 fps (**+24%**).
+
+Median of three runs per landscape at 1920×1080, render distance 12, Fancy graphics, no frame limit, no Sodium and no shaders, while the camera turns once on the spot. Single runs differed by up to about 15%, so small gaps mean little. With Agartha installed, the Overworld runs about as fast as without it. These rates come from a fast graphics card; slower ones reach far fewer frames.
+
+**Flying through the world**, while the game creates or loads the land ahead
+
+| | Overworld without Agartha | Agartha |
+| --- | ---: | ---: |
+| **Outbound, over new land** | | |
+| Average fps | 715 | 595 (−17%) |
+| Slowest 1% of frames, fps | 137 | 86 |
+| Stutters (frames over 33 ms) per flight | 10 | 15 |
+| Land within view that was there | 65% | **72%** |
+| **Return, over the same land** | | |
+| Average fps | 510 | 441 (−14%) |
+| Slowest 1% of frames, fps | 101 | 87 |
+| Stutters (frames over 33 ms) per flight | 16 | **12** |
+
+Each flight covers about 1,500 blocks in 45 seconds, as fast as an elytra with rockets, at 3840×2160 and render distance 32 with an 8 GB heap, no Sodium and no shaders. The figures are averages of six flights per direction (two routes, three runs). No frame took longer than 67 ms. The world generation tables above were measured before the stutter fixes that these flights include.
+
+**Minecraft 1.21.1** was last measured with 2.1.1.0-beta-s on December 16, 2026, one chunk at a time with an 8 GiB heap. There, "Speed vs vanilla" is the median of run-by-run comparisons on the same seed.
+
+| Setup | Median chunks/s | Speed vs vanilla | p95 chunk time |
+| --- | ---: | ---: | ---: |
+| Vanilla | 37.61 | 100% | 48.1 ms |
+| **Agartha** | **40.56** | **105.2%** | 42.9 ms |
+| Agartha + C2ME | 36.47 | 97.6% | 46.7 ms |
+| Agartha + C2ME + OpenCL | 62.26 | 162.6% | 105.2 ms |
 
 ## Shaderpacks
 

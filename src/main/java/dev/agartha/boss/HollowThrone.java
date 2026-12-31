@@ -382,7 +382,7 @@ public final class HollowThrone {
     }
 
     private static void finish(Fight f, boolean victory) {
-        List<ServerPlayer> present = List.copyOf(f.fight.participants());
+        List<ServerPlayer> present = f.fight.victors();
         f.fight.end(victory);
         openHall(f.throne);
         if (!victory) {
@@ -480,6 +480,9 @@ public final class HollowThrone {
                     phases.add(f.fight.phase());
                     if (!throne.box().isInside(f.fight.boss().blockPosition())) problems.add("hollow king: the King left the hall in " + phase);
                 }
+                boolean free = dev.agartha.world.structure.MegastructureFatigue.freeToFight(level, throne.centre());
+                out.addProperty("free_to_fight", free);
+                if (!free) problems.add("hollow king: the fighters are slowed, or can break the hall");
                 f.fight.boss().setHealth(0);
                 f.fight.boss().die(level.damageSources().generic());
                 finish(f, "success".equals(f.fight.tick()));

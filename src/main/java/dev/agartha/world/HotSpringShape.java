@@ -17,7 +17,7 @@ public final class HotSpringShape {
     private final boolean[] water;
     private final boolean[] rim;
     private final int[] depth;
-    final int maxDepth;
+    public final int maxDepth;
 
     private HotSpringShape(int extent, boolean[] water, boolean[] rim, int[] depth, int maxDepth) {
         this.extent = extent;

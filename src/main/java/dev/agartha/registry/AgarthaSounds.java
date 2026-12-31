@@ -37,6 +37,7 @@ public final class AgarthaSounds {
         voices("vril_steed", "ambient", "hurt", "death", "step", "jump", "charge", "roar", "dive", "summon", "dismiss");
         voices("vael_man", "ambient", "greet", "accept", "refuse", "hurt", "death");
         voices("vael_woman", "ambient", "greet", "accept", "refuse", "hurt", "death");
+        voices("vael_golem", "rise", "step", "strike", "hurt", "death");
         voices("hollowed", "cast", "shoot", "fuse");
         voices("hollowed_drowned", "ambient", "hurt", "death");
         voices("drowned_warden", "ambient", "hurt", "death", "surge", "burst", "lash");

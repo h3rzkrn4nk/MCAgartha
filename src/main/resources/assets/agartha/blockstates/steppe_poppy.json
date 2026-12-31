@@ -1,0 +1,47 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/steppe_poppy"
+        },
+        {
+          "model": "agartha:block/steppe_poppy",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/steppe_poppy",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/steppe_poppy",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/steppe_poppy_2"
+        },
+        {
+          "model": "agartha:block/steppe_poppy_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/steppe_poppy_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/steppe_poppy_2",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/steppe_poppy"
+        },
+        {
+          "model": "agartha:block/flat/steppe_poppy_2"
+        }
+      ]
+    }
+  }
+}

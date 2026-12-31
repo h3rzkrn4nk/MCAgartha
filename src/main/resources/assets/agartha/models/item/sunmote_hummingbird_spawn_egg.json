@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:item/sunmote_hummingbird_spawn_egg"
+  }
+}

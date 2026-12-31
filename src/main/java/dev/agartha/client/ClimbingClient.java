@@ -132,7 +132,8 @@ public final class ClimbingClient {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player == null || minecraft.options.hideGui || player.isSpectator()) return;
+        // Switched off, the server no longer restores stamina: whatever was left would stay on the screen.
+        if (player == null || minecraft.options.hideGui || player.isSpectator() || !Climbing.enabled(player)) return;
         float stamina = Climbing.clientStamina;
         boolean climbing = Climbing.onRope(player) || Climbing.gripsWall(player)
                 || dev.agartha.climbing.RopeClip.hanging(player);

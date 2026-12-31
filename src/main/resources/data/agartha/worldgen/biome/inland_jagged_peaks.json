@@ -69,7 +69,9 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "agartha:cover_inland_jagged_peaks",
+      "agartha:bloom_inland_jagged_peaks"
     ],
     []
   ]

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:short_grass"
+          },
+          "weight": 9
+        },
+        {
+          "data": {
+            "Name": "agartha:split_leaf"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "minecraft:fern"
+          },
+          "weight": 2
+        }
+      ]
+    }
+  }
+}

@@ -61,11 +61,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_badlands",
-      "minecraft:patch_dry_grass_badlands",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:flora_cinderthorn_trees",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_sunscorch_scrub",
+      "agartha:bloom_sunscorch_scrub"
     ],
     []
   ]

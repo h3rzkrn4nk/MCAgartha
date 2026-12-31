@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/glassroot_shard"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/glassroot_shard"
+        },
+        {
+          "model": "agartha:block/glassroot_shard",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/glassroot_shard",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/glassroot_shard",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/glassroot_shard"
+      }
     }
   }
 }

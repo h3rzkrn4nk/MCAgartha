@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/cloudcedar_mist_moss"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/cloudcedar_mist_moss"
+        },
+        {
+          "model": "agartha:block/cloudcedar_mist_moss",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/cloudcedar_mist_moss",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/cloudcedar_mist_moss",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/cloudcedar_mist_moss"
+      }
     }
   }
 }

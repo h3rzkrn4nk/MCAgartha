@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/hot_spring_toadstool"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/hot_spring_toadstool"
+        },
+        {
+          "model": "agartha:block/hot_spring_toadstool",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/hot_spring_toadstool",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/hot_spring_toadstool",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/hot_spring_toadstool"
+      }
     }
   }
 }

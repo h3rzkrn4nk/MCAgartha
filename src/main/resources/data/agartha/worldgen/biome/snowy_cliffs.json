@@ -72,9 +72,10 @@
       "minecraft:pile_ice",
       "agartha:healing_herbs",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
       "agartha:flora_cragpine_trees",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_snowy_cliffs",
+      "agartha:bloom_snowy_cliffs"
     ],
     [
       "minecraft:freeze_top_layer"

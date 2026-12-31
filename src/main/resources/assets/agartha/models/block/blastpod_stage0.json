@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/blastpod_stage0"
+  }
+}

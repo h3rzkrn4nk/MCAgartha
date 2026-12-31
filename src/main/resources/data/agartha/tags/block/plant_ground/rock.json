@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:gravel",
+    "minecraft:stone",
+    "minecraft:andesite",
+    "minecraft:granite",
+    "minecraft:diorite",
+    "minecraft:calcite",
+    "minecraft:tuff",
+    "minecraft:sand",
+    "agartha:agartha_stone_grey",
+    "agartha:agartha_cobble_grey",
+    "agartha:agartha_stone_blue_grey",
+    "agartha:vael_stone",
+    "agartha:vael_stone_cracked",
+    "agartha:vael_stone_mossy"
+  ]
+}

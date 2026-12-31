@@ -63,23 +63,17 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:patch_large_fern",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "agartha:flora_crimsonmaple_trees",
       "agartha:healing_herbs",
-      "agartha:flora_fern_glade_tuft",
       "agartha:flora_spiritwood_trees",
       "agartha:flora_goldenash_trees",
-      "agartha:flora_woodland_bell",
-      "agartha:flora_woodland_daisy",
-      "agartha:flora_woodland_star",
       "agartha:vanilla_tree_background_woodland_edge",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_woodland_edge",
+      "agartha:bloom_woodland_edge"
     ],
     []
   ]

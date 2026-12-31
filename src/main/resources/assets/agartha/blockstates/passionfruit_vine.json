@@ -1,0 +1,115 @@
+{
+  "variants": {
+    "age=0": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/passionfruit_vine_stage0"
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage0",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage0"
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage0",
+          "y": 270
+        }
+      ]
+    },
+    "age=1": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/passionfruit_vine_stage1"
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage1",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage1"
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage1",
+          "y": 270
+        }
+      ]
+    },
+    "age=2": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/passionfruit_vine_stage2"
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/passionfruit_vine_stage2",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage2"
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/flat/passionfruit_vine_stage2",
+          "y": 270
+        }
+      ]
+    }
+  }
+}

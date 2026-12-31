@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:savanna",
+    "agartha:cloudbreak_highlands",
+    "agartha:hot_springs"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:glimmerwing",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 5
+    }
+  ]
+}

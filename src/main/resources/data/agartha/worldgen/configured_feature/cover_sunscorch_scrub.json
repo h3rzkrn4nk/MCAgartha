@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "agartha:scrub_sage"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "agartha:dry_grass"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "minecraft:dead_bush"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

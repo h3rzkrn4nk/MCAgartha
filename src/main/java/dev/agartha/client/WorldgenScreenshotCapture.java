@@ -43,6 +43,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * commands to run at the camera once a shot is in place, each as {@code shot name<TAB>command}. Three commands
  * change the client instead, from that shot on: {@code !curvature <0..2>}, {@code !graphics <fast|fancy|fabulous>}
  * and {@code !fog <none|vanilla|biome>} (no fog at all, only Minecraft's own, or everything as players see it).
+ * A shot of biome {@code at} stands exactly at its x and z with the elevation as its height, for looking inside a building.
+ * With a file {@code live} in the job the client stays open after its shots and takes those of every {@code more.tsv} that
+ * is moved there (lines as in shots.tsv, and {@code >shot name<TAB>command}), until there is a file {@code stop}.
  */
 final class WorldgenScreenshotCapture {
     private static final ResourceKey<Level> AGARTHA_LEVEL = ResourceKey.create(
@@ -62,6 +65,8 @@ final class WorldgenScreenshotCapture {
     private BlockPos camera;
     private long readySince;
     private long nextLodCheck;
+    private long nextLook;
+    private long nextNote;
     private boolean lodReady;
     private CompletableFuture<Boolean> lodCheck;
 
@@ -73,7 +78,15 @@ final class WorldgenScreenshotCapture {
         lodDistance = Integer.parseInt(lines.get(2));
         Path script = job.resolve("commands.txt");
         if (Files.exists(script)) for (String line : Files.readAllLines(script)) commands.add(line.split("\t", 2));
-        for (String line : lines.subList(3, lines.size())) {
+        add(lines.subList(3, lines.size()));
+    }
+
+    private void add(List<String> lines) {
+        for (String line : lines) {
+            if (line.startsWith(">")) {
+                commands.add(line.substring(1).split("\t", 2));
+                continue;
+            }
             var alternatives = new ArrayList<Shot>();
             for (String candidate : line.split("\\|")) {
                 String[] fields = candidate.split("\t");
@@ -84,6 +97,25 @@ final class WorldgenScreenshotCapture {
             shots.add(alternatives);
         }
     }
+
+    /** Whether a live job goes on: takes in the next shots if they are there. */
+    private boolean live() {
+        if (!Files.exists(job.resolve("live")) || Files.exists(job.resolve("stop"))) return false;
+        Path more = job.resolve("more.tsv");
+        if (System.nanoTime() < nextLook || !Files.exists(more)) return true;
+        nextLook = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
+        try {
+            var lines = Files.readAllLines(more);
+            Files.delete(more);
+            add(lines);
+        } catch (IOException e) {
+            Agartha.LOGGER.error("Could not read more screenshots", e);
+        }
+        return true;
+    }
+
+    /** Set with {@code !loose on}: takes the picture even if something has pushed the player away. */
+    private static boolean loose;
 
     static void register() {
         String directory = System.getProperty("agartha.screenshotJob");
@@ -135,6 +167,7 @@ final class WorldgenScreenshotCapture {
         if (client.player == null || server == null || client.screen != null || shot != null || positioning || saving) return;
         var alternatives = shots.poll();
         if (alternatives == null) {
+            if (live()) return;
             finished = true;
             try {
                 Files.createFile(job.resolve("complete"));
@@ -208,12 +241,19 @@ final class WorldgenScreenshotCapture {
                     net.minecraft.client.renderer.fog.FogRenderer.toggleFog();
                 }
             }
+            case "!plants" -> dev.agartha.config.AgarthaConfig.PLANTS_3D.set(words[1].equals("3d"));
+            case "!loose" -> loose = words[1].equals("on");
+            case "!hud" -> client.options.hideGui = !words[1].equals("on");
             default -> throw new IllegalArgumentException(command);
         }
     }
 
     private static BlockPos position(ServerLevel level, Shot shot) {
         if (shot.isMaw()) return mawSeamView(level, shot);
+        if (shot.biome().equals("at")) {
+            level.getChunk(shot.x() >> 4, shot.z() >> 4);
+            return new BlockPos(shot.x(), shot.elevation(), shot.z());
+        }
         var key = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, shot.biome()));
         var origin = new BlockPos(shot.x(), 192, shot.z());
         var biomeSource = level.getChunkSource().getGenerator().getBiomeSource();
@@ -278,8 +318,9 @@ final class WorldgenScreenshotCapture {
         Minecraft client = Minecraft.getInstance();
         if (client.screen != null || client.getOverlay() != null || client.player == null || client.level == null
                 || !client.level.dimension().equals(shot.dimension())
-                || client.player.distanceToSqr(camera.getX() + 0.5, camera.getY(), camera.getZ() + 0.5) > 4) {
+                || !loose && client.player.distanceToSqr(camera.getX() + 0.5, camera.getY(), camera.getZ() + 0.5) > 4) {
             readySince = 0;
+            waiting("the player, at " + (client.player == null ? null : client.player.position()) + " behind " + client.screen);
             return;
         }
         long now = System.nanoTime();
@@ -305,6 +346,14 @@ final class WorldgenScreenshotCapture {
         });
     }
 
+    /** Says every ten seconds what a picture is waiting for. */
+    private void waiting(String what) {
+        long now = System.nanoTime();
+        if (now < nextNote) return;
+        nextNote = now + TimeUnit.SECONDS.toNanos(10);
+        Agartha.LOGGER.info("Screenshot waits for {}", what);
+    }
+
     private boolean terrainReady(Minecraft client) {
         int cx = camera.getX() >> 4;
         int cz = camera.getZ() >> 4;
@@ -313,16 +362,23 @@ final class WorldgenScreenshotCapture {
             for (int dz = -viewDistance; dz <= viewDistance; dz++) {
                 if (ChunkTrackingView.isInViewDistance(cx, cz, viewDistance, cx + dx, cz + dz)
                         && client.level.getChunkSource().getChunk(cx + dx, cz + dz, ChunkStatus.FULL, false) == null) {
+                    waiting("chunk " + (cx + dx) + " " + (cz + dz));
                     return false;
                 }
             }
         }
-        if (client.levelRenderer.countRenderedSections() == 0) return shot.pitch() < -60; // nothing but sky up there
+        if (client.levelRenderer.countRenderedSections() == 0) {
+            waiting("anything to see");
+            return shot.pitch() < -60; // nothing but sky up there
+        }
         if (sodium) return client.levelRenderer.hasRenderedAllSections();
         // Vanilla's global queue also contains translucency resort jobs. Those can
         // keep running after the visible terrain meshes have already been built.
         for (var section : client.levelRenderer.getVisibleSections()) {
-            if (section.hasAllNeighbors() && section.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return false;
+            if (section.hasAllNeighbors() && section.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) {
+                waiting("section " + section.getRenderOrigin());
+                return false;
+            }
         }
         return true;
     }

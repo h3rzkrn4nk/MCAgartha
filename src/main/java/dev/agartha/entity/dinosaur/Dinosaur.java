@@ -151,6 +151,7 @@ public class Dinosaur extends Animal implements GeoEntity {
                 if (other.getType() == Dinosaur.this.getType() && !other.isBaby()) super.alertOther(other, attacker);
             }
         }.setAlertOthers());
+        if (kind.manner == DinosaurKind.Manner.DEFENSIVE) dev.agartha.entity.CorruptedCreatures.addHostility(this, this::canChase);
         if (kind.manner != DinosaurKind.Manner.HUNTER) return;
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 (target, level) -> !isBaby() && canChase(target)));
@@ -225,6 +226,7 @@ public class Dinosaur extends Animal implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        dev.agartha.entity.CorruptedCreatures.tick(this);
         if (!(level() instanceof ServerLevel level) || !isAlive()) return;
         if (fed > 0) fed--;
         if (roarCooldown > 0) roarCooldown--;

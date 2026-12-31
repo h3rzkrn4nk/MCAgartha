@@ -137,7 +137,7 @@ public final class SkyCastle {
                 String result = f.fight.tick();
                 if (result.isEmpty()) continue;
                 boolean victory = result.equals("success");
-                List<ServerPlayer> present = List.copyOf(f.fight.participants());
+                List<ServerPlayer> present = f.fight.victors();
                 f.fight.end(victory);
                 if (victory) {
                     reward(f.castle.level(), present);
@@ -149,6 +149,8 @@ public final class SkyCastle {
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> {
+            SkyArchive.forget();
+            SkyInterior.forget();
             for (var entry : List.copyOf(ACTIVE.entrySet())) {
                 if (entry.getKey().level().getServer() != event.getServer()) continue;
                 ACTIVE.remove(entry.getKey());
@@ -250,6 +252,8 @@ public final class SkyCastle {
         if (found.isEmpty() || ACTIVE.containsKey(found.get())) return;
         Castle castle = found.get();
         ServerLevel level = castle.level();
+        SkyArchive.mend(castle, player.blockPosition());
+        SkyInterior.mend(castle, player.blockPosition());
         BlockPos ring = castle.ring(), old = castle.oldRing(), at = player.blockPosition();
         if (ring.closerThan(at, MEND_RANGE) && level.isAreaLoaded(ring, GaleFight.RING + 8) && !GaleFight.standing(level, ring))
             raise(castle);
@@ -428,6 +432,7 @@ public final class SkyCastle {
             out.addProperty("missing_after_fight", left);
             if (left != 0) problems.add("gale: the ring did not mend after the fight (" + left + " blocks missing)");
             validateMove(castle, out, problems);
+            out.add("sky_archive", SkyArchive.validate(castle, problems));
         } finally {
             if (difficulty == Difficulty.PEACEFUL) level.getServer().setDifficulty(difficulty, true);
         }
@@ -545,14 +550,14 @@ public final class SkyCastle {
                 && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.CLIMBABLE);
     }
 
-    private static boolean standable(ServerLevel level, BlockPos feet) {
+    static boolean standable(ServerLevel level, BlockPos feet) {
         BlockPos below = feet.below();
         return !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
                 && passable(level, feet) && passable(level, feet.above());
     }
 
     /** Free to walk through: empty, or a door or gate a player opens. */
-    private static boolean passable(ServerLevel level, BlockPos pos) {
+    static boolean passable(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
         return state.getCollisionShape(level, pos).isEmpty() || state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
                 || state.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock;

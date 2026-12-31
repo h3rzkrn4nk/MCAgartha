@@ -1,1 +1,6 @@
-{ "parent": "agartha:block/ash_flower" }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:block/ash_flower"
+  }
+}

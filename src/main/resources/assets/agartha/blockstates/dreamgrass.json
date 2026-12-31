@@ -1,0 +1,47 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/dreamgrass"
+        },
+        {
+          "model": "agartha:block/dreamgrass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/dreamgrass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/dreamgrass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/dreamgrass_2"
+        },
+        {
+          "model": "agartha:block/dreamgrass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/dreamgrass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/dreamgrass_2",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/dreamgrass"
+        },
+        {
+          "model": "agartha:block/flat/dreamgrass_2"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "half=lower": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/heliconia_bottom"
+        },
+        {
+          "model": "agartha:block/heliconia_bottom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/heliconia_bottom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/heliconia_bottom",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/heliconia_bottom"
+      }
+    },
+    "half=upper": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/heliconia_top"
+        },
+        {
+          "model": "agartha:block/heliconia_top",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/heliconia_top",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/heliconia_top",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/heliconia_top"
+      }
+    }
+  }
+}

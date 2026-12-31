@@ -1,1 +1,27 @@
-{"variants":{"":{"model":"agartha:block/glow_fungi"}}}
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/glow_fungi"
+        },
+        {
+          "model": "agartha:block/glow_fungi",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/glow_fungi",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/glow_fungi",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/glow_fungi"
+      }
+    }
+  }
+}

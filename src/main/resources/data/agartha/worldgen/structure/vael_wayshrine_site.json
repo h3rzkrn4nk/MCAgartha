@@ -9,5 +9,27 @@
   "max_slope": 2,
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
-  "grounded": true
+  "grounded": true,
+  "climates": [
+    {
+      "biomes": "#agartha:shrine_climate/cold",
+      "start_pool": "agartha:vael_wayshrine_site_cold"
+    },
+    {
+      "biomes": "#agartha:shrine_climate/arid",
+      "start_pool": "agartha:vael_wayshrine_site_arid"
+    },
+    {
+      "biomes": "#agartha:shrine_climate/volcanic",
+      "start_pool": "agartha:vael_wayshrine_site_volcanic"
+    },
+    {
+      "biomes": "#agartha:shrine_climate/tropical",
+      "start_pool": "agartha:vael_wayshrine_site_tropical"
+    },
+    {
+      "biomes": "#agartha:shrine_climate/misty",
+      "start_pool": "agartha:vael_wayshrine_site_misty"
+    }
+  ]
 }

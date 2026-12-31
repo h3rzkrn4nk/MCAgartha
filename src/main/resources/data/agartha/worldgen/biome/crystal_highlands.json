@@ -81,7 +81,9 @@
       "minecraft:glow_lichen",
       "agartha:healing_herbs",
       "agartha:flora_cliff_glow_lichen",
-      "agartha:crystal_deposit"
+      "agartha:crystal_deposit",
+      "agartha:cover_crystal_highlands",
+      "agartha:bloom_crystal_highlands"
     ],
     []
   ]

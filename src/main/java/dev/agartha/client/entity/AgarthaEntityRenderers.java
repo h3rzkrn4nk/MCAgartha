@@ -10,6 +10,8 @@ import com.geckolib.renderer.layer.builtin.ItemArmorGeoLayer;
 import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
 import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 import dev.agartha.Agartha;
+import dev.agartha.entity.CorruptedCreatures;
+import dev.agartha.entity.CorruptedCreatures.Marking;
 import dev.agartha.entity.Hollowed;
 import dev.agartha.entity.VrilSteed;
 import dev.agartha.vril.RitualResults;
@@ -38,6 +40,7 @@ public final class AgarthaEntityRenderers {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(AgarthaEntityRenderers::registerRenderers);
+        CorruptedIllagerLayer.register(modBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkiffBubbleRenderer::submit);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkyShadowRenderer::submit);
         // From behind, step far enough back to see what you are riding.
@@ -59,6 +62,9 @@ public final class AgarthaEntityRenderers {
         event.registerEntityRenderer(dev.agartha.registry.AgarthaWilds.CRYSTAL_COLOSSUS.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<dev.agartha.entity.CrystalColossus>(id("creature/crystal_colossus")),
                 id("textures/entity/creature/crystal_colossus_glow.png"), 1.0F, 1.1F));
+        event.registerEntityRenderer(AgarthaEntities.VAEL_GOLEM.get(), context -> new Renderer<>(context,
+                new DefaultedEntityGeoModel<dev.agartha.entity.VaelGolem>(id("creature/vael_golem")),
+                id("textures/entity/creature/vael_golem_glow.png"), 1.0F, 0.9F));
         event.registerEntityRenderer(AgarthaEntities.SPIRIT_DEER.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<>(id("creature/spirit_deer")), id("textures/entity/creature/spirit_deer_glow.png"),
                 1.0F, 0.5F));
@@ -369,12 +375,34 @@ public final class AgarthaEntityRenderers {
             this.shadowRadius = shadow * scale;
         }
 
+        private static final DataTicket<Marking> CORRUPTED = DataTicket.create("agartha_corrupted", Marking.class);
+
+        /** Switch the single eye layer, so the healthy glow cannot shine through a darkened eye. */
+        protected void animalLayer(String path) {
+            var glow = id("textures/entity/" + path + "_glow.png");
+            var primary = id("textures/entity/" + path + "_corrupted.png");
+            var alternate = id("textures/entity/" + path + "_corrupted_alt.png");
+            var elite = id("textures/entity/" + path + "_corrupted_elite.png");
+            withRenderLayer(new TextureLayerGeoLayer<T, Void, R>(this, glow, RenderTypes::eyes) {
+                @Override
+                protected net.minecraft.client.renderer.rendertype.RenderType getRenderType(R state) {
+                    return switch (state.getOrDefaultGeckolibData(CORRUPTED, Marking.NONE)) {
+                        case NONE -> super.getRenderType(state);
+                        case PRIMARY -> RenderTypes.entityTranslucentEmissive(primary);
+                        case ALTERNATE -> RenderTypes.entityTranslucentEmissive(alternate);
+                        case ELITE -> RenderTypes.entityTranslucentEmissive(elite);
+                    };
+                }
+            });
+        }
+
         /** A spirit deer passing through blocks while it leads is drawn see-through. */
         private static final DataTicket<Boolean> PHASING = DataTicket.create("agartha_phasing", Boolean.class);
 
         @Override
         public void captureDefaultRenderState(T entity, Void relatedObject, R renderState, float partialTick) {
             super.captureDefaultRenderState(entity, relatedObject, renderState, partialTick);
+            renderState.addGeckolibData(CORRUPTED, CorruptedCreatures.marking(entity));
             renderState.addGeckolibData(PHASING, entity instanceof dev.agartha.entity.SpiritDeer deer && deer.isPhasing());
         }
 

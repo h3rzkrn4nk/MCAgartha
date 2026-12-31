@@ -130,6 +130,21 @@ public final class TiledSiteStructure extends Structure {
 
     /** The chunk a region's site is centred on. */
     public ChunkPos centre(long seed, int regionX, int regionZ) {
+        // Every plant and tree asks for the same few regions; rolling them each time was a good part of what world generation
+        // left to the garbage collector. The entries never change, so threads may race for a slot.
+        int slot = (regionX & 15) << 4 | regionZ & 15;
+        Centre known = centres[slot];
+        if (known == null || known.seed != seed || known.regionX != regionX || known.regionZ != regionZ) {
+            centres[slot] = known = new Centre(seed, regionX, regionZ, rollCentre(seed, regionX, regionZ));
+        }
+        return known.chunk;
+    }
+
+    private record Centre(long seed, int regionX, int regionZ, ChunkPos chunk) {}
+
+    private final Centre[] centres = new Centre[256];
+
+    private ChunkPos rollCentre(long seed, int regionX, int regionZ) {
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
         random.setLargeFeatureWithSalt(seed, regionX, regionZ, salt);
         int x = random.nextInt(spacing - separation), z = random.nextInt(spacing - separation);

@@ -22,6 +22,8 @@ Each warden that falls dims the Sun for the whole world, once.
 | **The Eclipse** | 2 | 30% stronger |
 | **Black Noon** | 3 | 45% stronger |
 
+At Eclipse, the Hollowed can begin [raiding Vael settlements on their own](Structures.md#defending-a-settlement) alongside corrupted illagers. Choosing an ending stops the raids.
+
 Only Hollowed that appear afterwards are stronger. The Unsung Gale isn't a warden, so beating it doesn't dim the Sun.
 
 ## The four verses

@@ -48,11 +48,7 @@ class DinosaurDataTest {
                 assertTrue(bones.add(bone.get("name").getAsString()), kind + " repeats a bone");
                 if (!bone.has("cubes")) continue;
                 for (var cube : bone.getAsJsonArray("cubes")) {
-                    var uv = cube.getAsJsonObject().getAsJsonArray("uv");
-                    var box = cube.getAsJsonObject().getAsJsonArray("size");
-                    int w = box.get(0).getAsInt(), h = box.get(1).getAsInt(), d = box.get(2).getAsInt();
-                    assertTrue(uv.get(0).getAsInt() + 2 * (w + d) <= width && uv.get(1).getAsInt() + h + d <= height,
-                            kind + " leaves its atlas");
+                    WildlifeDataTest.checkCube(cube.getAsJsonObject(), width, height, kind.toString());
                 }
             }
             for (var element : model.getAsJsonArray("bones")) {

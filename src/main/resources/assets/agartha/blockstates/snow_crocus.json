@@ -1,0 +1,65 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/snow_crocus"
+        },
+        {
+          "model": "agartha:block/snow_crocus",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/snow_crocus",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/snow_crocus",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/snow_crocus_2"
+        },
+        {
+          "model": "agartha:block/snow_crocus_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/snow_crocus_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/snow_crocus_2",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/snow_crocus_3"
+        },
+        {
+          "model": "agartha:block/snow_crocus_3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/snow_crocus_3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/snow_crocus_3",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/snow_crocus"
+        },
+        {
+          "model": "agartha:block/flat/snow_crocus_2"
+        },
+        {
+          "model": "agartha:block/flat/snow_crocus_3"
+        }
+      ]
+    }
+  }
+}

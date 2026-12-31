@@ -66,8 +66,6 @@
     ],
     [
       "minecraft:trees_grove",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
       "minecraft:patch_sugar_cane",
@@ -78,7 +76,9 @@
       "agartha:healing_herbs",
       "agartha:flora_hot_spring_toadstool",
       "agartha:flora_spring_moss",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_hot_springs",
+      "agartha:bloom_hot_springs"
     ],
     []
   ]

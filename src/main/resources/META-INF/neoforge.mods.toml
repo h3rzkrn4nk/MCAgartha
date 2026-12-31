@@ -8,6 +8,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 logoFile = "assets/agartha/textures/icon/agartha.png"
+enumExtensions = "META-INF/enumextensions.json"
 credits = "Castle in the Sky built by theio25; Jungle Temple built by BlockyNights; Frostspire Monastery built by HolyPlanet."
 description = '''Agartha: The Hollow Realm — The Twilight of the Long Day
 

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:canyon",
+    "agartha:savanna",
+    "agartha:sunscorch_scrub",
+    "agartha:wooded_badlands",
+    "agartha:windward_steppe",
+    "minecraft:badlands",
+    "minecraft:desert"
+  ]
+}

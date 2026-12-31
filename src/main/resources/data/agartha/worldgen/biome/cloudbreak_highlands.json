@@ -61,12 +61,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_large_fern",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "agartha:healing_herbs",
-      "agartha:flora_cloudcedar_trees"
+      "agartha:flora_cloudcedar_trees",
+      "agartha:cover_cloudbreak_highlands",
+      "agartha:bloom_cloudbreak_highlands"
     ],
     []
   ]

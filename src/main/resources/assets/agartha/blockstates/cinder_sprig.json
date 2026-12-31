@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/cinder_sprig"
+        },
+        {
+          "model": "agartha:block/cinder_sprig",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/cinder_sprig",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/cinder_sprig",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/cinder_sprig"
+      }
+    }
+  }
+}

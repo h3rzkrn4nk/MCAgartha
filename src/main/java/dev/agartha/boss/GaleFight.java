@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *       marked line and perches on the far rim for a moment, open to blades. Gusts blow across the ring:
  *       crouch, or shelter behind a windbreak.</li>
  *   <li><b>The Sighting</b> (65–30%): the Gale rises into a storm and is warded. Three sighting markers stand
- *       on the posts. A marker turned onto the Gale locks on for a while; with all three locked, the sighting
+ *       on the posts. A marker turned onto the Gale locks on for as long as it points there; with all three locked at once, the sighting
  *       pins it to the ring, open and stunned. Lightning falls on marked circles.</li>
  *   <li><b>The Eye</b> (30–0%): the Gale comes down to the centre. The ring crumbles from the rim inward, and
  *       shockwaves roll out from the eye: jump them.</li>
@@ -70,14 +70,28 @@ public final class GaleFight extends ArenaBossFight {
     static final float FALL_BRUISE = 4;
     // Crosswinds.
     static final double ORBIT = 19, ORBIT_SPEED = .012, DIVE_WIDTH = 1.5;
-    static final int DIVE_CYCLE = 120, DIVE_TELEGRAPH = 30, DIVE_TICKS = 10, PERCH = 60;
+    static final int DIVE_CYCLE = 120, DIVE_TELEGRAPH = 30, DIVE_TICKS = 10;
+    /** How long it lies on the rim after a dive: at least so long, then until someone strikes it, but no longer than the second. */
+    static final int PERCH = 100, PERCH_AT_MOST = 200;
     static final float DIVE_DAMAGE = 7;
+    /** From here down it dives back across the ring before it rests, and throws a second fan of blades in every round. */
+    static final float ANGRY_AT = .82F;
+    static final int RETURN_TELEGRAPH = 24;
+    /** Wind blades: a fan of lanes thrown while it circles, the middle one at someone. */
+    static final int BLADES = 5, BLADE_SPREAD = 13, BLADE_TELEGRAPH = 24, FIRST_BLADES = 80, SECOND_BLADES = 40;
+    static final double BLADE_WIDTH = .8;
+    static final float BLADE_DAMAGE = 5;
     // Gusts.
     static final int GUST_TELEGRAPH = 40;
     static final double GUST_PUSH = 1.4, CROUCH_FACTOR = .3, SHELTER_LENGTH = 4;
+    /** What a gust of the Crosswinds cuts from those who neither crouch nor shelter. */
+    static final float GUST_DAMAGE = 3;
     // The Sighting.
-    static final double DRIFT = 18, DRIFT_SPEED = .006, AIM_TOLERANCE = 25;
-    static final int LOCK = 300, PINNED = 160, STRIKE_CYCLE = 80, STRIKE_TELEGRAPH = 30;
+    static final double DRIFT = 18, DRIFT_SPEED = .005, DRIFT_HEIGHT = 8, AIM_TOLERANCE = 25, BEAM_GAP = 4;
+    /** A sighting only holds while its marker points at the Gale; LOCK is the moment it takes to slip once the Gale has drifted off it. */
+    static final int LOCK = 20, PINNED = 160, STRIKE_CYCLE = 42, STRIKE_TELEGRAPH = 22;
+    /** Bolts besides the one under every player: some close by, some anywhere on the ring; one of each while the Gale is pinned. */
+    static final int NEAR_BOLTS = 2, STRAY_BOLTS = 3;
     static final double STRIKE_RADIUS = 2;
     static final float STRIKE_DAMAGE = 6, PINNED_BONUS = 1.3F;
     // The Eye.
@@ -91,7 +105,13 @@ public final class GaleFight extends ArenaBossFight {
     private double angle;
     private int edge = RING;
     // Crosswinds.
-    private int diveTimer = 60, diveTelegraph, diving, perched;
+    private int diveTimer = 60, diveTelegraph, diving;
+    /** Ticks it has lain on the rim, from 1; 0 while it flies. */
+    private int perched;
+    private boolean struck, returning;
+    private int bladeTelegraph;
+    /** The lanes of the blades on their way: where each starts, and its direction. */
+    private final List<double[]> blades = new ArrayList<>();
     private double diveX0, diveY0, diveZ0, diveX1, diveZ1;
     private final Set<UUID> diveHit = new HashSet<>();
     // Gusts.
@@ -132,6 +152,21 @@ public final class GaleFight extends ArenaBossFight {
         return switch (phase) { case SIGHTING -> MAX_HEALTH * SIGHTING_AT; case EYE -> MAX_HEALTH * EYE_AT; default -> MAX_HEALTH; };
     }
 
+    /** The directions of a fan of blades whose middle one flies along (dx, dz), a unit vector. */
+    static List<double[]> fan(double dx, double dz) {
+        List<double[]> out = new ArrayList<>();
+        for (int i = 0; i < BLADES; i++) {
+            double a = Math.toRadians((i - BLADES / 2) * BLADE_SPREAD);
+            out.add(new double[]{dx * Math.cos(a) - dz * Math.sin(a), dx * Math.sin(a) + dz * Math.cos(a)});
+        }
+        return out;
+    }
+
+    /** Whether it leaves the rim: it always lies there long enough to be reached, and gives whoever comes the chance for a blow. */
+    static boolean takesOff(int perched, boolean struck) {
+        return perched >= (struck ? PERCH : PERCH_AT_MOST);
+    }
+
     /** Offset of a feature at {@code degrees} around the ring, at {@code radius}. */
     static int[] around(int degrees, int radius) {
         double a = Math.toRadians(degrees);
@@ -145,6 +180,12 @@ public final class GaleFight extends ArenaBossFight {
         if (len < .1) return false;
         double cos = (dx * d[0] + dz * d[1]) / len;
         return cos >= Math.cos(Math.toRadians(AIM_TOLERANCE));
+    }
+
+    /** How far it is from (x, z) inside a circle around the origin along the unit vector (dx, dz) to the circle. */
+    static double toCircle(double x, double z, double dx, double dz, double radius) {
+        double along = x * dx + z * dz;
+        return -along + Math.sqrt(Math.max(0, along * along - x * x - z * z + radius * radius));
     }
 
     /** The push of a gust on someone: crouching holds most of it off, a windbreak all of it. */
@@ -254,6 +295,7 @@ public final class GaleFight extends ArenaBossFight {
     @Override protected String next() { return nextPhase(phase, boss.getHealth()); }
 
     @Override protected float landed(ServerPlayer attacker, float amount) {
+        if (perched > 0) struck = true;
         return pinned > 0 ? amount * PINNED_BONUS : amount;
     }
 
@@ -262,6 +304,7 @@ public final class GaleFight extends ArenaBossFight {
         for (int i = 0; i < POST_ANGLES.length; i++) {
             if (!post(i).equals(pos)) continue;
             setMarker(i, Math.max(0, heading(i)) + (primary ? -1 : 1));
+            locked[i] = 0;
             level.playSound(null, pos, AgarthaSounds.cue("block.puzzle.turn"), net.minecraft.sounds.SoundSource.BLOCKS, 1F, 1F);
             return true;
         }
@@ -279,7 +322,7 @@ public final class GaleFight extends ArenaBossFight {
     }
 
     @Override protected void enter(String phase) {
-        diveTelegraph = 0; diving = 0; perched = 0; gustTelegraph = 0; pinned = 0; strikeTelegraph = 0; strikes.clear();
+        diveTelegraph = 0; diving = 0; perched = 0; returning = false; bladeTelegraph = 0; blades.clear(); gustTelegraph = 0; pinned = 0; strikeTelegraph = 0; strikes.clear();
         waveTelegraph = 0; wave = -1;
         bar.setName(BossPhaseMusic.title(phase, "The Unsung Gale — " + switch (phase) {
             case SIGHTING -> "The Sighting"; case EYE -> "The Eye"; default -> "Crosswinds"; }));
@@ -298,7 +341,7 @@ public final class GaleFight extends ArenaBossFight {
 
     @Override protected void act() {
         catchFallers();
-        if (age % 3 == 0) particle(ParticleTypes.CLOUD, boss.getX(), boss.getY() + .5, boss.getZ(), 2, 1.2, .4, 1.2, .01);
+        if (age % 3 == 0 && !SIGHTING.equals(phase)) particle(ParticleTypes.CLOUD, boss.getX(), boss.getY() + .5, boss.getZ(), 2, 1.2, .4, 1.2, .01);
         switch (phase) {
             case SIGHTING -> sighting();
             case EYE -> eye();
@@ -311,7 +354,7 @@ public final class GaleFight extends ArenaBossFight {
     private void pose() {
         (pinned > 0 || perched > 0 ? BossPose.DOWN
                 : diving > 0 ? BossPose.DIVE
-                : diveTelegraph > 0 || gustTelegraph > 0 || waveTelegraph > 0 || strikeTelegraph > 0
+                : diveTelegraph > 0 || bladeTelegraph > 0 || gustTelegraph > 0 || waveTelegraph > 0 || strikeTelegraph > 0
                 ? BossPose.CHARGE : BossPose.IDLE).apply(boss);
     }
 
@@ -339,12 +382,17 @@ public final class GaleFight extends ArenaBossFight {
 
     /** It never hangs still in the air: with nobody to fight it ends its dive and its rest, and circles. */
     @Override protected void waiting() {
-        if (pinned > 0) return;
+        if (pinned > 0) {
+            held();
+            return;
+        }
         if (perched > 0 || diving > 0) {
             crosswinds();
             pose();
             return;
         }
+        bladeTelegraph = 0;
+        blades.clear();
         angle += ORBIT_SPEED;
         circle(ORBIT, feetY + 5);
         BossPose.IDLE.apply(boss);
@@ -356,7 +404,11 @@ public final class GaleFight extends ArenaBossFight {
         if (perched > 0) {
             fly(cx + Math.cos(angle) * (RING - 2), feetY, cz + Math.sin(angle) * (RING - 2), FLY_SPEED);
             turn(cx, cz);
-            if (--perched == 0) sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.flap"), 2F, 1F);
+            if (perched % 10 == 0) particle(ParticleTypes.CRIT, boss.getX(), boss.getY() + 1, boss.getZ(), 10, 1, .6, 1, .1);
+            if (takesOff(perched++, struck)) {
+                perched = 0;
+                sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.flap"), 2F, 1F);
+            }
             return;
         }
         if (diving > 0) {
@@ -366,8 +418,14 @@ public final class GaleFight extends ArenaBossFight {
             double drop = Math.max(0, 1 - t * 3);
             place(diveX0 + (diveX1 - diveX0) * t, feetY + .5 + (diveY0 - feetY - .5) * drop, diveZ0 + (diveZ1 - diveZ0) * t);
             sweep(fromX, fromZ);
-            if (diving == 0) {
-                perched = PERCH;
+            if (diving == 0 && angry() && !returning) {
+                returning = true;
+                aimDive(boss.getX(), boss.getZ(), RETURN_TELEGRAPH);
+            } else if (diving == 0) {
+                returning = false;
+                perched = 1;
+                struck = false;
+                sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.exposed"), 2F, 1.2F);
                 angle = Math.atan2(diveZ1 - cz, diveX1 - cx);
             }
             return;
@@ -388,22 +446,67 @@ public final class GaleFight extends ArenaBossFight {
         }
         angle += ORBIT_SPEED;
         circle(ORBIT, feetY + 5 + Math.sin(age * .05));
-        if (--diveTimer > 0 || gustTelegraph > 0) return;
+        blades();
+        if (--diveTimer > 0 || gustTelegraph > 0 || bladeTelegraph > 0) return;
         diveTimer = DIVE_CYCLE;
+        // From the Gale's side of the ring.
+        aimDive(cx + Math.cos(angle) * (RING + 2), cz + Math.sin(angle) * (RING + 2), DIVE_TELEGRAPH);
+    }
+
+    private boolean angry() {
+        return boss.getHealth() <= MAX_HEALTH * ANGRY_AT;
+    }
+
+    /** Marks a dive from (x, z) through someone to the far rim. */
+    private void aimDive(double x, double z, int telegraph) {
         ServerPlayer target = randomParticipant();
         if (target == null) return;
-        // From the Gale's side of the ring, through the target, to the far rim.
-        double dx = target.getX() - boss.getX(), dz = target.getZ() - boss.getZ(), len = Math.max(.1, Math.hypot(dx, dz));
+        double dx = target.getX() - boss.getX(), dz = target.getZ() - boss.getZ(), len = Math.hypot(dx, dz);
+        if (len < 1) { // Right on top of it: across the middle.
+            dx = cx - x; dz = cz - z; len = Math.max(.1, Math.hypot(dx, dz));
+        }
         dx /= len; dz /= len;
-        diveX0 = cx + Math.cos(angle) * (RING + 2);
-        diveZ0 = cz + Math.sin(angle) * (RING + 2);
+        diveX0 = x;
+        diveZ0 = z;
         double[] far = rimCrossing(diveX0, diveZ0, dx, dz);
         diveX1 = far[0];
         diveZ1 = far[1];
-        diveTelegraph = DIVE_TELEGRAPH;
+        diveTelegraph = telegraph;
         zones.mark(DangerZone.lane(DangerZone.Kind.DANGER, diveX0, feetY, diveZ0, Math.atan2(diveZ1 - diveZ0, diveX1 - diveX0),
-                Math.hypot(diveX1 - diveX0, diveZ1 - diveZ0), DIVE_WIDTH, DIVE_TELEGRAPH).holding(DIVE_TICKS));
+                Math.hypot(diveX1 - diveX0, diveZ1 - diveZ0), DIVE_WIDTH, telegraph).holding(DIVE_TICKS));
         sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.dive_warn"), 2F, 1F);
+    }
+
+    /** While it circles it beats blades of wind across the ring: a fan of lanes with room to stand between them. A windbreak stops them. */
+    private void blades() {
+        if (bladeTelegraph > 0) {
+            if (--bladeTelegraph % 4 == 0)
+                for (double[] b : blades) line(ParticleTypes.CLOUD, b[0], feetY + .3, b[1], b[0] + b[2] * ORBIT * 1.8, feetY + .3, b[1] + b[3] * ORBIT * 1.8, 1.5);
+            if (bladeTelegraph > 0) return;
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.gust"), 2F, 1.6F);
+            Set<UUID> hit = new HashSet<>();
+            for (double[] b : blades) {
+                for (double at = 3; at < ORBIT * 1.8; at += 2.5) particle(ParticleTypes.SWEEP_ATTACK, b[0] + b[2] * at, feetY + 1, b[1] + b[3] * at, 1, 0, 0, 0, 0);
+                for (ServerPlayer p : List.copyOf(participants)) {
+                    if (p.getY() > feetY + 2.5 || segmentDistance(p.getX(), p.getZ(), b[0], b[1], b[2], b[3], ORBIT * 1.8) > BLADE_WIDTH) continue;
+                    boolean sheltered = false;
+                    for (int[] o : shelters()) sheltered |= sheltered(p.getX(), p.getZ(), cx + o[0], cz + o[1], b[2], b[3]);
+                    if (!sheltered && hit.add(p.getUUID())) hurt(p, BLADE_DAMAGE);
+                }
+            }
+            blades.clear();
+            return;
+        }
+        if (diveTimer != FIRST_BLADES && !(diveTimer == SECOND_BLADES && angry())) return;
+        ServerPlayer target = randomParticipant();
+        if (target == null) return;
+        double x = boss.getX(), z = boss.getZ(), dx = target.getX() - x, dz = target.getZ() - z, len = Math.max(.1, Math.hypot(dx, dz));
+        for (double[] d : fan(dx / len, dz / len)) {
+            blades.add(new double[]{x, z, d[0], d[1]});
+            zones.mark(DangerZone.lane(DangerZone.Kind.DANGER, x, feetY, z, Math.atan2(d[1], d[0]), ORBIT * 1.8, BLADE_WIDTH, BLADE_TELEGRAPH));
+        }
+        bladeTelegraph = BLADE_TELEGRAPH;
+        sound(x, boss.getY(), z, AgarthaSounds.cue("entity.gale.gust_warn"), 2F, 1.5F);
     }
 
     /** Where a line from (x, z) along (dx, dz) leaves the ring on the far side. */
@@ -452,6 +555,11 @@ public final class GaleFight extends ArenaBossFight {
             if (gustTelegraph == 0) gust();
             return;
         }
+        // No gust keeps anyone from reaching it on the rim, and none blows them off just as it leaves.
+        if (perched > 0) {
+            gustTimer = Math.max(gustTimer, 40);
+            return;
+        }
         if (--gustTimer > 0 || diveTelegraph > 0 || diving > 0) return;
         gustTimer = gustCycle();
         double a = random.nextDouble() * Math.PI * 2;
@@ -485,6 +593,7 @@ public final class GaleFight extends ArenaBossFight {
             for (int[] o : shelters()) sheltered |= sheltered(p.getX(), p.getZ(), cx + o[0], cz + o[1], gustX, gustZ);
             double strength = push(p.isShiftKeyDown(), sheltered);
             if (strength <= 0) continue;
+            if (CROSSWINDS.equals(phase) && !p.isShiftKeyDown()) hurt(p, GUST_DAMAGE);
             p.push(gustX * strength, .25, gustZ * strength);
             p.hurtMarked = true;
         }
@@ -504,27 +613,40 @@ public final class GaleFight extends ArenaBossFight {
                 .setValue(SunOpticBlock.DIAGONAL, MirrorHeadings.headingDiagonal(heading)), Block.UPDATE_ALL);
     }
 
+    /** For the validator: turns every marker to where the Gale will be in {@code ticks}, the way a player does. */
+    void aimAhead(ServerPlayer player, int ticks) {
+        double a = angle + DRIFT_SPEED * ticks, x = cx + Math.cos(a) * DRIFT, z = cz + Math.sin(a) * DRIFT;
+        for (int i = 0; i < POST_ANGLES.length; i++)
+            for (int turns = 0; turns < 8 && !aimed(post(i).getX() + .5, post(i).getZ() + .5, heading(i), x, z); turns++) use(player, post(i), false);
+    }
+
     private void clearMarkers() {
         for (int i = 0; i < POST_ANGLES.length; i++)
             if (level.getBlockState(post(i)).is(AgarthaBlocks.SUN_TEMPLE_MIRROR.get())) level.setBlock(post(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    /** Pinned to the ring, until it tears free. */
+    private void held() {
+        fly(cx + Math.cos(angle) * 8, feetY, cz + Math.sin(angle) * 8, PIN_SPEED);
+        turn(cx, cz);
+        if (--pinned == 0) {
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.thunder"), 1.5F, 1.15F);
+            for (int i = 0; i < POST_ANGLES.length; i++) { setMarker(i, random.nextInt(8)); locked[i] = 0; }
+        } else if (pinned % 8 == 0) {
+            particle(ParticleTypes.ELECTRIC_SPARK, boss.getX(), boss.getY() + 1, boss.getZ(), 4, .6, .4, .6, .1);
+        }
+    }
+
     private void sighting() {
         if (pinned > 0) {
-            fly(cx + Math.cos(angle) * 8, feetY, cz + Math.sin(angle) * 8, PIN_SPEED);
-            turn(cx, cz);
-            if (--pinned == 0) {
-                sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.thunder"), 1.5F, 1.15F);
-                for (int i = 0; i < POST_ANGLES.length; i++) { setMarker(i, random.nextInt(8)); locked[i] = 0; }
-            } else if (pinned % 4 == 0) {
-                particle(ParticleTypes.ELECTRIC_SPARK, boss.getX(), boss.getY() + 1, boss.getZ(), 6, .6, .4, .6, .1);
-            }
+            held();
             strikes();
             return;
         }
         angle += DRIFT_SPEED;
-        circle(DRIFT, feetY + 8 + Math.sin(age * .04));
-        if (age % 4 == 0) particle(ParticleTypes.CLOUD, boss.getX(), boss.getY() + 1, boss.getZ(), 8, 2, .8, 2, .01);
+        circle(DRIFT, feetY + DRIFT_HEIGHT + Math.sin(age * .04));
+        // A wisp behind it, no more: it has to be seen to be sighted.
+        if (age % 10 == 0) particle(ParticleTypes.CLOUD, boss.getX() - Math.cos(angle + Math.PI / 2) * 4, boss.getY() + .5, boss.getZ() - Math.sin(angle + Math.PI / 2) * 4, 2, .8, .3, .8, .01);
         int lockedCount = 0;
         for (int i = 0; i < POST_ANGLES.length; i++) {
             BlockPos post = post(i);
@@ -537,10 +659,17 @@ public final class GaleFight extends ArenaBossFight {
             if (locked[i] > 0) {
                 locked[i]--;
                 lockedCount++;
-                if (age % 3 == 0) line(ParticleTypes.END_ROD, mx, post.getY() + .6, mz, boss.getX(), boss.getY() + 1, boss.getZ(), 1.5);
-            } else if (heading >= 0 && age % 4 == 0) {
+                if (age % 5 == 0) {
+                    // Ends short of the Gale, so that three of them don't cover it.
+                    double share = Math.max(0, 1 - BEAM_GAP / Math.max(1, Math.hypot(boss.getX() - mx, boss.getZ() - mz)));
+                    line(ParticleTypes.END_ROD, mx, post.getY() + .6, mz, mx + (boss.getX() - mx) * share,
+                            post.getY() + .6 + (boss.getY() + 1 - post.getY() - .6) * share, mz + (boss.getZ() - mz) * share, 2);
+                }
+            } else if (heading >= 0 && age % 6 == 0) {
+                // Up to where the Gale will pass, so that a marker can be set ahead of it.
                 double[] d = MirrorHeadings.headingVector(heading);
-                line(ParticleTypes.WAX_OFF, mx, post.getY() + .6, mz, mx + d[0] * 5, post.getY() + .6, mz + d[1] * 5, .6);
+                double reach = toCircle(mx - cx, mz - cz, d[0], d[1], DRIFT);
+                line(ParticleTypes.WAX_OFF, mx, post.getY() + .6, mz, mx + d[0] * reach, feetY + DRIFT_HEIGHT + 1, mz + d[1] * reach, 1.5);
             }
         }
         if (lockedCount == POST_ANGLES.length) {
@@ -574,11 +703,22 @@ public final class GaleFight extends ArenaBossFight {
         if (--strikeTimer > 0) return;
         strikeTimer = STRIKE_CYCLE;
         for (ServerPlayer p : participants) strikes.add(new double[]{p.getX(), p.getZ()});
-        double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * (edge - 2);
-        strikes.add(new double[]{cx + Math.cos(a) * r, cz + Math.sin(a) * r});
+        for (int i = 0; i < (pinned > 0 ? 1 : NEAR_BOLTS); i++) {
+            ServerPlayer near = randomParticipant();
+            if (near != null) bolt(near.getX(), near.getZ(), STRIKE_RADIUS * 1.75 + random.nextDouble() * 3);
+        }
+        for (int i = 0; i < (pinned > 0 ? 1 : STRAY_BOLTS); i++) bolt(cx, cz, Math.sqrt(random.nextDouble()) * (edge - 2));
         strikeTelegraph = STRIKE_TELEGRAPH;
         for (double[] s : strikes) zones.mark(DangerZone.disc(DangerZone.Kind.DANGER, s[0], feetY, s[1], STRIKE_RADIUS, STRIKE_TELEGRAPH));
         sound(cx, feetY + 4, cz, AgarthaSounds.cue("entity.gale.strike_warn"), 1F, 1F);
+    }
+
+    /** Another bolt, somewhere at this distance from (x, z), if that is on the ring. */
+    private void bolt(double x, double z, double distance) {
+        double a = random.nextDouble() * Math.PI * 2;
+        x += Math.cos(a) * distance;
+        z += Math.sin(a) * distance;
+        if (Math.hypot(x - cx, z - cz) < edge) strikes.add(new double[]{x, z});
     }
 
     // ---- The Eye ----
@@ -660,6 +800,10 @@ public final class GaleFight extends ArenaBossFight {
         if (victory && boss != null) {
             particle(ParticleTypes.CLOUD, boss.getX(), boss.getY() + 1, boss.getZ(), 80, 2, 1, 2, .2);
             sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.defeat"), 2F, 1F);
+        } else if (boss != null) {
+            // Off it goes.
+            particle(ParticleTypes.CLOUD, boss.getX(), boss.getY() + 1, boss.getZ(), 60, 2, 1, 2, .1);
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.gale.flap"), 2F, .8F);
         }
     }
 

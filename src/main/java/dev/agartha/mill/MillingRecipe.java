@@ -37,6 +37,12 @@ public final class MillingRecipe extends SingleItemRecipe {
         return "";
     }
 
+    /** Open to the recipe viewer. */
+    @Override
+    public ItemStackTemplate result() {
+        return super.result();
+    }
+
     /** The recipe book has no page for the mill. */
     @Override
     public boolean isSpecial() {

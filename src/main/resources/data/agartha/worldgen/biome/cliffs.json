@@ -60,12 +60,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_plain",
-      "minecraft:flower_default",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:flora_cliff_glow_lichen",
-      "agartha:flora_dry_grass",
-      "agartha:flora_cragpine_trees"
+      "agartha:flora_cragpine_trees",
+      "agartha:cover_cliffs",
+      "agartha:bloom_cliffs"
     ],
     []
   ]

@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_woodland_bell"
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/potted_woodland_bell"
+      },
+      "2d": {
+        "model": "agartha:block/flat/potted_woodland_bell"
+      }
     }
   }
 }

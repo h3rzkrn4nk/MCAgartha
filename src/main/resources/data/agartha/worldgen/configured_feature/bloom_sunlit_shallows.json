@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:noise_provider",
+      "seed": 7126,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0
+        ]
+      },
+      "scale": 0.03,
+      "states": [
+        {
+          "Name": "agartha:shore_blossom_coral"
+        },
+        {
+          "Name": "agartha:shore_blossom_cream"
+        }
+      ]
+    }
+  }
+}

@@ -6,8 +6,52 @@
   "spawn_overrides": {},
   "start_pool": "agartha:wayfarer_camp",
   "footprint": 13,
-  "max_slope": 2,
+  "max_slope": 6,
   "leylines": "on_line",
   "leyline_margin": 4,
-  "grounded": true
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:keeper_sanctum",
+      "chunks": 3
+    },
+    {
+      "set": "agartha:waymeet",
+      "chunks": 3
+    }
+  ],
+  "climates": [
+    {
+      "biomes": "#agartha:camp_land/meadow",
+      "start_pool": "agartha:wayfarer_camp_meadow"
+    },
+    {
+      "biomes": "#agartha:camp_land/woods",
+      "start_pool": "agartha:wayfarer_camp_woods"
+    },
+    {
+      "biomes": "#agartha:camp_land/crag",
+      "start_pool": "agartha:wayfarer_camp_crag"
+    },
+    {
+      "biomes": "#agartha:camp_land/cloud",
+      "start_pool": "agartha:wayfarer_camp_cloud"
+    },
+    {
+      "biomes": "#agartha:camp_land/mist",
+      "start_pool": "agartha:wayfarer_camp_mist"
+    },
+    {
+      "biomes": "#agartha:camp_land/steppe",
+      "start_pool": "agartha:wayfarer_camp_steppe"
+    },
+    {
+      "biomes": "#agartha:camp_land/canyon",
+      "start_pool": "agartha:wayfarer_camp_canyon"
+    },
+    {
+      "biomes": "#agartha:camp_land/snow",
+      "start_pool": "agartha:wayfarer_camp_snow"
+    }
+  ]
 }

@@ -190,6 +190,12 @@ class VrilBalanceTest {
         assertEquals(0.85F, VrilBalance.afterMeditation(0.9F), 1e-6);
     }
 
+    @Test void deathTakesAStageOfCorruption() {
+        assertEquals(0.75F, VrilBalance.afterDeath(1F), 1e-6);
+        assertEquals(0.35F, VrilBalance.afterDeath(0.6F), 1e-6, "also from Marked on, where meditation stops");
+        assertEquals(0F, VrilBalance.afterDeath(0.1F));
+    }
+
     @Test void wardFactor() {
         assertEquals(0.75F, VrilEffects.wardFactor(0), 1e-6);
         assertEquals(0.6F, VrilEffects.wardFactor(1), 1e-6);

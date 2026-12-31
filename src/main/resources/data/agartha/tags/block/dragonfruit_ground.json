@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:supports_vegetation",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:stone",
+    "minecraft:andesite",
+    "minecraft:granite",
+    "minecraft:diorite",
+    "#minecraft:terracotta",
+    "agartha:agartha_stone_grey",
+    "agartha:agartha_stone_blue_grey"
+  ]
+}

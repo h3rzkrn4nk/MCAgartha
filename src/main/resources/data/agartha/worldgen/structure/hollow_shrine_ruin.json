@@ -10,5 +10,11 @@
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
   "sink": 2,
-  "grounded": true
+  "grounded": true,
+  "climates": [
+    {
+      "biomes": "#agartha:shrine_climate/swamp",
+      "start_pool": "agartha:hollow_shrine_ruin_swamp"
+    }
+  ]
 }

@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_mire_mushroom"
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/potted_mire_mushroom"
+      },
+      "2d": {
+        "model": "agartha:block/flat/potted_mire_mushroom"
+      }
     }
   }
 }

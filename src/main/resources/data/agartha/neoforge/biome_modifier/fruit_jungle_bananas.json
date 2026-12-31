@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "features": "agartha:jungle_bananas",
+  "step": "vegetal_decoration",
+  "biomes": [
+    "agartha:sparse_jungle",
+    "agartha:verdant_canopy"
+  ]
+}

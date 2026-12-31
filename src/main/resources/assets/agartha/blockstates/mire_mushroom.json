@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/mire_mushroom"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/mire_mushroom"
+        },
+        {
+          "model": "agartha:block/mire_mushroom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mire_mushroom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mire_mushroom",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/mire_mushroom"
+      }
     }
   }
 }

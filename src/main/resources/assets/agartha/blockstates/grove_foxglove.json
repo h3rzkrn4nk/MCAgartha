@@ -1,0 +1,90 @@
+{
+  "variants": {
+    "half=lower": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/grove_foxglove_bottom"
+        },
+        {
+          "model": "agartha:block/grove_foxglove_bottom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/grove_foxglove_bottom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/grove_foxglove_bottom",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_bottom"
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_bottom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_bottom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_bottom",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/grove_foxglove_bottom"
+        },
+        {
+          "model": "agartha:block/flat/grove_foxglove_2_bottom"
+        }
+      ]
+    },
+    "half=upper": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/grove_foxglove_top"
+        },
+        {
+          "model": "agartha:block/grove_foxglove_top",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/grove_foxglove_top",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/grove_foxglove_top",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_top"
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_top",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_top",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/grove_foxglove_2_top",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/grove_foxglove_top"
+        },
+        {
+          "model": "agartha:block/flat/grove_foxglove_2_top"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "agartha:azure_frond"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "agartha:crystal_sprout"
+          },
+          "weight": 2
+        }
+      ]
+    }
+  }
+}

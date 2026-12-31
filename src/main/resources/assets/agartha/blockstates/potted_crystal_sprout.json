@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/potted_crystal_sprout"
+      },
+      "2d": {
+        "model": "agartha:block/flat/potted_crystal_sprout"
+      }
+    }
+  }
+}

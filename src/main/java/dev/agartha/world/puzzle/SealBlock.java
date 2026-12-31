@@ -34,7 +34,9 @@ public final class SealBlock extends Block {
         /** Offering Bowls: each must hold the item its hidden key names. */
         OFFERING,
         /** Opened by code when a trial is won (the Sun Temple dome). */
-        TRIAL;
+        TRIAL,
+        /** Opened by code when the Castle in the Sky's sighting markers point right (SkyArchive). */
+        SIGHTS;
 
         @Override
         public String getSerializedName() {
@@ -55,9 +57,11 @@ public final class SealBlock extends Block {
         builder.add(PUZZLE, HINT);
     }
 
+    /** The fragment goes into the lock. Whoever has already reported the Astral road needs none. */
     private static boolean openObservatory(ServerPlayer player, BlockPos pos) {
-        if (!player.getMainHandItem().is(AgarthaItems.THRESHOLD_FRAGMENT.get())
-                && !Quests.log(player).done.containsKey(Identifier.fromNamespaceAndPath("agartha", "beyond_the_threshold"))) {
+        var held = player.getMainHandItem();
+        boolean fragment = held.is(AgarthaItems.THRESHOLD_FRAGMENT.get());
+        if (!fragment && !Quests.log(player).done.containsKey(Identifier.fromNamespaceAndPath("agartha", "beyond_the_threshold"))) {
             return false;
         }
         var level = player.level();
@@ -65,6 +69,7 @@ public final class SealBlock extends Block {
         var panel = PuzzleDoors.sealsNear(level, pos, 2, Puzzle.TRIAL).stream()
                 .filter(p -> p.getZ() == pos.getZ() && level.getBlockState(p).getValue(HINT) == 5).toList();
         PuzzleDoors.open(level, panel, pos);
+        if (fragment) held.consume(1, player);
         // The observatory charts the Astral road: everyone who saw it open may now dream toward the Guardian.
         for (ServerPlayer near : level.players()) {
             if (near.blockPosition().closerThan(pos, 16)) dev.agartha.boss.DreamEncounterManager.unlock(near);

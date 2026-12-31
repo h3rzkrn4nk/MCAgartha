@@ -71,10 +71,6 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:patch_tall_grass_2",
-      "minecraft:flower_flower_forest",
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
@@ -84,9 +80,10 @@
       "agartha:flora_fallen_petals",
       "agartha:flora_pale_trees",
       "agartha:flora_spiritwood_trees",
-      "agartha:flora_woodland_bell",
       "agartha:vanilla_tree_background_mystic_grove",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_mystic_grove",
+      "agartha:bloom_mystic_grove"
     ],
     []
   ]

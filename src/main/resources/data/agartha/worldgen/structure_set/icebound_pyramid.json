@@ -7,12 +7,8 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 20,
-    "separation": 7,
-    "salt": 1650317203,
-    "exclusion_zone": {
-      "other_set": "agartha:frostspire_monastery",
-      "chunk_count": 6
-    }
+    "spacing": 28,
+    "separation": 10,
+    "salt": 1650317203
   }
 }

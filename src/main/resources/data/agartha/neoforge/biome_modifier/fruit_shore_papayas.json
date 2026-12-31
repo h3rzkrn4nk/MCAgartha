@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "features": "agartha:shore_papayas",
+  "step": "vegetal_decoration",
+  "biomes": [
+    "agartha:tropics_cliffs",
+    "agartha:tropics_beach"
+  ]
+}

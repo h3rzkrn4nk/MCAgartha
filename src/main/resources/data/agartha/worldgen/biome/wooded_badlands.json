@@ -86,15 +86,14 @@
       "agartha:filler_wooded_badlands_cinderthorn_trees",
       "agartha:filler_wooded_badlands_bonewood_trees",
       "agartha:vanilla_tree_background_wooded_badlands",
-      "minecraft:patch_grass_badlands",
-      "minecraft:patch_dry_grass_badlands",
-      "minecraft:patch_dead_bush_badlands",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane_badlands",
       "minecraft:patch_pumpkin",
       "minecraft:patch_cactus_decorated",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_firefly_bush_near_water",
+      "agartha:cover_wooded_badlands",
+      "agartha:bloom_wooded_badlands"
     ],
     [
       "minecraft:freeze_top_layer"

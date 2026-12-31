@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:razor_cliffs",
+    "agartha:snowy_beach",
+    "agartha:volcanic_beach"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:reef_gull",
+      "minCount": 2,
+      "maxCount": 5,
+      "weight": 6
+    }
+  ]
+}

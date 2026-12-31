@@ -17,8 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -33,7 +31,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,6 +62,7 @@ public class Agartha {
         dev.agartha.quest.Endings.register();
         dev.agartha.quest.SunStages.register();
         dev.agartha.entity.SkyLife.register();
+        dev.agartha.entity.CorruptedCreatures.register();
         dev.agartha.world.structure.CastleShade.register();
         dev.agartha.world.puzzle.PuzzleDoors.register();
         dev.agartha.world.puzzle.SunTempleTrial.register();
@@ -81,6 +79,7 @@ public class Agartha {
         dev.agartha.registry.AgarthaDinosaurs.register(modBus);
         dev.agartha.registry.AgarthaWildlife.register(modBus);
         dev.agartha.registry.AgarthaFoods.init();
+        dev.agartha.registry.AgarthaFruits.init();
         dev.agartha.registry.AgarthaWilds.register(modBus);
         dev.agartha.registry.AgarthaMills.register(modBus);
         dev.agartha.registry.AgarthaSeafaring.register(modBus);
@@ -89,6 +88,7 @@ public class Agartha {
         dev.agartha.npc.Dialogues.register();
         dev.agartha.npc.KeeperCamp.register();
         dev.agartha.npc.NpcSpawner.register();
+        dev.agartha.npc.HamletRaids.register();
         dev.agartha.npc.OverworldTraders.register();
         dev.agartha.world.LargerCreatures.register();
         modBus.addListener(dev.agartha.vril.VrilRegistries::register);
@@ -112,9 +112,11 @@ public class Agartha {
         dev.agartha.world.ColumnCacheDensity.TYPES.register(modBus);
         AgarthaCreativeTabs.register(modBus);
         NeoForge.EVENT_BUS.addListener(AgarthaCommands::register);
+        // Since 1.21.2 clients know no recipes; a recipe viewer needs the mill's.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) ->
+                event.sendRecipes(dev.agartha.registry.AgarthaMills.MILLING.get()));
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.SeedValidator::onServerStarted);
         NeoForge.EVENT_BUS.addListener(dev.agartha.validation.WorldgenBenchmark::onServerStarted);
-        NeoForge.EVENT_BUS.addListener(Agartha::onGiantFernUse);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveLift::onUse);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.ArchiveBookcase::onUse);
         NeoForge.EVENT_BUS.addListener(Agartha::onMonsterSpawn);
@@ -127,6 +129,7 @@ public class Agartha {
         dev.agartha.world.weather.VolcanoEruptions.register();
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.LeylineParticles::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(dev.agartha.world.structure.MegastructureFatigue::onPlayerTick);
+        dev.agartha.world.structure.MegastructureTreasure.register();
         dev.agartha.item.VaelWingAnvil.register();
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class,
             event -> WorldgenProfiler.onServerTickPre());
@@ -168,6 +171,8 @@ public class Agartha {
             return;
         }
 
+        // Only the hamlet event brings its own illagers through the dimension's vanilla spawn filter.
+        if (reason == EntitySpawnReason.EVENT && dev.agartha.npc.HamletRaids.raidIllager(event.getEntity())) return;
         if (vanilla) {
             event.setSpawnCancelled(true);
             return;
@@ -216,18 +221,5 @@ public class Agartha {
         level.getEntities(EntityTypeTest.forClass(Mob.class),
                 mob -> mob.getType().getCategory() == MobCategory.MONSTER, monsters, cap);
         return monsters.size() >= cap;
-    }
-
-    private static void onGiantFernUse(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer)
-                || event.getHand() != InteractionHand.MAIN_HAND
-                || !event.getEntity().getItemInHand(event.getHand()).isEmpty()
-                || !event.getEntity().level().getBlockState(event.getPos()).is(AgarthaBlocks.GIANT_FERN)) {
-            return;
-        }
-        if (AgarthaBlocks.growGiantFern(event.getEntity().level(), event.getPos())) {
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
-        }
     }
 }

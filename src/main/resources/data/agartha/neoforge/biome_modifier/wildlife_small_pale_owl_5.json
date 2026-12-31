@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:forest",
+    "agartha:woodland_edge"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:pale_owl",
+      "minCount": 1,
+      "maxCount": 2,
+      "weight": 5
+    }
+  ]
+}

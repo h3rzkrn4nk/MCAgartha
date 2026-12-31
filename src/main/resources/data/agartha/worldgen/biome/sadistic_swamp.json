@@ -111,8 +111,6 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:forest_flowers",
-      "minecraft:patch_grass_normal",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "agartha:swamp_waterlilies",
@@ -124,7 +122,9 @@
       "agartha:flora_mire_water_lily",
       "agartha:vanilla_tree_background_sadistic_swamp",
       "minecraft:patch_sugar_cane",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_sadistic_swamp",
+      "agartha:bloom_sadistic_swamp"
     ],
     []
   ]

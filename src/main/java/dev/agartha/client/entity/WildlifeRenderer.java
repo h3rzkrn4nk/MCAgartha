@@ -6,11 +6,14 @@ import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.agartha.Agartha;
 import dev.agartha.entity.wildlife.LandWildlife;
+import dev.agartha.entity.wildlife.Plumage;
 import dev.agartha.entity.wildlife.SeaWildlife;
+import dev.agartha.entity.wildlife.SmallWildlife;
 import dev.agartha.entity.wildlife.WildlifeKind;
 import dev.agartha.registry.AgarthaWildlife;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -32,12 +35,48 @@ final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable, R extends L
         extends AgarthaEntityRenderers.Renderer<T, R> {
     private static final DataTicket<Vec3> DRIFT = DataTicket.create("agartha_jellyfish_drift", Vec3.class);
 
+    private static final DataTicket<Integer> PLUMAGE = DataTicket.create("agartha_plumage", Integer.class);
+
     private final WildlifeKind kind;
 
     private WildlifeRenderer(EntityRendererProvider.Context context, WildlifeKind kind) {
-        super(context, new DefaultedEntityGeoModel<>(id("wildlife/" + kind.id())),
-                id("textures/entity/wildlife/" + kind.id() + "_glow.png"), 1.0F, kind.width * 0.45F);
+        super(context, kind.small() ? new PlumageModel<>(kind) : new DefaultedEntityGeoModel<>(id("wildlife/" + kind.id())),
+                null, 1.0F, kind.width * 0.45F);
         this.kind = kind;
+        if (kind.small()) plumageGlow();
+        else animalLayer("wildlife/" + kind.id());
+    }
+
+    /** One model, a texture for every plumage. */
+    private static final class PlumageModel<T extends LivingEntity & GeoAnimatable> extends DefaultedEntityGeoModel<T> {
+        private final Identifier[] skins, glows;
+
+        PlumageModel(WildlifeKind kind) {
+            super(id("wildlife/" + kind.id()));
+            int count = Plumage.of(kind).size();
+            skins = new Identifier[count];
+            glows = new Identifier[count];
+            for (int i = 0; i < count; i++) {
+                String path = "textures/entity/wildlife/" + Plumage.texture(kind, i);
+                skins[i] = id(path + ".png");
+                glows[i] = id(path + "_glow.png");
+            }
+        }
+
+        @Override
+        public Identifier getTextureResource(GeoRenderState state) {
+            return skins[state.getOrDefaultGeckolibData(PLUMAGE, 0)];
+        }
+    }
+
+    private void plumageGlow() {
+        PlumageModel<T> model = (PlumageModel<T>) getGeoModel();
+        withRenderLayer(new TextureLayerGeoLayer<T, Void, R>(this, model.glows[0], RenderTypes::eyes) {
+            @Override
+            protected RenderType getRenderType(R state) {
+                return RenderTypes.eyes(model.glows[state.getOrDefaultGeckolibData(PLUMAGE, 0)]);
+            }
+        });
     }
 
     @SuppressWarnings("unchecked")
@@ -60,6 +99,7 @@ final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable, R extends L
     @Override
     public void captureDefaultRenderState(T animal, Void relatedObject, R state, float partialTick) {
         super.captureDefaultRenderState(animal, relatedObject, state, partialTick);
+        if (animal instanceof SmallWildlife small) state.addGeckolibData(PLUMAGE, small.plumage());
         if (kind == WildlifeKind.GLOW_JELLYFISH && animal instanceof SeaWildlife jellyfish) {
             state.addGeckolibData(DRIFT, jellyfish.drift(partialTick));
         }

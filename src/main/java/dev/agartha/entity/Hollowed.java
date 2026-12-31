@@ -15,6 +15,7 @@ import dev.agartha.vril.VrilEvents;
 import dev.agartha.vril.VrilField;
 import dev.agartha.world.Leylines;
 import java.util.EnumSet;
+import java.util.UUID;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -41,6 +43,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -51,11 +54,13 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -111,6 +116,9 @@ public class Hollowed extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
+    /** Who leads the patrol this one belongs to; a captain leads its own. Null for the ones that wander alone. */
+    private @Nullable UUID captain;
+
     public Hollowed(EntityType<? extends Hollowed> type, Level level) {
         super(type, level);
         this.xpReward = 6;
@@ -130,15 +138,20 @@ public class Hollowed extends Monster implements GeoEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, combatGoal());
         goalSelector.addGoal(4, new VrilScentGoal());
+        goalSelector.addGoal(5, new MarchGoal());
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         // A player in the Hollowed burn-out (100% corruption) is one of them for a while: left alone unless they strike.
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !(target instanceof Player p && (dev.agartha.vril.Spells.data(p).burntOut()
-                        // The Embrace (Hollow 5): the Hollowed take this one for kin until struck.
-                        || dev.agartha.vril.Spells.data(p).activeTier(dev.agartha.vril.VrilPath.HOLLOW) >= 5))));
+                (target, level) -> !(target instanceof Player p && kin(p))));
+    }
+
+    /** Whether the Hollowed take {@code player} for one of their own until struck: in the burn-out, or by the Embrace (Hollow 5). */
+    public static boolean kin(Player player) {
+        VrilData data = Spells.data(player);
+        return data.burntOut() || data.activeTier(dev.agartha.vril.VrilPath.HOLLOW) >= 5;
     }
 
     /** How this kind fights. Called while the mob is built, so it must not read subclass fields. */
@@ -192,12 +205,14 @@ public class Hollowed extends Monster implements GeoEntity {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("variant", variant());
+        output.storeNullable("captain", UUIDUtil.CODEC, captain);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(VARIANT, Math.floorMod(input.getIntOr("variant", 0), VARIANTS));
+        captain = input.read("captain", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
@@ -263,7 +278,9 @@ public class Hollowed extends Monster implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || tickCount % 40 != 0 || !(level() instanceof ServerLevel level)) return false;
+            // A raider has other prey, and a patrol keeps to its captain.
+            if (getTarget() != null || tickCount % 40 != 0 || captain != null || dev.agartha.npc.HamletRaids.raider(Hollowed.this)
+                    || !(level() instanceof ServerLevel level)) return false;
             prey = level.getNearestPlayer(getX(), getY(), getZ(), SCENT_RANGE,
                     entity -> entity instanceof Player player && !player.isSpectator() && !player.isCreative()
                             && Spells.data(player).vril() >= SCENT_MIN_VRIL);
@@ -283,6 +300,77 @@ public class Hollowed extends Monster implements GeoEntity {
         @Override
         public void stop() {
             prey = null;
+        }
+    }
+
+    // ---- Patrols ----
+
+    /** Joins the patrol of {@code captain}, or leads it if that is its own. */
+    public void march(UUID captain) {
+        this.captain = captain;
+    }
+
+    private @Nullable Hollowed captain(ServerLevel level) {
+        return captain != null && level.getEntity(captain) instanceof Hollowed leader && leader.isAlive() ? leader : null;
+    }
+
+    /** What one of a patrol has found, all of it attacks. */
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (captain == null || captain.equals(getUUID()) || (tickCount + getId()) % 20 != 0) return;
+        Hollowed leader = captain(level);
+        if (leader == null || leader.distanceToSqr(this) > SCENT_RANGE * SCENT_RANGE) return;
+        LivingEntity mine = getTarget(), theirs = leader.getTarget();
+        if (mine != null && theirs == null && mine.isAlive()) leader.setTarget(mine);
+        else if (mine == null && theirs != null && theirs.isAlive() && !(theirs instanceof Player player && kin(player))) setTarget(theirs);
+    }
+
+    /** A captain leads its patrol across the country, from one far point to the next; the others keep close to it. */
+    private final class MarchGoal extends Goal {
+        private static final int STRIDE = 18;
+        private double heading = getRandom().nextDouble() * 2 * Math.PI;
+        private int rest, lost;
+
+        MarchGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (captain == null || getTarget() != null || --rest > 0 || !(level() instanceof ServerLevel level)) return false;
+            rest = reducedTickDelay(20);
+            Hollowed leader = captain(level);
+            if (leader == null) {
+                // Dead, or only in a chunk that isn't loaded: the patrol waits a while before everyone goes their own way.
+                if (level.getEntity(captain) != null || ++lost > 20) captain = null;
+                return false;
+            }
+            lost = 0;
+            return leader == Hollowed.this ? stride() : distanceToSqr(leader) > 5 * 5 && getNavigation().moveTo(leader, 0.95);
+        }
+
+        /** On in the same direction, more or less. Where the way ends it turns to another. */
+        private boolean stride() {
+            double way = heading + (getRandom().nextDouble() - 0.5) * 0.7;
+            Vec3 far = position().add(Math.cos(way) * STRIDE, 0, Math.sin(way) * STRIDE);
+            Vec3 next = LandRandomPos.getPosTowards(Hollowed.this, STRIDE, 7, far);
+            if (next != null && getNavigation().moveTo(next.x, next.y, next.z, 0.75)) {
+                heading = way;
+                return true;
+            }
+            heading += Math.PI / 2 + getRandom().nextDouble() * Math.PI;
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return captain != null && getTarget() == null && !getNavigation().isDone();
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
         }
     }
 

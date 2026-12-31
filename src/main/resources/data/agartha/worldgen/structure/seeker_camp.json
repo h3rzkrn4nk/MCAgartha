@@ -6,8 +6,44 @@
   "spawn_overrides": {},
   "start_pool": "agartha:seeker_camp",
   "footprint": 13,
-  "max_slope": 2,
+  "max_slope": 6,
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
-  "grounded": true
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:icebound_pyramid",
+      "chunks": 3
+    },
+    {
+      "set": "agartha:waymeet",
+      "chunks": 3
+    }
+  ],
+  "climates": [
+    {
+      "biomes": "#agartha:camp_land/meadow",
+      "start_pool": "agartha:seeker_camp_meadow"
+    },
+    {
+      "biomes": "#agartha:camp_land/crag",
+      "start_pool": "agartha:seeker_camp_crag"
+    },
+    {
+      "biomes": "#agartha:camp_land/cloud",
+      "start_pool": "agartha:seeker_camp_cloud"
+    },
+    {
+      "biomes": "#agartha:camp_land/steppe",
+      "start_pool": "agartha:seeker_camp_steppe"
+    },
+    {
+      "biomes": "#agartha:camp_land/snow",
+      "start_pool": "agartha:seeker_camp_snow"
+    },
+    {
+      "biomes": "#agartha:camp_land/peaks",
+      "start_pool": "agartha:seeker_camp_peaks"
+    }
+  ]
 }

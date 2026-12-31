@@ -84,7 +84,9 @@
       "minecraft:glow_lichen",
       "agartha:filler_grove_frostpine_trees",
       "agartha:vanilla_tree_background_grove",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "agartha:cover_grove",
+      "agartha:bloom_grove"
     ],
     [
       "minecraft:freeze_top_layer"

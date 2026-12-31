@@ -24,6 +24,8 @@ public final class KeepDistanceGoal extends Goal {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof PathfinderMob mob)) return;
         if (mob instanceof Dinosaur d) {
             if (d.kind().manner != DinosaurKind.Manner.DEFENSIVE) return;
+        } else if (mob instanceof LandWildlife small && small.kind().small()) {
+            return; // They have their own ways of escaping.
         } else if (!(mob instanceof LandWildlife || mob instanceof SeaWildlife || mob.is(Dinosaur.PREY))) return;
         if (mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof KeepDistanceGoal)) {
             mob.goalSelector.addGoal(3, new KeepDistanceGoal(mob));

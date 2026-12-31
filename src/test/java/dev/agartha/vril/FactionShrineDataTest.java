@@ -240,11 +240,61 @@ class FactionShrineDataTest {
         assertEquals(2, json(DATA.resolve("worldgen/structure/hollow_shrine_ruin.json")).get("sink").getAsInt());
     }
 
+    /** A climate variant changes materials only: whatever makes the shrine work stands where it was built. */
+    @Test void climateVariantsKeepTheHandBuiltSite() throws IOException {
+        int variants = 0;
+        for (String site : List.of("vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp")) {
+            Map<String, String> built = workings(site, site);
+            Set<String> biomes = new java.util.HashSet<>();
+            json(DATA.resolve("tags/worldgen/biome/has_structure/" + site + ".json")).getAsJsonArray("values")
+                    .forEach(v -> biomes.add(v.getAsString()));
+            for (var element : json(DATA.resolve("worldgen/structure/" + site + ".json")).getAsJsonArray("climates")) {
+                JsonObject climate = element.getAsJsonObject();
+                String pool = climate.get("start_pool").getAsString().substring("agartha:".length());
+                String location = json(DATA.resolve("worldgen/template_pool/" + pool + ".json")).getAsJsonArray("elements").get(0)
+                        .getAsJsonObject().getAsJsonObject("element").get("location").getAsString();
+                assertEquals("agartha:" + site + "/" + pool, location);
+                assertEquals(built, workings(site, pool), pool);
+                String tag = climate.get("biomes").getAsString().substring("#agartha:".length());
+                boolean used = false;
+                for (var biome : json(DATA.resolve("tags/worldgen/biome/" + tag + ".json")).getAsJsonArray("values")) {
+                    used |= biomes.contains(biome.getAsString());
+                }
+                assertTrue(used, pool + " stands in none of the site's biomes");
+                variants++;
+            }
+        }
+        assertEquals(20, variants);
+    }
+
+    /** The size, and by position everything but plain building blocks: air, shrine, bowl, candles, lanterns, caches. */
+    private static Map<String, String> workings(String site, String template) throws IOException {
+        var root = net.minecraft.nbt.NbtIo.readCompressed(DATA.resolve("structure/" + site + "/" + template + ".nbt"),
+                net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+        Map<String, String> out = new java.util.TreeMap<>();
+        out.put("size", root.getListOrEmpty("size").toString());
+        var palette = root.getListOrEmpty("palette");
+        for (var tag : root.getListOrEmpty("blocks")) {
+            var block = (net.minecraft.nbt.CompoundTag) tag;
+            var state = palette.getCompoundOrEmpty(block.getIntOr("state", 0));
+            String name = state.getStringOr("Name", "");
+            String path = name.substring(name.indexOf(':') + 1);
+            if (name.startsWith("agartha:")) assertTrue(Files.exists(ASSETS.resolve("blockstates/" + path + ".json")), name);
+            String kind = path.endsWith("candle") && !path.startsWith("black") ? "candle" : path.endsWith("_barrel") ? "barrel" : path;
+            if (List.of("air", "wayshrine", "hollow_altar", "waystone", "star_lens", "offering_bowl", "vril_crystal", "candle", "black_candle",
+                    "soul_lantern", "dead_vael_roots", "barrel", "chest", "campfire", "ladder", "lectern", "amethyst_cluster").contains(kind)) {
+                out.put(block.getListOrEmpty("pos").toString(), kind + state.getCompoundOrEmpty("Properties") + block.getCompoundOrEmpty("nbt"));
+            }
+        }
+        return out;
+    }
+
     @Test void shrineSitesUseGroundedPlacementWithGentleEdges() throws IOException {
         for (String site : List.of("vael_wayshrine_site", "hollow_shrine_ruin", "wayfarer_camp", "seeker_camp")) {
             JsonObject structure = json(DATA.resolve("worldgen/structure/" + site + ".json"));
             assertTrue(structure.get("grounded").getAsBoolean(), site);
-            assertTrue(structure.get("max_slope").getAsInt() <= 2, site);
+            // The camps stand on hillsides too, the shrines on level ground.
+            assertTrue(structure.get("max_slope").getAsInt() <= (site.endsWith("_camp") ? 6 : 2), site);
         }
     }
 

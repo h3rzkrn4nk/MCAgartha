@@ -7,8 +7,12 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 28,
-    "separation": 10,
-    "salt": 1173920587
+    "spacing": 20,
+    "separation": 7,
+    "salt": 1173920587,
+    "exclusion_zone": {
+      "other_set": "agartha:wrecked_ship_deep",
+      "chunk_count": 2
+    }
   }
 }

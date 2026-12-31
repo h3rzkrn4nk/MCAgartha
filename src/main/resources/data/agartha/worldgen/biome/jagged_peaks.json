@@ -70,7 +70,9 @@
     ],
     [
       "minecraft:glow_lichen",
-      "agartha:flora_frost_moss"
+      "agartha:flora_frost_moss",
+      "agartha:cover_jagged_peaks",
+      "agartha:bloom_jagged_peaks"
     ],
     [
       "minecraft:freeze_top_layer"

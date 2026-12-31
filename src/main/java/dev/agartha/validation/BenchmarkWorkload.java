@@ -39,6 +39,9 @@ public final class BenchmarkWorkload {
         // Dev only: measure another area (default 8192, 4096), e.g. one with a rare structure in it.
         int measureX = Integer.getInteger("agartha.benchmark.measure_x", 8192);
         int measureZ = Integer.getInteger("agartha.benchmark.measure_z", 4096);
+        // 0: one chunk after the other. Above: that many requested at once, as around a moving player.
+        int window = Integer.getInteger("agartha.benchmark.window", 0);
+        report.put("window", window);
         report.put("radius_chunks", radius);
         report.put("warmup_center_chunk_x", 4096);
         report.put("measure_center_chunk_x", measureX);
@@ -47,7 +50,8 @@ public final class BenchmarkWorkload {
         report.put("measured_chunks_requested", requested);
         long warmStart = System.nanoTime();
         List<Long> warm = new ArrayList<>();
-        int warmFailures = generate(source, getChunk, full, 4096, 4096, radius, warm);
+        int warmFailures = window > 0 ? generateTogether(source, statusClass, full, 4096, 4096, radius, window, warm)
+                : generate(source, getChunk, full, 4096, 4096, radius, warm);
         report.put("warmup_wall_ms", elapsed(warmStart));
         report.put("warmup_chunks", warm.size());
         report.put("warmup_failed_chunks", warmFailures);
@@ -89,7 +93,8 @@ public final class BenchmarkWorkload {
         startProfiler.run();
         long begin = System.nanoTime();
         try {
-            failures = generate(source, getChunk, full, measureX, measureZ, radius, times);
+            failures = window > 0 ? generateTogether(source, statusClass, full, measureX, measureZ, radius, window, times)
+                    : generate(source, getChunk, full, measureX, measureZ, radius, times);
             wall = elapsed(begin);
         } finally {
             stopProfiler.run();
@@ -152,6 +157,50 @@ public final class BenchmarkWorkload {
             }
         }
         return failures;
+    }
+
+    /** Keeps {@code window} requests open. They come from another thread, since the server thread would wait for each one;
+     *  it works off its chunk tasks meanwhile. The times run from request to chunk, so they include the queue. */
+    private static int generateTogether(Object source, Class<?> statusClass, Object full, int centerX, int centerZ,
+                                        int radius, int window, List<Long> times) throws Exception {
+        Method future = source.getClass().getMethod("getChunkFuture", int.class, int.class, statusClass, boolean.class);
+        Method poll = source.getClass().getMethod("pollTask");
+        var open = new java.util.concurrent.Semaphore(window);
+        var left = new java.util.concurrent.atomic.AtomicInteger((2 * radius + 1) * (2 * radius + 1));
+        var failures = new java.util.concurrent.atomic.AtomicInteger();
+        Thread requests = new Thread(() -> {
+            for (int x = centerX - radius; x <= centerX + radius; x++) {
+                for (int z = centerZ - radius; z <= centerZ + radius; z++) {
+                    open.acquireUninterruptibly();
+                    long begin = System.nanoTime();
+                    java.util.function.BiConsumer<Object, Throwable> done = (result, error) -> {
+                        long time = System.nanoTime() - begin;
+                        boolean success = false;
+                        try {
+                            success = error == null && (boolean) Class.forName("net.minecraft.server.level.ChunkResult", true,
+                                    source.getClass().getClassLoader()).getMethod("isSuccess").invoke(result);
+                        } catch (ReflectiveOperationException exception) {
+                            exception.printStackTrace();
+                        }
+                        if (success) synchronized (times) { times.add(time); }
+                        else failures.incrementAndGet();
+                        open.release();
+                        left.decrementAndGet();
+                    };
+                    try {
+                        ((java.util.concurrent.CompletableFuture<?>) future.invoke(source, x, z, full, true)).whenComplete(done);
+                    } catch (ReflectiveOperationException exception) {
+                        done.accept(null, exception);
+                    }
+                }
+            }
+        }, "benchmark-requests");
+        requests.setDaemon(true);
+        requests.start();
+        while (left.get() > 0) {
+            if (!(boolean) poll.invoke(source)) java.util.concurrent.locks.LockSupport.parkNanos(20_000);
+        }
+        return failures.get();
     }
 
     private static double elapsed(long begin) { return (System.nanoTime() - begin) / 1e6; }

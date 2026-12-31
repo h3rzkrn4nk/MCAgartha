@@ -211,6 +211,16 @@ dependencies {
     compileOnly "maven.modrinth:curios:${curios_version}"
     if (project.findProperty('withCurios') == 'true') runtimeOnly "maven.modrinth:curios:${curios_version}"
 
+    // Optional: JEI pages and Jade tooltips. Only their plugins (client/compat/jei, compat/jade) touch them, and only these
+    // mods load the plugins. Run with -PwithViewers=true to see them.
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    if (project.findProperty('withViewers') == 'true') {
+        runtimeOnly "maven.modrinth:jei:${jei_version}"
+        runtimeOnly "maven.modrinth:mezzconfig:${mezzconfig_version}" // JEI needs it.
+        runtimeOnly "maven.modrinth:jade:${jade_version}"
+    }
+
     // Dev-client extras, never compiled against. Voxy, Foxy and Iris stay in the LOD instance.
     if (project.findProperty('withExtras') == 'true') {
         runtimeOnly "maven.modrinth:sodium:${sodium_version}"
@@ -218,8 +228,6 @@ dependencies {
         runtimeOnly "maven.modrinth:ftb-library:${ftblibrary_version}"
         runtimeOnly "maven.modrinth:ftb-teams:${ftbteams_version}"
         runtimeOnly "maven.modrinth:architectury-api:${architectury_version}"
-        runtimeOnly "maven.modrinth:jade:${jade_version}"
-        runtimeOnly "maven.modrinth:jei:${jei_version}"
     }
 }
 
@@ -306,5 +314,42 @@ if (project.hasProperty('moddedmcWiki')) {
         exporter { version = "2.7.0+${project.minecraft_version}" }
         // For revalidateAgarthaDocs. Keep it in ~/.gradle/gradle.properties, never in this project.
         if (project.hasProperty('moddedmcWikiToken')) wikiAccessToken = project.property('moddedmcWikiToken')
+    }
+}
+
+// Frame rates with and without Agartha (tools/benchmark_fps.py). The measuring mod exists only in these two runs.
+if (System.getenv('AGARTHA_FPS_JOB')) {
+    sourceSets { fpsBenchmark }
+    neoForge {
+        addModdingDependenciesTo(sourceSets.fpsBenchmark)
+        mods { agartha_fpsbench { sourceSet sourceSets.fpsBenchmark } }
+        runs {
+            // NeoForge alone: neither Agartha nor GeckoLib is on its classpath.
+            fpsVanilla {
+                client()
+                sourceSet = sourceSets.fpsBenchmark
+                loadedMods = [mods.agartha_fpsbench]
+            }
+            fpsAgartha {
+                client()
+                systemProperty 'agartha.devMuted', 'true'
+                loadedMods = [mods."${mod_id}", mods.agartha_assets, mods.agartha_fpsbench]
+            }
+            [fpsVanilla, fpsAgartha].each {
+                it.gameDirectory = file(System.getenv('AGARTHA_FPS_JOB'))
+                it.systemProperty 'agartha.fpsBenchmark', System.getenv('AGARTHA_FPS_JOB')
+                it.systemProperty 'neoforge.disableGlValidation', 'true'
+                def heap = System.getenv('AGARTHA_FPS_HEAP') ?: '4G'
+                it.jvmArguments.addAll "-Xms${heap}".toString(), "-Xmx${heap}".toString()
+                if (System.getenv('AGARTHA_FPS_PROFILE')) {
+                    // Paths are relative to the game's folder.
+                    it.jvmArguments.addAll '-XX:StartFlightRecording=filename=flight.jfr,settings=profile,dumponexit=true,maxsize=1g', '-Xlog:gc*,safepoint:file=gc.log:utctime,uptime'
+                }
+                it.programArguments.addAll '--width', '1920', '--height', '1080'
+                it.logLevel = org.slf4j.event.Level.INFO
+            }
+        }
+        // The ordinary runs go without the measuring mod.
+        runs.matching { !it.name.startsWith('fps') }.configureEach { loadedMods = [mods."${mod_id}", mods.agartha_assets] }
     }
 }

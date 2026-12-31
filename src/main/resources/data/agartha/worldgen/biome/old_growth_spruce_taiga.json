@@ -79,12 +79,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_large_fern",
       "agartha:filler_old_growth_spruce_taiga_cloudcedar_trees",
       "agartha:vanilla_tree_background_old_growth_spruce_taiga",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga",
-      "minecraft:patch_dead_bush",
       "minecraft:brown_mushroom_old_growth",
       "minecraft:red_mushroom_old_growth",
       "minecraft:brown_mushroom_normal",
@@ -92,7 +88,9 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
-      "minecraft:patch_berry_common"
+      "minecraft:patch_berry_common",
+      "agartha:cover_old_growth_spruce_taiga",
+      "agartha:bloom_old_growth_spruce_taiga"
     ],
     [
       "minecraft:freeze_top_layer"

@@ -65,9 +65,6 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
-      "minecraft:patch_bush",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
@@ -75,13 +72,11 @@
       "agartha:flora_bloomwillow_trees",
       "agartha:flora_crimsonmaple_trees",
       "agartha:healing_herbs",
-      "agartha:flora_fern_glade_tuft",
       "agartha:flora_spiritwood_trees",
-      "agartha:flora_woodland_bell",
-      "agartha:flora_woodland_daisy",
-      "agartha:flora_woodland_star",
       "agartha:vanilla_tree_background_lush_forest",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_lush_forest",
+      "agartha:bloom_lush_forest"
     ],
     []
   ]

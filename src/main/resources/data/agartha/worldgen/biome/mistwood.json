@@ -64,20 +64,17 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:pile_snow",
       "minecraft:patch_sugar_cane",
       "agartha:healing_herbs",
       "agartha:flora_pale_trees",
-      "agartha:flora_spirit_bloom",
       "agartha:flora_moonbirch_trees",
       "agartha:flora_spiritwood_trees",
-      "agartha:vanilla_tree_background_mistwood"
+      "agartha:vanilla_tree_background_mistwood",
+      "agartha:cover_mistwood",
+      "agartha:bloom_mistwood"
     ],
     [
       "minecraft:freeze_top_layer"

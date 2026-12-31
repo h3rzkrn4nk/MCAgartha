@@ -79,6 +79,7 @@ public final class AgarthaWilds {
         CARVERS.register("cave_entrance", CaveEntranceCarver::new);
         FEATURES.register("crystal_cavern", CrystalCavernFeature::new);
         FEATURES.register("cave_lake", CaveLakeFeature::new);
+        FEATURES.register("tropical_lake", dev.agartha.world.feature.TropicalLakeFeature::new);
         for (LandmarkFeature.Kind kind : LandmarkFeature.Kind.values()) {
             FEATURES.register("landmark_" + kind.id(), () -> new LandmarkFeature(kind));
         }

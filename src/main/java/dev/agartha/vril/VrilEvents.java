@@ -44,7 +44,15 @@ public final class VrilEvents {
             if (e.getEntity() instanceof ServerPlayer p) Spells.grantUnlocked(p);
             resync(e.getEntity());
         });
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> resync(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> {
+            // Coming back through the End's portal is a respawn too, but nobody died.
+            if (!e.isEndConquered() && e.getEntity() instanceof ServerPlayer p) {
+                VrilData data = Spells.data(p);
+                data.setCorruption(VrilBalance.afterDeath(data.corruption()));
+                updateCorruptionEffect(p, data);
+            }
+            resync(e.getEntity());
+        });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resync(e.getEntity()));
     }
 

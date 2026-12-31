@@ -183,9 +183,9 @@ public final class Climbing {
         });
     }
 
-    /** Whether climbing behavior is enabled for this player. */
+    /** Whether climbing behavior is enabled for this player. A client only knows its own player's setting. */
     public static boolean enabled(Player player) {
-        if (player.level().isClientSide()) return clientEnabled;
+        if (player.level().isClientSide()) return clientEnabled || !player.isLocalPlayer();
         var data = player.getPersistentData();
         // Older saves kept the flag outside PlayerPersisted, which NeoForge drops on respawn: move it.
         if (data.contains(CLIMBING_DISABLED_KEY)) {
@@ -276,7 +276,7 @@ public final class Climbing {
     }
 
     public static boolean wornPicksVisible(Player player) {
-        return handHold(player) && !wornAxes(player).isEmpty() && free(player) && !onRope(player)
+        return enabled(player) && handHold(player) && !wornAxes(player).isEmpty() && free(player) && !onRope(player)
                 && facesIce(player, player.level().isClientSide() ? REACH : SERVER_REACH);
     }
 
@@ -308,7 +308,7 @@ public final class Climbing {
     }
 
     public static boolean iceToolsActive(Player player) {
-        return twoAxes(player) && free(player) && !onRope(player)
+        return enabled(player) && twoAxes(player) && free(player) && !onRope(player)
                 && facesIce(player, player.level().isClientSide() ? REACH : SERVER_REACH);
     }
 

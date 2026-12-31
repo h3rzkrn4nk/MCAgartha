@@ -60,10 +60,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_taiga_2",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:flora_cliff_glow_lichen",
-      "agartha:flora_cragpine_trees"
+      "agartha:flora_cragpine_trees",
+      "agartha:cover_stony_shore",
+      "agartha:bloom_stony_shore"
     ],
     []
   ]

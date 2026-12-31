@@ -51,6 +51,9 @@ public final class AgarthaStructures {
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>,
             net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<SunCourtProcessor>> SUN_COURT =
             PROCESSORS.register("sun_court", () -> () -> SunCourtProcessor.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>,
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<NaturalGroundProcessor>> NATURAL_GROUND =
+            PROCESSORS.register("natural_ground", () -> () -> NaturalGroundProcessor.CODEC);
 
     private AgarthaStructures() {
     }

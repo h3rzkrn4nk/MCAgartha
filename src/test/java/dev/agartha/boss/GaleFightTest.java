@@ -28,12 +28,69 @@ class GaleFightTest {
         }
     }
 
+    /** Whoever it dives past has time to cross the whole ring and strike it, without sprinting. */
+    @Test void theGaleLiesOnTheRimUntilItCanBeStruck() {
+        double walk = 4.3 / 20;
+        assertTrue(2 * GaleFight.RING / walk < GaleFight.PERCH_AT_MOST - 20);
+        assertFalse(GaleFight.takesOff(GaleFight.PERCH - 1, true), "a hit does not cut the time short");
+        assertTrue(GaleFight.takesOff(GaleFight.PERCH, true));
+        assertFalse(GaleFight.takesOff(GaleFight.PERCH, false), "it waits for the blow");
+        assertTrue(GaleFight.takesOff(GaleFight.PERCH_AT_MOST, false), "but not forever");
+    }
+
+    /** In the middle of the ring there is room to stand between two blades, and the outer ones cover the ways out to the side. */
+    @Test void windBladesLeaveGaps() {
+        var fan = GaleFight.fan(1, 0);
+        assertEquals(GaleFight.BLADES, fan.size());
+        assertArrayEquals(new double[]{1, 0}, fan.get(GaleFight.BLADES / 2), 1e-9, "the middle one flies at its target");
+        for (int i = 1; i < fan.size(); i++) {
+            double[] a = fan.get(i - 1), b = fan.get(i);
+            double apart = Math.hypot(a[0] - b[0], a[1] - b[1]) * GaleFight.ORBIT;
+            assertTrue(apart > 2 * GaleFight.BLADE_WIDTH + 1.2, "gap " + apart);
+        }
+        // Two fans and their warnings fit in one round, and the second is over before the dive is marked.
+        assertTrue(GaleFight.FIRST_BLADES - GaleFight.BLADE_TELEGRAPH > GaleFight.SECOND_BLADES);
+        assertTrue(GaleFight.SECOND_BLADES > GaleFight.BLADE_TELEGRAPH);
+        assertTrue(GaleFight.ANGRY_AT > GaleFight.SIGHTING_AT && GaleFight.ANGRY_AT < 1);
+    }
+
     @Test void markersAimWithinTheirTolerance() {
         // Heading 0 points south (+z).
         assertTrue(GaleFight.aimed(0, 0, 0, 0, 10));
         assertTrue(GaleFight.aimed(0, 0, 0, 3, 10), "16 degrees off");
         assertFalse(GaleFight.aimed(0, 0, 0, 10, 10), "45 degrees off");
         assertFalse(GaleFight.aimed(0, 0, 4, 0, 10), "the opposite way");
+    }
+
+    /** Sightings do not hold on to the Gale, so wherever it drifts all three markers must have a heading that points at it, and long enough to be of use. */
+    @Test void allThreeMarkersCanAlwaysPointAtTheGale() {
+        java.util.Map<String, Integer> ticks = new java.util.HashMap<>();
+        int lap = (int) (Math.PI * 2 / GaleFight.DRIFT_SPEED);
+        for (int t = 0; t < lap; t++) {
+            double x = Math.cos(t * GaleFight.DRIFT_SPEED) * GaleFight.DRIFT, z = Math.sin(t * GaleFight.DRIFT_SPEED) * GaleFight.DRIFT;
+            StringBuilder set = new StringBuilder();
+            for (int degrees : GaleFight.POST_ANGLES) {
+                int[] o = GaleFight.around(degrees, GaleFight.POST_RADIUS);
+                int found = java.util.stream.IntStream.range(0, 8).filter(h -> GaleFight.aimed(o[0], o[1], h, x, z)).findFirst().orElse(-1);
+                assertTrue(found >= 0, "no heading from " + degrees + " at tick " + t);
+                set.append(found);
+            }
+            ticks.merge(set.toString(), 1, Integer::sum);
+        }
+        assertTrue(ticks.values().stream().filter(n -> n >= 40).count() >= 8, "places to catch it for two seconds: " + ticks);
+        assertTrue(GaleFight.LOCK <= 20, "a sighting slips at once when the Gale has drifted off");
+    }
+
+    @Test void aMarkersBeamEndsOnTheGalesPath() {
+        double reach = GaleFight.toCircle(11, 0, 0, 1, 18);
+        assertEquals(18, Math.hypot(11, reach), 1e-9);
+        assertEquals(7, GaleFight.toCircle(11, 0, 1, 0, 18), 1e-9);
+        assertEquals(29, GaleFight.toCircle(11, 0, -1, 0, 18), 1e-9);
+    }
+
+    /** At a walk there is still time to leave the circle of a bolt. */
+    @Test void lightningCanBeOutrun() {
+        assertTrue(GaleFight.STRIKE_TELEGRAPH * 4.317 / 20 > GaleFight.STRIKE_RADIUS * 2);
     }
 
     @Test void crouchingAndWindbreaksHoldOffGusts() {

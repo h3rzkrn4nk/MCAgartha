@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_woodland_daisy"
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/potted_woodland_daisy"
+      },
+      "2d": {
+        "model": "agartha:block/flat/potted_woodland_daisy"
+      }
     }
   }
 }

@@ -478,6 +478,9 @@ final class WarrenSettlementValidation {
         if (mouth != null && throne != null) {
             checkDescent(rooms, passages, mouth, throne, result, problems);
             checkMiningFatigue(level, start, throne.at(14, 1, 16), result, problems);
+            // The rest of the Warren is free of it: nothing there is sealed.
+            for (var room : modules) if (room.module().equals("penitents_rest") || room.module().equals("altar"))
+                MegastructureFatigue.check(level, room.at(7, 1, 7), false, room.module(), problems);
         }
         if (throne != null) {
             result.add("hollow_king", dev.agartha.boss.HollowThrone.validate(level, new dev.agartha.boss.HollowThrone.Throne(

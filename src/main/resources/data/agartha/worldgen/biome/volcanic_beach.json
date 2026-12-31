@@ -65,15 +65,13 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_badlands",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:ash_flowers",
       "agartha:ember_surface_vents",
-      "agartha:flora_ash_grass",
-      "agartha:flora_dry_grass",
       "agartha:flora_glassroot_trees",
       "agartha:surface_obsidian",
-      "agartha:surface_crying_obsidian"
+      "agartha:surface_crying_obsidian",
+      "agartha:cover_volcanic_beach",
+      "agartha:bloom_volcanic_beach"
     ],
     []
   ]

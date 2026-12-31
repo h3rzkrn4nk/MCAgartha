@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:savanna",
+    "agartha:lush_forest",
+    "agartha:mystic_grove",
+    "agartha:grove",
+    "agartha:cloudbreak_highlands",
+    "agartha:sunscorch_scrub",
+    "agartha:canyon",
+    "agartha:dreaming_expanse"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:dawn_finch",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 8
+    }
+  ]
+}

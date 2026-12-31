@@ -69,16 +69,13 @@
     [
       "minecraft:glow_lichen",
       "minecraft:trees_grove",
-      "minecraft:flower_flower_forest",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga_2",
       "minecraft:pile_snow",
       "minecraft:pile_ice",
       "agartha:healing_herbs",
-      "agartha:flora_aurora_bloom",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_auroral_den",
+      "agartha:bloom_auroral_den"
     ],
     [
       "minecraft:freeze_top_layer"

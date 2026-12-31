@@ -61,19 +61,15 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "agartha:healing_herbs",
-      "agartha:flora_foggy_hill_heath",
       "agartha:flora_pale_trees",
-      "agartha:flora_spirit_bloom",
       "agartha:vanilla_tree_background_foggy_hills",
       "agartha:flora_moonbirch_trees",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_foggy_hills",
+      "agartha:bloom_foggy_hills"
     ],
     []
   ]

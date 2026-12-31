@@ -18,6 +18,14 @@ public final class AgarthaAttachments {
             ATTACHMENTS.register("sun_stage", () -> AttachmentType.builder(() -> 0)
                     .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Variant rank, saved with the animal and visible to every tracking client. */
+    public static final java.util.function.Supplier<AttachmentType<Integer>> CREATURE_CORRUPTION =
+            ATTACHMENTS.register("creature_corruption", () -> AttachmentType.builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT.fieldOf("rank"))
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<AttachmentType<dev.agartha.entity.CorruptedCreatures.Budget>> CORRUPTION_BUDGET =
+            ATTACHMENTS.register("corruption_budget", () -> AttachmentType.builder(dev.agartha.entity.CorruptedCreatures.Budget::new).build());
+
     /** Transient arena animation, sent to tracking clients on pose changes. */
     public static final java.util.function.Supplier<AttachmentType<dev.agartha.boss.BossPose>> BOSS_POSE =
             ATTACHMENTS.register("boss_pose", () -> AttachmentType.builder(() -> dev.agartha.boss.BossPose.NONE)
@@ -51,7 +59,10 @@ public final class AgarthaAttachments {
     public static final java.util.function.Supplier<AttachmentType<java.util.List<net.minecraft.resources.Identifier>>> KNOWN_RITUALS =
             ATTACHMENTS.register("known_rituals", () -> AttachmentType.<java.util.List<net.minecraft.resources.Identifier>>builder(
                     () -> java.util.List.of()).serialize(com.mojang.serialization.Codec.list(net.minecraft.resources.Identifier.CODEC)
-                    .fieldOf("rituals")).copyOnDeath().build());
+                    .fieldOf("rituals")).copyOnDeath()
+                    // The recipe viewer shows learned rites only.
+                    .sync((holder, to) -> holder == to, net.minecraft.resources.Identifier.STREAM_CODEC.apply(
+                            net.minecraft.network.codec.ByteBufCodecs.list())).build());
 
     /** Fish shadows this player has stepped into; the whales only show themselves after a few. */
     public static final java.util.function.Supplier<AttachmentType<Integer>> SHADOWS_MET =

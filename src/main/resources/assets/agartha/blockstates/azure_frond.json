@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/azure_frond"
+        },
+        {
+          "model": "agartha:block/azure_frond",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/azure_frond",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/azure_frond",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/azure_frond"
+      }
+    }
+  }
+}

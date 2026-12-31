@@ -63,11 +63,11 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:patch_grass_taiga_2",
-      "minecraft:patch_dead_bush_badlands",
       "minecraft:pile_snow",
       "minecraft:pile_ice",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_frost_heath",
+      "agartha:bloom_frost_heath"
     ],
     [
       "minecraft:freeze_top_layer"

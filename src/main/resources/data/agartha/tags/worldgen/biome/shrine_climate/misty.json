@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:mistwood",
+    "agartha:foggy_hills",
+    "agartha:ominous_woods",
+    "agartha:windswept_hills",
+    "agartha:cloudbreak_highlands",
+    "agartha:razor_cliffs"
+  ]
+}

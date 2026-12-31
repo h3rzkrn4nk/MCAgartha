@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics",
+    "agartha:sparse_jungle"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:sunmote_hummingbird",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 10
+    }
+  ]
+}

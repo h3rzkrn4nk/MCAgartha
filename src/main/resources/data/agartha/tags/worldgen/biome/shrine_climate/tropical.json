@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:tropics",
+    "agartha:tropics_beach",
+    "agartha:tropics_cliffs",
+    "agartha:verdant_canopy",
+    "agartha:sparse_jungle",
+    "agartha:mangrove_swamp",
+    "agartha:reefstrand",
+    "agartha:sunlit_shallows",
+    "agartha:coral_reef",
+    "agartha:warm_ocean"
+  ]
+}

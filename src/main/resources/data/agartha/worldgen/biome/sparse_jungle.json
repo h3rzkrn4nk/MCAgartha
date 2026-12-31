@@ -80,8 +80,6 @@
       "minecraft:glow_lichen",
       "agartha:filler_sparse_jungle_bloomwillow_trees",
       "agartha:vanilla_tree_background_sparse_jungle",
-      "minecraft:flower_warm",
-      "minecraft:patch_grass_jungle",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
@@ -89,7 +87,9 @@
       "minecraft:patch_firefly_bush_near_water",
       "minecraft:vines",
       "minecraft:patch_melon_sparse",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_sparse_jungle",
+      "agartha:bloom_sparse_jungle"
     ],
     [
       "minecraft:freeze_top_layer"

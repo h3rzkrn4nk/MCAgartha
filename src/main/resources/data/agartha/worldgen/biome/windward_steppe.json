@@ -64,14 +64,12 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_bush",
-      "minecraft:patch_grass_plain",
-      "minecraft:flower_default",
-      "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_sugar_cane",
       "agartha:flora_galewood_trees",
       "agartha:flora_goldenash_trees",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_windward_steppe",
+      "agartha:bloom_windward_steppe"
     ],
     []
   ]

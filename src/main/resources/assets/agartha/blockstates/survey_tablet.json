@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,page=0": {
+      "model": "agartha:block/survey_tablet"
+    },
+    "facing=north,page=1": {
+      "model": "agartha:block/survey_tablet_song"
+    },
+    "facing=east,page=0": {
+      "model": "agartha:block/survey_tablet",
+      "y": 90
+    },
+    "facing=east,page=1": {
+      "model": "agartha:block/survey_tablet_song",
+      "y": 90
+    },
+    "facing=south,page=0": {
+      "model": "agartha:block/survey_tablet",
+      "y": 180
+    },
+    "facing=south,page=1": {
+      "model": "agartha:block/survey_tablet_song",
+      "y": 180
+    },
+    "facing=west,page=0": {
+      "model": "agartha:block/survey_tablet",
+      "y": 270
+    },
+    "facing=west,page=1": {
+      "model": "agartha:block/survey_tablet_song",
+      "y": 270
+    }
+  }
+}

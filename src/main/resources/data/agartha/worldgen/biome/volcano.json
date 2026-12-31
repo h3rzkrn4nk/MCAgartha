@@ -78,10 +78,11 @@
       "minecraft:glow_lichen",
       "agartha:ash_flowers",
       "agartha:ember_surface_vents",
-      "agartha:flora_ash_grass",
       "agartha:flora_glassroot_trees",
       "agartha:surface_obsidian",
-      "agartha:surface_crying_obsidian"
+      "agartha:surface_crying_obsidian",
+      "agartha:cover_volcano",
+      "agartha:bloom_volcano"
     ],
     []
   ]

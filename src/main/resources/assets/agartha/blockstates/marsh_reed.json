@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "half=lower": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/marsh_reed_bottom"
+        },
+        {
+          "model": "agartha:block/marsh_reed_bottom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/marsh_reed_bottom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/marsh_reed_bottom",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/marsh_reed_bottom"
+      }
+    },
+    "half=upper": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/marsh_reed_top"
+        },
+        {
+          "model": "agartha:block/marsh_reed_top",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/marsh_reed_top",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/marsh_reed_top",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/marsh_reed_top"
+      }
+    }
+  }
+}

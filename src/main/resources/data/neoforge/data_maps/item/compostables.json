@@ -2,6 +2,189 @@
   "values": {
     "agartha:deepwheat_bale": {
       "chance": 0.85
+    },
+    "agartha:blastpod_seeds": {
+      "chance": 0.3
+    },
+    "agartha:mango": {
+      "chance": 0.65
+    },
+    "agartha:banana": {
+      "chance": 0.65
+    },
+    "agartha:papaya": {
+      "chance": 0.65
+    },
+    "agartha:pineapple": {
+      "chance": 0.65
+    },
+    "agartha:dragonfruit": {
+      "chance": 0.65
+    },
+    "agartha:passionfruit": {
+      "chance": 0.65
+    },
+    "agartha:mango_leaves": {
+      "chance": 0.3
+    },
+    "agartha:banana_stem": {
+      "chance": 0.65
+    },
+    "agartha:papaya_stem": {
+      "chance": 0.65
+    },
+    "agartha:banana_crown": {
+      "chance": 0.5
+    },
+    "agartha:papaya_crown": {
+      "chance": 0.5
+    },
+    "agartha:banana_bread": {
+      "chance": 0.85
+    },
+    "agartha:coconut": {
+      "chance": 0.65
+    },
+    "agartha:steppe_plumegrass": {
+      "chance": 0.3
+    },
+    "agartha:highland_sedge": {
+      "chance": 0.3
+    },
+    "agartha:mist_fern": {
+      "chance": 0.3
+    },
+    "agartha:woodland_bracken": {
+      "chance": 0.3
+    },
+    "agartha:split_leaf": {
+      "chance": 0.3
+    },
+    "agartha:gloom_bramble": {
+      "chance": 0.3
+    },
+    "agartha:cinder_sprig": {
+      "chance": 0.3
+    },
+    "agartha:frost_tussock": {
+      "chance": 0.3
+    },
+    "agartha:dreamgrass": {
+      "chance": 0.3
+    },
+    "agartha:dune_grass": {
+      "chance": 0.3
+    },
+    "agartha:scrub_sage": {
+      "chance": 0.3
+    },
+    "agartha:meadow_clover": {
+      "chance": 0.3
+    },
+    "agartha:crystal_sprout": {
+      "chance": 0.3
+    },
+    "agartha:azure_frond": {
+      "chance": 0.3
+    },
+    "agartha:hollow_tendril": {
+      "chance": 0.3
+    },
+    "agartha:bird_of_paradise": {
+      "chance": 0.65
+    },
+    "agartha:hibiscus": {
+      "chance": 0.65
+    },
+    "agartha:canopy_orchid": {
+      "chance": 0.65
+    },
+    "agartha:steppe_poppy": {
+      "chance": 0.65
+    },
+    "agartha:mountain_gentian": {
+      "chance": 0.65
+    },
+    "agartha:cliff_edelweiss": {
+      "chance": 0.65
+    },
+    "agartha:mire_pitcher": {
+      "chance": 0.65
+    },
+    "agartha:ember_lily": {
+      "chance": 0.65
+    },
+    "agartha:ghost_pipe": {
+      "chance": 0.65
+    },
+    "agartha:snow_crocus": {
+      "chance": 0.65
+    },
+    "agartha:sun_thistle": {
+      "chance": 0.65
+    },
+    "agartha:sea_thrift": {
+      "chance": 0.65
+    },
+    "agartha:steam_iris": {
+      "chance": 0.65
+    },
+    "agartha:prism_bloom": {
+      "chance": 0.65
+    },
+    "agartha:amber_aster": {
+      "chance": 0.65
+    },
+    "agartha:marsh_reed": {
+      "chance": 0.3
+    },
+    "agartha:heliconia": {
+      "chance": 0.65
+    },
+    "agartha:grove_foxglove": {
+      "chance": 0.65
+    },
+    "agartha:shore_blossom_coral": {
+      "chance": 0.65
+    },
+    "agartha:shore_blossom_cream": {
+      "chance": 0.65
+    },
+    "agartha:reef_bloom": {
+      "chance": 0.65
+    },
+    "agartha:woodland_bell": {
+      "chance": 0.65
+    },
+    "agartha:woodland_star": {
+      "chance": 0.65
+    },
+    "agartha:woodland_daisy": {
+      "chance": 0.65
+    },
+    "agartha:spirit_bloom": {
+      "chance": 0.65
+    },
+    "agartha:frostbell": {
+      "chance": 0.65
+    },
+    "agartha:aurora_bloom": {
+      "chance": 0.65
+    },
+    "agartha:dreamroot_flower": {
+      "chance": 0.65
+    },
+    "agartha:dry_grass": {
+      "chance": 0.3
+    },
+    "agartha:ash_grass": {
+      "chance": 0.3
+    },
+    "agartha:fern_glade_tuft": {
+      "chance": 0.3
+    },
+    "agartha:foggy_hill_heath": {
+      "chance": 0.3
     }
   }
 }

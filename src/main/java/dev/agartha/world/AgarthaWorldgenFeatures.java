@@ -26,6 +26,10 @@ public final class AgarthaWorldgenFeatures {
         FEATURES.register("inland_palm", () -> profiled("inland_palm", new TropicalPalmFeature(NoneFeatureConfiguration.CODEC, true)));
         for (String palm : new String[]{"palm", "amber_laced_palm", "vael_laced_palm"})
             FEATURES.register(palm+"_growth", () -> profiled(palm+"_growth", TropicalPalmFeature.fromSapling(palm)));
+        for (var shape : dev.agartha.world.fruit.FruitTreeFeature.Shape.values()) {
+            String fruit = shape.name().toLowerCase(java.util.Locale.ROOT);
+            FEATURES.register(fruit, () -> profiled(fruit, new dev.agartha.world.fruit.FruitTreeFeature(shape)));
+        }
         FEATURES.register("volcano_caldera", () -> profiled("volcano_caldera", new VolcanoCalderaFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("hot_spring_pools", () -> profiled("hot_spring_pools", new HotSpringPoolFeature(NoneFeatureConfiguration.CODEC)));
         FEATURES.register("geyser", () -> profiled("geyser", new GeyserFeature(NoneFeatureConfiguration.CODEC)));

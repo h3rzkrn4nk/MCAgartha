@@ -109,8 +109,18 @@ public final class VaelSiteStructure extends Structure {
                     .optionalFieldOf("sparse_biomes").forGetter(s -> s.sparseBiomes),
             Codec.floatRange(0, 1).optionalFieldOf("sparse_chance", 1F).forGetter(s -> s.sparseChance),
             KeepClear.LIST.optionalFieldOf("avoid", List.of()).forGetter(s -> s.avoid),
-            Codec.intRange(0, 8).optionalFieldOf("near_polar_maw", 0).forGetter(s -> s.nearPolarMaw)
+            Codec.intRange(0, 8).optionalFieldOf("near_polar_maw", 0).forGetter(s -> s.nearPolarMaw),
+            Climate.CODEC.listOf().optionalFieldOf("climates", List.of()).forGetter(s -> s.climates)
     ).apply(i, VaelSiteStructure::new));
+
+    /** The same site in the materials of a climate: in {@code biomes} it is built from {@code startPool}, whose
+     *  templates have the size and layout of the usual ones. The first climate that holds the biome counts. */
+    public record Climate(net.minecraft.core.HolderSet<net.minecraft.world.level.biome.Biome> biomes, Holder<StructureTemplatePool> startPool) {
+        static final Codec<Climate> CODEC = RecordCodecBuilder.create(i -> i.group(
+                net.minecraft.core.RegistryCodecs.homogeneousList(net.minecraft.core.registries.Registries.BIOME).fieldOf("biomes").forGetter(Climate::biomes),
+                StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(Climate::startPool)
+        ).apply(i, Climate::new));
+    }
 
     private final Holder<StructureTemplatePool> startPool;
     /** The template's longest side: the start may extend this far in any rotation. */
@@ -133,7 +143,10 @@ public final class VaelSiteStructure extends Structure {
     private final List<KeepClear> avoid;
     /** Above zero, the site stands only within this many chunks of a Polar Maw candidate (never on it). */
     private final int nearPolarMaw;
+    private final List<Climate> climates;
     private final JigsawStructure jigsaw;
+    /** One for each climate, in the same order. */
+    private final List<JigsawStructure> climateJigsaws;
 
     /** Spacing of the ground samples under a grounded site's outline. */
     private static final int GROUND_STEP = 4;
@@ -144,7 +157,7 @@ public final class VaelSiteStructure extends Structure {
             int maxSlope, LeylineRule leylines, int leylineMargin, int sink, boolean grounded, int minLeylineDistance,
             int minWaterDepth, int minHeight,
             Optional<net.minecraft.core.HolderSet<net.minecraft.world.level.biome.Biome>> sparseBiomes, float sparseChance,
-            List<KeepClear> avoid, int nearPolarMaw) {
+            List<KeepClear> avoid, int nearPolarMaw, List<Climate> climates) {
         super(settings);
         this.nearPolarMaw = nearPolarMaw;
         this.avoid = avoid;
@@ -160,8 +173,32 @@ public final class VaelSiteStructure extends Structure {
         this.grounded = grounded;
         this.minLeylineDistance = minLeylineDistance;
         this.minWaterDepth = minWaterDepth;
-        this.jigsaw = new JigsawStructure(settings, startPool, 1, ConstantHeight.of(VerticalAnchor.absolute(-sink)), false,
+        this.climates = climates;
+        this.jigsaw = jigsaw(settings, startPool, sink);
+        this.climateJigsaws = climates.stream().map(climate -> jigsaw(settings, climate.startPool(), sink)).toList();
+    }
+
+    private static JigsawStructure jigsaw(StructureSettings settings, Holder<StructureTemplatePool> pool, int sink) {
+        return new JigsawStructure(settings, pool, 1, ConstantHeight.of(VerticalAnchor.absolute(-sink)), false,
                 Heightmap.Types.WORLD_SURFACE_WG);
+    }
+
+    /** The site in the materials of the climate it stands in. */
+    private Optional<GenerationStub> climateStub(GenerationContext context, GenerationStub stub) {
+        if (climates.isEmpty()) return Optional.of(stub);
+        BlockPos at = stub.position();
+        var biome = context.chunkGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(at.getX()),
+                QuartPos.fromBlock(at.getY()), QuartPos.fromBlock(at.getZ()), context.randomState().sampler());
+        if (!context.validBiome().test(biome)) return Optional.empty();
+        // A fresh context repeats the first site's random draws: the variant stands in the same place, turned
+        // the same way. With the used one it would turn elsewhere, on ground that may refuse it.
+        GenerationContext again = new GenerationContext(context.registryAccess(), context.chunkGenerator(),
+                context.biomeSource(), context.randomState(), context.structureTemplateManager(), context.seed(),
+                context.chunkPos(), context.heightAccessor(), context.validBiome());
+        for (int i = 0; i < climates.size(); i++) {
+            if (climates.get(i).biomes().contains(biome)) return climateJigsaws.get(i).findGenerationPoint(again);
+        }
+        return Optional.of(stub);
     }
 
     @Override
@@ -179,7 +216,7 @@ public final class VaelSiteStructure extends Structure {
             return Optional.empty();
         }
         if (!avoid.isEmpty() && KeepClear.crowded(context, avoid)) return Optional.empty();
-        Optional<GenerationStub> stub = jigsaw.findGenerationPoint(context);
+        Optional<GenerationStub> stub = jigsaw.findGenerationPoint(context).flatMap(s -> climateStub(context, s));
         return grounded ? stub.flatMap(s -> ground(context, s)) : stub;
     }
 
@@ -395,6 +432,8 @@ public final class VaelSiteStructure extends Structure {
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk,
                     new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ()));
+            if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pool)
+                startPool.unwrapKey().ifPresent(key -> HamletWallBlock.place(level, pool, chunkBox, key.identifier()));
             if (grounded) {
                 foundation(level, box, chunkBox, submerged() ? Blocks.SAND.defaultBlockState() : Blocks.DIRT.defaultBlockState());
             }
@@ -473,6 +512,7 @@ public final class VaelSiteStructure extends Structure {
                     if (submerged && SKIRT > VaelSiteStructure.SKIRT) plantSeabed(level, x, ground, z, seaLevel);
                     continue;
                 }
+                List<BlockState> plants = submerged ? List.of() : plantsOn(level, x, ground, z);
                 if (ground > target) {
                     for (int y = top; y > target; y--) {
                         BlockState fill = cleared(submerged, y, seaLevel);
@@ -484,6 +524,7 @@ public final class VaelSiteStructure extends Structure {
                     for (int y = ground; y < target; y++) level.setBlock(pos.set(x, y, z), fill, 2);
                 }
                 level.setBlock(pos.set(x, target, z), surface, 2);
+                if (!plants.isEmpty()) replant(level, x, ground, target, z, plants);
                 syncWorldgenFloor(level, x, z, target);
                 if (submerged && SKIRT > VaelSiteStructure.SKIRT) plantSeabed(level, x, target, z, seaLevel);
             }
@@ -551,10 +592,45 @@ public final class VaelSiteStructure extends Structure {
     }
 
     /** Solid terrain: not air, plants, leaves, logs or fluid. */
-    private static boolean isGround(BlockState state) {
+    static boolean isGround(BlockState state) {
         return !state.isAir() && !state.canBeReplaced() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)
                 && !state.is(dev.agartha.world.VegetationGround.CUSTOM_TREE_BLOCKS)
-                && state.getFluidState().isEmpty();
+                && state.getFluidState().isEmpty() && fillsItsCell(state);
+    }
+
+    /** A flower is not replaceable, but it is no ground either: counted as such, its column would be graded
+     *  one block too low, with the plant in the hole. */
+    private static boolean fillsItsCell(BlockState state) {
+        if (state.isSolidRender() || state.is(Blocks.POWDER_SNOW)) return true;
+        if (state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock) return false;
+        var shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return !shape.isEmpty() && shape.max(net.minecraft.core.Direction.Axis.Y) >= 0.8
+                && shape.min(net.minecraft.core.Direction.Axis.X) <= 0 && shape.max(net.minecraft.core.Direction.Axis.X) >= 1
+                && shape.min(net.minecraft.core.Direction.Axis.Z) <= 0 && shape.max(net.minecraft.core.Direction.Axis.Z) >= 1;
+    }
+
+    /** The small plants on a column's ground, bottom up; none under a tree or anything else. */
+    private static List<BlockState> plantsOn(WorldGenLevel level, int x, int ground, int z) {
+        List<BlockState> plants = new java.util.ArrayList<>(2);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = ground + 1; y <= ground + 3; y++) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.isAir()) return plants;
+            if (!(state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock) || state.hasBlockEntity()
+                    || !state.getFluidState().isEmpty()) return List.of();
+            plants.add(state);
+        }
+        return List.of();
+    }
+
+    /** Sets a column's plants on its new ground. */
+    private static void replant(WorldGenLevel level, int x, int from, int to, int z, List<BlockState> plants) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = to + 1; y <= from + plants.size(); y++) level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        for (int i = 0; i < plants.size(); i++) {
+            if (level.getBlockState(pos.set(x, to + 1 + i, z)).isAir()) level.setBlock(pos, plants.get(i), 2);
+        }
+        dev.agartha.world.VegetationGround.clearUnsupported(level, x, z, to + 1, to + plants.size());
     }
 
     /** Fills the air, water and plants under a grounded site down to solid ground. */

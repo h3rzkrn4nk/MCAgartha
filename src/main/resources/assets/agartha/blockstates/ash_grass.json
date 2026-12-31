@@ -1,7 +1,47 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/ash_grass"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/ash_grass"
+        },
+        {
+          "model": "agartha:block/ash_grass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/ash_grass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/ash_grass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/ash_grass_2"
+        },
+        {
+          "model": "agartha:block/ash_grass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/ash_grass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/ash_grass_2",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/ash_grass"
+        },
+        {
+          "model": "agartha:block/flat/ash_grass_2"
+        }
+      ]
     }
   }
 }

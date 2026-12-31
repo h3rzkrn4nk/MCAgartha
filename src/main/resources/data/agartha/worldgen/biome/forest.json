@@ -78,19 +78,17 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
       "agartha:filler_forest_crimsonmaple_trees",
       "agartha:filler_forest_moonbirch_trees",
       "agartha:vanilla_tree_background_forest",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_forest",
+      "agartha:bloom_forest"
     ],
     [
       "minecraft:freeze_top_layer"

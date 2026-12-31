@@ -90,7 +90,8 @@
       "minecraft:classic_vines_cave_feature",
       "agartha:cave_glow_fungi",
       "agartha:flora_azurecap_trees",
-      "agartha:azure_caverns_small_azurecaps"
+      "agartha:azure_caverns_small_azurecaps",
+      "agartha:cave_cover_azure_caverns"
     ],
     []
   ]

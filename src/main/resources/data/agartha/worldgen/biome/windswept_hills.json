@@ -84,14 +84,13 @@
       "agartha:filler_windswept_hills_cragpine_trees",
       "agartha:filler_windswept_hills_galewood_trees",
       "agartha:vanilla_tree_background_windswept_hills",
-      "minecraft:patch_bush",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_badlands",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_firefly_bush_near_water",
+      "agartha:cover_windswept_hills",
+      "agartha:bloom_windswept_hills"
     ],
     [
       "minecraft:freeze_top_layer"

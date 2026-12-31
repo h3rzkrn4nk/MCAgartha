@@ -9,5 +9,19 @@
   "max_slope": 3,
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
-  "grounded": true
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:keeper_sanctum",
+      "chunks": 3
+    },
+    {
+      "set": "agartha:waymeet",
+      "chunks": 3
+    },
+    {
+      "set": "agartha:seeker_camp",
+      "chunks": 2
+    }
+  ]
 }

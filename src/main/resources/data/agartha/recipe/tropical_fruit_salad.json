@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#agartha:tropical_fruits",
+    "#agartha:tropical_fruits",
+    "#agartha:tropical_fruits",
+    "agartha:coconut_bowl"
+  ],
+  "result": {
+    "id": "agartha:tropical_fruit_salad",
+    "count": 1
+  }
+}

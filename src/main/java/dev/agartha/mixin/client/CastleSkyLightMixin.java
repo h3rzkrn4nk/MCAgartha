@@ -1,5 +1,6 @@
 package dev.agartha.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.agartha.client.CastleSkyLight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -20,11 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CastleSkyLightMixin {
     @Shadow @Final protected LightChunkGetter chunkSource;
 
-    @Inject(method = "getLightValue", at = @At("RETURN"), cancellable = true)
-    private void agartha$diffuseCastleLight(BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if ((Object) this instanceof SkyLightEngine) {
-            cir.setReturnValue(CastleSkyLight.light(chunkSource, pos, cir.getReturnValue()));
-        }
+    /** Asked for every corner of every block that is drawn, so it creates no objects. */
+    @ModifyReturnValue(method = "getLightValue", at = @At("RETURN"))
+    private int agartha$diffuseCastleLight(int light, BlockPos pos) {
+        return (Object) this instanceof SkyLightEngine ? CastleSkyLight.light(chunkSource, pos, light) : light;
     }
 
     @Inject(method = "getDataLayerData", at = @At("RETURN"), cancellable = true)

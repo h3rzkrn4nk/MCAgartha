@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/reef_bloom"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/reef_bloom"
+        },
+        {
+          "model": "agartha:block/reef_bloom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/reef_bloom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/reef_bloom",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/reef_bloom"
+      }
     }
   }
 }

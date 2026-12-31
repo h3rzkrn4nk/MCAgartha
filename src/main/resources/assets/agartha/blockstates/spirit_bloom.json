@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/spirit_bloom"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/spirit_bloom"
+        },
+        {
+          "model": "agartha:block/spirit_bloom",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/spirit_bloom",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/spirit_bloom",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/spirit_bloom"
+      }
     }
   }
 }

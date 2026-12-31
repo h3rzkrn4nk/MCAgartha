@@ -1,0 +1,65 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/hibiscus"
+        },
+        {
+          "model": "agartha:block/hibiscus",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/hibiscus",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/hibiscus",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/hibiscus_2"
+        },
+        {
+          "model": "agartha:block/hibiscus_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/hibiscus_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/hibiscus_2",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/hibiscus_3"
+        },
+        {
+          "model": "agartha:block/hibiscus_3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/hibiscus_3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/hibiscus_3",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/hibiscus"
+        },
+        {
+          "model": "agartha:block/flat/hibiscus_2"
+        },
+        {
+          "model": "agartha:block/flat/hibiscus_3"
+        }
+      ]
+    }
+  }
+}

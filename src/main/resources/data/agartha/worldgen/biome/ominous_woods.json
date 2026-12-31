@@ -70,9 +70,6 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_leaf_litter",
@@ -82,7 +79,9 @@
       "agartha:flora_dusk_mushroom",
       "agartha:flora_duskwood_trees",
       "agartha:vanilla_tree_background_ominous_woods",
-      "agartha:flora_bonewood_trees"
+      "agartha:flora_bonewood_trees",
+      "agartha:cover_ominous_woods",
+      "agartha:bloom_ominous_woods"
     ],
     []
   ]

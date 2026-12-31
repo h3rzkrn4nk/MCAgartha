@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:supports_vegetation",
+    "#minecraft:terracotta",
+    "minecraft:red_sand",
+    "minecraft:red_sandstone",
+    "minecraft:blackstone",
+    "minecraft:basalt"
+  ]
+}

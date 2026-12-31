@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:lush_forest",
+    "agartha:mystic_grove",
+    "agartha:dreaming_expanse"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:glimmerwing",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 12
+    }
+  ]
+}

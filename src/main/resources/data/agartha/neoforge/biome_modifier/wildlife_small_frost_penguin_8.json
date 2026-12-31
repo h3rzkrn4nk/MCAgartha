@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:frostspire_ranges",
+    "agartha:auroral_den"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:frost_penguin",
+      "minCount": 3,
+      "maxCount": 6,
+      "weight": 8
+    }
+  ]
+}

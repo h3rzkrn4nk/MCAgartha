@@ -65,8 +65,6 @@
     ],
     [
       "agartha:inland_palm",
-      "minecraft:flower_warm",
-      "minecraft:patch_grass_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
@@ -75,10 +73,10 @@
       "minecraft:patch_melon",
       "agartha:lanternfruit",
       "agartha:healing_herbs",
-      "agartha:flora_reef_bloom",
-      "agartha:flora_tall_tropical_grass",
       "agartha:vanilla_tree_background_tropics",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_tropics",
+      "agartha:bloom_tropics"
     ],
     []
   ]

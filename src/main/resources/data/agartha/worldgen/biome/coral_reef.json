@@ -73,7 +73,8 @@
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
-      "agartha:flora_reef_bloom"
+      "agartha:cover_coral_reef",
+      "agartha:bloom_coral_reef"
     ],
     []
   ]

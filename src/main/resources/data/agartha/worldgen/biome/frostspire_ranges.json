@@ -72,8 +72,9 @@
       "minecraft:pile_snow",
       "minecraft:pile_ice",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_frostspire_ranges",
+      "agartha:bloom_frostspire_ranges"
     ],
     [
       "minecraft:freeze_top_layer",

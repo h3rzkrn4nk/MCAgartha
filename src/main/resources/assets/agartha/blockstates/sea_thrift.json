@@ -1,0 +1,47 @@
+{
+  "variants": {
+    "": {
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/sea_thrift"
+        },
+        {
+          "model": "agartha:block/sea_thrift",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/sea_thrift",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/sea_thrift",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/sea_thrift_2"
+        },
+        {
+          "model": "agartha:block/sea_thrift_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/sea_thrift_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/sea_thrift_2",
+          "y": 270
+        }
+      ],
+      "2d": [
+        {
+          "model": "agartha:block/flat/sea_thrift"
+        },
+        {
+          "model": "agartha:block/flat/sea_thrift_2"
+        }
+      ]
+    }
+  }
+}

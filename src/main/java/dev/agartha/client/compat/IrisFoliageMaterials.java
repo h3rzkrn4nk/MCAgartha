@@ -1,5 +1,6 @@
 package dev.agartha.client.compat;
 
+import dev.agartha.world.fruit.FruitCrownBlock;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +22,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  */
 public final class IrisFoliageMaterials {
     private static final Set<String> STATIONARY_BUSHES = Set.of("coconut_cluster", "glow_fungi",
-            "azurecap_shelf", "dreamcap_shelf", "cloudcedar_mist_moss", "pearlcap_small", "dusk_mushroom", "mire_mushroom", "hot_spring_toadstool");
+            "azurecap_shelf", "dreamcap_shelf", "cloudcedar_mist_moss", "pearlcap_small", "dusk_mushroom", "mire_mushroom", "hot_spring_toadstool",
+            // Fruit on its stem, and plants that lie on the ground or are made of stone.
+            "mango_fruit", "banana_bunch", "papaya_fruit", "dragonfruit_cactus", "passionfruit_vine", "crystal_sprout");
 
     public static void addAliases(Object2IntMap<BlockState> original, Object2IntMap<BlockState> result) {
         for (Block block : BuiltInRegistries.BLOCK) {
@@ -43,7 +46,7 @@ public final class IrisFoliageMaterials {
     private static Block analogue(Block block, String name) {
         // Includes grove, Lanternfruit and crystal-laced leaves. Copying matching
         // properties preserves waterlogging, persistence, distance and plant halves.
-        if (block instanceof LeavesBlock) return Blocks.OAK_LEAVES;
+        if (block instanceof LeavesBlock || block instanceof FruitCrownBlock) return Blocks.OAK_LEAVES;
         if (block instanceof SaplingBlock) return Blocks.OAK_SAPLING;
         if (block instanceof DoublePlantBlock) return Blocks.TALL_GRASS;
         if (block instanceof CropBlock) return block.defaultBlockState().hasProperty(BlockStateProperties.AGE_3)

@@ -1,7 +1,27 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/shore_blossom_cream"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/shore_blossom_cream"
+        },
+        {
+          "model": "agartha:block/shore_blossom_cream",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/shore_blossom_cream",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/shore_blossom_cream",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/shore_blossom_cream"
+      }
     }
   }
 }

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:mangrove_swamp"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:mire_heron",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 12
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "ingredient": "agartha:pineapple",
+  "result": {
+    "id": "agartha:grilled_pineapple",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

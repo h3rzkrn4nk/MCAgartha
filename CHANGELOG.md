@@ -18,6 +18,94 @@ Examples: `1.1.0.0-alpha-d`, `1.1.0.0-alpha-prs`, `2.0.0.1-beta-d`, `3.0.0.0-ful
 
 The fourth number counts builds. Public builds may skip build numbers that stayed private, and snapshots name the source commit they were built from in their release notes or jar metadata. Jar names include the Minecraft version, for example `agartha-26.1.2-1.1.0.0-alpha-d.jar`.
 
+## [3.2.0.0-full-prs] - 2026-12-30
+
+Your corruption now spreads to the wildlife around you, and the Hollowed raid the settlements of the Vael. Six tropical fruits, ten small animals and dozens of plants bring the land to life, smaller structures are easier to find, and shrines match the climate they stand in. There is also a crop that explodes into gunpowder, a sealed archive in the Castle in the Sky, palms in many more shapes, and support for JEI and Jade. Agartha Assets stays at 1.0.1. [Full release notes](docs/releases/Release%20Notes%203.2.0.0-full-prs.md)
+
+### Added
+
+- Corrupted animals. From 50% corruption on, some of the animals that appear near you have glowing markings, move faster and attack on sight. Cleanse cures them.
+- Hollow raids on Vael settlements. Kill a Hollow Captain or an elite corrupted animal to carry a Hollow Omen, then go near a settlement where someone lives: after 30 seconds the raiders come in three to five waves. A bar at the top shows the time to prepare, then the health of the wave. For the second half of a wave you can see the raiders through walls.
+- During a raid the villagers run and hide in their houses, and the raiders hunt them. Anyone who is killed is gone, but after a win or a rebuild new people move in. If nobody is left, the raid is lost.
+- The Vael golem. The villagers wake it from the ground before the first wave, and it fights beside you until the raid is over.
+- Hollow Captains march with a patrol of two or three Hollowed, one of them an archer or a caster.
+- The Blastpod, an exploding crop to farm for gunpowder. It grows wild in the Ember Basin, the Canyon and on Volcanoes (new chunks only), most of all along leylines, and on farmland anywhere. Shears take 2–3 gunpowder from a ripe plant, which stays and ripens again.
+- Ripe Blastpods burst when someone walks into them without sneaking, when a projectile hits them, or on a redstone signal. A burst hurts whoever is near and sets off the ripe plants beside it, but breaks no blocks. It leaves 1–2 gunpowder for a hopper, so farms can run by themselves.
+- JEI pages (optional): everything the Mill Grindstone makes, and every ritual with its offering, its circle, its place and its cost. Like the journal, JEI shows only the rites you have learned.
+- Jade tooltips (optional): how many Kindlings a shrine has left, how full a Vril Crystal is, and when an animal can be harvested again and with which tool. Each can be turned off in Jade’s settings.
+- Palms grow in eleven shapes instead of five. New are palms that lean towards a corner, curve one way and back, grow as a clump of two or three trunks, or stay low as dwarf palms. Tall royal palms with a double crown grow inland, and on the shore some palms run out low over the ground before they turn up. There are seven kinds of crown instead of three. New chunks only.
+- Most palms on the shore lean towards the water.
+- Palm saplings can grow into seven of the shapes instead of three.
+- The whole inside of the Castle in the Sky is open. You can walk from the nave to every hall, maze, tower, cellar and rooftop greenhouse and back: down into the sphere under the castle, through the hollow hill under the terrace, and along the broken rings to the eighteen houses the chains hang from. New doors, winding stairs, ladders and footbridges lead there.
+- Bare rooms in the castle are furnished, and the ways through it have light. The mazes, the lofts and the cellars stay dark and hold the better chests.
+- All 532 chests and barrels in the castle have loot, from bread and paper in the houses to the hoard in the hall of the great tree’s roots. Castles in existing worlds open up when someone comes near: whatever players built or stored there stays as it is.
+- The Sky Archive in the Castle in the Sky. On the lone pillar south of the terrace, three sighting markers turn by hand and a tablet says where each has to look. Set right, they open a round library under the terrace, with a ramp that joins the terrace to the garden below.
+- In the archive, a fragment of the Sun-Song teaches each player one relic glyph. There is also a chart that leads to the nearest High Archive, books and supplies, and a stocked storehouse in the garden outside. Castles in existing worlds get the archive when someone comes near, unless something was built in its place.
+- Six tropical fruits that grow wild in newly generated chunks. Mangoes hang under the leaves of their own trees, bananas grow in one great bunch, papayas cling to a slender trunk, pineapples sit on the ground, dragonfruit grows on cacti, and passionfruit hangs from vines under leaves. Pick a ripe one by hand: the plant stays and bears again. Each fruit is its own seed.
+- Four dishes: Tropical Fruit Salad, Island Smoothie, Banana Bread and Grilled Pineapple. The salad and the smoothie are served in the new Coconut Bowl, which you keep. An eaten Coconut Half leaves one too.
+- Ten small animals: Dawn Finches, Sunmote Hummingbirds, Fruit Toucans, Reef Gulls, Mire Herons, Pale Owls, Cinder Crows, Frost Penguins, Coconut Crabs and Glimmerwing butterflies. Their colours depend on the biome, 38 coats in all. Birds perch in the trees and take off together when you come too close; sneak, or hold their food. Owls fly and call at night, gulls circle, herons wade and penguins swim.
+- 33 small plants, from steppe grass, bracken and frost tussocks to hibiscus, heliconias, ember lilies and pitcher plants. The 30 low ones also fit into flower pots.
+- Small lakes in the Tropics, with sandy shores, lily pads and seagrass, among the hills as well (new chunks only).
+- The client setting “3D Plants” under World & Sky. Turn it off to see Agartha’s small plants, passionfruit vines, pineapples, dragonfruit cacti and Deepwheat as flat pictures again. It takes effect at once and changes nothing for other players.
+
+### Changed
+
+- Palm leaves are bright green instead of teal. This includes the amber- and violet-laced leaves, the saplings and the potted saplings.
+- Coconuts hang from palms as three round, solid coconuts on a green stalk. They used to be two flat pictures crossing each other. The clusters face different ways from tree to tree.
+- New icons for the Coconut, Coconut Cluster, Coconut Half and Coconut Fish Stew.
+- Mining Fatigue in the great structures now lies only around their sealed parts, where digging would get round a puzzle. The rest of the Castle in the Sky, the Heart of the Sun, the Icebound Pyramid, the Hollowed Warren and Atlantis is free of it, and so is the whole Frostspire Monastery. You dig and fight there at full speed. The Keeper Libraries, the Sun Temples, the Sunken Sanctuary and the High Archive keep it throughout.
+- Mining Fatigue is lifted while you fight the Sunwarden, the Hollow King or the Black Sun’s Avatar, so your blows land at full speed. Until the fight is over, nobody in it can break the arena.
+- The precious blocks these structures were built with, such as blocks of gold, diamond and netherite, and the shulker boxes, can’t be mined, blown up or moved in survival. The ones players place there can. Atlantis and the Hollowed Warren are not affected.
+- In the top room of the High Archive’s big tower, the row of lamps comes on one by one at dusk and stays lit through the night. Until now the lamps went out at dusk. Only newly generated observatories change.
+- Every land biome of Agartha has its own mix of grasses and flowers, and so have the three kinds of caves. The grass and flower patches from the Overworld, the same everywhere, are gone. Flowers grow in drifts of one kind that pass into the next. Only newly generated chunks change.
+- Eighteen older plants, such as the Woodland Bell and the Shore Blossoms, have new pictures. Ten of them used to be the same stem with a different dot on top. Plants of beaches, snow and ash now also stand on sand, snow and ash.
+- Lanternfruit is round, on the plant and in the inventory.
+- Great Canopy Birds also eat the tropical fruits.
+- Agartha’s small plants have depth, in the world and in flower pots: petals, cups, round mushroom caps and bending leaves instead of two crossed pictures. This covers the grasses, ferns, flowers, mushrooms, Dead Vael Roots, passionfruit vines and the litter under the trees; saplings and crops are unchanged.
+- Smaller structures are easier to find: Wayshrine sites, Hollowed ruins, Wayfarer and Seeker camps, ruined portals, small and large Vael settlements, wrecked ships, sunken treasure, Volcano Ruins, Sunken Sanctuaries, Desert Pyramids, Icebound Pyramids and Penitent’s Rests stand closer together (new chunks only). The great structures keep their distances.
+- Shrines are built from what their land offers: sandstone in dry country, packed ice and frostpine in the cold, blackstone by the volcanoes, moss and palm in the tropics, and darker stone in misty lands. The Hollowed ruins in the swamps and the standing stones at leyline nodes follow suit (new chunks only).
+- Wayfarer and Seeker camps blend into their surroundings: they use the wood, leaves and stone of the biome and stand on its own ground, whether snow, podzol or grass (new chunks only).
+- Wayfarer and Seeker camps no longer need flat ground: they also stand on slopes and in hilly biomes, with the ground around them graded to meet them (new chunks only).
+- The ground around camps, shrines and other sites no longer has one-block holes with a flower at the bottom (new chunks only).
+- Grass and flowers grow about a third thinner in every land biome (new chunks only).
+- The cross-guard of the Sunblade’s icon is the same on both sides.
+- The Verdant Canopy runs about 24% faster (813 to 1,007 fps on the test machine): giant ferns, split leaves, heliconias and healing herbs have fewer faces, and Agartha’s leaves are no longer drawn where other leaves or solid blocks enclose them.
+- Fewer stutters while flying at a high render distance: about 15 instead of 22 per 45 seconds over new land, and 12 instead of 22 over existing land (render distance 32). Nearly all were garbage collection pauses. Chunks release their terrain caches once carved (about 270 MB less in use), light updates copy only the light that changed, empty sections are saved without a temporary copy, and the checks for the curved horizon and for structures near plants no longer create temporary objects.
+- The seal of the observatory in Atlantis uses up the Threshold Fragment when it opens.
+- Pineapple plants, dragonfruit cacti and Deepwheat are 3D at every stage of growth.
+- Growing Deepwheat has some violet in its stalks and ears, like the harvested sheaf, in 3D and in 2D.
+- Dying loses a boss fight. The fight ends at once when its last fighter falls, and the boss is whole again next time. In a group the others fight on, but the fallen can’t rejoin. This goes for every boss, including the Drowned Warden, the Crystal Colossus and quest bosses.
+- Dying lowers your corruption by 25 points.
+- The Unsung Gale lies on the rim long enough to be hit: at least 5 seconds, then until someone strikes it, 10 at most.
+- The Unsung Gale is more dangerous in its first phase. It throws fans of wind blades across the ring, its gusts hurt unless you crouch or take shelter, and below 82% health it dives twice in a row.
+- In the Gale’s second phase a marker counts only while it really points at the Gale, so set all three ahead of it. There is more lightning and it strikes faster, and fewer particles hide the Gale.
+- Giant Ferns grow with bone meal.
+- Elder Ilsa lives in every Keeper Sanctum, not only in the one nearest the arrival Maw. She also moves into sanctums that were already explored.
+- Mist Moss hangs in long, ragged beards that taper to a point and join up where several hang below each other.
+
+### Removed
+
+- The lantern and its chain under the glass roof of the same room, for a clear view of the sky. Only newly generated observatories change.
+
+### Fixed
+
+- Giant Ferns no longer grow when you click them with an empty hand.
+- Moonbirch Catkins and other hanging plants (Brinewood Coral Fruit, Bloomwillow Blossom Vine, Mist Moss) touch the leaves they hang from instead of hovering below them.
+- With Distant Horizons, the Castle in the Sky, the Seeker Observatory and the floating Keeper Libraries no longer hang down to the ground in pillars when seen from far away.
+- The Unsung Gale no longer hangs in the air after a lost fight. One that was left behind disappears when you come near. The same mistake could leave the Sunwarden or the Avatar’s echoes behind.
+- Dinosaurs no longer appear on the Castle in the Sky, the floating Keeper Libraries or the Seeker Observatory.
+- The largest floating islands of the Dreaming Expanse no longer have edges cut off at chunk borders, and no longer log “setBlock in a far chunk” errors. The very widest are slightly smaller. Only newly generated chunks change.
+- The lamps in the domes of the Keeper Libraries hang from chains again instead of floating, on Minecraft 26.1.2. Only newly generated libraries change.
+- The trunks of leaning, bent and forked palms are whole. Their pieces used to touch only at the edges. New palms only.
+- The Vael Sword’s icon no longer has a hole between the blade and the guard, with or without enchantments.
+- The Sunblade’s icon has a whole tip again.
+- The Lanternfruit’s icon no longer has a gap between the fruit and its leaf.
+- Great Canopy Birds spread their wings when they fly, and the legs of Cloud Spinners join at the knee. Both models were bent the wrong way.
+- With climbing turned off, the stamina bar no longer stays on the screen, and the ice axe icons no longer appear next to ice.
+- The wings of Glimmerwings no longer flicker, and the larger pair is in front. The flat feathers of the other small animals no longer flicker either.
+- The Drowned Warden no longer appears on land. It rises only from water deep enough to cover it; at a wreck without such water it stays away, and the first encounter isn’t lost.
+- The Halszkaraptor, Velociraptor, Great Canopy Bird, Moss-backed River Beast, Guardian of the Threshold and Spirit Skiff no longer flicker at their feathers, crests, moss, halo, mirror shards and fins.
+
 ## [3.1.1.0-full-prs] - 2026-12-29
 
 Choose which music plays, hear far more of Minecraft’s own soundtrack in Agartha, and find your way around a clearer settings menu. Worlds and settings from 3.0 carry over, and Agartha Assets stays at 1.0.1. [Full release notes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md)

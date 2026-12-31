@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:mango",
+    "agartha:pineapple",
+    "agartha:coconut_half",
+    "agartha:coconut_bowl"
+  ],
+  "result": {
+    "id": "agartha:island_smoothie",
+    "count": 1
+  }
+}
