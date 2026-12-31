@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_foggy_hill_heath"
+      "model": "agartha:block/look/potted_foggy_hill_heath"
     }
   }
 }

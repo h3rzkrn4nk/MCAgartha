@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/meadow_clover"
+      },
+      {
+        "model": "agartha:block/look/meadow_clover",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/meadow_clover",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/meadow_clover",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/meadow_clover_2"
+      },
+      {
+        "model": "agartha:block/look/meadow_clover_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/meadow_clover_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/meadow_clover_2",
+        "y": 270
+      }
+    ]
+  }
+}

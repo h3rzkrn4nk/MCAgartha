@@ -66,6 +66,7 @@ public class SeaWildlife extends WaterAnimal implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        dev.agartha.entity.CorruptedCreatures.tick(this);
         if (kind() != WildlifeKind.GLOW_JELLYFISH) return;
         // Each has its own beat.
         double now = level().getGameTime() + getId() * 17L % STROKE_TICKS;

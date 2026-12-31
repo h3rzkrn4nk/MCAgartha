@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/steam_iris"
+      },
+      {
+        "model": "agartha:block/look/steam_iris",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/steam_iris",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/steam_iris",
+        "y": 270
+      }
+    ]
+  }
+}

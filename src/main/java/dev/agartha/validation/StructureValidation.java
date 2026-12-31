@@ -151,7 +151,7 @@ final class StructureValidation {
 
     /** Castle in the Sky: the sites that would stand within 16,384 blocks of the origin, and the one
      *  nearest the hub generated in full, all its tiles in place and floating clear of the ground. */
-    private static JsonObject castle(ServerLevel level, BlockPos hub) {
+    static JsonObject castle(ServerLevel level, BlockPos hub) {
         JsonObject out = new JsonObject();
         JsonArray problems = new JsonArray();
         out.add("problems", problems);
@@ -225,6 +225,7 @@ final class StructureValidation {
         if (blocks < 3_380_000) problems.add("only " + blocks + " blocks");
         if (maxY > level.getMaxBuildHeight()) problems.add("above the build height");
         if (minY - 1 - highestGround < 8) problems.add("it does not float clear of the ground");
+        out.add("dinosaurs", DinosaurValidation.floating(level, minX, minY, minZ, maxX, maxZ, problems));
         // The Unsung Gale: the castle must be found from inside it, and its placeholder ring must come and go.
         BlockPos origin = new BlockPos(minX, minY, minZ);
         var found = dev.agartha.boss.SkyCastle.castleAt(level, origin.offset(194, 150, 194));
@@ -233,6 +234,32 @@ final class StructureValidation {
         } else {
             out.add("gale", dev.agartha.boss.SkyCastle.validate(level, origin, problems));
         }
+        return out;
+    }
+
+    /** Only the Sky Archive of the castle nearest the hub Maw, without generating the rest of the castle, or only the
+     *  castle's opened interior. */
+    static JsonObject skyArchive(ServerLevel level, boolean interior) {
+        JsonObject out = new JsonObject();
+        JsonArray problems = new JsonArray();
+        out.add("problems", problems);
+        var key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "castle_in_the_sky"));
+        var holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(key);
+        var located = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder),
+                AgarthaCrossing.agarthaHubMaw(level), 100, false);
+        if (located == null) {
+            problems.add("no castle found");
+            return out;
+        }
+        level.getChunk(located.getFirst());
+        var castle = dev.agartha.boss.SkyCastle.castleAt(level, located.getFirst());
+        if (castle.isEmpty()) {
+            problems.add("no castle at " + located.getFirst().toShortString());
+            return out;
+        }
+        out.addProperty("origin", castle.get().origin().toShortString());
+        if (interior) out.add("interior", dev.agartha.boss.SkyInterior.validate(castle.get(), problems));
+        else out.add("archive", dev.agartha.boss.SkyArchive.validate(castle.get(), problems));
         return out;
     }
 

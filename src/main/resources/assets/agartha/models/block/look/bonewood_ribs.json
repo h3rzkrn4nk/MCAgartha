@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/bonewood_ribs",
+  "2d": "agartha:block/flat/bonewood_ribs"
+}

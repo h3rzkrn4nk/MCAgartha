@@ -3717,5 +3717,280 @@
       "agartha:spell/cast_slumber_1",
       "agartha:spell/cast_slumber_2"
     ]
+  },
+  "entity.dawn_finch.ambient": {
+    "subtitle": "subtitles.agartha.entity.dawn_finch.ambient",
+    "sounds": [
+      "agartha:entity/dawn_finch/ambient_1",
+      "agartha:entity/dawn_finch/ambient_2",
+      "agartha:entity/dawn_finch/ambient_3"
+    ]
+  },
+  "entity.dawn_finch.hurt": {
+    "subtitle": "subtitles.agartha.entity.dawn_finch.hurt",
+    "sounds": [
+      "agartha:entity/dawn_finch/hurt_1",
+      "agartha:entity/dawn_finch/hurt_2"
+    ]
+  },
+  "entity.dawn_finch.death": {
+    "subtitle": "subtitles.agartha.entity.dawn_finch.death",
+    "sounds": [
+      "agartha:entity/dawn_finch/death"
+    ]
+  },
+  "entity.sunmote_hummingbird.ambient": {
+    "subtitle": "subtitles.agartha.entity.sunmote_hummingbird.ambient",
+    "sounds": [
+      "agartha:entity/sunmote_hummingbird/ambient_1",
+      "agartha:entity/sunmote_hummingbird/ambient_2",
+      "agartha:entity/sunmote_hummingbird/ambient_3"
+    ]
+  },
+  "entity.sunmote_hummingbird.hurt": {
+    "subtitle": "subtitles.agartha.entity.sunmote_hummingbird.hurt",
+    "sounds": [
+      "agartha:entity/sunmote_hummingbird/hurt_1",
+      "agartha:entity/sunmote_hummingbird/hurt_2"
+    ]
+  },
+  "entity.sunmote_hummingbird.death": {
+    "subtitle": "subtitles.agartha.entity.sunmote_hummingbird.death",
+    "sounds": [
+      "agartha:entity/sunmote_hummingbird/death"
+    ]
+  },
+  "entity.fruit_toucan.ambient": {
+    "subtitle": "subtitles.agartha.entity.fruit_toucan.ambient",
+    "sounds": [
+      "agartha:entity/fruit_toucan/ambient_1",
+      "agartha:entity/fruit_toucan/ambient_2",
+      "agartha:entity/fruit_toucan/ambient_3"
+    ]
+  },
+  "entity.fruit_toucan.hurt": {
+    "subtitle": "subtitles.agartha.entity.fruit_toucan.hurt",
+    "sounds": [
+      "agartha:entity/fruit_toucan/hurt_1",
+      "agartha:entity/fruit_toucan/hurt_2"
+    ]
+  },
+  "entity.fruit_toucan.death": {
+    "subtitle": "subtitles.agartha.entity.fruit_toucan.death",
+    "sounds": [
+      "agartha:entity/fruit_toucan/death"
+    ]
+  },
+  "entity.reef_gull.ambient": {
+    "subtitle": "subtitles.agartha.entity.reef_gull.ambient",
+    "sounds": [
+      "agartha:entity/reef_gull/ambient_1",
+      "agartha:entity/reef_gull/ambient_2",
+      "agartha:entity/reef_gull/ambient_3"
+    ]
+  },
+  "entity.reef_gull.hurt": {
+    "subtitle": "subtitles.agartha.entity.reef_gull.hurt",
+    "sounds": [
+      "agartha:entity/reef_gull/hurt_1",
+      "agartha:entity/reef_gull/hurt_2"
+    ]
+  },
+  "entity.reef_gull.death": {
+    "subtitle": "subtitles.agartha.entity.reef_gull.death",
+    "sounds": [
+      "agartha:entity/reef_gull/death"
+    ]
+  },
+  "entity.mire_heron.ambient": {
+    "subtitle": "subtitles.agartha.entity.mire_heron.ambient",
+    "sounds": [
+      "agartha:entity/mire_heron/ambient_1",
+      "agartha:entity/mire_heron/ambient_2",
+      "agartha:entity/mire_heron/ambient_3"
+    ]
+  },
+  "entity.mire_heron.hurt": {
+    "subtitle": "subtitles.agartha.entity.mire_heron.hurt",
+    "sounds": [
+      "agartha:entity/mire_heron/hurt_1",
+      "agartha:entity/mire_heron/hurt_2"
+    ]
+  },
+  "entity.mire_heron.death": {
+    "subtitle": "subtitles.agartha.entity.mire_heron.death",
+    "sounds": [
+      "agartha:entity/mire_heron/death"
+    ]
+  },
+  "entity.pale_owl.ambient": {
+    "subtitle": "subtitles.agartha.entity.pale_owl.ambient",
+    "sounds": [
+      "agartha:entity/pale_owl/ambient_1",
+      "agartha:entity/pale_owl/ambient_2",
+      "agartha:entity/pale_owl/ambient_3"
+    ]
+  },
+  "entity.pale_owl.hurt": {
+    "subtitle": "subtitles.agartha.entity.pale_owl.hurt",
+    "sounds": [
+      "agartha:entity/pale_owl/hurt_1",
+      "agartha:entity/pale_owl/hurt_2"
+    ]
+  },
+  "entity.pale_owl.death": {
+    "subtitle": "subtitles.agartha.entity.pale_owl.death",
+    "sounds": [
+      "agartha:entity/pale_owl/death"
+    ]
+  },
+  "entity.cinder_crow.ambient": {
+    "subtitle": "subtitles.agartha.entity.cinder_crow.ambient",
+    "sounds": [
+      "agartha:entity/cinder_crow/ambient_1",
+      "agartha:entity/cinder_crow/ambient_2",
+      "agartha:entity/cinder_crow/ambient_3"
+    ]
+  },
+  "entity.cinder_crow.hurt": {
+    "subtitle": "subtitles.agartha.entity.cinder_crow.hurt",
+    "sounds": [
+      "agartha:entity/cinder_crow/hurt_1",
+      "agartha:entity/cinder_crow/hurt_2"
+    ]
+  },
+  "entity.cinder_crow.death": {
+    "subtitle": "subtitles.agartha.entity.cinder_crow.death",
+    "sounds": [
+      "agartha:entity/cinder_crow/death"
+    ]
+  },
+  "entity.frost_penguin.ambient": {
+    "subtitle": "subtitles.agartha.entity.frost_penguin.ambient",
+    "sounds": [
+      "agartha:entity/frost_penguin/ambient_1",
+      "agartha:entity/frost_penguin/ambient_2",
+      "agartha:entity/frost_penguin/ambient_3"
+    ]
+  },
+  "entity.frost_penguin.hurt": {
+    "subtitle": "subtitles.agartha.entity.frost_penguin.hurt",
+    "sounds": [
+      "agartha:entity/frost_penguin/hurt_1",
+      "agartha:entity/frost_penguin/hurt_2"
+    ]
+  },
+  "entity.frost_penguin.death": {
+    "subtitle": "subtitles.agartha.entity.frost_penguin.death",
+    "sounds": [
+      "agartha:entity/frost_penguin/death"
+    ]
+  },
+  "entity.glimmerwing.ambient": {
+    "subtitle": "subtitles.agartha.entity.glimmerwing.ambient",
+    "sounds": [
+      "agartha:entity/glimmerwing/ambient_1",
+      "agartha:entity/glimmerwing/ambient_2",
+      "agartha:entity/glimmerwing/ambient_3"
+    ]
+  },
+  "entity.glimmerwing.hurt": {
+    "subtitle": "subtitles.agartha.entity.glimmerwing.hurt",
+    "sounds": [
+      "agartha:entity/glimmerwing/hurt_1",
+      "agartha:entity/glimmerwing/hurt_2"
+    ]
+  },
+  "entity.glimmerwing.death": {
+    "subtitle": "subtitles.agartha.entity.glimmerwing.death",
+    "sounds": [
+      "agartha:entity/glimmerwing/death"
+    ]
+  },
+  "entity.coconut_crab.ambient": {
+    "subtitle": "subtitles.agartha.entity.coconut_crab.ambient",
+    "sounds": [
+      "agartha:entity/coconut_crab/ambient_1",
+      "agartha:entity/coconut_crab/ambient_2",
+      "agartha:entity/coconut_crab/ambient_3"
+    ]
+  },
+  "entity.coconut_crab.hurt": {
+    "subtitle": "subtitles.agartha.entity.coconut_crab.hurt",
+    "sounds": [
+      "agartha:entity/coconut_crab/hurt_1",
+      "agartha:entity/coconut_crab/hurt_2"
+    ]
+  },
+  "entity.coconut_crab.death": {
+    "subtitle": "subtitles.agartha.entity.coconut_crab.death",
+    "sounds": [
+      "agartha:entity/coconut_crab/death"
+    ]
+  },
+  "entity.vael_golem.rise": {
+    "subtitle": "subtitles.agartha.entity.vael_golem.rise",
+    "sounds": [
+      {
+        "name": "minecraft:block.rooted_dirt.break",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.vael_golem.step": {
+    "subtitle": "subtitles.agartha.entity.vael_golem.step",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "entity.vael_golem.strike": {
+    "subtitle": "subtitles.agartha.entity.vael_golem.strike",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.attack",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.vael_golem.hurt": {
+    "subtitle": "subtitles.agartha.entity.vael_golem.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.hit",
+        "type": "event",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.stone.break",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.vael_golem.death": {
+    "subtitle": "subtitles.agartha.entity.vael_golem.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.iron_golem.death",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
   }
 }

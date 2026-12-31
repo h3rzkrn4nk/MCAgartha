@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/woodland_bell",
+  "2d": "agartha:block/flat/woodland_bell"
+}

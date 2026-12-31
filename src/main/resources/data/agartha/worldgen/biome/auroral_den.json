@@ -11,21 +11,21 @@
     "sky_color": 5927572,
     "fog_color": 12442087,
     "water_fog_color": 5409192,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.cold.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cold.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -73,16 +73,13 @@
     [
       "minecraft:glow_lichen",
       "minecraft:trees_grove",
-      "minecraft:flower_flower_forest",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga_2",
       "minecraft:pile_snow",
       "minecraft:pile_ice",
       "agartha:healing_herbs",
-      "agartha:flora_aurora_bloom",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_auroral_den",
+      "agartha:bloom_auroral_den"
     ],
     [
       "minecraft:freeze_top_layer"

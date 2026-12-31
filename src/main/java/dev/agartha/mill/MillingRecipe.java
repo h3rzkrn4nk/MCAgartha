@@ -18,6 +18,15 @@ public final class MillingRecipe extends SingleItemRecipe {
         return ingredient.test(input.item());
     }
 
+    /** Open to the recipe viewer. */
+    public net.minecraft.world.item.crafting.Ingredient input() {
+        return ingredient;
+    }
+
+    public net.minecraft.world.item.ItemStack result() {
+        return result;
+    }
+
     /** The recipe book has no page for the mill. */
     @Override
     public boolean isSpecial() {

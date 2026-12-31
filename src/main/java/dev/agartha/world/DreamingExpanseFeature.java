@@ -33,6 +33,10 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
             new IslandProfile(9, 15, 8, 15, 12, 25, 4.0, 2);
     private static final IslandProfile LANDMARK_ISLAND =
             new IslandProfile(16, 24, 12, 22, 18, 35, 6.0, 3);
+    /** Columns looked at past the radius, for the uneven edge. */
+    private static final int EDGE = 2;
+    /** A feature may only build in its own chunk and the eight around it: 23 blocks each way from the middle. */
+    private static final int MAX_ISLAND_RADIUS = 23 - EDGE;
     private static final ResourceKey<Biome> DREAMING_EXPANSE = ResourceKey.create(
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("agartha", "dreaming_expanse")
@@ -50,11 +54,13 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
             return false;
         }
 
-        int groundY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
         IslandProfile profile = chooseProfile(context.random().nextInt(100));
         int radius = randomBetween(context.random(), profile.minRadius(), profile.maxRadius());
-        int radiusX = Math.max(5, radius + context.random().nextInt(7) - 3);
-        int radiusZ = Math.max(5, radius + context.random().nextInt(7) - 3);
+        int radiusX = Math.clamp(radius + context.random().nextInt(7) - 3, 5, MAX_ISLAND_RADIUS);
+        int radiusZ = Math.clamp(radius + context.random().nextInt(7) - 3, 5, MAX_ISLAND_RADIUS);
+        // A wide island moves toward the middle of its chunk, just far enough to fit.
+        origin = new BlockPos(fitCentre(origin.getX(), radiusX), origin.getY(), fitCentre(origin.getZ(), radiusZ));
+        int groundY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
         int undersideDepth = randomBetween(context.random(), profile.minUnderside(), profile.maxUnderside());
         int centerY = groundY + undersideDepth
                 + randomBetween(context.random(), profile.minCenterOffset(), profile.maxCenterOffset());
@@ -73,8 +79,8 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int originTopY = -1;
         int originBottomY = -1;
-        for (int dx = -radiusX - 2; dx <= radiusX + 2; dx++) {
-            for (int dz = -radiusZ - 2; dz <= radiusZ + 2; dz++) {
+        for (int dx = -radiusX - EDGE; dx <= radiusX + EDGE; dx++) {
+            for (int dz = -radiusZ - EDGE; dz <= radiusZ + EDGE; dz++) {
                 int x = origin.getX() + dx;
                 int z = origin.getZ() + dz;
                 double radial = Math.sqrt(
@@ -145,6 +151,13 @@ public final class DreamingExpanseFeature extends Feature<NoneFeatureConfigurati
         Agartha.LOGGER.debug("[AgarthaDebug] dreaming_expanse at ({}, {}, {}) groundY={} centerY={} placed={}",
                 origin.getX(), origin.getY(), origin.getZ(), groundY, centerY, placed);
         return placed;
+    }
+
+    /** The nearest centre in the same chunk from which the whole island stays in the 3×3 chunks around it. */
+    static int fitCentre(int centre, int radius) {
+        int chunkStart = centre & ~15;
+        int reach = radius + EDGE;
+        return Math.clamp(centre, chunkStart - 16 + reach, chunkStart + 31 - reach);
     }
 
     private static IslandProfile chooseProfile(int roll) {

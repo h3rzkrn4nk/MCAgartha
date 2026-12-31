@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:red_sandstone",
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:tuff",
+    "minecraft:gravel",
+    "minecraft:soul_soil",
+    "minecraft:soul_sand",
+    "agartha:agartha_cobble_grey"
+  ]
+}

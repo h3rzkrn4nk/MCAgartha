@@ -11,22 +11,22 @@
     "sky_color": 9992360,
     "fog_color": 13804740,
     "water_fog_color": 8544145,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.dreaming.additions",
-      "tick_chance": 0.0014
-    },
     "ambient_sound": "minecraft:ambient.warped_forest.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.warped_forest.mood",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.dreaming.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -69,10 +69,6 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:patch_tall_grass_2",
-      "minecraft:flower_flower_forest",
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
@@ -82,9 +78,10 @@
       "agartha:flora_fallen_petals",
       "agartha:flora_pale_trees",
       "agartha:flora_spiritwood_trees",
-      "agartha:flora_woodland_bell",
       "agartha:vanilla_tree_background_mystic_grove",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_mystic_grove",
+      "agartha:bloom_mystic_grove"
     ],
     []
   ]

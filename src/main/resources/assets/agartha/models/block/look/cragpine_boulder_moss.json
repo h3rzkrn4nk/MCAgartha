@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/cragpine_boulder_moss",
+  "2d": "agartha:block/flat/cragpine_boulder_moss"
+}

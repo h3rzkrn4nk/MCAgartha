@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/pearlcap_small",
+  "2d": "agartha:block/flat/pearlcap_small"
+}

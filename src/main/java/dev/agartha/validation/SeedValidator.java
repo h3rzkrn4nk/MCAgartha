@@ -110,12 +110,15 @@ public final class SeedValidator {
         boolean npcs = spec.equalsIgnoreCase("npcs");
         boolean burial = spec.equalsIgnoreCase("burial");
         boolean hollowed = spec.equalsIgnoreCase("hollowed");
+        boolean hamlet = spec.equalsIgnoreCase("hamlet");
+        boolean bosses = spec.equalsIgnoreCase("bosses");
         boolean dinosaurs = spec.equalsIgnoreCase("dinosaurs");
         boolean quests = spec.equalsIgnoreCase("quests");
         boolean wrecks = spec.equalsIgnoreCase("wrecks");
         boolean worldLinks = spec.equalsIgnoreCase("world_links");
         boolean farShore = spec.equalsIgnoreCase("far_shore");
-        List<String> biomes = (worldLinks || farShore || wrecks || quests || hollowed || dinosaurs || burial || npcs || ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
+        boolean skyArchive = spec.equalsIgnoreCase("sky_archive"), skyCastle = spec.equalsIgnoreCase("sky_castle"), skyInterior = spec.equalsIgnoreCase("sky_interior"), miningFatigue = spec.equalsIgnoreCase("mining_fatigue");
+        List<String> biomes = (miningFatigue || skyArchive || skyCastle || skyInterior || worldLinks || farShore || wrecks || quests || hamlet || bosses || hollowed || dinosaurs || burial || npcs || ruinsOnly || factionPassages || offeringBowl || sunSites || atlantis || karst || puzzles || structureTerrain || spec.equalsIgnoreCase("climate") || spec.equalsIgnoreCase("flora") || spec.equalsIgnoreCase("shrines")) ? List.of() : spec.equalsIgnoreCase("all")
             ? allBiomePaths(level.registryAccess())
             : List.of(spec.split(","));
 
@@ -149,9 +152,12 @@ public final class SeedValidator {
         else if (quests) report.add("quests", QuestValidation.run(level));
         else if (worldLinks) report.add("world_links", WorldLinksValidation.run(level));
         else if (wrecks) report.add("wrecks", WreckValidation.run(level));
+        else if (hamlet) report.add("hamlet", dev.agartha.npc.HamletValidation.run(level));
+        else if (bosses) report.add("bosses", dev.agartha.boss.BossValidation.run(level));
         else if (hollowed) report.add("hollowed", HollowedValidation.run(level));
         else if (dinosaurs) report.add("dinosaurs", DinosaurValidation.run(level));
         else if (karst) report.add("karst", KarstValidation.run(level));
+        else if (miningFatigue) report.add("mining_fatigue", FatigueValidation.run(level));
         else if (puzzles) report.add("puzzles", PuzzleValidation.run(level));
         else if (structureTerrain) report.add("structure_terrain", StructureValidation.terrain(level));
         else if (spec.equalsIgnoreCase("streams")) report.add("streams", StreamValidation.run(level,
@@ -171,12 +177,21 @@ public final class SeedValidator {
         else if (spec.equalsIgnoreCase("paradise")) report.add("paradise", ParadiseValidation.run(level));
         else if (spec.equalsIgnoreCase("shrines")) report.add("shrines", ShrineValidation.run(level, intProp("agartha.validate.shrine_cells", 3)));
         else report.add("climate",ClimateValidation.run(level));
+        if (skyArchive) report.add("sky_archive", StructureValidation.skyArchive(level, false));
+        if (skyInterior) report.add("sky_interior", StructureValidation.skyArchive(level, true));
+        if (skyCastle) report.add("sky_castle", StructureValidation.castle(level, dev.agartha.crossing.AgarthaCrossing.agarthaHubMaw(level)));
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.blastpod")) report.add("blastpod", BlastpodValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.nature")) report.add("nature", NatureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.palettes")) report.add("palettes", PaletteRace.run(level));
         if (Boolean.getBoolean("agartha.validate.structures")) report.add("structures", StructureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.compass")) report.add("polar_compass", CompassValidation.run(server));
+        if (Boolean.getBoolean("agartha.validate.structure_census")) {
+            report.add("structure_census", StructureCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
+            report.add("leyline_nodes", StructureCensus.nodes(level, 3));
+        }
         if (Boolean.getBoolean("agartha.validate.surface_census")) report.add("surface_census", SurfaceCensus.run(level, intProp("agartha.validate.census_radius", 4096)));
         String terrainMap = System.getProperty("agartha.validate.terrain_map", "");
         if (!terrainMap.isBlank()) {

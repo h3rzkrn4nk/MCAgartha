@@ -10,21 +10,21 @@
     "sky_color": 11126240,
     "fog_color": 14279659,
     "water_fog_color": 6266552,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.cold.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cold.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -73,7 +73,9 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "agartha:cover_inland_jagged_peaks",
+      "agartha:bloom_inland_jagged_peaks"
     ],
     []
   ]

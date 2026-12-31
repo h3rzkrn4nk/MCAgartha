@@ -29,6 +29,8 @@ public final class DrownedWarden extends HollowedDrowned {
     /** The burst's reach, and the ticks from its marking to the blow. */
     private static final double BURST = 3.5;
     private static final int WARNING = 40;
+    /** How far from the visitor it looks for water to rise from, nearest first. */
+    private static final int[] WATER_SEARCH = {5, 8, 12, 16};
     private int cooldown = 60;
     private int warning;
     private Vec3 center = Vec3.ZERO;
@@ -71,27 +73,27 @@ public final class DrownedWarden extends HollowedDrowned {
         return true;
     }
 
-    /** Prefer open water beside the wreck, leaving enough room for the enlarged body. */
-    public boolean positionAtWreck(ServerPlayer player) {
+    /** The nearest water around the visitor that covers the enlarged body, never dry ground: a hull lying
+     *  high on the beach wakes nobody until someone comes to it from a side with water. */
+    private boolean positionAtWreck(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Vec3 shore = null;
-        for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3, 4, -4}) {
-            for (int i = 0; i < 8; i++) {
-                double angle = i * Math.PI / 4;
-                moveTo(player.getX() + 5 * Math.cos(angle), player.getY() + dy,
-                        player.getZ() + 5 * Math.sin(angle), 0, 0);
-                if (!level.isPositionEntityTicking(blockPosition())) continue;
-                if (level.isWaterAt(blockPosition()) && level.noCollision(this)) return true;
-                // Coastal hulls may be beached. Remember a grounded position while still preferring water.
-                if (shore == null && level.getBlockState(blockPosition().below()).isSolid()
-                        && level.getFluidState(blockPosition()).isEmpty()) {
-                    moveTo(getX(), blockPosition().getY(), getZ(), 0, 0);
-                    if (level.noCollision(this)) shore = position();
+        for (int distance : WATER_SEARCH) {
+            for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3, 4, -4, -5, -6}) {
+                for (int i = 0; i < 16; i++) {
+                    double angle = i * Math.PI / 8;
+                    moveTo(player.getX() + distance * Math.cos(angle), player.getY() + dy,
+                            player.getZ() + distance * Math.sin(angle), 0, 0);
+                    if (level.isPositionEntityTicking(blockPosition()) && submerged(level) && level.noCollision(this)) return true;
                 }
             }
         }
-        if (shore == null) return false;
-        moveTo(shore.x, shore.y, shore.z, 0, 0);
+        return false;
+    }
+
+    private boolean submerged(ServerLevel level) {
+        for (var pos = blockPosition().mutable(); pos.getY() < getBoundingBox().maxY - 0.5; pos.move(net.minecraft.core.Direction.UP)) {
+            if (!level.isWaterAt(pos)) return false;
+        }
         return true;
     }
 

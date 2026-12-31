@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/reef_bloom",
+  "2d": "agartha:block/flat/reef_bloom"
+}

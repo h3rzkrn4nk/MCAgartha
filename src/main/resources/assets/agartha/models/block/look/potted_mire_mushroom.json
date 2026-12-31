@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_mire_mushroom",
+  "2d": "agartha:block/flat/potted_mire_mushroom"
+}

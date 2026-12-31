@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/gloom_bramble"
+      },
+      {
+        "model": "agartha:block/look/gloom_bramble",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/gloom_bramble",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/gloom_bramble",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -224,6 +224,7 @@ public final class VaelMillRuinStructure extends Structure {
                 }
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk, box.getCenter());
+            startPool.unwrapKey().ifPresent(key -> HamletWallBlock.place(level, piece, chunkBox, key.location()));
             BoundingBox bank = BoundingBox.fromCorners(at(origin, rotation, 0, BANK_LEVEL, 0),
                     at(origin, rotation, BANK_EDGE, BANK_LEVEL, RACE_LENGTH - 1));
             VaelSiteStructure.foundation(level, bank, chunkBox);

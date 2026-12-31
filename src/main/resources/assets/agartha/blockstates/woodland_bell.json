@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/woodland_bell"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/woodland_bell"
+      },
+      {
+        "model": "agartha:block/look/woodland_bell",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/woodland_bell",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/woodland_bell",
+        "y": 270
+      }
+    ]
   }
 }

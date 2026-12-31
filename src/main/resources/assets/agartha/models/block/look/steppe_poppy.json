@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/steppe_poppy",
+  "2d": "agartha:block/flat/steppe_poppy"
+}

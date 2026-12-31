@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import dev.agartha.boss.DreamFireBlock;
 import java.util.function.Supplier;
 import dev.agartha.world.structure.AtlantisMuralBlock;
+import dev.agartha.world.structure.HamletWallBlock;
 import dev.agartha.world.structure.AtlantisStageLeverBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +44,10 @@ public final class AgarthaBlocks {
 
     public static final DeferredBlock<Block> VAEL_BRICKS = solid("vael_stone", 3.0F);
     public static final DeferredBlock<Block> VAEL_STONE = VAEL_BRICKS;
+    public static final DeferredBlock<HamletWallBlock> HAMLET_WALL = BLOCKS.registerBlock(
+            "hamlet_wall", HamletWallBlock::new, () -> Properties.ofFullCopy(VAEL_STONE.get())
+                    .dropsLike(VAEL_STONE.get()).lightLevel(s -> s.getValue(HamletWallBlock.LIT) ? 13 : 0)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
     public static final DeferredBlock<Block> VAEL_STONE_CRACKED = solid("vael_stone_cracked", 2.0F);
     public static final DeferredBlock<Block> VAEL_STONE_MOSSY = solid("vael_stone_mossy", 3.0F);
     public static final DeferredBlock<Block> VAEL_CARVED_STONE = solid("vael_carved_stone", 3.0F);
@@ -70,6 +75,14 @@ public final class AgarthaBlocks {
             "gale_chime_stand", dev.agartha.boss.ChimeStandBlock::new,
             properties -> properties.strength(-1.0F, 3_600_000.0F).sound(AgarthaSoundTypes.BRONZE).noOcclusion()
                     .lightLevel(s -> s.getValue(dev.agartha.boss.ChimeStandBlock.HUNG) ? 10 : 6).noLootTable());
+    /** The Castle in the Sky's three rotating markers and the inscribed stones of its archive (see SkyArchive). */
+    public static final DeferredBlock<dev.agartha.boss.SightingMarkerBlock> SIGHTING_MARKER = BLOCKS.registerBlock(
+            "sighting_marker", dev.agartha.boss.SightingMarkerBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(AgarthaSoundTypes.BRONZE).noOcclusion().noLootTable());
+    public static final DeferredBlock<dev.agartha.boss.SurveyTabletBlock> SURVEY_TABLET = BLOCKS.registerBlock(
+            "survey_tablet", dev.agartha.boss.SurveyTabletBlock::new,
+            properties -> properties.strength(-1.0F, 3_600_000.0F).sound(SoundType.STONE).noOcclusion()
+                    .lightLevel(s -> s.getValue(dev.agartha.boss.SurveyTabletBlock.PAGE) == dev.agartha.boss.SurveyTabletBlock.SONG ? 7 : 0).noLootTable());
     /** The seat that steers a harnessed sky whale from its deck. */
     public static final DeferredBlock<dev.agartha.entity.WhaleHelmBlock> WHALE_HELM = BLOCKS.registerBlock(
             "whale_helm", dev.agartha.entity.WhaleHelmBlock::new,
@@ -271,6 +284,17 @@ public final class AgarthaBlocks {
             "deepwheat_seeds",
             properties -> new FarmlandSeedItem(DEEPWHEAT.get(), properties)
     );
+    /** Grows gunpowder and bursts when handled roughly. */
+    public static final DeferredBlock<BlastpodBlock> BLASTPOD = BLOCKS.registerBlock(
+            "blastpod",
+            BlastpodBlock::new,
+            properties -> properties.noCollission().randomTicks().instabreak().sound(SoundType.CROP)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+    );
+    public static final DeferredItem<BlockItem> BLASTPOD_SEEDS = ITEMS.registerItem(
+            "blastpod_seeds",
+            properties -> new FarmlandSeedItem(BLASTPOD.get(), properties)
+    );
     public static final DeferredBlock<CropBlock> DREAMROOT = BLOCKS.registerBlock(
             "dreamroot",
             AgeThreeCropBlock::new,
@@ -311,6 +335,8 @@ public final class AgarthaBlocks {
     static {
         registerItem("mirror",MIRROR);
         registerItem("gale_chime_stand", GALE_CHIME_STAND);
+        registerItem("sighting_marker", SIGHTING_MARKER);
+        registerItem("survey_tablet", SURVEY_TABLET);
         registerItem("mirror_corrupted",MIRROR_CORRUPTED);
         registerItem("mirror_frame",MIRROR_FRAME);
         registerItem("vael_stone", VAEL_BRICKS);
@@ -502,7 +528,8 @@ public final class AgarthaBlocks {
         }
     }
 
-    private static class GiantFernBlock extends DoublePlantBlock {
+    /** Grows a block at a time with bone meal, up to eight blocks high. */
+    private static class GiantFernBlock extends DoublePlantBlock implements net.minecraft.world.level.block.BonemealableBlock {
         private static final int MAX_HEIGHT = 8;
 
         private GiantFernBlock(Properties properties) {
@@ -529,43 +556,38 @@ public final class AgarthaBlocks {
             return state;
         }
 
-        private boolean grow(Level level, BlockPos pos) {
-            if (level.isClientSide()) {
-                return false;
-            }
+        /** The topmost block of the fern at {@code pos}, or null if it can't grow any higher. */
+        private @org.jetbrains.annotations.Nullable BlockPos growsFrom(LevelReader level, BlockPos pos) {
             BlockPos base = pos;
             while (level.getBlockState(base.below()).is(this)
-                    && level.getBlockState(base.below()).getValue(DoublePlantBlock.HALF)
-                            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                    && level.getBlockState(base.below()).getValue(HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
                 base = base.below();
             }
-
             BlockPos top = base;
-            int height = 0;
-            while (level.getBlockState(top).is(this)) {
-                height++;
-                if (level.getBlockState(top).getValue(DoublePlantBlock.HALF)
-                        == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) {
-                    break;
-                }
+            while (level.getBlockState(top).getValue(HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
                 top = top.above();
-                if (height >= MAX_HEIGHT) {
-                    break;
-                }
+                if (top.getY() - base.getY() >= MAX_HEIGHT || !level.getBlockState(top).is(this)) return null;
             }
+            return top.getY() - base.getY() + 1 < MAX_HEIGHT && level.isEmptyBlock(top.above()) ? top : null;
+        }
 
-            BlockState topState = level.getBlockState(top);
-            if (!topState.is(this)
-                    || topState.getValue(DoublePlantBlock.HALF)
-                            != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER
-                    || height >= MAX_HEIGHT
-                    || !level.isEmptyBlock(top.above())) {
-                return false;
-            }
-            level.setBlock(top, defaultBlockState(), 3);
-            level.setBlock(top.above(), defaultBlockState().setValue(DoublePlantBlock.HALF,
-                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+        @Override
+        public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+            return growsFrom(level, pos) != null;
+        }
+
+        @Override
+        public boolean isBonemealSuccess(Level level, net.minecraft.util.RandomSource random, BlockPos pos, BlockState state) {
             return true;
+        }
+
+        @Override
+        public void performBonemeal(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random, BlockPos pos, BlockState state) {
+            BlockPos top = growsFrom(level, pos);
+            if (top == null) return;
+            level.setBlock(top, defaultBlockState(), 3);
+            level.setBlock(top.above(), defaultBlockState().setValue(HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
         }
 
         @Override
@@ -588,11 +610,6 @@ public final class AgarthaBlocks {
                     net.minecraft.world.level.gameevent.GameEvent.Context.of(player,state));
             return state;
         }
-    }
-
-    /** Server-side growth hook used by the logical-server right-click event. */
-    public static boolean growGiantFern(Level level, BlockPos pos) {
-        return ((GiantFernBlock) GIANT_FERN.get()).grow(level, pos);
     }
 
     private static class GlowFungiBlock extends BushBlock {

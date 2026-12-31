@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/mist_fern"
+      },
+      {
+        "model": "agartha:block/look/mist_fern",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/mist_fern",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/mist_fern",
+        "y": 270
+      }
+    ]
+  }
+}

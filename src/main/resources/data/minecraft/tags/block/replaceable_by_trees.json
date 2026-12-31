@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:ash_grass",
+    "agartha:azure_frond",
+    "agartha:cinder_sprig",
+    "agartha:crystal_sprout",
+    "agartha:dreamgrass",
+    "agartha:dry_grass",
+    "agartha:dune_grass",
+    "agartha:fern_glade_tuft",
+    "agartha:foggy_hill_heath",
+    "agartha:frost_tussock",
+    "agartha:gloom_bramble",
+    "agartha:grove_foxglove",
+    "agartha:heliconia",
+    "agartha:highland_sedge",
+    "agartha:hollow_tendril",
+    "agartha:marsh_reed",
+    "agartha:meadow_clover",
+    "agartha:mist_fern",
+    "agartha:scrub_sage",
+    "agartha:split_leaf",
+    "agartha:steppe_plumegrass",
+    "agartha:woodland_bracken"
+  ]
+}

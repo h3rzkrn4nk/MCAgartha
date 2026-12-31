@@ -4,6 +4,7 @@ import dev.agartha.Agartha;
 import dev.agartha.entity.dinosaur.DinosaurSpawning;
 import dev.agartha.entity.wildlife.LandWildlife;
 import dev.agartha.entity.wildlife.SeaWildlife;
+import dev.agartha.entity.wildlife.SmallWildlife;
 import dev.agartha.entity.wildlife.WildlifeKind;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -50,6 +51,8 @@ public final class AgarthaWildlife {
         var eggs = new EnumMap<WildlifeKind, DeferredItem<SpawnEggItem>>(WildlifeKind.class);
         for (WildlifeKind kind : WildlifeKind.values()) {
             DeferredHolder<EntityType<?>, EntityType<? extends Mob>> type = ENTITIES.register(kind.id(), id -> {
+                if (kind.small()) return EntityType.Builder.<SmallWildlife>of(SmallWildlife::new, kind.category)
+                        .sized(kind.width, kind.height).clientTrackingRange(6).build(id.toString());
                 return kind.home == WildlifeKind.Home.SEA
                         ? EntityType.Builder.<SeaWildlife>of(SeaWildlife::new, kind.category)
                                 .sized(kind.width, kind.height).clientTrackingRange(8).build(id.toString())
@@ -98,6 +101,12 @@ public final class AgarthaWildlife {
     }
 
     private static AttributeSupplier.Builder attributes(WildlifeKind kind) {
+        // A penguin is slow on land and quick in the water.
+        if (kind == WildlifeKind.FROST_PENGUIN) return base(kind).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1.0);
+        return base(kind);
+    }
+
+    private static AttributeSupplier.Builder base(WildlifeKind kind) {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, kind.health)
                 .add(Attributes.ATTACK_DAMAGE, kind.damage)
@@ -109,8 +118,9 @@ public final class AgarthaWildlife {
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
         for (WildlifeKind kind : WildlifeKind.values()) {
             boolean sea = kind.home == WildlifeKind.Home.SEA;
-            event.register(type(kind), sea ? SpawnPlacementTypes.IN_WATER : SpawnPlacementTypes.ON_GROUND,
-                    kind.home == WildlifeKind.Home.CANOPY ? Heightmap.Types.MOTION_BLOCKING
+            // On leaves only parrots count as standing on the ground: the small ones look for themselves.
+            event.register(type(kind), sea ? SpawnPlacementTypes.IN_WATER : kind.small() ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND,
+                    kind.home == WildlifeKind.Home.CANOPY || kind.small() ? Heightmap.Types.MOTION_BLOCKING
                             : sea ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     AgarthaWildlife::maySpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
@@ -126,6 +136,12 @@ public final class AgarthaWildlife {
             case CANOPY -> level.getBlockState(pos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && level.getRawBrightness(pos, 0) > 8;
             case SHORE -> DinosaurSpawning.onSurface(level, pos) && DinosaurSpawning.nearWater(level, pos);
             case LAND -> DinosaurSpawning.onSurface(level, pos);
+            case SMALL -> {
+                var ground = level.getBlockState(pos.below());
+                yield (ground.is(BlockTags.LEAVES) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= pos.getY()
+                        : ground.isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP) && DinosaurSpawning.onSurface(level, pos))
+                        && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
+            }
             case CAVE -> pos.getY() < level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 8;
         };
     }

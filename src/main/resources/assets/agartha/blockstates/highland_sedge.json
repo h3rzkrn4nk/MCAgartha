@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/highland_sedge"
+      },
+      {
+        "model": "agartha:block/look/highland_sedge",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/highland_sedge",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/highland_sedge",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -11,6 +11,12 @@
     "sky_color": 7904136,
     "fog_color": 11716531,
     "water_fog_color": 6068622,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.meadow.additions",
       "tick_chance": 0.0014
@@ -20,12 +26,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -70,8 +70,6 @@
     ],
     [
       "minecraft:trees_grove",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
       "minecraft:patch_sugar_cane",
@@ -82,7 +80,9 @@
       "agartha:healing_herbs",
       "agartha:flora_hot_spring_toadstool",
       "agartha:flora_spring_moss",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_hot_springs",
+      "agartha:bloom_hot_springs"
     ],
     []
   ]

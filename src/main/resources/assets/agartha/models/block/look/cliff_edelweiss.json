@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/cliff_edelweiss",
+  "2d": "agartha:block/flat/cliff_edelweiss"
+}

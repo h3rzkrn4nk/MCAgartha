@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics_beach",
+    "agartha:reefstrand",
+    "agartha:cliffs"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:reef_gull",
+      "minCount": 2,
+      "maxCount": 5,
+      "weight": 10
+    }
+  ]
+}

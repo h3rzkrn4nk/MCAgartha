@@ -16,16 +16,16 @@
       "max_delay": 8400,
       "replace_current_music": false
     },
-    "additions_sound": {
-      "sound": "agartha:ambient.cave.crystal.additions",
-      "tick_chance": 0.0014
-    },
     "ambient_sound": "minecraft:ambient.warped_forest.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.warped_forest.mood",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cave.crystal.additions",
+      "tick_chance": 0.0014
     }
   },
   "spawners": {
@@ -75,7 +75,8 @@
       "agartha:dreaming_deep_cave",
       "agartha:cave_dreamroot_flower",
       "agartha:cave_pearlcap_small",
-      "agartha:flora_dreamcap_trees"
+      "agartha:flora_dreamcap_trees",
+      "agartha:cave_cover_dreaming_deep"
     ],
     []
   ]

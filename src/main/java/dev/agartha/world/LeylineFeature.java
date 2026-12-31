@@ -1,11 +1,22 @@
 package dev.agartha.world;
 
+import dev.agartha.Agartha;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaMagic;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,6 +39,31 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     private static final double FLORA_CHANCE = 0.06;
     /** Blocks east of the node centre where the ring's Wayshrine stands. */
     public static final int SHRINE_OFFSET = 3;
+
+    /** The ring in the stone of its climate, by the biome tags the shrine sites use (generate_shrine_climates.py):
+     *  the standing stones, the block that crowns each, and the well's bed and footing. */
+    private record RingStone(TagKey<Biome> climate, Supplier<BlockState> stone, Supplier<BlockState> crown, Supplier<BlockState> bed) {
+        static RingStone of(String climate, Supplier<? extends Block> stone, Supplier<? extends Block> crown, Supplier<? extends Block> bed) {
+            return new RingStone(TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Agartha.MOD_ID, "shrine_climate/" + climate)),
+                    () -> stone.get().defaultBlockState(), () -> crown.get().defaultBlockState(), () -> bed.get().defaultBlockState());
+        }
+
+        static RingStone at(WorldGenLevel level, BlockPos pos) {
+            var biome = level.getBiome(pos);
+            for (RingStone ring : CLIMATES) if (biome.is(ring.climate)) return ring;
+            return TEMPERATE;
+        }
+    }
+
+    private static final RingStone TEMPERATE = RingStone.of("temperate", AgarthaBlocks.MAW_STANDING_STONE,
+            AgarthaBlocks.MAW_STANDING_STONE, () -> Blocks.CALCITE);
+    private static final List<RingStone> CLIMATES = List.of(
+            RingStone.of("cold", AgarthaBlocks.AGARTHA_STONE_BLUE_GREY, () -> Blocks.PACKED_ICE, () -> Blocks.CALCITE),
+            RingStone.of("arid", () -> Blocks.CUT_SANDSTONE, () -> Blocks.CHISELED_SANDSTONE, () -> Blocks.SMOOTH_SANDSTONE),
+            RingStone.of("volcanic", () -> Blocks.POLISHED_BASALT, () -> Blocks.CHISELED_POLISHED_BLACKSTONE, () -> Blocks.SMOOTH_BASALT),
+            RingStone.of("tropical", AgarthaBlocks.VAEL_STONE_MOSSY, () -> Blocks.MOSS_BLOCK, () -> Blocks.CALCITE),
+            RingStone.of("misty", AgarthaBlocks.AGARTHA_COBBLE_BLUE_GREY, AgarthaBlocks.VAEL_CARVED_STONE, () -> Blocks.CALCITE),
+            RingStone.of("swamp", () -> Blocks.MOSSY_COBBLESTONE, () -> Blocks.MOSS_BLOCK, () -> Blocks.MUD_BRICKS));
 
     public LeylineFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -81,6 +117,8 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Standing stones in a ring around a small Vril well: a crystal spire in a shallow pool. */
     private static boolean ring(WorldGenLevel level, RandomSource random, int cx, int cz) {
+        RingStone material = RingStone.at(level, new BlockPos(cx, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, cx, cz), cz));
+        Set<Long> ring = new HashSet<>();
         BlockPos centre = surface(level, cx, cz);
         if (centre == null) {
             // On water or an odd top block: build the well and shrine on a raised footing at
@@ -89,7 +127,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             if (y <= level.getMinBuildHeight() + 1 || y >= level.getMaxBuildHeight() - 8) return false;
             centre = new BlockPos(cx, y, cz);
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-                if (dx * dx + dz * dz <= 5) foundation(level, centre.offset(dx, -1, dz), Blocks.CALCITE.defaultBlockState());
+                if (dx * dx + dz * dz <= 5) foundation(level, centre.offset(dx, -1, dz), material.bed.get());
             }
         }
         int stones = 8;
@@ -101,8 +139,9 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             if (base == null) continue;
             int h = 2 + random.nextInt(2);
             for (int y = -1; y < h; y++) {
-                level.setBlock(base.above(y), AgarthaBlocks.MAW_STANDING_STONE.get().defaultBlockState(), 2);
+                level.setBlock(base.above(y), (y == h - 1 ? material.crown : material.stone).get(), 2);
             }
+            ring.add(ChunkPos.asLong(base.getX(), base.getZ()));
         }
         // The well: inlay rim, water ring, crystal spire, on level ground with open air above
         // (higher terrain is cut back, gaps under the rim filled), so nothing covers the rim.
@@ -117,15 +156,15 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
                     level.setBlock(p.below(y), Blocks.DIRT.defaultBlockState(), 2);
                 level.setBlock(p, AgarthaBlocks.SUN_INLAY.get().defaultBlockState(), 2);
             } else if (d2 > 0) {
-                level.setBlock(p.below(), Blocks.CALCITE.defaultBlockState(), 2);
+                level.setBlock(p.below(), material.bed.get(), 2);
                 level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
             }
         }
-        level.setBlock(floor, Blocks.CALCITE.defaultBlockState(), 2);
+        level.setBlock(floor, material.bed.get(), 2);
         for (int y = 0; y < 4; y++) level.setBlock(centre.above(y), AgarthaBlocks.VRIL_CRYSTAL.get().defaultBlockState(), 2);
         // A dormant Wayshrine beside the well: close enough that the well's crystal spire
         // counts toward a Kindling circle (Ritual.RADIUS) around a bowl set on the shrine.
-        shrine(level, centre.offset(SHRINE_OFFSET, 0, 0));
+        shrine(level, centre.offset(SHRINE_OFFSET, 0, 0), ring);
         return true;
     }
 
@@ -135,7 +174,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
      * and given solid footing. {@link LeylineOvergrowthFeature} sets it again after vegetation
      * ({@link #restoreShrine}), and vegetation keeps clear of it ({@link LeylineGrowth#nearShrine}).
      */
-    private static void shrine(WorldGenLevel level, BlockPos pos) {
+    private static void shrine(WorldGenLevel level, BlockPos pos, Set<Long> ring) {
         BlockPos node = pos.offset(-SHRINE_OFFSET, 0, 0);
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             BlockPos p = pos.offset(dx, 0, dz);
@@ -144,7 +183,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             for (int y = 0; y <= 3; y++) level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
             foundation(level, p.below(), Blocks.DIRT.defaultBlockState());
         }
-        smoothShrineEdge(level, pos, node);
+        smoothShrineEdge(level, pos, node, ring);
         level.setBlock(pos, AgarthaMagic.WAYSHRINE.get().defaultBlockState(), 2);
     }
 
@@ -153,7 +192,7 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
      * is at most two blocks above or below the floor, then the permitted difference grows by
      * two blocks per column. The well, its inlays and the standing stones are left intact.
      */
-    private static void smoothShrineEdge(WorldGenLevel level, BlockPos shrine, BlockPos node) {
+    private static void smoothShrineEdge(WorldGenLevel level, BlockPos shrine, BlockPos node, Set<Long> ring) {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int floor = shrine.getY() - 1;
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
@@ -167,13 +206,14 @@ public final class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             while (ground > level.getMinBuildHeight()) {
                 BlockState state = level.getBlockState(cursor.set(x, ground, z));
                 if (!state.isAir() && !state.canBeReplaced() && state.getFluidState().isEmpty()
+                        && !(state.getBlock() instanceof net.minecraft.world.level.block.BushBlock)
                         && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) break;
                 ground--;
             }
             if (ground <= level.getMinBuildHeight()) continue;
             BlockState surface = level.getBlockState(cursor.set(x, ground, z));
             // Do not bury or remove parts of the standing-stone ring or another structure.
-            if (surface.is(AgarthaBlocks.MAW_STANDING_STONE.get())
+            if (ring.contains(ChunkPos.asLong(x, z))
                     || surface.is(AgarthaBlocks.SUN_INLAY.get())
                     || surface.hasBlockEntity()) continue;
             int high = floor + 2 * distance;

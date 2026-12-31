@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/dreamroot_flower"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/dreamroot_flower"
+      },
+      {
+        "model": "agartha:block/look/dreamroot_flower",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dreamroot_flower",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dreamroot_flower",
+        "y": 270
+      }
+    ]
   }
 }

@@ -113,6 +113,13 @@ public final class AgarthaEntities {
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
                     .build(id.toString()));
 
+    /** Wakes to defend a Vael settlement and sinks back into the ground after the raid (HamletRaids). */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.VaelGolem>> VAEL_GOLEM = ENTITIES.register(
+            "vael_golem",
+            id -> EntityType.Builder.<dev.agartha.entity.VaelGolem>of(dev.agartha.entity.VaelGolem::new, MobCategory.MISC)
+                    .sized(1.4F, 2.7F).eyeHeight(2.45F).clientTrackingRange(10)
+                    .build(id.toString()));
+
     // ---- Sounds (sounds.json points them at vanilla sounds for now) ----
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_DEER_AMBIENT =
@@ -182,6 +189,7 @@ public final class AgarthaEntities {
         event.put(DROWNED_WARDEN.get(), DrownedWarden.createAttributes().build());
         event.put(VRIL_STEED.get(), VrilSteed.createAttributes().build());
         event.put(VAEL_NPC.get(), VaelNpc.createAttributes().build());
+        event.put(VAEL_GOLEM.get(), dev.agartha.entity.VaelGolem.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {

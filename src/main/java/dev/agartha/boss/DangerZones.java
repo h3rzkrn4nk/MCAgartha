@@ -46,6 +46,6 @@ public final class DangerZones {
 
     private void send(DangerZonePayload payload) {
         for (ServerPlayer player : level.players())
-            if (player.distanceToSqr(x, y, z) < SEEN_FROM * SEEN_FROM) PacketDistributor.sendToPlayer(player, payload);
+            if (player.distanceToSqr(x, y, z) < SEEN_FROM * SEEN_FROM && player.connection.hasChannel(payload)) PacketDistributor.sendToPlayer(player, payload);
     }
 }

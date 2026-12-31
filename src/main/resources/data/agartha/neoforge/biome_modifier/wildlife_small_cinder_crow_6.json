@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:volcanic_beach",
+    "agartha:canyon",
+    "agartha:wooded_badlands"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:cinder_crow",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 6
+    }
+  ]
+}

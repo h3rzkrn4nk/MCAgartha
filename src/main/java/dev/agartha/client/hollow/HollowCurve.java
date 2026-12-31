@@ -199,7 +199,8 @@ public final class HollowCurve {
      * comes down again behind it once the land there is raised into it.
      */
     public static boolean seesOverHills(double x, double z) {
-        return active() && Math.hypot(x - cameraX, z - cameraZ) > FLAT_RADIUS;
+        double dx = x - cameraX, dz = z - cameraZ;
+        return active() && dx * dx + dz * dz > FLAT_RADIUS * FLAT_RADIUS;
     }
 
     /**

@@ -69,7 +69,7 @@ public final class PathPassives {
 
     /** Whether {@code target} is Hollowed or corrupted, for Sun-touched. */
     public static boolean hollowed(net.minecraft.world.entity.Entity target) {
-        return target instanceof dev.agartha.entity.Hollowed
+        return target instanceof dev.agartha.entity.Hollowed || dev.agartha.entity.CorruptedCreatures.isCorrupted(target)
                 || target.getType().builtInRegistryHolder().is(CORRUPTED);
     }
 

@@ -32,7 +32,7 @@ public final class Dialogues {
     }
 
     /** The shown "choice" that leads to the quest pages. */
-    private static final int QUEST_MENU = -1;
+    private static final int QUEST_MENU = -1, REBUILD = -2;
 
     private Dialogues() {
     }
@@ -97,6 +97,12 @@ public final class Dialogues {
             shown.add(QUEST_MENU);
             texts.add(Component.translatable("quest.agartha.ui.menu"));
         }
+        ServerLevel level = player.serverLevel();
+        HamletRaids.Raid raid = nodeId.equals("greeting") ? HamletRaids.home(level, npc) : null;
+        if (raid != null && raid.phase == HamletRaids.Phase.LOST) {
+            shown.add(REBUILD);
+            texts.add(Component.translatable("dialogue.agartha.hamlet.rebuild", HamletRaids.PLANKS));
+        }
         for (int i = 0; i < node.choices().size() && shown.size() < Dialogue.Node.MAX_CHOICES; i++) {
             Dialogue.Choice choice = node.choices().get(i);
             if (DialogueCondition.all(choice.when(), player)) {
@@ -106,7 +112,7 @@ public final class Dialogues {
         }
         SESSIONS.put(player.getUUID(), new Session(npc.getId(), dialogueId, nodeId, List.copyOf(shown), null));
         PacketDistributor.sendToPlayer(player, new DialoguePayload(npc.getId(), npc.plainName(profile),
-                profile.title(), npc.texture(), node.text(), texts));
+                profile.title(), npc.texture(), HamletRaids.greeting(level, raid, node.text()), texts));
     }
 
     /** The player picked shown choice {@code index}, or closed the dialogue ({@code index < 0}). */
@@ -138,6 +144,11 @@ public final class Dialogues {
         }
         Dialogue.Node node = dialogue.map(d -> d.nodes().get(session.node)).orElse(null);
         int choiceIndex = session.shown.get(index);
+        if (choiceIndex == REBUILD) {
+            close(player);
+            HamletRaids.repair(player, HamletRaids.home(level, npc));
+            return;
+        }
         if (profile.isEmpty() || node == null || choiceIndex >= node.choices().size()) {
             close(player);
             return;

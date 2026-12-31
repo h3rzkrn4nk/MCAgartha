@@ -16,15 +16,15 @@
       "max_delay": 8400,
       "replace_current_music": false
     },
-    "additions_sound": {
-      "sound": "agartha:ambient.cave.roots.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cave.roots.additions",
+      "tick_chance": 0.0014
     }
   },
   "spawners": {
@@ -76,7 +76,8 @@
       "agartha:understory_glow_fungi",
       "agartha:laced_roots",
       "agartha:flora_hollowwood_trees",
-      "agartha:hollowwood_stalagwood"
+      "agartha:hollowwood_stalagwood",
+      "agartha:cave_cover_understory"
     ],
     []
   ]

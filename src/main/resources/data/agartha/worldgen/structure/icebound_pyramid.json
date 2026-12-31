@@ -9,5 +9,15 @@
   "max_slope": 12,
   "leylines": "avoid_nodes",
   "leyline_margin": 4,
-  "grounded": true
+  "grounded": true,
+  "avoid": [
+    {
+      "set": "agartha:frostspire_monastery",
+      "chunks": 6
+    },
+    {
+      "set": "agartha:vael_wayshrine_site",
+      "chunks": 3
+    }
+  ]
 }

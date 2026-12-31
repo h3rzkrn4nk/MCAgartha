@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/ghost_pipe"
+      },
+      {
+        "model": "agartha:block/look/ghost_pipe",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/ghost_pipe",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/ghost_pipe",
+        "y": 270
+      }
+    ]
+  }
+}

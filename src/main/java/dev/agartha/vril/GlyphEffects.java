@@ -236,7 +236,7 @@ public final class GlyphEffects {
     /** Hollowed and corrupted mobs (not plain undead). */
     static boolean hollowed(LivingEntity e) {
         String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
-        return path.contains("hollow") || path.contains("corrupt");
+        return dev.agartha.entity.CorruptedCreatures.isCorrupted(e) || path.contains("hollow") || path.contains("corrupt");
     }
 
     static int shadowsightDuration(SpellCast cast, @Nullable LivingEntity caster) {
@@ -1040,8 +1040,9 @@ public final class GlyphEffects {
     // ---- Keeper ----
 
     private static void cleanse(ServerLevel level, @Nullable ServerPlayer c, LivingEntity t, float strength, Entity source) {
-        if (SpellLevels.fearsLight(t) && t != c) {
-            t.hurt( level.damageSources().indirectMagic(source, c), strength);
+        boolean cured = dev.agartha.entity.CorruptedCreatures.cleanse(t, c);
+        if (!cured && SpellLevels.fearsLight(t) && t != c) {
+            t.hurt(level.damageSources().indirectMagic(source, c), strength);
             return;
         }
         boolean five = five(c, "cleanse");

@@ -139,6 +139,10 @@ The pictures are taken in the game. Where a recipe takes any planks, any wool or
 | <img src="images/recipes/coconut_fish_stew.png" width="248" alt="Crafting table: Coconut Half, any fish, Dried Kelp, Bowl"> | **Coconut Fish Stew**<br>Any arrangement | 1 × Coconut Half<br>1 × any fish<br>1 × Dried Kelp<br>1 × Bowl |
 | <img src="images/recipes/ember_broth.png" width="248" alt="Crafting table: Ash Flower, Dinosaur Steak, Brown Mushroom, Bowl"> | **Ember Broth**<br>Any arrangement | 1 × Ash Flower<br>1 × Dinosaur Steak<br>1 × Brown Mushroom<br>1 × Bowl |
 | <img src="images/recipes/wayfarers_hotpot.png" width="248" alt="Crafting table: Dinosaur Steak, Deepwheat, Baked Potato, Carrot, Dried Lanternfruit, Bowl"> | **Wayfarer's Hotpot**<br>Any arrangement | 1 × Dinosaur Steak<br>1 × Deepwheat<br>1 × Baked Potato<br>1 × Carrot<br>1 × Dried Lanternfruit<br>1 × Bowl |
+| <img src="images/recipes/tropical_fruit_salad.png" width="248" alt="Crafting table: any tropical fruit, any tropical fruit, any tropical fruit, Coconut Bowl"> | **Tropical Fruit Salad**<br>Any arrangement | 3 × any tropical fruit<br>1 × Coconut Bowl |
+| <img src="images/recipes/island_smoothie.png" width="248" alt="Crafting table: Mango, Pineapple, Coconut Half, Coconut Bowl"> | **Island Smoothie**<br>Any arrangement | 1 × Mango<br>1 × Pineapple<br>1 × Coconut Half<br>1 × Coconut Bowl |
+| <img src="images/recipes/grilled_pineapple_from_smelting.png" width="200" alt="Furnace: Pineapple"> | **Grilled Pineapple**<br>Furnace, smoker or campfire | Pineapple |
+| <img src="images/recipes/banana_bread.png" width="248" alt="Crafting table: Banana, Banana, Deepwheat, Egg"> | **Banana Bread**<br>Any arrangement | 2 × Banana<br>1 × Deepwheat<br>1 × Egg |
 
 ## Mills
 

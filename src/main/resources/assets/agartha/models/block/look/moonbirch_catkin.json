@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/moonbirch_catkin",
+  "2d": "agartha:block/flat/moonbirch_catkin"
+}

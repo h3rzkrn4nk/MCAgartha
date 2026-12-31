@@ -10,6 +10,12 @@
     "sky_color": 3505507,
     "fog_color": 9157020,
     "water_fog_color": 2651500,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.forest.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -74,12 +74,7 @@
       "agartha:verdant_small_great_trees",
       "agartha:verdant_jungle_bushes",
       "minecraft:glow_lichen",
-      "minecraft:patch_tall_grass_2",
-      "minecraft:patch_large_fern",
       "minecraft:bamboo_light",
-      "minecraft:flower_warm",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_jungle",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
@@ -93,7 +88,9 @@
       "agartha:flora_young_giant_fern",
       "agartha:verdant_large_fern",
       "agartha:verdant_tall_grass",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_verdant_canopy",
+      "agartha:bloom_verdant_canopy"
     ],
     []
   ]

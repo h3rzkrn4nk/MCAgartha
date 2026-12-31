@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "agartha:block/blastpod_stage1"
+  },
+  "render_type": "minecraft:cutout"
+}

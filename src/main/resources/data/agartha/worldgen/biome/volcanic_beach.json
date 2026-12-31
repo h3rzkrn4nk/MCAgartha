@@ -10,21 +10,21 @@
     "sky_color": 5323320,
     "fog_color": 11890000,
     "water_fog_color": 5322543,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.shore.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.shore.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -69,15 +69,13 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_badlands",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:ash_flowers",
       "agartha:ember_surface_vents",
-      "agartha:flora_ash_grass",
-      "agartha:flora_dry_grass",
       "agartha:flora_glassroot_trees",
       "agartha:surface_obsidian",
-      "agartha:surface_crying_obsidian"
+      "agartha:surface_crying_obsidian",
+      "agartha:cover_volcanic_beach",
+      "agartha:bloom_volcanic_beach"
     ],
     []
   ]

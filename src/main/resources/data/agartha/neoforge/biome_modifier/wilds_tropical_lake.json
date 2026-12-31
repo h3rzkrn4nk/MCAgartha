@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "agartha:tropics"
+  ],
+  "features": "agartha:tropical_lake",
+  "step": "lakes"
+}

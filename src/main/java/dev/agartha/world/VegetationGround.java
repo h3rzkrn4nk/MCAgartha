@@ -54,7 +54,7 @@ public final class VegetationGround {
      *  was cut away or replaced; a tall plant's top goes with its bottom). Every feature that
      *  changes the ground must call this: worldgen writes send no neighbour updates, so a plant
      *  placed earlier, by this chunk or a neighbour, would stay floating. */
-    static void clearUnsupported(WorldGenLevel level, int x, int z, int fromY, int toY) {
+    public static void clearUnsupported(WorldGenLevel level, int x, int z, int fromY, int toY) {
         var pos = new BlockPos.MutableBlockPos();
         for (int y = fromY; y <= toY; y++) {
             BlockState state = level.getBlockState(pos.set(x, y, z));

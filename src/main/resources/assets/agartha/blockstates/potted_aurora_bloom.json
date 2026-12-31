@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_aurora_bloom"
+      "model": "agartha:block/look/potted_aurora_bloom"
     }
   }
 }

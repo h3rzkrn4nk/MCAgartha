@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/foggy_hill_heath",
+  "2d": "agartha:block/flat/foggy_hill_heath"
+}

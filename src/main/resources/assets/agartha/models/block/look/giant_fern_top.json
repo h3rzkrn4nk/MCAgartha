@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/giant_fern_top",
+  "2d": "agartha:block/flat/giant_fern_top"
+}

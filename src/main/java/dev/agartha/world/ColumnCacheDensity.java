@@ -44,19 +44,21 @@ public final class ColumnCacheDensity implements DensityFunction {
     private final DensityFunction input;
     // Label for the optional column-cost profile (AGARTHA_PROFILE_COLUMNS=<output file>).
     private final String name;
-    // One tile per worker and mapped generator instance; never a global world cache.
-    private final ThreadLocal<Tile> tiles = ThreadLocal.withInitial(Tile::new);
+    // One tile per worker for the instances a whole world shares; those of a chunk have none (see tile()).
+    private final ThreadLocal<Tile> tiles;
     // Both sides must be weak: a chunk-mapped result can itself retain its
     // visitor/NoiseChunk. Strong values here would retain old chunks/worlds.
-    private final Map<Visitor, WeakReference<DensityFunction>> mappings = new WeakHashMap<>();
+    private Map<Visitor, WeakReference<DensityFunction>> mappings;
 
     /** Grid columns shared across chunks and threads; see the class comment. */
     private final GridStore grid;
 
     public ColumnCacheDensity(DensityFunction input) { this(input, ""); }
-    public ColumnCacheDensity(DensityFunction input, String name) { this(input, name, new GridStore()); }
-    private ColumnCacheDensity(DensityFunction input, String name, GridStore grid) {
+    public ColumnCacheDensity(DensityFunction input, String name) { this(input, name, new GridStore(), false); }
+    private ColumnCacheDensity(DensityFunction input, String name, GridStore grid, boolean ofChunk) {
         this.input = input;
+        this.ofChunk = ofChunk;
+        this.tiles = ofChunk ? null : ThreadLocal.withInitial(Tile::new);
         this.name = name;
         this.grid = grid;
     }
@@ -124,6 +126,7 @@ public final class ColumnCacheDensity implements DensityFunction {
     }
 
     private static final class Tile {
+        final Thread thread = Thread.currentThread();
         int chunkX;
         int chunkZ;
         boolean initialized;
@@ -131,23 +134,20 @@ public final class ColumnCacheDensity implements DensityFunction {
         final boolean[] valid = new boolean[256];
     }
 
-    // Each chunk maps its own instance, used by one worker thread: the first thread to
-    // compute owns a plain-field tile and skips the ThreadLocal lookup (a growing
-    // per-thread map, since every mapped instance adds an entry). Any other thread keeps
-    // using its own ThreadLocal tile. A thread always sees its own write to owner, so
-    // the identity test never hands one thread's tile to another.
-    private Thread owner;
-    private final Tile ownerTile = new Tile();
+    // Each chunk maps its own instances, and one thread at a time works on a chunk, though not
+    // always the same one. Such an instance keeps a single tile, made on first use, and a thread
+    // that finds another's tile replaces it. It never writes to a tile it didn't make, so even
+    // two threads at once only lose cached values. A tile per thread (in a ThreadLocal) would
+    // outlive the chunk in every worker that touched it: hundreds of megabytes at a high render
+    // distance, and long garbage collection pauses.
+    private final boolean ofChunk;
+    private Tile chunkTile;
 
     private Tile tile() {
-        Thread current = Thread.currentThread();
-        if (owner == current) return ownerTile;
-        if (owner == null) {
-            synchronized (ownerTile) {
-                if (owner == null) { owner = current; return ownerTile; }
-            }
-        }
-        return tiles.get();
+        if (!ofChunk) return tiles.get();
+        Tile tile = chunkTile;
+        if (tile == null || tile.thread != Thread.currentThread()) chunkTile = tile = new Tile();
+        return tile;
     }
 
     @Override public double compute(FunctionContext context) {
@@ -188,15 +188,17 @@ public final class ColumnCacheDensity implements DensityFunction {
     }
 
     @Override public DensityFunction mapAll(Visitor visitor) {
-        synchronized (mappings) {
+        synchronized (this) {
+            if (mappings == null) mappings = new WeakHashMap<>();
             WeakReference<DensityFunction> reference = mappings.get(visitor);
             DensityFunction existing = reference == null ? null : reference.get();
             if (existing != null) return existing;
             // Map a shared input once for this visitor, BEFORE recursively
             // expanding it again through another holder. Each seed/chunk visitor
             // still gets a fresh cache; sharing never crosses mapping contexts.
-            GridStore store = noiseChunkMapping(visitor) ? grid : new GridStore();
-            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name, store));
+            boolean chunk = noiseChunkMapping(visitor);
+            GridStore store = chunk ? grid : new GridStore();
+            DensityFunction mapped = visitor.apply(new ColumnCacheDensity(input.mapAll(visitor), name, store, chunk));
             mappings.put(visitor, new WeakReference<>(mapped));
             return mapped;
         }

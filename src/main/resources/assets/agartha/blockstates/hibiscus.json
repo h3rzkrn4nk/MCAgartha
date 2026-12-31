@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/hibiscus"
+      },
+      {
+        "model": "agartha:block/look/hibiscus",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/hibiscus",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/hibiscus",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/hibiscus_2"
+      },
+      {
+        "model": "agartha:block/look/hibiscus_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/hibiscus_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/hibiscus_2",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/hibiscus_3"
+      },
+      {
+        "model": "agartha:block/look/hibiscus_3",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/hibiscus_3",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/hibiscus_3",
+        "y": 270
+      }
+    ]
+  }
+}

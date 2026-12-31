@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/entity/MobCategory",
+      "name": "AGARTHA_SMALL_WILDLIFE",
+      "constructor": "(Ljava/lang/String;IZZI)V",
+      "parameters": ["agartha:small_wildlife", 14, true, false, 128]
+    }
+  ]
+}

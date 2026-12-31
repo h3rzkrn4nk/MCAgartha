@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/dreamcap_shelf"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/dreamcap_shelf"
+      },
+      {
+        "model": "agartha:block/look/dreamcap_shelf",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dreamcap_shelf",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dreamcap_shelf",
+        "y": 270
+      }
+    ]
   }
 }

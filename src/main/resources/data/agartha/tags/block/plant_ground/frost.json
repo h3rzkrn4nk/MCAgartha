@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snow_block",
+    "minecraft:gravel",
+    "minecraft:stone",
+    "minecraft:calcite",
+    "minecraft:tuff",
+    "agartha:agartha_stone_blue_grey",
+    "agartha:agartha_cobble_blue_grey"
+  ]
+}

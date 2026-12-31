@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/frost_tussock"
+      },
+      {
+        "model": "agartha:block/look/frost_tussock",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/frost_tussock",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/frost_tussock",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/frost_tussock_2"
+      },
+      {
+        "model": "agartha:block/look/frost_tussock_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/frost_tussock_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/frost_tussock_2",
+        "y": 270
+      }
+    ]
+  }
+}

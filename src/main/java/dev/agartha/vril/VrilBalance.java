@@ -103,6 +103,9 @@ public final class VrilBalance {
     /** Corruption a meditation removes: one stage. */
     public static final float MEDITATION_CLEANSE = 0.25F;
 
+    /** Corruption a death takes with it: one stage. */
+    public static final float DEATH_CLEANSE = 0.25F;
+
     /** Corruption at which each stage begins: Touched, Marked, Hollowing, Hollowed. */
     public static final float TOUCHED = 0.25F, MARKED = 0.5F, HOLLOWING = 0.75F;
     /** Highest corruption: reaching it is the Hollowed burn-out. */
@@ -157,6 +160,12 @@ public final class VrilBalance {
         if (corruption < MARKED) return Math.max(0F, corruption - MEDITATION_CLEANSE);
         return Math.max(MARKED, corruption - MARKED_MEDITATION_CLEANSE);
     }
+
+    /** Corruption after dying: a stage less, however deep it ran. */
+    public static float afterDeath(float corruption) {
+        return Math.max(0F, corruption - DEATH_CLEANSE);
+    }
+
     /** Corruption per Vril a cast is short of: casting on too little Vril pays the rest in
      *  corruption (25 Vril short = +10%), unless that would pass {@link #CORRUPTION_CAP}. */
     public static final float OVERDRAW_CORRUPTION_PER_VRIL = 0.004F;

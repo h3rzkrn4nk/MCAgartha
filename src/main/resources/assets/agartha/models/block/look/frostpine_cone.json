@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/frostpine_cone",
+  "2d": "agartha:block/flat/frostpine_cone"
+}

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/passionfruit_vine_stage1",
+  "2d": "agartha:block/flat/passionfruit_vine_stage1"
+}

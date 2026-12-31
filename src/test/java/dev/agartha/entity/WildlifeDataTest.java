@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.agartha.entity.wildlife.Plumage;
 import dev.agartha.entity.wildlife.WildlifeKind;
 import dev.agartha.registry.AgarthaWildlife;
 import java.io.IOException;
@@ -25,7 +26,9 @@ class WildlifeDataTest {
     private static Set<String> clips(WildlifeKind kind) {
         return switch (kind) {
             case GLOW_JELLYFISH, DREAM_RAY -> Set.of("move.swim");
-            case GREAT_CANOPY_BIRD -> Set.of("misc.idle", "move.walk", "move.fly");
+            case GREAT_CANOPY_BIRD, DAWN_FINCH, SUNMOTE_HUMMINGBIRD, FRUIT_TOUCAN, REEF_GULL, MIRE_HERON, PALE_OWL, CINDER_CROW, GLIMMERWING ->
+                    Set.of("misc.idle", "move.walk", "move.fly");
+            case FROST_PENGUIN -> Set.of("misc.idle", "move.walk", "move.swim");
             default -> Set.of("misc.idle", "move.walk");
         };
     }
@@ -42,11 +45,7 @@ class WildlifeDataTest {
                 assertTrue(bones.add(bone.get("name").getAsString()), kind + " repeats a bone");
                 if (!bone.has("cubes")) continue;
                 for (var cube : bone.getAsJsonArray("cubes")) {
-                    var uv = cube.getAsJsonObject().getAsJsonArray("uv");
-                    var box = cube.getAsJsonObject().getAsJsonArray("size");
-                    int w = box.get(0).getAsInt(), h = box.get(1).getAsInt(), d = box.get(2).getAsInt();
-                    assertTrue(uv.get(0).getAsInt() + 2 * (w + d) <= width && uv.get(1).getAsInt() + h + d <= height,
-                            kind + " leaves its atlas");
+                    checkCube(cube.getAsJsonObject(), width, height, kind.toString());
                 }
             }
             for (var element : model.getAsJsonArray("bones")) {
@@ -54,10 +53,13 @@ class WildlifeDataTest {
                 assertTrue(parent == null || bones.contains(parent.getAsString()), kind + " has an orphan bone");
             }
             assertTrue(kind.home == WildlifeKind.Home.SEA || bones.contains("head"), kind + " has no head to turn");
-            for (String suffix : new String[] {".png", "_glow.png"}) {
-                var image = ImageIO.read(RESOURCES.resolve("assets/agartha/textures/entity/wildlife/" + kind.id() + suffix).toFile());
-                assertEquals(width, image.getWidth(), kind + suffix);
-                assertEquals(height, image.getHeight(), kind + suffix);
+            for (int plumage = 0; plumage < Math.max(1, Plumage.of(kind).size()); plumage++) {
+                for (String suffix : new String[] {".png", "_glow.png"}) {
+                    String texture = Plumage.texture(kind, plumage) + suffix;
+                    var image = ImageIO.read(RESOURCES.resolve("assets/agartha/textures/entity/wildlife/" + texture).toFile());
+                    assertEquals(width, image.getWidth(), texture);
+                    assertEquals(height, image.getHeight(), texture);
+                }
             }
             var animations = read("assets/agartha/geckolib/animations/entity/wildlife/" + kind.id() + ".json").getAsJsonObject("animations");
             assertTrue(animations.keySet().containsAll(clips(kind)), kind + " has only " + animations.keySet());
@@ -107,7 +109,53 @@ class WildlifeDataTest {
                 assertTrue(sounds.has(key) && lang.has("subtitles.agartha." + key), key);
             }
         }
+        // A small animal is dressed for every place it lives in, and for no other.
+        for (WildlifeKind kind : WildlifeKind.values()) {
+            assertEquals(kind.small(), !Plumage.of(kind).isEmpty(), kind.id());
+            if (!kind.small()) continue;
+            var dressed = new HashSet<String>();
+            for (Plumage plumage : Plumage.of(kind)) for (String biome : plumage.biomes()) assertTrue(dressed.add(biome), kind + " wears two coats in " + biome);
+            assertEquals(new java.util.TreeSet<>(homes.get(kind.id())), new java.util.TreeSet<>(dressed), kind.id());
+        }
         // The spirit deer keep their woods to themselves: a quest depends on finding one.
         homes.values().forEach(biomes -> assertFalse(biomes.contains("mistwood") || biomes.contains("foggy_hills")));
+    }
+
+    /** A cube has thickness on every side and takes its picture from inside the atlas, as one box or side by side. */
+    static void checkCube(JsonObject cube, int width, int height, String kind) {
+        var box = cube.getAsJsonArray("size");
+        // GeckoLib draws both sides of a cube without thickness in one plane: they flicker through each other.
+        if (!cube.has("inflate")) for (var side : box) assertTrue(side.getAsDouble() > 0, kind + " has a cube without thickness");
+        if (cube.get("uv").isJsonObject()) {
+            for (var face : cube.getAsJsonObject("uv").asMap().values()) {
+                var at = face.getAsJsonObject().getAsJsonArray("uv");
+                var span = face.getAsJsonObject().getAsJsonArray("uv_size");
+                for (int i = 0; i < 2; i++) {
+                    double from = at.get(i).getAsDouble(), to = from + span.get(i).getAsDouble();
+                    assertTrue(Math.min(from, to) >= 0 && Math.max(from, to) <= (i == 0 ? width : height), kind + " leaves its atlas");
+                }
+            }
+            return;
+        }
+        var uv = cube.getAsJsonArray("uv");
+        int w = box.get(0).getAsInt(), h = box.get(1).getAsInt(), d = box.get(2).getAsInt();
+        assertTrue(uv.get(0).getAsInt() + 2 * (w + d) <= width && uv.get(1).getAsInt() + h + d <= height, kind + " leaves its atlas");
+    }
+
+    @Test void noModelHasACubeWithoutThickness() throws IOException {
+        try (var files = java.nio.file.Files.walk(RESOURCES.resolve("assets/agartha/geckolib/models"))) {
+            for (var file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+                var model = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject()
+                        .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+                for (var bone : model.getAsJsonArray("bones")) {
+                    if (!bone.getAsJsonObject().has("cubes")) continue;
+                    for (var cube : bone.getAsJsonObject().getAsJsonArray("cubes")) {
+                        if (cube.getAsJsonObject().has("inflate")) continue;
+                        for (var side : cube.getAsJsonObject().getAsJsonArray("size"))
+                            assertTrue(side.getAsDouble() > 0, file.getFileName() + " has a cube without thickness");
+                    }
+                }
+            }
+        }
     }
 }

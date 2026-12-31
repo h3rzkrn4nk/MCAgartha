@@ -2,8 +2,11 @@ package dev.agartha.boss;
 
 import dev.agartha.registry.AgarthaSounds;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -37,6 +40,8 @@ public abstract class ArenaBossFight {
     protected final RandomSource random;
     protected final ServerBossEvent bar;
     protected final List<ServerPlayer> participants = new ArrayList<>();
+    /** Everyone who has taken part, and those of them who died: for them this fight is over. */
+    private final Set<UUID> fighters = new HashSet<>(), fallen = new HashSet<>();
     protected Mob boss;
     protected String phase;
     protected int age, phaseAge, idle, grace;
@@ -115,6 +120,11 @@ public abstract class ArenaBossFight {
         if (vanished > 0 && --vanished == 0) boss.setInvisible(false);
         updateParticipants();
         if (participants.isEmpty()) {
+            if (defeated(fighters, fallen, id -> level.getServer().getPlayerList().getPlayer(id) != null)) {
+                for (UUID id : fallen)
+                    if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer p) p.sendSystemMessage(Component.translatable("message.agartha.boss.lost"));
+                return result = "defeated";
+            }
             if (++idle >= IDLE_LIMIT) return result = "abandoned";
             waiting();
             return "";
@@ -159,10 +169,28 @@ public abstract class ArenaBossFight {
     public List<ServerPlayer> participants() { return participants; }
     public ServerLevel level() { return level; }
 
+    /** Whether everyone who fought has died. Someone still standing may have left the arena only for a moment; those who logged out don't count. */
+    static boolean defeated(Set<UUID> fighters, Set<UUID> fallen, Predicate<UUID> online) {
+        return !fallen.isEmpty() && fighters.stream().allMatch(id -> fallen.contains(id) || !online.test(id));
+    }
+
+    /** Whether this player died in this fight. They can't go on with it, but watch how it ends. */
+    boolean fallen(Entity player) { return fallen.contains(player.getUUID()); }
+
+    /** Who shares in a victory: the fighters, and the fallen who came back to see it. */
+    public List<ServerPlayer> victors() {
+        return level.players().stream().filter(p -> participants.contains(p) || fallen(p) && p.isAlive() && inArena(p)).toList();
+    }
+
     private void updateParticipants() {
+        // Whoever has respawned since is another player object; the one in this list stays dead.
+        for (ServerPlayer p : participants) if (p.isDeadOrDying()) fallen.add(p.getUUID());
         participants.clear();
         for (ServerPlayer p : level.players())
-            if (p.isAlive() && !p.isSpectator() && inArena(p)) participants.add(p);
+            if (p.isAlive() && !p.isSpectator() && !fallen(p) && inArena(p)) {
+                participants.add(p);
+                fighters.add(p.getUUID());
+            }
         for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!participants.contains(p)) bar.removePlayer(p);
         participants.forEach(bar::addPlayer);
     }
@@ -178,7 +206,7 @@ public abstract class ArenaBossFight {
     /** What a hit on the boss really deals: 0 while it is guarded, never past the phase's floor. */
     float incoming(DamageSource source, float amount) {
         if (boss == null) return 0;
-        if (!vulnerable() || grace > 0) { deflect(source); return 0; }
+        if (!vulnerable() || grace > 0 || source.getEntity() != null && fallen(source.getEntity())) { deflect(source); return 0; }
         if (source.getEntity() instanceof ServerPlayer player) amount = landed(player, amount);
         amount /= damageScale;
         float dealt = limit(boss.getHealth(), floor(), amount);

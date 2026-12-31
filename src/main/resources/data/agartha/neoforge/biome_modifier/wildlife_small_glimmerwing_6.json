@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:windward_steppe",
+    "agartha:forest",
+    "agartha:crystal_highlands"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:glimmerwing",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 6
+    }
+  ]
+}

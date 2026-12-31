@@ -11,22 +11,22 @@
     "sky_color": 2434867,
     "fog_color": 5325917,
     "water_fog_color": 3155005,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.shadow.additions",
-      "tick_chance": 0.0009
-    },
     "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.soul_sand_valley.mood",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.shadow.additions",
+      "tick_chance": 0.0009
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -68,9 +68,6 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "agartha:dead_vael_roots",
@@ -78,7 +75,9 @@
       "agartha:flora_dusk_mushroom",
       "agartha:flora_duskwood_trees",
       "agartha:vanilla_tree_background_ominous_woods",
-      "agartha:flora_bonewood_trees"
+      "agartha:flora_bonewood_trees",
+      "agartha:cover_ominous_woods",
+      "agartha:bloom_ominous_woods"
     ],
     []
   ]

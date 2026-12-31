@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:parrot_food",
-    "agartha:lanternfruit"
+    "agartha:lanternfruit",
+    "#agartha:tropical_fruits"
   ]
 }

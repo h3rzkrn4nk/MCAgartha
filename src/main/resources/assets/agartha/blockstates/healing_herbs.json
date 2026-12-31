@@ -1,1 +1,21 @@
-{"variants":{"":{"model":"agartha:block/healing_herbs"}}}
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/healing_herbs"
+      },
+      {
+        "model": "agartha:block/look/healing_herbs",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/healing_herbs",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/healing_herbs",
+        "y": 270
+      }
+    ]
+  }
+}

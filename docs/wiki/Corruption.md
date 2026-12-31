@@ -13,6 +13,12 @@ The price of Hollow magic, and of casting more than you can pay for. It runs fro
 
 With the **Hollow Path active** you don't burn out. Instead, every spell costs more from 75% on, up to half as much again.
 
+## Corrupted creatures
+
+From **Marked** on, [twenty animal species](Creatures.md#corrupted-animals) can appear with dark motes and glowing markings. Corrupted grazers, river beasts and cloud spinners attack on sight. Timid animals still flee. Corruption becomes more common near a fed Hollow Altar or a [settlement raid](Structures.md#defending-a-settlement) and as your corruption rises. Animals cannot infect one another.
+
+**Cleanse** restores the same animal to its usual behaviour. A cured Velociraptor is still a hunter. Curing or killing a corrupted creature earns one attunement, or a Hollowbone Shard if the Hollow Path is active. The first five rewards each game day count across both methods. A rare, faster creature at Hollowed gives an extra shard.
+
 ## Where it comes from
 
 - Hollow spells, and the Invert modifier
@@ -30,6 +36,7 @@ With the **Hollow Path active** you don't burn out. Instead, every spell costs m
 | **Cleansing** [rite](Shrines-and-Rituals.md#rites) | 25% | Once a day, and not from 75% |
 | **Mist Tea** | 1% every 30 seconds for five minutes | Not from 75% |
 | **Vampyrism** | Half a point for each kill | Hollow tier 2 |
+| **Dying** | 25 points | You still drop your things |
 | **Bloodletting:** press `V` with a Hollowbone Focus in hand | 5 points | Costs five hearts; every 30 seconds |
 
 **Don't drift past 75% by accident.** The rite and the tea stop working there, which leaves the spell, resting, and blood.

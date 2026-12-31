@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_ghost_pipe",
+  "2d": "agartha:block/flat/potted_ghost_pipe"
+}

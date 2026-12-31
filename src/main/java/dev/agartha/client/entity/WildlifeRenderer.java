@@ -5,7 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.agartha.Agartha;
 import dev.agartha.entity.wildlife.LandWildlife;
+import dev.agartha.entity.wildlife.Plumage;
 import dev.agartha.entity.wildlife.SeaWildlife;
+import dev.agartha.entity.wildlife.SmallWildlife;
 import dev.agartha.entity.wildlife.WildlifeKind;
 import dev.agartha.registry.AgarthaWildlife;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,6 +25,7 @@ import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /** One renderer for every {@link WildlifeKind}: heads follow what they look at, rays tilt as they dive
  * and jellyfish lean the way they drift. */
@@ -30,9 +33,50 @@ final class WildlifeRenderer<T extends LivingEntity & GeoAnimatable> extends Aga
     private final WildlifeKind kind;
 
     private WildlifeRenderer(EntityRendererProvider.Context context, WildlifeKind kind) {
-        super(context, new DefaultedEntityGeoModel<>(id("wildlife/" + kind.id())),
-                id("textures/entity/wildlife/" + kind.id() + "_glow.png"), 1.0F, kind.width * 0.45F);
+        super(context, kind.small() ? new PlumageModel<>(kind) : new DefaultedEntityGeoModel<>(id("wildlife/" + kind.id())),
+                null, 1.0F, kind.width * 0.45F);
         this.kind = kind;
+        if (kind.small()) plumageGlow();
+        else animalLayer("wildlife/" + kind.id());
+    }
+
+    /** One model, a texture for every plumage. */
+    private static final class PlumageModel<T extends LivingEntity & GeoAnimatable> extends DefaultedEntityGeoModel<T> {
+        private final ResourceLocation[] skins, glows;
+
+        PlumageModel(WildlifeKind kind) {
+            super(id("wildlife/" + kind.id()));
+            int count = Plumage.of(kind).size();
+            skins = new ResourceLocation[count];
+            glows = new ResourceLocation[count];
+            for (int i = 0; i < count; i++) {
+                String path = "textures/entity/wildlife/" + Plumage.texture(kind, i);
+                skins[i] = id(path + ".png");
+                glows[i] = id(path + "_glow.png");
+            }
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(T animal) {
+            return skins[plumage(animal)];
+        }
+    }
+
+    private static int plumage(LivingEntity animal) {
+        return animal instanceof SmallWildlife small ? small.plumage() : 0;
+    }
+
+    private void plumageGlow() {
+        PlumageModel<T> model = (PlumageModel<T>) getGeoModel();
+        addRenderLayer(new GeoRenderLayer<T>(this) {
+            @Override
+            public void render(PoseStack pose, T animal, BakedGeoModel baked, RenderType type, MultiBufferSource buffers,
+                    VertexConsumer buffer, float partialTick, int light, int overlay) {
+                RenderType emissive = RenderType.eyes(model.glows[plumage(animal)]);
+                getRenderer().reRender(baked, pose, buffers, animal, emissive, buffers.getBuffer(emissive), partialTick,
+                        net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay, getRenderColor(animal, partialTick, light).argbInt());
+            }
+        });
     }
 
     @SuppressWarnings("unchecked")

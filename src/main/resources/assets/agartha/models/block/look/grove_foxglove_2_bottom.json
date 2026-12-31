@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/grove_foxglove_2_bottom",
+  "2d": "agartha:block/flat/grove_foxglove_2_bottom"
+}

@@ -69,7 +69,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
 
     public LandWildlife(EntityType<? extends LandWildlife> type, Level level) {
         super(type, level);
-        if (flies()) moveControl = new FlyingMoveControl(this, 10, false);
+        if (kind() == WildlifeKind.GREAT_CANOPY_BIRD) moveControl = new FlyingMoveControl(this, 10, false);
     }
 
     /** Looked up each time: the goals ask while the superclass is still being constructed. */
@@ -77,12 +77,12 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
         return WildlifeKind.of(getType());
     }
 
-    private boolean flies() {
+    protected boolean flies() {
         return kind() == WildlifeKind.GREAT_CANOPY_BIRD;
     }
 
     private boolean climbs() {
-        return kind() == WildlifeKind.CLOUD_SPINNER || kind() == WildlifeKind.GEODE_CRAWLER;
+        return kind() == WildlifeKind.CLOUD_SPINNER || kind() == WildlifeKind.GEODE_CRAWLER || kind() == WildlifeKind.COCONUT_CRAB;
     }
 
     @Override
@@ -101,6 +101,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
                     return !isBaby() && super.canUse();
                 }
             });
+            dev.agartha.entity.CorruptedCreatures.addHostility(this, target -> true);
             HurtByTargetGoal revenge = new HurtByTargetGoal(this) {
                 @Override
                 public boolean canUse() {
@@ -127,7 +128,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        if (flies()) {
+        if (kind() == WildlifeKind.GREAT_CANOPY_BIRD) {
             var flying = new FlyingPathNavigation(this, level);
             flying.setCanFloat(true);
             return flying;
@@ -146,6 +147,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
     @Override
     public void aiStep() {
         super.aiStep();
+        dev.agartha.entity.CorruptedCreatures.tick(this);
         if (!level().isClientSide() && regrow > 0) regrow--;
         Vec3 movement = getDeltaMovement();
         // Glides down on open wings.
@@ -186,6 +188,11 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
 
     public boolean readyForHarvest() {
         return regrow <= 0 && isAlive() && !isBaby();
+    }
+
+    /** Ticks until its harvest has grown back. Only the server counts them. */
+    public int regrowTicks() {
+        return Math.max(0, regrow);
     }
 
     private boolean takesHarvest(ItemStack stack) {

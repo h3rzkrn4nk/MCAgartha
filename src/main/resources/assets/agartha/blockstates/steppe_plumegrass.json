@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/steppe_plumegrass"
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass_2"
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/steppe_plumegrass_2",
+        "y": 270
+      }
+    ]
+  }
+}

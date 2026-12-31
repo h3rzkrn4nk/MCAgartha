@@ -105,6 +105,11 @@ final class NpcValidation {
                     level.getChunk(x, z);
                 }
             }
+            if (residents.residents().stream().anyMatch(NpcResidents.Resident::everySite)) {
+                BlockPos home = NpcSpawner.siteHome(level, start, false);
+                out.addProperty(name + "_voice", String.valueOf(home));
+                if (home == null || !box.isInside(home)) problems.add(name + ": no place for the voice who lives at every site");
+            }
             var plan = NpcSpawner.plan(level, residents, start, false);
             JsonObject row = new JsonObject();
             row.addProperty("at", at.getX() + " " + at.getZ());

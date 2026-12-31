@@ -10,21 +10,21 @@
     "sky_color": 12575733,
     "fog_color": 13428972,
     "water_fog_color": 6266552,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.cold.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cold.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -76,8 +76,9 @@
       "minecraft:pile_snow",
       "minecraft:pile_ice",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_frostspire_ranges",
+      "agartha:bloom_frostspire_ranges"
     ],
     [
       "minecraft:freeze_top_layer",

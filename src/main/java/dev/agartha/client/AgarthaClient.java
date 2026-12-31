@@ -129,12 +129,15 @@ public class AgarthaClient {
         modBus.addListener(dev.agartha.client.sky.AstralSkyRenderer::registerEffects);
         modBus.addListener(dev.agartha.client.dream.DreamFireParticle::register);
         modBus.addListener(CrossingParticleProvider::register);
+        modBus.addListener(EnclosedLeaves::wrap);
+        modBus.addListener(PlantLook::register);
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(LacedLeafTints::registerItems);
         modBus.addListener(PitonTurnLook::register);
         modBus.addListener(ExecutionerSwing::register);
         modBus.addListener(DivingGearLook::register);
         NeoForge.EVENT_BUS.addListener(ExecutionerSwing::tick);
+        NeoForge.EVENT_BUS.addListener(PlantLook::tick);
         NeoForge.EVENT_BUS.addListener(AgarthaClient::selectMusic);
         NeoForge.EVENT_BUS.addListener(NowPlaying::register);
         NeoForge.EVENT_BUS.addListener(NowPlaying::tick);

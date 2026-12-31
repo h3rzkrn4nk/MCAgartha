@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/ember_lily",
+  "2d": "agartha:block/flat/ember_lily"
+}

@@ -10,22 +10,22 @@
     "sky_color": 6443136,
     "fog_color": 12034260,
     "water_fog_color": 7559569,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.dreaming.additions",
-      "tick_chance": 0.0014
-    },
     "ambient_sound": "minecraft:ambient.warped_forest.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.warped_forest.mood",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.dreaming.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -71,10 +71,11 @@
       "agartha:glowing_crystal_mushrooms",
       "agartha:dreaming_expanse_islands",
       "agartha:dreaming_expanse_dreambloom_trees",
-      "agartha:flora_dreamroot_flower",
       "agartha:flora_fallen_petals",
       "agartha:dreaming_expanse_dreamcaps",
-      "agartha:dreaming_expanse_small_dreamcaps"
+      "agartha:dreaming_expanse_small_dreamcaps",
+      "agartha:cover_dreaming_expanse",
+      "agartha:bloom_dreaming_expanse"
     ],
     []
   ]

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_steam_iris",
+  "2d": "agartha:block/flat/potted_steam_iris"
+}

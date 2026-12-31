@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_reef_bloom"
+      "model": "agartha:block/look/potted_reef_bloom"
     }
   }
 }

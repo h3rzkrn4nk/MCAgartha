@@ -23,6 +23,8 @@ public final class DinosaurSpawning {
     private static final double SPACING = 56.0;
     /** How far (blocks) from the water a shore kind may appear. */
     private static final int SHORE = 8;
+    /** How far (blocks) above the land itself a dinosaur may still appear. What floats does so much higher: the Seeker Observatory, the lowest, at 64. */
+    static final int ABOVE_LAND = 32;
 
     private DinosaurSpawning() {
     }
@@ -33,7 +35,16 @@ public final class DinosaurSpawning {
         DinosaurKind kind = DinosaurKind.of(type);
         // While a chunk generates, its neighbours' animals can't be asked for.
         return isHome(kind, level.getLevel().getSeed(), pos) && fits(kind, level, pos) && (reason == MobSpawnType.CHUNK_GENERATION || level.getEntitiesOfClass(Dinosaur.class,
-                new AABB(pos).inflate(SPACING), other -> other.getType() == type).size() < kind.range.herd());
+                new AABB(pos).inflate(SPACING), other -> other.getType() == type).size() < kind.range.herd())
+                // Last, because it works out the shape of the land.
+                && (kind.realm == DinosaurKind.Realm.WATER || onLand(level, pos));
+    }
+
+    /** Whether the spot belongs to the land, rather than to the Castle in the Sky or anything else that floats over it. */
+    public static boolean onLand(ServerLevelAccessor level, BlockPos pos) {
+        var chunks = level.getLevel().getChunkSource();
+        return pos.getY() <= ABOVE_LAND + chunks.getGenerator().getBaseHeight(pos.getX(), pos.getZ(),
+                Heightmap.Types.WORLD_SURFACE_WG, level, chunks.randomState());
     }
 
     /** Whether the spot itself suits the kind, whoever's region it is in. */

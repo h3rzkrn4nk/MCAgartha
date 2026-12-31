@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "agartha:pineapple"
+  },
+  "result": {
+    "id": "agartha:grilled_pineapple"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

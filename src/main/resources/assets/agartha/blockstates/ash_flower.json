@@ -1,1 +1,21 @@
-{"variants":{"":{"model":"agartha:block/ash_flower"}}}
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/ash_flower"
+      },
+      {
+        "model": "agartha:block/look/ash_flower",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/ash_flower",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/ash_flower",
+        "y": 270
+      }
+    ]
+  }
+}

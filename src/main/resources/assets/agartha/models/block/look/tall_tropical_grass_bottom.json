@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/tall_tropical_grass_bottom",
+  "2d": "agartha:block/flat/tall_tropical_grass_bottom"
+}

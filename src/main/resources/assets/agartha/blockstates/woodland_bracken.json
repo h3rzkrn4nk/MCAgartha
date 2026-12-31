@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/woodland_bracken"
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken_2"
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/woodland_bracken_2",
+        "y": 270
+      }
+    ]
+  }
+}

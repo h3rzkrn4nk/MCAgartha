@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/deepwheat_stage2",
+  "2d": "agartha:block/flat/deepwheat_stage2"
+}

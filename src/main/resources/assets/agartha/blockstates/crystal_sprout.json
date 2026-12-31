@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/crystal_sprout"
+      },
+      {
+        "model": "agartha:block/look/crystal_sprout",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/crystal_sprout",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/crystal_sprout",
+        "y": 270
+      }
+    ]
+  }
+}

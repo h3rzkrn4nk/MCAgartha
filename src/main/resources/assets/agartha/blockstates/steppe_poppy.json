@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/steppe_poppy"
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy_2"
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/steppe_poppy_2",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -10,21 +10,21 @@
     "sky_color": 8234667,
     "fog_color": 12040862,
     "water_fog_color": 5011584,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.meadow.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.meadow.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -68,12 +68,12 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_plain",
-      "minecraft:flower_default",
       "minecraft:patch_sugar_cane",
       "agartha:flora_galewood_trees",
       "agartha:flora_goldenash_trees",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_windward_steppe",
+      "agartha:bloom_windward_steppe"
     ],
     []
   ]

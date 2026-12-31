@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/cinderthorn_thorns",
+  "2d": "agartha:block/flat/cinderthorn_thorns"
+}

@@ -406,7 +406,7 @@ public final class SpellLevels {
     }
 
     static boolean fearsLight(LivingEntity target) {
-        if (target.getType().is(EntityTypeTags.UNDEAD)) return true;
+        if (target.getType().is(EntityTypeTags.UNDEAD) || dev.agartha.entity.CorruptedCreatures.isCorrupted(target)) return true;
         String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
         return path.contains("hollow") || path.contains("corrupt");
     }

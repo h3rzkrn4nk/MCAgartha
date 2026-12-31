@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:plains",
+    "agartha:birch_forest",
+    "agartha:woodland_edge",
+    "agartha:tropics",
+    "agartha:sparse_jungle"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:glimmerwing",
+      "minCount": 2,
+      "maxCount": 4,
+      "weight": 8
+    }
+  ]
+}

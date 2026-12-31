@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/cinder_sprig"
+      },
+      {
+        "model": "agartha:block/look/cinder_sprig",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/cinder_sprig",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/cinder_sprig",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -306,14 +306,13 @@ final class QuestValidation {
             return;
         }
         begin(player, quest, 0);
+        // The Sunwarden belongs to the temple, not to the quest: only its defeat counts.
         Quests.look(player);
-        var found = foes(player);
-        report.addProperty("boss", found.stream().map(f -> f.getName().getString() + " " + f.getMaxHealth()).toList().toString());
-        if (found.size() != 1 || found.getFirst().getMaxHealth() != dev.agartha.entity.CrystalColossus.MAX_HEALTH) problems.add("boss not spawned: " + found);
-        found.forEach(f -> kill(player, f));
+        if (!foes(player).isEmpty()) problems.add("the quest spawned a Sunwarden of its own");
+        dev.agartha.quest.QuestEvents.fire(player, "sunwarden_victory");
         QuestLog.Active active = Quests.log(player).active.get(quest);
-        if (active == null || active.step != 1) problems.add("boss death did not advance the quest");
-        found.forEach(Entity::discard);
+        report.addProperty("sunwarden_step", active == null ? -1 : active.step);
+        if (active == null || active.step != 1) problems.add("the Sunwarden's defeat did not advance the quest");
         reset(player);
     }
 
@@ -472,6 +471,15 @@ final class QuestValidation {
         other.interact(player, InteractionHand.MAIN_HAND);
         report.addProperty("riding_fed_whale", player.getVehicle() == other);
         if (player.getVehicle() != other || other.getControllingPassenger() != player) problems.add("fed whale not rideable");
+        double low = other.getY();
+        SkyWhale.clientFlightInput = 1;
+        for (int i = 0; i < 20; i++) other.travel(net.minecraft.world.phys.Vec3.ZERO);
+        double high = other.getY();
+        SkyWhale.clientFlightInput = -1;
+        for (int i = 0; i < 40; i++) other.travel(net.minecraft.world.phys.Vec3.ZERO);
+        SkyWhale.clientFlightInput = 0;
+        report.addProperty("flew", low + " up " + high + " down " + other.getY());
+        if (!(high > low + 3 && other.getY() < high - 3)) problems.add("the whale did not climb and sink");
         player.stopRiding();
         if (!player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) problems.add("no slow fall on leaving");
         SkyWhale same = dev.agartha.entity.WhaleBond.call(player);
@@ -495,19 +503,11 @@ final class QuestValidation {
         whale.interact(player, InteractionHand.MAIN_HAND);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         whale.interact(player, InteractionHand.MAIN_HAND);
-        report.addProperty("riding_whale", player.getVehicle() == whale);
-        if (!whale.harnessed() || player.getVehicle() != whale || whale.getControllingPassenger() != player) {
-            problems.add("harness or mount failed: " + whale.harnessed() + " " + player.getVehicle());
+        // A harnessed whale is walked on, not ridden: the hand on its flank brings the player aboard.
+        report.addProperty("aboard_harnessed_whale", whale.carries(player));
+        if (!whale.harnessed() || player.getVehicle() != null || !whale.carries(player)) {
+            problems.add("harness or boarding failed: " + whale.harnessed() + " " + player.position() + " whale " + whale.position());
         }
-        double low = whale.getY();
-        SkyWhale.clientFlightInput = 1;
-        for (int i = 0; i < 20; i++) whale.travel(net.minecraft.world.phys.Vec3.ZERO);
-        double high = whale.getY();
-        SkyWhale.clientFlightInput = -1;
-        for (int i = 0; i < 40; i++) whale.travel(net.minecraft.world.phys.Vec3.ZERO);
-        SkyWhale.clientFlightInput = 0;
-        report.addProperty("flew", low + " up " + high + " down " + whale.getY());
-        if (!(high > low + 3 && whale.getY() < high - 3)) problems.add("the whale did not climb and sink");
         player.stopRiding();
         whale.discard();
 

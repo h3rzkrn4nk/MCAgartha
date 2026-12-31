@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/heliconia_top",
+  "2d": "agartha:block/flat/heliconia_top"
+}

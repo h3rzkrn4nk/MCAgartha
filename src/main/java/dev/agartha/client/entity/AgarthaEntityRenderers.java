@@ -10,6 +10,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 import com.mojang.math.Axis;
 import dev.agartha.Agartha;
+import dev.agartha.entity.CorruptedCreatures;
+import dev.agartha.entity.CorruptedCreatures.Marking;
 import dev.agartha.entity.Hollowed;
 import dev.agartha.entity.VrilSteed;
 import dev.agartha.vril.RitualResults;
@@ -40,6 +42,7 @@ public final class AgarthaEntityRenderers {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(AgarthaEntityRenderers::registerRenderers);
+        CorruptedIllagerLayer.register(modBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkiffBubbleRenderer::submit);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SkyShadowRenderer::submit);
         // From behind, step far enough back to see what you are riding.
@@ -61,6 +64,9 @@ public final class AgarthaEntityRenderers {
         event.registerEntityRenderer(dev.agartha.registry.AgarthaWilds.CRYSTAL_COLOSSUS.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<dev.agartha.entity.CrystalColossus>(id("creature/crystal_colossus")),
                 id("textures/entity/creature/crystal_colossus_glow.png"), 1.0F, 1.1F));
+        event.registerEntityRenderer(AgarthaEntities.VAEL_GOLEM.get(), context -> new Renderer<>(context,
+                new DefaultedEntityGeoModel<dev.agartha.entity.VaelGolem>(id("creature/vael_golem")),
+                id("textures/entity/creature/vael_golem_glow.png"), 1.0F, 0.9F));
         event.registerEntityRenderer(AgarthaEntities.SPIRIT_DEER.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<>(id("creature/spirit_deer")), id("textures/entity/creature/spirit_deer_glow.png"),
                 1.0F, 0.5F));
@@ -328,6 +334,31 @@ public final class AgarthaEntityRenderers {
             });
             if (scale != 1.0F) withScale(scale);
             this.shadowRadius = shadow * scale;
+        }
+
+        /** Switch the single eye layer, so the healthy glow cannot shine through a darkened eye. */
+        protected void animalLayer(String path) {
+            var healthy = id("textures/entity/" + path + "_glow.png");
+            var primary = id("textures/entity/" + path + "_corrupted.png");
+            var alternate = id("textures/entity/" + path + "_corrupted_alt.png");
+            var elite = id("textures/entity/" + path + "_corrupted_elite.png");
+            addRenderLayer(new GeoRenderLayer<T>(this) {
+                @Override
+                public void render(com.mojang.blaze3d.vertex.PoseStack pose, T entity,
+                        software.bernie.geckolib.cache.object.BakedGeoModel baked, RenderType type,
+                        MultiBufferSource buffers, com.mojang.blaze3d.vertex.VertexConsumer buffer,
+                        float partialTick, int light, int overlay) {
+                    RenderType emissive = switch (dev.agartha.entity.CorruptedCreatures.marking(entity)) {
+                        case NONE -> RenderType.eyes(healthy);
+                        case PRIMARY -> RenderType.entityTranslucentEmissive(primary);
+                        case ALTERNATE -> RenderType.entityTranslucentEmissive(alternate);
+                        case ELITE -> RenderType.entityTranslucentEmissive(elite);
+                    };
+                    getRenderer().reRender(baked, pose, buffers, entity, emissive, buffers.getBuffer(emissive),
+                            partialTick, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay,
+                            getRenderColor(entity, partialTick, light).argbInt());
+                }
+            });
         }
 
         /** The full-bright texture drawn over the model. */

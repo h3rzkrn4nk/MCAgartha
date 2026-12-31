@@ -29,9 +29,10 @@ final class DinosaurRenderer extends AgarthaEntityRenderers.Renderer<Dinosaur> {
 
     private DinosaurRenderer(EntityRendererProvider.Context context, DinosaurKind kind) {
         super(context, new DefaultedEntityGeoModel<>(id("dinosaur/" + kind.id())),
-                id("textures/entity/dinosaur/" + kind.id() + "_glow.png"), kind.body.scale(),
+                null, kind.body.scale(),
                 Math.min(1.5F, kind.body.width() * 0.6F / kind.body.scale()));
         this.kind = kind;
+        animalLayer("dinosaur/" + kind.id());
     }
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {

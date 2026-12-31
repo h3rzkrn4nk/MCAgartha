@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/crimsonmaple_fallen_leaf",
+  "2d": "agartha:block/flat/crimsonmaple_fallen_leaf"
+}

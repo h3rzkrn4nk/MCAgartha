@@ -10,21 +10,21 @@
     "sky_color": 7576740,
     "fog_color": 12177104,
     "water_fog_color": 5602183,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.cold.additions",
-      "tick_chance": 0.0014
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.cold.additions",
+      "tick_chance": 0.0014
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -65,11 +65,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_large_fern",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "agartha:healing_herbs",
-      "agartha:flora_cloudcedar_trees"
+      "agartha:flora_cloudcedar_trees",
+      "agartha:cover_cloudbreak_highlands",
+      "agartha:bloom_cloudbreak_highlands"
     ],
     []
   ]

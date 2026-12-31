@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/cinder_sprig",
+  "2d": "agartha:block/flat/cinder_sprig"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "agartha:banana",
+    "agartha:banana",
+    "agartha:deepwheat",
+    "minecraft:egg"
+  ],
+  "result": {
+    "id": "agartha:banana_bread",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "features": "agartha:wild_pineapples",
+  "step": "vegetal_decoration",
+  "biomes": [
+    "agartha:tropics",
+    "agartha:tropics_cliffs"
+  ]
+}

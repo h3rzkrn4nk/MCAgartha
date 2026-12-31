@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/mire_pitcher"
+      },
+      {
+        "model": "agartha:block/look/mire_pitcher",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/mire_pitcher",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/mire_pitcher",
+        "y": 270
+      }
+    ]
+  }
+}

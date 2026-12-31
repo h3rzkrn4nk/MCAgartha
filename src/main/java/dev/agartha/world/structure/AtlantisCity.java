@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -96,7 +97,7 @@ public final class AtlantisCity {
     private static final Set<java.util.UUID> INSIDE = new HashSet<>();
     /** Inside the city, one breath in this many is given back underwater: air lasts half as long again. */
     static final int BREATH_EVERY = 3;
-    /** Mining Fatigue II inside the city, renewed every check, so its stone resists the pick. */
+    /** Mining Fatigue II by the city's sealed rooms, renewed every check, so nobody digs around their locks. */
     public static final int FATIGUE_AMPLIFIER = 1;
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -115,7 +116,7 @@ public final class AtlantisCity {
                 if (corner == null) continue;
                 INSIDE.add(player.getUUID());
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, dev.agartha.network.AtlantisViewPayload.INSTANCE);
-                fatigue(player);
+                if (sealedOff(corner, player.blockPosition())) fatigue(player);
                 if (seen.add(corner)) evaluate(level, corner);
             }
         }
@@ -128,7 +129,17 @@ public final class AtlantisCity {
         return true;
     }
 
-    /** Mining Fatigue while inside the city, renewed at every check (not in Creative or Spectator). */
+    /** The rooms that digging would get round, from the site's corner (generate_atlantis.py): the Pantheon with the
+     *  observatory under it, the treasury and the temple of lamps. The cascade room guards its own blocks. */
+    private static final List<BoundingBox> SEALED = List.of(new BoundingBox(192, 14, 192, 224, 73, 229),
+            new BoundingBox(224, 30, 155, 236, 43, 167), new BoundingBox(224, 30, 249, 236, 43, 261));
+
+    /** Whether one of the city's sealed rooms lies here or close by. */
+    public static boolean sealedOff(BlockPos corner, BlockPos pos) {
+        return SEALED.stream().anyMatch(room -> room.inflatedBy(MegastructureFatigue.MARGIN).isInside(pos.subtract(corner)));
+    }
+
+    /** Mining Fatigue by a sealed room, renewed at every check (not in Creative or Spectator). */
     public static void fatigue(ServerPlayer player) {
         if (player.isCreative() || player.isSpectator()) return;
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/dead_vael_roots_2",
+  "2d": "agartha:block/flat/dead_vael_roots"
+}

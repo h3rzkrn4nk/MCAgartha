@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_fern_glade_tuft",
+  "2d": "agartha:block/flat/potted_fern_glade_tuft"
+}

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/dragonfruit_cactus_stage2",
+  "2d": "agartha:block/flat/dragonfruit_cactus_stage2"
+}

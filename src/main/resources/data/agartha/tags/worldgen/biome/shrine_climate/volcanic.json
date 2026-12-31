@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:ember_basin",
+    "agartha:volcano",
+    "agartha:volcanic_beach",
+    "agartha:volcanic_cliffs",
+    "agartha:hot_springs"
+  ]
+}

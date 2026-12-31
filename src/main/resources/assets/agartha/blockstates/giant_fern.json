@@ -1,1 +1,38 @@
-{"variants":{"half=lower":{"model":"agartha:block/giant_fern_bottom"},"half=upper":{"model":"agartha:block/giant_fern_top"}}}
+{
+  "variants": {
+    "half=lower": [
+      {
+        "model": "agartha:block/look/giant_fern_bottom"
+      },
+      {
+        "model": "agartha:block/look/giant_fern_bottom",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/giant_fern_bottom",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/giant_fern_bottom",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "agartha:block/look/giant_fern_top"
+      },
+      {
+        "model": "agartha:block/look/giant_fern_top",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/giant_fern_top",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/giant_fern_top",
+        "y": 270
+      }
+    ]
+  }
+}

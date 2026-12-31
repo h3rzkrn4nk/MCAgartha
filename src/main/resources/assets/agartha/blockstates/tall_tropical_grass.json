@@ -1,10 +1,38 @@
 {
   "variants": {
-    "half=lower": {
-      "model": "agartha:block/tall_tropical_grass_bottom"
-    },
-    "half=upper": {
-      "model": "agartha:block/tall_tropical_grass_top"
-    }
+    "half=lower": [
+      {
+        "model": "agartha:block/look/tall_tropical_grass_bottom"
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_bottom",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_bottom",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_bottom",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "agartha:block/look/tall_tropical_grass_top"
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_top",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_top",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/tall_tropical_grass_top",
+        "y": 270
+      }
+    ]
   }
 }

@@ -204,12 +204,14 @@ final class PuzzleValidation {
             trial.addProperty("waited_for_clear_entrance", simulation.waitedForClearEntrance());
             trial.addProperty("entrance_closed_during_fight", simulation.entranceClosedDuringFight());
             trial.addProperty("boss_spawned", simulation.bossSpawned());
+            trial.addProperty("free_to_fight", simulation.freeToFight());
             trial.addProperty("props_removed_on_reset", simulation.propsRemovedOnReset());
             trial.addProperty("entrance_reopened_on_reset", simulation.entranceReopenedOnReset());
             trial.addProperty("entrance_reopened_on_victory", simulation.entranceReopenedOnVictory());
             if (!simulation.waitedForClearEntrance()) problems.add("the trial sealed an occupied entrance");
             if (!simulation.entranceClosedDuringFight()) problems.add("the entrance was open during the fight");
             if (!simulation.bossSpawned()) problems.add("the Sunwarden did not appear");
+            if (!simulation.freeToFight()) problems.add("the fighters are slowed, or can break the dome");
             if (!simulation.propsRemovedOnReset()) problems.add("abandoning the fight left its mirrors or pillars");
             if (!simulation.entranceReopenedOnReset()) problems.add("abandoning the fight did not reopen the entrance");
             if (!simulation.entranceReopenedOnVictory()) problems.add("winning the fight did not reopen the entrance");

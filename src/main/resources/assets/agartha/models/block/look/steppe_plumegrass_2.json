@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/steppe_plumegrass_2",
+  "2d": "agartha:block/flat/steppe_plumegrass_2"
+}

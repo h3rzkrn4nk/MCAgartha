@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:tropics_cliffs",
+    "agartha:verdant_canopy",
+    "agartha:mystic_grove",
+    "agartha:hot_springs"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:sunmote_hummingbird",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 8
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_fern_glade_tuft"
+      "model": "agartha:block/look/potted_fern_glade_tuft"
     }
   }
 }

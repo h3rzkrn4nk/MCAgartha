@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/split_leaf"
+      },
+      {
+        "model": "agartha:block/look/split_leaf",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/split_leaf",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/split_leaf",
+        "y": 270
+      }
+    ]
+  }
+}

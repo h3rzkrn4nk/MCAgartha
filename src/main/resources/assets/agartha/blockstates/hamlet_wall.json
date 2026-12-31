@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "cracked=true": { "model": "agartha:block/vael_stone_cracked" },
+    "cracked=false,lit=false": { "model": "agartha:block/agartha_stone_grey" },
+    "cracked=false,lit=true": { "model": "agartha:block/sun_inlay" }
+  }
+}

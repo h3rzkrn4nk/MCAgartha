@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/azure_frond"
+      },
+      {
+        "model": "agartha:block/look/azure_frond",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/azure_frond",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/azure_frond",
+        "y": 270
+      }
+    ]
+  }
+}

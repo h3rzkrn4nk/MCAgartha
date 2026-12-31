@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/bloomwillow_blossom_vine",
+  "2d": "agartha:block/flat/bloomwillow_blossom_vine"
+}

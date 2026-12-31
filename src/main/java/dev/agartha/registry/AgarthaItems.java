@@ -57,10 +57,13 @@ public final class AgarthaItems {
     public static final DeferredItem<Item> ASTRAL_CORE = ITEMS.registerSimpleItem("astral_core", p -> p.stacksTo(1));
     public static final DeferredItem<Item> VAEL_INGOT = ITEMS.registerSimpleItem("vael_ingot");
     public static final DeferredItem<Item> COCONUT = ITEMS.registerSimpleItem("coconut");
+    /** The empty shell of an eaten half. Fruit salad and smoothies are served in it. */
+    public static final DeferredItem<Item> COCONUT_BOWL = ITEMS.registerSimpleItem("coconut_bowl");
     /** Split coconut: the edible half. Two come from one coconut. */
-    public static final DeferredItem<Item> COCONUT_HALF = ITEMS.registerSimpleItem(
+    public static final DeferredItem<Item> COCONUT_HALF = ITEMS.registerItem(
             "coconut_half",
-            properties -> properties.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.6F).build())
+            properties -> new Item(properties.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.6F)
+                    .usingConvertsTo(COCONUT_BOWL.get()).build()))
     );
     /** Harvested deepwheat; three bake into deep bread. */
     public static final DeferredItem<Item> DEEPWHEAT = ITEMS.registerSimpleItem("deepwheat");

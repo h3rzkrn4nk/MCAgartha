@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/dreamcap_shelf",
+  "2d": "agartha:block/flat/dreamcap_shelf"
+}

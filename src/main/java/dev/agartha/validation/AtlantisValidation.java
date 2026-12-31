@@ -227,7 +227,7 @@ final class AtlantisValidation {
                 for (int w = -24; w <= 24; w++) {
                     int x = ex + sx * d + (sz != 0 ? w : 0), z = ez + sz * d + (sx != 0 ? w : 0);
                     int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                    for (int y = level.getMinBuildHeight() + 1; y < Math.min(top, level.getSeaLevel()); y++) {
+                    for (int y = level.getMinBuildHeight() + 1; y < Math.min(top, level.getChunkSource().getGenerator().getSeaLevel()); y++) {
                         var state = level.getBlockState(at.set(x, y, z));
                         boolean coral = state.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) || state.is(net.minecraft.tags.BlockTags.CORALS);
                         if (!coral) continue;
@@ -272,6 +272,9 @@ final class AtlantisValidation {
                 out.addProperty("warden_fragment", dropped);
                 if (!dropped) problems.add("Drowned Warden failed to drop the fragment");
             }
+            wardenKeepsToWater(level, diver, swim, out, problems);
+            diver.setPos(swim.getX() + 0.5, swim.getY(), swim.getZ() + 0.5);
+            diver.baseTick();
             diver.setAirSupply(100);
             boolean inside = corner.equals(AtlantisCity.siteAt(level, diver.blockPosition()));
             boolean breathed = AtlantisCity.breathe(diver) && diver.getAirSupply() == 101;
@@ -285,11 +288,47 @@ final class AtlantisValidation {
             out.add("city_effects", effects);
             if (!inside) problems.add("the diver's spot reads as outside the city");
             if (!breathed) problems.add("no breath given back under water in the city");
+            if (!AtlantisCity.sealedOff(corner, corner.offset(208, 47, 208)) || !AtlantisCity.sealedOff(corner, corner.offset(230, 37, 161))
+                    || AtlantisCity.sealedOff(corner, corner.offset(208, 31, 300)) || AtlantisCity.sealedOff(corner, corner.offset(60, 31, 208)))
+                problems.add("Mining Fatigue is not just by the sealed rooms");
             if (fatigue == null || fatigue.getAmplifier() != AtlantisCity.FATIGUE_AMPLIFIER) problems.add("no Mining Fatigue in the city");
             diver.removeAllEffects();
             diver.setAirSupply(diver.getMaxAirSupply());
         }
         return out;
+    }
+
+    /** The Drowned Warden comes to a swimmer and to a visitor just above the sea, always under water, and not to one on dry ground. */
+    private static void wardenKeepsToWater(ServerLevel level, FakePlayer visitor, BlockPos swim, JsonObject out, JsonArray problems) {
+        int chunkX = swim.getX() >> 4, chunkZ = swim.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.setChunkForced(chunkX + x, chunkZ + z, true);
+        // Nothing ticks during a validation, so walk the forced chunks to entity ticking here; a Warden needs that to rise.
+        for (long end = System.nanoTime() + 20_000_000_000L; !level.isPositionEntityTicking(swim) && System.nanoTime() < end; ) {
+            level.getChunkSource().tick(() -> true, false);
+            if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+        }
+        BlockPos deck = new BlockPos(swim.getX(), level.getChunkSource().getGenerator().getSeaLevel() + 1, swim.getZ()), hill = deck.above(30);
+        for (BlockPos pos : BlockPos.betweenClosed(hill.offset(-20, -1, -20), hill.offset(20, -1, 20)))
+            level.setBlock(pos, Blocks.SAND.defaultBlockState(), 2 | 16);
+        JsonObject result = new JsonObject();
+        result.addProperty("ticking", level.isPositionEntityTicking(swim));
+        BlockPos[] places = {swim, deck, hill};
+        String[] names = {"swimming", "above_the_sea", "dry_ground"};
+        for (int i = 0; i < places.length; i++) {
+            visitor.setPos(places[i].getX() + 0.5, places[i].getY(), places[i].getZ() + 0.5);
+            boolean came = dev.agartha.entity.DrownedWarden.summon(visitor);
+            var wardens = level.getEntitiesOfClass(dev.agartha.entity.DrownedWarden.class, visitor.getBoundingBox().inflate(40),
+                    dev.agartha.entity.DrownedWarden::isAlive);
+            boolean wet = wardens.stream().allMatch(w -> level.isWaterAt(w.blockPosition()) && level.isWaterAt(w.blockPosition().above()));
+            result.addProperty(names[i], (!came ? "stayed away" : wet && !wardens.isEmpty() ? "in water" : "on land")
+                    + (wardens.isEmpty() ? "" : " at " + wardens.getFirst().blockPosition().toShortString() + ", visitor at " + visitor.blockPosition().toShortString()));
+            if (came != (i < 2) || !wet || wardens.isEmpty() == came) problems.add("Drowned Warden, visitor " + names[i] + ": " + result.get(names[i]));
+            wardens.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(hill.offset(-20, -1, -20), hill.offset(20, -1, 20)))
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.setChunkForced(chunkX + x, chunkZ + z, false);
+        out.add("warden_visits", result);
     }
 
     /** Plays the city: each lock shut as found and against a wrong answer, then restored by the right
@@ -413,10 +452,10 @@ final class AtlantisValidation {
         offer(level, player, panel, Items.AIR);
         if (!(level.getBlockState(panel).getBlock() instanceof SealBlock)) problems.add("empty hand opened observatory");
         offer(level, player, panel, dev.agartha.registry.AgarthaItems.THRESHOLD_FRAGMENT.get());
-        boolean unlocked = player.getMainHandItem().getCount() == 1
+        boolean unlocked = player.getMainHandItem().isEmpty()
                 && AtlantisLayout.OBSERVATORY_SEAL.stream().noneMatch(p -> level.getBlockState(corner.offset(p)).getBlock() instanceof SealBlock);
         out.addProperty("observatory_unlocked", unlocked);
-        if (!unlocked) problems.add("fragment failed to open the full observatory seal intact");
+        if (!unlocked) problems.add("the fragment did not open the whole observatory seal, or was not used up");
         return out;
     }
 

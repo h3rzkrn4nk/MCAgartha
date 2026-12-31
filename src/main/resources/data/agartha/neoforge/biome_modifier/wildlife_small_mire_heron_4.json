@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:lush_forest",
+    "agartha:reefstrand"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:mire_heron",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 4
+    }
+  ]
+}

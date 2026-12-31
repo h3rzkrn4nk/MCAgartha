@@ -15,6 +15,12 @@
     "sky_color": 7907327,
     "fog_color": 12638463,
     "water_fog_color": 5077600,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.forest.additions",
       "tick_chance": 0.0014
@@ -24,12 +30,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "features": [
@@ -89,11 +89,11 @@
       "minecraft:glow_lichen",
       "agartha:filler_mangrove_swamp_mire_trees",
       "agartha:vanilla_tree_background_mangrove_swamp",
-      "minecraft:patch_grass_normal",
-      "minecraft:patch_dead_bush",
       "minecraft:patch_waterlily",
       "minecraft:seagrass_swamp",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_mangrove_swamp",
+      "agartha:bloom_mangrove_swamp"
     ],
     [
       "minecraft:freeze_top_layer"

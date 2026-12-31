@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/hollow_tendril"
+      },
+      {
+        "model": "agartha:block/look/hollow_tendril",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/hollow_tendril",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/hollow_tendril",
+        "y": 270
+      }
+    ]
+  }
+}

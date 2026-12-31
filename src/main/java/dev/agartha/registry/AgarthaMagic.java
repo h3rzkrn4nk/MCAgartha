@@ -245,6 +245,7 @@ public final class AgarthaMagic {
      *  lightens the world by that much (see mixin.client.ShadowsightLightmapMixin). */
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> SHADOWSIGHT = marker("shadowsight", MobEffectCategory.BENEFICIAL, 0x6A5A9A);
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> BLESSING = marker("blessing", MobEffectCategory.BENEFICIAL, 0xFFF0A0);
+    public static final DeferredHolder<MobEffect, VrilEffects.Marker> HOLLOW_OMEN = marker("hollow_omen", MobEffectCategory.HARMFUL, 0x9C53CC);
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> BANE = marker("bane", MobEffectCategory.HARMFUL, 0x7A3050);
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> FEAR = marker("fear", MobEffectCategory.HARMFUL, 0x502060);
     public static final DeferredHolder<MobEffect, VrilEffects.Marker> LURE = marker("lure", MobEffectCategory.HARMFUL, 0x9050A0);

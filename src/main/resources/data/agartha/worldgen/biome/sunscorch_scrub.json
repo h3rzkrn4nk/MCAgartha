@@ -10,6 +10,12 @@
     "sky_color": 12419172,
     "fog_color": 13935739,
     "water_fog_color": 6705227,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.meadow.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -65,10 +65,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_badlands",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:flora_cinderthorn_trees",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_sunscorch_scrub",
+      "agartha:bloom_sunscorch_scrub"
     ],
     []
   ]

@@ -23,6 +23,8 @@ import dev.agartha.compat.ValueIOSerializable;
 public final class VrilData implements ValueIOSerializable {
     private float vril = VrilBalance.BASE_MAX_VRIL;
     private int attunement;
+    private long creatureRewardDay = -1;
+    private int creatureRewards;
     /** Attunement spent at Wayshrines on Path tiers; never above {@link #attunement}. */
     private int attunementSpent;
     /** Path tiers: 0 until awakened, then 1 to {@link VrilBalance#MAX_TIER}. */
@@ -591,6 +593,17 @@ public final class VrilData implements ValueIOSerializable {
 
     // ---- Corruption ----
 
+    /** Kills and cures share a daily allowance, including when a Path is quieted or the player dies. */
+    public boolean claimCreatureReward(long day) {
+        if (day != creatureRewardDay) {
+            creatureRewardDay = day;
+            creatureRewards = 0;
+        }
+        if (creatureRewards >= 5) return false;
+        creatureRewards++;
+        return true;
+    }
+
     public float corruption() {
         return corruption;
     }
@@ -817,6 +830,8 @@ public final class VrilData implements ValueIOSerializable {
         burnoutUntil = 0L;
         attunement = 0;
         attunementSpent = 0;
+        creatureRewardDay = -1;
+        creatureRewards = 0;
         keeperTier = 0;
         hollowTier = 0;
         wayfarerTier = 0;
@@ -1043,6 +1058,8 @@ public final class VrilData implements ValueIOSerializable {
     public void serialize(ValueOutput output) {
         output.putFloat("vril", vril);
         output.putInt("attunement", attunement);
+        output.putLong("creature_reward_day", creatureRewardDay);
+        output.putInt("creature_rewards", creatureRewards);
         output.putInt("attunement_spent", attunementSpent);
         output.putInt("keeper_tier", keeperTier);
         output.putInt("hollow_tier", hollowTier);
@@ -1142,6 +1159,8 @@ public final class VrilData implements ValueIOSerializable {
     @Override
     public void deserialize(ValueInput input) {
         attunement = Math.max(0, input.getIntOr("attunement", 0));
+        creatureRewardDay = input.getLongOr("creature_reward_day", -1L);
+        creatureRewards = Math.max(0, input.getIntOr("creature_rewards", 0));
         attunementSpent = Math.clamp(input.getIntOr("attunement_spent", 0), 0, attunement);
         // Paths are awakened only at a shrine. Development saves from when the Kindling awakened
         // the Keeper by itself (keeper_awakened / hollow_awakened, no tier) start dormant.

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/dreamgrass"
+      },
+      {
+        "model": "agartha:block/look/dreamgrass",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dreamgrass",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dreamgrass",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/dreamgrass_2"
+      },
+      {
+        "model": "agartha:block/look/dreamgrass_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dreamgrass_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dreamgrass_2",
+        "y": 270
+      }
+    ]
+  }
+}

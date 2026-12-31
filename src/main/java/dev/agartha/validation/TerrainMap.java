@@ -38,9 +38,12 @@ final class TerrainMap {
                 net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("agartha", "has_river_water"));
         int[][] h = new int[n][n];
         boolean[][] channel = new boolean[n][n];
+        String[][] biomes = new String[n][n];
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
             int x = x0 + i * step, z = z0 + j * step;
             h[i][j] = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+            biomes[i][j] = source.getNoiseBiome(x >> 2, Math.max(h[i][j], WATERLINE) >> 2, z >> 2, sampler).unwrapKey()
+                    .map(key -> key.location().getPath()).orElse("?");
             // A river's centre line: the channel noise's zero contour in a river-water biome.
             if (Math.abs(channels.getValue(x, 0, z)) < 0.012
                     && source.getNoiseBiome(x >> 2, Math.max(h[i][j], WATERLINE) >> 2, z >> 2, sampler).is(riverWater)) {
@@ -100,6 +103,11 @@ final class TerrainMap {
                 for (int i = 0; i < n; i++) sb.append(h[i][j]).append(i == n - 1 ? '\n' : ' ');
             }
             Files.writeString(raw, sb);
+            StringBuilder names = new StringBuilder();
+            for (int j = 0; j < n; j++) {
+                for (int i = 0; i < n; i++) names.append(biomes[i][j]).append(i == n - 1 ? '\n' : ' ');
+            }
+            Files.writeString(dir.resolve("terrain_map_biomes.txt"), names);
         } catch (IOException e) {
             out.addProperty("image_error", e.toString());
         }

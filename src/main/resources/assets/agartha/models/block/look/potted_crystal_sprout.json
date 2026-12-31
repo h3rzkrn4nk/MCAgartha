@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_crystal_sprout",
+  "2d": "agartha:block/flat/potted_crystal_sprout"
+}

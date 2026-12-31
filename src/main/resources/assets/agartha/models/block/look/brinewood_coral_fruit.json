@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/brinewood_coral_fruit",
+  "2d": "agartha:block/flat/brinewood_coral_fruit"
+}

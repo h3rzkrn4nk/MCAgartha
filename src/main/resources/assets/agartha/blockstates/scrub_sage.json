@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/scrub_sage"
+      },
+      {
+        "model": "agartha:block/look/scrub_sage",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/scrub_sage",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/scrub_sage",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/scrub_sage_2"
+      },
+      {
+        "model": "agartha:block/look/scrub_sage_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/scrub_sage_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/scrub_sage_2",
+        "y": 270
+      }
+    ]
+  }
+}

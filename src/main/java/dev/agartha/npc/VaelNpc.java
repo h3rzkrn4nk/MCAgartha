@@ -13,8 +13,13 @@ import dev.agartha.vril.Spells;
 import dev.agartha.vril.Standing;
 import dev.agartha.vril.VrilBalance;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
@@ -34,16 +39,24 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 import dev.agartha.compat.ValueInput;
 import dev.agartha.compat.ValueOutput;
@@ -57,6 +70,9 @@ import dev.agartha.compat.ValueOutput;
 public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant {
     private static final EntityDataAccessor<String> TEXTURE =
             SynchedEntityData.defineId(VaelNpc.class, EntityDataSerializers.STRING);
+    /** Crouched in a corner while raiders are about. */
+    private static final EntityDataAccessor<Boolean> COWERING =
+            SynchedEntityData.defineId(VaelNpc.class, EntityDataSerializers.BOOLEAN);
     /** How far a Vael NPC strays from where it was placed. */
     public static final int HOME_RADIUS = 5;
     public static final ResourceLocation DEFAULT_TEXTURE =
@@ -65,6 +81,12 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation INTERACT = RawAnimation.begin().thenPlay("misc.interact");
     private static final RawAnimation POINT = RawAnimation.begin().thenPlay("misc.point");
+    private static final RawAnimation COWER = RawAnimation.begin().thenLoop("misc.cower");
+    /** How far from home a raid may drive someone, and the share of a raider's blow that gets through: they are no fighters. */
+    private static final int FLIGHT_RANGE = 48;
+    /** With a raider right behind them: hardly faster than the raider, so that they need help, or luck. */
+    private static final double FLIGHT_SPEED = 1.3;
+    private static final float RAIDER_DAMAGE = 0.5F;
     /** How long an NPC keeps pointing after the conversation that asked for the way ends. */
     static final int POINT_LINGER_TICKS = 200;
     private static final int TRADE_STANDING = 2;
@@ -91,6 +113,10 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     private long restockDay;
     /** Unharmable. Holds until a known, non-essential profile says otherwise. */
     private boolean essential = true;
+    /** How far this one usually strays from home, while a raid lets them run further; -1 in peace. */
+    private int peaceRange = -1;
+    /** Where they hide, or are running to. */
+    private @Nullable BlockPos refuge;
     /** Game time before which further blows on this NPC cost no more standing. */
     private long harmCountedUntil;
 
@@ -111,6 +137,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(TEXTURE, DEFAULT_TEXTURE.toString());
+        builder.define(COWERING, false);
     }
 
     public ResourceLocation profile() {
@@ -188,6 +215,14 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.8));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Monster.class, HamletRaids::raider, 6F, 1.15, FLIGHT_SPEED, entity -> true) {
+            @Override
+            public boolean canUse() {
+                return peaceRange >= 0 && super.canUse();
+            }
+        });
+        goalSelector.addGoal(3, new ShelterGoal());
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5, 0.002F) {
             @Override
             public boolean canUse() {
@@ -196,6 +231,137 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+    }
+
+    /** Whether raiders can do this one any harm. */
+    boolean harmable() {
+        return !essential;
+    }
+
+    /** Raises an arm, toward {@code whom} if anyone. */
+    void callOut(@Nullable Entity whom) {
+        if (whom != null) getLookControl().setLookAt(whom);
+        triggerAnim("interact", "greet");
+    }
+
+    boolean cowering() {
+        return entityData.get(COWERING);
+    }
+
+    private void cower(boolean down) {
+        if (cowering() != down) entityData.set(COWERING, down);
+    }
+
+    /** From the alarm bell until the raid is over: off into a house, through its door, and down in a corner. Then back home. */
+    private final class ShelterGoal extends Goal {
+        private static final int SEARCHES = 4, HOMEWARD_TRIES = 40;
+        private final Set<BlockPos> unreachable = new HashSet<>();
+        private int wait, homeward;
+
+        ShelterGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (--wait > 0 || !(level() instanceof ServerLevel level)) return false;
+            wait = reducedTickDelay(20);
+            HamletRaids.Raid raid = HamletRaids.threat(level, blockPosition());
+            if (raid == null) return peaceRange >= 0;
+            // Before the raiders come there is time to finish a trade or a talk.
+            return raid.phase != HamletRaids.Phase.WARNING || tradingPlayer == null && !Dialogues.inConversation(VaelNpc.this);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return level() instanceof ServerLevel level && (peaceRange >= 0 || HamletRaids.threat(level, blockPosition()) != null);
+        }
+
+        @Override
+        public void start() {
+            wait = homeward = 0;
+            if (peaceRange < 0) {
+                peaceRange = hasRestriction() ? (int) getRestrictRadius() : HOME_RADIUS;
+                // They run about their settlement, not off into the wilds with the raiders behind them.
+                HamletRaids.Raid raid = level() instanceof ServerLevel level ? HamletRaids.threat(level, blockPosition()) : null;
+                restrictTo(hasRestriction() ? getRestrictCenter() : blockPosition(), raid == null ? FLIGHT_RANGE : raid.site.perimeter + 6);
+            }
+            doors(true);
+        }
+
+        @Override
+        public void stop() {
+            cower(false);
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (--wait > 0 || !(level() instanceof ServerLevel level)) return;
+            wait = adjustedTickDelay(10);
+            HamletRaids.Raid raid = HamletRaids.threat(level, blockPosition());
+            if (raid == null) goHome();
+            else hide(level, raid);
+        }
+
+        private void hide(ServerLevel level, HamletRaids.Raid raid) {
+            if (raid.phase == HamletRaids.Phase.ATTACK && tradingPlayer != null) tradingPlayer.closeContainer();
+            if (refuge != null && refuge.closerToCenterThan(position(), 1.3)) {
+                getNavigation().stop();
+                cower(true);
+                return;
+            }
+            cower(false);
+            if (refuge != null && !getNavigation().isDone()) return;
+            Path way = refuge == null ? null : getNavigation().createPath(refuge, 0);
+            if (way == null || !way.canReach()) way = search(level, raid);
+            if (way != null) getNavigation().moveTo(way, 1.7);
+            // Nowhere to go: down where they are.
+            else cower(true);
+        }
+
+        /** The nearest free corner that can be walked to. */
+        private @Nullable Path search(ServerLevel level, HamletRaids.Raid raid) {
+            if (refuge != null) unreachable.add(refuge);
+            refuge = null;
+            List<BlockPos> taken = level.getEntitiesOfClass(VaelNpc.class, new AABB(raid.center).inflate(FLIGHT_RANGE),
+                    npc -> npc != VaelNpc.this && npc.refuge != null).stream().map(npc -> npc.refuge).toList();
+            List<BlockPos> free = raid.shelters(level).stream()
+                    .filter(pos -> !unreachable.contains(pos) && taken.stream().noneMatch(other -> other.closerThan(pos, 1.5)))
+                    .sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(position()))).limit(SEARCHES).toList();
+            // Everything was tried once: the way may be free by now.
+            if (free.isEmpty()) unreachable.clear();
+            for (BlockPos pos : free) {
+                Path way = getNavigation().createPath(pos, 0);
+                if (way != null && way.canReach()) {
+                    refuge = pos;
+                    return way;
+                }
+                unreachable.add(pos);
+            }
+            return null;
+        }
+
+        private void goHome() {
+            cower(false);
+            refuge = null;
+            unreachable.clear();
+            BlockPos home = getRestrictCenter();
+            if (home.closerToCenterThan(position(), 2) || ++homeward > HOMEWARD_TRIES) {
+                restrictTo(home, peaceRange);
+                peaceRange = -1;
+                doors(false);
+            } else if (getNavigation().isDone()) {
+                getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.1);
+            }
+        }
+    }
+
+    /** In peace the doors keep everyone near where they belong. */
+    private void doors(boolean open) {
+        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(open);
+        // In 1.21.1 a mob plans its way as far as it follows.
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(open ? FLIGHT_RANGE : 16);
     }
 
     private boolean isTalking() {
@@ -264,12 +430,15 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
             if (offer.standing().compareTo(standing) <= 0
                     && offer.quest().filter(dev.agartha.quest.Quests.log(player).done::containsKey).isPresent()) available.add(row);
         }
+        HamletRaids.Raid raid = HamletRaids.home(player.serverLevel(), this);
+        boolean grateful = raid != null && raid.grateful(player.level().getGameTime());
         for (int row : available) {
             NpcTrades.Offer offer = table.offers().get(row);
             // What the NPC sells gets dearer with demand; what it buys (for emeralds) keeps its price.
             boolean buying = offer.result().is(net.minecraft.world.item.Items.EMERALD);
             int price = buying ? offer.cost().count() : NpcTrades.price(offer.cost().count(), demand[row]);
             if (standing == Faction.Level.REVERED) price = (price * 3 + 3) / 4;
+            if (grateful) price = Math.max(1, price * 3 / 4);
             offers.add(new MerchantOffer(offer.cost().of(price), offer.costB().map(b -> b.of(b.count())),
                     offer.result().copy(), used[row], offer.maxUses(), 0, 0F));
             offerRows.add(row);
@@ -448,6 +617,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (source.getEntity() != null && HamletRaids.raider(source.getEntity())) amount *= RAIDER_DAMAGE;
         boolean hurt = super.hurt(source, amount);
         // A killing blow is paid for in die(); a flurry of hits counts once.
         if (hurt && !isDeadOrDying() && level() instanceof ServerLevel level && level.getGameTime() >= harmCountedUntil
@@ -499,6 +669,12 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         tag.putIntArray("trade_uses", used);
         tag.putIntArray("trade_demand", demand);
         output.putLong("trade_day", restockDay);
+        // 1.21.1 does not save a mob's home, as 26.1.2 does.
+        if (hasRestriction()) {
+            tag.putLong("home", getRestrictCenter().asLong());
+            tag.putInt("home_radius", (int) getRestrictRadius());
+        }
+        output.putInt("peace_range", peaceRange);
     }
 
     @Override
@@ -512,6 +688,11 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
         used = tag.getIntArray("trade_uses");
         demand = tag.getIntArray("trade_demand");
         restockDay = input.getLongOr("trade_day", 0L);
+        // Without one, from before homes were saved: where it stands.
+        restrictTo(tag.contains("home") ? net.minecraft.core.BlockPos.of(tag.getLong("home")) : blockPosition(),
+                tag.contains("home_radius") ? tag.getInt("home_radius") : HOME_RADIUS);
+        peaceRange = input.getIntOr("peace_range", -1);
+        if (peaceRange >= 0) doors(true);
         applyProfile();
     }
 
@@ -520,7 +701,7 @@ public final class VaelNpc extends PathfinderMob implements GeoEntity, Merchant 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<VaelNpc>(this, "move", 4,
-                test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+                test -> test.setAndContinue(test.isMoving() ? WALK : cowering() ? COWER : IDLE)));
         controllers.add(new AnimationController<VaelNpc>(this, "interact", 2, test -> PlayState.STOP)
                 .triggerableAnim("greet", INTERACT)
                 .triggerableAnim("point", POINT));

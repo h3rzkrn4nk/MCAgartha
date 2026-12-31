@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/hot_spring_toadstool",
+  "2d": "agartha:block/flat/hot_spring_toadstool"
+}

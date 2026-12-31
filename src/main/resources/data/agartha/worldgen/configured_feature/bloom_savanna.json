@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:noise_provider",
+      "seed": 7102,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0
+        ]
+      },
+      "scale": 0.03,
+      "states": [
+        {
+          "Name": "agartha:sun_thistle"
+        },
+        {
+          "Name": "agartha:steppe_poppy"
+        }
+      ]
+    }
+  }
+}

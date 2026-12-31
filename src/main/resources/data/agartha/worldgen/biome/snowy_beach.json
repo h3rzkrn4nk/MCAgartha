@@ -10,6 +10,12 @@
     "sky_color": 9414845,
     "fog_color": 14017001,
     "water_fog_color": 5010822,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.shore.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -66,13 +66,12 @@
     ],
     [
       "minecraft:trees_grove",
-      "minecraft:patch_grass_taiga_2",
-      "minecraft:patch_dead_bush_badlands",
       "minecraft:pile_snow",
       "minecraft:pile_ice",
       "agartha:flora_frost_moss",
-      "agartha:flora_frostbell",
-      "agartha:flora_frostpine_trees"
+      "agartha:flora_frostpine_trees",
+      "agartha:cover_snowy_beach",
+      "agartha:bloom_snowy_beach"
     ],
     [
       "minecraft:freeze_top_layer"

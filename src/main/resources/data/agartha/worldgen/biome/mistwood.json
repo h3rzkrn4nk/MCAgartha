@@ -10,6 +10,12 @@
     "sky_color": 7440254,
     "fog_color": 11058864,
     "water_fog_color": 5401699,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.forest.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -68,19 +68,17 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:pile_snow",
       "agartha:healing_herbs",
       "agartha:flora_pale_trees",
-      "agartha:flora_spirit_bloom",
       "agartha:flora_moonbirch_trees",
       "agartha:flora_spiritwood_trees",
-      "agartha:vanilla_tree_background_mistwood"
+      "agartha:vanilla_tree_background_mistwood",
+      "agartha:cover_mistwood",
+      "agartha:bloom_mistwood"
     ],
     [
       "minecraft:freeze_top_layer"

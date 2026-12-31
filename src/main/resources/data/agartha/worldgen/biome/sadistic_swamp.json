@@ -11,22 +11,22 @@
     "sky_color": 2893619,
     "fog_color": 7035247,
     "water_fog_color": 2696247,
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
-    "additions_sound": {
-      "sound": "agartha:ambient.shadow.additions",
-      "tick_chance": 0.0009
-    },
     "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.soul_sand_valley.mood",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.shadow.additions",
+      "tick_chance": 0.0009
+    },
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "spawners": {
@@ -109,8 +109,6 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:forest_flowers",
-      "minecraft:patch_grass_normal",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "agartha:swamp_waterlilies",
@@ -121,7 +119,9 @@
       "agartha:flora_mire_water_lily",
       "agartha:vanilla_tree_background_sadistic_swamp",
       "minecraft:patch_sugar_cane",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_sadistic_swamp",
+      "agartha:bloom_sadistic_swamp"
     ],
     []
   ]

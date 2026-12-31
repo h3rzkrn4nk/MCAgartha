@@ -13,6 +13,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.BooleanValue CUSTOM_SKYBOX;
     public static final ModConfigSpec.DoubleValue HOLLOW_CURVATURE;
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
+    public static final ModConfigSpec.BooleanValue PLANTS_3D;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
     public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
@@ -40,6 +41,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.IntValue DREAM_ATTUNEMENT_COST;
     public static final ModConfigSpec.DoubleValue DREAM_CORRUPTION_COST;
     public static final ModConfigSpec.IntValue HOSTILE_MOB_CAP;
+    public static final ModConfigSpec.BooleanValue HAMLET_RAIDS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -61,6 +63,11 @@ public final class AgarthaConfig {
                 .comment("Biome-specific fog distance and fog color.")
                 .translation("agartha.configuration.biome_fog")
                 .define("biome_fog", true);
+        PLANTS_3D = builder
+                .comment("Agartha's small plants as 3D models: flowers, grasses, mushrooms, roots and passionfruit vines.",
+                        "When disabled they are flat pictures that cross, like Minecraft's own, which is also less work for the graphics card.")
+                .translation("agartha.configuration.plants_3d")
+                .define("plants_3d", true);
         CROSSING_EFFECTS = builder
                 .comment("Crossing and maw visual effects: fog, camera motion, overlays and particles.")
                 .translation("agartha.configuration.crossing_effects")
@@ -107,7 +114,7 @@ public final class AgarthaConfig {
                 .translation("agartha.configuration.show_discoveries")
                 .define("show_discoveries", true);
         builder.pop();
-        CATEGORIES.put("world", List.of(CUSTOM_SKYBOX, HOLLOW_CURVATURE, BIOME_FOG, SHADER_BIOME_FOG));
+        CATEGORIES.put("world", List.of(PLANTS_3D, CUSTOM_SKYBOX, HOLLOW_CURVATURE, BIOME_FOG, SHADER_BIOME_FOG));
         CATEGORIES.put("effects", List.of(ATMOSPHERE_PARTICLES, LEYLINE_SPARKS, CORRUPTION_EFFECTS, CROSSING_EFFECTS, SEAM_PORTAL));
         CATEGORIES.put("interface", List.of(BOSS_MARKERS, SHOW_DISCOVERIES, JOURNAL_HINTS, HIDE_UNBOUND_EFFECTS));
         builder.comment("Which music plays in Agartha. Changes apply at once.")
@@ -171,6 +178,8 @@ public final class AgarthaConfig {
                 .defineInRange("failure_corruption", 0.02, 0.0, 1.0);
         serverBuilder.pop();
         serverBuilder.translation("agartha.configuration.spawning").push("spawning");
+        HAMLET_RAIDS = serverBuilder.comment("Allow Hollow Omens and raids on all living Vael settlements.")
+                .translation("agartha.configuration.hamlet_raids").define("hamlet_raids", true);
         HOSTILE_MOB_CAP = serverBuilder
                 .comment("Maximum number of hostile (monster-category) mobs present in the Agartha dimension.",
                         "Ambient spawns (natural, chunk generation, spawners, structures) are refused at or above the cap.",

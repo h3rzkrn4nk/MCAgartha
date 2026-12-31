@@ -77,6 +77,11 @@ public final class TileTemplatePiece extends StructurePiece {
         return index == null ? null : origin.offset(-index[0] * TiledSiteStructure.TILE, 0, -index[1] * TiledSiteStructure.TILE);
     }
 
+    BlockPos origin() { return origin; }
+
+    /** The tile's template, or null if it has no file. */
+    @Nullable StructureTemplate template(WorldGenLevel level) { return load(level, template); }
+
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putString("Template", template.toString());

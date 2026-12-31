@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:frost_heath",
+    "agartha:frostspire_ranges",
+    "agartha:snowy_taiga",
+    "agartha:grove",
+    "agartha:jagged_peaks"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/sea_thrift"
+      },
+      {
+        "model": "agartha:block/look/sea_thrift",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/sea_thrift",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/sea_thrift",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/sea_thrift_2"
+      },
+      {
+        "model": "agartha:block/look/sea_thrift_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/sea_thrift_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/sea_thrift_2",
+        "y": 270
+      }
+    ]
+  }
+}

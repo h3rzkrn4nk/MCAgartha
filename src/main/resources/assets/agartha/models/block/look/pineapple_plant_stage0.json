@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/pineapple_plant_stage0",
+  "2d": "agartha:block/flat/pineapple_plant_stage0"
+}

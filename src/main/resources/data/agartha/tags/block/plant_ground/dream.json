@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:floating_stone",
+    "minecraft:magenta_terracotta",
+    "minecraft:purpur_block",
+    "minecraft:amethyst_block",
+    "minecraft:calcite"
+  ]
+}

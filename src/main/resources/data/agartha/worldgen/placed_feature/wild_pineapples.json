@@ -1,0 +1,89 @@
+{
+  "feature": "agartha:wild_pineapples",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:count",
+      "count": 12
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -4,
+            "weight": 1
+          },
+          {
+            "data": -3,
+            "weight": 2
+          },
+          {
+            "data": -2,
+            "weight": 3
+          },
+          {
+            "data": -1,
+            "weight": 4
+          },
+          {
+            "data": 0,
+            "weight": 5
+          },
+          {
+            "data": 1,
+            "weight": 4
+          },
+          {
+            "data": 2,
+            "weight": 3
+          },
+          {
+            "data": 3,
+            "weight": 2
+          },
+          {
+            "data": 4,
+            "weight": 1
+          }
+        ]
+      },
+      "y_spread": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          {
+            "type": "minecraft:would_survive",
+            "state": {
+              "Name": "agartha:pineapple_plant",
+              "Properties": {
+                "age": "0"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

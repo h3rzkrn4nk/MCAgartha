@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
   "textures": {
     "cross": "agartha:block/lanternfruit_stage1"
-  },
-  "render_type": "minecraft:cutout"
+  }
 }

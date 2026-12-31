@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/azure_frond",
+  "2d": "agartha:block/flat/azure_frond"
+}

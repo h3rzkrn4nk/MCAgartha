@@ -120,6 +120,11 @@ public final class FactionHubs {
             var bounds = start.getBoundingBox();
             return new BlockPos(bounds.minX() + 56, bounds.minY() + 16, bounds.minZ() + 56);
         }
+        return floorCentre(start);
+    }
+
+    /** The middle of the ground floor of a site whose first piece is the whole building. */
+    public static BlockPos floorCentre(StructureStart start) {
         var bounds = start.getPieces().getFirst().getBoundingBox();
         return bounds.getCenter().atY(bounds.minY() + 1);
     }

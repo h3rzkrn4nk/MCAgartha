@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /** Ingredient lists for the journal, built from the world's synced ritual registry. */
-final class RitualGuide {
+public final class RitualGuide {
     private static final String KEY = "screen.agartha.ritual_guide";
 
     record Recipe(Component title, List<Line> lines, boolean known) {}
@@ -55,14 +55,7 @@ final class RitualGuide {
 
     private static List<Line> ingredients(Ritual ritual) {
         List<Line> lines = new ArrayList<>();
-        Ritual.Focus focus = ritual.extra().focus();
-        String focusKey = KEY + ".focus." + focus.getSerializedName();
-        Component placement = switch (focus) {
-            case NEAR_MAW -> Component.translatable(focusKey, VrilBalance.RETURN_MAW_RANGE);
-            case NODE -> Component.translatable(focusKey, VrilBalance.SIGIL_NODE_RANGE);
-            default -> Component.translatable(focusKey);
-        };
-        lines.add(new Line(placement.copy().withStyle(ChatFormatting.ITALIC), ItemStack.EMPTY, true));
+        lines.add(new Line(placement(ritual).copy().withStyle(ChatFormatting.ITALIC), ItemStack.EMPTY, true));
         lines.add(section("offering"));
         ritual.offering().ifPresent(ingredient -> itemChoices(lines, ritual.extra().offeringCount(), ingredient));
         for (Ritual.Part part : ritual.extra().offeringAll()) itemChoices(lines, part.count(), part.item());
@@ -80,6 +73,17 @@ final class RitualGuide {
         if (ritual.candles() == 0 && ritual.extra().candlesUnlit() == 0 && ritual.crystals() == 0
                 && ritual.extra().lanterns() == 0 && ritual.extra().extraBlocks().isEmpty()) lines.add(note("none"));
         return List.copyOf(lines);
+    }
+
+    /** Where the bowl must stand. */
+    public static Component placement(Ritual ritual) {
+        Ritual.Focus focus = ritual.extra().focus();
+        String key = KEY + ".focus." + focus.getSerializedName();
+        return switch (focus) {
+            case NEAR_MAW -> Component.translatable(key, VrilBalance.RETURN_MAW_RANGE);
+            case NODE -> Component.translatable(key, VrilBalance.SIGIL_NODE_RANGE);
+            default -> Component.translatable(key);
+        };
     }
 
     private static Line section(String key) {

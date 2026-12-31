@@ -10,10 +10,6 @@
     "sky_color": 4435367,
     "fog_color": 10934466,
     "water_fog_color": 2656904,
-    "additions_sound": {
-      "sound": "agartha:ambient.sea.additions",
-      "tick_chance": 0.0006
-    },
     "music": {
       "sound": "agartha:music.water",
       "min_delay": 3600,
@@ -25,6 +21,10 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.sea.additions",
+      "tick_chance": 0.0006
     }
   },
   "spawners": {
@@ -70,7 +70,8 @@
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
-      "agartha:flora_reef_bloom"
+      "agartha:cover_coral_reef",
+      "agartha:bloom_coral_reef"
     ],
     []
   ]

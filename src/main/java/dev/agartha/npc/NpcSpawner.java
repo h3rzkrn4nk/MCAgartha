@@ -7,6 +7,7 @@ import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.vril.Faction;
 import dev.agartha.vril.ShrineType;
 import dev.agartha.world.structure.FactionHubs;
+import dev.agartha.world.structure.VaelSettlement;
 import dev.agartha.world.structure.WarrenModulePiece;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
@@ -47,8 +48,8 @@ import javax.annotation.Nullable;
 /**
  * Moves people into structures as players come near them, once per structure and saved with the
  * level, so camps and hubs that already exist in a world are peopled too. The named voices are
- * different: like Elder Ilsa, each has one saved home at their faction's hub and returns to it
- * whenever they are missing. Also remembers which players have traded with the Wayfarers today.
+ * different: each has a saved home at their faction's hub and returns to it whenever they are
+ * missing. Elder Ilsa has one in every other Keeper Sanctum as well. Also remembers which players have traded with the Wayfarers today.
  */
 public final class NpcSpawner extends SavedData {
     private static final int CHECK_INTERVAL = 100;
@@ -72,30 +73,43 @@ public final class NpcSpawner extends SavedData {
             Codec.unboundedMap(ResourceLocation.CODEC, BlockPos.CODEC).optionalFieldOf("hub_homes", Map.of())
                     .forGetter(s -> s.hubHomes),
             Codec.STRING.listOf().optionalFieldOf("byrd_placed", List.of()).forGetter(s -> List.copyOf(s.byrdPlaced)),
-            Codec.STRING.listOf().optionalFieldOf("magnus_placed", List.of()).forGetter(s -> List.copyOf(s.magnusPlaced))
+            Codec.STRING.listOf().optionalFieldOf("magnus_placed", List.of()).forGetter(s -> List.copyOf(s.magnusPlaced)),
+            Codec.unboundedMap(Codec.STRING, SiteHome.CODEC).optionalFieldOf("site_homes", Map.of())
+                    .forGetter(s -> s.siteHomes)
     ).apply(i, NpcSpawner::new));
     private static final SavedData.Factory<NpcSpawner> FACTORY = new SavedData.Factory<>(NpcSpawner::new, NpcSpawner::load);
+
+    /** A named voice's home at a site other than their faction's hub. */
+    private record SiteHome(ResourceLocation profile, BlockPos pos) {
+        static final Codec<SiteHome> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("profile").forGetter(SiteHome::profile),
+                BlockPos.CODEC.fieldOf("pos").forGetter(SiteHome::pos)
+        ).apply(i, SiteHome::new));
+    }
 
     private final Set<String> peopled;
     private final Map<String, Long> traded;
     private final Map<ResourceLocation, BlockPos> hubHomes;
     private final Set<String> byrdPlaced;
     private final Set<String> magnusPlaced;
+    /** By site and profile. */
+    private final Map<String, SiteHome> siteHomes;
     private final Map<String, Integer> failures = new HashMap<>();
     /** Structures with hub residents that turned out not to be the hub (this session). */
     private final Set<String> notHubs = new java.util.HashSet<>();
 
     private NpcSpawner() {
-        this(List.of(), Map.of(), Map.of(), List.of(), List.of());
+        this(List.of(), Map.of(), Map.of(), List.of(), List.of(), Map.of());
     }
 
     private NpcSpawner(List<String> peopled, Map<String, Long> traded, Map<ResourceLocation, BlockPos> hubHomes,
-            List<String> byrdPlaced, List<String> magnusPlaced) {
+            List<String> byrdPlaced, List<String> magnusPlaced, Map<String, SiteHome> siteHomes) {
         this.peopled = new java.util.HashSet<>(peopled);
         this.traded = new HashMap<>(traded);
         this.hubHomes = new HashMap<>(hubHomes);
         this.byrdPlaced = new java.util.HashSet<>(byrdPlaced);
         this.magnusPlaced = new java.util.HashSet<>(magnusPlaced);
+        this.siteHomes = new HashMap<>(siteHomes);
     }
 
     public static NpcSpawner get(ServerLevel level) {
@@ -115,7 +129,8 @@ public final class NpcSpawner extends SavedData {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(LevelTickEvent.Post.class, event -> {
             if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % CHECK_INTERVAL == 37) {
-                for (ServerPlayer player : level.players()) lookAround(level, player.chunkPosition());
+                Set<BlockPos> settlements = new java.util.HashSet<>();
+                for (ServerPlayer player : level.players()) lookAround(level, player.chunkPosition(), settlements);
                 if (!level.players().isEmpty()) get(level).bringHome(level);
             }
         });
@@ -130,6 +145,10 @@ public final class NpcSpawner extends SavedData {
 
     /** Peoples every known structure referenced by the loaded chunks around {@code center}. */
     public static void lookAround(ServerLevel level, ChunkPos center) {
+        lookAround(level, center, new java.util.HashSet<>());
+    }
+
+    private static void lookAround(ServerLevel level, ChunkPos center, Set<BlockPos> settlements) {
         Map<Structure, NpcResidents> homes = homes(level);
         if (homes.isEmpty()) return;
         NpcSpawner data = get(level);
@@ -143,7 +162,14 @@ public final class NpcSpawner extends SavedData {
                     level.structureManager().fillStartsForStructure(reference.getKey(), reference.getValue(),
                             start -> {
                                 data.settleHub(level, residents, start);
+                                data.settleSite(level, residents, start);
                                 data.people(level, residents, start);
+                                // Multiple chunks and players can all reference the same start.
+                                if (start.isValid() && start.getPieces().getFirst() instanceof PoolElementStructurePiece piece) {
+                                    var site = VaelSettlement.find(residents.structure());
+                                    if (site != null && settlements.add(site.center(piece)))
+                                        HamletRaids.consider(level, site, piece);
+                                }
                             });
                 }
             }
@@ -182,6 +208,36 @@ public final class NpcSpawner extends SavedData {
         }
     }
 
+    /** Gives the voices who live at every site their home at {@code start}, unless it is the hub, where they have one. */
+    private void settleSite(ServerLevel level, NpcResidents residents, StructureStart start) {
+        if (!start.isValid()) return;
+        for (NpcResidents.Resident resident : residents.residents()) {
+            if (!resident.everySite()) continue;
+            String key = residents.structure() + "@" + start.getChunkPos().toLong() + "/" + resident.profile();
+            BlockPos hub = hubHomes.get(resident.profile());
+            if (siteHomes.containsKey(key) || hub != null && start.getBoundingBox().isInside(hub)) continue;
+            // Until the hub itself is settled, wait to learn whether this is it.
+            if (hub == null && !notHubs.contains(residents.structure() + "@" + start.getChunkPos().toLong())) continue;
+            BlockPos home = siteHome(level, start, true);
+            if (home == null) continue;
+            siteHomes.put(key, new SiteHome(resident.profile(), home));
+            setDirty();
+        }
+    }
+
+    /**
+     * Where a named voice stands at {@code start}: near the middle of its ground floor, as at the hub. Null if there is no room
+     * or while the area isn't loaded (or, with {@code ticking}, isn't ticking its entities).
+     */
+    public static @Nullable BlockPos siteHome(ServerLevel level, StructureStart start, boolean ticking) {
+        BlockPos middle = FactionHubs.floorCentre(start);
+        if (ticking && (!level.areEntitiesLoaded(ChunkPos.asLong(middle)) || !level.isPositionEntityTicking(middle))) return null;
+        List<BlockPos> spots = spots(level, start.getPieces().stream().map(StructurePiece::getBoundingBox).toList(), middle, true);
+        if (spots == null || spots.isEmpty()) return null;
+        return spots.stream().min(java.util.Comparator.<BlockPos>comparingDouble(spot -> Math.abs(spot.distSqr(middle) - 9))
+                .thenComparing(java.util.Comparator.naturalOrder())).orElseThrow();
+    }
+
     /** Moves a named voice's home to {@code pos} and places them there (debug command). */
     public static void moveHome(ServerLevel level, ResourceLocation profile, BlockPos pos) {
         NpcSpawner data = get(level);
@@ -197,13 +253,16 @@ public final class NpcSpawner extends SavedData {
 
     /** Puts back any named voice who is missing from a home that is loaded. */
     private void bringHome(ServerLevel level) {
-        hubHomes.forEach((profile, home) -> {
-            if (!level.areEntitiesLoaded(ChunkPos.asLong(home)) || !level.isPositionEntityTicking(home)) return;
-            boolean present = !level.getEntitiesOfClass(VaelNpc.class,
-                    new net.minecraft.world.phys.AABB(home).inflate(PRESENT_RANGE),
-                    npc -> profile.equals(npc.profile())).isEmpty();
-            if (!present) spawn(level, profile, home, VaelNpc.HOME_RADIUS);
-        });
+        hubHomes.forEach((profile, home) -> bringHome(level, profile, home));
+        siteHomes.values().forEach(site -> bringHome(level, site.profile(), site.pos()));
+    }
+
+    private static void bringHome(ServerLevel level, ResourceLocation profile, BlockPos home) {
+        if (!level.areEntitiesLoaded(ChunkPos.asLong(home)) || !level.isPositionEntityTicking(home)) return;
+        boolean present = !level.getEntitiesOfClass(VaelNpc.class,
+                new net.minecraft.world.phys.AABB(home).inflate(PRESENT_RANGE),
+                npc -> profile.equals(npc.profile())).isEmpty();
+        if (!present) spawn(level, profile, home, VaelNpc.HOME_RADIUS);
     }
 
     private void people(ServerLevel level, NpcResidents residents, StructureStart start) {
@@ -394,7 +453,7 @@ public final class NpcSpawner extends SavedData {
         return spots;
     }
 
-    private static boolean standable(ServerLevel level, BlockPos feet) {
+    static boolean standable(ServerLevel level, BlockPos feet) {
         BlockPos below = feet.below();
         BlockState floor = level.getBlockState(below);
         if (!floor.isFaceSturdy(level, below, Direction.UP) || floor.is(BlockTags.LEAVES) || floor.is(Blocks.MAGMA_BLOCK)) {

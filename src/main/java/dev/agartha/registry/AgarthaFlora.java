@@ -38,6 +38,27 @@ public final class AgarthaFlora {
     /** Partial laced sets (log, wood, stripped log and wood, leaves, sapling) of trees that had
      *  no laced form: {colour, base}. laced_variants.json, from tools/generate_laced_variants.py. */
     public static final String[][] LACED_VARIANTS = lacedVariants();
+    /**
+     * Small plants of dev/generators/generate_wild_plants.py: name, kind (grass gives way to blocks placed on it; tall is two
+     * blocks high), what it stands on besides soil, and light.
+     */
+    static final String[][] NEW_WILD_PLANTS = {
+        {"steppe_plumegrass", "grass", "DRY"}, {"highland_sedge", "grass", "ROCK"}, {"mist_fern", "grass", "ROCK"}, {"woodland_bracken", "grass", "SOIL"},
+        {"split_leaf", "grass", "SOIL"}, {"gloom_bramble", "grass", "ASH"}, {"cinder_sprig", "grass", "ASH", "2"}, {"frost_tussock", "grass", "FROST"},
+        {"dreamgrass", "grass", "DREAM"}, {"dune_grass", "grass", "DRY"}, {"scrub_sage", "grass", "DRY"}, {"meadow_clover", "grass", "SOIL"},
+        {"crystal_sprout", "grass", "SURFACE", "5"}, {"azure_frond", "grass", "SURFACE", "6"}, {"hollow_tendril", "grass", "SURFACE", "3"},
+        {"bird_of_paradise", "flower", "DRY"}, {"hibiscus", "flower", "DRY"}, {"canopy_orchid", "flower", "SOIL"}, {"steppe_poppy", "flower", "DRY"},
+        {"mountain_gentian", "flower", "ROCK"}, {"cliff_edelweiss", "flower", "FROST"}, {"mire_pitcher", "flower", "SOIL"}, {"ember_lily", "flower", "ASH", "6"},
+        {"ghost_pipe", "flower", "SOIL"}, {"snow_crocus", "flower", "FROST"}, {"sun_thistle", "flower", "DRY"}, {"sea_thrift", "flower", "ROCK"},
+        {"steam_iris", "flower", "ROCK"}, {"prism_bloom", "flower", "ROCK", "5"}, {"amber_aster", "flower", "SOIL"},
+        {"marsh_reed", "tall", "SOIL"}, {"heliconia", "tall", "SOIL"}, {"grove_foxglove", "tall", "SOIL"}};
+    private static final String[][] OLD_WILD_PLANTS = {
+        {"shore_blossom_coral", "grass", "DRY"}, {"shore_blossom_cream", "grass", "DRY"}, {"reef_bloom", "grass", "DRY"}, {"woodland_bell", "grass", "SOIL"},
+        {"woodland_star", "grass", "SOIL"}, {"woodland_daisy", "grass", "SOIL"}, {"spirit_bloom", "grass", "SOIL"}, {"frostbell", "grass", "FROST"},
+        {"aurora_bloom", "grass", "FROST"}, {"ash_flower_cluster", "grass", "ASH"}, {"dry_grass", "grass", "DRY"}, {"ash_grass", "grass", "ASH"},
+        {"tall_tropical_grass", "tall", "DRY"}};
+    static final String[][] WILD_PLANTS = java.util.stream.Stream.of(OLD_WILD_PLANTS, NEW_WILD_PLANTS)
+            .flatMap(java.util.Arrays::stream).toArray(String[][]::new);
     private static final java.util.Set<String> VANILLA_TREES = java.util.Set.of(
             "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak");
     public static final Map<String, Supplier<Block>> BLOCKS = new LinkedHashMap<>();
@@ -93,12 +114,20 @@ public final class AgarthaFlora {
         add("spiritwood_leaves_grove", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,0);
         add("great_tree_leaves_lanternfruit", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,4);
         add("dreambloom_leaves_grove", FloraFireBlocks.Leaves::new, Blocks.OAK_LEAVES,0);
-        for (String name : new String[]{"shore_blossom_coral","shore_blossom_cream","reef_bloom","woodland_bell",
-                "woodland_star","woodland_daisy","spirit_bloom","frostbell","aurora_bloom","dreamroot_flower",
-                "ash_flower_cluster","fern_glade_tuft","young_giant_fern","withered_giant_fern","dry_grass",
-                "ash_grass","foggy_hill_heath"}) {
+        for (String name : new String[]{"dreamroot_flower","fern_glade_tuft","young_giant_fern","withered_giant_fern","foggy_hill_heath"})
             add(name,name.equals("dreamroot_flower") ? SurfaceFungus::new : FloraFireBlocks.Plant::new,Blocks.SHORT_GRASS,0);
+        for (String[] plant : WILD_PLANTS) {
+            String name = plant[0];
+            var ground = WildPlants.Ground.valueOf(plant[2]);
+            int light = plant.length > 3 ? Integer.parseInt(plant[3]) : 0;
+            switch (plant[1]) {
+                case "tall" -> add(name, p -> new WildPlants.Tall(ground, p), Blocks.TALL_GRASS, light);
+                case "flower" -> add(name, p -> new WildPlants.Single(ground, p), Blocks.DANDELION, light);
+                default -> add(name, p -> new WildPlants.Single(ground, p), Blocks.SHORT_GRASS, light);
+            }
         }
+        for (String[] plant : NEW_WILD_PLANTS) if (!plant[1].equals("tall"))
+            add("potted_" + plant[0], p -> new FlowerPotBlock(block(plant[0]), p), Blocks.POTTED_DANDELION, plant.length > 3 ? Integer.parseInt(plant[3]) : 0);
         for (String name : new String[]{"pearlcap_small","dusk_mushroom","mire_mushroom","hot_spring_toadstool"}) {
             add(name,SurfaceFungus::new,Blocks.BROWN_MUSHROOM,name.equals("dusk_mushroom") ? 3 : 0);
         }
@@ -111,7 +140,6 @@ public final class AgarthaFlora {
         add("pearlcap_stem",HugeMushroomBlock::new,Blocks.MUSHROOM_STEM,0);
         add("pearlescent_froglight_cap",RotatedPillarBlock::new,Blocks.PEARLESCENT_FROGLIGHT,12);
         add("fallen_petals",PinkPetalsBlock::new,Blocks.PINK_PETALS,0);
-        add("tall_tropical_grass",DoublePlantBlock::new,Blocks.TALL_GRASS,0);
         add("coconut_cluster",HangingCluster::new,Blocks.HANGING_ROOTS,0);
         add("vael_laced_dead_vael_roots",DeadVaelRootsBlock::new,Blocks.SHORT_GRASS,2);
         for (String name : new String[]{"great_tree_vines","glow_vine","pale_hanging_moss","mire_hanging_moss"})
@@ -233,7 +261,10 @@ public final class AgarthaFlora {
     }
     private static final class HangingPlant extends BushBlock {
         private static final MapCodec<HangingPlant> CODEC = simpleCodec(HangingPlant::new);
-        HangingPlant(BlockBehaviour.Properties p){super(p);}
+        // Grass also sinks a little into the ground at random: up here that would tear a plant off its leaves.
+        HangingPlant(BlockBehaviour.Properties p){super(p.offsetType(BlockBehaviour.OffsetType.XZ));}
+        // Not so far that it hangs beside its leaves.
+        @Override public float getMaxHorizontalOffset(){return .125F;}
         @Override protected MapCodec<? extends BushBlock> codec() { return CODEC; }
         @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
             var above=l.getBlockState(p.above());

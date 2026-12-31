@@ -394,6 +394,11 @@ public final class Quests {
         return player.blockPosition();
     }
 
+    /** Whether this is a quest's boss, one with a bar. */
+    public static boolean boss(Entity entity) {
+        return BARS.containsKey(entity.getUUID());
+    }
+
     private static void spawnFoe(ServerPlayer player, ResourceLocation quest, String type, Optional<String> name, float health,
             boolean bar) {
         ServerLevel level = player.serverLevel();

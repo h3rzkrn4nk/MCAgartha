@@ -12,22 +12,22 @@
     "water_color": 4159204,
     "sky_color": 7907327,
     "fog_color": 7045501,
-    "water_fog_color": 329011,
-    "additions_sound": {
-      "sound": "agartha:ambient.meadow.additions",
-      "tick_chance": 0.0014
-    },
-    "music": {
-      "sound": "agartha:music.land",
-      "min_delay": 3600,
-      "max_delay": 8400,
-      "replace_current_music": false
-    },
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "agartha:ambient.meadow.additions",
+      "tick_chance": 0.0014
+    },
+    "water_fog_color": 329011,
+    "music": {
+      "sound": "agartha:music.land",
+      "min_delay": 3600,
+      "max_delay": 8400,
+      "replace_current_music": false
     }
   },
   "features": [
@@ -84,16 +84,15 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_tall_grass_2",
       "agartha:filler_plains_goldenash_trees",
       "agartha:vanilla_tree_background_plains",
-      "minecraft:flower_plains",
-      "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_plains",
+      "agartha:bloom_plains"
     ],
     [
       "minecraft:freeze_top_layer"

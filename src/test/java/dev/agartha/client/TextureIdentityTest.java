@@ -39,7 +39,7 @@ class TextureIdentityTest {
     @Test void statusEffectsRemainDistinctWithoutColor() throws IOException {
         Set<BitSet> shapes = new HashSet<>();
         for (String id : List.of("ward", "blessing", "bane", "fear", "lure", "slumber", "silence", "last_light",
-                "hover", "stride", "waterstride", "shadowstep", "veil", "marked", "edge", "truesight")) {
+                "hover", "stride", "waterstride", "shadowstep", "veil", "marked", "edge", "truesight", "hollow_omen")) {
             var mask = silhouette(read("mob_effect/" + id, 18));
             assertTrue(!mask.isEmpty() && shapes.add(mask), id);
         }

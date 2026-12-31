@@ -202,7 +202,7 @@ public final class SunTempleTrial {
         boolean tick() {
             String result = fight.tick();
             if (result.isEmpty()) return true;
-            List<ServerPlayer> present = List.copyOf(fight.participants());
+            List<ServerPlayer> present = fight.victors();
             fight.end(result.equals("success"));
             if (result.equals("success")) win(present, false);
             else end();
@@ -293,7 +293,7 @@ public final class SunTempleTrial {
         return "No Sunwarden fight here.";
     }
 
-    public record Simulation(boolean waitedForClearEntrance, boolean entranceClosedDuringFight, boolean bossSpawned,
+    public record Simulation(boolean waitedForClearEntrance, boolean entranceClosedDuringFight, boolean bossSpawned, boolean freeToFight,
             boolean propsRemovedOnReset, boolean entranceReopenedOnReset, boolean entranceReopenedOnVictory, List<String> phases) {}
 
     /** For validation: an occupied entrance, an abandoned fight, then a won one (with every phase entered). */
@@ -318,6 +318,7 @@ public final class SunTempleTrial {
             boolean began = begin(level, site, piece);
             Trial abandoned = ACTIVE.remove(site);
             boolean closed = began && !entranceSeals(level, entrance).isEmpty();
+            boolean free = abandoned != null && dev.agartha.world.structure.MegastructureFatigue.freeToFight(level, centre);
             boolean spawned = abandoned != null && abandoned.fight.boss() != null && abandoned.fight.boss().isAlive();
             // Abandoned in the Mirror Court, with its mirrors and pillars up.
             boolean raised = false;
@@ -344,7 +345,7 @@ public final class SunTempleTrial {
                     reopenedOnVictory = entranceSeals(level, entrance).isEmpty();
                 }
             }
-            return new Simulation(waited, closed, spawned, propsGone, reopenedOnReset, reopenedOnVictory, phases);
+            return new Simulation(waited, closed, spawned, free, propsGone, reopenedOnReset, reopenedOnVictory, phases);
         } finally {
             if (difficulty == net.minecraft.world.Difficulty.PEACEFUL) server.setDifficulty(difficulty, true);
         }

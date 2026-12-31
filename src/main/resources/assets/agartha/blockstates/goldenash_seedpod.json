@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/goldenash_seedpod"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/goldenash_seedpod"
+      },
+      {
+        "model": "agartha:block/look/goldenash_seedpod",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/goldenash_seedpod",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/goldenash_seedpod",
+        "y": 270
+      }
+    ]
   }
 }

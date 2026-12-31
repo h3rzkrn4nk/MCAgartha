@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/galewood_tumbleweed"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/galewood_tumbleweed"
+      },
+      {
+        "model": "agartha:block/look/galewood_tumbleweed",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/galewood_tumbleweed",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/galewood_tumbleweed",
+        "y": 270
+      }
+    ]
   }
 }

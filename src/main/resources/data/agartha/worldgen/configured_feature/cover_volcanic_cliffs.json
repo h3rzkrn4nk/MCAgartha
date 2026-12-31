@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "agartha:ash_grass"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "agartha:cinder_sprig"
+          },
+          "weight": 3
+        }
+      ]
+    }
+  }
+}

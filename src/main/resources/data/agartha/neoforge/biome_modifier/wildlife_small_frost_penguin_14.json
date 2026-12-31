@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:snowy_beach"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:frost_penguin",
+      "minCount": 3,
+      "maxCount": 6,
+      "weight": 14
+    }
+  ]
+}

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/cinderthorn_thorns"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/cinderthorn_thorns"
+      },
+      {
+        "model": "agartha:block/look/cinderthorn_thorns",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/cinderthorn_thorns",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/cinderthorn_thorns",
+        "y": 270
+      }
+    ]
   }
 }

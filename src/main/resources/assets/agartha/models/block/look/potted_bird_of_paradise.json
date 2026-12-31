@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_bird_of_paradise",
+  "2d": "agartha:block/flat/potted_bird_of_paradise"
+}

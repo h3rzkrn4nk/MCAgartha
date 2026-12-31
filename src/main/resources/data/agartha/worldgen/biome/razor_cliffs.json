@@ -10,6 +10,12 @@
     "sky_color": 8163238,
     "fog_color": 12174542,
     "water_fog_color": 4152427,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.cold.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -65,12 +65,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_plain",
-      "minecraft:flower_default",
-      "minecraft:patch_dead_bush_badlands",
       "agartha:flora_cliff_glow_lichen",
-      "agartha:flora_dry_grass",
-      "agartha:flora_cragpine_trees"
+      "agartha:flora_cragpine_trees",
+      "agartha:cover_razor_cliffs",
+      "agartha:bloom_razor_cliffs"
     ],
     []
   ]

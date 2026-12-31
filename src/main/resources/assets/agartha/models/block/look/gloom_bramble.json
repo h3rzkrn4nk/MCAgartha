@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/gloom_bramble",
+  "2d": "agartha:block/flat/gloom_bramble"
+}

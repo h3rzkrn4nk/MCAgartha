@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "agartha:deepwheat_bale"
+    "agartha:deepwheat_bale",
+    "agartha:mango_leaves",
+    "agartha:banana_crown",
+    "agartha:papaya_crown"
   ]
 }

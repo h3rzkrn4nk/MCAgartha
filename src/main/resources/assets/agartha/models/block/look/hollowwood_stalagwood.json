@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/hollowwood_stalagwood",
+  "2d": "agartha:block/flat/hollowwood_stalagwood"
+}

@@ -1,1 +1,36 @@
-{"variants":{"":{"model":"agartha:block/dead_vael_roots"}}}
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/dead_vael_roots"
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots",
+        "y": 270
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots_2"
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots_2",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots_2",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/dead_vael_roots_2",
+        "y": 270
+      }
+    ]
+  }
+}

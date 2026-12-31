@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "agartha:block/potted_frostbell"
+      "model": "agartha:block/look/potted_frostbell"
     }
   }
 }

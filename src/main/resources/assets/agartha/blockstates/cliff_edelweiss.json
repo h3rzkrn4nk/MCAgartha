@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/look/cliff_edelweiss"
+      },
+      {
+        "model": "agartha:block/look/cliff_edelweiss",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/cliff_edelweiss",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/cliff_edelweiss",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -10,6 +10,12 @@
     "sky_color": 6331494,
     "fog_color": 10928008,
     "water_fog_color": 3696987,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
     "additions_sound": {
       "sound": "agartha:ambient.forest.additions",
       "tick_chance": 0.0014
@@ -19,12 +25,6 @@
       "min_delay": 3600,
       "max_delay": 8400,
       "replace_current_music": false
-    },
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
     }
   },
   "spawners": {
@@ -67,22 +67,17 @@
       "minecraft:seagrass_river"
     ],
     [
-      "minecraft:patch_large_fern",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "agartha:flora_crimsonmaple_trees",
       "agartha:healing_herbs",
-      "agartha:flora_fern_glade_tuft",
       "agartha:flora_spiritwood_trees",
       "agartha:flora_goldenash_trees",
-      "agartha:flora_woodland_bell",
-      "agartha:flora_woodland_daisy",
-      "agartha:flora_woodland_star",
       "agartha:vanilla_tree_background_woodland_edge",
-      "agartha:rare_sugar_cane"
+      "agartha:rare_sugar_cane",
+      "agartha:cover_woodland_edge",
+      "agartha:bloom_woodland_edge"
     ],
     []
   ]

@@ -228,6 +228,34 @@ final class DinosaurValidation {
         return out;
     }
 
+    /** No dinosaur may appear on something that floats, wherever there is room for one; on the land round about they still may. */
+    static JsonObject floating(ServerLevel level, int minX, int minY, int minZ, int maxX, int maxZ, JsonArray problems) {
+        JsonObject out = new JsonObject();
+        EntityType<Dinosaur> type = AgarthaDinosaurs.type(DinosaurKind.VELOCIRAPTOR);
+        int room = 0, up = 0, ground = 0, land = 0;
+        for (int x = minX; x <= maxX; x += 3) {
+            for (int z = minZ; z <= maxZ; z += 3) {
+                BlockPos pos = new BlockPos(x, level.getHeight(SpawnPlacements.getHeightmapType(type), x, z), z);
+                if (!SpawnPlacements.isSpawnPositionOk(type, level, pos) || !DinosaurSpawning.fits(DinosaurKind.VELOCIRAPTOR, level, pos)) continue;
+                boolean allowed = DinosaurSpawning.onLand(level, pos);
+                if (pos.getY() >= minY) {
+                    room++;
+                    if (allowed) up++;
+                } else {
+                    ground++;
+                    if (allowed) land++;
+                }
+            }
+        }
+        out.addProperty("room_on_it", room);
+        out.addProperty("allowed_on_it", up);
+        out.addProperty("room_on_land", ground);
+        out.addProperty("allowed_on_land", land);
+        if (room == 0 || up > 0) problems.add("dinosaurs may appear at " + up + " of " + room + " places on a floating structure");
+        if (land * 10 < ground * 9) problems.add("dinosaurs may appear at only " + land + " of " + ground + " places on the land under it");
+        return out;
+    }
+
     /** Of 64 columns in the chunk, how many would take one (for the sea kinds, at some depth). */
     private static int fits(ServerLevel level, DinosaurKind kind, int chunkX, int chunkZ) {
         EntityType<Dinosaur> type = AgarthaDinosaurs.type(kind);

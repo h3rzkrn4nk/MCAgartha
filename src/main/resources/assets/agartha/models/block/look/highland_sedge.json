@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/highland_sedge",
+  "2d": "agartha:block/flat/highland_sedge"
+}

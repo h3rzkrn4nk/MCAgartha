@@ -8,6 +8,7 @@ The music and the sky ship in a second mod with a version of its own: Agartha As
 
 ## Full release
 
+- [3.2.0.0-full-prs](Release%20Notes%203.2.0.0-full-prs.md): corrupted creatures, Hollow raids, fruits, small animals and plants, the interior of the Castle in the Sky, more structures, shrines for every climate, and JEI and Jade support
 - [3.1.1.0-full-prs](Release%20Notes%203.1.1.0-full-prs.md): choose your music, 50 more pieces from Minecraft, and a clearer settings menu
 - [3.1.0.0-full-prs](Release%20Notes%203.1.0.0-full-prs.md): Full Release Preview 2, the Music Update
 - [3.0.0.2-full-prs](Release%20Notes%203.0.0.2-full-prs.md): a taller sky, three kinds of fog, and a crash fix for each version

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:frost_heath",
+    "agartha:frostspire_ranges",
+    "agartha:snowy_taiga",
+    "agartha:taiga",
+    "agartha:old_growth_spruce_taiga",
+    "agartha:auroral_den",
+    "agartha:jagged_peaks",
+    "agartha:inland_jagged_peaks",
+    "agartha:snowy_cliffs",
+    "agartha:snowy_beach",
+    "agartha:icy_seas",
+    "minecraft:snowy_slopes"
+  ]
+}

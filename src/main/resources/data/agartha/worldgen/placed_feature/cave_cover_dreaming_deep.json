@@ -1,0 +1,118 @@
+{
+  "feature": "agartha:cave_cover_dreaming_deep",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 14
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 30
+        },
+        "max_inclusive": {
+          "absolute": 75
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "down",
+      "max_steps": 12,
+      "target_condition": {
+        "type": "minecraft:solid"
+      },
+      "allowed_search_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:air"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": 1
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:count",
+      "count": 10
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -4,
+            "weight": 1
+          },
+          {
+            "data": -3,
+            "weight": 2
+          },
+          {
+            "data": -2,
+            "weight": 3
+          },
+          {
+            "data": -1,
+            "weight": 4
+          },
+          {
+            "data": 0,
+            "weight": 5
+          },
+          {
+            "data": 1,
+            "weight": 4
+          },
+          {
+            "data": 2,
+            "weight": 3
+          },
+          {
+            "data": 3,
+            "weight": 2
+          },
+          {
+            "data": 4,
+            "weight": 1
+          }
+        ]
+      },
+      "y_spread": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": -1,
+            "weight": 1
+          },
+          {
+            "data": 0,
+            "weight": 2
+          },
+          {
+            "data": 1,
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

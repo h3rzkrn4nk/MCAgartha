@@ -1,1 +1,6 @@
-{ "parent": "agartha:block/glow_fungi" }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "agartha:block/glow_fungi"
+  }
+}

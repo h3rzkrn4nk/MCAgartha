@@ -188,7 +188,7 @@ public final class HeartOfTheSun {
     private static boolean finishIfDone(AvatarFight fight, String result) {
         if (result.isEmpty()) return false;
         boolean victory = result.equals("success");
-        var players = java.util.List.copyOf(fight.participants());
+        var players = fight.victors();
         fight.end(victory);
         Agartha.LOGGER.info("Black Sun's Avatar at {} ended: {}", fight.site().origin(), result);
         if (victory) {
@@ -280,6 +280,9 @@ public final class HeartOfTheSun {
         }
         int closed = (int) site.doorways().stream().filter(p -> level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)).count();
         if (closed != doorways) problems.add("avatar: closed " + closed + " of " + doorways + " doorway blocks");
+        boolean free = dev.agartha.world.structure.MegastructureFatigue.freeToFight(level, inside);
+        out.addProperty("free_to_fight", free);
+        if (!free) problems.add("avatar: the fighters are slowed, or can break the chamber");
         out.addProperty("health", fight.effectiveMaxHealth());
         out.addProperty("health_real", fight.boss().getMaxHealth());
         fight.jump(AvatarFight.ECLIPSE);

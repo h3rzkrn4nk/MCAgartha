@@ -1,0 +1,283 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "rind": "agartha:block/mango_green",
+    "particle": "agartha:block/mango_green"
+  },
+  "elements": [
+    {
+      "from": [
+        7.54,
+        9.2,
+        7.54
+      ],
+      "to": [
+        8.46,
+        16,
+        8.46
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            9,
+            14.8
+          ],
+          "texture": "#rind"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            9,
+            14.8
+          ],
+          "texture": "#rind"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            9,
+            14.8
+          ],
+          "texture": "#rind"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            9,
+            14.8
+          ],
+          "texture": "#rind"
+        },
+        "up": {
+          "uv": [
+            9,
+            9,
+            11,
+            11
+          ],
+          "texture": "#rind"
+        },
+        "down": {
+          "uv": [
+            9,
+            9,
+            11,
+            11
+          ],
+          "texture": "#rind"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        7.0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        9.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            1.33,
+            5.5,
+            6.67
+          ],
+          "texture": "#rind"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            1.33,
+            5.5,
+            6.67
+          ],
+          "texture": "#rind"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            1.33,
+            5.5,
+            6.67
+          ],
+          "texture": "#rind"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            1.33,
+            5.5,
+            6.67
+          ],
+          "texture": "#rind"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            2.5,
+            13.5,
+            5.5
+          ],
+          "texture": "#rind"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            10.5,
+            5.5,
+            13.5
+          ],
+          "texture": "#rind"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        9.0,
+        7.5
+      ],
+      "to": [
+        8.5,
+        9.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            0.0,
+            4.5,
+            1.33
+          ],
+          "texture": "#rind"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            0.0,
+            4.5,
+            1.33
+          ],
+          "texture": "#rind"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            0.0,
+            4.5,
+            1.33
+          ],
+          "texture": "#rind"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            0.0,
+            4.5,
+            1.33
+          ],
+          "texture": "#rind"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            3.5,
+            12.5,
+            4.5
+          ],
+          "texture": "#rind"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            11.5,
+            4.5,
+            12.5
+          ],
+          "texture": "#rind"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        6.5,
+        7.5
+      ],
+      "to": [
+        8.5,
+        7.0,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            6.67,
+            4.5,
+            8.0
+          ],
+          "texture": "#rind"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            6.67,
+            4.5,
+            8.0
+          ],
+          "texture": "#rind"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            6.67,
+            4.5,
+            8.0
+          ],
+          "texture": "#rind"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            6.67,
+            4.5,
+            8.0
+          ],
+          "texture": "#rind"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            3.5,
+            12.5,
+            4.5
+          ],
+          "texture": "#rind"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            11.5,
+            4.5,
+            12.5
+          ],
+          "texture": "#rind"
+        }
+      }
+    }
+  ]
+}

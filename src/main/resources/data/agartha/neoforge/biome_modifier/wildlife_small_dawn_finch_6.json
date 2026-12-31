@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:frost_heath"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:dawn_finch",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 6
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/goldenash_seedpod",
+  "2d": "agartha:block/flat/goldenash_seedpod"
+}

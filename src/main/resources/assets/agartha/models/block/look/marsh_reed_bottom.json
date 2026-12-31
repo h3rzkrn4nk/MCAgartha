@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/marsh_reed_bottom",
+  "2d": "agartha:block/flat/marsh_reed_bottom"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:sunlit_shallows"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:coconut_crab",
+      "minCount": 1,
+      "maxCount": 3,
+      "weight": 8
+    }
+  ]
+}

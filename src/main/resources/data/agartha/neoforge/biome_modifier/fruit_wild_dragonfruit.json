@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "features": "agartha:wild_dragonfruit",
+  "step": "vegetal_decoration",
+  "biomes": [
+    "agartha:tropics_cliffs",
+    "agartha:sunscorch_scrub"
+  ]
+}

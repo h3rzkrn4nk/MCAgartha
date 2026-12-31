@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/healing_herbs",
+  "2d": "agartha:block/flat/healing_herbs"
+}

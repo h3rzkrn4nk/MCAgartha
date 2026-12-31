@@ -5,6 +5,7 @@ Six bosses and a miniboss. This page tells you where they are and what they leav
 ## Good to know
 
 - Everyone in the arena takes part, and the doors shut behind you.
+- **Dying loses the fight.** Once every fighter has fallen it is over, and the boss is whole again next time. In a group the others fight on, but the fallen can’t rejoin.
 - An arena left empty for 30 seconds resets.
 - A boss can't be rushed past a phase by one big hit.
 - While a boss is warded, spells and blows do nothing. Look for what the fight wants from you.
@@ -40,7 +41,7 @@ Each of the five great bosses leaves you a relic the first time you beat it. Wea
 
 ## The Drowned Warden
 
-**Where:** any wrecked ship. The first visit wakes it. **Health:** 120.
+**Where:** any wrecked ship. The first visit wakes it, if there is deep enough water beside the wreck. **Health:** 240.
 **Leaves:** the **Threshold Fragment**, which opens the observatory in Atlantis.
 
 To call it again, touch the wreck with a nautilus shell. You keep the shell.
@@ -87,7 +88,7 @@ Bring a pickaxe: it does nearly double damage, and arrows only a quarter. When i
 
 1. Beat the Drowned Warden for a Threshold Fragment, or [craft one](Recipes.md#focuses-and-magic).
 2. Go to **Atlantis**. The [Tidebreath](Glyphs.md#effects-of-no-path) glyph makes that much easier, so visit a Sunken Sanctuary first.
-3. Open the sealed observatory under the Pantheon with the fragment. Now you know the Astral road.
+3. Open the sealed observatory under the Pantheon with the fragment, which is used up. Now you know the Astral road.
 4. Sleep with at least **140 Vril** and **30 attunement**. The dream doesn't come every night. Resting at shrines makes it likelier.
 
 Four trials come first: Air, Mirror, Fire and Water. A trial you pass stays passed. Failing one wakes you and costs some Vril and attunement and a little corruption. Choosing to wake up costs nothing.
@@ -144,6 +145,8 @@ See [Equipment](Equipment.md#the-kings-regalia).
 **Where:** the Broken Ring, a stone platform above the great tree, at the very top of the Castle in the Sky. Land on it, or enter the trunk from the garden and climb the ladder inside it. **Health:** 640.
 **Leaves:** the Sky Verse, the Galefeather Cloak and Aether Silk.
 
+![The Broken Ring above the crown of the great tree](images/castle-broken-ring.jpg)
+
 **To call it**, find the three parts of the **Windcaller Chime** in chests around the castle, [craft](Recipes.md#focuses-and-magic) the chime, and hang it in the frame on the ring.
 
 <details>
@@ -162,8 +165,8 @@ A lantern stands beside each chest.
 
 Crouch when the wind blows, or stand close behind one of the standing stones, out of the wind. If you fall, the wind throws you back up for two hearts.
 
-1. **Crosswinds.** Shoot it while it circles. It dives straight across the ring. Afterwards it perches on the rim for a moment, in reach of a blade.
-2. **The Sighting.** Turn the three copper markers until each one locks onto its cloud. All three together pin it down.
+1. **Crosswinds.** Shoot it while it circles. It throws a fan of five wind blades across the ring, so step between the marked lanes, and gusts hurt unless you crouch or shelter. It dives straight across the ring, twice in a row once it is below 82%. Afterwards it lies on the far rim for at least five seconds and waits up to ten for your blow, so run over and strike.
+2. **The Sighting.** Turn the three copper markers so that all of them point at its cloud at the same moment: that pins it down. A marker only counts while it really points there, so set them ahead of the drifting cloud. Keep moving, because lightning strikes every few seconds.
 3. **The Eye.** The ring crumbles from the edge inward. Stay near the middle and jump the shockwaves.
 
 </details>

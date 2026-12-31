@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_meadow_clover",
+  "2d": "agartha:block/flat/potted_meadow_clover"
+}

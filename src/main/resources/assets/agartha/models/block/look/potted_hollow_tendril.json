@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/potted_hollow_tendril",
+  "2d": "agartha:block/flat/potted_hollow_tendril"
+}

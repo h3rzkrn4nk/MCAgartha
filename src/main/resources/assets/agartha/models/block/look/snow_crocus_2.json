@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/snow_crocus_2",
+  "2d": "agartha:block/flat/snow_crocus_2"
+}

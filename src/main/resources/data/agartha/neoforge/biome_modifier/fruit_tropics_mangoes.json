@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "features": "agartha:tropics_mangoes",
+  "step": "vegetal_decoration",
+  "biomes": [
+    "agartha:tropics"
+  ]
+}

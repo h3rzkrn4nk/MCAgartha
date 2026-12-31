@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "agartha:block/moonbirch_catkin"
-    }
+    "": [
+      {
+        "model": "agartha:block/look/moonbirch_catkin"
+      },
+      {
+        "model": "agartha:block/look/moonbirch_catkin",
+        "y": 90
+      },
+      {
+        "model": "agartha:block/look/moonbirch_catkin",
+        "y": 180
+      },
+      {
+        "model": "agartha:block/look/moonbirch_catkin",
+        "y": 270
+      }
+    ]
   }
 }

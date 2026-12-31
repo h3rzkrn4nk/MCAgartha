@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/split_leaf",
+  "2d": "agartha:block/flat/split_leaf"
+}

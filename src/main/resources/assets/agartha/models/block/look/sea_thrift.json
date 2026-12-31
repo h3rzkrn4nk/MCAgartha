@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/sea_thrift",
+  "2d": "agartha:block/flat/sea_thrift"
+}

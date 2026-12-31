@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "agartha:plains",
+    "agartha:birch_forest",
+    "agartha:forest",
+    "agartha:alpine_meadows"
+  ],
+  "spawners": [
+    {
+      "type": "agartha:dawn_finch",
+      "minCount": 3,
+      "maxCount": 5,
+      "weight": 12
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "loader": "agartha:plant",
+  "3d": "agartha:block/mountain_gentian",
+  "2d": "agartha:block/flat/mountain_gentian"
+}
