@@ -2,23 +2,9 @@
 
 NeoForge 26.1.2, Java 25, Gradle 9.1+, ModDevGradle. Singleplayer first.
 
-## The Twilight of the Long Day
-
-Nine explorers went north. They took two sledges, a boat and nine little brass bells.
-
-On the last sounding, a tenth bell answered from under the ice.
-
-Follow their bearings through the Polar Maw. Watch the world turn over. Somewhere above your head, a river runs through fields of wheat. At the centre of it all hangs a black sun, and the patch of darkness at its heart grows wider every morning.
-
-In the drowned city, a machine still stamps a receipt for each dawn. High above the clouds, the wind knows half a hymn. Beneath the roots of the world, a king sits awake with a sword across his knees.
-
-He has one question for a traveller from the surface.
-
-*Does the Sun still rise there?*
-
 **[Player wiki](docs/wiki/README.md)** · [Getting started](docs/wiki/Getting-Started.md) · [Reaching Agartha](docs/wiki/Reaching-Agartha.md) · [Magic](docs/wiki/Magic.md) · [Bosses](docs/wiki/Bosses.md) · [Recipes](docs/wiki/Recipes.md)
 
-This build plays without quests or faction reputation. Progress comes from three wardens, whose defeats dim the Sun ([Sun Stages](docs/wiki/The-Black-Sun.md#the-sun-dims)), and four verses of its song, until the [Black Sun's Avatar](docs/wiki/Bosses.md#the-black-suns-avatar) wakes in the Heart of the Sun. For development, `-Dagartha.quests=true` turns the quest campaign back on and `-Dagartha.reputation=true` turns faction standing back on.
+This build plays without quests or faction reputation. Progress comes from three wardens, whose defeats dim the Sun ([Sun Stages](docs/wiki/The-Black-Sun.md#the-sun-dims)), and four verses of its song, until the [Black Sun's Avatar](docs/wiki/Bosses.md#the-black-suns-avatar) wakes in the Heart of the Sun. 
 
 ## Requirements
 
