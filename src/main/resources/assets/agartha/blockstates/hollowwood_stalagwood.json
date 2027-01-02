@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/hollowwood_stalagwood"
+        },
+        {
+          "model": "agartha:block/mid/hollowwood_stalagwood",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/hollowwood_stalagwood",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/hollowwood_stalagwood",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/hollowwood_stalagwood"
+        },
+        {
+          "model": "agartha:block/far/hollowwood_stalagwood",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/hollowwood_stalagwood",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/hollowwood_stalagwood",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/hollowwood_stalagwood"
       }

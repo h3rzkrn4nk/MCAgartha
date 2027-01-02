@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_ghost_pipe"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_ghost_pipe"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_ghost_pipe"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_ghost_pipe"
       }

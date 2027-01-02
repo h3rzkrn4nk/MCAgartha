@@ -1,7 +1,7 @@
 package dev.agartha.client.biome;
 
 /**
- * The three kinds of fog a biome can have, by how far a player sees through them. Distances are shares of the biome fog
+ * The four kinds of fog a biome can have, by how far a player sees through them. Distances are shares of the biome fog
  * range, which is the view distance or 192 blocks, whichever is less.
  */
 public enum FogDensity {
@@ -12,7 +12,9 @@ public enum FogDensity {
     /** Fog that hides the surroundings but not the next hill, and most of the sky. About 90 blocks. */
     MIST(0.14F, 0.46F, 0.92F, 0.78F),
     /** Thick fog: only what is near shows, and the Black Sun is a faint ring. About 50 blocks. */
-    MURK(0.04F, 0.26F, 1.0F, 0.96F);
+    MURK(0.04F, 0.26F, 1.0F, 0.96F),
+    /** The dream itself: a few steps of ground and nothing beyond, no sky at all. About 30 blocks. */
+    SHROUD(0.0F, 0.15F, 1.0F, 1.0F);
 
     private final float near, far, lowSky, overhead;
 
@@ -21,6 +23,11 @@ public enum FogDensity {
         this.far = far;
         this.lowSky = lowSky;
         this.overhead = overhead;
+    }
+
+    /** Fraction of the remaining change to apply this frame, with a one-second time constant. */
+    public static float fadeStep(float seconds) {
+        return 1.0F - (float) Math.exp(-seconds);
     }
 
     /** Where the fog starts. */

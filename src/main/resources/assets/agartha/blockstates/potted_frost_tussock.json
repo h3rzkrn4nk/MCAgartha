@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_frost_tussock"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_frost_tussock"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_frost_tussock"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_frost_tussock"
       }

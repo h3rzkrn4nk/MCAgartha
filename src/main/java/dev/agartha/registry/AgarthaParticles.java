@@ -29,6 +29,11 @@ public final class AgarthaParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LEYLINE_SPARK =
             PARTICLES.register("leyline_spark", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SUN_FLAME =
+            PARTICLES.register("sun_flame", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SUN_SPARK =
+            PARTICLES.register("sun_spark", () -> new SimpleParticleType(false));
+
     /** Falling flakes in an ash fall, and an erupting volcano's column and lava. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ASH_FLAKE =
             PARTICLES.register("ash_flake", () -> new SimpleParticleType(false));

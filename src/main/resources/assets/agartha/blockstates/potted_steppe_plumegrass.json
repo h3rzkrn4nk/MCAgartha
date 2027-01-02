@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_steppe_plumegrass"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_steppe_plumegrass"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_steppe_plumegrass"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_steppe_plumegrass"
       }

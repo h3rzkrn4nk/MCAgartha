@@ -16,18 +16,17 @@ import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -63,7 +62,7 @@ public final class VolcanoEruptions {
     /** What it throws besides bombs. */
     private static final Block[] RUBBLE = {Blocks.MAGMA_BLOCK, Blocks.MAGMA_BLOCK, Blocks.BASALT, Blocks.BLACKSTONE};
     /** Ticks the ash takes to gather around the tip, and to blow away once the volcano erupts. */
-    static final int FOG_GATHERS = 800, FOG_CLEARS = 200;
+    static final int FOG_GATHERS = 1100, FOG_CLEARS = 400;
     /** How far from the tip the ash hangs, as a share of the cone's radius. */
     private static final double FOG_REACH = 0.4;
     private static final double GRAVITY = 0.04, DRAG = 0.98;
@@ -154,7 +153,6 @@ public final class VolcanoEruptions {
         if (!level.isPositionEntityTicking(column)) return;
         BlockPos crater = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
         RandomSource random = level.getRandom();
-        // Minecraft's own sounds, pitched down, while Agartha's rumble and eruption are switched off (docs/planning/SOUNDS.md).
         // This volume carries past the volcano's foot.
         float reach = (float) (cone.radius() + NEAR) / 16F;
         boolean erupting = stage == Stage.ERUPTING;
@@ -164,33 +162,20 @@ public final class VolcanoEruptions {
             if (NetworkRegistry.hasChannel(player.connection, VolcanoFogPayload.TYPE.id())) PacketDistributor.sendToPlayer(player, state);
         }
         if (!erupting) {
-            if (now % 80 == 0) {
-                level.playSound(null, crater, random.nextInt(3) == 0 ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.LIGHTNING_BOLT_THUNDER,
-                        SoundSource.WEATHER, reach * 0.8F, 0.5F + random.nextFloat() * 0.15F);
-            }
+            if (now % 80 == 0) roar(level, crater, AgarthaWilds.VOLCANO_RUMBLES, reach * 0.8F, random);
             return;
         }
         // One step every INTERVAL ticks, whatever tick its hour began on.
         int step = (int) (into - RUMBLE) % BLAST / INTERVAL;
-        if (step % 4 == 0) level.playSound(null, crater, SoundEvents.LAVA_EXTINGUISH, SoundSource.WEATHER, reach * 0.6F, 0.5F + random.nextFloat() * 0.15F);
+        if (step == 0) roar(level, crater, AgarthaWilds.VOLCANO_ERUPTS, reach, random);
+        if (step == 6) roar(level, crater, AgarthaWilds.VOLCANO_RUMBLES, reach * 0.6F, random); // until the next blast
         if (step >= ROCKS.length) return;
-        if (step < 2) {
-            level.playSound(null, crater, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, reach, 0.5F + step * 0.12F);
-            lightning(level, cone, crater, random);
-        }
-        level.playSound(null, crater, SoundEvents.FIRECHARGE_USE, SoundSource.WEATHER, reach, 0.5F + random.nextFloat() * 0.2F);
         for (int i = 0; i < ROCKS[step]; i++) launch(level, cone, crater, false, random);
         if (step < BOMBS) launch(level, cone, crater, true, random);
     }
 
-    /** Lightning in the column of ash. It sets nothing alight. */
-    private static void lightning(ServerLevel level, VolcanoConeDensity.Cone cone, BlockPos crater, RandomSource random) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
-        if (bolt == null) return;
-        double wide = cone.craterRadius();
-        bolt.setVisualOnly(true);
-        bolt.snapTo(crater.getX() + 0.5 + (random.nextDouble() - 0.5) * wide, crater.getY() + 3, crater.getZ() + 0.5 + (random.nextDouble() - 0.5) * wide, 0, 0);
-        level.addFreshEntity(bolt);
+    private static void roar(ServerLevel level, BlockPos crater, Holder<SoundEvent> sound, float volume, RandomSource random) {
+        level.playSound(null, crater, sound.value(), SoundSource.WEATHER, volume, 0.9F + random.nextFloat() * 0.2F);
     }
 
     /**

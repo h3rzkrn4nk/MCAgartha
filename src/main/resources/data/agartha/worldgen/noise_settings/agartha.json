@@ -6,7 +6,7 @@
     "size_vertical": 2
   },
   "default_block": {
-    "Name": "agartha:vael_stone"
+    "Name": "agartha:agartha_stone_grey"
   },
   "default_fluid": {
     "Name": "minecraft:water",
@@ -3127,7 +3127,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "agartha:vael_stone"
+                  "Name": "agartha:agartha_stone_grey"
                 }
               }
             },
@@ -3226,7 +3226,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "agartha:vael_stone_mossy"
+                  "Name": "agartha:agartha_stone_grey"
                 }
               }
             },
@@ -3260,7 +3260,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "agartha:vael_stone_cracked"
+                  "Name": "agartha:agartha_stone_grey"
                 }
               }
             },
@@ -3352,7 +3352,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "agartha:vael_stone_mossy"
+                  "Name": "agartha:agartha_stone_grey"
                 }
               }
             },

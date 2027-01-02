@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_mist_fern"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_mist_fern"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_mist_fern"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_mist_fern"
       }

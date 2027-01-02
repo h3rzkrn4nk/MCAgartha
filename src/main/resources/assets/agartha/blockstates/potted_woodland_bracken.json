@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_woodland_bracken"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_woodland_bracken"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_woodland_bracken"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_woodland_bracken"
       }

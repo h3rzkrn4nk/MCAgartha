@@ -324,7 +324,7 @@
         "y": -50.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -523,7 +523,7 @@
         "y": -10.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -842,7 +842,7 @@
         "y": 60.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1041,7 +1041,7 @@
         "y": 0.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1360,7 +1360,7 @@
         "y": -10.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1559,7 +1559,7 @@
         "y": 70.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1878,7 +1878,7 @@
         "y": 40.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -2197,7 +2197,7 @@
         "y": -70.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [

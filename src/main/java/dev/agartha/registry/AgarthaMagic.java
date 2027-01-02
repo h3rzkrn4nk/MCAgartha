@@ -65,6 +65,10 @@ public final class AgarthaMagic {
     /** Items that act as a Vril focus (cast spells, begin rituals). */
     public static final TagKey<Item> VRIL_FOCUS =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_focus"));
+    /** The focus enchantment (data/agartha/enchantment): stronger spells. Only chests and the Wandering Mystic have it. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> RESONANCE =
+            net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
+                    Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "resonance"));
 
     // ---- Blocks ----
 

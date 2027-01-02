@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_azure_frond"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_azure_frond"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_azure_frond"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_azure_frond"
       }

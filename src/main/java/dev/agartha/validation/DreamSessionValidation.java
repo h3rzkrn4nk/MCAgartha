@@ -514,6 +514,8 @@ public final class DreamSessionValidation {
         var glide = way.getEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
         check(glide != null && glide.isAmbient(), "the lesson's Glide is the kind that carries in a dream");
         way.removeEffect(dev.agartha.registry.AgarthaMagic.GLIDE);
+        // Both bindings use the same effect cooldown. The fixture runs in one server tick.
+        wv.setCooldownUntil(glyph("glide"), 0L);
         check(Spells.quickCast(way, 0), "left click casts Glide in the Wayfarer lesson");
         way.setPos(o.getX() + .5, o.getY() - 20, o.getZ() + .5); tick(way);
         check(DreamEncounterManager.inDream(way) && way.getY() > o.getY(), "a fall from the start floor only puts you back");

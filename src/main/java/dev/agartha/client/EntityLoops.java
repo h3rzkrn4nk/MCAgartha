@@ -3,12 +3,14 @@ package dev.agartha.client;
 import dev.agartha.entity.SkyWhale;
 import dev.agartha.entity.SpiritSkiff;
 import dev.agartha.entity.VaelTidefarer;
+import dev.agartha.entity.WhaleDeckPhysics;
 import dev.agartha.registry.AgarthaSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /** The sound of the great whale and the boats on the move, louder the faster they go. */
@@ -16,7 +18,7 @@ public final class EntityLoops extends AbstractTickableSoundInstance {
     private final Entity mover;
     /** Blocks a tick at which it is loudest. */
     private final double fullSpeed;
-    private double lastX, lastZ;
+    private Vec3 lastPosition;
 
     private EntityLoops(Entity mover, String name, double fullSpeed) {
         super(AgarthaSounds.cue(name), mover.getSoundSource(), SoundInstance.createUnseededRandom());
@@ -25,9 +27,10 @@ public final class EntityLoops extends AbstractTickableSoundInstance {
         looping = true;
         delay = 0;
         volume = 0;
-        x = lastX = mover.getX();
+        lastPosition = mover.position();
+        x = mover.getX();
         y = mover.getY();
-        z = lastZ = mover.getZ();
+        z = mover.getZ();
     }
 
     public static void onJoin(EntityJoinLevelEvent event) {
@@ -47,12 +50,22 @@ public final class EntityLoops extends AbstractTickableSoundInstance {
             stop();
             return;
         }
-        x = mover.getX();
-        y = mover.getY();
-        z = mover.getZ();
-        double speed = Math.hypot(x - lastX, z - lastZ);
-        lastX = x;
-        lastZ = z;
+        Vec3 position = mover.position();
+        double speed = mover instanceof SkyWhale ? position.distanceTo(lastPosition)
+                : Math.hypot(position.x - lastPosition.x, position.z - lastPosition.z);
+        lastPosition = position;
+        // The detached camera can be farther from the whale than the swim sound carries.
+        // Keep the sound with its riders, but measure speed from the whale itself.
+        if (mover instanceof SkyWhale whale) {
+            Minecraft client = Minecraft.getInstance();
+            Entity viewer = client.getCameraEntity();
+            if (viewer != null && (viewer.getVehicle() == whale || WhaleDeckPhysics.under(viewer) == whale)) {
+                position = client.gameRenderer.getMainCamera().position();
+            }
+        }
+        x = position.x;
+        y = position.y;
+        z = position.z;
         // A boat on dry land or dragged by a teleport makes no wash.
         boolean moving = mover instanceof SkyWhale || mover.isInWater();
         float goal = moving && speed < 5 ? (float) Mth.clamp(speed / fullSpeed, 0, 1) : 0;

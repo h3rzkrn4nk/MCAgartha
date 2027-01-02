@@ -18,7 +18,7 @@
       "additions": [
         {
           "sound": "agartha:ambient.shadow.additions",
-          "tick_chance": 0.0009
+          "tick_chance": 0.0014
         },
         {
           "sound": "minecraft:ambient.soul_sand_valley.additions",

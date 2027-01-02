@@ -1,5 +1,12 @@
+.DS_store
+.DS_Store
 .gradle/
 build/
-.vscode/
-releases/
-!docs/releases/
+run/
+__pycache__/
+.kilo/
+.codex/
+dev/asset-generators/preview/
+.DS_Store
+dev/asset-generators/songs/reaper/
+*.reapeaks

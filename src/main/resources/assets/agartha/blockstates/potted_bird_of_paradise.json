@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_bird_of_paradise"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_bird_of_paradise"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_bird_of_paradise"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_bird_of_paradise"
       }

@@ -23,7 +23,7 @@
       },
       "additions": {
         "sound": "agartha:ambient.sea.additions",
-        "tick_chance": 0.0006
+        "tick_chance": 0.0012
       }
     }
   },

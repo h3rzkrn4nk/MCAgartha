@@ -79,7 +79,7 @@ public final class AtlantisCity {
             {false, true, true, false, true, false, false},
             {true, true, false, false, true, true, false}};
     /** How long a pass of the lantern lock may take, in ticks, from its first touch (or from the last pass). */
-    public static final int LANTERN_PASS_TICKS = 100; // 5 s (30 s before 3.0.0.0-full-prs)
+    public static final int LANTERN_PASS_TICKS = 80; // 4 s (5 s up to 3.2.0.0, 30 s before 3.0.0.0)
     /** When the running pass of each site's lantern lock runs out (by dimension and corner). */
     private static final java.util.Map<String, Long> LANTERN_DEADLINES = new java.util.HashMap<>();
 
@@ -467,7 +467,7 @@ public final class AtlantisCity {
             level.playSound(null, mural, AgarthaSounds.cue("block.atlantis.reset"), SoundSource.BLOCKS, 1F, 1F);
             tell(level, mural, Component.translatable("message.agartha.atlantis.lantern_reset"));
         } else {
-            // The whole pass ticks away (it is only five seconds long).
+            // The whole pass ticks away (it is only four seconds long).
             level.playSound(null, mural, AgarthaSounds.cue("block.atlantis.tick"), SoundSource.BLOCKS, 0.8F, 1F);
         }
     }

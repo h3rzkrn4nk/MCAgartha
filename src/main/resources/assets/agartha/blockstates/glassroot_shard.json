@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/glassroot_shard"
+        },
+        {
+          "model": "agartha:block/mid/glassroot_shard",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/glassroot_shard",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/glassroot_shard",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/glassroot_shard"
+        },
+        {
+          "model": "agartha:block/far/glassroot_shard",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/glassroot_shard",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/glassroot_shard",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/glassroot_shard"
       }

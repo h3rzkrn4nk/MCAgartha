@@ -39,12 +39,14 @@ public final class NaturalGroundProcessor extends StructureProcessor {
         if (!current.state().is(Blocks.GRASS_BLOCK)) return current;
         BlockPos at = current.pos();
         // Another chunk sets the columns beyond this one's reach.
+        if (settings.getBoundingBox() != null && !settings.getBoundingBox().isInside(at)) return current;
         if (!level.hasChunk(at.getX() >> 4, at.getZ() >> 4)) return current;
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1;
         var pos = new BlockPos.MutableBlockPos(at.getX(), top, at.getZ());
         for (int i = 0; i < REACH && pos.getY() > level.getMinY(); i++, pos.move(0, -1, 0)) {
             BlockState state = level.getBlockState(pos);
             if (!state.getFluidState().isEmpty()) return current;
+            if (state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN)) continue;
             if (!VaelSiteStructure.isGround(state) || !state.isSolidRender()) continue;
             return new StructureTemplate.StructureBlockInfo(at, state, null);
         }

@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_snow_crocus"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_snow_crocus"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_snow_crocus"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_snow_crocus"
       }

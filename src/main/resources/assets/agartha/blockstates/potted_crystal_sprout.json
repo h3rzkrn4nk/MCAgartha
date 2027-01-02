@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_crystal_sprout"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_crystal_sprout"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_crystal_sprout"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_crystal_sprout"
       }

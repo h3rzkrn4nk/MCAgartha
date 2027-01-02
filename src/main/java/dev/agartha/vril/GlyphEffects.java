@@ -448,6 +448,7 @@ public final class GlyphEffects {
         float strength = cast.magnitude() * SpellLevels.ringStrength(p);
         if (plain(cast)) {
             Spells.ring(cast.level(), p, cast.effect(), strength, radius);
+            if (damages(cast.effect(), false)) dev.agartha.world.Coconuts.shake(cast.level(), p.position(), radius, p);
             SpellLevels.queueEchoPulse(cast.level(), p, cast.effect(), cast.magnitude());
         } else {
             area(cast, p.position().add(0, 0.5, 0), radius, strength, p);
@@ -473,6 +474,8 @@ public final class GlyphEffects {
             if (plain(cast)) Spells.applyBolt(cast.level(), p, p, cast.effect(), strength, e, e.position());
             else hitEntity(cast, e, e.getBoundingBox().getCenter(), strength, p);
         }
+        if (damages(cast.effect(), cast.inverted())) dev.agartha.world.Coconuts.shake(cast.level(), eye, range,
+                at -> at.subtract(eye).normalize().dot(look) >= cos, p);
         if (cast.effect().equals("grow")) area(cast, eye.add(look.scale(3)), 2, strength, p);
         coneOutline(cast.level(), Spells.particleFor(cast.effect()), eye, look, range, halfAngle);
     }
@@ -641,6 +644,7 @@ public final class GlyphEffects {
         ServerLevel level = cast.level();
         String e = cast.effect();
         boolean inv = cast.inverted();
+        if (damages(e, inv)) dev.agartha.world.Coconuts.shake(level, center, radius, source);
         switch (e) {
             case "grow" -> grow(cast, center, radius, strength, cast.form().equals("ring") ? 0.7F : 1F);
             case "sense" -> {

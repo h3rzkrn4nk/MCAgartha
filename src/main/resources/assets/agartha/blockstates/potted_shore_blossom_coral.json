@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_shore_blossom_coral"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_shore_blossom_coral"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_shore_blossom_coral"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_shore_blossom_coral"
       }

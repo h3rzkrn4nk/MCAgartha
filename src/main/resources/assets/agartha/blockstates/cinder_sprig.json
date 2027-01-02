@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/cinder_sprig"
+        },
+        {
+          "model": "agartha:block/mid/cinder_sprig",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/cinder_sprig",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/cinder_sprig",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/cinder_sprig"
+        },
+        {
+          "model": "agartha:block/far/cinder_sprig",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/cinder_sprig",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/cinder_sprig",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/cinder_sprig"
       }

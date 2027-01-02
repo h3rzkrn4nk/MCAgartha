@@ -111,7 +111,7 @@ public final class ShallowOceanFillFeature extends Feature<NoneFeatureConfigurat
 
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, oceanFloorY, z);
                 if (biome.is(DEEP_OCEAN) || biome.is(WARM_OCEAN) || biome.is(KELP_FOREST) || biome.is(OCEAN_SHELF) || biome.is(DREAMING_OCEAN)) {
-                    var seabed = AgarthaBlocks.VAEL_STONE.get().defaultBlockState();
+                    var seabed = AgarthaBlocks.AGARTHA_STONE_GREY.get().defaultBlockState();
                     for (int y = level.getMinY() + 1; y < oceanFloorY; y++) {
                         pos.setY(y);
                         if (level.isEmptyBlock(pos) || !level.getFluidState(pos).isEmpty()) {

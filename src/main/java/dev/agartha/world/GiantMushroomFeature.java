@@ -35,9 +35,13 @@ public final class GiantMushroomFeature extends Feature<HugeMushroomFeatureConfi
         for(int y=2;y<h-1;y+=2){
             Direction d=Direction.Plane.HORIZONTAL.getRandomDirection(c.random());
             var p=o.above(y).relative(d,d==Direction.EAST||d==Direction.SOUTH?2:1);
-            if(l.isEmptyBlock(p))l.setBlock(p,AgarthaFlora.block(family+"_shelf").defaultBlockState(),2);
+            if(l.isEmptyBlock(p))l.setBlock(p,shelf(family,d),2);
         }
         return true;
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState shelf(String family,Direction away){
+        return AgarthaFlora.block(family+"_shelf").defaultBlockState().setValue(AgarthaFlora.ShelfFungus.FACING,away);
     }
 
     /** Small cap: 1x1 stem of 3-5 blocks, a radius-2 cap with its rim one block lower, and a shelf. */
@@ -60,8 +64,9 @@ public final class GiantMushroomFeature extends Feature<HugeMushroomFeatureConfi
         String name=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(o).getBlock()).getPath();
         String family=name.startsWith("dreamcap")?"dreamcap":"azurecap";
         if(h>3){
-            var shelf=o.above(1+random.nextInt(h-3)).relative(Direction.Plane.HORIZONTAL.getRandomDirection(random));
-            if(l.isEmptyBlock(shelf))l.setBlock(shelf,AgarthaFlora.block(family+"_shelf").defaultBlockState(),2);
+            Direction d=Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            var shelf=o.above(1+random.nextInt(h-3)).relative(d);
+            if(l.isEmptyBlock(shelf))l.setBlock(shelf,shelf(family,d),2);
         }
         return true;
     }

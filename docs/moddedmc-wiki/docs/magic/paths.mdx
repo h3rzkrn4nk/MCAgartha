@@ -45,6 +45,8 @@ These work as long as the Path is active.
 
 ### Hollow
 
+Each tier after the first also makes your Hollow spells corrupt you a tenth less, down to 40% less at tier 5.
+
 | Tier | Passive |
 | ---: | --- |
 | 1 | **Hunger:** every kill restores Vril |

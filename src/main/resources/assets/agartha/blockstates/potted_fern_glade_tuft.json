@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_fern_glade_tuft"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_fern_glade_tuft"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_fern_glade_tuft"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_fern_glade_tuft"
       }

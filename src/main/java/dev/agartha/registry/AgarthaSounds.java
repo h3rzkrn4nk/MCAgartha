@@ -29,9 +29,13 @@ public final class AgarthaSounds {
     static {
         cues("music.combat", BossPhaseMusic.PHASES.toArray(String[]::new));
         // Biome ambience, named by the biomes themselves (dev/generators/biome_ambience.py).
-        for (String place : new String[] {"shore", "cliffs", "sea", "meadow", "forest", "cold", "dreaming", "volcanic",
+        for (String place : new String[] {"shore", "cliffs", "sea", "meadow.day", "meadow.night", "forest.day", "forest.night", "jungle.day", "jungle.night", "cold", "dreaming", "volcanic",
                 "shadow", "cave.crystal", "cave.roots"}) {
             sound("ambient." + place + ".additions");
+        }
+        // The steady beds under them (client/biome/BiomeBeds).
+        for (String place : new String[] {"shore", "cliffs", "sea", "meadow.day", "meadow.night", "forest.day", "forest.night", "jungle.day", "jungle.night", "cold", "cave.roots"}) {
+            sound("ambient." + place);
         }
         voices("sky_whale", "ambient", "call", "breath", "hurt", "death", "eat");
         voices("vril_steed", "ambient", "hurt", "death", "step", "jump", "charge", "roar", "dive", "summon", "dismiss");

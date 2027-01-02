@@ -2,6 +2,10 @@ package dev.agartha.client.vril;
 
 import dev.agartha.Agartha;
 import dev.agartha.crossing.AgarthaAttachments;
+import dev.agartha.item.VrilFocusItem;
+import dev.agartha.item.VrilFocusItem.Kind;
+import dev.agartha.item.VrilGauntletItem;
+import dev.agartha.network.CopySpellsPayload;
 import dev.agartha.network.SaveSpellPayload;
 import dev.agartha.network.WayshrineActionPayload;
 import dev.agartha.network.WayshrineStatusPayload;
@@ -118,6 +122,8 @@ public final class WayshrineScreen extends Screen {
     private boolean pendingReopen;
     /** The Inscribe tab's Gauntlet menu is open: pick which of its spells the prepared spell replaces. */
     private boolean gauntletMenu;
+    private boolean copyMenu;
+    private @Nullable Kind copyTarget;
     /** The glyph selected on the Mastery tab, or null. */
     private @Nullable Identifier masteryGlyph;
     /** The upgrade selected for confirmation, or null while choosing. */
@@ -412,7 +418,9 @@ public final class WayshrineScreen extends Screen {
                         wideningAffordable(data), () -> send(pos, WayshrineActionPayload.WIDEN)));
             }
         }
-        if (status.lit() && tab == TAB_INSCRIBE && gauntletMenu) {
+        if (status.lit() && tab == TAB_INSCRIBE && copyMenu) {
+            copyChoices(list, data());
+        } else if (status.lit() && tab == TAB_INSCRIBE && gauntletMenu) {
             gauntletChoices(list, data());
         } else if (status.lit() && tab == TAB_INSCRIBE) {
             boolean hide = dev.agartha.config.AgarthaConfig.hideUnboundEffects();
@@ -420,10 +428,12 @@ public final class WayshrineScreen extends Screen {
                     : "screen.agartha.wayshrine.wheel.unbound_shown"), true,
                     () -> dev.agartha.config.AgarthaConfig.setHideUnboundEffects(!hide)));
             // The Vril Gauntlet's three spells: one entry opens a menu of its slots.
-            if (minecraft.player != null && dev.agartha.item.VrilGauntletItem.owned(minecraft.player)) {
+            if (minecraft.player != null && VrilGauntletItem.owned(minecraft.player)) {
                 list.add(new Choice(Component.translatable("screen.agartha.wayshrine.gauntlet.open"),
                         !data().prepared(focus()).isEmpty(), () -> gauntletMenu = true));
             }
+            list.add(new Choice(Component.translatable("screen.agartha.wayshrine.copy.open"),
+                    data().hasSavedSpells(focus()), () -> copyMenu = true));
         }
         if (status.lit() && tab == TAB_GLYPH) {
             boolean canPay = data().availableAttunement() >= VrilBalance.LESSON_ATTUNEMENT
@@ -503,10 +513,38 @@ public final class WayshrineScreen extends Screen {
         }
     }
 
+    private void copyChoices(List<Choice> list, VrilData data) {
+        Kind source = focus();
+        if (copyTarget == null) {
+            for (Kind target : Kind.values()) {
+                if (target == source) continue;
+                if (target == Kind.GAUNTLET && (minecraft.player == null || !VrilGauntletItem.owned(minecraft.player))) continue;
+                int count = data.copyableSlots(source, target).size();
+                list.add(new Choice(Component.translatable("screen.agartha.wayshrine.copy.target",
+                        Component.translatable(target.nameKey()), count), count > 0, () -> copyTarget = target));
+            }
+        } else {
+            Kind target = copyTarget;
+            List<Integer> slots = data.copyableSlots(source, target);
+            String numbers = String.join(", ", slots.stream().map(i -> Integer.toString(i + 1)).toList());
+            list.add(new Choice(Component.translatable("screen.agartha.wayshrine.copy.confirm",
+                    Component.translatable(target.nameKey()), numbers), !slots.isEmpty(), () -> {
+                ClientPacketDistributor.sendToServer(new CopySpellsPayload(source, target));
+                closeCopyMenu();
+            }));
+        }
+        list.add(new Choice(Component.translatable("screen.agartha.wayshrine.path.cancel"), true, this::closeCopyMenu));
+    }
+
+    private void closeCopyMenu() {
+        copyMenu = false;
+        copyTarget = null;
+    }
+
     /** The Gauntlet menu: the prepared spell goes into one of its three slots (one Modifier, no Beam
      *  or Rune; the server says if it doesn't fit), or back out. */
     private void gauntletChoices(List<Choice> list, VrilData data) {
-        if (minecraft.player == null || !dev.agartha.item.VrilGauntletItem.owned(minecraft.player) || data.prepared(focus()).isEmpty()) {
+        if (minecraft.player == null || !VrilGauntletItem.owned(minecraft.player) || data.prepared(focus()).isEmpty()) {
             gauntletMenu = false;
             return;
         }
@@ -838,6 +876,7 @@ public final class WayshrineScreen extends Screen {
         deepenArmed = null;
         pendingPath = null;
         gauntletMenu = false;
+        closeCopyMenu();
         if (selected != TAB_MASTERY) {
             masteryGlyph = null;
             masteryChoice = null;
@@ -1586,9 +1625,8 @@ public final class WayshrineScreen extends Screen {
     }
 
     /** Whose saved spells the Inscribe tab lists and saves into: the held focus's. */
-    private dev.agartha.item.VrilFocusItem.Kind focus() {
-        return minecraft.player == null ? dev.agartha.item.VrilFocusItem.Kind.STAFF
-                : dev.agartha.item.VrilFocusItem.slotKind(minecraft.player);
+    private Kind focus() {
+        return minecraft.player == null ? Kind.STAFF : VrilFocusItem.slotKind(minecraft.player);
     }
 
     /** Saves the bound spell to {@code slot}. */

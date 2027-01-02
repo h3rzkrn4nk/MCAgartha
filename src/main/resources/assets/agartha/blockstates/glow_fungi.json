@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/glow_fungi"
+        },
+        {
+          "model": "agartha:block/mid/glow_fungi",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/glow_fungi",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/glow_fungi",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/glow_fungi"
+        },
+        {
+          "model": "agartha:block/far/glow_fungi",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/glow_fungi",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/glow_fungi",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/glow_fungi"
       }

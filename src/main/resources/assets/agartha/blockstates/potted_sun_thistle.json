@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_sun_thistle"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_sun_thistle"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_sun_thistle"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_sun_thistle"
       }

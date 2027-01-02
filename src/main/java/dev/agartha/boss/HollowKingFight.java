@@ -8,7 +8,9 @@ import dev.agartha.vril.Spells;
 import dev.agartha.vril.VrilData;
 import dev.agartha.vril.VrilPath;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -37,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  * <ol>
  *   <li><b>The Court</b> (100–65%): the King rises from the throne and calls guards out of soul circles on
  *       the nave floor. A player carrying a bright light (a torch, lantern, glowstone…) at a circle scatters
- *       its summoning. The King is warded while any guard stands.</li>
+ *       its summoning. Guards ward the King until the forced opening after every two waves.</li>
  *   <li><b>The Drain</b> (65–30%): the King hangs over the nave and drinks Vril. Three pools of pale light
  *       drift across the floor: outside them the dark drains Vril and health, and wounds deeper once Vril runs out.</li>
  *   <li><b>The Collapse</b> (30–0%): the King comes down and the vault breaks. Stone falls where dust
@@ -58,21 +60,25 @@ public final class HollowKingFight extends ArenaBossFight {
     static final int RISE = 80;
     // The Court.
     static final int SUMMON_CYCLE = 160, SUMMON_TELEGRAPH = 60, MAX_GUARDS = 4, LIGHT_LEVEL = 10;
+    static final int WAVES_PER_OPENING = 2, OPENING_TICKS = 120;
     static final double CIRCLE_RADIUS = 1.5, LIGHT_REACH = 3;
     static final float GUARD_HEALTH = 24;
     /** Soul circles on the nave floor (template x, z), clear of the pillar bases. */
     static final int[][] CIRCLES = {{14, 15}, {14, 22}, {7, 17}, {21, 17}, {7, 22}, {21, 22}};
     // Soul bolts.
-    static final int BOLT_TELEGRAPH = 25, CLEAVE_TELEGRAPH = 30;
+    static final int COURT_BOLT_TELEGRAPH = 14, BOLT_TELEGRAPH = 25, CLEAVE_TELEGRAPH = 30;
+    static final int CLOSE_TICKS = 40;
+    static final double CLOSE_RANGE = 5;
     static final double BOLT_WIDTH = 1.1, BOLT_OVERSHOOT = 3;
     static final float BOLT_DAMAGE = 6;
     // The Drain.
     static final int DRAIN_EVERY = 20, POOLS = 3;
     static final double POOL_RADIUS = 2.5, POOL_SPEED = .045;
     /** Each second outside the pools: Vril and health; the wound doubles once the Vril is gone. */
-    static final float VRIL_DRAIN = 4, DRAIN_WOUND = 1, EMPTY_DRAIN_WOUND = 2;
+    static final float VRIL_DRAIN = 4, DRAIN_WOUND = 2.5F, EMPTY_DRAIN_WOUND = 5;
     // The Collapse.
-    static final int FALL_TELEGRAPH = 30, FIRST_GAP = 60, LAST_GAP = 26, RUBBLE_TICKS = 240;
+    static final int COLLAPSE_BOLT_TELEGRAPH = 16, COLLAPSE_CLEAVE_TELEGRAPH = 22, COLLAPSE_COOLDOWN = 24;
+    static final int FALL_TELEGRAPH = 14, FIRST_GAP = 32, LAST_GAP = 20, RUBBLE_TICKS = 240;
     static final double FALL_RADIUS = 1.6;
     static final float FALL_DAMAGE = 8;
     static final Block RUBBLE = Blocks.COBBLED_DEEPSLATE;
@@ -89,7 +95,7 @@ public final class HollowKingFight extends ArenaBossFight {
 
     // The Court.
     private boolean courtAnnounced;
-    private int summonTimer = SUMMON_CYCLE - SUMMON_TELEGRAPH, summoning;
+    private int summonTimer, summoning, waves, opening;
     private final List<int[]> circles = new ArrayList<>();
     private final List<Boolean> scattered = new ArrayList<>();
     private final List<Integer> marks = new ArrayList<>();
@@ -97,6 +103,7 @@ public final class HollowKingFight extends ArenaBossFight {
     static final double CLEAVE_RADIUS = 6, FORK_ANGLE = Math.PI / 6;
     private Action attack = Action.BOLT;
     private int casts, recovery;
+    private final Map<ServerPlayer, Integer> closeTicks = new HashMap<>();
     private int boltTimer = 70, boltTelegraph;
     /** Where he stands or hovers, and the ticks he has to get there before he strikes again. */
     private double[] home;
@@ -148,8 +155,8 @@ public final class HollowKingFight extends ArenaBossFight {
         return new float[]{0, EMPTY_DRAIN_WOUND};
     }
 
-    /** Ticks between falls of stone in the Collapse: shorter with every fall. */
-    static int fallGap(int falls) { return Math.max(LAST_GAP, FIRST_GAP - 3 * falls); }
+    /** Ticks from a stone landing to the next warning. */
+    static int fallGap(int falls) { return Math.max(LAST_GAP, FIRST_GAP - 2 * falls); }
 
     /** How many stones fall at once: one per player, plus two strays. */
     static int stones(int players) { return players + 2; }
@@ -243,7 +250,7 @@ public final class HollowKingFight extends ArenaBossFight {
 
     @Override protected boolean vulnerable() {
         return switch (phase) {
-            case COURT -> age >= RISE && guards().isEmpty();
+            case COURT -> age >= RISE && (opening > 0 || guards().isEmpty());
             default -> true;
         };
     }
@@ -264,6 +271,13 @@ public final class HollowKingFight extends ArenaBossFight {
 
     @Override protected void enter(String phase) {
         casts = recovery = 0;
+        closeTicks.clear();
+        waves = opening = 0;
+        summonTimer = SUMMON_CYCLE - SUMMON_TELEGRAPH;
+        circles.clear();
+        scattered.clear();
+        marks.clear();
+        bar.setColor(BossEvent.BossBarColor.PURPLE);
         summoning = 0; boltTelegraph = 0; fallTelegraph = 0; falls = 0; fallAt.clear();
         bar.setName(BossPhaseMusic.title(phase, "The Hollow King — " + switch (phase) {
             case DRAIN -> "The Drain"; case COLLAPSE -> "The Collapse"; default -> "The Court"; }));
@@ -282,8 +296,8 @@ public final class HollowKingFight extends ArenaBossFight {
             case COLLAPSE -> {
                 double[] down = at(14.5, 1, 18.5);
                 home = down;
-                boltTimer = Math.max(boltTimer, ARRIVE);
-                fallTimer = FIRST_GAP;
+                boltTimer = COLLAPSE_COOLDOWN;
+                fallTimer = LAST_GAP;
                 sound(down[0], down[1], down[2], AgarthaSounds.cue("entity.hollow_king.fall"), 2F, 1F);
                 say("story.agartha.king.vault");
             }
@@ -302,6 +316,10 @@ public final class HollowKingFight extends ArenaBossFight {
         }
     }
 
+    @Override protected void waiting() {
+        closeTicks.clear();
+    }
+
     @Override protected void act() {
         if (age % 4 == 0) particle(ParticleTypes.SOUL, boss.getX(), boss.getY() + 2.5, boss.getZ(), 1, .8, 1.2, .8, .01);
         if (COURT.equals(phase) && age < RISE) { rise(); return; }
@@ -309,12 +327,16 @@ public final class HollowKingFight extends ArenaBossFight {
         double bob = DRAIN.equals(phase) ? Math.sin(level.getGameTime() * .06) * .3 : 0;
         settle(home[0], home[1] + bob, home[2], .6);
         // An aimed blow keeps its direction.
-        if (boltTelegraph == 0 && recovery == 0) watchNearest();
+        if (!COLLAPSE.equals(phase) && boltTelegraph == 0 && recovery == 0) watchNearest();
         if (recovery > 0) recovery--;
         bolts();
         switch (phase) {
             case DRAIN -> drain();
-            case COLLAPSE -> collapse();
+            case COLLAPSE -> {
+                // Track the player even during recovery. The marked attack stays locked.
+                watchNearest();
+                collapse();
+            }
             default -> court();
         }
         Action pose = boltTelegraph > 0 ? attack
@@ -347,6 +369,10 @@ public final class HollowKingFight extends ArenaBossFight {
     }
 
     private void court() {
+        if (opening > 0) {
+            if (--opening == 0) bar.setColor(BossEvent.BossBarColor.PURPLE);
+            return;
+        }
         if (summoning > 0) {
             summoning--;
             for (int i = 0; i < circles.size(); i++) {
@@ -362,6 +388,7 @@ public final class HollowKingFight extends ArenaBossFight {
                 }
             }
             if (summoning == 0) {
+                waves++;
                 int alive = guards().size();
                 for (int i = 0; i < circles.size(); i++) {
                     if (scattered.get(i) || alive >= MAX_GUARDS) continue;
@@ -375,6 +402,14 @@ public final class HollowKingFight extends ArenaBossFight {
             return;
         }
         if (--summonTimer > 0) return;
+        // Give the last wave its usual time on the floor, then drop the ward even if guards survive.
+        if (waves == WAVES_PER_OPENING) {
+            waves = 0;
+            opening = OPENING_TICKS;
+            bar.setColor(BossEvent.BossBarColor.WHITE);
+            sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.hollow_king.quench"), 2F, 1F);
+            return;
+        }
         summonTimer = SUMMON_CYCLE;
         int count = Math.min(CIRCLES.length, participants.size() > 1 ? 3 : 2);
         List<int[]> order = new ArrayList<>(List.of(CIRCLES));
@@ -444,26 +479,44 @@ public final class HollowKingFight extends ArenaBossFight {
         }
     }
 
+    /** Track each player separately so taking turns near the King cannot trigger a slash. */
+    private @Nullable ServerPlayer closeTarget() {
+        if (DRAIN.equals(phase) || (boltTelegraph > 0 && attack == Action.CLEAVE)) return null;
+        closeTicks.keySet().retainAll(participants);
+        ServerPlayer target = null;
+        for (ServerPlayer player : participants) {
+            if (player.distanceToSqr(boss) > CLOSE_RANGE * CLOSE_RANGE) {
+                closeTicks.remove(player);
+            } else if (closeTicks.merge(player, 1, Integer::sum) >= CLOSE_TICKS && target == null) {
+                target = player;
+            }
+        }
+        return target;
+    }
+
     private void bolts() {
         double sx = boss.getX(), sy = boss.getY() + boss.getBbHeight() * .7, sz = boss.getZ();
+        ServerPlayer close = closeTarget();
         if (boltTelegraph == 0) {
-            if (--boltTimer > 0) return;
-            ServerPlayer target = randomParticipant();
+            if (--boltTimer > 0 && (close == null || recovery > 0)) return;
+            ServerPlayer target = close != null ? close : randomParticipant();
             if (target == null) return;
-            boltTimer = switch (phase) { case DRAIN -> 60; case COLLAPSE -> 50; default -> 70; };
+            boltTimer = switch (phase) { case DRAIN -> 60; case COLLAPSE -> COLLAPSE_COOLDOWN; default -> 70; };
             boltX = target.getX();
             boltZ = target.getZ();
             double distance = Math.hypot(boltX-sx, boltZ-sz);
             if (distance < .01) boltZ = sz + .01;
-            attack = chooseAttack(phase, casts++, distance);
-            face(boltX, boltZ);
-            boltTelegraph = telegraph(attack);
-            for (DangerZone zone : zones(attack, sx, feetY, sz, boltX, boltZ)) zones.mark(zone);
+            attack = close != null ? Action.CLEAVE : chooseAttack(phase, casts, distance);
+            casts++;
+            if (attack == Action.CLEAVE) closeTicks.clear();
+            if (!COLLAPSE.equals(phase)) face(boltX, boltZ);
+            boltTelegraph = telegraph(phase, attack);
+            for (DangerZone zone : zones(attack, sx, feetY, sz, boltX, boltZ, boltTelegraph)) zones.mark(zone);
             sound(sx, sy, sz, attack == Action.CLEAVE ? AgarthaSounds.cue("entity.hollow_king.cleave_warn")
                     : AgarthaSounds.cue("entity.hollow_king.cast_warn"), 1.2F, 1F);
         } else boltTelegraph--;
         boolean release = boltTelegraph == 0;
-        if (!release && boltTelegraph != telegraph(attack) && boltTelegraph % 4 != 0) return;
+        if (!release && boltTelegraph != telegraph(phase, attack) && boltTelegraph % 4 != 0) return;
         double angle = Math.atan2(boltZ-sz, boltX-sx);
         double reach = Math.hypot(boltX-sx, boltZ-sz) + BOLT_OVERSHOOT;
         var flame = release ? ParticleTypes.SCULK_SOUL : ParticleTypes.SOUL_FIRE_FLAME;
@@ -496,17 +549,23 @@ public final class HollowKingFight extends ArenaBossFight {
         }
     }
 
-    static int telegraph(Action attack) { return attack == Action.CLEAVE ? CLEAVE_TELEGRAPH : BOLT_TELEGRAPH; }
+    static int telegraph(String phase, Action attack) {
+        if (COLLAPSE.equals(phase)) {
+            return attack == Action.CLEAVE ? COLLAPSE_CLEAVE_TELEGRAPH : COLLAPSE_BOLT_TELEGRAPH;
+        }
+        if (attack == Action.CLEAVE) return CLEAVE_TELEGRAPH;
+        return COURT.equals(phase) ? COURT_BOLT_TELEGRAPH : BOLT_TELEGRAPH;
+    }
 
     /** The floor an attack from (sx, sz) at this target strikes ({@link #hits}), as the players see it marked. */
-    static List<DangerZone> zones(Action attack, double sx, double y, double sz, double targetX, double targetZ) {
+    static List<DangerZone> zones(Action attack, double sx, double y, double sz, double targetX, double targetZ, int ticks) {
         double angle = Math.atan2(targetZ - sz, targetX - sx), reach = Math.hypot(targetX - sx, targetZ - sz) + BOLT_OVERSHOOT;
         if (attack == Action.CLEAVE)
-            return List.of(DangerZone.sector(DangerZone.Kind.DANGER, sx, y, sz, 0, CLEAVE_RADIUS, angle, Math.PI / 2, telegraph(attack)));
+            return List.of(DangerZone.sector(DangerZone.Kind.DANGER, sx, y, sz, 0, CLEAVE_RADIUS, angle, Math.PI / 2, ticks));
         List<DangerZone> out = new ArrayList<>();
         int spread = attack == Action.FORK ? 1 : 0;
         for (int i = -spread; i <= spread; i++)
-            out.add(DangerZone.lane(DangerZone.Kind.DANGER, sx, y, sz, angle + i * FORK_ANGLE, reach, BOLT_WIDTH, telegraph(attack)));
+            out.add(DangerZone.lane(DangerZone.Kind.DANGER, sx, y, sz, angle + i * FORK_ANGLE, reach, BOLT_WIDTH, ticks));
         return out;
     }
 
@@ -555,6 +614,11 @@ public final class HollowKingFight extends ArenaBossFight {
     }
 
     // ---- The Collapse ----
+
+    @Override protected void turn(double x, double z) {
+        if (COLLAPSE.equals(phase)) face(x, z);
+        else super.turn(x, z);
+    }
 
     private void collapse() {
         if (fallTelegraph > 0) {

@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_spirit_bloom"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_spirit_bloom"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_spirit_bloom"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_spirit_bloom"
       }

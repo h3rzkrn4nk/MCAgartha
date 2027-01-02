@@ -150,6 +150,7 @@ public final class BeamChannels {
             level.sendParticles(Spells.particleFor(cast.effect()), pt.x, pt.y - 0.2, pt.z, 2, 0.04, 0.04, 0.04, 0.005);
         }
         level.sendParticles(Spells.particleFor(cast.effect()), at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.04);
+        if (GlyphEffects.damages(cast.effect(), cast.inverted())) dev.agartha.world.Coconuts.cross(level, eye, at, p);
         if (hit != null && hit.getEntity() instanceof LivingEntity target) {
             if (!GlyphEffects.mayHit(cast, target, false)) return;
             GlyphEffects.impact(cast, target, at, null, null, strength, p);

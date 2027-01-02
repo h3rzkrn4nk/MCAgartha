@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.material.FogType;
 
 /**
- * Fog of Agartha's foggy biomes ({@link FogDensity#MIST} and {@link FogDensity#MURK}) under shader
+ * Fog of Agartha's foggy biomes ({@link FogDensity#MIST} and denser) under shader
  * packs. Packs draw their own fog and ignore the biome's, so those biomes looked clear. Two channels carry the biome's fog to the pack: the fogColor uniform (packs
  * that tint fog from vanilla) and the vanilla fog distances (packs that read fogStart/fogEnd;
  * kept for these biomes even with Distant Horizons). The Darkness uniform is not used for
@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.FogType;
 public final class ShaderBiomeFog {
     /** Whether the fog is part of the biome: shader packs must keep it. */
     public static boolean foggy(AgarthaBiomeVisuals visuals) {
-        return visuals.density() == FogDensity.MIST || visuals.density() == FogDensity.MURK;
+        return visuals.density().compareTo(FogDensity.MIST) >= 0;
     }
 
     /** Shader packs thicken fog more than vanilla does: under a pack every biome's fog sits this
@@ -39,7 +39,7 @@ public final class ShaderBiomeFog {
         float dt = Math.min((now - lastFrame) / 1.0E9F, 0.25F);
         if (dt > 0.0F) {
             lastFrame = now;
-            float k = Math.min(1.0F, dt * 3.0F);
+            float k = FogDensity.fadeStep(dt);
             AgarthaBiomeVisuals target = foggyBiome(Minecraft.getInstance());
             float goal = target != null ? 1.0F - dev.agartha.client.LeylineClearing.fogLift() : 0.0F;
             // The ash around a rumbling volcano's tip, over whatever the biome has.

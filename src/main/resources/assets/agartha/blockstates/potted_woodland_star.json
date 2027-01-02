@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_woodland_star"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_woodland_star"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_woodland_star"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_woodland_star"
       }

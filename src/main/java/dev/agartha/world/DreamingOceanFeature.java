@@ -76,7 +76,7 @@ public final class DreamingOceanFeature extends Feature<NoneFeatureConfiguration
                 }
             } else {
                 for (int y = floor; y < top; y++) {
-                    level.setBlock(pos.set(x, y, z), AgarthaBlocks.VAEL_STONE.get().defaultBlockState(), 2);
+                    level.setBlock(pos.set(x, y, z), AgarthaBlocks.AGARTHA_STONE_GREY.get().defaultBlockState(), 2);
                 }
             }
             // Pearl-white shelves, violet flecks and pale fossil coral beneath the waterline.

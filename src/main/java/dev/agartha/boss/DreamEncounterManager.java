@@ -54,7 +54,8 @@ public final class DreamEncounterManager {
         String state="sleeping", phase="";
         int ticks, slot=-1, chunkIndex;
         /** The arena is already built in its slot (staged while the offer was open). */
-        boolean built;
+        boolean built, arrived, clientReady;
+        long arrivalNanos, introStartNanos;
         boolean lessonNeedsFocus;
         boolean visualEffects=true;
         String originDimension="";
@@ -262,6 +263,13 @@ public final class DreamEncounterManager {
             s.previousSleep=previousSleep;
             SESSIONS.put(p.getUUID(),s);
         }
+        // An expensive arena build can leave the integrated server several seconds behind.
+        // Never burn through the opening during its burst of catch-up ticks.
+        if (s.state.equals("intro") && s.clientReady
+                && System.nanoTime()-s.introStartNanos < (s.ticks+1)*50_000_000L) {
+            freezeSurvival(p);
+            return;
+        }
         s.ticks++;
         try {
             switch(s.state) {
@@ -284,6 +292,16 @@ public final class DreamEncounterManager {
                 case "preparing" -> prepare(p,s);
                 case "intro" -> {
                     hold(p,s);
+                    if(s.stage.equals("guardian") && s.visualEffects && s.ticks%2==0) {
+                        BlockPos o=DreamArena.origin(s.slot);
+                        double radius=4*(1-s.ticks/(double)DreamBalance.INTRO_TICKS);
+                        for(int i=0;i<16;i++) {
+                            double angle=i*Math.PI/8+s.ticks*.08;
+                            p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                    o.getX()+.5+radius*Math.cos(angle),o.getY()+3+radius*Math.sin(angle),
+                                    o.getZ()+8.5,1,0,0,0,.005);
+                        }
+                    }
                     if(s.trials!=null) { s.trials.intro(p.level(),s.ticks,p); s.trials.present(p); }
                     if(s.ticks>=DreamArena.introTicks(s.stage)) {
                         s.state="running"; s.ticks=0;
@@ -453,11 +471,26 @@ public final class DreamEncounterManager {
         s.built=true;
         return true;
     }
+    public static void clientReady(ServerPlayer p, UUID session) {
+        Session s = SESSIONS.get(p.getUUID());
+        if (s != null && s.id.equals(session) && s.arrived && s.state.equals("preparing") && inDream(p))
+            s.clientReady = true;
+    }
+
     private static void prepare(ServerPlayer p,Session s) {
         freezeSurvival(p);
         ServerLevel level=p.level().getServer().getLevel(ASTRAL);
         if(level==null) { finish(p,false,"Astral dimension unavailable.",true); return; }
         BlockPos o=DreamArena.origin(s.slot);
+        if(s.arrived) {
+            // Let the dimension loading screen clear before advancing the camera or arena.
+            // A large arena build can leave the server catching up dozens of ticks at once.
+            if(!s.clientReady && System.nanoTime()-s.arrivalNanos < 10_000_000_000L && p.connection!=null
+                    && !(p instanceof net.neoforged.neoforge.common.util.FakePlayer)) return;
+            s.introStartNanos=System.nanoTime();
+            s.state="intro"; s.ticks=0; send(p,s,"The memory closes behind you."); cue(p,"dream.intro.seal");
+            return;
+        }
         if(!stageArena(p,s)) return;
         if(!p.teleportTo(level,o.getX()+.5,o.getY()+1,o.getZ()+.5,Set.of(),s.stage.equals("guardian")?0:180,0,true)) {
             finish(p,false,"Could not enter the dream.",true); return;
@@ -478,12 +511,11 @@ public final class DreamEncounterManager {
             s.trials.setVisualEffects(s.visualEffects);
             s.trials.intro(level,0);
         }
-        s.state="intro"; s.ticks=0; send(p,s,"The memory closes behind you."); cue(p,"dream.intro.seal");
+        s.arrived=true; s.arrivalNanos=System.nanoTime(); s.ticks=0;
     }
     private static void hold(ServerPlayer p,Session s) {
         freezeSurvival(p); BlockPos o=DreamArena.origin(s.slot);
-        float turn=Math.clamp((s.ticks-(DreamArena.introTurnEnd(s.stage)-20))/20F,0F,1F);
-        float yaw=s.stage.equals("guardian")?0:180*(1-turn*turn*(3-2*turn));
+        float yaw=DreamArena.introYaw(s.stage,s.ticks);
         p.teleportTo(p.level(),o.getX()+.5,o.getY()+1,o.getZ()+.5,Set.of(),yaw,0,true);
         p.setDeltaMovement(0,0,0); p.resetFallDistance();
     }

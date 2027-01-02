@@ -34,6 +34,70 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/amber_aster"
+        },
+        {
+          "model": "agartha:block/mid/amber_aster",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/amber_aster",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/amber_aster",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/mid/amber_aster_2"
+        },
+        {
+          "model": "agartha:block/mid/amber_aster_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/amber_aster_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/amber_aster_2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/amber_aster"
+        },
+        {
+          "model": "agartha:block/far/amber_aster",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/amber_aster",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/amber_aster",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/far/amber_aster_2"
+        },
+        {
+          "model": "agartha:block/far/amber_aster_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/amber_aster_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/amber_aster_2",
+          "y": 270
+        }
+      ],
       "2d": [
         {
           "model": "agartha:block/flat/amber_aster"

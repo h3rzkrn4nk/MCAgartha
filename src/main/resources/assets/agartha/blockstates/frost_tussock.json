@@ -34,6 +34,70 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/frost_tussock"
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock_2"
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/frost_tussock_2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/frost_tussock"
+        },
+        {
+          "model": "agartha:block/far/frost_tussock",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/frost_tussock",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/frost_tussock",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/far/frost_tussock_2"
+        },
+        {
+          "model": "agartha:block/far/frost_tussock_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/frost_tussock_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/frost_tussock_2",
+          "y": 270
+        }
+      ],
       "2d": [
         {
           "model": "agartha:block/flat/frost_tussock"

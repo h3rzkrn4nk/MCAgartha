@@ -38,6 +38,7 @@ public final class VrilEvents {
         NeoForge.EVENT_BUS.addListener(VrilEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(VrilEvents::onRightClickBlock);
         PassiveVril.register();
+        NeoForge.EVENT_BUS.addListener(VrilEvents::onSlept);
         NeoForge.EVENT_BUS.addListener(VrilRain::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             // Saves that made the faction choice before its glyph came with it get the glyph now.
@@ -54,6 +55,20 @@ public final class VrilEvents {
             resync(e.getEntity());
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resync(e.getEntity()));
+    }
+
+    /** A night slept through (or a day, for the Hollow) takes a little corruption off everyone still in bed. A sleep that
+     *  turned into a dream, or was broken off, does nothing. */
+    private static void onSlept(net.neoforged.neoforge.event.level.SleepFinishedTimeEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        for (ServerPlayer p : level.players()) {
+            if (!p.isSleepingLongEnough()) continue;
+            VrilData data = Spells.data(p);
+            if (data.corruption() <= 0F) continue;
+            data.addCorruption(-VrilBalance.SLEEP_CLEANSE);
+            updateCorruptionEffect(p, data);
+            Spells.sync(p);
+        }
     }
 
     private static void resync(net.minecraft.world.entity.player.Player player) {

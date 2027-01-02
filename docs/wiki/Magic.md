@@ -90,6 +90,10 @@ No focus is tied to a Path. Pick the one that suits how you fight.
 | <img src="images/items/bone_focus.png" width="32" alt=""> | **Hollowbone Focus** | 2 | Touch, Ring | Cast a spell that is still on cooldown, for double Vril and a little corruption |
 | <img src="images/items/vril_gauntlet.png" width="32" alt=""> | **Vril Gauntlet** | 1 | Close fighting | Holds three spells of its own and leaves your main hand free. A spell cast right after you're hit skips its cooldown |
 
+Every focus can be enchanted: **Unbreaking** at an enchanting table, **Mending** with a book on an anvil.
+
+**Resonance** (I–III) makes every spell cast with the focus 10, 15 or 20% stronger. No enchanting table or villager has it: look in the richer chests, such as library vaults and temple or castle treasuries, or buy the book from the Wandering Mystic. Two books of the same level make the next one on an anvil.
+
 ## Getting stronger
 
 - **Path tiers** open stronger Effects. See [Paths](Paths.md#tiers).

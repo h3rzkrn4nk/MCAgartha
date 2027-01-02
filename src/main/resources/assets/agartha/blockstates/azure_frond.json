@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/azure_frond"
+        },
+        {
+          "model": "agartha:block/mid/azure_frond",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/azure_frond",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/azure_frond",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/azure_frond"
+        },
+        {
+          "model": "agartha:block/far/azure_frond",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/azure_frond",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/azure_frond",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/azure_frond"
       }

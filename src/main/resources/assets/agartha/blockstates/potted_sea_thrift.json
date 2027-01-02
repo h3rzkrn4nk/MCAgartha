@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_sea_thrift"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_sea_thrift"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_sea_thrift"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_sea_thrift"
       }

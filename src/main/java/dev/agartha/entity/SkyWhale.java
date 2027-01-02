@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -77,7 +78,6 @@ public final class SkyWhale extends Mob implements GeoEntity {
     private double targetY = Double.NaN;
     private int feedings, visitTicks;
     private Vec3 visitPosition;
-    private java.util.UUID whistleCaller;
     /** Whose whistle it answers, and which of their whales it is ({@link WhaleBond}). */
     private java.util.UUID owner;
     private int serial;
@@ -169,6 +169,15 @@ public final class SkyWhale extends Mob implements GeoEntity {
         owner = player;
         serial = bondSerial;
         wild = false;
+    }
+
+    boolean belongsTo(ServerPlayer player, WhaleBond bond) {
+        return player.getUUID().equals(owner) && serial == bond.serial();
+    }
+
+    /** A dismissed whale keeps its plot under this UUID until the next call transfers it. */
+    WhaleBond restingBond() {
+        return new WhaleBond(java.util.Optional.of(getUUID()), serial, harnessed(), savedCells, savedStores);
     }
 
     /** A whale arriving on a whistle already knows its rider. */
@@ -285,6 +294,10 @@ public final class SkyWhale extends Mob implements GeoEntity {
         return false;
     }
 
+    boolean occupied(ServerLevel level) {
+        return isVehicle() || harnessed() && anyoneAboard(level);
+    }
+
     /** Whether a deck cell is in a player's reach, going by where on the deck they stand. */
     private boolean reaches(Player player, net.minecraft.core.BlockPos cell) {
         Vec3 eye = WhaleDeckPhysics.local(player, this).add(0, player.getEyeHeight(), 0);
@@ -338,15 +351,33 @@ public final class SkyWhale extends Mob implements GeoEntity {
         }
     }
 
-    /** Comes down beside {@code player}, and circles there afterwards. */
-    void comeTo(Player player) {
-        whistleCaller = player.getUUID();
-        visitPosition = player.position();
-        visitTicks = VISIT_TICKS;
-        homed = true;
-        homeX = player.getX();
-        homeZ = player.getZ();
-        targetY = Double.NaN;
+    void holdStill() {
+        walkersAboard = true;
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void boardDeck(ServerPlayer player) {
+        Vec3 spot = boardingSpot();
+        player.teleportTo(spot.x, spot.y, spot.z);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        holdStill();
+        player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.boarded"));
+    }
+
+    /** A whistle brings the owner straight to the deck or into the first riding seat. */
+    boolean boardByWhistle(ServerPlayer player) {
+        if (harnessed()) {
+            if (plot() == null) return false;
+            boardDeck(player);
+        } else {
+            if (!player.startRiding(this, true, true)) return false;
+            player.resetFallDistance();
+            player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.controls",
+                    Component.keybind("key.jump"), Component.keybind("key.agartha.action")));
+        }
+        visitTicks = 0;
+        return true;
     }
 
     /** A whale the sky made by itself, which drifts away again when nobody is near. */
@@ -421,7 +452,6 @@ public final class SkyWhale extends Mob implements GeoEntity {
         for (var player : level.players()) {
             if (player.isSpectator() || !player.isAlive() || !shades(player)) continue;
             nextShadowVisit = now + SHADOW_COOLDOWN;
-            whistleCaller = null;
             visitPosition = player.position();
             visitTicks = SHADOW_VISIT_TICKS;
             level.playSound(null, player.blockPosition(), dev.agartha.registry.AgarthaSounds.voice("sky_whale", "call"),
@@ -464,10 +494,7 @@ public final class SkyWhale extends Mob implements GeoEntity {
     /** The next stretch of a wide circle round home, at a height over the ground. */
     private Vec3 cruise(ServerLevel level) {
         Vec3 destination = visitTicks > 0 ? visitPosition : null;
-        Player caller = visitTicks > 0 && whistleCaller != null ? level.getPlayerByUUID(whistleCaller) : null;
-        if (caller != null) {
-            destination = caller.position();
-        } else if (destination == null) {
+        if (destination == null) {
             Player guest = level.getNearestPlayer(getX(), getY(), getZ(), LURE_RANGE,
                     e -> e instanceof Player p && p.isAlive() && !p.isSpectator()
                             && p.position().subtract(position()).horizontalDistanceSqr()
@@ -611,10 +638,7 @@ public final class SkyWhale extends Mob implements GeoEntity {
         if (harnessed() && !player.isSecondaryUseActive()) {
             // A decked whale is walked, not ridden: step aboard, and steer from its helm.
             if (!level().isClientSide() && !carries(player) && player instanceof net.minecraft.server.level.ServerPlayer server) {
-                Vec3 spot = boardingSpot();
-                server.teleportTo(spot.x, spot.y, spot.z);
-                server.resetFallDistance();
-                player.sendOverlayMessage(Component.translatable("message.agartha.sky_whale.boarded"));
+                boardDeck(server);
                 if (owner == null && WhaleBond.of(server).whale().isEmpty()) WhaleBond.claim(server, this);
             }
             return InteractionResult.SUCCESS;
@@ -653,7 +677,6 @@ public final class SkyWhale extends Mob implements GeoEntity {
                 player.getZ(), 7, 0.6, 0.4, 0.6, 0);
         playSound(dev.agartha.registry.AgarthaSounds.voice("sky_whale", "eat"), 2.0F, 1.0F);
         // It lingers where it was fed.
-        whistleCaller = null;
         visitPosition = player.position();
         visitTicks = VISIT_TICKS;
         if (rideable()) {

@@ -34,6 +34,70 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/steppe_plumegrass"
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass_2"
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/steppe_plumegrass_2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/steppe_plumegrass"
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass_2"
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/steppe_plumegrass_2",
+          "y": 270
+        }
+      ],
       "2d": [
         {
           "model": "agartha:block/flat/steppe_plumegrass"

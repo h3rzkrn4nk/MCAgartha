@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_ash_flower"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_ash_flower"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_ash_flower"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_ash_flower"
       }

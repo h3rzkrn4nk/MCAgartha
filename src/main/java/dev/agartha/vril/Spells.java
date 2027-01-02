@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -109,10 +112,7 @@ public final class Spells {
     public static void saveSlot(ServerPlayer player, int slot, List<Identifier> ids) {
         if (slot < 0 || slot >= VrilData.SPELL_SLOTS) return;
         // Spells are inscribed (or wiped) only at a kindled Wayshrine; binding a saved one works anywhere.
-        if (!VrilField.nearLitShrine(player.level(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) {
-            player.sendOverlayMessage(Component.translatable("message.agartha.spell.save_needs_shrine"));
-            return;
-        }
+        if (!canInscribe(player)) return;
         if (!ids.isEmpty() && !valid(player, ids)) return;
         VrilFocusItem.Kind focus = VrilFocusItem.slotKind(player);
         data(player).setSlot(focus, slot, ids);
@@ -121,6 +121,28 @@ public final class Spells {
         player.sendOverlayMessage(ids.isEmpty()
                 ? Component.translatable("message.agartha.spell.slot_cleared_focus", focusName, slot + 1)
                 : Component.translatable("message.agartha.spell.saved_focus", focusName, slot + 1, spellName(ids)));
+    }
+
+    private static boolean canInscribe(ServerPlayer player) {
+        if (VrilField.nearLitShrine(player.level(), player.blockPosition(), VrilBalance.SHRINE_SAVE_RADIUS)) return true;
+        player.sendOverlayMessage(Component.translatable("message.agartha.spell.save_needs_shrine"));
+        return false;
+    }
+
+    /** Read the saved spells on the server and validate the whole selection before changing any slot. */
+    public static void copySavedSpells(ServerPlayer player, VrilFocusItem.Kind source, VrilFocusItem.Kind target) {
+        if (source != VrilFocusItem.slotKind(player) || !canInscribe(player)) return;
+        if (target == VrilFocusItem.Kind.GAUNTLET && !dev.agartha.item.VrilGauntletItem.owned(player)) return;
+        VrilData data = data(player);
+        List<Integer> slots = data.copyableSlots(source, target);
+        if (slots.isEmpty()) return;
+        for (int slot : slots) {
+            if (!valid(player, data.slot(source, slot))) return;
+        }
+        data.copySavedSpells(source, target, slots);
+        sync(player);
+        player.sendOverlayMessage(Component.translatable("message.agartha.spell.copied",
+                slots.size(), Component.translatable(target.nameKey())));
     }
 
     /** Whether {@code ids} is a spell the player can bind; if not, tells them why. */
@@ -194,12 +216,12 @@ public final class Spells {
     /** Casts the prepared spell of a Spiritwood Staff (saves predating per-focus prepared spells).
      *  Returns whether a spell went off. */
     public static boolean cast(ServerPlayer player) {
-        return cast(player, VrilFocusItem.Kind.STAFF);
+        return cast(player, VrilFocusItem.Kind.STAFF, ItemStack.EMPTY);
     }
 
     /** Casts the prepared spell of {@code focus} (each focus kind and set of active Paths keeps its
-     *  own), after validating it. */
-    public static boolean cast(ServerPlayer player, VrilFocusItem.Kind focus) {
+     *  own), after validating it. {@code stack} is the focus itself, for its enchantments. */
+    public static boolean cast(ServerPlayer player, VrilFocusItem.Kind focus, ItemStack stack) {
         VrilData data = data(player);
         List<Identifier> prepared = data.prepared(focus);
         if (prepared.isEmpty()) {
@@ -207,7 +229,7 @@ public final class Spells {
                     ? "message.agartha.spell.none_prepared" : "message.agartha.spell.unawakened"));
             return false;
         }
-        return cast(player, prepared, focus);
+        return cast(player, prepared, focus, stack);
     }
 
     /** The Vril Gauntlet: casts loadout spell {@code slot} (0-based) with the Gauntlet equipped in
@@ -224,7 +246,7 @@ public final class Spells {
             player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.empty", slot + 1));
             return false;
         }
-        if (!cast(player, ids, VrilFocusItem.Kind.GAUNTLET)) return false;
+        if (!cast(player, ids, VrilFocusItem.Kind.GAUNTLET, gauntlet.stack())) return false;
         player.swing(gauntlet.hand() != null ? gauntlet.hand() : net.minecraft.world.InteractionHand.OFF_HAND, true);
         if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
             dev.agartha.item.VrilGauntletItem.wear(player, gauntlet, VrilBalance.STAFF_CAST_WEAR);
@@ -272,8 +294,8 @@ public final class Spells {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.slot_empty", slot + 1));
             return false;
         }
-        if (lesson) return cast(player, ids, VrilFocusItem.Kind.STAFF);
-        if (!cast(player, ids, focus)) return false;
+        if (lesson) return cast(player, ids, VrilFocusItem.Kind.STAFF, ItemStack.EMPTY);
+        if (!cast(player, ids, focus, player.getItemInHand(hand))) return false;
         player.swing(hand, true);
         if (!dev.agartha.boss.DreamEncounterManager.inDream(player))
             player.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, player, hand);
@@ -281,7 +303,7 @@ public final class Spells {
     }
 
     /** Casts {@code ids} (a spell the player knows) with a focus. Returns whether it went off. */
-    private static boolean cast(ServerPlayer player, List<Identifier> ids, VrilFocusItem.Kind focus) {
+    private static boolean cast(ServerPlayer player, List<Identifier> ids, VrilFocusItem.Kind focus, ItemStack stack) {
         if (!dev.agartha.boss.DreamEncounterManager.canCastSpell(player, ids)) return false;
         ServerLevel level = player.level();
         VrilData data = data(player);
@@ -335,8 +357,7 @@ public final class Spells {
             player.sendOverlayMessage(Component.translatable("message.agartha.spell.focus_slots", focus.slots()));
             return false;
         }
-        if (focus == VrilFocusItem.Kind.GAUNTLET
-                && (ids.get(0).getPath().equals("beam") || ids.get(0).getPath().equals("rune"))) {
+        if (!focus.supportsForm(ids.getFirst().getPath())) {
             player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.form"));
             return false;
         }
@@ -416,6 +437,8 @@ public final class Spells {
                 GlyphEffects.damages(effect, (mods & SpellCast.MOD_INVERT) != 0));
         if ((mods & SpellCast.MOD_LEYLINE) != 0 && field >= 0.9F) magnitude *= 1.25F;
         magnitude *= focus.strengthFactor(form) * signature.strength();
+        magnitude *= VrilBalance.resonance(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .get(AgarthaMagic.RESONANCE).map(e -> EnchantmentHelper.getItemEnchantmentLevel(e, stack)).orElse(0));
         magnitude = dev.agartha.boss.DreamLessons.magnitude(player, effect, magnitude);
         SpellCast sc = new SpellCast(level, player, player.getUUID(), form, effect, magnitude, mods);
         castBurst(level, player, effect);
@@ -441,7 +464,8 @@ public final class Spells {
         }
         if (!free) {
             float corruption = SpellGrammar.corruption(spell) * SpellLevels.corruptionFactor(data, effect);
-            if (effectPath == VrilPath.HOLLOW) corruption *= VrilBalance.HOLLOW_CORRUPTION_FACTOR;
+            if (effectPath == VrilPath.HOLLOW) corruption *= VrilBalance.HOLLOW_CORRUPTION_FACTOR
+                    * VrilBalance.hollowTierCorruption(data.activeTier(VrilPath.HOLLOW));
             // Hollow Calm (Communion at a fed altar): Hollow casts corrupt half as much for a while.
             if (effectPath == VrilPath.HOLLOW && data.hollowCalmUntil() > now) corruption *= VrilBalance.HOLLOW_CALM_FACTOR;
             // The Bone Focus's second Modifier slot is paid in corruption.

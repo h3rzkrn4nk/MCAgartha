@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_mire_pitcher"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_mire_pitcher"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_mire_pitcher"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_mire_pitcher"
       }

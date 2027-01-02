@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_highland_sedge"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_highland_sedge"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_highland_sedge"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_highland_sedge"
       }

@@ -67,6 +67,11 @@ public final class SpellBolt extends ThrowableProjectile {
         this.mods = mods;
     }
 
+    /** Whether the spell it carries does damage. */
+    public boolean damages() {
+        return dev.agartha.vril.GlyphEffects.damages(effect(), (mods & dev.agartha.vril.SpellCast.MOD_INVERT) != 0);
+    }
+
     private int lifetime() {
         if ((mods & dev.agartha.vril.SpellCast.MOD_RANGE) != 0) return 60;
         return rank >= 1 ? dev.agartha.vril.SpellLevels.PROJECTILE_LIFETIME : LIFETIME;

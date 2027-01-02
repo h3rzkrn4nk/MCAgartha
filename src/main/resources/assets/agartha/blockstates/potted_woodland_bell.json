@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_woodland_bell"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_woodland_bell"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_woodland_bell"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_woodland_bell"
       }

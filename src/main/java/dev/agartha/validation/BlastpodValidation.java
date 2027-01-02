@@ -166,11 +166,57 @@ final class BlastpodValidation {
         // An arrow bursts it.
         plot(level, at);
         level.setBlockAndUpdate(at, ripe);
-        var arrow = EntityType.ARROW.create(level, EntitySpawnReason.COMMAND);
-        level.getBlockState(at).onProjectileHit(level, level.getBlockState(at),
-                new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false), arrow);
+        shoot(level, at, EntityType.ARROW.create(level, EntitySpawnReason.COMMAND));
         if (age(level, at) != BlastpodBlock.SHORN) problems.add("an arrow did not burst it");
         collect(level, at);
+        coconuts(level, at.above(3), player, out, problems);
+    }
+
+    /** Sends a projectile level through the block from two blocks away. */
+    private static void shoot(ServerLevel level, BlockPos at, net.minecraft.world.entity.projectile.Projectile shot) {
+        shot.setPos(at.getX() - 1.5, at.getY() + 0.5, at.getZ() + 0.5);
+        shot.setDeltaMovement(1.5, 0, 0);
+        level.addFreshEntity(shot);
+        for (int i = 0; i < 4 && !shot.isRemoved(); i++) shot.tick();
+        shot.discard();
+    }
+
+    /** Coconuts: arrows and spells that do damage bring them down, other spells and people walking by don't. */
+    private static void coconuts(ServerLevel level, BlockPos at, ServerPlayer player, JsonObject out, JsonArray problems) {
+        var cluster = dev.agartha.registry.AgarthaFlora.block("coconut_cluster");
+        var coconut = dev.agartha.registry.AgarthaItems.COCONUT.get();
+        java.util.Map<String, java.util.function.Consumer<BlockPos>> ways = new java.util.LinkedHashMap<>();
+        ways.put("arrow", p -> shoot(level, p, EntityType.ARROW.create(level, EntitySpawnReason.COMMAND)));
+        for (String effect : new String[] {"radiance", "shadow", "ember", "heal", "light"}) {
+            ways.put(effect + " bolt", p -> shoot(level, p, new dev.agartha.entity.SpellBolt(level, player, effect, 4F)));
+        }
+        for (String effect : new String[] {"blast", "shadow", "cleanse"}) {
+            ways.put(effect + " area", p -> dev.agartha.vril.GlyphEffects.area(new dev.agartha.vril.SpellCast(level, player,
+                    player.getUUID(), "rune", effect, 4F, 0), Vec3.atCenterOf(p).add(1.5, 0, 0), 3, 4F, player));
+        }
+        ways.put("beam", p -> dev.agartha.world.Coconuts.cross(level, Vec3.atCenterOf(p).subtract(4, 1, 0), Vec3.atCenterOf(p).add(4, 1, 0), player));
+        ways.put("nothing", p -> {});
+        Set<String> harmless = Set.of("heal bolt", "light bolt", "cleanse area", "nothing");
+        JsonObject rows = new JsonObject();
+        ways.forEach((way, act) -> {
+            level.setBlockAndUpdate(at.above(), Blocks.JUNGLE_LEAVES.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+            level.setBlockAndUpdate(at, cluster.defaultBlockState());
+            act.accept(at);
+            boolean down = !level.getBlockState(at).is(cluster);
+            int dropped = 0;
+            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(6))) {
+                if (item.getItem().is(coconut)) dropped += item.getItem().getCount();
+                item.discard();
+            }
+            rows.addProperty(way, dropped);
+            if (down == harmless.contains(way) || down && (dropped < 1 || dropped > 3) || !down && dropped > 0) {
+                problems.add(way + " on coconuts: " + (down ? "down, " : "still up, ") + dropped + " dropped");
+            }
+            level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+        });
+        level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+        out.add("coconuts", rows);
     }
 
     /** From seed on moist farmland, under random ticks. */

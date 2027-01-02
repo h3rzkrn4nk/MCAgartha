@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * client has already made (it owns its own movement).
  */
 public record VrilActionPayload(int action, int arg) implements CustomPacketPayload {
-    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3, STEED = 4;
+    public static final int GAUNTLET = 0, SET_GAUNTLET = 1, DOUBLE_JUMP = 2, BLOODLETTING = 3, STEED = 4, DISMISS_WHALE = 5;
 
     public static final Type<VrilActionPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "vril_action"));
@@ -38,6 +38,7 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             case GAUNTLET -> Spells.castGauntlet(player, payload.arg());
             case SET_GAUNTLET -> setGauntlet(player, payload.arg());
             case DOUBLE_JUMP -> doubleJump(player);
+            case DISMISS_WHALE -> dev.agartha.entity.WhaleBond.dismiss(player);
             // The action key on one's own Vril Steed: its form's move (charge, roar, dive).
             case STEED -> {
                 if (player.getVehicle() instanceof dev.agartha.entity.VrilSteed steed) steed.action(player);
@@ -87,7 +88,7 @@ public record VrilActionPayload(int action, int arg) implements CustomPacketPayl
             return;
         }
         String form = spell.isEmpty() ? "" : spell.getFirst().getPath();
-        if (form.equals("beam") || form.equals("rune")) {
+        if (!dev.agartha.item.VrilFocusItem.Kind.GAUNTLET.supportsForm(form)) {
             player.sendOverlayMessage(Component.translatable("message.agartha.gauntlet.form"));
             return;
         }

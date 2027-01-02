@@ -578,7 +578,7 @@ public final class VaelSiteStructure extends Structure {
         }
     }
 
-    /** Trees near a cut can lose their trunk or crown when a neighbouring chunk places the structure. */
+    /** Keep tree crowns and surface lava vents clear of the site, including across chunk boundaries. */
     public static boolean touchesClearing(StructureManager structures, ChunkPos chunk, BlockPos origin) {
         for (var start : structures.startsForStructure(chunk, structure ->
                 structure instanceof VaelSiteStructure site && !site.submerged() || structure instanceof VaelMillRuinStructure)) {

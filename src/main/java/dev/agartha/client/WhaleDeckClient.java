@@ -26,6 +26,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -35,9 +36,11 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -70,6 +73,21 @@ public final class WhaleDeckClient {
             if (!minecraft.isPaused()) animate(minecraft);
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, WhaleDeckClient::onClick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, WhaleDeckClient::keepWhaleInSight);
+    }
+
+    /** The detached camera can be 75 blocks away, well beyond the end of dense biome fog. */
+    private static void keepWhaleInSight(ViewportEvent.RenderFog event) {
+        var camera = event.getCamera();
+        if (event.getType() != FogType.ATMOSPHERIC || !camera.isDetached() || !(camera.entity() instanceof Player player)) return;
+        if (!(player.getVehicle() instanceof SkyWhale) && WhaleDeckPhysics.under(player) == null) return;
+        // Leave the deck and rider clear, then let the surrounding fog take over.
+        float clear = (float) camera.position().distanceTo(player.position()) + 32F;
+        var fog = event.getFogData();
+        fog.environmentalStart = Math.max(fog.environmentalStart, clear);
+        fog.environmentalEnd = Math.max(fog.environmentalEnd, clear + 24F);
+        fog.renderDistanceStart = Math.max(fog.renderDistanceStart, clear);
+        fog.renderDistanceEnd = Math.max(fog.renderDistanceEnd, clear + 24F);
     }
 
     // ---- What is on the deck ----

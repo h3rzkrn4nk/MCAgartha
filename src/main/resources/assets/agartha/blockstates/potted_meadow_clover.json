@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_meadow_clover"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_meadow_clover"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_meadow_clover"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_meadow_clover"
       }

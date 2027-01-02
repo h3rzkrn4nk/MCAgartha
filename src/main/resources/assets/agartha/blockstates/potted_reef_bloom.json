@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_reef_bloom"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_reef_bloom"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_reef_bloom"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_reef_bloom"
       }

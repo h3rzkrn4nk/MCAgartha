@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_woodland_daisy"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_woodland_daisy"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_woodland_daisy"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_woodland_daisy"
       }

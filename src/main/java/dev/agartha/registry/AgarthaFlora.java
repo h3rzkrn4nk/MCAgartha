@@ -105,7 +105,7 @@ public final class AgarthaFlora {
         add("frostpine_leaves_snowy",FloraFireBlocks.Leaves::new,Blocks.OAK_LEAVES,0);
         add("sinterwood_crust",Block::new,Blocks.CALCITE,0);
         for(String extra : new String[]{"frostpine_cone","galewood_tumbleweed","cinderthorn_thorns","hollowwood_stalagwood","crimsonmaple_fallen_leaf","goldenash_seedpod","cragpine_boulder_moss","glassroot_shard","bonewood_ribs"})
-            add(extra,SurfaceFungus::new,Blocks.SHORT_GRASS,extra.equals("cinderthorn_thorns")?4:extra.equals("glassroot_shard")?5:0);
+            add(extra,extra.equals("galewood_tumbleweed")?TumbleweedBlock::new:SurfaceFungus::new,Blocks.SHORT_GRASS,extra.equals("cinderthorn_thorns")?4:extra.equals("glassroot_shard")?5:0);
         for(String extra : new String[]{"moonbirch_catkin","brinewood_coral_fruit","bloomwillow_blossom_vine","cloudcedar_mist_moss"})
             add(extra,HangingPlant::new,Blocks.SHORT_GRASS,0);
         for(String family : new String[]{"azurecap","dreamcap"}) add(family+"_shelf",ShelfFungus::new,Blocks.BROWN_MUSHROOM,7);
@@ -268,12 +268,47 @@ public final class AgarthaFlora {
             return above.is(net.minecraft.tags.BlockTags.LEAVES) || above.is(net.minecraft.tags.BlockTags.LOGS) || above.getBlock() instanceof HangingPlant;
         }
     }
-    private static final class ShelfFungus extends BushBlock {
-        ShelfFungus(BlockBehaviour.Properties p){super(p);}
+    /** Brackets that grow out of the side of a giant mushroom; FACING points away from it. */
+    public static final class ShelfFungus extends BushBlock {
+        public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction> FACING =
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        private static final Map<Direction,net.minecraft.world.phys.shapes.VoxelShape> SHAPES =
+                net.minecraft.world.phys.shapes.Shapes.rotateHorizontal(Block.box(1,2,8,15,14,16));
+        ShelfFungus(BlockBehaviour.Properties p){
+            super(p.randomTicks());
+            registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH));
+        }
+        @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block,BlockState> b){b.add(FACING);}
+        @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c){return SHAPES.get(s.getValue(FACING));}
+        private static boolean holds(BlockGetter l,BlockPos p,Direction facing){
+            return l.getBlockState(p.relative(facing.getOpposite())).getBlock() instanceof HugeMushroomBlock;
+        }
+        /** Turned to a mushroom beside it if it hangs on none: also those from worlds in which shelves had no direction. */
+        public static BlockState held(BlockState s,BlockGetter l,BlockPos p){
+            if(holds(l,p,s.getValue(FACING)))return s;
+            for(Direction d:Direction.Plane.HORIZONTAL)if(holds(l,p,d))return s.setValue(FACING,d);
+            return s;
+        }
+        @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c){
+            Direction side=c.getClickedFace();
+            var s=held(side.getAxis().isHorizontal()?defaultBlockState().setValue(FACING,side):defaultBlockState(),c.getLevel(),c.getClickedPos());
+            return s.canSurvive(c.getLevel(),c.getClickedPos())?s:null;
+        }
         @Override protected boolean canSurvive(BlockState s,net.minecraft.world.level.LevelReader l,BlockPos p){
-            for(Direction d:Direction.Plane.HORIZONTAL)if(l.getBlockState(p.relative(d)).getBlock() instanceof HugeMushroomBlock)return true;
+            for(Direction d:Direction.Plane.HORIZONTAL)if(holds(l,p,d))return true;
             return false;
         }
+        @Override protected BlockState updateShape(BlockState s,net.minecraft.world.level.LevelReader l,net.minecraft.world.level.ScheduledTickAccess t,BlockPos p,
+                Direction d,BlockPos np,BlockState n,net.minecraft.util.RandomSource r){
+            var next=super.updateShape(s,l,t,p,d,np,n,r);
+            return next.is(this)?held(next,l,p):next;
+        }
+        @Override protected void randomTick(BlockState s,net.minecraft.server.level.ServerLevel l,BlockPos p,net.minecraft.util.RandomSource r){
+            var next=held(s,l,p);
+            if(next!=s)l.setBlock(p,next,Block.UPDATE_CLIENTS);
+        }
+        @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
+        @Override protected BlockState mirror(BlockState s,Mirror m){return s.setValue(FACING,m.mirror(s.getValue(FACING)));}
     }
     private static final class SurfaceFungus extends BushBlock {
         SurfaceFungus(BlockBehaviour.Properties p) { super(p); }
@@ -291,6 +326,11 @@ public final class AgarthaFlora {
         HangingCluster(BlockBehaviour.Properties p) { super(p); }
         @Override protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
             return level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.LEAVES);
+        }
+        @Override protected void entityInside(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.Entity entity,
+                net.minecraft.world.entity.InsideBlockEffectApplier effects, boolean precise) {
+            super.entityInside(state, level, pos, entity, effects, precise);
+            if (level instanceof net.minecraft.server.level.ServerLevel server) dev.agartha.world.Coconuts.struck(server, pos, entity);
         }
     }
     /** Supplied chest artwork has single chests only; never join into missing halves. */

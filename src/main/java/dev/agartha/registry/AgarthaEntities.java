@@ -43,6 +43,11 @@ public final class AgarthaEntities {
 
     // ---- Entities ----
 
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.agartha.entity.Tumbleweed>> TUMBLEWEED = ENTITIES.register(
+            "galewood_tumbleweed",
+            id -> EntityType.Builder.<dev.agartha.entity.Tumbleweed>of(dev.agartha.entity.Tumbleweed::new, MobCategory.MISC)
+                    .sized(0.8F, 0.8F).eyeHeight(0.4F).clientTrackingRange(6).updateInterval(5)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<SpiritDeer>> SPIRIT_DEER = ENTITIES.register(
             "spirit_deer",
             id -> EntityType.Builder.<SpiritDeer>of(SpiritDeer::new, MobCategory.CREATURE)

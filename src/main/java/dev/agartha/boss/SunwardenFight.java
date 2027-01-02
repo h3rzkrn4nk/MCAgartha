@@ -1,7 +1,8 @@
 package dev.agartha.boss;
 
-import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.registry.AgarthaParticles;
+import dev.agartha.registry.AgarthaSounds;
 import dev.agartha.world.puzzle.SunOpticBlock;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
@@ -27,11 +29,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * The Sunwarden, in the Sun Temple's dome (radius 10; see generate_sun_temple.py: centre (39, 20), walking
  * level 6). Three phases:
  * <ol>
- *   <li><b>Blade of Noon</b> (100–60%): a duel. Sunspears along a line, solar flares around itself.</li>
+ *   <li><b>Blade of Noon</b> (100–60%): the ward stays open through the charge and for half a second after impact.</li>
  *   <li><b>The Mirror Court</b> (60–30%): warded. Mirrors rise and the oculus lights one; light from that
  *       mirror glances off the ward, so it must be turned through a second mirror into the Sunwarden. That
- *       breaks the ward and stuns it. Noon Glare burns anyone not in a shade pillar's shadow.</li>
- *   <li><b>Overcharge</b> (30–0%): warded at the centre, it burns patterns of the floor's rays. Three patterns
+ *       breaks the ward and stuns it. Two attacks lead into Noon Glare, which burns anyone outside a pillar's shadow.</li>
+ *   <li><b>Overcharge</b> (30–0%): warded at the centre, it burns three to eight shifting patterns in succession. Three patterns
  *       that catch nobody expose it for a moment.</li>
  * </ol>
  * The temple's trial ({@code SunTempleTrial}) seals the dome, ticks this fight and raises the stair on victory.
@@ -49,29 +51,33 @@ public final class SunwardenFight extends ArenaBossFight {
     static final Block PILLAR = Blocks.CHISELED_SANDSTONE;
 
     // Blade of Noon.
-    static final int ATTACK_CYCLE = 40, SPEAR_TELEGRAPH = 24, FLARE_TELEGRAPH = 26;
-    static final double SPEAR_WIDTH = 1.2, FLARE_RADIUS = 4;
-    static final float SPEAR_DAMAGE = 7, FLARE_DAMAGE = 6;
+    static final int BLADE_RECOVERY = 10;
+    static final int ATTACK_CYCLE = 32, SPEAR_TELEGRAPH = 10, FLARE_TELEGRAPH = 18;
+    static final double SPEAR_WIDTH = 1.2, FLARE_RADIUS = 3.5;
+    static final float SPEAR_DAMAGE = 9, FLARE_DAMAGE = 8, BLADE_DAMAGE_BONUS = 2;
     // Mirror Court.
-    static final int STUN_TICKS = 140, GLARE_CYCLE = 140, GLARE_TELEGRAPH = 50;
+    static final int STUN_TICKS = 80, GLARE_CYCLE = 112, GLARE_TELEGRAPH = 32;
+    static final int COURT_FIRST_ATTACK = 20, COURT_SECOND_ATTACK = 50;
     static final double MIRROR_REACH = .6, WARD_RADIUS = 1.3, SHADE = .8;
     static final float GLARE_DAMAGE = 6, STUNNED_BONUS = 1.5F;
     // Overcharge.
-    static final int EXPOSED_TICKS = 70, PATTERN_GAP = 20, FIRST_TELEGRAPH = 44, LAST_TELEGRAPH = 28;
+    static final int EXPOSED_TICKS = 70, PATTERN_GAP = 10;
+    static final int RAYS_TELEGRAPH = 14, HALF_TELEGRAPH = 26, OUTER_TELEGRAPH = 22, INNER_TELEGRAPH = 23;
     static final float PATTERN_DAMAGE = 7;
+    private static final int PATTERN_SLOT = 0;
 
     private final Function<BlockPos, BlockPos> world;
     private final BlockPos centre;
     private final double cx, cz;
     private final int floorY;
 
-    private int attacks, telegraph;
+    private int attacks, telegraph, bladeOpenUntil;
     private String attack = "";
     private double aimX, aimZ;
     private int sunlit = -1, stun, glare;
     static final int REQUIRED_DODGES = 3;
     private int dodged;
-    private int pattern = -1, patternTimer, patterns, exposed, lastPattern = -1, patternHalf;
+    private int pattern = -1, patternTimer, patternsLeft, exposed, lastPattern = -1, previousPattern = -1, patternHalf;
     private final List<BlockPos> placed = new ArrayList<>();
 
     /** @param world maps a temple template position to the world (the temple may be rotated) */
@@ -102,8 +108,15 @@ public final class SunwardenFight extends ArenaBossFight {
         return switch (phase) { case MIRRORS -> MAX_HEALTH * MIRROR_AT; case OVERCHARGE -> MAX_HEALTH * OVERCHARGE_AT; default -> MAX_HEALTH; };
     }
 
-    /** The overcharge's telegraph: shorter with every pattern. */
-    static int patternTelegraph(int patterns) { return Math.max(LAST_TELEGRAPH, FIRST_TELEGRAPH - 4 * patterns); }
+    /** A sidestep clears a ray. Crossing the inner circle from its centre takes the longest. */
+    static int patternTelegraph(int pattern) {
+        return switch (pattern) {
+            case 0, 1 -> RAYS_TELEGRAPH;
+            case 2 -> HALF_TELEGRAPH;
+            case 3 -> OUTER_TELEGRAPH;
+            default -> INNER_TELEGRAPH;
+        };
+    }
 
     /**
      * Whether a pattern burns a point at this offset from the centre. The floor's rays are 24 sectors of
@@ -160,6 +173,7 @@ public final class SunwardenFight extends ArenaBossFight {
     @Override protected Mob createBoss() {
         Mob mob = EntityType.BLAZE.create(level, EntitySpawnReason.EVENT);
         if (mob == null) return null;
+        mob.setCustomName(Component.literal("Sunwarden"));
         health(mob, MAX_HEALTH);
         scale(mob, 1.8);
         mob.setNoGravity(true);
@@ -170,7 +184,11 @@ public final class SunwardenFight extends ArenaBossFight {
     }
 
     @Override protected boolean vulnerable() {
-        return BLADE.equals(phase) || stun > 0 || exposed > 0;
+        return bladeVulnerable(phase, phaseAge, bladeOpenUntil) || stun > 0 || exposed > 0;
+    }
+
+    static boolean bladeVulnerable(String phase, int phaseAge, int openUntil) {
+        return BLADE.equals(phase) && phaseAge < openUntil;
     }
 
     @Override protected float floor() { return phaseFloor(phase); }
@@ -182,7 +200,8 @@ public final class SunwardenFight extends ArenaBossFight {
     }
 
     @Override protected void enter(String phase) {
-        attack = ""; telegraph = 0; stun = 0; glare = 0; pattern = -1; exposed = 0; patterns = 0; dodged = 0;
+        bladeOpenUntil = 0;
+        attack = ""; telegraph = 0; stun = 0; glare = 0; pattern = -1; exposed = 0; dodged = 0;
         bar.setName(BossPhaseMusic.title(phase, "Sunwarden — " + switch (phase) {
             case MIRRORS -> "Mirror Court"; case OVERCHARGE -> "Overcharge"; default -> "Blade of Noon"; }));
         switch (phase) {
@@ -193,6 +212,7 @@ public final class SunwardenFight extends ArenaBossFight {
                 sound(cx, floorY + 4, cz, AgarthaSounds.cue("entity.sunwarden.wake"), 2F, 1F);
             }
             case OVERCHARGE -> {
+                lastPattern = previousPattern = -1;
                 clearProps();
                 home(cx, 2, cz);
                 patternTimer = PATTERN_GAP;
@@ -234,30 +254,43 @@ public final class SunwardenFight extends ArenaBossFight {
 
     private void blade() {
         if (telegraph > 0) {
-            telegraph--;
-            if (attack.equals("spear")) {
-                if (telegraph % 3 == 0) spearLine(ParticleTypes.FLAME);
-            } else if (telegraph % 2 == 0) {
-                ring(ParticleTypes.FLAME, boss.getX(), floorY + .1, boss.getZ(), FLARE_RADIUS);
-                ring(ParticleTypes.SMALL_FLAME, boss.getX(), floorY + .1, boss.getZ(), FLARE_RADIUS * (1 - telegraph / (double) FLARE_TELEGRAPH));
-            }
-            if (telegraph == 0) release();
+            tickAttack();
             return;
         }
         if (phaseAge % ATTACK_CYCLE != 0) return;
         ServerPlayer target = randomParticipant();
         if (target == null) return;
         if (++attacks % 3 == 0) sunStep(target);
+        startAttack(target, attacks % 2 == 0);
+        bladeOpenUntil = phaseAge + telegraph + BLADE_RECOVERY;
+    }
+
+    /** Both phases use the same locked aim, warning and hit test. Only Blade of Noon steps away. */
+    private void startAttack(ServerPlayer target, boolean allowFlare) {
         boolean close = participants.stream().anyMatch(p -> Math.hypot(p.getX() - boss.getX(), p.getZ() - boss.getZ()) < FLARE_RADIUS + 1);
-        attack = close && attacks % 2 == 0 ? "flare" : "spear";
+        attack = close && allowFlare ? "flare" : "spear";
         aimX = target.getX(); aimZ = target.getZ();
         face(aimX, aimZ);
-        telegraph = attack.equals("spear") ? SPEAR_TELEGRAPH : FLARE_TELEGRAPH;
+        boolean spear = attack.equals("spear");
+        telegraph = spear ? SPEAR_TELEGRAPH : FLARE_TELEGRAPH;
         double[] s = spear();
-        zones.mark(attack.equals("spear")
+        zones.mark(spear
                 ? DangerZone.lane(DangerZone.Kind.DANGER, boss.getX(), floorY, boss.getZ(), Math.atan2(s[1], s[0]), s[2], SPEAR_WIDTH, telegraph)
                 : DangerZone.disc(DangerZone.Kind.DANGER, boss.getX(), floorY, boss.getZ(), FLARE_RADIUS, telegraph));
-        sound(boss.getX(), boss.getY(), boss.getZ(), attack.equals("spear") ? AgarthaSounds.cue("entity.sunwarden.spear_warn") : AgarthaSounds.cue("entity.sunwarden.flare_warn"), 1.4F, 1F);
+        // Fit the warning sounds inside their wind-ups so the strike follows the cue.
+        sound(boss.getX(), boss.getY(), boss.getZ(), spear ? AgarthaSounds.cue("entity.sunwarden.spear_warn")
+                : AgarthaSounds.cue("entity.sunwarden.flare_warn"), 1.4F, spear ? 1.6F : 1.12F);
+    }
+
+    private void tickAttack() {
+        telegraph--;
+        if (attack.equals("spear")) {
+            if (telegraph % 3 == 0) spearLine(AgarthaParticles.SUN_FLAME.get());
+        } else if (telegraph % 2 == 0) {
+            ring(AgarthaParticles.SUN_FLAME.get(), boss.getX(), floorY + .1, boss.getZ(), FLARE_RADIUS);
+            ring(AgarthaParticles.SUN_FLAME.get(), boss.getX(), floorY + .1, boss.getZ(), FLARE_RADIUS * (1 - telegraph / (double) FLARE_TELEGRAPH));
+        }
+        if (telegraph == 0) release();
     }
 
     /** The spear runs from the Sunwarden through the aimed spot to the wall. */
@@ -272,20 +305,24 @@ public final class SunwardenFight extends ArenaBossFight {
         lane(type, boss.getX(), floorY + .15, boss.getZ(), s[0], s[1], s[2], SPEAR_WIDTH);
     }
 
+    static float attackDamage(String phase, float base) {
+        return BLADE.equals(phase) ? base + BLADE_DAMAGE_BONUS : base;
+    }
+
     private void release() {
         if (attack.equals("spear")) {
             double[] s = spear();
-            line(ParticleTypes.END_ROD, boss.getX(), floorY + 1, boss.getZ(), boss.getX() + s[0] * s[2], floorY + 1, boss.getZ() + s[1] * s[2], .5);
+            line(AgarthaParticles.SUN_SPARK.get(), boss.getX(), floorY + 1, boss.getZ(), boss.getX() + s[0] * s[2], floorY + 1, boss.getZ() + s[1] * s[2], .5);
             sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.spear"), 1.6F, 1F);
             for (ServerPlayer p : List.copyOf(participants))
-                if (segmentDistance(p.getX(), p.getZ(), boss.getX(), boss.getZ(), s[0], s[1], s[2]) <= SPEAR_WIDTH) hurt(p, SPEAR_DAMAGE);
+                if (segmentDistance(p.getX(), p.getZ(), boss.getX(), boss.getZ(), s[0], s[1], s[2]) <= SPEAR_WIDTH) hurt(p, attackDamage(phase, SPEAR_DAMAGE));
         } else {
-            particle(ParticleTypes.FLAME, boss.getX(), floorY + .5, boss.getZ(), 80, FLARE_RADIUS * .5, .2, FLARE_RADIUS * .5, .08);
+            particle(AgarthaParticles.SUN_FLAME.get(), boss.getX(), floorY + .5, boss.getZ(), 80, FLARE_RADIUS * .5, .2, FLARE_RADIUS * .5, .08);
             sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.flare"), 2F, 1F);
             for (ServerPlayer p : List.copyOf(participants)) {
                 double dx = p.getX() - boss.getX(), dz = p.getZ() - boss.getZ(), d = Math.hypot(dx, dz);
                 if (d > FLARE_RADIUS) continue;
-                hurt(p, FLARE_DAMAGE);
+                hurt(p, attackDamage(phase, FLARE_DAMAGE));
                 if (d > .1) { p.push(dx / d * .8, .3, dz / d * .8); p.hurtMarked = true; }
             }
         }
@@ -331,16 +368,25 @@ public final class SunwardenFight extends ArenaBossFight {
             home(cx, 0, cz);
             particle(ParticleTypes.END_ROD, cx, floorY + 1.5, cz, 1, 0, 0, 0, 0);
             sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.shatter"), 2F, 1F);
+            attack = "";
+            telegraph = 0;
             glare = 0;
             zones.clear();
             return;
         }
         glare++;
+        if (telegraph > 0) {
+            tickAttack();
+        } else if (glare == COURT_FIRST_ATTACK || glare == COURT_SECOND_ATTACK) {
+            // Stay at the centre so the reflected beam and pillar shadows remain aligned.
+            ServerPlayer target = randomParticipant();
+            if (target != null) startAttack(target, glare == COURT_SECOND_ATTACK);
+        }
         if (glare == GLARE_CYCLE - GLARE_TELEGRAPH) markGlare();
         if (glare >= GLARE_CYCLE - GLARE_TELEGRAPH && glare < GLARE_CYCLE) {
             double progress = (glare - (GLARE_CYCLE - GLARE_TELEGRAPH)) / (double) GLARE_TELEGRAPH;
             if (glare % 4 == 0) {
-                particle(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1, boss.getZ(), (int) (6 + progress * 20), .8, .8, .8, .05);
+                particle(AgarthaParticles.SUN_SPARK.get(), boss.getX(), boss.getY() + 1, boss.getZ(), (int) (6 + progress * 20), .8, .8, .8, .05);
                 sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.charge"), 1.5F, (float) (.85 + progress * .4));
             }
         }
@@ -360,7 +406,7 @@ public final class SunwardenFight extends ArenaBossFight {
     }
 
     private void noonGlare() {
-        particle(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1, boss.getZ(), 1, 0, 0, 0, 0);
+        particle(AgarthaParticles.SUN_SPARK.get(), boss.getX(), boss.getY() + 1, boss.getZ(), 1, 0, 0, 0, 0);
         sound(boss.getX(), boss.getY(), boss.getZ(), AgarthaSounds.cue("entity.sunwarden.glare"), 2.5F, 1F);
         for (ServerPlayer p : List.copyOf(participants)) {
             boolean safe = false;
@@ -370,7 +416,7 @@ public final class SunwardenFight extends ArenaBossFight {
             }
             if (!safe) {
                 hurtMagic(p, GLARE_DAMAGE);
-                particle(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 12, .3, .5, .3, .03);
+                particle(AgarthaParticles.SUN_FLAME.get(), p.getX(), p.getY() + 1, p.getZ(), 12, .3, .5, .3, .03);
             }
         }
     }
@@ -461,6 +507,10 @@ public final class SunwardenFight extends ArenaBossFight {
         return caught ? previous : previous + 1;
     }
 
+    static int burstSize(net.minecraft.util.RandomSource random) {
+        return random.nextIntBetweenInclusive(3, 8);
+    }
+
     private void overcharge() {
         if (exposed > 0) {
             if (--exposed == 0) {
@@ -473,19 +523,15 @@ public final class SunwardenFight extends ArenaBossFight {
         if (age % 3 == 0) ring(ParticleTypes.END_ROD, cx, boss.getY() + 1.2, cz, WARD_RADIUS + .4);
         if (pattern < 0) {
             if (--patternTimer > 0) return;
-            do pattern = random.nextInt(PATTERNS); while (pattern == lastPattern);
-            lastPattern = pattern;
-            patternHalf = random.nextInt(24);
-            patternTimer = patternTelegraph(patterns);
-            zones.mark(patternZone(pattern, patternHalf, cx, floorY, cz, patternTimer));
-            sound(cx, floorY + 2, cz, AgarthaSounds.cue("entity.sunwarden.pattern_warn"), 1.6F, 1F);
+            patternsLeft = burstSize(random);
+            warnPattern();
             return;
         }
         int half = patternHalf;
         if (patternTimer % 4 == 0) {
             for (int dx = -RADIUS; dx <= RADIUS; dx++) for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                 if (dx * dx + dz * dz > (RADIUS - .5) * (RADIUS - .5) || !burns(pattern, half, dx, dz)) continue;
-                level.sendParticles(ParticleTypes.SMALL_FLAME, cx + dx, floorY + .1, cz + dz, 1, .2, 0, .2, 0);
+                level.sendParticles(AgarthaParticles.SUN_FLAME.get(), cx + dx, floorY + .1, cz + dz, 1, .2, 0, .2, 0);
             }
         }
         if (--patternTimer > 0) return;
@@ -494,15 +540,18 @@ public final class SunwardenFight extends ArenaBossFight {
             if (!burns(pattern, half, p.getX() - cx, p.getZ() - cz)) continue;
             caught = true;
             hurtMagic(p, PATTERN_DAMAGE);
-            particle(ParticleTypes.FLAME, p.getX(), p.getY() + .5, p.getZ(), 16, .3, .4, .3, .05);
+            particle(AgarthaParticles.SUN_FLAME.get(), p.getX(), p.getY() + .5, p.getZ(), 16, .3, .4, .3, .05);
         }
         for (int dx = -RADIUS; dx <= RADIUS; dx += 2) for (int dz = -RADIUS; dz <= RADIUS; dz += 2)
             if (dx * dx + dz * dz <= 90 && burns(pattern, half, dx, dz))
-                level.sendParticles(ParticleTypes.FLAME, cx + dx, floorY + .3, cz + dz, 2, .5, .1, .5, .02);
+                level.sendParticles(AgarthaParticles.SUN_FLAME.get(), cx + dx, floorY + .3, cz + dz, 2, .5, .1, .5, .02);
         sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.pattern"), 2F, 1F);
-        patterns++;
-        pattern = -1;
         dodged = dodgeProgress(dodged, caught);
+        if (--patternsLeft > 0) {
+            warnPattern();
+            return;
+        }
+        pattern = -1;
         if (dodged < REQUIRED_DODGES) {
             patternTimer = PATTERN_GAP;
         } else {
@@ -511,6 +560,19 @@ public final class SunwardenFight extends ArenaBossFight {
             home(cx, 0, cz);
             sound(cx, floorY + 1, cz, AgarthaSounds.cue("entity.sunwarden.shatter"), 1.6F, 1F);
         }
+    }
+
+    private void warnPattern() {
+        // Avoid either of the last two shapes, even across bursts.
+        do {
+            pattern = random.nextInt(PATTERNS);
+        } while (pattern == lastPattern || pattern == previousPattern);
+        previousPattern = lastPattern;
+        lastPattern = pattern;
+        patternHalf = random.nextInt(24);
+        patternTimer = patternTelegraph(pattern);
+        zones.set(PATTERN_SLOT, patternZone(pattern, patternHalf, cx, floorY, cz, patternTimer));
+        sound(cx, floorY + 2, cz, AgarthaSounds.cue("entity.sunwarden.pattern_warn"), 1.6F, Math.max(1F, 20F / patternTimer));
     }
 
     // ---- Blocks ----

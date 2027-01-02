@@ -87,6 +87,10 @@ public final class SeedValidator {
             ClimbingValidation.run(server);
             return;
         }
+        if (spec.equals("spell_rules")) {
+            SpellRulesValidation.run(server);
+            return;
+        }
         ServerLevel level = server.getLevel(AGARTHA_LEVEL);
         if (level == null) {
             Agartha.LOGGER.error("[SeedValidator] agartha level not available; skipping validation");
@@ -184,6 +188,7 @@ public final class SeedValidator {
         if (Boolean.getBoolean("agartha.validate.leylines")) report.add("leylines", leylines(level));
         if (Boolean.getBoolean("agartha.validate.deepwheat")) report.add("deepwheat", DeepwheatValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.blastpod")) report.add("blastpod", BlastpodValidation.run(level));
+        if (Boolean.getBoolean("agartha.validate.tumbleweed")) report.add("tumbleweed", TumbleweedValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.nature")) report.add("nature", NatureValidation.run(level));
         if (Boolean.getBoolean("agartha.validate.crust")) report.add("crust", CrustValidation.run(server));
         if (Boolean.getBoolean("agartha.validate.palettes")) report.add("palettes", PaletteRace.run(level));

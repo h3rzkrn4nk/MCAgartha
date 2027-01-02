@@ -1,9 +1,11 @@
 package dev.agartha.world;
 
 import dev.agartha.Agartha;
+import dev.agartha.world.structure.VaelSiteStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -36,6 +38,11 @@ public final class EmberSurfaceVentFeature extends Feature<NoneFeatureConfigurat
                 || !level.getFluidState(new BlockPos(centerX,centerY,centerZ)).isEmpty()
                 || level.getBlockEntity(new BlockPos(centerX,centerY,centerZ)) != null
                 || !level.getBiome(new BlockPos(centerX, centerY, centerZ)).is(VOLCANIC_TAG)) {
+            return false;
+        }
+        // A vent can reach ten blocks into a neighbouring chunk that has already placed its settlement.
+        if (level instanceof WorldGenRegion region && VaelSiteStructure.touchesClearing(
+                region.getLevel().structureManager().forWorldGenRegion(region), region.getCenter(), origin)) {
             return false;
         }
         Agartha.LOGGER.debug("[AgarthaDebug] ember_surface_vent at ({}, {}, {}) surfaceY={}",

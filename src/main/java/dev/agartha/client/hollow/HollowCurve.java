@@ -2,6 +2,8 @@ package dev.agartha.client.hollow;
 
 import dev.agartha.Agartha;
 import dev.agartha.config.AgarthaConfig;
+import dev.agartha.entity.SkyWhale;
+import dev.agartha.entity.WhaleDeckPhysics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -75,6 +77,17 @@ public final class HollowCurve {
     private static void followRim(Minecraft client) {
         var camera = client.gameRenderer.getMainCamera().position();
         float distance = client.options.getEffectiveRenderDistance() * 16.0F;
+        long now = System.nanoTime();
+        var viewer = client.getCameraEntity();
+        // Keep the last view of the shore through a whale's climb and dive, even from its deck.
+        // Track the camera for a smooth return to terrain sampling when the player steps off.
+        if (rimSeenFrom != null && viewer != null
+                && (viewer.getVehicle() instanceof SkyWhale || WhaleDeckPhysics.under(viewer) != null)) {
+            updateRim(distance);
+            rimSeenFrom = camera;
+            rimNanos = now;
+            return;
+        }
         int[] heights = new int[RIM_SAMPLES];
         int found = 0;
         for (int i = 0; i < RIM_SAMPLES; i++) {
@@ -85,25 +98,29 @@ public final class HollowCurve {
                 heights[found++] = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             }
         }
-        long now = System.nanoTime();
         boolean jumped = rimSeenFrom == null || rimSeenFrom.distanceToSqr(camera) > 48.0 * 48.0;
         if (found >= RIM_SAMPLES / 2) {
             java.util.Arrays.sort(heights, 0, found);
             // The low ground counts: haze belongs under the shore, not in the gaps between peaks.
             int land = heights[found / 5];
-            if (flatLods()) distance = FLAT_LOD_REACH;
-            rimRise = lift(distance) / distance;
             // Never quite down at the land: it would be edge-on, or upside down from a hollow.
             float height = (float) Math.max(2.0, camera.y - land);
-            float off = Math.abs(rim(rimRise, height, distance) - rim);
+            float reach = flatLods() ? FLAT_LOD_REACH : distance;
+            float off = Math.abs(rim(lift(reach) / reach, height, reach) - rim);
             if (off > RIM_SLACK) rimMoving = true;
             else if (off < RIM_SETTLED) rimMoving = false;
             if (jumped) rimHeight = height;
             else if (rimMoving) rimHeight += (height - rimHeight) * (1.0F - (float) Math.exp((rimNanos - now) * 4.0E-9));
-            rim = rim(rimRise, rimHeight, distance);
+            updateRim(distance);
             rimSeenFrom = camera;
         }
         rimNanos = now;
+    }
+
+    private static void updateRim(float distance) {
+        if (flatLods()) distance = FLAT_LOD_REACH;
+        rimRise = lift(distance) / distance;
+        rim = rim(rimRise, rimHeight, distance);
     }
 
     /** Elevation in radians of land {@code height} below the camera at {@code distance}, raised at the slope {@code rise}. */

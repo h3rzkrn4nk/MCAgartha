@@ -200,10 +200,22 @@ final class NpcValidation {
             LargerCreatures.enlarge(creature);
             float size = creature.getScale();
             LargerCreatures.enlarge(creature);
+            float kept = creature.getScale();
             String name = EntityType.getKey(type).getPath();
             out.addProperty(name, size);
+            // One from an older world, at 1.6 times, comes down into the range.
+            var scale = creature.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+            var id = Identifier.fromNamespaceAndPath(dev.agartha.Agartha.MOD_ID, "agartha_size");
+            boolean shrinks = true;
+            if (scale.hasModifier(id)) {
+                scale.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, 0.6,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                LargerCreatures.enlarge(creature);
+                shrinks = creature.getScale() >= LargerCreatures.MIN - 1.0E-4 && creature.getScale() <= LargerCreatures.MAX + 1.0E-4;
+                out.addProperty(name + "_from_older_world", creature.getScale());
+            }
             boolean grows = type != EntityType.VILLAGER && type != EntityType.ZOMBIE;
-            if (grows ? size < 1.4F || size > 1.6F || creature.getScale() != size : size != 1F) {
+            if (grows ? size < LargerCreatures.MIN - 1.0E-4 || size > LargerCreatures.MAX + 1.0E-4 || kept != size || !shrinks : size != 1F) {
                 problems.add(name + ": scale " + size);
             }
         }

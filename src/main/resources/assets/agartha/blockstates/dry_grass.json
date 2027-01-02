@@ -34,6 +34,70 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/dry_grass"
+        },
+        {
+          "model": "agartha:block/mid/dry_grass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/dry_grass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/dry_grass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/mid/dry_grass_2"
+        },
+        {
+          "model": "agartha:block/mid/dry_grass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/dry_grass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/dry_grass_2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/dry_grass"
+        },
+        {
+          "model": "agartha:block/far/dry_grass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/dry_grass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/dry_grass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/far/dry_grass_2"
+        },
+        {
+          "model": "agartha:block/far/dry_grass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/dry_grass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/dry_grass_2",
+          "y": 270
+        }
+      ],
       "2d": [
         {
           "model": "agartha:block/flat/dry_grass"

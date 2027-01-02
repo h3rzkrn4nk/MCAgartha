@@ -19,8 +19,6 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class SkyFogOcclusion {
     /** Open biomes: fog distance (share of the biome fog range) at and above which the sky is clear, and how fast it hazes below. */
     private static final float NONE_AT = 0.80F, HAZE_OVER = 0.50F;
-    /** Easing rate per second towards the current biome's amount. */
-    private static final float EASE = 2.5F;
     private static float red = 1.0F, green = 1.0F, blue = 1.0F, amount, overhead;
     private static long lastNanos;
 
@@ -57,9 +55,9 @@ public final class SkyFogOcclusion {
             goalOverhead = Math.max(goalOverhead, ash * FogDensity.MURK.overhead());
         }
         long now = System.nanoTime();
-        float seconds = lastNanos == 0L ? 1.0F : Math.min(1.0F, (now - lastNanos) / 1.0e9F);
+        float seconds = lastNanos == 0L ? Float.POSITIVE_INFINITY : Math.min(1.0F, (now - lastNanos) / 1.0e9F);
         lastNanos = now;
-        float step = 1.0F - (float) Math.exp(-EASE * seconds);
+        float step = FogDensity.fadeStep(seconds);
         amount += (goal - amount) * step;
         overhead += (goalOverhead - overhead) * step;
         return amount;

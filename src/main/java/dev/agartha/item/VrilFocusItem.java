@@ -62,6 +62,10 @@ public final class VrilFocusItem extends Item {
             return 2 + slots;
         }
 
+        public boolean supportsForm(String form) {
+            return this != GAUNTLET || (!form.equals("beam") && !form.equals("rune"));
+        }
+
         /** How many Beam pulses it channels at most (the Rod's 2 s). */
         public int beamPulses(int pulses) {
             return this == ROD || this == BONE ? Math.min(pulses, VrilBalance.ROD_BEAM_PULSES) : pulses;
@@ -162,7 +166,7 @@ public final class VrilFocusItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {
-            if (!Spells.cast(serverPlayer, kind)) return InteractionResult.FAIL;
+            if (!Spells.cast(serverPlayer, kind, player.getItemInHand(hand))) return InteractionResult.FAIL;
             // Each cast wears the focus; it breaks at the end of its durability.
             if (!dev.agartha.boss.DreamEncounterManager.inDream(serverPlayer))
                 serverPlayer.getItemInHand(hand).hurtAndBreak(VrilBalance.STAFF_CAST_WEAR, serverPlayer, hand);

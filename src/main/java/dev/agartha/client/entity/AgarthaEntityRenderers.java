@@ -58,6 +58,7 @@ public final class AgarthaEntityRenderers {
         ArenaRenderers.register(event);
         DinosaurRenderer.register(event);
         WildlifeRenderer.register(event);
+        event.registerEntityRenderer(AgarthaEntities.TUMBLEWEED.get(), TumbleweedRenderer::new);
         event.registerEntityRenderer(AgarthaEntities.HOLLOW_KING.get(), HollowKingRenderer::new);
         event.registerEntityRenderer(dev.agartha.registry.AgarthaWilds.CRYSTAL_COLOSSUS.get(), context -> new Renderer<>(context,
                 new DefaultedEntityGeoModel<dev.agartha.entity.CrystalColossus>(id("creature/crystal_colossus")),

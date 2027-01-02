@@ -6,11 +6,11 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 /**
- * Agartha's sound effects and biome ambience are switched off for the time being; its music and all vanilla sounds
- * play. Set {@link #SOUND_EFFECTS} to true to bring them back (and take the notes out of the changelogs).
+ * One switch for all of Agartha's sound effects and biome ambience; its music and all vanilla sounds always play.
+ * With {@link #SOUND_EFFECTS} at false they are silent. Their files are in Agartha Assets either way.
  */
 public final class SoundEffectSwitch {
-    static final boolean SOUND_EFFECTS = false;
+    static final boolean SOUND_EFFECTS = true;
 
     private SoundEffectSwitch() {}
 

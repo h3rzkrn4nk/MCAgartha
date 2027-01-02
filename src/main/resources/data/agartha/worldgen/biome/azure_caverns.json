@@ -25,7 +25,7 @@
       "additions": [
         {
           "sound": "agartha:ambient.cave.crystal.additions",
-          "tick_chance": 0.0014
+          "tick_chance": 0.002
         },
         {
           "sound": "minecraft:ambient.warped_forest.additions",

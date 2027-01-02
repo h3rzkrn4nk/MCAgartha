@@ -14,15 +14,16 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
- * Agartha's vanilla animals and other neutral or friendly creatures grow 1.4 to 1.6 times their
- * usual size (tag {@code agartha:enlarged}). Each rolls its size on its first tick and keeps it. One
- * that would end up inside blocks stays as it is until the chunk is next loaded.
+ * Agartha's vanilla animals and other neutral or friendly creatures grow 1.2 to 1.4 times their
+ * usual size (tag {@code agartha:enlarged}). Each rolls its size on its first tick and keeps it, unless it
+ * is larger than that: they once grew up to 1.6 times. One that would end up inside blocks stays as
+ * it is until the chunk is next loaded.
  */
 public final class LargerCreatures {
     public static final TagKey<EntityType<?>> ENLARGED = TagKey.create(Registries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "enlarged"));
     private static final Identifier MODIFIER = Identifier.fromNamespaceAndPath(Agartha.MOD_ID, "agartha_size");
-    private static final double MIN = 1.4, MAX = 1.6;
+    public static final double MIN = 1.2, MAX = 1.4;
 
     private LargerCreatures() {
     }
@@ -41,12 +42,14 @@ public final class LargerCreatures {
     public static void enlarge(LivingEntity creature) {
         if (!creature.getType().builtInRegistryHolder().is(ENLARGED)) return;
         AttributeInstance scale = creature.getAttribute(Attributes.SCALE);
-        if (scale == null || scale.hasModifier(MODIFIER)) return;
+        if (scale == null) return;
+        AttributeModifier before = scale.getModifier(MODIFIER);
+        if (before != null && before.amount() <= MAX - 1.0) return;
         double size = MIN + creature.getRandom().nextDouble() * (MAX - MIN);
         var grown = creature.getDimensions(creature.getPose()).scale((float) size)
                 .makeBoundingBox(creature.position()).deflate(1.0E-6);
-        if (!creature.level().noBlockCollision(creature, grown)) return;
-        scale.addPermanentModifier(new AttributeModifier(MODIFIER, size - 1.0,
+        if (before == null && !creature.level().noBlockCollision(creature, grown)) return;
+        scale.addOrReplacePermanentModifier(new AttributeModifier(MODIFIER, size - 1.0,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 }

@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_aurora_bloom"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_aurora_bloom"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_aurora_bloom"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_aurora_bloom"
       }

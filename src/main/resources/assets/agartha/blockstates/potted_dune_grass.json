@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_dune_grass"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_dune_grass"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_dune_grass"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_dune_grass"
       }

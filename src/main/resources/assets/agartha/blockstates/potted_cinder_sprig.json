@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_cinder_sprig"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_cinder_sprig"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_cinder_sprig"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_cinder_sprig"
       }

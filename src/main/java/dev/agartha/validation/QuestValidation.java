@@ -8,6 +8,7 @@ import dev.agartha.Agartha;
 import dev.agartha.entity.ShadowFish;
 import dev.agartha.entity.SkyLife;
 import dev.agartha.entity.SkyWhale;
+import dev.agartha.network.WhaleDeckActionPayload;
 import dev.agartha.npc.DialogueCondition;
 import dev.agartha.npc.NpcRegistries;
 import dev.agartha.quest.QuestDef;
@@ -16,6 +17,8 @@ import dev.agartha.quest.QuestLog;
 import dev.agartha.quest.Quests;
 import dev.agartha.registry.AgarthaEntities;
 import dev.agartha.registry.AgarthaItems;
+import dev.agartha.vril.Spells;
+import dev.agartha.vril.VrilPath;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -25,6 +28,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -41,8 +45,11 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Checks every quest's references and texts, finishes each one in the order its requirements
@@ -406,6 +413,44 @@ final class QuestValidation {
     }
 
     /** Down, with its flank by the player rather than over them. */
+    private static void checkDeckSleep(ServerPlayer player, SkyWhale whale, JsonArray problems, JsonObject report) {
+        var level = player.level();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        var clocks = level.getServer().clockManager();
+        long originalTime = clocks.getTotalTicks(clock);
+        var data = Spells.data(player);
+        int originalTier = data.tier(VrilPath.HOLLOW);
+        BlockPos foot = new BlockPos(2, 0, 2);
+        var bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        whale.plot().set(foot, bed.setValue(BedBlock.PART, BedPart.FOOT));
+        whale.plot().set(foot.south(), bed.setValue(BedBlock.PART, BedPart.HEAD));
+        whale.tick();
+        var use = new WhaleDeckActionPayload(whale.getId(), false, foot, Direction.UP, new Vec3(2.5, 23.8, 2.5));
+        try {
+            for (boolean hollow : new boolean[]{false, true}) {
+                data.setTier(VrilPath.HOLLOW, hollow ? 1 : 0);
+                for (boolean night : new boolean[]{false, true}) {
+                    clocks.setTotalTicks(clock, night ? 18000 : 6000);
+                    level.environmentAttributes().invalidateTickCache();
+                    level.updateSkyBrightness();
+                    whale.deckAction(player, use);
+                    player.doTick();
+                    boolean asleep = player.isSleeping();
+                    String key = "deck_sleep_" + (hollow ? "hollow_" : "ordinary_") + (night ? "night" : "day");
+                    report.addProperty(key, asleep);
+                    if (asleep != (night != hollow)) problems.add(key + " returned " + asleep);
+                    if (asleep) player.stopSleepInBed(true, true);
+                    whale.tick();
+                }
+            }
+        } finally {
+            data.setTier(VrilPath.HOLLOW, originalTier);
+            clocks.setTotalTicks(clock, originalTime);
+            level.environmentAttributes().invalidateTickCache();
+            level.updateSkyBrightness();
+        }
+    }
+
     private static boolean beside(SkyWhale whale, ServerPlayer player) {
         double flat = Math.hypot(whale.getX() - player.getX(), whale.getZ() - player.getZ());
         return flat > 10 && flat < 20 && Math.abs(whale.getY() - player.getY()) < 4;
@@ -413,7 +458,7 @@ final class QuestValidation {
 
     private static void sky(ServerPlayer player, JsonArray problems, JsonObject report) {
         ServerLevel level = player.level();
-        BlockPos floor = new BlockPos(8, level.getMaxY() - 100, 8);
+        BlockPos floor = new BlockPos(8, level.getMaxY() - 220, 8);
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.getChunk(x, z);
         player.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
 
@@ -482,22 +527,38 @@ final class QuestValidation {
         if (!(high > low + 3 && other.getY() < high - 3)) problems.add("the whale did not climb and sink");
         player.stopRiding();
         if (!player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) problems.add("no slow fall on leaving");
-        SkyWhale same = dev.agartha.entity.WhaleBond.call(player);
-        report.addProperty("whistle_calls_same", same == other);
-        if (same != other) problems.add("the whistle did not call the bonded whale");
-        other.discard();
+        player.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+        other.snapTo(floor.getX() + 0.5, floor.getY() + 180, floor.getZ() + 0.5, 0F, 0F);
+        var before = other.position();
+        ItemStack whistle = new ItemStack(AgarthaItems.GOLDEN_WHISTLE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        whistle.use(level, player, InteractionHand.MAIN_HAND);
+        boolean boarded = player.getVehicle() == other && other.position().equals(before)
+                && player.getY() > other.getY();
+        report.addProperty("whistle_calls_same", boarded);
+        if (!boarded) problems.add("the whistle failed to put the rider on the bonded whale in place");
+        if (whistle.getDamageValue() != 1) problems.add("boarding did not cost one whistle durability");
+        player.stopRiding();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        dev.agartha.entity.WhaleBond.dismiss(player);
+        if (other.isRemoved()) problems.add("the whale left without a whistle in hand");
+        player.setItemInHand(InteractionHand.OFF_HAND, whistle);
+        dev.agartha.entity.WhaleBond.dismiss(player);
+        report.addProperty("whistle_dismissed", other.isRemoved());
+        if (!other.isRemoved()) problems.add("the whistle did not dismiss the bonded whale");
+        if (whistle.getDamageValue() != 1) problems.add("offhand dismissal wore out the whistle");
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        player.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
         SkyWhale arrived = dev.agartha.entity.WhaleBond.call(player);
         report.addProperty("whistle_after_loss", arrived != null && arrived.rideable());
         if (arrived == null || !arrived.rideable()) {
             problems.add("no whale answered after the old one was gone");
         } else {
-            for (int i = 0; i < 300; i++) {
-                arrived.tickCount++;
-                arrived.travel(net.minecraft.world.phys.Vec3.ZERO);
-            }
-            if (!beside(arrived, player)) problems.add("called whale stayed " + arrived.distanceTo(player) + " away");
+            if (player.getVehicle() != arrived || player.getY() <= floor.getY()) problems.add("the whistle did not lift the rider");
+            player.stopRiding();
             arrived.discard();
         }
+        player.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
 
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AgarthaItems.WHALE_HARNESS.get()));
         whale.interact(player, InteractionHand.MAIN_HAND, whale.position());
@@ -509,9 +570,27 @@ final class QuestValidation {
             problems.add("harness or boarding failed: " + whale.harnessed() + " " + player.position() + " whale " + whale.position());
         }
         player.stopRiding();
-        whale.discard();
-
+        player.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        dev.agartha.entity.WhaleBond.dismiss(player);
+        if (whale.isRemoved()) problems.add("the whale left with a player on deck");
+        if (whistle.getDamageValue() != 1) problems.add("a refused dismissal wore out the whistle");
         player.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+        int plot = whale.plotIndex();
+        dev.agartha.entity.WhaleBond.dismiss(player);
+        if (whistle.getDamageValue() != 1) problems.add("main hand dismissal wore out the whistle");
+        whistle.setDamageValue(whistle.getMaxDamage() - 1);
+        whistle.use(level, player, InteractionHand.MAIN_HAND);
+        if (!whistle.isEmpty()) problems.add("the whistle did not break on its last use");
+        Entity bonded = dev.agartha.entity.WhaleBond.of(player).whale().map(level::getEntity).orElse(null);
+        SkyWhale recalled = bonded instanceof SkyWhale skyWhale ? skyWhale : null;
+        boolean keptDeck = whale.isRemoved() && recalled != null && recalled.harnessed()
+                && plot >= 0 && recalled.plot() != null && recalled.plotIndex() == plot;
+        report.addProperty("whistle_kept_deck", keptDeck);
+        if (!keptDeck) problems.add("the recalled whale lost its deck");
+        if (recalled == null || !recalled.carries(player) || player.isPassenger()) problems.add("the whistle did not board the deck");
+        if (keptDeck) checkDeckSleep(player, recalled, problems, report);
+        if (recalled != null) recalled.discard();
+        whale.discard();
         reset(player);
         begin(player, id("shadows_on_the_stone"), 0);
         ShadowFish fish = AgarthaEntities.SHADOW_FISH.get().create(level, EntitySpawnReason.COMMAND);

@@ -86,14 +86,17 @@ public final class HollowedWarrenStructure extends Structure {
     private static final int HALL_RADIUS = 10;
     /** Rooms of the side wings, by kind. Anything not named here is an ossuary or root chamber. */
     private static final Map<Cell, String> WING_ROOMS = Map.ofEntries(
+            // Break up the long runs of ossuaries along the descent.
+            Map.entry(new Cell(-2, 3, -1), "refectory"), Map.entry(new Cell(-2, 2, -1), "forge"),
+            Map.entry(new Cell(3, 1, -1), "crypt"), Map.entry(new Cell(1, 0, 1), "crypt"),
             // Floor 3: the library wing east of the entry.
             Map.entry(new Cell(1, 3, -1), "library"), Map.entry(new Cell(3, 3, -1), "cells"),
-            Map.entry(new Cell(2, 3, -2), "device"), Map.entry(new Cell(1, 3, 1), "treasury"),
+            Map.entry(new Cell(2, 3, -2), "device"), Map.entry(new Cell(2, 3, 0), "treasury"),
             // Floor 2: a great hall to the east, cells and archives to the west.
             Map.entry(new Cell(2, 2, 1), "great_hall"), Map.entry(new Cell(3, 2, 0), "cells"),
             Map.entry(new Cell(2, 2, 2), "library"), Map.entry(new Cell(1, 2, 2), "treasury"),
             Map.entry(new Cell(-3, 2, 0), "device"), Map.entry(new Cell(-2, 2, 1), "cells"),
-            Map.entry(new Cell(-1, 2, 2), "library"),
+            Map.entry(new Cell(-2, 2, 2), "library"),
             // Floor 1: the western great hall and its ring.
             Map.entry(new Cell(-1, 1, -3), "library"), Map.entry(new Cell(-2, 1, -2), "great_hall"),
             Map.entry(new Cell(-3, 1, -2), "cells"), Map.entry(new Cell(-3, 1, 0), "device"),
@@ -158,8 +161,10 @@ public final class HollowedWarrenStructure extends Structure {
         }
         int ground = shaftGround(context, x, z, 3);
         if (ground == Integer.MIN_VALUE) return Optional.empty();
-        // This offset keeps the return clear of the rooms and corridors stacked above the throne.
-        int returnX = x + 11, returnZ = z + 10;
+        Rotation rotation = Rotation.getRandom(context.random());
+        // Local (25, 4) replaces the rear right pillar, clear of the nave and the stacked rooms.
+        BlockPos exit = biomePos.offset(new BlockPos(11, 0, -10).rotate(rotation));
+        int returnX = exit.getX(), returnZ = exit.getZ();
         int returnGround = restOnly ? ground : shaftGround(context, returnX, returnZ, 5);
         if (returnGround == Integer.MIN_VALUE) return Optional.empty();
         Cell mouth;
@@ -176,7 +181,6 @@ public final class HollowedWarrenStructure extends Structure {
             mouth = new Cell(0, UPPER_FLOOR + Math.ceilDiv(roundedRise, STOREY), 0);
             mouthY = floorY(UPPER_FLOOR) + roundedRise;
         }
-        Rotation rotation = Rotation.getRandom(context.random());
         List<Link> links = restOnly ? planRest() : plan(context.random(), mouth);
         long decorationSeed = context.random().nextLong();
         RoomGrid grid = roomGrid(biomePos, rotation, links, RandomSource.create(decorationSeed), mouth, mouthY);
@@ -187,11 +191,14 @@ public final class HollowedWarrenStructure extends Structure {
         return Optional.of(new GenerationStub(biomePos, builder -> {
             assemble(context, builder, links, grid, RandomSource.create(decorationSeed), restOnly);
             builder.addPiece(new Shaft(new BoundingBox(x - SHAFT_RADIUS, shaftBase, z - SHAFT_RADIUS,
-                    x + SHAFT_RADIUS, ground + 4, z + SHAFT_RADIUS), false));
+                    x + SHAFT_RADIUS, ground + 4, z + SHAFT_RADIUS), false, Rotation.NONE));
             if (!restOnly) {
-                builder.addPiece(new Shaft(new BoundingBox(returnX - SHAFT_RADIUS, floorY(0) + 1,
-                        returnZ - SHAFT_RADIUS - Shaft.APPROACH, returnX + SHAFT_RADIUS, returnGround + 4,
-                        returnZ + SHAFT_RADIUS), true));
+                Rotation shaftRotation = rotation.getRotated(Rotation.CLOCKWISE_180);
+                BlockPos base = exit.atY(floorY(0) + 1);
+                BoundingBox bounds = BoundingBox.fromCorners(
+                        base.offset(new BlockPos(-SHAFT_RADIUS, 0, -SHAFT_RADIUS - Shaft.APPROACH).rotate(shaftRotation)),
+                        base.offset(new BlockPos(SHAFT_RADIUS, 0, SHAFT_RADIUS).rotate(shaftRotation)).atY(returnGround + 4));
+                builder.addPiece(new Shaft(bounds, true, shaftRotation));
             }
         }));
     }
@@ -219,7 +226,8 @@ public final class HollowedWarrenStructure extends Structure {
 
     private static RoomGrid roomGrid(BlockPos entrance, Rotation rotation, List<Link> links, RandomSource random,
             Cell mouth, int mouthY) {
-        int[] xGaps = roomGaps(random), zGaps = roomGaps(random);
+        int minimum = mouth.equals(REST_MOUTH) ? 22 : 20;
+        int[] xGaps = roomGaps(random, minimum), zGaps = roomGaps(random, minimum);
         for (Link link : links) {
             Cell a = link.from(), b = link.to();
             boolean alongX = a.x() != b.x();
@@ -233,10 +241,10 @@ public final class HollowedWarrenStructure extends Structure {
         return new RoomGrid(entrance, rotation, roomOffsets(xGaps), roomOffsets(zGaps), mouth, mouthY);
     }
 
-    private static int[] roomGaps(RandomSource random) {
+    private static int[] roomGaps(RandomSource random, int minimum) {
         int[] gaps = new int[6];
         int phase = random.nextInt(4);
-        for (int i = 0; i < gaps.length; i++) gaps[i] = 22 + 2 * ((phase + i) % 4);
+        for (int i = 0; i < gaps.length; i++) gaps[i] = minimum + 2 * ((phase + i) % 4);
         return gaps;
     }
 
@@ -290,19 +298,18 @@ public final class HollowedWarrenStructure extends Structure {
         route(links, new Cell(-3, 3, -1), BURROW, new Cell(-3, 3, 1), new Cell(-2, 3, 1),
                 new Cell(-2, 3, 0), new Cell(-2, 3, -1));
         route(links, REFUGE, PENITENT_HOMES, PENITENT_MEMORIAL);
-        route(links, LOWER_GUARD, new Cell(3, 0, 2), new Cell(3, 0, 3), new Cell(2, 0, 3),
-                new Cell(1, 0, 3), new Cell(1, 0, 2), new Cell(1, 0, 1));
+        route(links, LOWER_GUARD, new Cell(3, 0, 2), new Cell(2, 0, 2), new Cell(1, 0, 2), new Cell(1, 0, 1));
         route(links, new Cell(1, 1, -3), new Cell(1, 1, -2), new Cell(2, 1, -2));
         route(links, new Cell(-2, 2, -2), new Cell(-1, 2, -2), new Cell(-1, 2, -1), new Cell(-1, 2, 0));
         // Side wings on every storey: loops, dead ends and ladders make the Warren hard to map.
         route(links, new Cell(0, 3, -1), new Cell(1, 3, -1), new Cell(2, 3, -1), new Cell(3, 3, -1),
                 new Cell(3, 3, -2), new Cell(2, 3, -2), new Cell(1, 3, -2));
-        route(links, new Cell(2, 3, -1), new Cell(2, 3, 0), new Cell(2, 3, 1), new Cell(1, 3, 1));
+        route(links, new Cell(2, 3, -1), new Cell(2, 3, 0));
         route(links, new Cell(1, 2, 0), new Cell(2, 2, 0), new Cell(3, 2, 0), new Cell(3, 2, 1),
                 new Cell(2, 2, 1), new Cell(2, 2, 2), new Cell(1, 2, 2));
         route(links, new Cell(2, 2, 0), new Cell(2, 2, 1));
         route(links, new Cell(-2, 2, -1), new Cell(-3, 2, -1), new Cell(-3, 2, 0), new Cell(-3, 2, 1),
-                new Cell(-2, 2, 1), new Cell(-2, 2, 2), new Cell(-1, 2, 2));
+                new Cell(-2, 2, 1), new Cell(-2, 2, 2));
         route(links, new Cell(-2, 2, 0), new Cell(-2, 2, 1));
         route(links, new Cell(0, 1, -3), new Cell(-1, 1, -3), new Cell(-2, 1, -3), new Cell(-2, 1, -2),
                 new Cell(-3, 1, -2), new Cell(-3, 1, -1), new Cell(-3, 1, 0), new Cell(-2, 1, 0));
@@ -310,7 +317,7 @@ public final class HollowedWarrenStructure extends Structure {
         route(links, new Cell(2, 1, -2), new Cell(2, 1, -1), new Cell(2, 1, 0));
         route(links, new Cell(0, 0, 1), new Cell(-1, 0, 1), new Cell(-2, 0, 1), new Cell(-2, 0, 2),
                 new Cell(-1, 0, 2), new Cell(-1, 0, 3));
-        route(links, new Cell(-2, 0, 1), new Cell(-2, 0, 0), new Cell(-2, 0, -1), new Cell(-1, 0, -1));
+        route(links, new Cell(-2, 0, 1), new Cell(-2, 0, 0), new Cell(-2, 0, -1));
         int side = 1;
         for (int floor = UPPER_FLOOR + 1; floor <= mouth.floor(); floor++) {
             addEntranceFloor(links, floor, side, random.nextBoolean() ? 1 : -1);
@@ -332,11 +339,9 @@ public final class HollowedWarrenStructure extends Structure {
         Cell bend = new Cell(0, floor, turn);
         Cell junction = new Cell(side, floor, turn);
         Cell descent = new Cell(side, floor, 0);
-        // Keep the stair exits on opposite sides across successive floors. A loop
-        // and a blind gallery branch from the route between the two stair rooms.
+        // Keep the loop between the stair rooms and alternate the exits.
         route(links, arrival, bend, junction, descent, new Cell(0, floor - 1, 0));
         route(links, junction, new Cell(side * 2, floor, turn), new Cell(side * 2, floor, 0), descent);
-        route(links, arrival, new Cell(0, floor, -turn));
     }
 
     private static void route(List<Link> links, Cell... cells) {
@@ -435,14 +440,17 @@ public final class HollowedWarrenStructure extends Structure {
     public static final class Shaft extends StructurePiece {
         private static final int APPROACH = 4;
         private final boolean throneReturn;
+        private final Rotation rotation;
 
-        Shaft(BoundingBox box, boolean throneReturn) {
+        Shaft(BoundingBox box, boolean throneReturn, Rotation rotation) {
             super(AgarthaStructures.WARREN_SHAFT.get(), 0, box);
             this.throneReturn = throneReturn;
+            this.rotation = rotation;
         }
 
         Shaft(CompoundTag tag) {
             super(AgarthaStructures.WARREN_SHAFT.get(), tag);
+            rotation = Rotation.valueOf(tag.getStringOr("ShaftRotation", "NONE"));
             throneReturn = tag.getBooleanOr("ThroneReturn", false);
         }
 
@@ -450,13 +458,19 @@ public final class HollowedWarrenStructure extends Structure {
             return throneReturn;
         }
 
+        public BlockPos at(int dx, int y, int dz) {
+            // The approach extends only the doorway side of the bounding box.
+            return getBoundingBox().getCenter().atY(y)
+                    .offset(new BlockPos(dx, 0, dz + (throneReturn ? APPROACH / 2 : 0)).rotate(rotation));
+        }
+
         public BlockPos ladderFoot() {
-            BoundingBox box = getBoundingBox();
-            return new BlockPos(box.getCenter().getX(), box.minY(), box.maxZ() - 1);
+            return at(0, getBoundingBox().minY(), 2);
         }
 
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            tag.putString("ShaftRotation", rotation.name());
             if (throneReturn) tag.putBoolean("ThroneReturn", true);
         }
 
@@ -464,24 +478,25 @@ public final class HollowedWarrenStructure extends Structure {
         public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
                 RandomSource random, BoundingBox chunkBox, ChunkPos chunk, BlockPos referencePos) {
             BoundingBox box = getBoundingBox();
-            int x = box.getCenter().getX(), z = box.maxZ() - SHAFT_RADIUS, ground = box.maxY() - 4;
+            int ground = box.maxY() - 4;
             BlockState wall = AgarthaBlocks.HOLLOWED_STONE.get().defaultBlockState();
-            BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
+            BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, rotation.rotate(Direction.NORTH));
             BlockState seal = AgarthaBlocks.HOLLOWED_SEAL.get().defaultBlockState()
                     .setValue(SealBlock.PUZZLE, SealBlock.Puzzle.TRIAL).setValue(SealBlock.HINT, 1);
             BlockState lamp = Blocks.SHROOMLIGHT.defaultBlockState();
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            for (int y = box.minY(); y <= box.maxY(); y++) {
-                for (int dx = -SHAFT_RADIUS; dx <= SHAFT_RADIUS; dx++) {
-                    for (int dz = -SHAFT_RADIUS; dz <= SHAFT_RADIUS; dz++) {
-                        boolean outer = Math.abs(dx) == SHAFT_RADIUS || Math.abs(dz) == SHAFT_RADIUS;
-                        boolean inner = Math.abs(dx) < 2 && Math.abs(dz) < 2;
+
+            for (int dx = -SHAFT_RADIUS; dx <= SHAFT_RADIUS; dx++) {
+                for (int dz = -SHAFT_RADIUS; dz <= SHAFT_RADIUS; dz++) {
+                    BlockPos.MutableBlockPos pos = at(dx, box.minY(), dz).mutable();
+                    boolean outer = Math.abs(dx) == SHAFT_RADIUS || Math.abs(dz) == SHAFT_RADIUS;
+                    boolean inner = Math.abs(dx) < 2 && Math.abs(dz) < 2;
+                    for (int y = box.minY(); y <= box.maxY(); y++) {
                         BlockState state;
                         if (y < ground) {
                             boolean doorway = throneReturn && dz == -SHAFT_RADIUS && Math.abs(dx) <= 1
                                     && y <= box.minY() + 2;
                             if (dx == 0 && dz == 2) state = ladder;
-                            // The throne's way out stays sealed until the Hollow King falls (for now, always).
+                            // The throne's way out stays sealed until the Hollow King falls.
                             else if (doorway) state = seal;
                             else if (throneReturn && dx == -SHAFT_RADIUS && dz == 0 && (y - box.minY() - 3) % 8 == 0) state = lamp;
                             else state = outer ? wall : Blocks.AIR.defaultBlockState();
@@ -496,13 +511,14 @@ public final class HollowedWarrenStructure extends Structure {
                         } else {
                             state = Blocks.AIR.defaultBlockState();
                         }
-                        if (chunkBox.isInside(pos.set(x + dx, y, z + dz))) level.setBlock(pos, state, 2);
+                        pos.setY(y);
+                        if (chunkBox.isInside(pos)) level.setBlock(pos, state, 2);
                     }
                 }
             }
             if (throneReturn) {
-                for (BlockPos approach : BlockPos.betweenClosed(x - 1, box.minY(), box.minZ(),
-                        x + 1, box.minY() + 2, z - SHAFT_RADIUS - 1)) {
+                for (BlockPos approach : BlockPos.betweenClosed(at(-1, box.minY(), -SHAFT_RADIUS - APPROACH),
+                        at(1, box.minY() + 2, -SHAFT_RADIUS - 1))) {
                     if (chunkBox.isInside(approach)) level.setBlock(approach, Blocks.AIR.defaultBlockState(), 2);
                 }
             }

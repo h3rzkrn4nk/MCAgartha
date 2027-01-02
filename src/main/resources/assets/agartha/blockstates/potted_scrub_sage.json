@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_scrub_sage"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_scrub_sage"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_scrub_sage"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_scrub_sage"
       }

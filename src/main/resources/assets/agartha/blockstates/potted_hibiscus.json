@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_hibiscus"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_hibiscus"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_hibiscus"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_hibiscus"
       }

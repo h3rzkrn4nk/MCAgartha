@@ -14,10 +14,16 @@
         "block_search_extent": 8,
         "offset": 2.0
       },
-      "additions": {
-        "sound": "agartha:ambient.meadow.additions",
-        "tick_chance": 0.0014
-      }
+      "additions": [
+        {
+          "sound": "agartha:ambient.meadow.day.additions",
+          "tick_chance": 0.0025
+        },
+        {
+          "sound": "agartha:ambient.meadow.night.additions",
+          "tick_chance": 0.0025
+        }
+      ]
     }
   },
   "effects": {

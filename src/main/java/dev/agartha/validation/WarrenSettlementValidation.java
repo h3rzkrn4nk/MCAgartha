@@ -39,6 +39,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -47,6 +48,7 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -115,6 +117,23 @@ final class WarrenSettlementValidation {
         if (warren) {
             checkWarren(level, start, result, problems, name.equals("penitents_rest"));
         } else {
+            if (start.getPieces().getFirst() instanceof PoolElementStructurePiece piece) {
+                String filename = name.equals("vael_mill_ruin") ? "river_mill" : name;
+                var template = level.getServer().getStructureManager().get(Identifier.fromNamespaceAndPath(
+                        Agartha.MOD_ID, name + "/" + filename)).orElseThrow();
+                var ground = new JsonObject();
+                var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
+                for (var grass : template.filterBlocks(piece.getPosition(), settings, Blocks.GRASS_BLOCK)) {
+                    var state = level.getBlockState(grass.pos());
+                    if (state.isAir() || !state.getFluidState().isEmpty()) {
+                        problems.add("missing settlement ground at " + grass.pos().toShortString());
+                    }
+                    String block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                    ground.addProperty(block, ground.has(block) ? ground.get(block).getAsInt() + 1 : 1);
+                }
+                result.add("template_grass_surfaces", ground);
+                result.addProperty("biome", level.getBiome(box.getCenter()).getRegisteredName());
+            }
             if (mill) {
                 checkMill(level, start, result, problems);
                 if (intact && start.getPieces().getFirst() instanceof PoolElementStructurePiece piece) {
@@ -373,8 +392,11 @@ final class WarrenSettlementValidation {
                     floors.add(module.getBoundingBox().minY());
                     switch (module.module()) {
                         case "altar" -> checkAltar(level, module, problems);
+                        case "crypt", "forge" -> checkSpawner(level, module.at(10, 1, 5), problems);
+                        case "refectory" -> checkSpawner(level, module.at(10, 1, 7), problems);
                         case "guard" -> {
                             guards++;
+                            checkCache(level, module.at(2, 2, 4), "warren_supplies", problems);
                             checkSpawner(level, module.at(10, 1, 5), problems);
                         }
                         case "penitents_rest" -> {
@@ -393,8 +415,9 @@ final class WarrenSettlementValidation {
                             homes = module;
                             checkRestSpawns(level, module.at(7, 1, 7), problems);
                             checkAisle(level, module, 7, 1, 13, problems);
-                            checkWorkstation(level, module, Blocks.CRAFTING_TABLE, 3, 5, 1, problems);
-                            checkWorkstation(level, module, Blocks.FURNACE, 9, 11, -1, problems);
+                            for (int x = 1; x <= 13; x++) for (int z = 6; z <= 8; z++) {
+                                if (!walkableFloor(level, module.at(x, 0, z))) problems.add("blocked housing aisle at " + x + "," + z);
+                            }
                         }
                         case "penitent_memorial" -> {
                             checkRestSpawns(level, module.at(7, 1, 7), problems);
@@ -403,7 +426,11 @@ final class WarrenSettlementValidation {
                                 problems.add("missing fed altar at the Penitent memorial");
                             }
                         }
+                        case "ladder_hall" -> {
+                            for (int x : new int[]{4, 10}) checkCache(level, module.at(x, 2, x), "warren_supplies", problems);
+                        }
                         case "entry_mouth" -> {
+                            checkCache(level, module.at(4, 2, 3), "warren_supplies", problems);
                             mouth = module;
                             int ground = entryShaft.getBoundingBox().maxY() - 4;
                             int ladder = ground - module.getBoundingBox().minY();
@@ -430,10 +457,11 @@ final class WarrenSettlementValidation {
             BlockPos b = neighbour.at(7, 1, 7);
             checkRestSpawns(level, new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2), problems);
         }
+        if (!restOnly) checkWarrenDarkness(level, modules, result, problems);
         result.addProperty("rooms", rooms.size());
         result.addProperty("ladders_between_storeys", ladders);
         JsonObject kinds = new JsonObject();
-        for (String kind : new String[]{"library", "cells", "device", "treasury", "great_hall", "ladder_hall"}) {
+        for (String kind : new String[]{"library", "cells", "device", "treasury", "great_hall", "ladder_hall", "forge", "crypt", "refectory"}) {
             kinds.addProperty(kind, rooms.stream().filter(room -> room.module().equals(kind)).count());
         }
         result.add("wing_rooms", kinds);
@@ -459,8 +487,11 @@ final class WarrenSettlementValidation {
             return;
         }
         var returnShaft = shafts.stream().filter(HollowedWarrenStructure.Shaft::throneReturn).findFirst();
-        if (returnShaft.isPresent()) checkSurfaceReturn(level, returnShaft.get(), result, problems);
-        else if (modules.stream().noneMatch(module -> module.module().equals("return_shaft"))) problems.add("missing throne return");
+        if (returnShaft.isPresent()) {
+            checkSurfaceReturn(level, returnShaft.get(), result, problems);
+            if (throne != null && !returnShaft.get().ladderFoot().equals(throne.at(25, 1, 2)))
+                problems.add("return ladder outside the rear throne corner");
+        } else if (modules.stream().noneMatch(module -> module.module().equals("return_shaft"))) problems.add("missing throne return");
         if (ladders != 4) problems.add("expected four ladders between storeys, found " + ladders);
         for (var kind : kinds.entrySet()) {
             if (kind.getValue().getAsInt() == 0) problems.add("no " + kind.getKey() + " room");
@@ -603,8 +634,8 @@ final class WarrenSettlementValidation {
         floor.addProperty("loops", loops);
         floor.addProperty("dead_ends", deadEnds);
         entranceFloors.add(Integer.toString(y), floor);
-        if (walksToDescent < 3 || loops < 1 || deadEnds < 1) {
-            problems.add("expected a loop, dead end and at least three passages to the stairs on entrance floor y=" + y);
+        if (walksToDescent != 3 || loops != 1 || deadEnds != 0) {
+            problems.add("expected one loop, no blind galleries and three passages to the stairs on entrance floor y=" + y);
         }
     }
 
@@ -681,15 +712,6 @@ final class WarrenSettlementValidation {
         }
     }
 
-    private static void checkWorkstation(ServerLevel level, WarrenModulePiece module, Block block,
-            int minX, int maxX, int towardAisle, JsonArray problems) {
-        for (int x = minX; x <= maxX; x++) {
-            if (level.getBlockState(module.at(x, 1, 7)).is(block)
-                    && walkableFloor(level, module.at(x + towardAisle, 0, 7))) return;
-        }
-        problems.add("no accessible " + block.builtInRegistryHolder().key().identifier() + " in Penitent housing");
-    }
-
     private static void checkAltar(ServerLevel level, WarrenModulePiece module, JsonArray problems) {
         BlockPos altar = module.at(7, 1, 7);
         if (!level.getBlockState(altar).is(AgarthaMagic.HOLLOW_ALTAR.get())
@@ -700,6 +722,49 @@ final class WarrenSettlementValidation {
             if (circle.unlitCandles() != 4 || circle.roots() < 2) problems.add("incomplete Feeding circle: " + circle);
         }
         checkCache(level, module.at(10, 1, 10), "warren_altar", problems);
+    }
+
+    /** Count open floor positions passing the same light and spawn checks used by the dungeon. */
+    private static void checkWarrenDarkness(ServerLevel level, List<WarrenModulePiece> modules,
+            JsonObject result, JsonArray problems) {
+        var random = net.minecraft.util.RandomSource.create(12345);
+        var type = AgarthaEntities.HOLLOWED.get();
+        JsonArray samples = new JsonArray();
+        int darkPassageFloor = 0;
+        for (var module : modules) {
+            String name = module.module();
+            boolean passage = name.startsWith("passage");
+            BlockPos center = switch (name) {
+                case "guard", "forge", "crypt" -> module.at(10, 1, 5);
+                case "refectory" -> module.at(10, 1, 7);
+                case "treasury" -> module.at(10, 1, 10);
+                case "great_hall" -> module.at(18, 1, 18);
+                default -> null;
+            };
+            if (!passage && center == null) continue;
+            int open = 0, dark = 0, eligible = 0;
+            var box = module.getBoundingBox();
+            int y = box.minY() + 1;
+            var reason = passage ? EntitySpawnReason.NATURAL : EntitySpawnReason.SPAWNER;
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), y, box.minZ(), box.maxX(), y, box.maxZ())) {
+                if (center != null && (Math.abs(pos.getX()-center.getX()) > 4 || Math.abs(pos.getZ()-center.getZ()) > 4)) continue;
+                if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
+                        || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+                open++;
+                if (level.getBrightness(LightLayer.BLOCK, pos) == 0) dark++;
+                if (dev.agartha.entity.Hollowed.checkSpawnRules(type, level, reason, pos, random)) eligible++;
+            }
+            JsonObject sample = new JsonObject();
+            sample.addProperty("module", name);
+            sample.addProperty("open", open);
+            sample.addProperty("dark", dark);
+            sample.addProperty("eligible", eligible);
+            samples.add(sample);
+            if (passage) darkPassageFloor += dark;
+            else if (eligible == 0) problems.add("no dark spawn floor in " + name + " at " + center);
+        }
+        if (darkPassageFloor == 0) problems.add("no dark floor in the Warren passages");
+        result.add("spawn_floor", samples);
     }
 
     private static void checkSpawner(ServerLevel level, BlockPos pos, JsonArray problems) {
@@ -732,10 +797,12 @@ final class WarrenSettlementValidation {
                 break;
             }
         }
-        if (!supportedLantern(level, module.at(11, 1, 19))
-                || !hasClearance(level, module.at(14, 1, 28))
+        for (int x : new int[]{11, 17}) {
+            if (!hasClearance(level, module.at(x, 1, 19))) problems.add("obstructed throne nave floor");
+        }
+        if (!hasClearance(level, module.at(14, 1, 28))
                 || !hasClearance(level, module.at(14, 1, 27))) {
-            problems.add("throne nave is dark or its main doorway is obstructed");
+            problems.add("throne main doorway is obstructed");
         }
         for (int z : new int[]{5, 13, 19, 24}) {
             BlockPos ribLamp = module.at(14, 21, z);
@@ -758,18 +825,21 @@ final class WarrenSettlementValidation {
         result.addProperty("return_ladder_blocks", ground - box.minY() + 1);
         for (int y = box.minY(); y <= ground; y++) {
             BlockPos rung = foot.atY(y);
-            if (!level.getBlockState(rung).is(Blocks.LADDER) || !level.getBlockState(rung.south()).isCollisionShapeFullBlock(level, rung.south())) {
+            BlockPos support = shaft.at(0, y, 3);
+            if (!level.getBlockState(rung).is(Blocks.LADDER) || !level.getBlockState(support).isCollisionShapeFullBlock(level, support)) {
                 problems.add("broken or unsupported throne return ladder at " + rung.toShortString());
                 break;
             }
         }
         boolean doorOpen = false;
         for (int dx = -1; dx <= 1; dx++) {
-            BlockPos approach = foot.offset(dx, 0, -6);
-            doorOpen |= hasClearance(level, approach) && hasClearance(level, approach.above())
-                    && hasClearance(level, approach.south()) && hasClearance(level, approach.south().above());
+            BlockPos approach = shaft.at(dx, box.minY(), -4);
+            BlockPos door = shaft.at(dx, box.minY(), -3);
+            if (!hasClearance(level, approach) || !hasClearance(level, approach.above()))
+                problems.add("blocked return approach at " + approach.toShortString());
+            doorOpen |= hasClearance(level, door) && hasClearance(level, door.above());
         }
-        // The way out stays sealed until the Hollow King falls (for now, always): nine Hollowed seal blocks.
+        // The way out stays sealed until the Hollow King falls: nine Hollowed seal blocks.
         int seals = 0;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.minY() + 2, box.maxZ())) {
             if (level.getBlockState(pos).is(dev.agartha.registry.AgarthaBlocks.HOLLOWED_SEAL.get())) seals++;
@@ -779,13 +849,13 @@ final class WarrenSettlementValidation {
         if (doorOpen) problems.add("the throne's way out is open");
         int shaftLights = 0;
         for (int y = box.minY() + 3; y < ground; y += 8) {
-            BlockPos socket = foot.offset(-3, 0, -2).atY(y);
+            BlockPos socket = shaft.at(-3, y, 0);
             if (level.getBlockState(socket).is(Blocks.SHROOMLIGHT)) shaftLights++;
             else problems.add("missing throne return light at " + socket.toShortString());
         }
         result.addProperty("return_shaft_lights", shaftLights);
         int capSeals = 0;
-        BlockPos cap = foot.north(2).atY(ground + 1);
+        BlockPos cap = shaft.at(0, ground + 1, 0);
         for (BlockPos pos : BlockPos.betweenClosed(cap.offset(-2, 0, -2), cap.offset(2, 0, 2))) {
             if (hasClearance(level, pos)) problems.add("open gap in the throne shaft cap at " + pos.toShortString());
             if (level.getBlockState(pos).is(AgarthaBlocks.HOLLOWED_SEAL.get())) capSeals++;

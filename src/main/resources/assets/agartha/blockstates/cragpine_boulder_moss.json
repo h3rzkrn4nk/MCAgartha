@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/cragpine_boulder_moss"
+        },
+        {
+          "model": "agartha:block/mid/cragpine_boulder_moss",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/cragpine_boulder_moss",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/cragpine_boulder_moss",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/cragpine_boulder_moss"
+        },
+        {
+          "model": "agartha:block/far/cragpine_boulder_moss",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/cragpine_boulder_moss",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/cragpine_boulder_moss",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/cragpine_boulder_moss"
       }

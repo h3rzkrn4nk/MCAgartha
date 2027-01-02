@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.agartha.Agartha;
 import dev.agartha.client.dream.DreamClient;
 import dev.agartha.config.AgarthaConfig;
+import dev.agartha.item.GoldenWhistleItem;
+import dev.agartha.network.VrilActionPayload;
 import dev.agartha.network.WayshrineStatusPayload;
 import dev.agartha.registry.AgarthaMagic;
 import net.minecraft.client.KeyMapping;
@@ -206,9 +208,8 @@ public final class VrilClient {
             } else if (minecraft.screen == null && !player.isSpectator()
                     && !(player.getVehicle() instanceof dev.agartha.entity.SpiritSkiff)
                     && !(player.getVehicle() instanceof dev.agartha.entity.SkyWhale)) {
-                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
-                        new dev.agartha.network.VrilActionPayload(
-                                dev.agartha.network.VrilActionPayload.BLOODLETTING, 0));
+                int action = GoldenWhistleItem.heldBy(player) ? VrilActionPayload.DISMISS_WHALE : VrilActionPayload.BLOODLETTING;
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new VrilActionPayload(action, 0));
             }
         }
         while (JOURNAL.consumeClick()) {

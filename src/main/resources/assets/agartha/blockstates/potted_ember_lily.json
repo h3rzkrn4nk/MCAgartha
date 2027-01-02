@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_ember_lily"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_ember_lily"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_ember_lily"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_ember_lily"
       }

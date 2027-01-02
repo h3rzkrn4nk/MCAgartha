@@ -28,10 +28,13 @@ public record NpcTrades(List<Offer> offers, boolean rotating) {
     /** Price steps from demand: each day an offer sells out it costs a quarter more, up to half again. */
     public static final int MAX_DEMAND = 2;
 
+    /** The dearest price: a trade slot holds no more than one stack. */
+    public static final int MAX_PRICE = 64;
+
     /** An offer's price at this demand. Single items stay single; the NPC's own payments never shrink. */
     public static int price(int base, int demand) {
         if (base <= 1) return base;
-        return Math.max(1, Math.round(base * (1 + 0.25F * Math.clamp(demand, 0, MAX_DEMAND))));
+        return Math.clamp(Math.round(base * (1 + 0.25F * Math.clamp(demand, 0, MAX_DEMAND))), 1, MAX_PRICE);
     }
 
     /** Tomorrow's demand: up after a sold-out day, back down after one with stock left. */

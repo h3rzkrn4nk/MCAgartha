@@ -8,8 +8,9 @@ version = "${assets_version}"
 displayName = "Agartha Assets"
 authors = "h3rzkrn4nk"
 logoFile = "agartha_assets.png"
-description = '''The music and the sky of Agartha: The Hollow Realm.
+credits = "Sound effects made from recordings by the National Park Service, NOAA Fisheries, Versilian Studios and the contributors of Freesound and OpenGameArt."
+description = '''The music, sounds and sky of Agartha: The Hollow Realm.
 
-50 original pieces of music for land, sea, caves and boss fights, the far shore overhead, the Black Sun in all its stages, rivers of cloud, stars and the aurora.
+Original music pieces of music for land, sea, caves and boss fights, sound effects, the far shore overhead, the Black Sun in all its stages, rivers of cloud, stars and the aurora.
 
 Players need both mods, servers only Agartha. On its own, this mod does nothing.'''

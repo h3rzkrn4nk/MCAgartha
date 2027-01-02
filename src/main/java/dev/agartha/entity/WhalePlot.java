@@ -3,6 +3,7 @@ package dev.agartha.entity;
 import dev.agartha.network.WhaleDeckEventPayload;
 import dev.agartha.network.WhaleDeckPayload;
 import dev.agartha.registry.AgarthaBlocks;
+import dev.agartha.vril.HollowSleep;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -30,8 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
@@ -535,19 +534,25 @@ public final class WhalePlot {
         ServerLevel world = player.level();
         BlockPos at = BlockPos.containing(WhaleDeckPhysics.bedMiddle(whale, cell));
         // Whether and when one can sleep is the whale's dimension's rule. A bed that moves never sets the spawn point.
-        BedRule rule = world.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, at);
-        Player.BedSleepingProblem problem = !rule.canSleep(world) ? rule.asProblem()
-                : !player.isCreative() && !world.getEntitiesOfClass(Monster.class, new AABB(at).inflate(8, 5, 8),
-                        monster -> monster.isPreventingPlayerRest(world, player)).isEmpty() ? Player.BedSleepingProblem.NOT_SAFE : null;
+        Player.BedSleepingProblem problem = HollowSleep.deckProblem(player, at);
+        if (problem == null && !player.isCreative() && !world.getEntitiesOfClass(Monster.class, new AABB(at).inflate(8, 5, 8),
+                monster -> monster.isPreventingPlayerRest(world, player)).isEmpty()) {
+            problem = Player.BedSleepingProblem.NOT_SAFE;
+        }
         if (problem != null) {
             if (problem.message() != null) player.sendOverlayMessage(problem.message());
             return;
         }
         // It lies still for its sleepers.
-        whale.setDeltaMovement(Vec3.ZERO);
+        whale.holdStill();
         sleepers.put(player.getUUID(), cell);
-        if (player.startSleepInBed(at).left().isPresent()) sleepers.remove(player.getUUID());
-        else set(cell, bed.setValue(BedBlock.OCCUPIED, true));
+        var failure = player.startSleepInBed(at).left();
+        if (failure.isPresent()) {
+            sleepers.remove(player.getUUID());
+            if (failure.get().message() != null) player.sendOverlayMessage(failure.get().message());
+        } else {
+            set(cell, bed.setValue(BedBlock.OCCUPIED, true));
+        }
     }
 
     boolean holdsSleeper(Player player) {

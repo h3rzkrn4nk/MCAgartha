@@ -1,0 +1,101 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "agartha:block/plant/vanilla/large_fern",
+    "plant": "agartha:block/plant/far/vanilla/large_fern_bottom"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        0,
+        8
+      ],
+      "to": [
+        24,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 30,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0,
+            8.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0,
+            0.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -8,
+        0,
+        8
+      ],
+      "to": [
+        24,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 120,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0,
+            16.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            16.0,
+            0,
+            8.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

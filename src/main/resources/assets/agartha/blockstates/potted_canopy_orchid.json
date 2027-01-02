@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_canopy_orchid"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_canopy_orchid"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_canopy_orchid"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_canopy_orchid"
       }

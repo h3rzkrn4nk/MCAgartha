@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_mountain_gentian"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_mountain_gentian"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_mountain_gentian"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_mountain_gentian"
       }

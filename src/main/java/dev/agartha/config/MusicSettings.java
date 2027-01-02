@@ -5,13 +5,14 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 
 /**
- * A client setting for every piece in every playlist and for every boss theme. The lists repeat assets/agartha/sounds.json,
- * which a server doesn't have; SettingsMenuTest compares them.
+ * A client setting for every piece in every playlist, except the {@link #RESTING} ones, and for every boss theme.
+ * The lists repeat assets/agartha/sounds.json, which a server doesn't have; SettingsMenuTest compares them.
  */
 public final class MusicSettings {
     /**
@@ -33,6 +34,18 @@ public final class MusicSettings {
             return setting.get() && (vanilla ? vanillaPlays() : event.startsWith("music.combat") ? AgarthaConfig.AGARTHA_MUSIC.get() : agarthaPlays());
         }
     }
+
+    /**
+     * Songs switched off until they are reworked: they don't play and have no setting. Their files and their entries in
+     * sounds.json stay, so taking a name out of this list brings a song back. Finished songs are in
+     * dev/asset-generators/songs/playlist.html. Boss themes always play.
+     */
+    static final Set<String> RESTING = Set.of(
+            "a_hundred_fathoms", "a_king_sits_awake", "behind_the_kitchens", "black_sun", "bread_bell", "copper_cradle",
+            "drowned_observatory", "empty_baskets", "far_shore", "half_a_hymn", "inverted_rain", "lamps_at_the_bends",
+            "lamps_for_the_drowned", "lantern_fields", "leave_the_gate_open", "nine_bearings", "one_blink_and_the_next",
+            "past_the_ember_fields", "river_road", "soup_at_the_second_bridge", "stars_below", "the_ferryman_sleeps",
+            "the_good_rope", "the_same_shaft", "what_happens_at_the_third");
 
     public static final Map<String, Page> PAGES = new LinkedHashMap<>();
     /** By event and piece, such as "music.land/river_road". */
@@ -80,7 +93,9 @@ public final class MusicSettings {
         playlist(builder, "cave", List.of(
                 "a_king_sits_awake", "a_skein_of_silk", "black_sun", "inverted_rain", "one_blink_and_the_next",
                 "past_the_ember_fields", "stars_below", "the_long_watch", "the_same_shaft", "what_happens_at_the_third",
-                "where_the_ash_cannot_reach"),
+                "where_the_ash_cannot_reach",
+                "a_skein_of_silk_muffled", "houses_still_up_muffled", "the_long_watch_muffled", "the_white_doe_muffled",
+                "upward_snow_muffled", "white_lake_muffled"),
                 List.of(
                         "game/nether/ballad_of_the_cats", "game/nether/concrete_halls", "game/danny",
                         "game/nether/dead_voxel", "game/dry_hands", "game/subwoofer_lullaby", "game/nether/warmth",
@@ -124,7 +139,7 @@ public final class MusicSettings {
     private static void playlist(ModConfigSpec.Builder builder, String name, List<String> agartha, List<String> vanilla) {
         builder.translation("agartha.configuration.music_" + name).push(name);
         var groups = new LinkedHashMap<String, List<BooleanValue>>();
-        groups.put("music_agartha", agartha.stream().map(piece -> piece(builder, "music." + name, piece, false)).toList());
+        groups.put("music_agartha", agartha.stream().filter(piece -> !RESTING.contains(piece)).map(piece -> piece(builder, "music." + name, piece, false)).toList());
         groups.put("music_vanilla", vanilla.stream().map(piece -> piece(builder, "music." + name, piece, true)).toList());
         PAGES.put(name, new Page(groups, groups));
         builder.pop();
@@ -167,7 +182,9 @@ public final class MusicSettings {
 
     /** Whether a piece may play in a playlist. Takes sound paths, such as "music.land" and "music/game/sweden". */
     public static boolean plays(String event, String sound) {
-        var piece = PIECES.get(event + "/" + sound.substring(sound.lastIndexOf('/') + 1));
+        String name = sound.substring(sound.lastIndexOf('/') + 1);
+        if (RESTING.contains(name)) return false;
+        var piece = PIECES.get(event + "/" + name);
         return piece == null || !AgarthaConfig.SPEC.isLoaded() || piece.plays();
     }
 

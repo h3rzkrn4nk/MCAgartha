@@ -1,0 +1,186 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "agartha:block/ember_lily",
+    "plant": "agartha:block/plant/far/ember_lily",
+    "glow": "agartha:block/plant/far/ember_lily_e"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 30,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#plant"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0,
+            0.0,
+            8.0
+          ],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 120,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0,
+            16.0,
+            8.0
+          ],
+          "texture": "#plant"
+        },
+        "north": {
+          "uv": [
+            16.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 30,
+        "z": 0
+      },
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#glow"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0,
+            0.0,
+            8.0
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 120,
+        "z": 0
+      },
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0,
+            16.0,
+            8.0
+          ],
+          "texture": "#glow"
+        },
+        "north": {
+          "uv": [
+            16.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

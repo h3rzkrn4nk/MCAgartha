@@ -1,0 +1,47 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/atlantis_archive"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/castle_in_the_sky/archive"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/castle_in_the_sky/library"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/frostspire_monastery"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/high_archive"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/keeper_library_glyphs"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/volcano_ruins"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/warren_library"
+        }
+      ]
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.1
+    }
+  ],
+  "table": "agartha:chests/resonance_book"
+}

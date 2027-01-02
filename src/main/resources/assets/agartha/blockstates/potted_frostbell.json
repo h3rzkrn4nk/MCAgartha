@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_frostbell"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_frostbell"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_frostbell"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_frostbell"
       }

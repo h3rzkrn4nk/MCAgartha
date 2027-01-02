@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_gloom_bramble"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_gloom_bramble"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_gloom_bramble"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_gloom_bramble"
       }

@@ -1,6 +1,7 @@
 package dev.agartha.vril;
 
 import com.mojang.serialization.Codec;
+import dev.agartha.item.VrilFocusItem.Kind;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -1050,6 +1051,32 @@ public final class VrilData implements ValueIOSerializable {
         if (focus != dev.agartha.item.VrilFocusItem.Kind.STAFF) selected = spellSlotProfiles.computeIfAbsent(key, ignored -> emptySlots());
         else selected = key.isEmpty() ? slots : spellSlotProfiles.computeIfAbsent(key, ignored -> copySlots(slots));
         selected.set(slot, List.copyOf(glyphs));
+    }
+
+    public boolean hasSavedSpells(Kind focus) {
+        return selectedSpellSlots(focus).stream().anyMatch(spell -> !spell.isEmpty());
+    }
+
+    /** Matching slots in the active Path profile that the destination can cast. */
+    public List<Integer> copyableSlots(Kind source, Kind target) {
+        if (source == target || source == Kind.GAUNTLET) return List.of();
+        int limit = target == Kind.GAUNTLET ? VrilBalance.GAUNTLET_LOADOUT : SPELL_SLOTS;
+        List<Integer> result = new ArrayList<>();
+        for (int i = 0; i < limit; i++) {
+            List<Identifier> spell = slot(source, i);
+            if (spell.size() < 2 || spell.size() > target.maxLength()) continue;
+            if (!target.supportsForm(spell.getFirst().getPath())) continue;
+            result.add(i);
+        }
+        return result;
+    }
+
+    /** Copy only eligible spells, leaving gaps and incompatible slots alone. */
+    void copySavedSpells(Kind source, Kind target, List<Integer> slotsToCopy) {
+        for (int i : slotsToCopy) {
+            if (target == Kind.GAUNTLET) setGauntletSpell(i, slot(source, i));
+            else setSlot(target, i, slot(source, i));
+        }
     }
 
     // ---- Persistence ----

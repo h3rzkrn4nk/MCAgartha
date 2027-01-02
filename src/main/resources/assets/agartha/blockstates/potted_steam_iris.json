@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_steam_iris"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_steam_iris"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_steam_iris"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_steam_iris"
       }

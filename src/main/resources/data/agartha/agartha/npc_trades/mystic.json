@@ -95,6 +95,63 @@
         "count": 1
       },
       "max_uses": 1
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 16
+      },
+      "result": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "agartha:resonance": 1
+          }
+        }
+      },
+      "max_uses": 1,
+      "cost_b": {
+        "id": "minecraft:book"
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 32
+      },
+      "result": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "agartha:resonance": 2
+          }
+        }
+      },
+      "max_uses": 1,
+      "cost_b": {
+        "id": "minecraft:book"
+      }
+    },
+    {
+      "cost": {
+        "id": "minecraft:emerald",
+        "count": 64
+      },
+      "result": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "agartha:resonance": 3
+          }
+        }
+      },
+      "max_uses": 1,
+      "cost_b": {
+        "id": "minecraft:book"
+      }
     }
   ],
   "rotating": true

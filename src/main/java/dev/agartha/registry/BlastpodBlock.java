@@ -172,6 +172,11 @@ public final class BlastpodBlock extends CropBlock {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects,
             boolean precise) {
         super.entityInside(state, level, pos, entity, effects, precise);
+        // It has no collision, so an arrow never lands on it: it bursts as the arrow flies through.
+        if (entity instanceof Projectile shot) {
+            if (level instanceof ServerLevel server && isMaxAge(state) && shot.getDeltaMovement().lengthSqr() > 1.0E-3) burst(server, pos.immutable(), shot.getOwner());
+            return;
+        }
         if (!(level instanceof ServerLevel server) || !isMaxAge(state) || entity.isSteppingCarefully() || entity.isSpectator()
                 || !(entity instanceof Player || entity instanceof Enemy)) return;
         Vec3 movement = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());

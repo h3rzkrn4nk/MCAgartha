@@ -33,9 +33,9 @@ public final class SkyLife {
         }
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !level.canSeeSky(player.blockPosition())) continue;
-            // About once in an hour under open sky.
-            if (level.getRandom().nextInt(360) == 0) whale(level, player);
-            if (AdventureProgress.isNight(level.getOverworldClockTime()) && level.getRandom().nextInt(60) == 0) {
+            // About once every 50 minutes under open sky.
+            if (level.getRandom().nextInt(300) == 0) whale(level, player);
+            if (AdventureProgress.isNight(level.getOverworldClockTime()) && level.getRandom().nextInt(50) == 0) {
                 shadows(level, player);
             }
         }

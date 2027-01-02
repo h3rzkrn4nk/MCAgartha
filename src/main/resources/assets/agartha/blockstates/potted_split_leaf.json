@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_split_leaf"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_split_leaf"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_split_leaf"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_split_leaf"
       }

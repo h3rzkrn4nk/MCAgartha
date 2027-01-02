@@ -53,6 +53,20 @@ public final class FloraValidation {
             if(java.util.Set.of("mist_moss","coral_fruit","catkin","blossom_vine").contains(extras[i]))
                 l.setBlock(ep.above(),AgarthaFlora.block(family+"_leaves").defaultBlockState(),2);
             l.setBlock(ep,extraState,2);
+            if(extra.endsWith("_shelf")){
+                // One without a direction, as older worlds have them, turns to its mushroom; those that grew hang on theirs.
+                l.getBlockState(ep).randomTick(l,ep,l.getRandom());
+                var facing=AgarthaFlora.ShelfFungus.FACING;
+                row.addProperty("shelf_turns",l.getBlockState(ep).is(extraBlock)&&l.getBlockState(ep).getValue(facing)==net.minecraft.core.Direction.WEST);
+                int shelves=0,loose=0;
+                for(BlockPos p:BlockPos.betweenClosed(origin.offset(-3,0,-3),origin.offset(4,16,4))){
+                    var state=l.getBlockState(p);
+                    if(!state.is(extraBlock))continue;
+                    shelves++;
+                    if(!(l.getBlockState(p.relative(state.getValue(facing).getOpposite())).getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock))loose++;
+                }
+                row.addProperty("shelves",shelves);row.addProperty("shelves_loose",loose);
+            }
             row.addProperty("extra_survives",extraState.canSurvive(l,ep));
             row.addProperty("extra_drops",!net.minecraft.world.level.block.Block.getDrops(extraState,l,ep,null).isEmpty());
             String foliage=family+((family.equals("azurecap")||family.equals("dreamcap"))?"_cap":family.equals("hollowwood")?"_roots":"_leaves");

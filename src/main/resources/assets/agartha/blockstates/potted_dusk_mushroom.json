@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_dusk_mushroom"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_dusk_mushroom"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_dusk_mushroom"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_dusk_mushroom"
       }

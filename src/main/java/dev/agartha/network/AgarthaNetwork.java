@@ -27,6 +27,10 @@ public final class AgarthaNetwork {
                 SaveSpellPayload.TYPE,
                 SaveSpellPayload.STREAM_CODEC,
                 SaveSpellPayload::handle
+        ).playToServer(
+                CopySpellsPayload.TYPE,
+                CopySpellsPayload.STREAM_CODEC,
+                CopySpellsPayload::handle
         ).playToClient(
                 WayshrineStatusPayload.TYPE,
                 WayshrineStatusPayload.STREAM_CODEC

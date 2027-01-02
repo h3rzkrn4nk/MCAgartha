@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -49,6 +50,12 @@ public final class ThroneCinematic {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStoppingEvent.class, event -> releaseAll());
+        // The transient hold ends individually on skip, and never changes game-mode abilities.
+        NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, event -> {
+            if (event.getEntity() instanceof ServerPlayer player && !PLAYING.isEmpty()
+                    && PLAYING.stream().anyMatch(c -> c.throne.level() == player.level()
+                            && c.watchers.contains(player.getUUID()))) event.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
             if (PLAYING.isEmpty()) return;
             for (ThroneCinematic c : List.copyOf(PLAYING)) {
@@ -119,8 +126,8 @@ public final class ThroneCinematic {
         }
         if (tick == BELL_1 || tick == BELL_2 || tick == BELL_3) {
             level.playSound(null, seat.x, seat.y, seat.z, AgarthaSounds.cue("block.hollow_throne.bell"), SoundSource.BLOCKS, 3F, 0.9F + tick / 2400F);
-            for (BlockPos lantern : List.of(new BlockPos(10, 4, 6), new BlockPos(18, 4, 6))) {
-                Vec3 l = Vec3.atCenterOf(throne.at(lantern));
+            for (int x : new int[]{10, 18}) {
+                Vec3 l = Vec3.atCenterOf(throne.at(new BlockPos(x, 4, 6)));
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, true, true, l.x, l.y + 0.6, l.z, 25, 0.2, 0.6, 0.2, 0.04);
             }
         }

@@ -1,26 +1,75 @@
 {
   "variants": {
-    "": {
+    "facing=south": {
       "type": "agartha:plant",
-      "3d": [
-        {
-          "model": "agartha:block/dreamcap_shelf"
-        },
-        {
-          "model": "agartha:block/dreamcap_shelf",
-          "y": 90
-        },
-        {
-          "model": "agartha:block/dreamcap_shelf",
-          "y": 180
-        },
-        {
-          "model": "agartha:block/dreamcap_shelf",
-          "y": 270
-        }
-      ],
+      "3d": {
+        "model": "agartha:block/dreamcap_shelf"
+      },
+      "mid": {
+        "model": "agartha:block/mid/dreamcap_shelf"
+      },
+      "far": {
+        "model": "agartha:block/mid/dreamcap_shelf"
+      },
       "2d": {
         "model": "agartha:block/flat/dreamcap_shelf"
+      }
+    },
+    "facing=west": {
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/dreamcap_shelf",
+        "y": 90
+      },
+      "mid": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 90
+      },
+      "far": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 90
+      },
+      "2d": {
+        "model": "agartha:block/flat/dreamcap_shelf",
+        "y": 90
+      }
+    },
+    "facing=north": {
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/dreamcap_shelf",
+        "y": 180
+      },
+      "mid": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 180
+      },
+      "far": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 180
+      },
+      "2d": {
+        "model": "agartha:block/flat/dreamcap_shelf",
+        "y": 180
+      }
+    },
+    "facing=east": {
+      "type": "agartha:plant",
+      "3d": {
+        "model": "agartha:block/dreamcap_shelf",
+        "y": 270
+      },
+      "mid": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 270
+      },
+      "far": {
+        "model": "agartha:block/mid/dreamcap_shelf",
+        "y": 270
+      },
+      "2d": {
+        "model": "agartha:block/flat/dreamcap_shelf",
+        "y": 270
       }
     }
   }

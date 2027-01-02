@@ -32,7 +32,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -168,16 +167,14 @@ public final class WhalePlots extends SavedData {
         if (plot != null) plot.writeOn(player, sign, front);
     }
 
+    public static boolean holdsSleeper(ServerPlayer player) {
+        return LIVE.values().stream().anyMatch(plot -> plot.holdsSleeper(player));
+    }
+
     // ---- Events ----
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EntityJoinLevelEvent.class, WhalePlots::onJoin);
-        NeoForge.EVENT_BUS.addListener(CanContinueSleepingEvent.class, event -> {
-            if (event.getEntity().level() instanceof ServerLevel && event.getEntity() instanceof Player player
-                    && LIVE.values().stream().anyMatch(plot -> plot.holdsSleeper(player))) {
-                event.setContinueSleeping(true);
-            }
-        });
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> LIVE.clear());
     }
 

@@ -208,13 +208,17 @@ public final class VaelMillRuinStructure extends Structure {
             Rotation rotation = piece.getRotation();
             VaelSiteStructure.skirt(level, box, chunkBox, false, WATERLINE, BANK_LEVEL, nearby);
             if (!box.intersects(chunkBox)) continue;
-            // The template keeps no air: clear the bank's ground and anything grown on it from the ground layer
-            // up, then set the mill again, so no hillside or tree stands inside the buildings or over the race.
+            BoundingBox bank = BoundingBox.fromCorners(at(origin, rotation, 0, BANK_LEVEL, 0),
+                    at(origin, rotation, BANK_EDGE, BANK_LEVEL, RACE_LENGTH - 1));
+            // The bank has a complete floor. Preserve its first-pass natural ground for the second
+            // placement, but clear the race down to the water so terrain cannot obstruct the wheel.
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int top = Math.min(level.getMaxY(), box.maxY() + VaelSiteStructure.CLEAR_ABOVE);
             for (int x = Math.max(box.minX(), chunkBox.minX()); x <= Math.min(box.maxX(), chunkBox.maxX()); x++) {
                 for (int z = Math.max(box.minZ(), chunkBox.minZ()); z <= Math.min(box.maxZ(), chunkBox.maxZ()); z++) {
-                    for (int y = origin.getY() + BANK_LEVEL; y <= top; y++) {
+                    int grade = origin.getY() + BANK_LEVEL;
+                    int from = bank.isInside(pos.set(x, grade, z)) ? grade + 1 : grade;
+                    for (int y = from; y <= top; y++) {
                         if (!level.getBlockState(pos.set(x, y, z)).isAir() && !VaelSiteStructure.inAny(nearby, pos)) {
                             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                         }
@@ -223,8 +227,6 @@ public final class VaelMillRuinStructure extends Structure {
             }
             piece.postProcess(level, structures, generator, random, chunkBox, chunk, box.getCenter());
             startPool.unwrapKey().ifPresent(key -> HamletWallBlock.place(level, piece, chunkBox, key.identifier()));
-            BoundingBox bank = BoundingBox.fromCorners(at(origin, rotation, 0, BANK_LEVEL, 0),
-                    at(origin, rotation, BANK_EDGE, BANK_LEVEL, RACE_LENGTH - 1));
             VaelSiteStructure.foundation(level, bank, chunkBox);
         }
     }

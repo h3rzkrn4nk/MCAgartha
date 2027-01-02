@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_hot_spring_toadstool"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_hot_spring_toadstool"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_hot_spring_toadstool"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_hot_spring_toadstool"
       }

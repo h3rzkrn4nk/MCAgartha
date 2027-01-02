@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/canopy_orchid"
+        },
+        {
+          "model": "agartha:block/mid/canopy_orchid",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/canopy_orchid",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/canopy_orchid",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/canopy_orchid"
+        },
+        {
+          "model": "agartha:block/far/canopy_orchid",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/canopy_orchid",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/canopy_orchid",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/canopy_orchid"
       }

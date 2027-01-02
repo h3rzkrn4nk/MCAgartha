@@ -1,5 +1,6 @@
 package dev.agartha.vril;
 
+import dev.agartha.entity.WhalePlots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +45,16 @@ public final class HollowSleep {
         return rule.canSleep() == BedRule.Rule.WHEN_DARK;
     }
 
+    public static Player.BedSleepingProblem deckProblem(ServerPlayer player, BlockPos at) {
+        ServerLevel level = player.level();
+        BedRule rule = rule(level, at);
+        if (followsSun(rule) && daySleeper(player)) {
+            return level.isBrightOutside() ? null : new Player.BedSleepingProblem(
+                    Component.translatable("message.agartha.hollow.sleep_by_day"));
+        }
+        return rule.canSleep(level) ? null : rule.asProblem();
+    }
+
     private static void canStart(CanPlayerSleepEvent e) {
         ServerPlayer p = e.getEntity();
         if (!daySleeper(p)) return;
@@ -69,8 +80,14 @@ public final class HollowSleep {
     }
 
     private static void canContinue(CanContinueSleepingEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !daySleeper(p)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
         BlockPos bed = p.getSleepingPos().orElse(null);
+        // The bed is in the deck plot. Both the bed-existence and time checks run in the whale's world.
+        if (bed != null && WhalePlots.holdsSleeper(p)) {
+            e.setContinueSleeping(deckProblem(p, bed) == null);
+            return;
+        }
+        if (!daySleeper(p)) return;
         if (bed == null || !p.level().getBlockState(bed).isBed(p.level(), bed, p)) {
             e.setContinueSleeping(false);
             return;

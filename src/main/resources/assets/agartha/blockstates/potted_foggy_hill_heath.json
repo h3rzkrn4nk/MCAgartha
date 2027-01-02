@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_foggy_hill_heath"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_foggy_hill_heath"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_foggy_hill_heath"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_foggy_hill_heath"
       }

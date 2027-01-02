@@ -1,6 +1,7 @@
 package dev.agartha.client;
 
 import dev.agartha.client.biome.AgarthaBiomeVisuals;
+import dev.agartha.client.biome.FogDensity;
 import dev.agartha.client.sky.AgarthaSkyboxRenderer;
 import dev.agartha.Agartha;
 import dev.agartha.boss.BossPhaseMusic;
@@ -115,8 +116,11 @@ public class AgarthaClient {
         modBus.addListener(this::registerSkyboxes);
         modBus.addListener(dev.agartha.client.dream.DreamFireParticle::register);
         modBus.addListener(CrossingParticleProvider::register);
+        modBus.addListener(SunwardenParticle::register);
         modBus.addListener(EnclosedLeaves::wrap);
         modBus.addListener(PlantLook::register);
+        modBus.addListener(VanillaPlants::register);
+        modBus.addListener(VanillaPlants::wrap);
         modBus.addListener(LacedLeafTints::register);
         modBus.addListener(VaelGearLook::register);
         modBus.addListener(PitonTurnLook::register);
@@ -124,10 +128,12 @@ public class AgarthaClient {
         NeoForge.EVENT_BUS.addListener(ExecutionerSwing::tick);
         NeoForge.EVENT_BUS.addListener(PlantLook::tick);
         NeoForge.EVENT_BUS.addListener(AgarthaClient::selectMusic);
+        NeoForge.EVENT_BUS.addListener(BossLoop::onStreamStart);
         NeoForge.EVENT_BUS.addListener(NowPlaying::register);
         NeoForge.EVENT_BUS.addListener(NowPlaying::tick);
         NeoForge.EVENT_BUS.addListener(SoundEffectSwitch::onPlaySound);
         NeoForge.EVENT_BUS.addListener(dev.agartha.client.biome.BiomeAmbience::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(dev.agartha.client.biome.BiomeBeds::tick);
         NeoForge.EVENT_BUS.addListener(EntityLoops::onJoin);
         NeoForge.EVENT_BUS.addListener(SyncedMilling::onRecipes);
         NeoForge.EVENT_BUS.addListener(SyncedMilling::onLogout);
@@ -248,6 +254,10 @@ public class AgarthaClient {
     private static final boolean DISTANT_HORIZONS =
             net.neoforged.fml.ModList.get().isLoaded("distanthorizons");
 
+    private ClientLevel fogLevel;
+    private long lastFogFrame;
+    private float fogNear, fogFar;
+
     private void adjustBiomeFog(ViewportEvent.RenderFog event) {
         boolean crossing = AgarthaConfig.crossingEffects();
         if (crossing && CrossingAnimation.isInMawInterior()) {
@@ -313,7 +323,8 @@ public class AgarthaClient {
             return;
         }
         AgarthaBiomeVisuals visuals = visualsAt(event);
-        if (visuals == null || (DISTANT_HORIZONS && !dev.agartha.client.compat.ShaderBiomeFog.foggy(visuals))) {
+        if (visuals == null) {
+            fogLevel = null;
             return;
         }
 
@@ -329,6 +340,27 @@ public class AgarthaClient {
             far += (event.getFarPlaneDistance() - far) * open;
             near += (far * OPEN_FOG_START - near) * open;
         }
+        if (DISTANT_HORIZONS && !dev.agartha.client.compat.ShaderBiomeFog.foggy(visuals)) {
+            near = event.getNearPlaneDistance();
+            far = event.getFarPlaneDistance();
+        }
+
+        // Ease the biome distances before applying weather, clearings and potion effects.
+        long now = System.nanoTime();
+        ClientLevel level = Minecraft.getInstance().level;
+        if (fogLevel != level) {
+            fogLevel = level;
+            fogNear = near;
+            fogFar = far;
+        } else {
+            float step = FogDensity.fadeStep((now - lastFogFrame) / 1.0e9F);
+            fogNear += (near - fogNear) * step;
+            fogFar += (far - fogFar) * step;
+        }
+        lastFogFrame = now;
+        near = fogNear;
+        far = Math.min(fogFar, event.getFarPlaneDistance());
+
         // A fog bank closes the view in.
         float thick = 1.0F - 0.55F * dev.agartha.client.biome.RegionalWeatherView.haze();
         far *= thick;

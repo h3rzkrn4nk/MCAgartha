@@ -16,7 +16,7 @@
       },
       "additions": {
         "sound": "agartha:ambient.cliffs.additions",
-        "tick_chance": 0.003
+        "tick_chance": 0.0025
       }
     }
   },

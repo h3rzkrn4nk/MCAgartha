@@ -264,7 +264,7 @@
         "y": 20.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -533,7 +533,7 @@
         "y": 85.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -802,7 +802,7 @@
         "y": -35.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1071,7 +1071,7 @@
         "y": -60.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1340,7 +1340,7 @@
         "y": 30.0,
         "z": 180.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [
@@ -1609,7 +1609,7 @@
         "y": -15.0,
         "z": 0.0
       },
-      "light_emission": 12
+      "light_emission": 15
     },
     {
       "from": [

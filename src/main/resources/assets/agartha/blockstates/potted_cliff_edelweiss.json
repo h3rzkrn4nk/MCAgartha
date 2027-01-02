@@ -5,6 +5,12 @@
       "3d": {
         "model": "agartha:block/potted_cliff_edelweiss"
       },
+      "mid": {
+        "model": "agartha:block/mid/potted_cliff_edelweiss"
+      },
+      "far": {
+        "model": "agartha:block/mid/potted_cliff_edelweiss"
+      },
       "2d": {
         "model": "agartha:block/flat/potted_cliff_edelweiss"
       }

@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "plant": "agartha:block/plant/dragonfruit_cactus",
+    "particle": "agartha:block/plant/dragonfruit_cactus"
+  },
+  "elements": [
+    {
+      "from": [
+        7.1,
+        0.0,
+        7.1
+      ],
+      "to": [
+        8.9,
+        3.737,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.1,
+            0.0,
+            14.9,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [
+            13.1,
+            0.0,
+            14.9,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [
+            13.1,
+            0.0,
+            14.9,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "east": {
+          "uv": [
+            13.1,
+            0.0,
+            14.9,
+            4.0
+          ],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.0,
+          0.0,
+          8.0
+        ],
+        "x": -171.634,
+        "y": -45.0,
+        "z": 180.0
+      }
+    },
+    {
+      "from": [
+        6.771,
+        3.4,
+        6.771
+      ],
+      "to": [
+        8.521,
+        7.306,
+        8.521
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.125,
+            0.0,
+            14.875,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [
+            13.125,
+            0.0,
+            14.875,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [
+            13.125,
+            0.0,
+            14.875,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "east": {
+          "uv": [
+            13.125,
+            0.0,
+            14.875,
+            4.0
+          ],
+          "texture": "#plant"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            6.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.646,
+          3.4,
+          7.646
+        ],
+        "x": 176.82,
+        "y": -45.0,
+        "z": 180.0
+      }
+    }
+  ]
+}

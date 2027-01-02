@@ -43,7 +43,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * commands to run at the camera once a shot is in place, each as {@code shot name<TAB>command}. Three commands
  * change the client instead, from that shot on: {@code !curvature <0..2>}, {@code !graphics <fast|fancy|fabulous>}
  * and {@code !fog <none|vanilla|biome>} (no fog at all, only Minecraft's own, or everything as players see it).
- * A shot of biome {@code at} stands exactly at its x and z with the elevation as its height, for looking inside a building.
+ * A shot of biome {@code at} stands exactly at its x and z with the elevation as its height, for looking inside a building;
+ * {@code at:overworld} does the same in the Overworld.
  * With a file {@code live} in the job the client stays open after its shots and takes those of every {@code more.tsv} that
  * is moved there (lines as in shots.tsv, and {@code >shot name<TAB>command}), until there is a file {@code stop}.
  */
@@ -250,7 +251,7 @@ final class WorldgenScreenshotCapture {
 
     private static BlockPos position(ServerLevel level, Shot shot) {
         if (shot.isMaw()) return mawSeamView(level, shot);
-        if (shot.biome().equals("at")) {
+        if (shot.biome().startsWith("at")) {
             level.getChunk(shot.x() >> 4, shot.z() >> 4);
             return new BlockPos(shot.x(), shot.elevation(), shot.z());
         }
@@ -406,7 +407,7 @@ final class WorldgenScreenshotCapture {
         }
 
         ResourceKey<Level> dimension() {
-            return biome.equals("maw:overworld") ? Level.OVERWORLD : AGARTHA_LEVEL;
+            return biome.endsWith(":overworld") ? Level.OVERWORLD : AGARTHA_LEVEL;
         }
     }
 }

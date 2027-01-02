@@ -112,7 +112,7 @@ public final class HamletRaids extends SavedData {
     private static final long DISCOUNT = 24000L, COOLDOWN = 48000L;
     private static final String CAPTAIN = "agartha_hollow_captain";
     static final int MAX_TIER = 3;
-    private static final int OMEN_TICKS = 24000;
+    private static final int OMEN_TICKS = 72000;
 
     enum Phase implements StringRepresentable {
         WARNING, ATTACK, LOST, SAVED, WITHDRAWN, RESTING;

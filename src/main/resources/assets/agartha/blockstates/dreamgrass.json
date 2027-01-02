@@ -34,6 +34,70 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/dreamgrass"
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass_2"
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/dreamgrass_2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/dreamgrass"
+        },
+        {
+          "model": "agartha:block/far/dreamgrass",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/dreamgrass",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/dreamgrass",
+          "y": 270
+        },
+        {
+          "model": "agartha:block/far/dreamgrass_2"
+        },
+        {
+          "model": "agartha:block/far/dreamgrass_2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/dreamgrass_2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/dreamgrass_2",
+          "y": 270
+        }
+      ],
       "2d": [
         {
           "model": "agartha:block/flat/dreamgrass"

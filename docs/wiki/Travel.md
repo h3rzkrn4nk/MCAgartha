@@ -48,13 +48,13 @@ Giant whales swim slow circles high above the land. They come to the patient.
 3. **Feed it** Lanternfruit or Dreamroot three times, and it trusts you.
 4. **Climb on** with an empty hand. Look where you want to go and hold forward; jump climbs, `V` descends.
 
-You get a **golden whistle** when a whale first trusts you. Blow it under open sky to call yours back.
+You get a **golden whistle** when a whale first trusts you. Blow it under open sky to teleport to your whale. Each successful boarding costs one of its 64 durability points. Dismissal is free. Hold the whistle and press Agartha Action (V by default) to send the whale away once everyone is off it.
 
 **A home in the sky.** Fit a **whale harness** to add a deck. You can build up to 8 blocks high and place up to 1,024 blocks. Build railings first. You can walk right off the edge.
 
 - **Flying together.** Sit at the **Whale Helm** to steer. Other players can walk around while you fly and turn. With someone aboard and nobody steering, the whale holds still.
 - **Building.** Use a block to place it and attack it to take it back. Doors open, furnaces smelt and redstone works in flight. You can use chests, barrels and crafting tables. Fluids and blocks that need a fixed location, such as portals, cannot go on the deck.
-- **Sleeping.** At night, leave the helm empty and let the whale stop before using a bed. Taking the helm wakes sleepers. A deck bed does not set your respawn point.
+- **Sleeping.** Leave the helm empty and use a bed at night, or during daylight if your Hollow Path is active. Taking the helm wakes sleepers. A deck bed does not set your respawn point.
 
 ## Between shrines
 

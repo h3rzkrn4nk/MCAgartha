@@ -19,6 +19,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage0"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage0",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage0"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage0",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/deepwheat_stage0"
       }
@@ -39,6 +73,40 @@
         },
         {
           "model": "agartha:block/deepwheat_stage1",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage1"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage1",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage1"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage1",
           "y": 270
         }
       ],
@@ -65,6 +133,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage2"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage2"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage2",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/deepwheat_stage2"
       }
@@ -85,6 +187,40 @@
         },
         {
           "model": "agartha:block/deepwheat_stage3",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage3"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage3",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage3"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage3",
           "y": 270
         }
       ],
@@ -111,6 +247,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage4"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage4",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage4",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage4",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage4"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage4",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage4",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage4",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/deepwheat_stage4"
       }
@@ -131,6 +301,40 @@
         },
         {
           "model": "agartha:block/deepwheat_stage5",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage5"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage5",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage5",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage5",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage5"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage5",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage5",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage5",
           "y": 270
         }
       ],
@@ -157,6 +361,40 @@
           "y": 270
         }
       ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage6"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage6",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage6",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage6",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage6"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage6",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage6",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage6",
+          "y": 270
+        }
+      ],
       "2d": {
         "model": "agartha:block/flat/deepwheat_stage6"
       }
@@ -177,6 +415,40 @@
         },
         {
           "model": "agartha:block/deepwheat_stage7",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/deepwheat_stage7"
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage7",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage7",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/deepwheat_stage7",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/deepwheat_stage7"
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage7",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage7",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/deepwheat_stage7",
           "y": 270
         }
       ],

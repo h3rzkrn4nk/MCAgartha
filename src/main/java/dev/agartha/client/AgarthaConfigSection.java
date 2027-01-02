@@ -10,9 +10,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,6 +28,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.ValueSpec;
  */
 class AgarthaConfigSection extends ConfigurationSectionScreen {
     static final String KEY = "agartha.configuration.";
+    private AbstractWidget curvatureSlider;
     /** The pages a menu opens, by the end of their translation key. A page of settings has none. */
     final Map<String, Supplier<AgarthaConfigSection>> pages = new LinkedHashMap<>();
 
@@ -80,13 +81,27 @@ class AgarthaConfigSection extends ConfigurationSectionScreen {
     @Override
     protected Element createDoubleValue(String key, ValueSpec spec, Supplier<Double> source, Consumer<Double> target) {
         if (!"hollow_curvature".equals(key)) return super.createDoubleValue(key, spec, source, target);
-        Element field = createNumberBox(key, spec, source, target, null,
-                text -> Double.parseDouble(text.replace(',', '.')), 0.0);
-        // Let players append ".2" directly to the default 1 without a second decimal point.
-        if (field.widget() instanceof EditBox box && box.getValue().endsWith(".0")) {
-            box.setValue(Integer.toString(source.get().intValue()));
-        }
-        return field;
+        // Use hundredths for keyboard steps and apply once the drag settles.
+        var slider = new OptionInstance<>(getTranslationKey(key), getTooltip(key, spec.getRange()),
+                (name, steps) -> Component.literal(Double.toString(steps / 100.0)),
+                new OptionInstance.IntRange(0, 200, false), (int) Math.round(source.get() * 100), steps -> {
+                    double before = source.get();
+                    double value = steps / 100.0;
+                    if (value == before) return;
+                    Consumer<Double> set = changed -> {
+                        target.accept(changed);
+                        onChanged(key);
+                    };
+                    undoManager.add(set, value, set, before);
+                });
+        curvatureSlider = slider.createButton(options);
+        return new Element(getTranslationComponent(key), getTooltipComponent(key, null), curvatureSlider);
+    }
+
+    @Override
+    public void onClose() {
+        if (curvatureSlider instanceof OptionInstance.OptionInstanceSliderButton<?> slider) slider.applyUnsavedValue();
+        super.onClose();
     }
 
     @Override
