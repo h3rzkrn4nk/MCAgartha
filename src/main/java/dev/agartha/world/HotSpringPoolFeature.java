@@ -1,5 +1,6 @@
 package dev.agartha.world;
 
+import dev.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -363,7 +364,9 @@ public class HotSpringPoolFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean terrain(BlockState state) {
         return state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.CALCITE) || state.is(Blocks.TUFF)
-                || state.is(dev.agartha.registry.AgarthaBlocks.VAEL_STONE) || state.is(BlockTags.SAND)
+                || state.is(AgarthaBlocks.AGARTHA_STONE_GREY) || state.is(AgarthaBlocks.AGARTHA_STONE_BLUE_GREY)
+                || state.is(AgarthaBlocks.AGARTHA_COBBLE_GREY) || state.is(AgarthaBlocks.AGARTHA_COBBLE_BLUE_GREY)
+                || state.is(BlockTags.SAND)
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.SNOW)
                 || state.is(Blocks.DRIPSTONE_BLOCK) || state.is(Blocks.PACKED_MUD);
     }

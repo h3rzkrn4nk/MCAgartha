@@ -6,7 +6,13 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "agartha:vael_village_intact/vael_village_intact",
-        "processors": "minecraft:empty",
+        "processors": {
+          "processors": [
+            {
+              "processor_type": "agartha:natural_ground"
+            }
+          ]
+        },
         "projection": "rigid"
       }
     }

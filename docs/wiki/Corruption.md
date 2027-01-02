@@ -34,6 +34,7 @@ From **Marked** on, [twenty animal species](Creatures.md#corrupted-animals) can 
 | **Rest at a lit Wayshrine** | 25 points below 50%, only 5 above it | Never brings you under 50% from above |
 | **Cleanse** spell | Some with each cast | Keeper tier 4 |
 | **Cleansing** [rite](Shrines-and-Rituals.md#rites) | 25% | Once a day, and not from 75% |
+| **Sleeping** through the night | 5 points | Not if you wake early or dream. With the Hollow Path you sleep by day |
 | **Mist Tea** | 1% every 30 seconds for five minutes | Not from 75% |
 | **Vampyrism** | Half a point for each kill | Hollow tier 2 |
 | **Dying** | 25 points | You still drop your things |

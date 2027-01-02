@@ -1,40 +1,22 @@
 # Agartha: The Hollow Realm
 
-Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle 9.1+, ModDevGradle. Singleplayer first.
-
-## The Twilight of the Long Day
-
-Nine explorers went north. They took two sledges, a boat and nine little brass bells.
-
-On the last sounding, a tenth bell answered from under the ice.
-
-Follow their bearings through the Polar Maw. Watch the world turn over. Somewhere above your head, a river runs through fields of wheat. At the centre of it all hangs a black sun, and the patch of darkness at its heart grows wider every morning.
-
-In the drowned city, a machine still stamps a receipt for each dawn. High above the clouds, the wind knows half a hymn. Beneath the roots of the world, a king sits awake with a sword across his knees.
-
-He has one question for a traveller from the surface.
-
-*Does the Sun still rise there?*
-
-**[Player wiki](docs/wiki/README.md)** · [Getting started](docs/wiki/Getting-Started.md) · [Reaching Agartha](docs/wiki/Reaching-Agartha.md) · [Magic](docs/wiki/Magic.md) · [Bosses](docs/wiki/Bosses.md) · [Recipes](docs/wiki/Recipes.md)
-
-This build plays without quests or faction reputation. Progress comes from three wardens, whose defeats dim the Sun ([Sun Stages](docs/wiki/The-Black-Sun.md#the-sun-dims)), and four verses of its song, until the [Black Sun's Avatar](docs/wiki/Bosses.md#the-black-suns-avatar) wakes in the Heart of the Sun. For development, `-Dagartha.quests=true` turns the quest campaign back on and `-Dagartha.reputation=true` turns faction standing back on.
+**[Player wiki](docs/wiki/README.md)** · [Getting started](docs/wiki/Getting-Started.md) · [Reaching Agartha](docs/wiki/Reaching-Agartha.md) · [Magic](docs/wiki/Magic.md) · [Bosses](docs/wiki/Bosses.md) · [Recipes
 
 ## Requirements
 
-- Minecraft 1.21.1, NeoForge 21.1.268, Java 21
-- Required: GeckoLib 4.9.6 for NeoForge 1.21.1
-- Required for players: **Agartha Assets** 1.0.0 or newer, the music and the sky in a file of their own. The same file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
-- Optional: Curios API 9.6.1 for Minecraft 1.21.1 enables the Vril Gauntlet in a Curios hands slot, the Climbing Clip on the belt, Paired Ice Axes in the separate Climbing Tools slot, and diving gear in slots under your armor. The gauntlet also works in either hand.
-- Optional: **JEI** shows milling recipes and the rituals you have learned. **Jade** shows shrine Kindlings, crystal charge and wildlife harvests.
+- Minecraft 1.21.1, NeoForge
+- Required: [GeckoLib](https://modrinth.com/mod/geckolib/version/xfVfPcoC)
+- Required for players: **Agartha Assets** 1.1.0 or newer, the music and the sky in a file of their own. The same file fits Minecraft 26.1.2 and 1.21.1. Servers don’t need it.
+- Optional: **Curios API**. With it, the Vril Gauntlet can be worn in a Curios hands slot instead of the off hand, and diving gear fits slots under your armor. Agartha works without it.
+- Optional: **JEI**  or newer shows milling recipes and the rituals you have learned. **Jade** or newer shows shrine Kindlings, crystal charge and wildlife harvests.
 
 Client settings are under Mods → Agartha → Config, sorted into World & Sky, Effects & Particles, Hints & Interface and Music, where you can turn off any piece and set how many come from Minecraft. They are saved in `config/agartha-client.toml`. `/agartha music current` names the piece that is playing, and *Now Playing in Chat* on the Music page names each new one as it starts.
 
 ## Current version
 
-This branch holds **Full Release Preview, 3.2.0.0-full-prs**, for Minecraft 1.21.1: corrupted wildlife and Hollow raids, tropical fruits, small animals and plants for every biome, and more to find on the way. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
+This branch holds **Full Release Preview, 3.2.1.0-full-prs**, for Minecraft 1.21.1: recorded creature, boss, spell, shrine and biome sounds; the Resonance enchantment; copying spells between focuses; Galewood tumbleweeds; and a new Sky Whale whistle feature. Worlds from 3.0 carry over. **Coming from 2.3 or earlier, start a new world:** biomes, terrain and structure positions have changed.
 
-[Release notes](docs/releases/Release%20Notes%203.2.0.0-full-prs.md) · [What 3.1.1.0 changes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md) · [Full Release Preview 2](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
+[Release notes](docs/releases/Release%20Notes%203.2.1.0-full-prs.md) · [What 3.2.0.0 changes](docs/releases/Release%20Notes%203.2.0.0-full-prs.md) · [What 3.1.1.0 changes](docs/releases/Release%20Notes%203.1.1.0-full-prs.md) · [Full Release Preview 2](docs/releases/Release%20Notes%203.1.0.0-full-prs.md) · [Full Release Preview 1](docs/releases/Release%20Notes%203.0.0.0-full-prs.md) · [What 3.0.0.2 changes](docs/releases/Release%20Notes%203.0.0.2-full-prs.md) · [What 3.0.0.1 fixes](docs/releases/Release%20Notes%203.0.0.1-full-prs.md) · [Development changelog](CHANGELOG_d.md) · [Release changelog](CHANGELOG_r.md)
 
 ## Current state
 
@@ -47,7 +29,7 @@ Agartha can be played from the Polar Maw to one of three endings without quests.
 - A hollow-looking world: distant land curves up toward the far shore overhead, under a fixed Black Sun with the vanilla day and night cycle.
 - [Weather, eruptions and landmarks](docs/wiki/World.md#weather): ash fall, fog banks, aurora nights and Vril rain by region; volcanoes that erupt; arches, giant skeletons, fallen trees, geodes and huts.
 - Caves with entrances from the surface, crystal caverns and underground lakes.
-- Music for land, sea and caves, and a looping theme for every phase of six boss fights. Minecraft’s own ambience plays in the biomes; Agartha’s own sound effects are switched off for now.
+- Music for land, sea and caves, and a looping theme for every phase of six boss fights. Minecraft’s own ambience plays in the biomes.
 - Leylines: a seed-hashed network of glowing lines and standing-stone nodes that shapes the vegetation around it.
 
 **The road to the Black Sun**
@@ -120,8 +102,8 @@ Generation cost, memory use and render performance still change between builds, 
 
 ### Experimental OpenCL terrain generation
 
-On Minecraft 1.21.1, install C2ME NeoForge and its OpenCL add-on (both
-`0.4.0-alpha.0.124`) with an OpenCL driver that supports double precision. The add-on needs the game to run on **Java 25**, not Java 21. Keep
+On Minecraft 26.1.2, install C2ME NeoForge and its OpenCL add-on (both
+`0.4.0-alpha.0.103`) with an OpenCL driver that supports double precision. Keep
 C2ME's `[openclAccel]` option `enabled` on and add
 `-Dagartha.terrain.opencl=true` to the JVM arguments on the machine that
 generates the world. In PrismLauncher this goes in the instance's Java arguments.
@@ -222,7 +204,7 @@ Distant Horizons is tested with and without Complementary Reimagined shaders. Wi
 No other LOD mod support is implemented or tested yet.
 
 ## Branches
-`main` targets 26.1.2 only. This branch, `1.21.1-port`, targets Minecraft 1.21.1.
+`main` targets 26.1.2 only. Later drops go on `port/<mc version>`.
 
 ## Contributing
 

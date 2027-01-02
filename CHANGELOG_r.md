@@ -18,6 +18,74 @@ The fourth number counts builds. Public builds may skip build numbers that staye
 
 Version numbers changed after `alpha-0.2.2-dev`. `alpha-0.2.3`, which would have been the next release number under the old scheme, was folded into `1.1.0.0-alpha` together with several other additions. After playtesting, the stable Alpha release will ship with a bumped patch number, and then Beta development begins. Earlier releases keep their original names.
 
+## [3.2.1.0-full-prs] - 2027-01-02
+
+Agartha’s own sound effects and biome sounds are back, now made from real recordings.
+
+### Added
+
+- Creatures, bosses, spells, shrines, puzzles, dream trials, climbing, tools and the journal have their own sounds again, 936 in all. You also hear the biome around you: wind, leaves, surf or crickets in the background, and now and then a bird, an owl, cracking ice or creaking roots.
+- The ten small animals from 3.2.0.0 can be heard for the first time.
+- **Resonance**, an enchantment for focuses with three levels: spells cast with the focus are 10, 15 or 20% stronger. You only find it as a book in Agartha’s richer chests or in the Wandering Mystic’s shop.
+- The Verdant Canopy sounds like a jungle. Leaves rustle over distant birds by day and over crickets and frogs by night, and now and then a toucan, a macaw, a howler monkey or a gibbon calls through the trees.
+- Galewood tumbleweeds roll away with the wind. They bounce, hop over steps and float, and after half a minute or so they come to rest somewhere else. Rain and thunder drive them faster. Hit one and it drops itself; one that you place stays put.
+- **Copy saved spells to another focus:** on the Inscribe tab of a kindled Wayshrine you can copy the saved spells of the focus you hold to another kind of focus. The menu shows how many of them fit each focus, and which slots will be replaced before you confirm.
+- **Send your Sky Whale away:** hold the golden whistle and press the Agartha action key (V) once everyone is off it. The deck and everything on it stay saved until you call it back.
+- The Hollowed Warren has three new kinds of room: forges and crypts with Hollowed spawners, and refectories with another. Only newly generated Warrens.
+
+### Changed
+
+- The sounds are new: they used to be computed and are now cut and mixed from real recordings. The Sky Whale sings with the voice of humpback whales, the Tyrannosaurus roars like a grizzly bear, big cats and an alligator at once, and the geysers are Yellowstone’s. The [credits](Credits.md) name everyone who recorded them.
+- Eruptions sound like a volcano instead of a thunderstorm: a blast you feel, gas roaring out of the crater, further blasts and a hail of stones, made from recordings of Mount Yasur in Vanuatu. The lightning in the ash no longer adds Minecraft’s thunder.
+- The bookcase that hides a passage in the High Archive opens with the sound of a stone door instead of pistons.
+- Agartha now needs **Agartha Assets 1.1.0**, which also holds the sound effects and grows to about 149 MB. Agartha itself stays at 31 MB. Servers still don’t need Agartha Assets.
+- Atlantis is darker: about 2,700 lights instead of 14,000, since Tidebreath already lets you see there. The dry rooms, the three locks, the Pantheon and the lighthouses stay lit. Only newly generated cities change.
+- The crystal puzzle in Atlantis gives you 4 seconds for each pattern instead of 5.
+- The lever that changes the backdrop of the theatre in Atlantis is on the front of the stage wall. In cities that already exist it stays behind the wall and keeps working.
+- Each tier of the Hollow Path after the first makes your Hollow spells corrupt you 10% less, up to 40% less at tier 5.
+- Sleeping through the night removes 5% corruption.
+- Sunken Sanctuaries are about half as common, in newly generated land.
+- Blastpods are 3D at every stage of growth, and their ripe pods glow through the cracks. The client setting “3D Plants” switches them too.
+- Dinosaurs and marine reptiles are 15% larger. Their strength and speed stay the same.
+- Vanilla animals and other neutral or friendly creatures in Agartha are 1.2 to 1.4 times their usual size, down from 1.4 to 1.6. Those already in your world shrink too.
+- The fog in the dreaming biomes is much denser. In the Dreaming Expanse you see about 30 blocks instead of 90, in the Dreaming Deep about 30 instead of 50, and over the Dreaming Ocean about 50 instead of 140 or more.
+- Arrows and spells that do damage knock coconuts off their palms.
+- Volcanic bombs give far less Vael: one raw Vael from one bomb in ten, instead of one to three from four in ten. Raw iron takes its place.
+- **Hollow Omen:** it now lasts 60 minutes instead of 20, so there is more time to reach a settlement and start the raid.
+- Minecraft’s own small plants are 3D too while you are in Agartha: grasses, ferns, bushes, flowers, mushrooms, sugar cane, seagrass and sweet berries. In other dimensions they look as always. The client setting “3D Plants” switches them too.
+- 3D plants cost far less performance: about 40 blocks from you they change to simpler 3D models, and at twice that distance to pictures of themselves, which keep their size, shape and colours, so that you hardly see the change. The new client setting “3D Plant Distance” sets how far, from 16 to 256 blocks. At the default, test runs in the Verdant Canopy had 6 to 22% more FPS than with every plant in full detail.
+- Plants that glow with “3D Plants” turned off glow as brightly in 3D, such as Azure Fronds, Crystal Sprouts and Ember Lilies. Fireflies glow in Firefly Bushes.
+- Giant Ferns have a more natural, muted green instead of a bright bluish one.
+- **Switched off for now:** 26 of Agartha’s older songs no longer play on land, at sea or in caves, and their switches are gone from the settings. Seven songs remain: A Skein of Silk, Houses Still Up, The Long Watch, The White Doe, Upward Snow, Wheat Overhead and White Lake. Boss themes and Minecraft’s pieces play as before.
+- **Golden whistle:** it now takes you to your whale instead of calling the whale down to you. You land on the deck, or in the front seat without a harness. It has 64 durability and loses one point each time you board.
+- The Sky Whale’s harness has a new look.
+- **Sunwarden, Blade of Noon:** it can only be hurt while it charges a spear or a flare. It attacks every 1.6 seconds instead of 2, the spear lands after 0.5 seconds instead of 1.2, and the flare after 0.9 instead of 1.3, reaching 3.5 blocks instead of 4.
+- **Sunwarden, Mirror Court:** it also attacks with spears and flares. Noon Glare comes every 5.6 seconds with 1.6 seconds of warning (7 and 2.5 before), and breaking the ward stuns it for 4 seconds instead of 7.
+- **Sunwarden, Overcharge:** the floor burns in bursts of three to eight patterns, each with a warning that suits its shape, from 0.7 to 1.3 seconds.
+- The Sunwarden has its own flames and sparks, and its name.
+- **Hollow King, the Court:** standing guards no longer protect him for good. After every two waves he can be hurt for 6 seconds. His soul bolts give you 0.7 seconds of warning instead of 1.25.
+- **Hollow King:** if you stay within 5 blocks of him for 2 seconds, he cleaves at you, except while he drinks Vril.
+- **Hollow King, the Drain:** the dark outside the pools does 2.5 damage a second instead of 1, and 5 instead of 2 once your Vril is gone.
+- **Hollow King, the Collapse:** it is much faster. He turns to follow the nearest player, his attacks come sooner with shorter warnings, and falling stone gives you 0.7 seconds instead of 1.5.
+- The lanterns and glow fungi on the floor of the throne hall are gone, so bring your own light.
+- The way through the Hollowed Warren is tighter, with shorter passages and fewer blind galleries, in newly generated land.
+- The Guardian’s dream comes on 50% of eligible nights instead of 25%. An existing server config keeps its value.
+- Dream openings are shorter: 4.5 seconds for the Test of Air, 6 for the Test of Fire and 2 for the others.
+- Fog changes gradually when you pass from one biome into another.
+- The setting for the curve of the land is now a slider.
+
+### Fixed
+
+- Shooting a ripe Blastpod makes it burst. Arrows used to fly through without setting it off.
+- The Wandering Mystic’s patchwork cloak no longer flickers, nor do the clothes of other people in Agartha and of the Hollowed.
+- Azurecap and Dreamcap Shelves no longer float beside the giant mushrooms: they grow out of the trunk as brackets. Shelves in existing worlds turn to their trunk within a few minutes of being near you.
+- The Vril Rod, Moonglass Staff, Hollowbone Focus and Vril Gauntlet can now be enchanted. Until now only the Spiritwood Staff took Unbreaking and Mending.
+- The ground around ruined portals matches its surroundings, such as snow or podzol, instead of always being grass. New portals only.
+- A dream’s opening waits until your game has loaded the arena, so you no longer miss the start of it.
+- The Sky Whale and its riders no longer vanish in third person, in dense fog or against Distant Horizons terrain, and the horizon stays steady while you ride.
+- With the Hollow Path you can sleep in a whale’s deck bed by day.
+- Cave lakes and crystal caverns no longer cut into the Hollowed Warren, in newly generated land.
+
 ## [3.2.0.0-full-prs] - 2026-12-30
 
 Your corruption now spreads to the wildlife around you, and the Hollowed raid the settlements of the Vael. Six tropical fruits, ten small animals and dozens of plants bring the land to life, smaller structures are easier to find, and shrines match the climate they stand in. There is also a crop that explodes into gunpowder, a sealed archive in the Castle in the Sky, palms in many more shapes, and support for JEI and Jade. Agartha Assets stays at 1.0.1. [Full release notes](docs/releases/Release%20Notes%203.2.0.0-full-prs.md)
@@ -375,7 +443,7 @@ Beta snapshot for Minecraft 1.21.1, covering changes since `1.1.0.2-alpha-prs`. 
 
 ## [1.1.0.1-alpha-prs] - 2026-12-07
 
-**Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: Release Notes 1.1.0.1-alpha-prs.
+**Pre-release snapshot.** Playtest fixes and small additions on top of `1.1.0.0-alpha-prs`. Worlds from `1.1.0.0-alpha` carry over. Notes: [Release Notes 1.1.0.1-alpha-prs](docs/releases/Release%20Notes%201.1.0.1-alpha-prs.md).
 
 ### Added
 

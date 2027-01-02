@@ -29,7 +29,7 @@ public final class VolcanoFog {
     /** How far one sees in the thick of it, in blocks. */
     private static final float VIEW = 24.0F;
     /** Most the ash can thicken or thin in a tick. */
-    private static final float EASE = 0.01F;
+    private static final float EASE = 0.005F;
     /** Ticks without word from the server after which a cloud starts to clear. */
     private static final int STALE = 40;
     /** Ticks after which it is forgotten: the last rocks have come down by then. */

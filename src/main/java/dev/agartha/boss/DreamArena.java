@@ -158,11 +158,21 @@ public final class DreamArena {
         return route;
     }
     public static int introTicks(String stage) {
-        if(stage.equals("air")||stage.equals("fire")) return stage.equals("fire")?240:180;
-        return 60;
+        return switch (stage) {
+            case "air" -> 90;
+            case "fire" -> 120;
+            default -> DreamBalance.INTRO_TICKS;
+        };
     }
     /** Tick at which the intro camera finishes turning back to the route. */
-    public static int introTurnEnd(String stage) { return stage.equals("fire") ? 160 : introTicks(stage); }
+    public static int introTurnEnd(String stage) { return stage.equals("fire") ? 80 : introTicks(stage); }
+
+    /** Ease into the turn and settle facing down the route before releasing input. */
+    public static float introYaw(String stage, float ticks) {
+        if (stage.equals("guardian")) return 0;
+        float remaining = Math.clamp((introTurnEnd(stage) - ticks) / 32F, 0F, 1F);
+        return 180F * remaining * remaining * (3F - 2F * remaining);
+    }
     private DreamArena() {}
 
     public static BlockPos origin(int slot) {

@@ -105,6 +105,8 @@ public final class VrilBalance {
 
     /** Corruption a death takes with it: one stage. */
     public static final float DEATH_CLEANSE = 0.25F;
+    /** Corruption a full sleep in a bed takes away, at any stage. */
+    public static final float SLEEP_CLEANSE = 0.05F;
 
     /** Corruption at which each stage begins: Touched, Marked, Hollowing, Hollowed. */
     public static final float TOUCHED = 0.25F, MARKED = 0.5F, HOLLOWING = 0.75F;
@@ -509,6 +511,14 @@ public final class VrilBalance {
      *  much stronger or cheaper, its weak ones this much dearer or shorter. */
     public static final float FOCUS_STRONG = 1.15F, FOCUS_CHEAP = 0.85F, FOCUS_DEAR = 1.15F;
     public static final float BONE_FOCUS_RANGE = 0.75F;
+    /** Resonance (the focus enchantment): the strength its first level adds, and each one after it. */
+    public static final float RESONANCE_FIRST = 0.1F, RESONANCE_STEP = 0.05F;
+
+    /** How strong a cast is with a focus carrying Resonance {@code level} (0 for none). */
+    public static float resonance(int level) {
+        return level <= 0 ? 1F : 1F + RESONANCE_FIRST + RESONANCE_STEP * (level - 1);
+    }
+
     /** Rooted (Spiritwood): ticks standing still to root, and the next spell's cost. */
     public static final int ROOTED_TICKS = 20;
     public static final float ROOTED_COST = 0.8F;
@@ -590,6 +600,13 @@ public final class VrilBalance {
     public static final float HOLLOW_OVERDRAW_DAMAGE = 0.5F;
     /** Hollow Effects add this much more corruption per cast than their glyph lists. */
     public static final float HOLLOW_CORRUPTION_FACTOR = 1.5F;
+    /** Each tier of an active Hollow Path past the first takes this share off a Hollow cast's corruption. */
+    public static final float HOLLOW_TIER_CORRUPTION = 0.1F;
+
+    /** The share of its corruption a Hollow cast leaves on a caster whose active Hollow tier is {@code tier} (0 for none). */
+    public static float hollowTierCorruption(int tier) {
+        return 1F - HOLLOW_TIER_CORRUPTION * Math.clamp(tier - 1, 0, 4);
+    }
 
     /** Corruption a cast adds for being {@code missingVril} short. */
     public static float overdrawCorruption(float missingVril) {

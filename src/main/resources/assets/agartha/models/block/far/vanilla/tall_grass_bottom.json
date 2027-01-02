@@ -1,0 +1,101 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "agartha:block/plant/vanilla/tall_grass",
+    "plant": "agartha:block/plant/far/vanilla/tall_grass_bottom"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        0,
+        8
+      ],
+      "to": [
+        24,
+        32,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 30,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0,
+            0.0,
+            8.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -8,
+        0,
+        8
+      ],
+      "to": [
+        24,
+        32,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "x": 0,
+        "y": 120,
+        "z": 0
+      },
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0,
+            16.0,
+            8.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            16.0,
+            0,
+            8.0,
+            8.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

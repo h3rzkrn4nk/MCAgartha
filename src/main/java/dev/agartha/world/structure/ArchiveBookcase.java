@@ -1,12 +1,12 @@
 package dev.agartha.world.structure;
 
 import dev.agartha.registry.AgarthaFlora;
+import dev.agartha.registry.AgarthaSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -58,8 +58,7 @@ public final class ArchiveBookcase {
             level.setBlock(from.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             level.setBlock(to.above(i), moved, Block.UPDATE_ALL);
         }
-        // Lower than a piston's own pitch, for something this heavy.
-        level.playSound(null, shelf, opening ? SoundEvents.PISTON_CONTRACT : SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8F, 0.6F);
+        level.playSound(null, shelf, AgarthaSounds.cue("block.puzzle.door"), SoundSource.BLOCKS, 0.8F, 1F);
     }
 
     /** For validation: where a template position lies in the world. */

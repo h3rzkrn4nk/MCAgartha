@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -49,6 +50,12 @@ public final class ThroneCinematic {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStoppingEvent.class, event -> releaseAll());
+        // The transient hold ends individually on skip, and never changes game-mode abilities.
+        NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, event -> {
+            if (event.getEntity() instanceof ServerPlayer player && !PLAYING.isEmpty()
+                    && PLAYING.stream().anyMatch(c -> c.throne.level() == player.level()
+                            && c.watchers.contains(player.getUUID()))) event.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
             if (PLAYING.isEmpty()) return;
             for (ThroneCinematic c : List.copyOf(PLAYING)) {

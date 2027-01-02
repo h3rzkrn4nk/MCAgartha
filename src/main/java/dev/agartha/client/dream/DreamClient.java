@@ -39,6 +39,8 @@ public final class DreamClient {
     private static boolean requestedStatus;
     private static boolean dreamLevelSeen;
     private static boolean entryBlackout;
+    private static boolean readySent;
+    private static int arenaFrames;
     private static ClientPacketListener entryConnection;
 
     private DreamClient() {}
@@ -49,6 +51,7 @@ public final class DreamClient {
         NeoForge.EVENT_BUS.addListener(DreamClient::tick);
         NeoForge.EVENT_BUS.addListener(DreamClient::playSound);
         NeoForge.EVENT_BUS.addListener(DreamClient::guardianBossBar);
+        NeoForge.EVENT_BUS.addListener(DreamClient::arenaFrame);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.class,event->{
             if(noFireOverlay() && event.getOverlayType()==net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.OverlayType.FIRE)
                 event.setCanceled(true);
@@ -181,8 +184,11 @@ public final class DreamClient {
         boolean newSession = snapshot == null || !snapshot.session().equals(payload.session());
         if (newSession) dreamLevelSeen = false;
         boolean newOffer = consent(payload) && (newSession || !consent(snapshot));
+        // A late ten-tick update must not rewind the turn between rendered frames.
+        int carry = !newSession && token(payload.state()).equals("intro") && token(snapshot.state()).equals("intro")
+                ? Math.max(0, stateTicks() - payload.ticks()) : 0;
         snapshot = payload;
-        elapsed = 0;
+        elapsed = carry;
         Minecraft mc = Minecraft.getInstance();
         if (newOffer && mc.player != null && mc.level != null) {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ(),
@@ -251,7 +257,22 @@ public final class DreamClient {
         drawBlackout(event.getGuiGraphics());
     }
 
+    private static void arenaFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (!entryBlackout || readySent || snapshot == null || !token(snapshot.state()).equals("preparing")
+                || !inAstral()) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen instanceof LevelLoadingScreen || mc.getOverlay() != null
+                || !mc.level.hasChunkAt(mc.player.blockPosition())) return;
+        // The Guardian stands on invisible barriers and may have no visible terrain.
+        if (!token(snapshot.stage()).equals("guardian") && mc.levelRenderer.countRenderedSections() == 0) return;
+        if (++arenaFrames < 3) return;
+        readySent = true;
+        send(7);
+    }
+
     private static void endBlackout() {
+        arenaFrames = 0;
+        readySent = false;
         entryBlackout = false;
         entryConnection = null;
         var mc = Minecraft.getInstance();
@@ -285,7 +306,7 @@ public final class DreamClient {
                     || mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
                 mc.setScreen(null);
             if (astral) dreamLevelSeen = true;
-            if (entryBlackout && astral && !(mc.screen instanceof LevelLoadingScreen)) endBlackout();
+            if (entryBlackout && astral && active() && !(mc.screen instanceof LevelLoadingScreen)) endBlackout();
             // Intro can arrive just before the dimension packet. Results intentionally persist at home.
             if (!entryBlackout && active() && !astral && (dreamLevelSeen || token(snapshot.state()).equals("running") || elapsed >= 20)) {
                 snapshot = null;
@@ -337,9 +358,7 @@ public final class DreamClient {
     }
 
     private static float introYaw(float partialTick) {
-        int duration = dev.agartha.boss.DreamArena.introTurnEnd(token(snapshot.stage()));
-        float turn = Math.clamp((stateTicks() + partialTick - (duration - 20)) / 20F, 0F, 1F);
-        return 180F * (1F - turn * turn * (3F - 2F * turn));
+        return dev.agartha.boss.DreamArena.introYaw(token(snapshot.stage()), stateTicks() + partialTick);
     }
 
     private static void holdIntroLook(float partialTick) {

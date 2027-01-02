@@ -15,7 +15,7 @@ Agartha comes in two builds. Pick the one for your Minecraft version, and get ev
 | GeckoLib (required) | [5.5.2 for NeoForge 26.1.2](https://modrinth.com/mod/geckolib/version/xfVfPcoC) | [4.9.6 for NeoForge 1.21.1](https://modrinth.com/mod/geckolib/version/k7D9pAsm) |
 | Curios API (optional) | 15.0.0+26.1.2 | 9.6.1 for 1.21.1 |
 
-Put Agartha, Agartha Assets and GeckoLib in your `mods` folder. Agartha Assets holds the music and the sky, so that updates to Agartha stay small. Both builds have the same features, apart from a few plants and blocks: see [what differs on 1.21.1](FAQ.md#what-differs-on-minecraft-1211).
+Put Agartha, Agartha Assets and GeckoLib in your `mods` folder. Agartha Assets holds the music, the sound effects and the sky, so that updates to Agartha stay small. Both builds have the same features, apart from a few plants and blocks: see [what differs on 1.21.1](FAQ.md#what-differs-on-minecraft-1211).
 
 **With Curios**, boss relics, the Vril Gauntlet, the Climbing Clip, the Hollow Crown and diving gear get slots of their own. **Without it**, relics and the clip work from anywhere in your inventory, and the Gauntlet works from either hand.
 

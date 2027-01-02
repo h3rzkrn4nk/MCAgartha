@@ -42,7 +42,7 @@ A woken shrine can carry you to the matching hub. See [Passages](Shrines-and-Rit
 
 ## Defending a settlement
 
-Kill a **Hollow Captain** or an **elite corrupted animal** to gain **Hollow Omen** for 20 minutes. Look for an unusually tall Hollowed with a visible Captain name and two or three followers. Each qualifying kill refreshes the timer and raises the omen by one level, up to III. Drink milk to clear it.
+Kill a **Hollow Captain** or an **elite corrupted animal** to gain **Hollow Omen** for 60 minutes. Look for an unusually tall Hollowed with a visible Captain name and two or three followers. Each qualifying kill refreshes the timer and raises the omen by one level, up to III. Drink milk to clear it.
 
 In Survival or Adventure, come within **48 blocks** of the center of a living Vael outpost, farmstead, dried fields, mill, hamlet or village. If a villager is home and the settlement is ready, the raid consumes the strongest nearby omen and gives you **30 seconds** to prepare. This works even before [Eclipse](The-Black-Sun.md#the-sun-dims). From Eclipse onward, raids can also start on their own. Choosing an ending stops both kinds of raid.
 

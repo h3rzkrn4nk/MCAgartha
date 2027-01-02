@@ -33,6 +33,7 @@ public final class CaveLakeFeature extends Feature<NoneFeatureConfiguration> {
                 > level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, centre.getX(), centre.getZ())) return false;
 
         int reach = (int) Math.ceil(Math.max(rx, rz)) + 2;
+        if (Caves.overlapsWarren(level, centre, reach)) return false;
         double phase = random.nextDouble() * 6.3;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) {

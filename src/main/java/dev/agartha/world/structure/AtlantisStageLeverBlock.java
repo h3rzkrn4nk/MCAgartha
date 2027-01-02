@@ -18,9 +18,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The submerged backstage lever. The backdrop itself stores the current scene. */
+/** The submerged lever on the front of the stage wall. The backdrop itself stores the current scene. */
 public final class AtlantisStageLeverBlock extends LeverBlock implements SimpleWaterloggedBlock {
-    public static final BlockPos LEVER = new BlockPos(150, 35, 238);
+    public static final BlockPos LEVER = new BlockPos(147, 33, 242);
+    /** Where it hung, behind the wall, up to 3.2.0.0: cities built until then keep a working lever. */
+    private static final BlockPos OLD_LEVER = new BlockPos(150, 35, 238);
     private static final BlockPos TOP_LEFT = new BlockPos(148, 45, 224);
     private static final int WIDTH = 29;
     private static final int HEIGHT = 7;
@@ -64,7 +66,7 @@ public final class AtlantisStageLeverBlock extends LeverBlock implements SimpleW
     /** Advance an intact backdrop in a generated theatre. Skips unloaded or player-edited walls. */
     public static boolean advance(ServerLevel level, BlockPos lever) {
         BlockPos corner = AtlantisCity.siteAt(level, lever);
-        if (corner == null || !lever.equals(corner.offset(LEVER))
+        if (corner == null || !lever.equals(corner.offset(LEVER)) && !lever.equals(corner.offset(OLD_LEVER))
                 || !level.getBlockState(lever).is(AgarthaBlocks.ATLANTIS_STAGE_LEVER.get())) return false;
         BlockPos topLeft = corner.offset(TOP_LEFT);
         BlockState first = level.getBlockState(topLeft);

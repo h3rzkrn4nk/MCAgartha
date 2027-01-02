@@ -95,7 +95,7 @@ public final class DreamPrototypeValidation {
                 }
                 if(!stage.equals("guardian")) {
                     try(DreamTrials trials=new DreamTrials(stage,o)) {
-                        for(int tick=0;tick<=DreamArena.introTicks(stage);tick+=10) trials.intro(level,tick);
+                        for(int tick=0;tick<=DreamArena.introTicks(stage);tick++) trials.intro(level,tick);
                         if(stage.equals("water") && !level.getFluidState(o).is(FluidTags.WATER))
                             throw new IllegalStateException("Water intro did not sink the starting platform");
                         if(stage.equals("air")) {
@@ -129,6 +129,6 @@ public final class DreamPrototypeValidation {
             for(int x=minChunkX;x<=maxChunkX;x++)
                 for(int z=minChunkZ;z<=maxChunkZ;z++) level.setChunkForced(x,z,false);
         }
-        if(Boolean.parseBoolean(System.getProperty("agartha.validate.stop","true"))) server.halt(false);
+        if(Boolean.parseBoolean(System.getProperty("agartha.validate.stop","true"))) SeedValidator.finish(server);
     }
 }

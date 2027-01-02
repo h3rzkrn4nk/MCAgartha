@@ -47,6 +47,7 @@ public final class CrystalCavernFeature extends Feature<NoneFeatureConfiguration
         List<BlockState> ores = List.of(block("agartha_stone_grey_diamond_ore"), block("agartha_stone_grey_vael_ore"),
                 block("agartha_stone_grey_emerald_ore"), block("vril_crystal"));
         int reach = (int) Math.ceil(Math.max(rx, rz)) + 2, up = (int) Math.ceil(ry) + 2;
+        if (Caves.overlapsWarren(level, centre, reach)) return false;
         double phase = random.nextDouble() * 6.3;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = -up; y <= up; y++) {

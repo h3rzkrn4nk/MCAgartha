@@ -1,0 +1,371 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "agartha:block/plant/vanilla/large_fern",
+    "plant": "agartha:block/plant/vanilla/large_fern"
+  },
+  "elements": [
+    {
+      "from": [
+        4.352,
+        -0.119,
+        16.22
+      ],
+      "to": [
+        12.952,
+        6.131,
+        16.22
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.652,
+          -0.119,
+          16.22
+        ],
+        "x": 74.0,
+        "y": 4.538,
+        "z": 0.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        11.134,
+        -0.119,
+        11.568
+      ],
+      "to": [
+        19.734,
+        6.131,
+        11.568
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          15.434,
+          -0.119,
+          11.568
+        ],
+        "x": 74.0,
+        "y": 64.361,
+        "z": 0.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        9.149,
+        -0.119,
+        1.811
+      ],
+      "to": [
+        17.749,
+        6.131,
+        1.811
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.449,
+          -0.119,
+          1.811
+        ],
+        "x": -106.0,
+        "y": 41.364,
+        "z": 180.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        -1.707,
+        -0.119,
+        1.775
+      ],
+      "to": [
+        6.893,
+        6.131,
+        1.775
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.593,
+          -0.119,
+          1.775
+        ],
+        "x": -106.0,
+        "y": -40.976,
+        "z": 180.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        -3.984,
+        -0.119,
+        10.992
+      ],
+      "to": [
+        4.616,
+        6.131,
+        10.992
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            3.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          0.316,
+          -0.119,
+          10.992
+        ],
+        "x": 74.0,
+        "y": -68.722,
+        "z": 0.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        5.542,
+        -2.271,
+        10.279
+      ],
+      "to": [
+        12.142,
+        4.729,
+        10.279
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.842,
+          -2.271,
+          10.279
+        ],
+        "x": 32.0,
+        "y": 20.282,
+        "z": 0.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        6.263,
+        -2.271,
+        6.14
+      ],
+      "to": [
+        12.863,
+        4.729,
+        6.14
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.563,
+          -2.271,
+          6.14
+        ],
+        "x": -148.0,
+        "y": 40.055,
+        "z": 180.0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        2.32,
+        -2.271,
+        7.513
+      ],
+      "to": [
+        8.92,
+        4.729,
+        7.513
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            0.0,
+            4.0
+          ],
+          "texture": "#plant",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.62,
+          -2.271,
+          7.513
+        ],
+        "x": -148.0,
+        "y": -78.438,
+        "z": 180.0
+      },
+      "shade": false
+    }
+  ]
+}

@@ -22,7 +22,7 @@
       "offset": 2.0
     },
     "additions_sound": {
-      "sound": "agartha:ambient.meadow.additions",
+      "sound": "agartha:ambient.meadow.day.additions",
       "tick_chance": 0.0014
     },
     "water_fog_color": 329011,

@@ -49,6 +49,9 @@ public enum DinosaurKind {
     MOSASAURUS(Realm.WATER, Manner.HUNTER, Diet.FISH, Voice.ROAR, 5, new Body(2.6F, 2.0F, 2.0F), new Stats(130, 5, 13, 0.8),
             new Gait(0.16, 1.7, 0.12F, 0.27F), new Range(1, 3));
 
+    /** How much larger every kind is than the hitbox, model and strides written above. */
+    public static final float GROWTH = 1.15F;
+
     /** Where a kind lives: on land, along the water (it walks and swims), or in the sea. */
     public enum Realm { LAND, SHORE, WATER }
 
@@ -99,9 +102,9 @@ public enum DinosaurKind {
         this.diet = diet;
         this.voice = voice;
         this.size = size;
-        this.body = body;
+        this.body = new Body(body.width * GROWTH, body.height * GROWTH, body.scale * GROWTH);
         this.stats = stats;
-        this.gait = gait;
+        this.gait = new Gait(gait.speed, gait.run, gait.walkPace * GROWTH, gait.runPace * GROWTH);
         this.range = range;
     }
 

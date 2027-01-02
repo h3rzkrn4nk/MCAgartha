@@ -505,7 +505,7 @@ final class AtlantisValidation {
         BlockPos lever = corner.offset(AtlantisStageLeverBlock.LEVER);
         BlockPos backdrop = corner.offset(148, 45, 224);
         var eye = Vec3.atCenterOf(lever);
-        var hit = new BlockHitResult(eye, net.minecraft.core.Direction.EAST, lever, false);
+        var hit = new BlockHitResult(eye, net.minecraft.core.Direction.WEST, lever, false);
         var player = FakePlayerFactory.getMinecraft(level);
         var initial = level.getBlockState(backdrop);
         int scenes = 0;

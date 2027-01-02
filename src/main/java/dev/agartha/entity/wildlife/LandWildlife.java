@@ -82,7 +82,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
     }
 
     private boolean climbs() {
-        return kind() == WildlifeKind.CLOUD_SPINNER || kind() == WildlifeKind.GEODE_CRAWLER || kind() == WildlifeKind.COCONUT_CRAB;
+        return kind() == WildlifeKind.CLOUD_SPINNER || kind() == WildlifeKind.COCONUT_CRAB;
     }
 
     @Override
@@ -176,7 +176,7 @@ public class LandWildlife extends Animal implements GeoEntity, FlyingAnimal {
 
     @Override
     protected void checkFallDamage(double ya, boolean onGround, BlockState onState, BlockPos pos) {
-        if (!flies() && !climbs()) super.checkFallDamage(ya, onGround, onState, pos);
+        if (!flies() && !climbs() && kind() != WildlifeKind.GEODE_CRAWLER) super.checkFallDamage(ya, onGround, onState, pos);
     }
 
     @Override

@@ -1,0 +1,198 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Keep the checked-in defaults authoritative. Generate a private copy for javac so
+// release builds retain compile-time constants and have no dependency on tuning.
+def output = layout.buildDirectory.dir('generated/tuning')
+def generate = tasks.register('generateTuning') {
+    inputs.dir('src/main/java')
+    inputs.dir('src/tuning/java')
+    inputs.dir('src/main/resources/data/agartha')
+    inputs.file('docs/general/Tunable Values.md')
+    inputs.file('src/main/resources/assets/agartha/lang/en_us.json')
+    outputs.dir(output)
+    doLast {
+        def root = output.get().asFile
+        delete root
+        def javaDir = new File(root, 'java')
+        copy {
+            from 'src/main/java', 'src/tuning/java'
+            into javaDir
+        }
+        def base = new File(javaDir, 'dev/agartha')
+        def entry = new File(base, 'Agartha.java')
+        entry.text = entry.text.replace('container.registerConfig(ModConfig.Type.SERVER,',
+                'dev.agartha.config.Tuning.register(modBus, container);\n        container.registerConfig(ModConfig.Type.SERVER,')
+        def langPath = 'assets/agartha/lang/en_us.json'
+        def lang = new JsonSlurper().parse(file("src/main/resources/$langPath"))
+        lang['agartha.configuration.section.agartha.tuning.toml'] = 'Tunables (restart required)'
+        lang['agartha.configuration.section.agartha.tuning.toml.title'] = 'Agartha Tunables'
+        def label = { String key ->
+            lang["agartha.configuration.$key".toString()] = key.replaceAll(/([a-z])([A-Z])/, '$1 $2').replace('_',' ').capitalize()
+        }
+        [guardian_prototype:'Guardian and dreams', dream_chance:'Dream chance', lesson_dream_chance:'Lesson dream chance',
+         failure_vril_fraction:'Vril lost on failure', failure_attunement:'Attunement lost on failure',
+         failure_corruption:'Corruption on failure', spawning:'Mob spawning', terrain:'Terrain features',
+         world_data:'World generation', magic:'Magic', climbing:'Climbing', encounters:'Bosses and mobs'].each { k,v ->
+            lang["agartha.configuration.$k".toString()] = v
+        }
+        def guide = file('docs/general/Tunable Values.md').text
+        def sections = [:], tips = [:]
+        def section
+        guide.eachLine { line ->
+            if (line.startsWith('### ')) section = line.split(' ', 3)[2].toLowerCase(Locale.ROOT).replaceAll(/[^a-z0-9]+/, '_').replaceAll(/_$/, '')
+            if (section && line.startsWith('| ')) {
+                def cols = line.split(/\|/)
+                if (cols.size() >= 4) (cols[1] =~ /\b[A-Z][A-Z_0-9]+\b/).each { name ->
+                    if (line.contains('vril/VrilBalance.java')) sections[name] = section
+                    def owner = (line =~ /([A-Za-z]+)\.java/)
+                    if (owner.find()) tips[owner.group(1) + '.' + name] = cols[3].trim().replace('`','')
+                }
+            }
+        }
+        def calls = []
+        def reloadKeys = []
+        def paths = (guide =~ /[a-z\/]+\/[A-Z][A-Za-z]+\.java/).collect().unique().sort()
+        paths.add('climbing/Climbing.java')
+        def climbingGroups = [
+            stamina: ['MAX_STAMINA', 'RECOVERED', 'GROUND_REST'],
+            ice_axes: ['SWING_COST', 'HANG_COST', 'SLIDE_COST', 'ONE_AXE_FACTOR',
+                       'PULL_VELOCITY', 'GRIP_SLIDE', 'SWING_COOLDOWN', 'SERVER_SWING_COOLDOWN', 'REACH', 'SERVER_REACH'],
+            hand_climbing: ['HAND_CLIMB_COST', 'HAND_SLIDE_COST', 'HAND_CLIMB_SPEED', 'HAND_SLIDE_SPEED'],
+            ropes: ['MAX_PAY_OUT', 'MAX_PITCH', 'LONG_DESCENT', 'ROPE_CLIMB_COST', 'ROPE_HANG_COST',
+                    'ROPE_SLIDE_COST', 'ROPE_REST', 'HARNESS_REST_CAP', 'TRAVERSE_COST']
+        ]
+        paths.each { path ->
+            def src = new File(base, path)
+            if (!src.exists() || path.startsWith('config/')) return
+            def owner = src.name - '.java'
+            def group = owner == 'Climbing' ? 'climbing' : path.startsWith('world/') ? 'terrain' : path.startsWith('vril/') ? 'magic' : 'encounters'
+            def category = owner.replaceAll(/([a-z])([A-Z])/, '$1_$2').toLowerCase(Locale.ROOT)
+            def refresh = []
+            def live = owner in ['VrilBalance','SpellLevels','GuardianFight','DreamBalance','DreamTrials']
+            def bind = { type, name, expr ->
+                def sub = owner == 'Climbing' ? climbingGroups.find { k, names -> name in names }?.key : owner == 'VrilBalance' ? sections.get(name, 'other_magic') : category
+                def key = name.toLowerCase(Locale.ROOT)
+                def id = "$group.$sub.$key"
+                [sub,key].each(label)
+                def translation = "agartha.configuration.tuning.$id".toString()
+                lang[translation] = lang["agartha.configuration.$key".toString()]
+                def tip = tips[owner + '.' + name]
+                if (tip) lang[translation + '.tooltip'] = tip
+                calls << "        t.add(\"$id\", ($type) ($expr));"
+                "dev.agartha.config.Tuning.value(\"$id\", ($type) ($expr))"
+            }
+            // Only independent numeric literals and products/ratios. Leave derived
+            // values, IDs, bit masks, array bounds and test aliases alone.
+            src.text = src.text.replaceAll(/(static final (int|float|double|long) )([^;{}]+);/) { all, prefix, type, fields ->
+                def before = refresh.size()
+                def result = fields.replaceAll(/\b([A-Z][A-Z_0-9]*)\s*=\s*(-?[\d_.]+[FL]?(?:\s*[*\/]\s*[\d_.]+[FL]?)*)(?=\s*(?:,|$))/) { match, name, expr ->
+                    if (owner == 'Climbing' && !climbingGroups.any { k, names -> name in names }) return match
+                    if (owner == 'DreamBalance' && (name == 'CHANCE' || name.startsWith('FAILURE_'))) return match
+                    if (name in ['VARIANTS'] || name.endsWith('_ID')) return match
+                    def assignment = name + ' = ' + bind(type,name,expr)
+                    if (live && !(name in ['MAX_MASTERY','MAX_TIER','SATCHEL_MAX_SLOTS','CRYSTAL_MAX_CHARGE','MAX_SESSIONS'])
+                            && !name.endsWith('_DURABILITY')) {
+                        refresh << assignment + ';'
+                        reloadKeys << assignment.split('"')[1]
+                    }
+                    assignment
+                }
+                (refresh.size() > before ? prefix.replace('final','volatile') : prefix) + result + ';'
+            }.replaceAll(/(static final (float|int|double)\[\] ([A-Z_]+)\s*=\s*\{)([\dF., ]+)\}/) { all, prefix, type, name, values ->
+                int i = 0
+                prefix + values.split(',').collect { bind(type, name + '_' + (++i), it.trim()) }.join(', ') + '}'
+            }
+            if (owner in ['SpiritDeer','Hollowed','VrilSteed']) {
+                src.text = src.text.replaceAll(/\.add\(Attributes\.([A-Z_]+), ([\d.]+)\)/) { all, name, expr ->
+                    ".add(Attributes.$name, " + bind('double',name,expr) + ')'
+                }
+            }
+            if (owner == 'AgarthaBiomeSource') {
+                src.text = src.text.replaceAll(/([A-Z_]+) = Climate\.quantizeCoord\((-?[\d.]+F)\)/) { all, name, expr ->
+                    "$name = Climate.quantizeCoord(" + bind('float',name,expr) + ')'
+                }
+            }
+            if (owner == 'PolarMawFeature') {
+                src.text = src.text.replace('FLIP_LEVEL_BLOCK_OFFSET + 20;', 'FLIP_LEVEL_BLOCK_OFFSET + ' +
+                        bind('int','RETURN_PLATFORM_GAP','20') + ';')
+            }
+            if (refresh) {
+                src.text = src.text.substring(0,src.text.lastIndexOf('}')) + """
+    static {
+        dev.agartha.config.Tuning.onReload(() -> {
+            ${refresh.join('\n            ')}
+        });
+    }
+}
+"""
+            }
+        }
+        // A lower progression cap must still allow the shipped higher-tier glyphs to decode.
+        def glyph = new File(base, 'vril/Glyph.java')
+        glyph.text = glyph.text.replace('Codec.intRange(0, VrilBalance.MAX_TIER)', 'Codec.intRange(0, 5)')
+        reloadKeys.each { id ->
+            def key = 'agartha.configuration.tuning.' + id + '.tooltip'
+            lang[key] = (lang[key] ? lang[key] + '\n' : '') + 'Apply with /agartha reload.'
+        }
+        new File(base,'config/TuningDefaults.java').text = """package dev.agartha.config;
+final class TuningDefaults {
+    static void define(Tuning t) {
+${calls.join('\n')}
+        t.live.addAll(java.util.List.of(${reloadKeys.collect { '"' + it + '"' }.join(', ')}));
+    }
+}
+"""
+        def data = file('src/main/resources/data/agartha')
+        def index = []
+        fileTree(data) {
+            include 'agartha/glyph/*.json', 'agartha/ritual/*.json', 'dimension*/*.json', 'worldgen/**/*.json'
+            exclude 'worldgen/biome/**', 'worldgen/processor_list/**', 'worldgen/template_pool/**'
+        }.files.sort().each { f ->
+            def path = data.toPath().relativize(f.toPath()).toString().replace('\\','/')
+            def parts = path.split('/')
+            def group = parts[0] == 'agartha' ? 'magic' : 'world_data'
+            def category = parts[-2]
+            def item = f.name - '.json'
+            def document = new JsonSlurper().parse(f)
+            def walk
+            walk = { value, keys ->
+                if (value instanceof Map) value.each { k,v -> walk(v,keys+[k]) }
+                else if (value instanceof List) value.eachWithIndex { v,i -> walk(v,keys+[i]) }
+                else if (value instanceof Number || value instanceof Boolean) {
+                    if (keys.last() == 'seed' || value instanceof Long) return
+                    def fields = [group,category,item]
+                    if (keys.contains('biomes') && keys.size()>3) {
+                        def biome = document.generator.biome_source.biomes[keys[3]].biome.split(':').last()
+                        fields << "${biome}_${keys[3]}".toString()
+                        fields << keys.drop(5).join('_')
+                    } else {
+                        fields << keys.join('_').replaceAll(/[^a-zA-Z0-9_]/, '_')
+                    }
+                    fields.drop(1).each(label)
+                    index << [path,keys.join('|'),fields.join('.')].join('\t')
+                }
+            }
+            walk(document, [])
+        }
+        if (index.collect { it.tokenize('\t').last() }.toSet().size() != index.size())
+            throw new GradleException('Duplicate Agartha tuning data key')
+        def resources = new File(root,'resources')
+        def translation = new File(resources, langPath)
+        translation.parentFile.mkdirs()
+        translation.text = JsonOutput.toJson(lang)
+        new File(resources,'agartha-tuning.tsv').text = index.join('\n')
+        logger.lifecycle("Agartha tuning: ${calls.size()} constants, ${index.size()} data fields")
+    }
+}
+tasks.named('compileJava') {
+    dependsOn generate
+    setSource(output.map { it.dir('java') })
+}
+tasks.named('processResources') {
+    dependsOn generate
+    def original = file('src/main/resources/assets/agartha/lang/en_us.json')
+    exclude { it.name == 'en_us.json' && it.file == original }
+    from(output.map { it.dir('resources') })
+}
+sourceSets.test.java.srcDir 'src/tuning/test'

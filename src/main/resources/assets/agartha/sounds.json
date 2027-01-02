@@ -2,7 +2,7 @@
   "corruption.whisper": {
     "subtitle": "subtitles.agartha.corruption.whisper",
     "sounds": [
-      "agartha:ambient/whisper"
+      "agartha:corruption/whisper"
     ]
   },
   "entity.spirit_deer.ambient": {
@@ -53,7 +53,7 @@
   "dream.offer": {
     "subtitle": "subtitles.agartha.dream.offer",
     "sounds": [
-      "agartha:ambient/tenth_bell"
+      "agartha:dream/offer"
     ]
   },
   "dream.enter": {
@@ -397,13 +397,17 @@
   "event.volcano.rumble": {
     "subtitle": "subtitles.agartha.event.volcano.rumble",
     "sounds": [
-      "agartha:ambient/rumble"
+      "agartha:event/volcano/rumble_1",
+      "agartha:event/volcano/rumble_2",
+      "agartha:event/volcano/rumble_3"
     ]
   },
   "event.volcano.erupt": {
     "subtitle": "subtitles.agartha.event.volcano.erupt",
     "sounds": [
-      "agartha:ambient/eruption"
+      "agartha:event/volcano/erupt_1",
+      "agartha:event/volcano/erupt_2",
+      "agartha:event/volcano/erupt_3"
     ]
   },
   "entity.crystal_colossus.ambient": {
@@ -439,13 +443,13 @@
   "crossing.threshold": {
     "subtitle": "subtitles.agartha.crossing.threshold",
     "sounds": [
-      "agartha:ambient/tenth_bell"
+      "agartha:crossing/threshold"
     ]
   },
   "crossing.turning": {
     "subtitle": "subtitles.agartha.crossing.turning",
     "sounds": [
-      "agartha:ambient/turning"
+      "agartha:crossing/turning"
     ]
   },
   "music.combat.blade_of_noon": {
@@ -1064,6 +1068,30 @@
         "stream": true
       },
       {
+        "name": "agartha:music/a_skein_of_silk_muffled",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/houses_still_up_muffled",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_long_watch_muffled",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/the_white_doe_muffled",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/upward_snow_muffled",
+        "stream": true
+      },
+      {
+        "name": "agartha:music/white_lake_muffled",
+        "stream": true
+      },
+      {
         "name": "minecraft:music/game/nether/ballad_of_the_cats",
         "stream": true,
         "volume": 0.8
@@ -1198,26 +1226,6 @@
       "agartha:ambient/sea/additions_1",
       "agartha:ambient/sea/additions_2",
       "agartha:ambient/sea/additions_3"
-    ]
-  },
-  "ambient.meadow.additions": {
-    "sounds": [
-      "agartha:ambient/meadow/additions_1",
-      "agartha:ambient/meadow/additions_2",
-      "agartha:ambient/meadow/additions_3",
-      "agartha:ambient/meadow/additions_4",
-      "agartha:ambient/meadow/additions_5",
-      "agartha:ambient/meadow/additions_6"
-    ]
-  },
-  "ambient.forest.additions": {
-    "sounds": [
-      "agartha:ambient/forest/additions_1",
-      "agartha:ambient/forest/additions_2",
-      "agartha:ambient/forest/additions_3",
-      "agartha:ambient/forest/additions_4",
-      "agartha:ambient/forest/additions_5",
-      "agartha:ambient/forest/additions_6"
     ]
   },
   "ambient.cold.additions": {
@@ -3990,6 +3998,165 @@
         "name": "minecraft:entity.iron_golem.death",
         "type": "event",
         "pitch": 0.6
+      }
+    ]
+  },
+  "ambient.jungle.day": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/jungle/day",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.jungle.night": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/jungle/night",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.jungle.day.additions": {
+    "sounds": [
+      "agartha:ambient/jungle/day/additions_1",
+      "agartha:ambient/jungle/day/additions_2",
+      "agartha:ambient/jungle/day/additions_3",
+      "agartha:ambient/jungle/day/additions_4",
+      "agartha:ambient/jungle/day/additions_5",
+      "agartha:ambient/jungle/day/additions_6",
+      "agartha:ambient/jungle/day/additions_7",
+      "agartha:ambient/jungle/day/additions_8",
+      "agartha:ambient/jungle/day/additions_9",
+      "agartha:ambient/jungle/day/additions_10",
+      "agartha:ambient/jungle/day/additions_11",
+      "agartha:ambient/jungle/day/additions_12",
+      "agartha:ambient/jungle/day/additions_13",
+      "agartha:ambient/jungle/day/additions_14"
+    ]
+  },
+  "ambient.jungle.night.additions": {
+    "sounds": [
+      "agartha:ambient/jungle/night/additions_1",
+      "agartha:ambient/jungle/night/additions_2",
+      "agartha:ambient/jungle/night/additions_3",
+      "agartha:ambient/jungle/night/additions_4",
+      "agartha:ambient/jungle/night/additions_5",
+      "agartha:ambient/jungle/night/additions_6",
+      "agartha:ambient/jungle/night/additions_7",
+      "agartha:ambient/jungle/night/additions_8"
+    ]
+  },
+  "ambient.meadow.day.additions": {
+    "sounds": [
+      "agartha:ambient/meadow/day/additions_1",
+      "agartha:ambient/meadow/day/additions_2",
+      "agartha:ambient/meadow/day/additions_3",
+      "agartha:ambient/meadow/day/additions_4",
+      "agartha:ambient/meadow/day/additions_5",
+      "agartha:ambient/meadow/day/additions_6",
+      "agartha:ambient/meadow/day/additions_7",
+      "agartha:ambient/meadow/day/additions_8"
+    ]
+  },
+  "ambient.meadow.night.additions": {
+    "sounds": [
+      "agartha:ambient/meadow/night/additions_1",
+      "agartha:ambient/meadow/night/additions_2",
+      "agartha:ambient/meadow/night/additions_3",
+      "agartha:ambient/meadow/night/additions_4"
+    ]
+  },
+  "ambient.forest.day.additions": {
+    "sounds": [
+      "agartha:ambient/forest/day/additions_1",
+      "agartha:ambient/forest/day/additions_2",
+      "agartha:ambient/forest/day/additions_3",
+      "agartha:ambient/forest/day/additions_4",
+      "agartha:ambient/forest/day/additions_5",
+      "agartha:ambient/forest/day/additions_6",
+      "agartha:ambient/forest/day/additions_7",
+      "agartha:ambient/forest/day/additions_8"
+    ]
+  },
+  "ambient.forest.night.additions": {
+    "sounds": [
+      "agartha:ambient/forest/night/additions_1",
+      "agartha:ambient/forest/night/additions_2",
+      "agartha:ambient/forest/night/additions_3",
+      "agartha:ambient/forest/night/additions_4",
+      "agartha:ambient/forest/night/additions_5"
+    ]
+  },
+  "ambient.meadow.day": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/meadow/day",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.meadow.night": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/meadow/night",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.forest.day": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/forest/day",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.forest.night": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/forest/night",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.shore": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/shore",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.cliffs": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/cliffs",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.sea": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/sea",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.cold": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/cold",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.cave.roots": {
+    "sounds": [
+      {
+        "name": "agartha:ambient/cave/roots",
+        "stream": true
       }
     ]
   }

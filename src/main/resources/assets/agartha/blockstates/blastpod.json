@@ -1,16 +1,232 @@
 {
   "variants": {
     "age=0": {
-      "model": "agartha:block/blastpod_stage0"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/blastpod_stage0"
+        },
+        {
+          "model": "agartha:block/blastpod_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/blastpod_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/blastpod_stage0",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/blastpod_stage0"
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage0",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/blastpod_stage0"
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage0",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage0",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage0",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/blastpod_stage0"
+      }
     },
     "age=1": {
-      "model": "agartha:block/blastpod_stage1"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/blastpod_stage1"
+        },
+        {
+          "model": "agartha:block/blastpod_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/blastpod_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/blastpod_stage1",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/blastpod_stage1"
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage1",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/blastpod_stage1"
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage1",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage1",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage1",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/blastpod_stage1"
+      }
     },
     "age=2": {
-      "model": "agartha:block/blastpod_stage2"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/blastpod_stage2"
+        },
+        {
+          "model": "agartha:block/blastpod_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/blastpod_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/blastpod_stage2",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/blastpod_stage2"
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage2",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/blastpod_stage2"
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage2",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage2",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage2",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/blastpod_stage2"
+      }
     },
     "age=3": {
-      "model": "agartha:block/blastpod_stage3"
+      "type": "agartha:plant",
+      "3d": [
+        {
+          "model": "agartha:block/blastpod_stage3"
+        },
+        {
+          "model": "agartha:block/blastpod_stage3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/blastpod_stage3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/blastpod_stage3",
+          "y": 270
+        }
+      ],
+      "mid": [
+        {
+          "model": "agartha:block/mid/blastpod_stage3"
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/mid/blastpod_stage3",
+          "y": 270
+        }
+      ],
+      "far": [
+        {
+          "model": "agartha:block/far/blastpod_stage3"
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage3",
+          "y": 90
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage3",
+          "y": 180
+        },
+        {
+          "model": "agartha:block/far/blastpod_stage3",
+          "y": 270
+        }
+      ],
+      "2d": {
+        "model": "agartha:block/flat/blastpod_stage3"
+      }
     }
   }
 }

@@ -1,0 +1,55 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/atlantis_observatory"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/castle_in_the_sky/crypt"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/castle_in_the_sky/keepers_hoard"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/heart_of_the_sun_sanctum"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/heart_of_the_sun_treasury"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/icebound_pyramid_tomb"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/keeper_library_vault"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/sun_temple_vault"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/sunken_sanctuary_vault"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "agartha:chests/warren_treasury"
+        }
+      ]
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.3
+    }
+  ],
+  "table": "agartha:chests/resonance_book"
+}

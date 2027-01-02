@@ -110,7 +110,7 @@ public final class AgarthaItems {
     public static final DeferredItem<Item> WHALE_HARNESS = ITEMS.registerItem("whale_harness",
             properties -> new Item(properties.stacksTo(1)));
     public static final DeferredItem<dev.agartha.item.GoldenWhistleItem> GOLDEN_WHISTLE = ITEMS.registerItem("golden_whistle",
-            properties -> new dev.agartha.item.GoldenWhistleItem(properties.stacksTo(1)));
+            properties -> new dev.agartha.item.GoldenWhistleItem(properties.durability(64)));
     public static final DeferredItem<dev.agartha.item.GaleCarpetItem> GALE_CARPET = ITEMS.registerItem("gale_carpet",
             properties -> new dev.agartha.item.GaleCarpetItem(properties.stacksTo(1)));
 

@@ -13,7 +13,8 @@
     "agartha:nether_quartz_ore",
     "agartha:nether_gold_ore",
     "agartha:ancient_debris",
-    "agartha:vael_ore"
+    "agartha:vael_ore",
+    "agartha:cobble_pockets"
   ],
   "step": "underground_ores"
 }

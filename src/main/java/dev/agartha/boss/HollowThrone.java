@@ -7,6 +7,7 @@ import dev.agartha.entity.HollowKing;
 import dev.agartha.registry.AgarthaBlocks;
 import dev.agartha.registry.AgarthaItems;
 import dev.agartha.registry.AgarthaMagic;
+import dev.agartha.registry.AgarthaVrilItems;
 import dev.agartha.vril.Glyph;
 import dev.agartha.vril.RelicTabletItem;
 import dev.agartha.vril.Spells;
@@ -197,26 +198,26 @@ public final class HollowThrone {
     // ---- The way out (the return shaft) ----
 
     /** The return shaft's doorway into the hall (3 x 3), as the Warren generates it. */
-    static List<BlockPos> shaftDoorway(BoundingBox shaft) {
-        int x = shaft.getCenter().getX(), z = shaft.maxZ() - 6;
+    static List<BlockPos> shaftDoorway(HollowedWarrenStructure.Shaft shaft) {
+        int bottom = shaft.getBoundingBox().minY();
         List<BlockPos> out = new ArrayList<>();
-        for (int dx = -1; dx <= 1; dx++) for (int y = shaft.minY(); y <= shaft.minY() + 2; y++) out.add(new BlockPos(x + dx, y, z));
+        for (int dx = -1; dx <= 1; dx++) for (int y = bottom; y <= bottom + 2; y++) out.add(shaft.at(dx, y, -3));
         return out;
     }
 
     /** The cap over the shaft's top (its 3 x 3 opening and the ladder). */
-    static List<BlockPos> shaftCap(BoundingBox shaft) {
-        int x = shaft.getCenter().getX(), z = shaft.maxZ() - 3, y = shaft.maxY() - 3;
+    static List<BlockPos> shaftCap(HollowedWarrenStructure.Shaft shaft) {
+        int y = shaft.getBoundingBox().maxY() - 3;
         List<BlockPos> out = new ArrayList<>();
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) out.add(new BlockPos(x + dx, y, z + dz));
-        out.add(new BlockPos(x, y, z + 2));
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) out.add(shaft.at(dx, y, dz));
+        out.add(shaft.ladderFoot().atY(y));
         return out;
     }
 
     /** The King is beaten here: the way out of the hall stands open. */
     public static boolean won(Throne throne) {
         if (throne.shaftBox() == null) return false;
-        return shaftDoorway(throne.shaftBox()).stream().noneMatch(p -> throne.level().getBlockState(p).is(AgarthaBlocks.HOLLOWED_SEAL.get()));
+        return shaftDoorway(throne.shaft()).stream().noneMatch(p -> throne.level().getBlockState(p).is(AgarthaBlocks.HOLLOWED_SEAL.get()));
     }
 
     // ---- The lava pillars ----
@@ -227,12 +228,13 @@ public final class HollowThrone {
 
     /** Not the one the return shaft was dug through, if any: lava there would flood the way out. */
     static List<BlockPos> lavaMouths(Throne throne) {
-        BoundingBox shaft = throne.shaftBox();
+        BlockPos center = throne.shaft() == null ? null : throne.shaft().at(0, 0, 0);
         List<BlockPos> out = new ArrayList<>();
         for (int[] mouth : LAVA_MOUTHS) for (int z : LAVA_ROWS) {
             BlockPos pos = throne.at(new BlockPos(mouth[0], mouth[1], z));
             // The box also holds the approach, up to its doorway: only the shaft itself replaces a pillar.
-            if (shaft == null || !shaft.isInside(pos) || pos.getZ() < shaft.maxZ() - 6) out.add(pos);
+            if (center == null || Math.abs(pos.getX() - center.getX()) > 3
+                    || Math.abs(pos.getZ() - center.getZ()) > 3) out.add(pos);
         }
         return out;
     }
@@ -282,10 +284,10 @@ public final class HollowThrone {
         if (throne.shaftBox() == null) return;
         ServerLevel level = throne.level();
         List<BlockPos> seals = new ArrayList<>();
-        for (BlockPos pos : shaftDoorway(throne.shaftBox())) if (level.getBlockState(pos).is(AgarthaBlocks.HOLLOWED_SEAL.get())) seals.add(pos);
+        for (BlockPos pos : shaftDoorway(throne.shaft())) if (level.getBlockState(pos).is(AgarthaBlocks.HOLLOWED_SEAL.get())) seals.add(pos);
         PuzzleDoors.open(level, seals, throne.centre());
         seals.clear();
-        for (BlockPos pos : shaftCap(throne.shaftBox())) if (level.getBlockState(pos).is(AgarthaBlocks.HOLLOWED_SEAL.get())) seals.add(pos);
+        for (BlockPos pos : shaftCap(throne.shaft())) if (level.getBlockState(pos).is(AgarthaBlocks.HOLLOWED_SEAL.get())) seals.add(pos);
         PuzzleDoors.open(level, seals, throne.centre());
     }
 
@@ -293,8 +295,8 @@ public final class HollowThrone {
     static void resealWay(Throne throne) {
         drainLava(throne);
         if (throne.shaftBox() == null) return;
-        for (BlockPos pos : shaftDoorway(throne.shaftBox())) throne.level().setBlock(pos, seal(), Block.UPDATE_ALL);
-        for (BlockPos pos : shaftCap(throne.shaftBox())) throne.level().setBlock(pos, seal(), Block.UPDATE_ALL);
+        for (BlockPos pos : shaftDoorway(throne.shaft())) throne.level().setBlock(pos, seal(), Block.UPDATE_ALL);
+        for (BlockPos pos : shaftCap(throne.shaft())) throne.level().setBlock(pos, seal(), Block.UPDATE_ALL);
         // The ladder runs through the cap: a seal holds the top rung's place, as at generation.
     }
 
@@ -316,8 +318,21 @@ public final class HollowThrone {
         if (!waits) return;
         if (!kings.isEmpty()) HollowKingFight.place(kings.getFirst(), throne::at);
         else if (throne.level().isLoaded(throne.at(ThroneSeat.SEAT))) {
+            clearFloor(throne);
             HollowKing king = HollowKingFight.seat(throne.level(), throne::at);
             if (king != null) throne.level().addFreshEntity(king);
+        }
+    }
+
+    private static void clearFloor(Throne throne) {
+        BoundingBox box = throne.box();
+        ServerLevel level = throne.level();
+        int y = box.minY() + 1;
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX()+1, y, box.minZ()+1, box.maxX()-1, y, box.maxZ()-1)) {
+            if (!level.isLoaded(pos)) continue;
+            BlockState state = level.getBlockState(pos);
+            if (state.is(AgarthaBlocks.GLOW_FUNGI.get()) || state.is(AgarthaVrilItems.HOLLOWBONE_LANTERN.get()))
+                level.removeBlock(pos, false);
         }
     }
 
@@ -372,6 +387,7 @@ public final class HollowThrone {
             return true;
         }
         if (!closeHall(throne)) return false;
+        clearFloor(throne);
         Fight f = new Fight(throne);
         if (!f.fight.start()) {
             openHall(throne);
@@ -460,8 +476,14 @@ public final class HollowThrone {
             if (won(throne)) problems.add("hollow king: the way out is open before the fight");
             if (lavaMouths(throne).stream().anyMatch(p -> !level.getBlockState(p).isAir()))
                 problems.add("hollow king: the lava pillars are not empty before the fight");
+            BlockPos lantern = throne.centre(), fungi = throne.at(new BlockPos(14, 1, 19));
+            level.setBlock(lantern, AgarthaVrilItems.HOLLOWBONE_LANTERN.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(fungi, AgarthaBlocks.GLOW_FUNGI.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             seatKing(throne);
             seatKing(throne);
+            boolean clear = level.isEmptyBlock(lantern) && level.isEmptyBlock(fungi);
+            out.addProperty("floor_cleared", clear);
+            if (!clear) problems.add("hollow king: floor decorations remain in the nave");
             List<HollowKing> waiting = seatedKings(throne);
             out.addProperty("seated_kings", waiting.size());
             if (waiting.size() != 1) problems.add("hollow king: " + waiting.size() + " Kings on the throne before the fight");
@@ -498,7 +520,7 @@ public final class HollowThrone {
             for (BlockPos mouth : lavaMouths(throne))
                 if (!basinGaps(throne, basin(throne, mouth)).isEmpty()) problems.add("hollow king: lava can run out of the basin under " + mouth.toShortString());
             if (lava != lavaMouths(throne).size()) problems.add("hollow king: victory lit " + lava + " of " + lavaMouths(throne).size() + " lava pillars");
-            if (throne.shaftBox() != null && shaftCap(throne.shaftBox()).stream().anyMatch(p -> level.getBlockState(p).is(AgarthaBlocks.HOLLOWED_SEAL.get())))
+            if (throne.shaftBox() != null && shaftCap(throne.shaft()).stream().anyMatch(p -> level.getBlockState(p).is(AgarthaBlocks.HOLLOWED_SEAL.get())))
                 problems.add("hollow king: victory left the surface cap sealed");
             int resting = ThroneRegalia.resting(throne).size();
             out.addProperty("regalia_resting", resting);

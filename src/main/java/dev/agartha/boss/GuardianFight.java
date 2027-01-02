@@ -42,9 +42,12 @@ public final class GuardianFight {
      *  also a threshold a hit can't pass: the hit stops there and the exposure window ends. */
     static final float DESPERATE=.30F, LAST_STAND=.12F;
     /** Attack cycle lengths and telegraph durations, in ticks. */
-    static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65, TELEGRAPH=26, FORMS_TELEGRAPH=26;
+    static final int ASTRAL_CYCLE=80, FORMS_CYCLE=45, COLLAPSE_CYCLE=65;
+    static final int TELEGRAPH=22, FORMS_TELEGRAPH=22;
+    /** A five-block slam still needs room to sprint clear after reacting. */
+    static final int SENTINEL_TELEGRAPH=25, WATER_VOLLEY_TELEGRAPH=26;
     /** The astral current channels a little longer than the other attacks. */
-    static final int ASTRAL_TELEGRAPH=29;
+    static final int ASTRAL_TELEGRAPH=25;
     /** Collapsing water (rain) winds up longer and repeats less often than the other forms. */
     static final int WATER_FORM_CYCLE=60, WATER_FORM_TELEGRAPH=31;
     /** Radius of one astral current, and how far extra currents sit from the first. */
@@ -119,7 +122,7 @@ public final class GuardianFight {
     static float facingYaw(double dx,double dz) { return (float)(Math.toDegrees(Math.atan2(dz,dx))-90); }
     static double repulsionStrength(String phase,double distance) {
         if(distance>=4.0 || distance<=0) return 0;
-        double base=FINAL.equals(phase)?.018:FORMS.equals(phase)?.011:.005;
+        double base=FINAL.equals(phase)?.012:FORMS.equals(phase)?.011:.005;
         return base*(.5+.5*(1-distance/4.0));
     }
     static double astralCurrentPush(int age) { return age/120%2==0?ASTRAL_CURRENT_PUSH:-ASTRAL_CURRENT_PUSH; }
@@ -425,7 +428,7 @@ public final class GuardianFight {
         if (form == 0 && age % FORMS_CYCLE == 0 && level.getRandom().nextFloat() < SENTINEL_CLOSE_TELEPORT_CHANCE)
             teleportNear(player);
         int cycleLength = form == 2 ? WATER_FORM_CYCLE : FORMS_CYCLE;
-        int telegraph = form == 2 ? WATER_FORM_TELEGRAPH : FORMS_TELEGRAPH;
+        int telegraph = formTelegraph(form);
         int cycle = age % cycleLength;
         Style style = form == 0 ? Style.SENTINEL : form == 1 ? Style.REFLECTION : Style.WATER;
         if (cycle == 1) {
@@ -459,13 +462,23 @@ public final class GuardianFight {
             placeCurrents(player.getX(),player.getZ(),volleyCount,level.getRandom(),volley);
             Style[] all=Style.values();
             for(int i=0;i<volleyCount;i++) volleyStyles[i]=spells==0 ? Style.COLLAPSE : all[level.getRandom().nextInt(all.length)];
-            for(int i=0;i<volleyCount;i++) mark(volley[i][0],volley[i][1],spellRadius(volleyStyles[i]),TELEGRAPH);
+            volleyImpact = 0;
+            for (int i=0; i<volleyCount; i++)
+                volleyImpact = Math.max(volleyImpact, volleyTelegraph(volleyStyles[i]));
             cast(player.getX(), player.getZ());
         }
-        if (cycle > 0 && cycle <= TELEGRAPH)
-            for(int i=0;i<volleyCount;i++)
-                telegraph(volleyStyles[i], volley[i][0], volley[i][1], spellRadius(volleyStyles[i]), cycle, TELEGRAPH);
-        if (cycle == TELEGRAPH) {
+        // Stagger the warnings so even a mixed volley lands together and counts as one dodge.
+        if (cycle > 0 && cycle <= volleyImpact) {
+            for (int i=0; i<volleyCount; i++) {
+                Style style = volleyStyles[i];
+                int length = volleyTelegraph(style);
+                int tick = cycle - (volleyImpact - length);
+                if (tick <= 0) continue;
+                if (tick == 1) mark(volley[i][0], volley[i][1], spellRadius(style), length);
+                telegraph(style, volley[i][0], volley[i][1], spellRadius(style), tick, length);
+            }
+        }
+        if (cycle > 0 && cycle == volleyImpact) {
             boolean hit=false;
             for(int i=0;i<volleyCount;i++) {
                 Style style=volleyStyles[i];
@@ -489,7 +502,19 @@ public final class GuardianFight {
 
     private final double[][] volley=new double[3][2];
     private final Style[] volleyStyles=new Style[3];
-    private int volleyCount=1;
+    private int volleyCount, volleyImpact;
+
+    static int formTelegraph(int form) {
+        return form == 0 ? SENTINEL_TELEGRAPH : form == 2 ? WATER_FORM_TELEGRAPH : FORMS_TELEGRAPH;
+    }
+
+    static int volleyTelegraph(Style style) {
+        return switch (style) {
+            case WATER -> WATER_VOLLEY_TELEGRAPH;
+            case SENTINEL -> SENTINEL_TELEGRAPH;
+            default -> TELEGRAPH;
+        };
+    }
 
     private void rollDodgeRequirement() {
         requiredDodges=rollDodgeRequirement(phase,level.getRandom());
@@ -757,7 +782,7 @@ public final class GuardianFight {
         sound(guardian.getX(),guardian.getZ(),voice("telegraph"),1.4F,1F);
     }
 
-    /** Paints a circle that is about to be struck. Called on a cycle's first tick, so one tick is already gone. */
+    /** Paints a circle that is about to be struck. Called on the first warning tick, so one tick is already gone. */
     private void mark(double x,double z,double radius,int telegraph) {
         zones.mark(DangerZone.disc(DangerZone.Kind.DANGER,x,origin.getY()+1,z,radius,telegraph-1));
     }

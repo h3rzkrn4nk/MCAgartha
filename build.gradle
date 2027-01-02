@@ -32,17 +32,22 @@ java {
     withSourcesJar()
 }
 
-// Agartha Assets: a second mod with the music and the sky, more than 100 MB that rarely change, so that updates of Agartha
-// stay small. The files live with all others in src/main/resources and only the build separates them. Development runs load
-// both mods. The mod holds nothing for one Minecraft version alone: its jar is the same on every branch.
-def bigAssets = ['assets/agartha/sounds/music/**', 'assets/agartha/textures/environment/**']
+// Agartha Assets: a second mod with the music, the sound effects and the sky, more than 100 MB that rarely change, so that
+// updates of Agartha stay small. The files live with all others in src/main/resources and only the build separates them.
+// Development runs load both mods. The mod holds nothing for one Minecraft version alone: its jar is the same on every branch.
+def bigAssets = ['assets/agartha/sounds/**', 'assets/agartha/textures/environment/**']
 sourceSets { assets }
 tasks.named('compileAssetsJava', JavaCompile) { options.release = 21 }
 configurations.named('assetsCompileClasspath') { // NeoForge itself may need a newer Java
     attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, java.toolchain.languageVersion.get().asInt())
 }
+def reaperPeaks = '**/*.reapeaks' // Waveform caches that REAPER writes next to the music it opens.
 tasks.named('processAssetsResources', ProcessResources) {
-    from('src/main/resources') { include bigAssets }
+    includeEmptyDirs = false
+    from('src/main/resources') {
+        include bigAssets
+        exclude reaperPeaks
+    }
     from('docs/icon/agartha-assets-128.png') { rename { 'agartha_assets.png' } }
 }
 tasks.named('processResources') { exclude bigAssets }
@@ -54,35 +59,14 @@ def assetsJar = tasks.register('assetsJar', Jar) {
 }
 tasks.named('assemble') { dependsOn assetsJar }
 
-// While Agartha's sound effects are switched off (SoundEffectSwitch), the mod goes without their files. In sounds.json
-// their events stay with an empty list: the game warns about each missing file, and about each event that isn't listed.
-if (file('src/main/java/dev/agartha/client/SoundEffectSwitch.java').text.contains('SOUND_EFFECTS = false')) {
-    def allSounds = file('src/main/resources/assets/agartha/sounds.json')
-    def shippedSounds = tasks.register('shippedSounds') {
-        def target = layout.buildDirectory.file('shippedSounds/sounds.json')
-        inputs.file allSounds
-        outputs.file target
-        doLast {
-            def events = new groovy.json.JsonSlurper().parse(allSounds)
-            events.each { name, event ->
-                if (!name.startsWith('music.')) event.sounds = event.sounds.findAll { it instanceof Map && it.type == 'event' }
-            }
-            target.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(events))
-        }
-    }
-    tasks.named('processResources') {
-        exclude 'assets/agartha/sounds/**'
-        exclude { it.path == 'assets/agartha/sounds.json' && it.file == allSounds }
-        from(shippedSounds) { into 'assets/agartha' }
-    }
-}
-
 tasks.named('jar', Jar) {
     from('LICENSE')
     manifest.attributes('Implementation-Version': buildVersion)
 }
 
 tasks.named('sourcesJar', Jar) {
+    exclude reaperPeaks
+    includeEmptyDirs = false
     from('LICENSE')
     manifest.attributes('Implementation-Version': buildVersion)
 }

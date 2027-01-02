@@ -35,7 +35,7 @@ public record AgarthaBiomeVisuals(
     }
 
     private static final Map<String, AgarthaBiomeVisuals> BIOMES = Map.ofEntries(
-            Map.entry("dreaming_ocean", new AgarthaBiomeVisuals("dreaming_ocean", 0x384766, 0x8B91B8, 0x174F59, 0x24364F, 0x9DABC0, 0xB9C9CF, FogDensity.HAZE)),
+            Map.entry("dreaming_ocean", new AgarthaBiomeVisuals("dreaming_ocean", 0x384766, 0x8B91B8, 0x174F59, 0x24364F, 0x9DABC0, 0xB9C9CF, FogDensity.MURK)),
             Map.entry("alpine_meadows", new AgarthaBiomeVisuals("alpine_meadows", 0x90B7CF, 0xCAD8D2, 0x62A8BF, 0x5F9EB8, 0x80A67C, 0x94B784, 0.60f, 0.92f)),
             Map.entry("jagged_peaks", new AgarthaBiomeVisuals("jagged_peaks", 0xA9C5E0, 0xD9E3EB, 0x62A8BF, 0x5F9EB8, 0x93B9B6, 0xBFD5CC, 0.55f, 0.90f)),
             Map.entry("razor_cliffs", new AgarthaBiomeVisuals("razor_cliffs", 0x7C8FA6, 0xB9C4CE, 0x5E8494, 0x3F5C6B, 0x6F8478, 0x86937C, 0.46f, 0.84f)),
@@ -58,8 +58,8 @@ public record AgarthaBiomeVisuals(
             Map.entry("understory", new AgarthaBiomeVisuals("understory", 0x17131C, 0x3B2A2A, 0x4A3A55, 0x17131C, 0x493E50, 0x8E7BA8, FogDensity.MURK)),
             Map.entry("ember_basin", new AgarthaBiomeVisuals("ember_basin", 0x2A2224, 0xB8431F, 0xC86A45, 0x4A3028, 0x7A4A32, 0x9A5635, 0.80f, 1.00f)),
             Map.entry("lush_forest", new AgarthaBiomeVisuals("lush_forest", 0x4C7254, 0x829A68, 0x3F8778, 0x31564D, 0x5B8C4B, 0x79A85B, 0.70f, 0.94f)),
-            Map.entry("dreaming_expanse", new AgarthaBiomeVisuals("dreaming_expanse", 0x625080, 0xB7A0D4, 0xA984C7, 0x735991, 0x9279AA, 0xA691C1, FogDensity.MIST)),
-            Map.entry("dreaming_deep", new AgarthaBiomeVisuals("dreaming_deep", 0x382D4D, 0x625080, 0xA984C7, 0x735991, 0x9279AA, 0xA691C1, FogDensity.MURK)),
+            Map.entry("dreaming_expanse", new AgarthaBiomeVisuals("dreaming_expanse", 0x625080, 0xB7A0D4, 0xA984C7, 0x735991, 0x9279AA, 0xA691C1, FogDensity.SHROUD)),
+            Map.entry("dreaming_deep", new AgarthaBiomeVisuals("dreaming_deep", 0x382D4D, 0x625080, 0xA984C7, 0x735991, 0x9279AA, 0xA691C1, FogDensity.SHROUD)),
             Map.entry("hot_springs", new AgarthaBiomeVisuals("hot_springs", 0x789B88, 0xB2C7B3, 0x68B5A4, 0x5C998E, 0x78945E, 0x99AD71, FogDensity.HAZE)),
             Map.entry("mystic_grove", new AgarthaBiomeVisuals("mystic_grove", 0x9878A8, 0xD2A4C4, 0xB17FC0, 0x825F91, 0xA57AA2, 0x95829B, FogDensity.HAZE)),
             Map.entry("ominous_woods", new AgarthaBiomeVisuals("ominous_woods", 0x252733, 0x51445D, 0x493659, 0x30243D, 0x413746, 0x4C414C, FogDensity.MURK)),

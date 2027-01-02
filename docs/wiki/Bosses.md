@@ -73,9 +73,9 @@ Bring a pickaxe: it does nearly double damage, and arrows only a quarter. When i
 <details>
 <summary>Tactics</summary>
 
-1. **Blade of Noon.** Step sideways out of its spear, and away from it when it gathers fire around itself. Every third attack it moves elsewhere.
-2. **The Mirror Court.** It is warded. Turn the lit corner mirror toward another mirror, and that one toward the Sunwarden: light straight from the first mirror only glances off. Use a mirror to turn it one way, hit it to turn it back. When the ward breaks, strike. When it gathers light, stand in the shade behind a pillar.
-3. **Overcharge.** Part of the floor burns at a time, a little faster with each pattern. Dodge three patterns in a row without anyone being hit, and it drops to the floor for a few seconds.
+1. **Blade of Noon.** Strike while the Sunwarden charges its spear or flare, or in the half second after impact. Step sideways out of the spear’s path and back away from the flare. Every third attack it moves elsewhere.
+2. **The Mirror Court.** It is warded. Turn the lit corner mirror toward another mirror, and that one toward the Sunwarden: light straight from the first mirror only glances off. Use a mirror to turn it one way, hit it to turn it back. Dodge the spear and its follow-up before taking cover behind a pillar for Noon Glare. Breaking the ward cancels the attack and gives you four seconds to strike.
+3. **Overcharge.** The rays have the shortest warning. The half-floor, outer ring and inner circle give you more time to move. Dodge three patterns in a row without anyone being hit, and it drops to the floor for a few seconds.
 
 </details>
 

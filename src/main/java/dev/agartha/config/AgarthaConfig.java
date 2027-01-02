@@ -1,5 +1,6 @@
 package dev.agartha.config;
 
+import dev.agartha.boss.DreamBalance;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ public final class AgarthaConfig {
     public static final ModConfigSpec.DoubleValue HOLLOW_CURVATURE;
     public static final ModConfigSpec.BooleanValue BIOME_FOG;
     public static final ModConfigSpec.BooleanValue PLANTS_3D;
+    public static final ModConfigSpec.IntValue PLANTS_3D_DISTANCE;
     public static final ModConfigSpec.BooleanValue CROSSING_EFFECTS;
     public static final ModConfigSpec.BooleanValue SEAM_PORTAL;
     public static final ModConfigSpec.BooleanValue CORRUPTION_EFFECTS;
@@ -64,10 +66,15 @@ public final class AgarthaConfig {
                 .translation("agartha.configuration.biome_fog")
                 .define("biome_fog", true);
         PLANTS_3D = builder
-                .comment("Agartha's small plants as 3D models: flowers, grasses, mushrooms, roots and passionfruit vines.",
+                .comment("Agartha's small plants as 3D models: flowers, grasses, mushrooms, roots and passionfruit vines. In Agartha, Minecraft's own small plants too.",
                         "When disabled they are flat pictures that cross, like Minecraft's own, which is also less work for the graphics card.")
                 .translation("agartha.configuration.plants_3d")
                 .define("plants_3d", true);
+        PLANTS_3D_DISTANCE = builder
+                .comment("How many blocks away plants in Agartha keep all their detail, by whole chunks. Up to twice as far they are simpler models, beyond that pictures of themselves.",
+                        "Higher values cost frame rate. Only counts while plants_3d is on.")
+                .translation("agartha.configuration.plants_3d_distance")
+                .defineInRange("plants_3d_distance", 40, 16, 256);
         CROSSING_EFFECTS = builder
                 .comment("Crossing and maw visual effects: fog, camera motion, overlays and particles.")
                 .translation("agartha.configuration.crossing_effects")
@@ -114,7 +121,7 @@ public final class AgarthaConfig {
                 .translation("agartha.configuration.show_discoveries")
                 .define("show_discoveries", true);
         builder.pop();
-        CATEGORIES.put("world", List.of(PLANTS_3D, CUSTOM_SKYBOX, HOLLOW_CURVATURE, BIOME_FOG, SHADER_BIOME_FOG));
+        CATEGORIES.put("world", List.of(PLANTS_3D, PLANTS_3D_DISTANCE, CUSTOM_SKYBOX, HOLLOW_CURVATURE, BIOME_FOG, SHADER_BIOME_FOG));
         CATEGORIES.put("effects", List.of(ATMOSPHERE_PARTICLES, LEYLINE_SPARKS, CORRUPTION_EFFECTS, CROSSING_EFFECTS, SEAM_PORTAL));
         CATEGORIES.put("interface", List.of(BOSS_MARKERS, SHOW_DISCOVERIES, JOURNAL_HINTS, HIDE_UNBOUND_EFFECTS));
         builder.comment("Which music plays in Agartha. Changes apply at once.")
@@ -164,8 +171,8 @@ public final class AgarthaConfig {
                 .define("vril_regeneration_other_dimensions", true);
         serverBuilder.pop();
         serverBuilder.push("guardian_prototype");
-        DREAM_CHANCE = serverBuilder.comment("Chance per eligible night (0..1). Operator chance off bypasses this roll.")
-                .defineInRange("dream_chance", 0.25, 0.0, 1.0);
+        DREAM_CHANCE = serverBuilder.comment("Guardian dream chance per eligible night (0..1). Operator chance off bypasses this roll.")
+                .defineInRange("dream_chance", DreamBalance.CHANCE, 0.0, 1.0);
         LESSON_DREAM_CHANCE = serverBuilder.comment("Chance per sleep of a lesson dream (0..1), when one of the sleeper's active Paths",
                         "still has a dream glyph to teach at their tier. Recent meditation increases this chance.",
                         "Rolled before the trial dream; failing a lesson costs nothing.")

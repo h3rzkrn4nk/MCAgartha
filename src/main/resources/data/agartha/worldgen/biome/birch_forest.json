@@ -19,7 +19,7 @@
       "offset": 2.0
     },
     "additions_sound": {
-      "sound": "agartha:ambient.forest.additions",
+      "sound": "agartha:ambient.forest.day.additions",
       "tick_chance": 0.0014
     },
     "water_fog_color": 329011,

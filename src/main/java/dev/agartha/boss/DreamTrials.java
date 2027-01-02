@@ -83,24 +83,24 @@ public final class DreamTrials implements AutoCloseable {
 
     public void setVisualEffects(boolean enabled) { visualEffects=enabled; }
 
-    /** Elapsed intro ticks: Air180, all other trials60. Manager owns camera orientation. */
+    /** Elapsed intro ticks. Manager owns camera orientation. */
     public void intro(ServerLevel level, int ticks) { intro(level,ticks,null); }
     public void intro(ServerLevel level, int ticks, ServerPlayer viewer) {
         // Every tick, so the route lights up in a sweep from the summit towards the player.
         if(stage.equals("fire") && fireIntroLookingAtPath(viewer,ticks)) igniteFireIntro(level,fireIntroIgnitionNear(ticks));
-        if(ticks%10==0) {
+        if(ticks%5==0) {
             if(stage.equals("air")) {
-                int gate=-20-Math.min(8,ticks/15);
+                int gate=-20-Math.min(8,ticks*2/15);
                 if(gate!=rearGateZ) DreamArena.fill(level,origin,-2,1,rearGateZ,2,5,rearGateZ,Blocks.AIR);
                 rearGateZ=gate;
                 DreamArena.doorway(level,origin,0,1,gate);
-                int seal=Math.min(5,Math.max(0,(ticks-40)/22));
+                int seal=Math.min(5,Math.max(0,(ticks-20)/11));
                 if(seal>0) DreamArena.fill(level,origin,-1,1,gate,1,seal,gate,Blocks.TINTED_GLASS);
-                if(ticks>=120) {
-                    int edge=Math.min(-2,-32+(ticks-120)*3/5);
+                if(ticks>=60) {
+                    int edge=Math.min(-2,-32+(ticks-60)*6/5);
                     DreamArena.fill(level,origin,-2,0,-32,2,0,edge,Blocks.AIR);
                 }
-                for(int i=2;i<=3;i++) if(ticks>=130+i*10 && airAssembled<i) {
+                for(int i=2;i<=3;i++) if(ticks>=65+i*5 && airAssembled<i) {
                     DreamArena.airPlatform(level,origin,i,airSafe(i,patternSeed) ? Blocks.SMOOTH_QUARTZ : Blocks.LIGHT_BLUE_STAINED_GLASS);
                     airAssembled=i;
                     sound(level,origin,AgarthaSounds.cue("dream.intro.assemble"),1.2F,1F);
@@ -117,14 +117,14 @@ public final class DreamTrials implements AutoCloseable {
                         level.sendParticles(ParticleTypes.FLAME,origin.getX()+DreamArena.fireCenterX(fireFront)+dx+.5,
                                 origin.getY()+height,origin.getZ()+fireFront+.5,1,.08,.08,.08,.005);
                 } else {
-                    int height=Math.min(4,ticks/15);
+                    int height=Math.min(4,ticks/10);
                     DreamArena.fill(level,origin,-1,1,-5,1,1+height,-5,
                             stage.equals("water") ? Blocks.BLUE_STAINED_GLASS : Blocks.TINTED_GLASS);
                     if(stage.equals("mirror"))
-                        DreamArena.mirrorPanel(level,origin,-4,3,0,Math.min(6,ticks/10),24,0);
-                    if(stage.equals("water") && ticks>=30) {
-                        if(ticks>=60) DreamArena.fill(level,origin,-2,0,-2,2,0,2,Blocks.WATER);
-                        DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-30)/6),-5,Blocks.BLUE_STAINED_GLASS);
+                        DreamArena.mirrorPanel(level,origin,-4,3,0,Math.min(6,ticks*6/40),24,0);
+                    if(stage.equals("water") && ticks>=20) {
+                        if(ticks>=40) DreamArena.fill(level,origin,-2,0,-2,2,0,2,Blocks.WATER);
+                        DreamArena.fill(level,origin,-10,1,-5,10,Math.min(6,1+(ticks-20)/4),-5,Blocks.BLUE_STAINED_GLASS);
                         sound(level,origin,AgarthaSounds.cue("dream.water.wall"),1,1F);
                     }
                 }
@@ -522,12 +522,12 @@ public final class DreamTrials implements AutoCloseable {
     static int fireIntroFrontZ(int ticks) { return -32+Math.min(20,Math.max(0,ticks)/2); }
     static int fireIntroIgnitionFar(int ticks) { return DreamArena.FIRE_SUMMIT_Z; }
     static int fireIntroIgnitionNear(int ticks) {
-        if(ticks<160) return DreamArena.FIRE_SUMMIT_Z;
-        int progress=Math.clamp((ticks-160)*DreamArena.FIRE_SUMMIT_Z/80,0,DreamArena.FIRE_SUMMIT_Z);
+        int start=DreamArena.introTurnEnd("fire");
+        int progress=Math.clamp((ticks-start)*DreamArena.FIRE_SUMMIT_Z/(DreamArena.introTicks("fire")-start),0,DreamArena.FIRE_SUMMIT_Z);
         return DreamArena.FIRE_SUMMIT_Z-progress;
     }
     static boolean fireIntroLookingAtPath(ServerPlayer viewer,int ticks) {
-        return viewer==null || (ticks>=160 && viewer.getLookAngle().z>.35);
+        return viewer==null || (ticks>=DreamArena.introTurnEnd("fire") && viewer.getLookAngle().z>.35);
     }
     static boolean mirrorFacing(float yaw) { return Math.cos(Math.toRadians(yaw))>=Math.cos(Math.PI/4); }
 
